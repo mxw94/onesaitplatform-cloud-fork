@@ -105,28 +105,6 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
 
 	@Value("${onesaitplatform.authentication.provider}")
 	private String authProvider;
-	@Value("${onesaitplatform.authentication.saml.idp_metadata}")
-	private String idpMetadata;
-	@Value("${onesaitplatform.authentication.saml.entity_id}")
-	private String entityId;
-	@Value("${onesaitplatform.authentication.saml.entity_url}")
-	private String entityUrl;
-	@Value("${onesaitplatform.authentication.saml.unauthorized_url:/}")
-	private String unauthorizedUrl;
-	@Value("${onesaitplatform.authentication.saml.jks.uri}")
-	private String samlJksUri;
-	@Value("${onesaitplatform.authentication.saml.jks.store_pass}")
-	private String samlJksStorePass;
-	@Value("${onesaitplatform.authentication.saml.jks.key_alias}")
-	private String samlJksKeyAlias;
-	@Value("${onesaitplatform.authentication.saml.jks.key_pass}")
-	private String samlJksKeyPass;
-	@Value("${onesaitplatform.authentication.saml.context.samlScheme}")
-	private String samlScheme;
-	@Value("${onesaitplatform.authentication.saml.context.samlServerName}")
-	private String samlServerName;
-	@Value("${onesaitplatform.authentication.saml.context.samlIncludePort}")
-	private boolean samlIncludePort;
 	@Value("${onesaitplatform.authentication.X509.enabled:false}")
 	private boolean x509Enabled;
 	@Value("${server.port}")
