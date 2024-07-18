@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,6 +15,7 @@
 package com.minsait.onesait.platform.controlpanel.controller.serverless;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +37,8 @@ public class FunctionInfo {
 	private String pathToYaml;//path dentro del repo a la función i.e. functions/randomizer/
 	private String image;
 	private Integer memory;
+	private Date createdAt;
+	private Date updatedAt;
 	private List<String> invokeEndpoints = new ArrayList<>();
 	private Map<String, Object> environment = new HashMap<>();
 

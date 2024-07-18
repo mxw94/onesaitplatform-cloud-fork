@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.config.services.lineage;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.jline.utils.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

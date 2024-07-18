@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,8 +16,8 @@ package com.minsait.onesait.platform.controlpanel.controller.configuration;
 
 import java.util.List;
 
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -77,12 +77,15 @@ public class ConfigurationController {
 	private static final String APP_ID = "appId";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
 	private static final String APP_USER_ACCESS = "app_user_access";
-
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
+	
 	@GetMapping("/list")
 	public String list(Model model) {
 		
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		final List<Configuration> configurations = configurationService
 				.getAllConfigurations(userService.getUser(utils.getUserId()));
@@ -104,6 +107,10 @@ public class ConfigurationController {
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId!=null) {
 			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId!=null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
 		
 		return CONF_CREATE;
@@ -132,6 +139,15 @@ public class ConfigurationController {
 			httpSession.setAttribute("resourceIdentificationAdded", configuration.getIdentification());
 			httpSession.removeAttribute(APP_ID);
 			return REDIRECT_PROJECT_SHOW + projectId.toString();
+		}
+		
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.CONFIGURATION.toString());
+			httpSession.setAttribute("resourceIdentificationAdded", configuration.getIdentification());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
+			return REDIRECT_PROJECT_WIZARD;
 		}
 		
 		return REDIRECT_CONF_LIST;

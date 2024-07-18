@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,7 +14,7 @@
  */
 package com.minsait.onesait.platform.persistence.mindsdb.http;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -38,7 +38,7 @@ import com.minsait.onesait.platform.persistence.mindsdb.model.MindsDBQuery;
 @Component
 public class MindsDBHTTPClient {
 
-	private static final RestTemplate client = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	private static final RestTemplate client = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 	public static final String DEFAULT_MINDSDB_HTTP_API_URL = "http://mindsdb:47334";
 	public static final String API_QUERY_URL = "/api/sql/query";
 	public static final String API_DATASOURCES_URL = "/api/datasources";

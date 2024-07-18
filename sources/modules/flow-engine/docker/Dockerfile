@@ -3,7 +3,7 @@ FROM node:16-alpine3.15 AS nodebase
 
 # Step2 - openjdk base image
 # Problems with the appmetrics module in nodered, make impossible to do npm rebuild since alpine 3.13
-FROM onesaitplatform/baseimage:latest-17
+FROM onesaitplatform/baseimage:latest-17-319
 
 # Metadata
 LABEL module.maintainer="onesaitplatform@indra.es" \
@@ -29,7 +29,6 @@ ENV JAVA_OPTS="$JAVA_OPTS -Xms1G -Xmx2G -javaagent:/usr/local/aspectjweaver-$ASP
     JDBCPROTOCOL="jdbc:mysql:" \
     DBADDPROPS="" \
 	CONFIGDB_DRIVER=com.mysql.cj.jdbc.Driver \
-	CONFIGDB_DIALECT=org.hibernate.dialect.MySQL5InnoDBDialect \
     ELASTICDBHOST=elasticdb \
     ELASTICDBPORT=9200 \
     AUDITGLOBALNOTIFY=true \
@@ -42,6 +41,7 @@ ENV JAVA_OPTS="$JAVA_OPTS -Xms1G -Xmx2G -javaagent:/usr/local/aspectjweaver-$ASP
     NODERED_LOG_PATH=/var/log/platform-logs \
     NODERED_LOG_RETAIN_DAYS=5 \
     HTTPREQUESTTIMEOUT=20000 \
+    ONESAITPLATFORMQUERYTIMEOUT=30000 \
     SOCKETTIMEOUT=22000 \
     GRAYLOG_ENABLED=false \
     GRAYLOG_HOST=log-centralizer \
@@ -72,11 +72,9 @@ RUN apk add --no-cache \
     tzdata \
     gcc \
     build-base \
-    libexecinfo-dev \
     libc6-compat \
     git \
-    openssh \
-    python2
+    openssh 
 
 #RUN apk add --no-cache --repository=http://dl-cdn.alpinelinux.org/alpine/v3.15/community/ --allow-untrusted openjdk17-jre-headless=17.0.6_p10-r0
 

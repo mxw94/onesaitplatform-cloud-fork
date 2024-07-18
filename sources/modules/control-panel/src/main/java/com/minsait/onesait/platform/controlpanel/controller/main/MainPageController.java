@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,12 +15,14 @@
 package com.minsait.onesait.platform.controlpanel.controller.main;
 
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -34,22 +36,23 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.minsait.onesait.platform.business.services.prometheus.PrometheusService;
 import com.minsait.onesait.platform.config.dto.DeploymentDTO;
 import com.minsait.onesait.platform.config.dto.NodeDTO;
 import com.minsait.onesait.platform.config.model.CategorizationUser;
-import com.minsait.onesait.platform.business.services.prometheus.PrometheusService;
+import com.minsait.onesait.platform.config.model.MenuFavorites;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.User;
-import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
 import com.minsait.onesait.platform.config.repository.ApiRepository;
 import com.minsait.onesait.platform.config.repository.CategorizationUserRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformRepository;
 import com.minsait.onesait.platform.config.repository.DashboardRepository;
-import com.minsait.onesait.platform.config.services.dashboard.dto.DashboardDTO;
-import com.minsait.onesait.platform.config.services.dashboard.dto.DashboardTablePaginationDTO;
+import com.minsait.onesait.platform.config.repository.MenuFavoritesRepository;
 import com.minsait.onesait.platform.config.services.main.MainService;
 import com.minsait.onesait.platform.config.services.menu.MenuService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
+import com.minsait.onesait.platform.config.services.project.MainPageResourceDTO;
 import com.minsait.onesait.platform.config.services.project.ProjectService;
 import com.minsait.onesait.platform.config.services.project.ProjectTableDTO;
 import com.minsait.onesait.platform.config.services.project.ProjectTablePaginationDTO;
@@ -59,7 +62,6 @@ import com.minsait.onesait.platform.controlpanel.controller.environments.dto.Env
 import com.minsait.onesait.platform.controlpanel.helper.environment.EnvironmentHelper;
 import com.minsait.onesait.platform.controlpanel.service.kubernetes.KubernetesManagerService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
-import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -80,7 +82,6 @@ public class MainPageController {
 	private IntegrationResourcesService integrationResourcesService;
 	@Autowired
 	private CategorizationUserRepository categorizationUserRepository;
-
 	// TEMPORAL
 	@Autowired
 	private DashboardRepository dashboardRepository;
@@ -98,32 +99,39 @@ public class MainPageController {
 	private MainService mainService;
 	@Autowired
 	private PrometheusService prometheusService;
-    @Autowired
-    private EnvironmentHelper environmentHelper;
+	@Autowired
+	private EnvironmentHelper environmentHelper;
 	@Autowired
 	KubernetesManagerService kubernetesClient;
-	@Autowired 
-	private HttpSession httpSession;
-
+	@Autowired
+	private MenuFavoritesRepository favRepository;
 
 	@GetMapping("/main")
 	public String main(Model model, HttpServletRequest request) {
 		final User user = userService.getUser(utils.getUserId());
+		MenuFavorites fav = favRepository.findByUser(user);
 		final String viewModel = mainService.getviewPanelUser(user);
 		final String userRole = utils.getRoleOrParent();
 		model.addAttribute("userRole", userRole);
 		final String userlogin = utils.getUserId();
 		model.addAttribute("userlogin", userlogin);
 		model.addAttribute("viewModel", viewModel);
-		if(model.asMap().containsKey(MESSAGE)) {
+		if (model.asMap().containsKey(MESSAGE)) {
 			model.addAttribute(MESSAGE, model.asMap().get(MESSAGE));
 		}
-		model.addAttribute("urlsMap", getUrlsMap());
+		model.addAttribute("urlsMap", mainService.getUrlsMap());
 		// Load menu by role in session
 		final String jsonMenu = menuService.loadMenuByRole(userService.getUser(utils.getUserId()));
+		// Add favorites
+
 		// Remove PrettyPrinted
-		final String menu = utils.validateAndReturnJson(jsonMenu);
+		List<String> favorites = null;
+		if (fav != null) {
+			favorites = Arrays.asList(fav.getFavorites().split(","));
+		}
+		final String menu = utils.validateAndReturnJson(jsonMenu, favorites);
 		utils.setSessionAttribute(request, "menu", menu);
+
 		if (request.getSession().getAttribute("apis") == null) {
 			utils.setSessionAttribute(request, "apis", integrationResourcesService.getSwaggerUrls());
 		}
@@ -131,26 +139,27 @@ public class MainPageController {
 		final Boolean prometheusEnabled = prometheusEnabled();
 
 		if (utils.isAdministrator()) {
-			
+
 			model.addAttribute("projects", projectService.getProjectsForUser(utils.getUserId()));
 
-			final List<CategorizationUser> activeCategorizations = categorizationUserRepository.findByUserAndActive(user);
+			final List<CategorizationUser> activeCategorizations = categorizationUserRepository
+					.findByUserAndActive(user);
 			model.addAttribute("hasCategorizationTreeActive", !activeCategorizations.isEmpty());
-		
+
 			if (prometheusEnabled) {
 				model.addAttribute("kpis", mainService.createKPIsNew());
 			} else {
 				model.addAttribute("kpis", mainService.createKPIs());
-				
-		    	try {
-		    		List<NodeDTO> nodeMetrics  = kubernetesClient.getNodeMetrics();
-		    		List<DeploymentDTO> deploymentList = kubernetesClient.getModulesByNamespace();
-		    		
-		    		EnvironmentDTO environmentDTO = environmentHelper.setConfiguration();
-		    		environmentDTO = environmentHelper.setGlobalMetrics(nodeMetrics, environmentDTO);
-		    		environmentDTO = environmentHelper.setEnvironmentData(deploymentList, environmentDTO);
-			        
-			        model.addAttribute("environment", environmentDTO);
+
+				try {
+					List<NodeDTO> nodeMetrics = kubernetesClient.getNodeMetrics();
+					List<DeploymentDTO> deploymentList = kubernetesClient.getModulesByNamespace();
+
+					EnvironmentDTO environmentDTO = environmentHelper.setConfiguration();
+					environmentDTO = environmentHelper.setGlobalMetrics(nodeMetrics, environmentDTO);
+					environmentDTO = environmentHelper.setEnvironmentData(deploymentList, environmentDTO);
+
+					model.addAttribute("environment", environmentDTO);
 				} catch (IOException e) {
 					e.printStackTrace();
 					model.addAttribute("environment", new EnvironmentDTO());
@@ -163,15 +172,17 @@ public class MainPageController {
 			model.addAttribute("groupModules", mainService.getGroupModules());
 			model.addAttribute("groupServices", mainService.getGroupServices());
 			model.addAttribute("prometheusEnabled", prometheusEnabled);
-			
+
 			return "main";
 		} else if (utils.isDeveloper()) {
 			model.addAttribute("projects", projectService.getProjectsForUser(utils.getUserId()));
 			// FLOW
-			model.addAttribute("hasOntology", ontologyService.getOntologiesByUserId(utils.getUserId()).isEmpty() ? false : true);
-			model.addAttribute("hasDevice",	clientPlatformRepository.findByUser(user).isEmpty() ? false : true);
+			model.addAttribute("hasOntology",
+					ontologyService.getOntologiesByUserId(utils.getUserId()).isEmpty() ? false : true);
+			model.addAttribute("hasDevice", clientPlatformRepository.findByUser(user).isEmpty() ? false : true);
 			model.addAttribute("hasDashboard", dashboardRepository.findByUser(user).isEmpty() ? false : true);
-			model.addAttribute("hasSimulation",	deviceSimulationService.getSimulationsForUser(user.getUserId()).isEmpty() ? false : true);
+			model.addAttribute("hasSimulation",
+					deviceSimulationService.getSimulationsForUser(user.getUserId()).isEmpty() ? false : true);
 			model.addAttribute("hasApi", apiRepository.findByUser(user).isEmpty() ? false : true);
 
 			return "main";
@@ -179,16 +190,19 @@ public class MainPageController {
 			return "redirect:/dashboards/viewerlist";
 		} else if (utils.getRole().equals(Role.Type.ROLE_PLATFORM_ADMIN.name())) {
 			return "redirect:/multitenancy/verticals";
-		} else if (utils.getRole().equals(Role.Type.ROLE_DATAVIEWER.name())) {
-			return "redirect:/dashboards/viewerlist";
 		}
 
 		// FLOW
-		model.addAttribute("hasOntology", ontologyService.getOntologiesByUserId(utils.getUserId()).isEmpty() ? false : true);
-		model.addAttribute("hasDevice",	clientPlatformRepository.findByUser(userService.getUser(utils.getUserId())).isEmpty() ? false : true);
-		model.addAttribute("hasDashboard", dashboardRepository.findByUser(userService.getUser(utils.getUserId())).isEmpty() ? false : true);
-		model.addAttribute("hasSimulation", deviceSimulationService.getSimulationsForUser(utils.getUserId()).isEmpty() ? false : true);
-		model.addAttribute("hasApi", apiRepository.findByUser(userService.getUser(utils.getUserId())).isEmpty() ? false : true);
+		model.addAttribute("hasOntology",
+				ontologyService.getOntologiesByUserId(utils.getUserId()).isEmpty() ? false : true);
+		model.addAttribute("hasDevice",
+				clientPlatformRepository.findByUser(userService.getUser(utils.getUserId())).isEmpty() ? false : true);
+		model.addAttribute("hasDashboard",
+				dashboardRepository.findByUser(userService.getUser(utils.getUserId())).isEmpty() ? false : true);
+		model.addAttribute("hasSimulation",
+				deviceSimulationService.getSimulationsForUser(utils.getUserId()).isEmpty() ? false : true);
+		model.addAttribute("hasApi",
+				apiRepository.findByUser(userService.getUser(utils.getUserId())).isEmpty() ? false : true);
 
 		return "main";
 	}
@@ -227,49 +241,83 @@ public class MainPageController {
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 	}
-	
+
 	@PostMapping(value = "/main/listprojectspageable")
-	public @ResponseBody ProjectTablePaginationDTO listprojectspageable (HttpServletRequest request, 
+	public @ResponseBody ProjectTablePaginationDTO listprojectspageable(HttpServletRequest request,
 			@RequestParam(required = false, name = "name") String identification) {
-		
-		Integer page = Integer.valueOf( request.getParameter("start"));
-		Integer	limit = Integer.valueOf( request.getParameter("length"));
-		Integer	draw = Integer.valueOf( request.getParameter("draw"));
+
+		Integer page = Integer.valueOf(request.getParameter("start"));
+		Integer limit = Integer.valueOf(request.getParameter("length"));
+		Integer draw = Integer.valueOf(request.getParameter("draw"));
 		String filter = request.getParameter("search[value]");
-	
-		
+
 		String columnIndex = request.getParameter("order[0][column]");
 		String columName = request.getParameter("columns[" + columnIndex + "][name]");
 		String order = request.getParameter("order[0][dir]");
-		
-		if(columName == null) {
+
+		if (columName == null) {
 			columName = "identification";
 		}
-		if(order == null) {
+		if (order == null) {
 			order = "ASC";
 		}
-		final List<ProjectTableDTO> projectsList  = projectService.findProjectIdentification(filter, columName, order, utils.getUserId(), page, limit);
-		final Integer countProjects  = projectService.countProjectIdentification(filter, utils.getUserId());
-		
-		
-			
+
+		final List<ProjectTableDTO> projectsList = projectService.findProjectIdentification(filter, columName, order,
+				utils.getUserId(), page, limit);
+
+		final Integer countProjects = projectService.countProjectIdentification(filter, utils.getUserId());
+
 		ProjectTablePaginationDTO projectTable = new ProjectTablePaginationDTO();
-				
-		projectTable.setITotalRecords(countProjects);		
+		projectTable.setITotalRecords(countProjects);
 		projectTable.setITotalDisplayRecords(countProjects);
 		projectTable.setDraw(draw);
-		projectTable.setAaData(projectsList);
-						
+
+		List<ProjectTableDTO> projectsWithResources = new ArrayList<>();
+
+		for (ProjectTableDTO projectDTO : projectsList) {
+
+			String userId = projectDTO.getUser().getUserId();
+			Set<ProjectResourceAccess> setProject = projectService.getAllResourcesAccesses(projectDTO.getId());
+			
+			final Collection<List<ProjectResourceAccess>> prfil = setProject.stream()
+					.collect(Collectors.groupingBy(ProjectResourceAccess::getResource)).values();
+			final List<ProjectResourceAccess> pra = new ArrayList<>();
+			for (final List<ProjectResourceAccess> elem : prfil) {
+				Boolean found = false;
+				if (elem.size() > 1) {
+					for (ProjectResourceAccess praelem : elem) {
+						if (praelem.getUser() != null && praelem.getUser().getUserId().equals(userId)) {
+							pra.add(praelem);
+							found = true;
+						}
+					}
+				}
+				if (!found) {
+					pra.add(elem.get(0));
+				}
+			}
+
+			List<MainPageResourceDTO> resources = new ArrayList<>();
+			for (int i = 0; i < pra.size(); i++) {
+				ProjectResourceAccess access = pra.get(i);
+				MainPageResourceDTO resource = mainService.createResourceFromProjectAccess(access);
+				resources.add(resource);
+
+			}
+			projectDTO.setResources(resources);
+
+			projectsWithResources.add(projectDTO);
+		}
+		log.info("Proyectos con recursos: " + projectsWithResources);
+		projectTable.setAaData(projectsWithResources);
+
 		return projectTable;
-			
-			
 	}
-	
-	
+
 	@PostMapping(value = "/main/updateview")
-	public @ResponseBody ResponseEntity<String>  updateview (HttpServletRequest request) {
+	public @ResponseBody ResponseEntity<String> updateview(HttpServletRequest request) {
 		try {
-			String view =request.getParameter("view");
+			String view = request.getParameter("view");
 			final User user = userService.getUser(utils.getUserId());
 			mainService.updateviewPanelUser(user, view);
 			final String viewModel = mainService.getviewPanelUser(user);
@@ -277,27 +325,7 @@ public class MainPageController {
 		} catch (Exception e) {
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
-		
+
 	}
-		
-	
-	private Map<String, String> getUrlsMap() {
-		final Map<String, String> urls = new HashMap<>();
-		urls.put(Resources.API.name(), "apimanager");
-		urls.put(Resources.CLIENTPLATFORM.name(), "devices");
-		urls.put(Resources.BINARYFILE.name(), "files");
-		urls.put(Resources.DASHBOARD.name(), "dashboards");
-		urls.put(Resources.GADGET.name(), "gadgets");
-		urls.put(Resources.DIGITALTWINDEVICE.name(), "digitaltwindevices");
-		urls.put(Resources.FLOWDOMAIN.name(), "flows");
-		urls.put(Resources.NOTEBOOK.name(), "notebooks");
-		urls.put(Resources.ONTOLOGY.name(), "ontologies");
-		urls.put(Resources.DATAFLOW.name(), "dataflow");
-		urls.put(Resources.GADGETDATASOURCE.name(), "datasources");
-		urls.put(Resources.ONTOLOGYVIRTUALDATASOURCE.name(), "virtualdatasources");
-		urls.put(Resources.CONFIGURATION.name(), "configurations");
-		urls.put(Resources.GADGETTEMPLATE.name(), "gadgettemplates");
-		urls.put(Resources.REPORT.name(), "reports");
-		return urls;
-	}
+
 }

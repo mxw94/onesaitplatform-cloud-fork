@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,19 +16,19 @@ package com.minsait.onesait.platform.onesaitplatform.plugin.manager.repository;
 
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.onesaitplatform.plugin.manager.model.Plugin;
 
 public interface PluginRepository extends JpaRepository<Plugin, String> {
 
-	@Query("SELECT c FROM Plugin c WHERE c.module= :module OR c.module= 'ALL'")
-	List<Plugin> findByModule(@Param("module") com.minsait.onesait.platform.plugin.Module module);
+	@Query("SELECT c FROM Plugin c WHERE c.module= :module OR c.module= :allModules")
+	List<Plugin> findByModule(@Param("module") com.minsait.onesait.platform.plugin.Module module, 
+			@Param("allModules") com.minsait.onesait.platform.plugin.Module allModules);
 
 	@Query("SELECT c FROM Plugin c WHERE c.module= :module AND c.jarFile= :jarFile")
 	List<Plugin> findByModuleAndJarFile(@Param("module") com.minsait.onesait.platform.plugin.Module module,

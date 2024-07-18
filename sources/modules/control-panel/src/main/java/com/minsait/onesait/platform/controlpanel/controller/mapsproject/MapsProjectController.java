@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,9 +20,6 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -65,6 +62,8 @@ import com.minsait.onesait.platform.controlpanel.helper.apimanager.ApiManagerHel
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @RequestMapping("/mapsproject")
@@ -110,9 +109,9 @@ public class MapsProjectController {
 	public String list(Model model, @RequestParam(required = false, name = "name") String identification) {
 		model.addAttribute("mapsprojects", mapsProjectService.getProjectsForUser(utils.getUserId(), identification));
 		if (utils.isAdministrator()) {
-			List<UserAmplified> users = userService.getAllUsersList();
-			for (Iterator iterator = users.iterator(); iterator.hasNext();) {
-				UserAmplified userAmplified = (UserAmplified) iterator.next();
+			final List<UserAmplified> users = userService.getAllUsersList();
+			for (final Iterator iterator = users.iterator(); iterator.hasNext();) {
+				final UserAmplified userAmplified = (UserAmplified) iterator.next();
 				if (!userAmplified.getRole().equals("ROLE_ADMINISTRATOR")
 						&& !userAmplified.getRole().equals("ROLE_DATASCIENTIST")
 						&& !userAmplified.getRole().equals("ROLE_DEVELOPER")) {
@@ -141,7 +140,7 @@ public class MapsProjectController {
 
 	@GetMapping(value = "/create")
 	public String create(Model model) {
-		MapsProject projects = new MapsProject();
+		final MapsProject projects = new MapsProject();
 		model.addAttribute(ELEMENT, projects);
 		model.addAttribute(MAPSSTYLES, mapsStyleService.getStylesForUserWithEmpty(utils.getUserId(), null));
 		model.addAttribute(MAPSMAPS, findName(mapsMapService.getMapsForUser(utils.getUserId(), null)));
@@ -150,9 +149,9 @@ public class MapsProjectController {
 
 	private List<MapsMapDTO> findName(List<MapsMapDTO> mapsForUser) {
 		if (mapsForUser.size() > 0) {
-			for (Iterator iterator = mapsForUser.iterator(); iterator.hasNext();) {
-				MapsMapDTO mapsmapDTO = (MapsMapDTO) iterator.next();
-				JSONObject objexp = new JSONObject(mapsmapDTO.getConfig());
+			for (final Object element2 : mapsForUser) {
+				final MapsMapDTO mapsmapDTO = (MapsMapDTO) element2;
+				final JSONObject objexp = new JSONObject(mapsmapDTO.getConfig());
 				mapsmapDTO.setName(objexp.getString("name"));
 
 			}
@@ -162,7 +161,7 @@ public class MapsProjectController {
 
 	@GetMapping(value = "/update/{id}", produces = "text/html")
 	public String update(Model model, @PathVariable("id") String id) {
-		MapsProject mapsProject = this.mapsProjectService.getById(id);
+		final MapsProject mapsProject = this.mapsProjectService.getById(id);
 		if (mapsProject != null) {
 			if (!mapsProjectService.hasUserEditPermission(id, this.utils.getUserId())) {
 				return ERROR_403;
@@ -189,7 +188,7 @@ public class MapsProjectController {
 			return PROJECT_CREATE;
 		}
 		// Error identification exist
-		List<MapsProject> list = this.mapsProjectService.getByIdentifier(mapsProject.getIdentification());
+		final List<MapsProject> list = this.mapsProjectService.getByIdentifier(mapsProject.getIdentification());
 		if (list.size() > 0) {
 			mapsProject.setId(null);
 			model.addAttribute(MESSAGE, utils.getMessage("gen.identifier.exist", ""));
@@ -214,7 +213,7 @@ public class MapsProjectController {
 		}
 	}
 
-	@PostMapping(value = "/update/{id}", produces = "text/html")
+	@RequestMapping(value = "/update/{id}", produces = "text/html", method = { RequestMethod.POST, RequestMethod.PUT })
 	public String update(Model model, @PathVariable("id") String id, @Valid MapsProject mapsProject,
 			BindingResult bindingResult, RedirectAttributes redirect) {
 
@@ -223,12 +222,13 @@ public class MapsProjectController {
 			utils.addRedirectMessage("gen.update.error", redirect);
 			return "redirect:/mapsproject/update/" + id;
 		}
-		if (!mapsProjectService.hasUserEditPermission(id, this.utils.getUserId()))
+		if (!mapsProjectService.hasUserEditPermission(id, this.utils.getUserId())) {
 			return ERROR_403;
+		}
 		try {
 
 			this.mapsProjectService.update(mapsProject);
-		} catch (MapsProjectServiceException e) {
+		} catch (final MapsProjectServiceException e) {
 			log.error("Cannot update MapsProject. {}", e.getMessage());
 			utils.addRedirectException(e, redirect);
 			return "redirect:/mapsproject/update/" + id;
@@ -271,11 +271,13 @@ public class MapsProjectController {
 		try {
 			String idElem = "";
 			final String userId = utils.getUserId();
-			User sessionUser = userService.getUser(utils.getUserId());
+
+			final User sessionUser = userService.getUser(utils.getUserId());
 			final List<MapsProject> mps = mapsProjectService.getByIdentifier(identification);
 			if (mps != null && mps.size() > 0) {
 				return new ResponseEntity<>("idinuse", HttpStatus.BAD_REQUEST);
 			}
+
 			idElem = mapsProjectService.clone(mapsProjectService.getByIdANDUser(elementid, userId), identification,
 					sessionUser, sessionUser);
 			final List<MapsProject> opt = mapsProjectService.getByIdentifier(idElem);
@@ -296,8 +298,10 @@ public class MapsProjectController {
 		try {
 			String idElem = "";
 			final String userId = utils.getUserId();
-			User sessionUser = userService.getUser(userId);
-			JSONArray usersJson = new JSONArray(users);
+
+			final User sessionUser = userService.getUser(userId);
+			final JSONArray usersJson = new JSONArray(users);
+
 
 			for (int i = 0; i < usersJson.length(); i++) {
 
@@ -317,7 +321,7 @@ public class MapsProjectController {
 
 	@GetMapping(value = "/show/{id}", produces = "text/html")
 	public String show(Model model, @PathVariable("id") String id) {
-		MapsProject mapsProject = this.mapsProjectService.getById(id);
+		final MapsProject mapsProject = this.mapsProjectService.getById(id);
 		if (mapsProject != null) {
 
 			if (!utils.isAdministrator() && !mapsProject.isPublic()) {
@@ -387,9 +391,9 @@ public class MapsProjectController {
 	}
 
 	private String randomIdentfication(String text) {
-		Random random = new Random();
-		int rn = random.nextInt(999) + 0;
-		String post = "" + new Date().getTime() + rn;
+		final Random random = new Random();
+		final int rn = random.nextInt(999) + 0;
+		final String post = "" + new Date().getTime() + rn;
 		return text + "-" + post.substring(post.length() - 5);
 	}
 }

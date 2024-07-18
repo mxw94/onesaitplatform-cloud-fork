@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -53,7 +53,7 @@ public class FigmaServiceImpl implements FigmaService {
 			"quxOnLoadCallback" };
 	private static final String[] DATA_BINDING_TYPES = { "quxDataBindingDefault", "quxDataBindingOutput" };
 
-	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	@Autowired
 	private FigmaFileUtils figmaFileUtils;

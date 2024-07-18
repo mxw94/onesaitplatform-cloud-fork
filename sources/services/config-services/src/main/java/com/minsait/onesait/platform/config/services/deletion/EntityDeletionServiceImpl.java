@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -21,11 +21,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import javax.transaction.Transactional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import com.minsait.onesait.platform.config.model.Api;
@@ -45,8 +44,10 @@ import com.minsait.onesait.platform.config.model.MapsProject;
 import com.minsait.onesait.platform.config.model.MapsStyle;
 import com.minsait.onesait.platform.config.model.NotebookUserAccess;
 import com.minsait.onesait.platform.config.model.Ontology;
+import com.minsait.onesait.platform.config.model.OntologyDataAccess;
 import com.minsait.onesait.platform.config.model.OntologyKPI;
 import com.minsait.onesait.platform.config.model.OntologyTimeSeries;
+import com.minsait.onesait.platform.config.model.OntologyVirtual;
 import com.minsait.onesait.platform.config.model.PipelineUserAccess;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
@@ -72,6 +73,7 @@ import com.minsait.onesait.platform.config.repository.GadgetRepository;
 import com.minsait.onesait.platform.config.repository.LineageRelationsRepository;
 import com.minsait.onesait.platform.config.repository.NotebookUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.OPResourceRepository;
+import com.minsait.onesait.platform.config.repository.OntologyDataAccessRepository;
 import com.minsait.onesait.platform.config.repository.OntologyKPIRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRestHeadersRepository;
@@ -79,6 +81,7 @@ import com.minsait.onesait.platform.config.repository.OntologyRestRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRestSecurityRepository;
 import com.minsait.onesait.platform.config.repository.OntologyTimeSeriesRepository;
 import com.minsait.onesait.platform.config.repository.OntologyUserAccessRepository;
+import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
 import com.minsait.onesait.platform.config.repository.PipelineUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.ProjectRepository;
 import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
@@ -90,6 +93,7 @@ import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.repository.UserTokenRepository;
 import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
 import com.minsait.onesait.platform.config.services.app.AppService;
+import com.minsait.onesait.platform.config.services.bpm.notification.BPMNotificationService;
 import com.minsait.onesait.platform.config.services.dashboard.DashboardService;
 import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
@@ -160,6 +164,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	@Autowired
 	private DatasetResourceRepository datasetResourceRepository;
 	@Autowired
+	private OntologyDataAccessRepository ontologyDataAccessRepository;
+	@Autowired
 	@Lazy
 	private OPResourceService resourceService;
 	@Autowired
@@ -173,6 +179,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	private GadgetRepository gadgetRepository;
 	@Autowired
 	private OntologyTimeSeriesRepository ontologyTimeSeriesRepository;
+	@Autowired
+	private OntologyVirtualRepository ontologyVirtualRepository;
 	@Autowired
 	private TokenRepository tokenRepository;
 	@Autowired
@@ -197,6 +205,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	private ProjectRepository projectRepository;
 	@Autowired
 	private AppService appService;
+	@Autowired
+	private BPMNotificationService bpmNotificationService;
 
 	private static final String ADMINISTRATOR = "administrator";
 	@Autowired
@@ -268,6 +278,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			if (!twitterListeningRepository.findByOntology(ontology).isEmpty()) {
 				twitterListeningRepository.deleteByOntology(ontology);
 			}
+			
 			if (!deviceSimulationRepository.findByOntology(ontology).isEmpty()) {
 				if (!isHardDeleted)
 					deviceSimulationRepository.deleteByOntology(ontology);
@@ -302,10 +313,14 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 				else
 					isShared = true;
 			}
+			
+			for (OntologyDataAccess da : ontologyDataAccessRepository.findByOntology(ontology)) {
+				ontologyDataAccessRepository.delete(da);
+			}
 
 			final List<OntologyKPI> kpi = kpiRepository.findByOntology(ontology);
 			final List<OntologyTimeSeries> timeSeries = ontologyTimeSeriesRepository.findByOntology(ontology);
-
+			final OntologyVirtual virtual = ontologyVirtualRepository.findByOntologyId(ontology);
 			if (isShared && isHardDeleted) {
 				// If ontology is shared on hard delete user option, change the ontology owner
 				// to administrator
@@ -324,6 +339,15 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 					ontologyTimeSeriesRepository.deleteByOntology(ontology);
 					final Ontology stats = ontologyRepository
 							.findByIdentification(timeSeries.get(0).getOntology().getIdentification() + "_stats");
+					ontologyRepository.deleteById(id);
+					if (stats != null) {
+						ontologyRepository.deleteById(stats.getId());
+
+					}
+				} else if (virtual != null) {
+					ontologyVirtualRepository.deleteByOntologyId(ontology);
+					final Ontology stats = ontologyRepository
+							.findByIdentification(virtual.getOntologyId().getIdentification());
 					ontologyRepository.deleteById(id);
 					if (stats != null) {
 						ontologyRepository.deleteById(stats.getId());
@@ -407,13 +431,13 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			final List<ClientPlatformInstanceSimulation> simulations = deviceSimulationRepository
 					.findByClientPlatform(cp);
 			simulations.forEach(this::deleteDeviceSimulation);
-
+			// Remove Kafka ACLs
+			kafkaAuthorizationService.removeAclToClientForToken(token);
 			tokenRepository.delete(token);
 
 			cp.setTokens(tokens);
 			clientPlatformRepository.save(cp);
-			// Remove Kafka ACLs
-			kafkaAuthorizationService.removeAclToClientForToken(token);
+
 		} catch (final Exception e) {
 			log.error("Error deleting Token", e);
 			throw new OntologyServiceException("Couldn't delete Token");
@@ -460,18 +484,19 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 
 				// find measures with this datasource
 				final List<GadgetMeasure> list = gadgetMeasureRepository.findByDatasource(id);
-				if (list.size() > 0) {
-					final HashSet<String> map = new HashSet<>();
+				if (!list.isEmpty()) {
 					for (final GadgetMeasure gm : list) {
-						map.add(gm.getGadget().getId());
-					}
-					for (final String gadgetId : map) {
-						// Delete gadget for id
+						// Delete gadget measure by gadget id (it's the same)
+						String gadgetId= gm.getGadget().getId();
+						gm.setDatasource(null);
+						gm.setGadget(null);
+						gadgetMeasureRepository.delete(gm);
 						gadgetRepository.deleteById(gadgetId);
 					}
-
 				}
+				
 				gadgetDatasourceRepository.deleteById(id);
+				
 			} else {
 				throw new OntologyServiceException("Couldn't delete gadgetDataSource");
 			}
@@ -483,8 +508,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 		try {
 			lineageRelationsRepository.deleteByUser(userId);
 			appUserRepository.deleteByUserId(userId);
-			userRepository.deleteByUserId(userId);
 			invalidateUserTokens(userId);
+			userRepository.deleteByUserId(userId);
 		} catch (final Exception e) {
 			try {
 				User user = userRepository.findByUserId(userId);
@@ -515,15 +540,15 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 
 				if (resources.size() == 1 && resources.get(0) instanceof Ontology
 						&& resources.get(0).getIdentification().toLowerCase().contains("audit")) {
-					//Use Ontology repository to force cache eviction!! 
-					ontologyRepository.delete((Ontology)resources.get(0));
-					//resourceRepository.deleteById(resources.get(0).getId());
-					userRepository.deleteByUserId(userId);
+					// Use Ontology repository to force cache eviction!!
+					ontologyRepository.delete((Ontology) resources.get(0));
+					// resourceRepository.deleteById(resources.get(0).getId());
 					invalidateUserTokens(userId);
+					userRepository.deleteByUserId(userId);
 					return;
 				} else if (resources.isEmpty()) {
-					userRepository.deleteByUserId(userId);
 					invalidateUserTokens(userId);
+					userRepository.deleteByUserId(userId);
 					return;
 				}
 

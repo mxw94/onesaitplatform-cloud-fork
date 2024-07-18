@@ -97,10 +97,11 @@ var OntologyCreateController = function() {
 				propEncrypted = false;
 				console.log('|--- Key: '+ key );
 				$.each(object, function (propKey, propValue){
+					
 					if ( propKey == 'encrypted'){
 						propEncrypted = propValue === true ? 'true' : 'false';
 					}
-
+						
 					if ( propKey == 'description'){
 						propDescription = propValue !== '' ?  propValue  : '';
 					}
@@ -186,6 +187,7 @@ var OntologyCreateController = function() {
 						// adding properties
 						propObj = {"property": key, "type": objectType,"defaultdata":defaultdata, "enumdata":enumdata, "propdclassdata":propdclassdata, "required": propRequired, "encrypted": propEncrypted , "descriptions": propDescription};
 						jsonFormatted.push(propObj);
+						propDescription = '';
 					}
 				});
 			}
@@ -1230,6 +1232,103 @@ var OntologyCreateController = function() {
 		}
 		return properties;
 	}
+	
+	var addBpmNotifications = function() {
+		var notifications = [];
+		
+		$("#bpm_properties tbody tr").each(function(tr) {
+			notifications.push({
+				processId : this.dataset.processid,
+				messageId : this.dataset.messageid,
+				processName : this.dataset.processname,
+				messageName : this.dataset.messagename
+			});
+		});
+		$("#input_notifications").val(
+				JSON.stringify(notifications));
+
+		return notifications;
+	}
+	
+	var updateBpmNotifications = function() {
+		
+		var selectedNotifications = JSON.parse(ontologyCreateReg.input_notifications);
+		if (selectedNotifications !== null) {
+			$.each(selectedNotifications, function(key,not){
+				
+				$('#bpm_properties > tbody')
+				.append(
+						'<tr data-processId="'
+						+ not.processId
+						+ '" data-messageId="'
+						+ not.messageId
+						+ '" data-processName="'
+						+ not.processName
+						+ '" data-messageName="'
+						+ not.messageName
+						+ '" ><td>'
+						+ not.processName
+						+ '</td><td >'
+						+ not.messageName
+						+ '</td><td><button type="button" data-property="" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" onclick="OntologyCreateController.removeProcessMessage(this)"><i class="icon-delete"></i></button></td></tr>');
+			})
+		}
+		var processInstances = ontologyCreateReg.input_bpmProcess;
+		$('#bpmProcess').find('option').remove();
+		$('#bpmProcess').append($('<option>', {value: '', text: 'Select a process instance...'}));
+		$.each(processInstances, function(key,value){
+			$('#bpmProcess').append($('<option>', {value: value.id, text: value.key}));
+		});
+		$('#bpmProcess').selectpicker('refresh');
+	}
+	
+	var addProcessMessageRow = function() {
+
+		var processId = $("#bpmProcess").val();
+		var messageId = $("#bpmProcessMessage").val();
+		var processName = $( "#bpmProcess option:selected" ).text();
+		var messageName = $( "#bpmProcessMessage option:selected" ).text();
+		var error = false;
+
+		$("#bpm_properties tbody tr").each(function(tr) {
+			if (processId === this.dataset.processid && messageId === this.dataset.messageid){
+				toastr.error(messagesForms.operations.genOpError,ontologyCreateJson.validations.duplicate);
+				error = true;
+				return false;
+			}
+		});
+
+		if (error){
+			return false;
+		}
+
+		if (processId === "" || messageId === "") {
+			toastr.error(messagesForms.operations.genOpError,ontologyCreateJson.validations.duplicate);
+			return false;
+		}
+		$('#bpm_properties > tbody')
+				.append(
+						'<tr data-processId="'
+								+ processId
+								+ '" data-messageId="'
+								+ messageId
+								+ '" data-processName="'
+								+ processName
+								+ '" data-messageName="'
+								+ messageName
+								+ '" ><td>'
+								+ processName
+								+ '</td><td >'
+								+ messageName
+								+ '</td><td class="icon" style="white-space: nowrap"><span class="btn btn-xs btn-no-border icon-on-table  tooltips color-red" data-container="body" data-placement="bottom" th:title="#{gen.deleteBtn}" th:data-original-title="#{gen.deleteBtn}" onclick="OntologyCreateController.removeProcessMessage(this)"><i class="icon-delete"></i></span></td></tr>');
+		
+		toastr.success(messagesForms.operations.genOpSuccess,'');
+	}
+	
+	var removeProcessMessage = function(row) {							
+		row.parentElement.parentElement.remove();
+		toastr.success(messagesForms.operations.genOpSuccess,'');
+	}
 
 	var getRangeIncludes = function(graph){
 		var type = '';
@@ -1369,13 +1468,16 @@ var OntologyCreateController = function() {
 							if(myCodeMirrorJs!=null){
 								$('#postProcess').val(myCodeMirrorJs.getValue());
 							}
+							if($("#allowsNotificationBpm").is(":checked")){
+								addBpmNotifications();
+							}
 							// form.submit();
 							form1.ajaxSubmit({type: 'post',
 								success : function(data){
 									if(ontologyCreateReg.actionMode != null) {
 										navigateUrl(data.redirect);
 									} else {
-										if (ontologyCreateJson.appId==null){
+										if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
 											$('#modal-mongohasrecords').modal('hide');
 											$('#modal-created').modal('show');
 										} else {
@@ -1663,6 +1765,71 @@ var OntologyCreateController = function() {
 		$("#mqttTopicName").on('change', function(){
 			$('#nameTopicMqtt').val($("#mqttTopic").val().startsWith("/") ? $("#mqttTopic").val() : ("/" + $("#mqttTopic").val()) + $("#mqttTopicPath").text());
 		});
+		
+		$("#allowsNotificationBpm").change( function(){
+			if($("#allowsNotificationBpm").is(":checked")){
+				var csrf_value = $("meta[name='_csrf']").attr("content");
+				var csrf_header = $("meta[name='_csrf_header']").attr("content");
+				$("#bpmNotificationTable").removeClass("hidden");
+				$.ajax({
+					url : "/controlpanel/ontologies/getBpmProcessInstances",
+					headers: {
+						[csrf_header]: csrf_value
+				    },
+					type : 'GET',
+					dataType: 'text', 
+					contentType: 'text/plain',
+					mimeType: 'text/plain',
+					async : false,
+					success : function(result) {
+						var processInstances = JSON.parse(result);
+						$('#bpmProcess').find('option').remove();
+						$('#bpmProcess').append($('<option>', {value: '', text: 'Select a process instance...'}));
+						$.each(processInstances, function(key,value){
+							$('#bpmProcess').append($('<option>', {value: value.id, text: value.key + ' - v' + value.version}));
+    					});
+    					$('#bpmProcess').selectpicker('refresh');
+						
+					},
+					error : function(data, status, er) {
+						toastr.error(er,'');
+					}
+				});
+			}else{
+				$("#bpmNotificationTable").addClass("hidden");
+			}
+		});	
+		
+		$("#bpmProcess").change( function(){
+			var csrf_value = $("meta[name='_csrf']").attr("content");
+			var csrf_header = $("meta[name='_csrf_header']").attr("content");
+			$.ajax({
+				url : "/controlpanel/ontologies/getBpmMessageEvents/" + $("#bpmProcess").val(),
+				headers: {
+					[csrf_header]: csrf_value
+			    },
+				type : 'GET',
+				dataType: 'text', 
+				contentType: 'text/plain',
+				mimeType: 'text/plain',
+				async : false,
+				success : function(result) {
+					var processInstances = JSON.parse(result);
+					$("#bpmProcessMessage").removeAttr("disabled");
+					$('#bpmProcessMessage').find('option').remove();
+					$('#bpmProcessMessage').append($('<option>', {value: '', text: 'Select a message event...'}));
+					$.each(processInstances, function(key,value){
+						$('#bpmProcessMessage').append($('<option>', {value: value.id, text: value.name}));
+					});
+					$('#bpmProcessMessage').selectpicker('refresh');
+					
+				},
+				error : function(data, status, er) {
+					toastr.error(er,'');
+				}
+			});
+			
+		});	
 
 		// INSERT MODE ACTIONS (ontologyCreateReg.actionMode = NULL )
 		if ( ontologyCreateReg.actionMode === null){
@@ -1682,6 +1849,10 @@ var OntologyCreateController = function() {
 				$("#mqttTopicName").removeClass("hidden");
 				$("#mqttTopic").val(ontologyCreateReg.mqttTopicPath + "/" + ontologyCreateReg.ontologyIdentification);
 				$("#mqttTopic").attr("readonly","readonly");
+			}
+			if(ontologyCreateReg.allowsBpmNotifications){
+				$("#bpmNotificationTable").removeClass("hidden");
+				updateBpmNotifications();
 			}
 			// if ontology has authorizations we load it!.
 			authorizationsJson = ontologyCreateReg.authorizations;
@@ -1741,7 +1912,7 @@ var OntologyCreateController = function() {
 				$.each( dataaccessesJson, function (key, object){
 					
 					if (object.userId!=null && object.userId!=''){
-						var propUserAccess = {"user": object.userId, "rule": object.rule, "idDataAccess": object.id};
+						var propUserAccess = {"userdataaccess": object.userId, "rule": object.rule, "idDataAccess": object.id};
 						
 						accessUserArr.push(propUserAccess);
 						
@@ -2497,7 +2668,7 @@ var OntologyCreateController = function() {
 				success: function(response,status){							
 					if (response.userId!=null && response.userId!=""){
 					
-						var propUserAccess = {"user": response.userId, "rule": response.rule, "idDataAccess": response.id};
+						var propUserAccess = {"userdataaccess": response.userId, "rule": response.rule, "idDataAccess": response.id};
 						
 						// remove object
 						const elementIndex = accessUserArr.findIndex(function(item) {return item.idDataAccess == response.id;});
@@ -2785,6 +2956,13 @@ var OntologyCreateController = function() {
 			else { 
 				$.alert({title: 'ALERT!', theme: 'light',  content: ontologyCreateReg.validations.base}); 
 			}
+		},
+		
+		addProcessMessageRow: function(){
+			addProcessMessageRow();
+		},
+		removeProcessMessage: function(row){
+			removeProcessMessage(row);
 		},
 
 		// CHECK FOR NON DUPLICATE PROPERTIES
@@ -3215,6 +3393,12 @@ var OntologyCreateController = function() {
 				insertRelation(srcProperty, dstOntology, dstProperty, srcPropertyPath, dstPropertyPath, validate, relationType);
 			// TODO: else alert red selections
 			
+		},
+		addBpmNotifications : function(){
+			addBpmNotifications();
+		},
+		updateBpmNotifications: function(){
+			updateBpmNotifications();
 		},
 		deleteRelation : function(object){
 			deleteRelation(object);

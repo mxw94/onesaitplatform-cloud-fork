@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.controlpanel.rest.management.category;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -54,7 +54,7 @@ import io.swagger.annotations.ApiParam;
 
 
 
-@Tag(name = "Categories management")
+@Tag(name = "Categories Management")
 @RestController
 @RequestMapping("api/categories")
 public class CategoryManagementController {

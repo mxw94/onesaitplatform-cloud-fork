@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,43 +14,43 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.Type;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "ONTOLOGY_ELASTIC")
 public class OntologyElastic extends AuditableEntityWithUUID {
 
 	private static final long serialVersionUID = 1L;
-	
 
 	public enum PatternFunctionType {
 		NONE, SUBSTR, YEAR, YEAR_MONTH, YEAR_MONTH_DAY, MONTH, DAY;
 	}
 
 	@OneToOne(cascade = CascadeType.MERGE, orphanRemoval = true, fetch = FetchType.EAGER)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@JoinColumn(name = "ONTOLOGY_ID", referencedColumnName = "ID")
 	@Getter
 	@Setter
@@ -60,63 +60,61 @@ public class OntologyElastic extends AuditableEntityWithUUID {
 	@Getter
 	@Setter
 	private Integer shards;
-	
 
 	@Column(name = "REPLICAS", columnDefinition = "integer default 0")
 	@Getter
 	@Setter
 	private Integer replicas;
-	
-	@Column(name = "CUSTOM_CONFIG")
-	@Type(type = "org.hibernate.type.BooleanType")
+
+	@Column(name = "CUSTOM_CONFIG", columnDefinition = "boolean")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@Getter
 	@Setter
 	private Boolean customConfig;
-	
-	@Column(name = "TEMPLATE_CONFIG")
-	@Type(type = "org.hibernate.type.BooleanType")
+
+	@Column(name = "TEMPLATE_CONFIG", columnDefinition = "boolean")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@Getter
 	@Setter
 	private Boolean templateConfig;
-	
+
 	@Column(name = "PATTERN_FIELD", length = 256)
 	@Getter
 	@Setter
 	private String patternField;
-	
+
 	@Column(name = "PATERN_FUNCTION", length = 255)
 	@Getter
 	@Setter
 	@NotNull
 	@Enumerated(EnumType.STRING)
 	private PatternFunctionType patternFunction = PatternFunctionType.NONE;
-	
+
 	@Column(name = "SUBSTRING_START", columnDefinition = "integer default 0")
 	@Getter
 	@Setter
 	private Integer substringStart;
-	
 
 	@Column(name = "SUBSTRING_END", columnDefinition = "integer default -1")
 	@Getter
 	@Setter
 	private Integer substringEnd;
-	
-	@Column(name = "CUSTOM_ID")
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+
+	@Column(name = "CUSTOM_ID", columnDefinition = "boolean default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@Getter
 	@Setter
 	private Boolean customIdConfig;
-	
+
 	@Column(name = "CUSTOM_ID_FIELD", length = 256)
 	@Getter
 	@Setter
 	private String idField;
-	
-	@Column(name = "ALLOW_UPSERT_BY_ID")
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+
+	@Column(name = "ALLOW_UPSERT_BY_ID", columnDefinition = "boolean default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@Getter
 	@Setter
 	private Boolean allowsUpsertById;

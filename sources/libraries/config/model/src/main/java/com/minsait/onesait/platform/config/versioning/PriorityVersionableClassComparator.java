@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,8 +20,6 @@ import java.util.regex.Pattern;
 
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
-import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
-import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -36,7 +34,7 @@ public class PriorityVersionableClassComparator implements Comparator<String> {
 
 	@Override
 	public int compare(String s1, String s2) {
-		if(isFileName) {
+		if (isFileName) {
 			s1 = getClassNameFromPath(s1);
 			s2 = getClassNameFromPath(s2);
 		}
@@ -77,16 +75,14 @@ public class PriorityVersionableClassComparator implements Comparator<String> {
 	}
 
 	private String getClassNameFromPath(String filePath) {
-		final String pattern = "^"
-				+ Tenant2SchemaMapper.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema())
-				+ "\\/([a-zA-Z]+)\\/.*$";
+		final String pattern = "^([a-zA-Z-_]+)\\/([a-zA-Z]+)\\/.*$";
 		final Pattern p = Pattern.compile(pattern);
 		final Matcher m = p.matcher(filePath);
 		String result = null;
 		if (m.matches()) {
-			result = m.group(1);
+			result = m.group(2);
 		}
-		return VersioningTxBusinessServiceImpl.SCAN_PACKAGE + "." +result;
+		return VersioningTxBusinessServiceImpl.SCAN_PACKAGE + "." + result;
 	}
 
 }

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,8 +17,8 @@ package com.minsait.onesait.platform.controlpanel.controller.restplanner;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
@@ -85,11 +85,13 @@ public class RestPlannerController {
 	private static final String CAUSE_STR = "cause";
 	private static final String ENV = "${ENV}";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@GetMapping(value = "/list", produces = "text/html")
 	public String list(Model model) {
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		User user = userService.getUser(utils.getUserId());
 		if (userService.isUserAdministrator(user))

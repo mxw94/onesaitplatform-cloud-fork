@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -40,6 +40,15 @@ public class ProjectDTO {
 	@Getter
 	private transient MultipartFile image;
 
+	public void setProjectType(String type) {
+		if(ProjectType.ENGINE.toString().equals(type)) {
+			this.type = ProjectType.ENGINE;
+		}else if (ProjectType.INTELLIGENCE.toString().equals(type)) {
+			this.type = ProjectType.INTELLIGENCE;
+		} else if (ProjectType.THINGS.toString().equals(type)) {
+			this.type = ProjectType.THINGS;
+		}
+	}
 	public void setImage(MultipartFile image) {
 		this.image = image;
 	}

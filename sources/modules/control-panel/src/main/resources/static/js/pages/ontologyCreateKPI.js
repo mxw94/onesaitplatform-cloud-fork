@@ -273,7 +273,7 @@ var OntologyCreateController = function() {
 														toastr.success(messagesForms.operations.genOpSuccess,'');
 														navigateUrl(data.redirect);
 													}else{
-														if (ontologyCreateJson.appId==null){
+														if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
 															$('#modal-created').modal('show');
 														} else {
 															navigateUrl(data.redirect);
@@ -325,7 +325,7 @@ var OntologyCreateController = function() {
 										toastr.success(messagesForms.operations.genOpSuccess,'');
 										navigateUrl(data.redirect);
 									} else {
-										if (ontologyCreateJson.appId==null){
+										if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
 											$('#modal-created').modal('show');
 										} else {
 											navigateUrl(data.redirect);

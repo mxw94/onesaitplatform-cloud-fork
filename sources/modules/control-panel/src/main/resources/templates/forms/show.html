@@ -46,14 +46,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -91,13 +91,13 @@
 									class="btn btn-primary btn-primary-delete" name="delete" value="Remove"	th:attr="onclick='deleteFormConfirmation(\'' + ${form.code} + '\');'">
 									<span th:text="#{gen.deleteBtn}" class="delete-btn-text">Delete</span>
 								</button>
-
-								<span th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId}) AND ${form?.id} != null" class="sep"></span>
 								
 								<!-- CANCEL  -->
 								<button th:attr="onclick='javascript:navigateUrlBack();'" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border"	th:value="#{gen.cancelBtn}" value="cancel">
 									<span th:text="#{gen.cancelBtn}"> Cancel </span>
 								</button>
+
+								<button th:if="${form?.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))"id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='getFormInfo(\'' + @{|${form.id}|}+ '\', \'update\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
 
 							</div>
 						</div>
@@ -202,7 +202,7 @@
 			</div>
 		</div>
 		<!-- FOOTER INCLUDE -->
-		<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+		<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 
 		<!-- PLUGINS -->
@@ -241,15 +241,42 @@
 			function navigateUrlBack() {window.location.href = backUrl;}
 			const formsBaseURLCreate = [[@{/api/forms}]]
 			const formsShow = [[@{/forms/show}]]
+			const formsUpdate = [[@{/forms/}]]
 			const form = [[${form}]]		 
 			const errorFormCreate = [[#{forms.error.create}]]
 			const errorFormFields = [[#{forms.error.create.fields}]]
 			var schema = {}
+			// REDIRECT
+			function navigateUrl(url){  window.location.href = url;	}
+			
+			function getFormInfo(id, mode) {
+				
+				const csrf_value = $("meta[name='_csrf']").attr("content");
+				const csrf_header = $("meta[name='_csrf_header']").attr("content");
+				$.ajax({
+					url: '/controlpanel/api/forms/getFormById/' + id,
+					method: 'GET',
+					headers: {
+						[csrf_header]: csrf_value
+					},
+	
+					success: function (data) {
+						let changedUrl = ''
+						changedUrl = formsUpdate + mode + '/' + data.code;
+						navigateUrl(changedUrl);
+					},
+					error: function (error) {
+						console.error('Error al realizar la llamada:', error);
+					}
+				});
+			}
+			
 			
 			if(!window.showformbase){
 				
 						window.showformbase = formsShow;
-			}		
+			}
+				
 			var deleteFormConfirmation = function (formId) {
 
 				// i18 labels

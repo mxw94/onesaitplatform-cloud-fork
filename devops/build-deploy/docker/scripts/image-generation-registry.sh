@@ -465,12 +465,12 @@ fi
 
 if [[ "$INFRA_ZEPPELIN" = true && "$(docker images -q $USERNAME/notebook 2> /dev/null)" == "" ]]; then
    echo "Apache Zeppelin image generation with Docker CLI: "
-   buildImage2 $homepath/../dockerfiles/zeppelin zeppelin $INFRA_TAG Dockerfile
+   buildImage2 $homepath/../dockerfiles/zeppelin notebook $INFRA_TAG Dockerfile
 fi
 
 if [[ "$INFRA_ZEPPELINPY3" = true && "$(docker images -q $USERNAME/notebook 2> /dev/null)" == "" ]]; then
    echo "Apache Zeppelin image generation with Docker CLI: "
-   buildImage2 $homepath/../dockerfiles/zeppelin-py3 zeppelin $INFRA_TAG Dockerfile
+   buildImage2 $homepath/../dockerfiles/zeppelin-py3 notebook $INFRA_TAG Dockerfile
 fi
 
 if [[ "$INFRA_STREAMSETS33" = true && "$(docker images -q $USERNAME/streamsets 2> /dev/null)" == "" ]]; then
@@ -598,7 +598,7 @@ if [[ "$INFRA_TELEGRAF" = true && "$(docker images -q $USERNAME/agent-metric-col
 fi
 
 if [[ "$INFRA_KEYCLOAK" = true  ]]; then
-   echo "Building default MariaDB image"
+  echo "Building default MariaDB image"
 	cd $homepath/../../../../tools/keycloak/onesaitplatform-keycloak-storage-provider
 	cp onesaitplatform-keycloak-storage-provider.jar $homepath/../../../../tools/keycloak/server/
 	cd $homepath/../../../../tools/keycloak/server
@@ -607,19 +607,24 @@ if [[ "$INFRA_KEYCLOAK" = true  ]]; then
 	cd $homepath/../../../../tools/keycloak/onesaitplatform-keycloak-storage-provider
 	rm onesaitplatform-keycloak-storage-provider.jar
 	echo "Building PostgreSQL image"
+	cd $homepath/../../../../tools/keycloak/onesaitplatform-keycloak-storage-provider
 	cp onesaitplatform-keycloak-storage-provider-psql.jar $homepath/../../../../tools/keycloak/server/
-	cd $$homepath/../../../../tools/keycloak/server
-   buildImage2 $homepath/../../../../tools/keycloak keycloak $INFRA_TAG-postgres Dockerfile
+	cd $homepath/../../../../tools/keycloak/server
+	docker build -t $USERNAME/keycloak:$INFRA_TAG-postgres .
 	rm onesaitplatform-keycloak-storage-provider-psql.jar
 	cd $homepath/../../../../tools/keycloak/onesaitplatform-keycloak-storage-provider
 	rm onesaitplatform-keycloak-storage-provider-psql.jar
 fi
 
 if [[ "$INFRA_PRESTO" = true  ]]; then
-   cd $homepath/../dockerfiles/presto/presto-server
-   buildImage2 $homepath/../dockerfiles/presto presto-server $INFRA_TAG Dockerfile
-	cd $homepath/../dockerfiles/presto/presto-metastore-server
-   buildImage2 $homepath/../dockerfiles/presto presto-metastore-server $INFRA_TAG Dockerfile
+   echo "Presto Server image generation with Docker CLI"
+   #cd $homepath/../dockerfiles/presto/presto-server
+   buildImage2 $homepath/../dockerfiles/presto/presto-server presto-server $INFRA_TAG Dockerfile
+   echo "End Presto Server image generation with Docker CLI"
+   echo "Presto Metastorage Server image generation with Docker CLI"
+   #cd $homepath/../dockerfiles/presto/presto-metastore-server
+   buildImage2 $homepath/../dockerfiles/presto/presto-metastore-server presto-metastore-server $INFRA_TAG Dockerfile
+   echo "End Presto Metastorage Server image generation with Docker CLI"
 fi
 
 if [[ "$INFRA_MLFLOW" = true && "$(docker images -q $USERNAME/modelsmanager 2> /dev/null)" == "" ]]; then

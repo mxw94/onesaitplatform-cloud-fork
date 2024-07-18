@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,21 +18,8 @@ import java.util.Base64;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -40,11 +27,27 @@ import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "DROOLS_RULE", uniqueConstraints = { @UniqueConstraint(columnNames = { "IDENTIFICATION" }),
 		@UniqueConstraint(columnNames = { "USER_ID", "SOURCE_ONTOLOGY_ID" }) })
 @Configurable
@@ -64,22 +67,22 @@ public class DroolsRule extends OPResource implements Versionable<DroolsRule> {
 
 	@Lob
 	@Column(name = "DRL", nullable = true)
-	@org.hibernate.annotations.Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	private String DRL;
 
 	// @Basic(fetch = FetchType.LAZY)
 	@Column(name = "DECISION_TABLE")
 	@Lob
-	@org.hibernate.annotations.Type(type = "org.hibernate.type.ImageType")
+//	@JdbcTypeCode(SqlTypes.LONGVARBINARY)
 	private byte[] decisionTable;
 
-	@Column(name = "TYPE", nullable = true)
+	@Column(name = "TYPE", nullable = true, columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
 	@Getter
 	@Setter
 	private Type type;
 
-	@Column(name = "EXTENSION")
+	@Column(name = "EXTENSION", columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
 	private TableExtension extension;
 
@@ -91,9 +94,9 @@ public class DroolsRule extends OPResource implements Versionable<DroolsRule> {
 	@JoinColumn(name = "SOURCE_ONTOLOGY_ID", referencedColumnName = "ID")
 	private Ontology sourceOntology;
 
-	@Column(name = "ACTIVE", nullable = false)
-	@org.hibernate.annotations.Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "ACTIVE", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	private boolean active;
 

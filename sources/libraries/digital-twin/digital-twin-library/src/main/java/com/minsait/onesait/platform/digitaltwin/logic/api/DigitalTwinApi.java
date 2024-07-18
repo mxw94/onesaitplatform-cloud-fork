@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.digitaltwin.logic.api;
 import java.util.HashMap;
 import java.util.Iterator;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.json.JSONException;
 import org.json.JSONObject;

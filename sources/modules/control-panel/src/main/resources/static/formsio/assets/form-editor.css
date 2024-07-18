@@ -4489,6 +4489,7 @@ span[role="link"] {
 }
 .help-block {
   margin: 0;
+  font-size:10px
 }
 .builder-sidebar .btn {
   white-space: normal;
@@ -4559,6 +4560,36 @@ span[role="link"] {
   background-color: transparent;
 
   border: 1px solid #1168a6 !important;
+}
+.btn-secondary:disabled {
+  color:#a7aeb2;
+  background-color:#e6e8e9;
+  border: 1px solid #e6e8e9 !important;
+}
+.btn-primary:disabled {
+  color:#a7aeb2!important;
+  background-color:#e6e8e9!important;
+  border: 1px solid #e6e8e9 !important;
+}
+.btn-danger:disabled {
+  color:#a7aeb2!important;
+  background-color:#e6e8e9!important;
+  border: 1px solid #e6e8e9 !important;
+}
+.btn-warning:disabled {
+  color:#a7aeb2!important;
+  background-color:#e6e8e9!important;
+  border: 1px solid #e6e8e9 !important;
+}
+.btn-info:disabled {
+  color:#a7aeb2!important;
+  background-color:#e6e8e9!important;
+  border: 1px solid #e6e8e9 !important;
+}
+.btn-success:disabled {
+  color:#a7aeb2!important;
+  background-color:#e6e8e9!important;
+  border: 1px solid #e6e8e9 !important;
 }
 .btn-danger {
   color: #fff;
@@ -4676,31 +4707,68 @@ span[role="link"] {
   border-radius: 1px!important;
 }
 .formio-button-message-container-show-done{
-	display: block !important;
- 	position: fixed;
+    display: block !important;
+    position: fixed;
     right: 20px;
     top: 150px;
-    border: 1px solid #2f7a35;
+    border: 1px solid #e6e8e9;
     border-radius: 2px;
-    background-color: #f3f9f3;
+    background-color: #fff;
     overflow: hidden;
     padding: 1rem;
-   transition: opacity 0.2s ease 0s;
+    z-index: 300;
+    transition: opacity .3s,transform .3s,left .3s,right .3s,top .4s,bottom .3s;
+    box-shadow: 0 0 4px rgba(5,23,36,.200000003);
+    min-width: 250px;
 }
 .formio-button-message-container-show-error{
-	display: block !important;
- 	position: fixed;
-    right: 20px;
-    top: 150px;
-    border: 1px solid #c43b3b;
-    border-radius: 2px;
-    color:#c43b3b;
-    background-color: #faf0f0;
-    overflow: hidden;
-    padding: 1rem;
-   transition: opacity 0.2s ease 0s;
+  display: block !important;
+  position: fixed;
+  right: 20px;
+  top: 150px;
+  border: 1px solid #e6e8e9;
+  border-radius: 2px;
+  background-color: #fff;
+  overflow: hidden;
+  padding: 1rem;
+  z-index: 300;
+  transition: opacity .3s,transform .3s,left .3s,right .3s,top .4s,bottom .3s;
+  box-shadow: 0 0 4px rgba(5,23,36,.200000003);
+  min-width: 250px;
 }
 .formio-button-message-container-hide{
  	display: none;
  	transition: all 0.5s ease-out;
+}
+.form-control[disabled] {
+    background-color: #e9ecef!important;
+}
+.close-button-message{
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  border: none;
+  background: transparent;
+}
+.message-icon-error-color{
+  color:#e86f6f;
+}
+.message-icon-success-color{
+  color:#45a853;
+}
+.message-icon-info-color{
+  color:#928fc2;
+}
+.message-icon-warning-color{
+  color:#c7872e;
+}
+.message-icon-title{
+  margin-top: 3px;
+  margin-left: 10px;
+  font-size: .6875rem;
+  font-weight: 400;
+}
+
+.ace_scrollbar {
+	overflow: hidden;
 }

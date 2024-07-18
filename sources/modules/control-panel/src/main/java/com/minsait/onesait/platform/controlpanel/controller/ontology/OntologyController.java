@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,6 +22,7 @@ import static tech.tablesaw.aggregate.AggregateFunctions.min;
 import static tech.tablesaw.aggregate.AggregateFunctions.stdDev;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -36,12 +37,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.transaction.Transactional;
-import javax.validation.Valid;
-
-import org.hibernate.exception.ConstraintViolationException;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +50,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
@@ -92,6 +88,7 @@ import com.minsait.onesait.platform.business.services.virtual.datasources.Virtua
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.App;
+import com.minsait.onesait.platform.config.model.BpmNotification;
 import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
@@ -124,10 +121,12 @@ import com.minsait.onesait.platform.config.repository.OntologyKPIRepository;
 import com.minsait.onesait.platform.config.repository.OntologyMqttTopicRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.config.services.app.AppService;
+import com.minsait.onesait.platform.config.services.bpm.notification.BPMNotificationService;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.datamodel.DataModelService;
 import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
 import com.minsait.onesait.platform.config.services.objectstorage.MinioObjectStorageService;
+import com.minsait.onesait.platform.config.services.objectstorage.S3ExternalService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyConfiguration;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyTimeSeriesService;
@@ -137,6 +136,7 @@ import com.minsait.onesait.platform.config.services.ontology.dto.OntologyDTO;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyKPIDTO;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyListIndexMongoConfDTO;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyPropertiesIndexConfDTO;
+import com.minsait.onesait.platform.config.services.ontology.dto.OntologyTablePaginationDTO;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyTimeSeriesServiceDTO;
 import com.minsait.onesait.platform.config.services.ontology.dto.TimescaleContinuousAggregateRequest;
 import com.minsait.onesait.platform.config.services.ontology.dto.VirtualDatasourceDTO;
@@ -148,8 +148,12 @@ import com.minsait.onesait.platform.config.services.opresource.OPResourceService
 import com.minsait.onesait.platform.config.services.templates.PlatformQuery;
 import com.minsait.onesait.platform.config.services.templates.QueryTemplateService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.virtual.bucket.VirtualBucketService;
 import com.minsait.onesait.platform.controlpanel.controller.ontology.model.sql.CreateStatementDTO;
 import com.minsait.onesait.platform.controlpanel.controller.ontology.model.sql.HistoricalOptionsDTO.FileFormat;
+import com.minsait.onesait.platform.controlpanel.helper.bpm.BpmEventMessageDto;
+import com.minsait.onesait.platform.controlpanel.helper.bpm.BpmHelper;
+import com.minsait.onesait.platform.controlpanel.helper.bpm.BpmProcessInstanceDto;
 import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.OntologyVirtualDataSourceDTO;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
@@ -160,7 +164,6 @@ import com.minsait.onesait.platform.persistence.factory.ManageDBRepositoryFactor
 import com.minsait.onesait.platform.persistence.interfaces.ManageDBRepository;
 import com.minsait.onesait.platform.persistence.mongodb.MongoNativeManageDBRepository;
 import com.minsait.onesait.platform.persistence.nebula.service.NebulaGraphService;
-import com.minsait.onesait.platform.persistence.services.BasicOpsPersistenceServiceFacade;
 import com.minsait.onesait.platform.persistence.services.QueryToolService;
 import com.minsait.onesait.platform.persistence.timescaledb.util.TimescaleDBPersistantException;
 import com.minsait.onesait.platform.quartz.services.ontologyKPI.OntologyKPIService;
@@ -169,6 +172,9 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import tech.tablesaw.aggregate.AggregateFunctions;
 import tech.tablesaw.api.ColumnType;
@@ -210,8 +216,6 @@ public class OntologyController {
 
 	@Autowired
 	private OntologyBusinessService ontologyBusinessService;
-	@Autowired
-	private BasicOpsPersistenceServiceFacade basicOpsRepository;
 
 	@Autowired
 	private UserService userService;
@@ -275,12 +279,24 @@ public class OntologyController {
 
 	@Autowired
 	OntologyMqttTopicRepository ontologyMqttTopicRepo;
-	
+
 	@Autowired
 	private TimeSeriesOntologyBusinessService timeseriesBusinessService;
-	
+
+	@Autowired
+	private BPMNotificationService bpmNotificationService;
+
+	@Autowired
+	private VirtualBucketService virtualBucketService;
+
+	@Autowired
+	private BpmHelper bpmHelper;
+
 	@Autowired
 	private OPResourceService resourceService;
+
+	@Autowired
+	private S3ExternalService externalS3Service;
 
 	private static final String ONTOLOGIES_STR = "ontologies";
 	private static final String ONTOLOGY_STR = "ontology";
@@ -323,6 +339,8 @@ public class OntologyController {
 	private static final String HISTORICAL_CATALOG = "historicalCatalog";
 	private static final String HISTORICAL_SCHEMA = "historicalSchema";
 	private static final String ONTOLOGIES_CREATEVIRTUAL = "ontologies/createvirtual";
+	private static final String ONTOLOGIES_CREATEBUCKET = "ontologies/createbucket";
+	private static final String ONTOLOGIES_CREATEGENHISTORICAL = "ontologies/creategenhistorical";
 	private static final String FILE_FORMATS = "fileFormats";
 	private static final String IS_ONTOLOGY_REST = "isOntologyRest";
 	private static final String RTDB_DATASOURCE_TYPE = "rtdbDatasourceType";
@@ -335,10 +353,22 @@ public class OntologyController {
 	private static final String MQTT_TOPIC_NAME = "mqttTopicPath";
 	private static final String TIMESERIESDB = "timeseriesdb";
 	private static final String CONNECTION = "connection";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "/controlpanel/projects/createwizard/";
+	private static final String BPM_NOTIFICATIONS = "input_notifications";
+	private static final String BPM_BPM_PROCESS = "input_bpmProcess";
+	private static final String EXTERNALS3 = "externalS3";
+	private static final String EXTERNALS3_CATALOG = "externalS3Catalog";
+	private static final String EXTERNALS3_SCHEMA = "externalS3Schema";
+	private static final String BUCKET_LIST = "bucketList";
+	private static final String BUCKET = "bucket";
 	private static final String APP_USER_ACCESS = "app_user_access";
 
 	@Value("${onesaitplatform.database.timescaledb.connectionName:op_timeseriesdb}")
 	private String timeseriesdbConnection;
+	
+	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
+	private int MAX_USERS_COMBO_BOX;
 
 	private final ObjectMapper mapper = new ObjectMapper();
 
@@ -350,13 +380,18 @@ public class OntologyController {
 			@RequestParam(required = false, name = "showAudit") Boolean showAudit,
 			@RequestParam(required = false, name = "showLog") Boolean showLog) {
 
+		final String userRole = utils.getRoleOrParent();
+		model.addAttribute("userRole", userRole);
+		final String userlogin = utils.getUserId();
+		model.addAttribute("userlogin", userlogin);
+
 		// Scaping "" string values for parameters
-		if (identification != null && identification.equals("")) {
-			identification = null;
-		}
-		if (description != null && description.equals("")) {
-			description = null;
-		}
+//		if (identification != null && identification.equals("")) {
+//			identification = null;
+//		}
+//		if (description != null && description.equals("")) {
+//			description = null;
+//		}
 		if (showOwned == null) {
 			showOwned = true;
 		}
@@ -367,10 +402,11 @@ public class OntologyController {
 			showLog = false;
 		}
 
-		final List<OntologyDTO> ontologies = ontologyConfigService.getOntologiesForList(utils.getUserId(),
-				identification, description, showOwned, showAudit, showLog);
+		// final List<OntologyDTO> ontologies =
+		// ontologyConfigService.getOntologiesForList(utils.getUserId(),
+		// identification, description, showOwned, showAudit, showLog);
 
-		model.addAttribute(ONTOLOGIES_STR, ontologies);
+		// model.addAttribute(ONTOLOGIES_STR, ontologies);
 		model.addAttribute("showOwned", showOwned);
 		model.addAttribute("showAudit", showAudit);
 		model.addAttribute("showLog", showLog);
@@ -378,10 +414,49 @@ public class OntologyController {
 		return ONTOLOGIES_LIST;
 	}
 
+	@PostMapping(value = "paginated/listOntologies")
+	public @ResponseBody OntologyTablePaginationDTO listOntologiesPageable(HttpServletRequest request, Model model) {
+
+		final Integer page = Integer.valueOf(request.getParameter("start"));
+		final Integer limit = Integer.valueOf(request.getParameter("length"));
+		final Integer draw = Integer.valueOf(request.getParameter("draw"));
+		final String filter = request.getParameter("search[value]");
+		final String columnIndex = request.getParameter("order[0][column]");
+		String columName = request.getParameter("columns[" + columnIndex + "][name]");
+		String order = request.getParameter("order[0][dir]");
+		final String identification = request.getParameter("identificationFilter");
+		final String description = request.getParameter("descriptionFilter");
+		final Boolean showOwned = Boolean.valueOf(request.getParameter("showOwnedFilter"));
+		final Boolean showAudit = Boolean.valueOf(request.getParameter("showAuditFilter"));
+		final Boolean showLog = Boolean.valueOf(request.getParameter("showLogFilter"));
+
+		if (columName == null) {
+			columName = "identification";
+		}
+		if (order == null) {
+			order = "ASC";
+		}
+
+		Integer countOntologiesList = 0;
+		final List<OntologyDTO> ontologies = ontologyConfigService.getOntologiesForListPageable(utils.getUserId(),
+				identification, description, showOwned, showAudit, showLog, filter, columName, order, page, limit);
+		countOntologiesList = ontologyConfigService.countOntologiesForListPageable(utils.getUserId(), identification,
+				description, showOwned, showAudit, showLog, filter);
+		final OntologyTablePaginationDTO ontologiesTable = new OntologyTablePaginationDTO();
+
+		ontologiesTable.setITotalRecords(countOntologiesList);
+		ontologiesTable.setITotalDisplayRecords(countOntologiesList);
+		ontologiesTable.setDraw(draw);
+		ontologiesTable.setAaData(ontologies);
+		return ontologiesTable;
+
+	}
+
 	@PostMapping("/getNamesForAutocomplete")
 	public @ResponseBody List<String> getNamesForAutocomplete() {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		return ontologyConfigService.getAllIdentificationsByUser(utils.getUserId());
 	}
@@ -521,8 +596,12 @@ public class OntologyController {
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 
-		populateForm(model);
+		// populateForm(model);
 		return ONTOLOGIES_CREATE;
 	}
 
@@ -531,7 +610,7 @@ public class OntologyController {
 	public String createWizard(Model model) {
 		Ontology ontology = (Ontology) model.asMap().get(ONTOLOGY_STR);
 		model.addAttribute(ONTOLOGY_ELASTIC_STR, getDefaultElasticValues());
-
+		model.addAttribute("users", new ArrayList<>());
 		if (ontology == null) {
 			ontology = new Ontology();
 			ontology.setPublic(false);
@@ -551,6 +630,11 @@ public class OntologyController {
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
+		}
+
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
 
 		populateForm(model);
@@ -578,12 +662,17 @@ public class OntologyController {
 	public String createAPIREST(Model model) {
 
 		model.addAttribute(ONTOLOGY_STR, new Ontology());
+		model.addAttribute("users", new ArrayList<>());
 
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
 
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 		populateFormApiRest(model);
 		return "ontologies/createapirest";
 	}
@@ -591,8 +680,10 @@ public class OntologyController {
 	@GetMapping(value = "/createvirtual", produces = "text/html")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	public String createVirtual(Model model) {
+		model.addAttribute("users", new ArrayList<>());
 		model.addAttribute(ONTOLOGY_STR, new Ontology());
 		model.addAttribute(HISTORICAL, false);
+		model.addAttribute(EXTERNALS3, false);
 		model.addAttribute(USER_BUCKET_ONTOLOGY_PATH, minioObjectStoreService.getUserBucketName(utils.getUserId()) + "/"
 				+ minioObjectStoreService.ONTOLOGIES_DIR);
 		populateFormVirtual(model);
@@ -600,6 +691,10 @@ public class OntologyController {
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
 		return ONTOLOGIES_CREATEVIRTUAL;
 	}
@@ -634,7 +729,11 @@ public class OntologyController {
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
-
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
+		
 		populateKPIForm(model);
 		return "ontologies/createkpi";
 	}
@@ -643,12 +742,15 @@ public class OntologyController {
 	public String createTimeSeries(Model model) {
 
 		model.addAttribute(ONTOLOGYTSDTO, new OntologyTimeSeriesServiceDTO());
-
+		model.addAttribute("users", new ArrayList<>());
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
-
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 		populateFormTimeseries(model);
 		return ONTOLOGIES_CREATE_TS;
 	}
@@ -698,7 +800,7 @@ public class OntologyController {
 	}
 
 	@PostMapping(value = { "/create", "/createwizard", "/createapirest", "/createvirtual", "/createhistorical",
-			"/createpresto" })
+			"/createpresto", "/createexternals3" })
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	public ResponseEntity<Map<String, String>> createOntology(Model model, @Valid Ontology ontology,
 			BindingResult bindingResult, RedirectAttributes redirect, HttpServletRequest request) {
@@ -716,10 +818,11 @@ public class OntologyController {
 
 			if (ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO) && (prestoDatasourceConfigurationService
 					.isHistoricalCatalog(config.getDatasourceCatalog())
-					|| prestoDatasourceConfigurationService.isRealtimedbCatalog(config.getDatasourceCatalog()))) {
+					|| prestoDatasourceConfigurationService.isRealtimedbCatalog(config.getDatasourceCatalog())
+					|| prestoDatasourceConfigurationService.isExternalS3Catalog(config.getDatasourceCatalog()))) {
 				ontologyConfigService.getOntologyById(config.getDatasourceTableName(), utils.getUserId());
+				ontology.setIdentification(ontology.getIdentification().toLowerCase());
 			}
-
 			ontologyBusinessService.createOntology(ontology, utils.getUserId(), config);
 
 			if (ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
@@ -734,6 +837,15 @@ public class OntologyController {
 				httpSession.setAttribute("resourceIdentificationAdded", ontology.getIdentification());
 				httpSession.removeAttribute(APP_ID);
 				response.put(REDIRECT_STR, REDIRECT_PROJECT_SHOW + projectId.toString());
+			}
+
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.ONTOLOGY.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", ontology.getIdentification());
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				response.put(REDIRECT_STR, REDIRECT_PROJECT_WIZARD);
 			}
 
 			response.put(STATUS_STR, "ok");
@@ -809,6 +921,15 @@ public class OntologyController {
 					response.put(REDIRECT_STR, REDIRECT_PROJECT_SHOW + projectId.toString());
 				}
 
+				final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+				if (projectWizardId != null) {
+					httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.ONTOLOGY.toString());
+					httpSession.setAttribute("resourceIdentificationAdded", createdOnt.getIdentification());
+					httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+					httpSession.removeAttribute(APP_WIZARD_ID);
+					response.put(REDIRECT_STR, REDIRECT_PROJECT_WIZARD);
+				}
+
 				response.put(STATUS_STR, "ok");
 				return new ResponseEntity<>(response, HttpStatus.CREATED);
 			} else {
@@ -817,6 +938,11 @@ public class OntologyController {
 				final Object projectId = httpSession.getAttribute(APP_ID);
 				if (projectId != null) {
 					response.put(REDIRECT_STR, REDIRECT_PROJECT_SHOW + projectId.toString());
+				}
+
+				final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+				if (projectWizardId != null) {
+					response.put(REDIRECT_STR, REDIRECT_PROJECT_WIZARD);
 				}
 
 				response.put(STATUS_STR, "ko");
@@ -952,7 +1078,10 @@ public class OntologyController {
 					}
 				}
 
-				final List<User> users = userService.getAllActiveUsers();
+				List<User> users = new ArrayList<>();
+				if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {					
+						users = userService.getAllActiveUsers();
+				} 
 
 				OntologyTimeSeriesServiceDTO otsDTO = new OntologyTimeSeriesServiceDTO();
 				if (ontology.getDataModel().getId().equals(TIMESERIES_DATAMODEL)) {
@@ -1004,6 +1133,17 @@ public class OntologyController {
 					model.addAttribute(MQTT_TOPIC_NAME,
 							ontologyMqttTopicRepo.findByOntology(ontology).getIdentification());
 				}
+				if (ontology.isAllowsNotificationBpm()) {
+					final List<BpmNotification> bpmNotifiations = bpmNotificationService
+							.getNotificationsByOntology(ontology);
+					if (bpmNotifiations != null && !bpmNotifiations.isEmpty()) {
+						model.addAttribute(BPM_NOTIFICATIONS, new ObjectMapper().writeValueAsString(bpmNotifiations));
+					} else {
+						model.addAttribute(BPM_NOTIFICATIONS, new ArrayList<BpmNotification>());
+					}
+					model.addAttribute(BPM_BPM_PROCESS, getBpmProcessInstances());
+				}
+
 				final OntologyElasticDTO elasticOntologyDTO = getDefaultElasticValues();
 				// InUseService
 				if (resourcesInUseService != null) {
@@ -1054,6 +1194,7 @@ public class OntologyController {
 					model.addAttribute("objId", ontologyVirtual.getObjectId());
 					model.addAttribute("objGeometry", ontologyVirtual.getObjectGeometry());
 					model.addAttribute(HISTORICAL, false);
+					model.addAttribute(EXTERNALS3, false);
 					return ONTOLOGIES_CREATEVIRTUAL;
 				}
 				if (ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
@@ -1066,6 +1207,12 @@ public class OntologyController {
 					model.addAttribute("tableName", ontologyPresto.getDatasourceTableName());
 					model.addAttribute(HISTORICAL, prestoDatasourceConfigurationService
 							.isHistoricalCatalog(ontologyPresto.getDatasourceCatalog()));
+					final Boolean isExternalS3Catalog = prestoDatasourceConfigurationService
+							.isExternalS3Catalog(ontologyPresto.getDatasourceCatalog());
+					model.addAttribute(EXTERNALS3, isExternalS3Catalog);
+					if (isExternalS3Catalog) {
+						model.addAttribute(BUCKET, ontologyPresto.getBucket().getBucket_name());
+					}
 
 					return ONTOLOGIES_CREATEPRESTO;
 				}
@@ -1107,6 +1254,8 @@ public class OntologyController {
 			}
 		} catch (final RuntimeException e) {
 			return ONTOLOGIES_CREATE;
+		} catch (final JsonProcessingException e) {
+			return ONTOLOGIES_CREATE;
 		}
 	}
 
@@ -1125,9 +1274,12 @@ public class OntologyController {
 						authorizationsDTO.add(new OntologyUserAccessDTO(authorization));
 					}
 				}
-
-				final List<User> users = userService.getAllActiveUsers();
-
+				 List<User> users = new ArrayList<>();
+					if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+							
+							users = userService.getAllActiveUsers();
+							
+						} 
 				OntologyTimeSeriesServiceDTO otsDTO = new OntologyTimeSeriesServiceDTO();
 				if (ontology.getDataModel().getId().equals(TIMESERIES_DATAMODEL)) {
 					otsDTO = ontologyTimeSeriesService.generateOntologyTimeSeriesDTO(ontology);
@@ -1197,6 +1349,7 @@ public class OntologyController {
 
 	}
 
+	@Transactional
 	@PutMapping(value = "/update/{id}")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	public ResponseEntity<Map<String, String>> updateOntology(Model model, @PathVariable("id") String id,
@@ -1214,7 +1367,7 @@ public class OntologyController {
 
 		try {
 
-			boolean hasDocuments = ontologyBusinessService.hasDocuments(ontology);
+			final boolean hasDocuments = ontologyBusinessService.hasDocuments(ontology);
 
 			final OntologyConfiguration config = new OntologyConfiguration(request);
 
@@ -1227,6 +1380,7 @@ public class OntologyController {
 				ontology.getOntologyKPI().setUser(ontologyFound.getOntologyKPI().getUser());
 				ontology.getOntologyKPI().setActive(ontologyFound.getOntologyKPI().isActive());
 				ontology.getOntologyKPI().setJobName(ontologyFound.getOntologyKPI().getJobName());
+				ontology.getOntologyKPI().setCreatedAt(ontologyFound.getOntologyKPI().getCreatedAt());
 				ontology.getOntologyKPI().setOntology(ontology);
 
 			}
@@ -1236,7 +1390,6 @@ public class OntologyController {
 			}
 
 			ontologyBusinessService.updateOntology(ontology, config, hasDocuments);
-
 			ontologyConfigService.updateOntology(ontology, utils.getUserId(), config, hasDocuments);
 
 			if (ontologyFound != null && ontologyFound.getOntologyKPI() != null
@@ -1346,7 +1499,7 @@ public class OntologyController {
 				ontologyBusinessService.deleteOntology(id, utils.getUserId());
 
 			} catch (final Exception e) {
-				if (e.getCause() instanceof ConstraintViolationException) {
+				if (e.getCause() instanceof SQLException) {
 					String apis = "";
 					String iotClients = "";
 					for (final Api api : apiRepository.findByOntology(ontology)) {
@@ -1402,9 +1555,10 @@ public class OntologyController {
 
 					}
 				}
-				
-				ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),ontology.getId());
-				
+
+				final ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),
+						ontology.getId());
+
 				model.addAttribute(APP_USER_ACCESS, resourceAccess);
 
 				final List<User> users = userService.getAllActiveUsers();
@@ -1480,10 +1634,16 @@ public class OntologyController {
 					model.addAttribute(IS_ONTOLOGY_REST, false);
 				} else if (ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
 					final OntologyPresto op = ontologyConfigService.getOntologyPrestoByOntologyId(ontology);
-					final OntologyPrestoDatasource opd = prestoDatasourceService.getPrestoDatasourceByIdentification(op.getDatasourceCatalog());
+					final OntologyPrestoDatasource opd = prestoDatasourceService
+							.getPrestoDatasourceByIdentification(op.getDatasourceCatalog());
 					model.addAttribute(RTDB_DATASOURCE_TYPE, opd.getType());
 					model.addAttribute(CONNECTION, op.getDatasourceCatalog());
 					model.addAttribute(IS_ONTOLOGY_REST, false);
+					if (prestoDatasourceConfigurationService.isExternalS3Catalog(op.getDatasourceCatalog())) {
+						model.addAttribute(BUCKET, op.getBucket().getBucket_name());
+					} else {
+						model.addAttribute(BUCKET, "");
+					}
 				} else if (ontology.getRtdbDatasource().equals(RtdbDatasource.NEBULA_GRAPH)) {
 					model.addAttribute(IS_ONTOLOGY_REST, false);
 					model.addAttribute("nebulaTags", nebulaGraphService.getTags(ontology.getIdentification()));
@@ -1505,13 +1665,18 @@ public class OntologyController {
 					}
 					model.addAttribute("listIndex", listIndex);
 				}
+				if (ontology.isAllowsNotificationBpm()) {
+					final List<BpmNotification> bpmNotifications = bpmNotificationService
+							.getNotificationsByOntology(ontology);
+					model.addAttribute(BPM_NOTIFICATIONS, mapper.writeValueAsString(bpmNotifications));
+				}
 				return "ontologies/show";
 
 			} else {
 				utils.addRedirectMessage("ontology.notfound.error", redirect);
 				return REDIRECT_ONTOLOGIES_LIST;
 			}
-		} catch (final OntologyServiceException e) {
+		} catch (final OntologyServiceException | JsonProcessingException e) {
 			return REDIRECT_ONTOLOGIES_LIST;
 		}
 	}
@@ -1528,6 +1693,24 @@ public class OntologyController {
 			}
 		} catch (final OntologyServiceException e) {
 			return null;
+		}
+	}
+
+	@GetMapping("/getBpmProcessInstances")
+	public @ResponseBody List<BpmProcessInstanceDto> getBpmProcessInstances() {
+		try {
+			return bpmHelper.getProcessInstance();
+		} catch (final OntologyServiceException e) {
+			return new ArrayList<BpmProcessInstanceDto>();
+		}
+	}
+
+	@GetMapping("/getBpmMessageEvents/{process}")
+	public @ResponseBody List<BpmEventMessageDto> getBpmMesagessEvents(@PathVariable("process") String process) {
+		try {
+			return bpmHelper.getEventMessages(process);
+		} catch (final OntologyServiceException e) {
+			return new ArrayList<BpmEventMessageDto>();
 		}
 	}
 
@@ -1890,7 +2073,8 @@ public class OntologyController {
 
 				if (datasource.equals(RtdbDatasource.PRESTO.toString())
 						&& (prestoDatasourceConfigurationService.isHistoricalCatalog(database)
-								|| prestoDatasourceConfigurationService.isRealtimedbCatalog(database))) {
+								|| prestoDatasourceConfigurationService.isRealtimedbCatalog(database)
+								|| prestoDatasourceConfigurationService.isExternalS3Catalog(database))) {
 					final List<String> ontologies = ontologyConfigService
 							.getAllIdentificationsByUser(utils.getUserId());
 
@@ -1929,7 +2113,8 @@ public class OntologyController {
 			} else {
 				if (datasource.equals(RtdbDatasource.PRESTO.toString())
 						&& (prestoDatasourceConfigurationService.isHistoricalCatalog(database)
-								|| prestoDatasourceConfigurationService.isRealtimedbCatalog(database))) {
+								|| prestoDatasourceConfigurationService.isRealtimedbCatalog(database)
+								|| prestoDatasourceConfigurationService.isExternalS3Catalog(database))) {
 					final List<String> ontologies = ontologyConfigService
 							.getAllIdentificationsByUser(utils.getUserId());
 
@@ -2230,6 +2415,15 @@ public class OntologyController {
 			httpSession.setAttribute("resourceIdentificationAdded", ontology.getIdentification());
 			httpSession.removeAttribute(APP_ID);
 			response.put(REDIRECT_STR, REDIRECT_PROJECT_SHOW + projectId.toString());
+		}
+
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.ONTOLOGY.toString());
+			httpSession.setAttribute("resourceIdentificationAdded", ontology.getIdentification());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
+			response.put(REDIRECT_STR, REDIRECT_PROJECT_WIZARD);
 		}
 
 		response.put(STATUS_STR, "ok");
@@ -2551,6 +2745,38 @@ public class OntologyController {
 		}
 		model.addAttribute(ONTOLOGY_STR, new Ontology());
 		model.addAttribute(HISTORICAL, true);
+		model.addAttribute(EXTERNALS3, false);
+		model.addAttribute(FILE_FORMATS, FileFormat.values());
+		populateFormHistorical(model);
+		populateFormPresto(model);
+
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
+		return ONTOLOGIES_CREATEVIRTUAL;
+	}
+
+	@GetMapping(value = "/createbucket", produces = "text/html")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
+	public String createBucket(Model model, RedirectAttributes redirect) {
+		/*
+		 * if (!serviceStatusBean.isMinIOActive()) {
+		 * redirect.addFlashAttribute(MODULE_NOT_ACTIVE_KEY,
+		 * messageSource.getMessage("service.minio.down", null,
+		 * LocaleContextHolder.getLocale())); return "redirect:/ontologies/create"; }
+		 */
+		if (!serviceStatusBean.isPrestoActive()) {
+			redirect.addFlashAttribute(MODULE_NOT_ACTIVE_KEY,
+					messageSource.getMessage("service.presto.down", null, LocaleContextHolder.getLocale()));
+			return "redirect:/ontologies/create";
+		}
+		model.addAttribute(ONTOLOGY_STR, new Ontology());
+		model.addAttribute(HISTORICAL, true);
 		model.addAttribute(FILE_FORMATS, FileFormat.values());
 		populateFormHistorical(model);
 		populateFormPresto(model);
@@ -2560,7 +2786,7 @@ public class OntologyController {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
 
-		return ONTOLOGIES_CREATEVIRTUAL;
+		return ONTOLOGIES_CREATEBUCKET;
 	}
 
 	@PostMapping(value = "/uploadHistoricalFile")
@@ -2599,6 +2825,14 @@ public class OntologyController {
 				httpSession.removeAttribute(APP_ID);
 				response.put(REDIRECT_STR, REDIRECT_PROJECT_SHOW + projectId.toString());
 			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.ONTOLOGY.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", ontology);
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				response.put(REDIRECT_STR, REDIRECT_PROJECT_WIZARD);
+			}
 
 			response.put(STATUS_STR, "ok");
 			return new ResponseEntity<>(response, HttpStatus.CREATED);
@@ -2621,7 +2855,7 @@ public class OntologyController {
 			try {
 				ontologyBusinessService.deleteOntologyAndData(id, utils.getUserId(), deleteData);
 			} catch (final Exception e) {
-				if (e.getCause() instanceof ConstraintViolationException) {
+				if (e.getCause() instanceof SQLException) {
 					String apis = "";
 					String iotClients = "";
 					for (final Api api : apiRepository.findByOntology(ontology)) {
@@ -2727,6 +2961,7 @@ public class OntologyController {
 	@GetMapping(value = "/createpresto", produces = "text/html")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	public String createPresto(Model model, RedirectAttributes redirect) {
+		model.addAttribute("users", new ArrayList<>());
 		if (!serviceStatusBean.isPrestoActive()) {
 			redirect.addFlashAttribute(MODULE_NOT_ACTIVE_KEY,
 					messageSource.getMessage("service.presto.down", null, LocaleContextHolder.getLocale()));
@@ -2741,16 +2976,22 @@ public class OntologyController {
 		ontology.setDataModel(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME));
 		model.addAttribute(ONTOLOGY_STR, ontology);
 		model.addAttribute(HISTORICAL, false);
+		model.addAttribute(EXTERNALS3, false);
 		populateFormPresto(model);
 
 		final List<String> catalogList = prestoDatasourceService.getPrestoCatalogsByUser(utils.getUserId());
 		model.addAttribute("catalogs",
 				catalogList.stream().filter(s -> !prestoDatasourceConfigurationService.isHistoricalCatalog(s))
+						.filter(s -> !prestoDatasourceConfigurationService.isExternalS3Catalog(s))
 						.collect(Collectors.toList()));
 
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
 
 		return ONTOLOGIES_CREATEPRESTO;
@@ -2797,12 +3038,24 @@ public class OntologyController {
 	public String bulkCreation(Model model) {
 
 		final User user = userService.getUser(utils.getUserId());
-		final List<OntologyVirtualDatasource> datasources = virtualDatasourceService.getAllDatasourcesByUser(user).stream()
-				.filter(ovd -> !ovd.getIdentification().equals(timeseriesdbConnection)).collect(Collectors.toList());
-		final List<User> users = userService.getAllActiveUsers();
+		final List<OntologyVirtualDatasource> datasources = virtualDatasourceService.getAllDatasourcesByUser(user)
+				.stream().filter(ovd -> !ovd.getIdentification().equals(timeseriesdbConnection))
+				.collect(Collectors.toList());
+		List<User> users = new ArrayList<>();
+		if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {					
+				users = userService.getAllActiveUsers();
+		} 
 		model.addAttribute("datasources", datasources);
 		model.addAttribute("users", users);
 
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 		return ONTOLOGIES_BULK_CREATE;
 	}
 
@@ -2826,5 +3079,63 @@ public class OntologyController {
 			return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
 
 		}
+	}
+
+	@GetMapping(value = "/createexternals3", produces = "text/html")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
+	public String createExternalS3(Model model, RedirectAttributes redirect) {
+		if (!externalS3Service.isAlive()) {
+			redirect.addFlashAttribute(MODULE_NOT_ACTIVE_KEY,
+					messageSource.getMessage("service.external.s3.down", null, LocaleContextHolder.getLocale()));
+			return "redirect:/ontologies/create";
+		}
+
+		if (!serviceStatusBean.isPrestoActive()) {
+			redirect.addFlashAttribute(MODULE_NOT_ACTIVE_KEY,
+					messageSource.getMessage("service.presto.down", null, LocaleContextHolder.getLocale()));
+			return "redirect:/ontologies/create";
+		}
+		model.addAttribute(ONTOLOGY_STR, new Ontology());
+		model.addAttribute(HISTORICAL, false);
+		model.addAttribute(EXTERNALS3, true);
+		model.addAttribute(FILE_FORMATS, FileFormat.values());
+		populateFormExternalS3(model);
+		populateFormPresto(model);
+
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+
+		return ONTOLOGIES_CREATEVIRTUAL;
+	}
+
+	@GetMapping(value = "/creategenhistorical", produces = "text/html")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
+	public String createGenHistorical(Model model, RedirectAttributes redirect) {
+		return ONTOLOGIES_CREATEGENHISTORICAL;
+	}
+
+	private void populateFormExternalS3(Model model) {
+		model.addAttribute(DATA_MODELS_STR, ontologyConfigService.getEmptyBaseDataModel());
+		model.addAttribute(DATA_MODEL_TYPES_STR, ontologyConfigService.getAllDataModelTypes());
+		model.addAttribute(RTDBS, ontologyConfigService.getDatasources());
+		model.addAttribute("fieldTypes", ontologyBusinessService.getStringSupportedFieldDataTypes());
+		model.addAttribute("constraintTypes", ontologyBusinessService.getStringSupportedConstraintTypes());
+
+		final List<VirtualDatasourceDTO> dsList = new ArrayList<>();
+		final VirtualDatasourceDTO virtualDatasourceDTO = new VirtualDatasourceDTO(RtdbDatasource.PRESTO.toString(),
+				"");
+		dsList.add(virtualDatasourceDTO);
+		model.addAttribute("datasources", dsList);
+
+		final List<String> dbList = ontologyBusinessService
+				.getDatabasesFromDatasource(RtdbDatasource.PRESTO.toString());
+		model.addAttribute("databases", dbList);
+		model.addAttribute("collections", new ArrayList<String>());
+		model.addAttribute(EXTERNALS3_CATALOG, prestoDatasourceConfigurationService.getExternalS3Catalog());
+		model.addAttribute(EXTERNALS3_SCHEMA, prestoDatasourceConfigurationService.getExternalS3Schema());
+
+		model.addAttribute(BUCKET_LIST, virtualBucketService.getVirtualBucketsByUser(utils.getUserId()));
 	}
 }

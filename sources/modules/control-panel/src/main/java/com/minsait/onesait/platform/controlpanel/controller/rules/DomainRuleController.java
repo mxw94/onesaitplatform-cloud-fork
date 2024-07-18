@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
@@ -81,11 +81,13 @@ public class DomainRuleController {
 	private static final String REDIRECT_RULEDOMAINS = "redirect:/rule-domains/";
 	private static final String PATH_TO_RULES = "src/main/resources/rules/";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@GetMapping("list")
 	public String list(Model model) {
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		final DroolsRuleDomain domain = droolsRuleService.getUserDomain(utils.getUserId());
 		if (domain == null) {

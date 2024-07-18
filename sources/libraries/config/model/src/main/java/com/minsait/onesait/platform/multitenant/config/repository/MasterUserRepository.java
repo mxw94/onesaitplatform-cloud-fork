@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,8 +19,6 @@ import static com.minsait.onesait.platform.multitenant.config.repository.MasterU
 import java.util.Date;
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
@@ -28,6 +26,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
 import com.minsait.onesait.platform.multitenant.config.model.MasterUserLazy;
@@ -98,15 +97,8 @@ public interface MasterUserRepository extends JpaRepository<MasterUser, String> 
 
 	@Query("SELECT u FROM MasterUserLazy u WHERE u.userId= :userId")
 	public MasterUserLazy findLazyByUserId(@Param("userId") String userId);
-
-	@Query(value = "SELECT u.user_id, u.email, u.full_name, u.role_id, u.created_at, u.updated_at, u.date_deleted, u.active, u.extra_fields, "
-			+ "u.avatar, t.name, mu.failed_attemps, mu.last_login, mu.last_pswd_update, mu.reset_pass "
-			+ "FROM onesaitplatform_master_config.master_user mu JOIN onesaitplatform_config.user u ON mu.user_id=u.user_id  JOIN tenant t ON mu.tenant_id = t.id", nativeQuery = true)
-	public List<?> findAllLazy();
-
-	@Query(value = "SELECT u.user_id, u.email, u.full_name, u.role_id, u.created_at, u.updated_at, u.date_deleted, u.active, u.extra_fields, "
-			+ "u.avatar, t.name, mu.failed_attemps, mu.last_login, mu.last_pswd_update, mu.reset_pass "
-			+ "FROM onesaitplatform_master_config.master_user mu INNER JOIN onesaitplatform_config.user u ON mu.user_id=u.user_id  JOIN tenant t ON mu.tenant_id = t.id", nativeQuery = true)
-	public List<?> findAllLazyPSQL();
+	
+	@Query(value = "SELECT mu FROM MasterUser mu WHERE mu.userId IN :userId")
+	public List<MasterUser> getUserTenant( @Param("userId") List<String> userId);
 
 }

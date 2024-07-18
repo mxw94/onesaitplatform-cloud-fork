@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -24,7 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -154,6 +154,7 @@ public class OntologyDTOConverter {
 		}
 		ontology.setAllowsCreateNotificationTopic(ontologyCreate.isAllowsCreateNotificationTopic());
 		ontology.setContextDataEnabled(ontologyCreate.isContextDataEnabled());
+		ontology.setAllowsNotificationBpm(ontologyCreate.isAllowsNotificationBpm());
 		return ontology;
 	}
 

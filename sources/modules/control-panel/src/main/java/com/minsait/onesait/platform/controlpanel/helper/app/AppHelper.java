@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -58,7 +58,7 @@ public class AppHelper {
     @Value("${onesaitplatform.controlpanel.realms.max.users.app.assign.table:100}")
 	private int MAX_USERS_IN_APP_TABLE;
 
-    @Value("${onesaitplatform.controlpanel.realms.max.users.combo:50}")
+    @Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
 	private int MAX_USERS_COMBO_BOX;
 
 	@Autowired

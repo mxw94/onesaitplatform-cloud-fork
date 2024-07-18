@@ -1,5 +1,5 @@
 #FROM maven:3.5.3-jdk-8-alpine
-FROM onesaitplatform/baseimage:latest-17
+FROM onesaitplatform/baseimage:latest-17-319
 
 # metadata
 LABEL module.maintainer="onesaitplatform@indra.es" \
@@ -171,20 +171,11 @@ ENV JAVA_OPTS="$JAVA_OPTS -Xms1G -Xmx3G -XX:+ExitOnOutOfMemoryError -XX:+HeapDum
     LDAP_GROUP_OF_NAMES_ATT="" \
     LDAP_ROLES_MEMBER_ATT="" \
     LDAP_ADMIN_WHITELIST=administrator,admin \
-    JKS_URI=saml.jks \
-    JKS_PASS=pass \
-    KEY_ALIAS=pass \
-    KEY_PASS=keypass \
-    AD_ADMIN_USERID=administrator \
-    IDP_METADATA=url.xml \
-    ENTITY_ID=entityid \
-    ENTITY_URL=https://${SERVER_NAME} \
     STREAMSETS_SDC_VERSION=3.10.0 \
     TWOFA_ENABLED=false \
     CONFIGDB_ACL_ENABLED=false \
     CONFIGDB_ACL_LIST=administrator,analytics,dataviewer,demo_developer,demo_user,developer,operations,partner,sysadmin,user \
 	CONFIGDB_DRIVER=com.mysql.cj.jdbc.Driver \
-	CONFIGDB_DIALECT=org.hibernate.dialect.MySQL5InnoDBDialect \
 	SCHEDULERDBBDRIVER=com.mysql.cj.jdbc.Driver \
 	SCHEDULERDBBDIALECT=org.hibernate.dialect.MySQL5Dialect \
     DS_TIME_BETWEEN_EVICTION_RUNS_MILLIS=10000 \
@@ -277,8 +268,12 @@ ENV JAVA_OPTS="$JAVA_OPTS -Xms1G -Xmx3G -XX:+ExitOnOutOfMemoryError -XX:+HeapDum
 	OTEL_METRICS_EXPORTER=none \
 	GRAVITEE_MIGRATE=false \
     GRAVITEE_VERSION=3.3 \
+	STATIC_RESOURCES_CACHE_MINUTES=60 \
 	WEBPROJECT_MAXSIZE=60000000 \
-	STATIC_RESOURCES_CACHE_MINUTES=60
+	KUBERNETES_INIT=false \
+	KUBERNETES_PLATFORM_PATH=/var/log/platform-logs \
+	KUBERNETES_LOG_LINES=40 \
+	GRAVITEE_ILM_AGE=15d
 
 
 COPY docker-entrypoint.sh /usr/local/bin/

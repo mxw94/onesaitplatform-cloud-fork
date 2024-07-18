@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,19 +14,21 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.Lob;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -36,6 +38,7 @@ import lombok.ToString;
 @Setter
 @ToString(exclude = { "file" })
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "EMAIL", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
 public class Email extends OPResource {
 
@@ -47,7 +50,7 @@ public class Email extends OPResource {
 	@Basic(fetch = FetchType.LAZY)
 	@Column(name = "FILE")
 	@Lob
-	@Type(type = "org.hibernate.type.ImageType")
+//	@JdbcTypeCode(SqlTypes.LONGVARBINARY)
 	private byte[] file;
 
 	public String fileName() {

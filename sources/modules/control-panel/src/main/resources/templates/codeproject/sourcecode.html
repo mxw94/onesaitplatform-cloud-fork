@@ -38,12 +38,12 @@
 	<!-- MAIN PAGE WRAPPER -->
 	<div class="page-wrapper">
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"	class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}"	class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"></div>
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment"	class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}"	class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		<!-- BEGIN CONTENT -->
 		<div class="page-content-wrapper">
@@ -121,7 +121,7 @@
 		</div>
 	</div>
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 			
 		
 	<!-- Modal error -->
@@ -164,10 +164,10 @@
 	<!-- PLUGINS -->
 	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}" ></script>
 	<script th:src="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker.min.js}" ></script>
-	<script th:src="@{/static/vendor/git-editor/git-editor.umd.js}"></script>
+	<script th:src="@{/static/vendor/git-editor-plus/git-editor.umd.js}"></script>
 	
 	<script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
-	<script th:src="@{/static/vendor/git-editor/git-editor.umd.js}"></script>
+	<script th:src="@{/static/vendor/git-editor-plus/git-editor.umd.js}"></script>
 	
 		
 	<!-- MONACO EDITOR-->

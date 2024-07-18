@@ -1,4 +1,5 @@
 import Component from '../_classes/component/Component';
+import { eachComponent } from '../../utils/utils';
 import _ from 'lodash';
 
 export default class HTMLComponent extends Component {
@@ -84,7 +85,33 @@ export default class HTMLComponent extends Component {
   }
 
   render() {
+    this.executeInitialLogicHtml();
     return super.render(this.renderContent());
+  }
+
+  executeInitialLogicHtml() {
+    var that = this;
+    if (typeof that.component.initialLogic !== 'undefined') {
+      setTimeout(function() {
+        const form = that.getRoot();
+        const flattened = {};
+        const components = {};
+        if (window.attachMode === 'builder') return;
+        if (form) {
+          eachComponent(form.components, (componentWrapper, path) => {
+            const component = componentWrapper.component || componentWrapper;
+            flattened[path] = component;
+            components[component.key] = component;
+          }, true);
+          that.evaluate(that.component.initialLogic, {
+            form,
+            flattened,
+            components
+          });
+          that.triggerChange();
+        }
+      }, 1);
+    }
   }
 
   attach(element) {

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,27 +14,29 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "THEMES")
 public class Themes extends AuditableEntity {
 
@@ -46,8 +48,8 @@ public class Themes extends AuditableEntity {
 	}
 
 	@Id
-	@GeneratedValue(generator = "uuid")
-	@GenericGenerator(name = "uuid", strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
+	@GeneratedValue(generator = "uuid", strategy=GenerationType.UUID)
+//	@GenericGenerator(name = "uuid", strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
 	@Column(name = "ID", length = 50)
 	@Getter
 	@Setter
@@ -62,15 +64,16 @@ public class Themes extends AuditableEntity {
 	@Column(name = "JSON", nullable = false)
 	@NotNull
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@JsonRawValue
 	@Getter
 	@Setter
 	private String json;
 
-	@Column(name = "ACTIVE", nullable = false)
-	@Type(type = "org.hibernate.type.NumericBooleanType")
-	@ColumnDefault("0")
+	@Column(name = "ACTIVE", nullable = false, columnDefinition = "boolean not null default false")
+//	@Convert(converter = NumericBooleanConverter.class)
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("0")
 	@NotNull
 	@Getter
 	@Setter

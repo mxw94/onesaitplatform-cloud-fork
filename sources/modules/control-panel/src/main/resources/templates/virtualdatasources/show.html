@@ -61,14 +61,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -117,7 +117,7 @@
 									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/virtualdatasources/list} + '\');'" th:value="#{gen.cancelBtn}" ><span th:text="#{gen.cancelBtn}"> Cancel</span></button>
 
 									<!-- UPDATE -->
-									<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${datasource.user.userId} OR ${app_user_access.name()} =='MANAGE'" id="updateBtn" type="button" class="btn btn-primary btn-primary-save" name="update" th:attr="onclick='javascript:navigateUrl(\'' + @{|/virtualdatasources/update/${datasource.id}/|} + '\');'" th:value="#{gen.editBtn}" ><span th:text="#{gen.editBtn}"> Edit</span></button>
+									<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${datasource.user.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE')" id="updateBtn" type="button" class="btn btn-primary btn-primary-save" name="update" th:attr="onclick='javascript:navigateUrl(\'' + @{|/virtualdatasources/update/${datasource.id}/|} + '\');'" th:value="#{gen.editBtn}" ><span th:text="#{gen.editBtn}"> Edit</span></button>
 								</div>
 							</div>
 						</div>
@@ -210,7 +210,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

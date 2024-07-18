@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,33 +14,37 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "NOTEBOOK_USER_ACCESS", uniqueConstraints = {
 		@UniqueConstraint(columnNames = { "NOTEBOOK_ID", "USER_ID" }) })
 @Configurable
 public class NotebookUserAccess extends AuditableEntityWithUUID {
-	
+
 	private static final long serialVersionUID = 1L;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@JoinColumn(name = "NOTEBOOK_USER_ACCESS_TYPE_ID", referencedColumnName = "ID", nullable = false)
 	@Getter
 	@Setter
@@ -54,41 +58,41 @@ public class NotebookUserAccess extends AuditableEntityWithUUID {
 	private Notebook notebook;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID", nullable = false)
 	@Getter
 	@Setter
 	private User user;
-	
-	
+
 	@Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof NotebookUserAccess )) return false;
-        NotebookUserAccess that = (NotebookUserAccess) o;
-        return getNotebookUserAccessType() != null && 
-        		getNotebookUserAccessType().equals(that.getNotebookUserAccessType()) &&
-        		getNotebook() != null  &&
-        		getNotebook().equals(that.getNotebook()) &&
-        		getUser() != null &&
-        		getUser().equals(that.getUser());
-    }
-	
-    @Override
-    public int hashCode() {
-    	return java.util.Objects.hash(getNotebookUserAccessType(), getNotebook(), getUser());
-    }
-    
-    @Override
-    public String toString() {
-    	String space = "-";
-    	StringBuilder sb = new StringBuilder();
-    	sb.append(getNotebook());
-    	sb.append(space);
-    	sb.append(getUser());
-    	sb.append(space);
-    	sb.append(getNotebookUserAccessType());
-    	return sb.toString();
-    }
+	public boolean equals(Object o) {
+		if (this == o) {
+			return true;
+		}
+		if (!(o instanceof NotebookUserAccess)) {
+			return false;
+		}
+		final NotebookUserAccess that = (NotebookUserAccess) o;
+		return getNotebookUserAccessType() != null
+				&& getNotebookUserAccessType().equals(that.getNotebookUserAccessType()) && getNotebook() != null
+				&& getNotebook().equals(that.getNotebook()) && getUser() != null && getUser().equals(that.getUser());
+	}
+
+	@Override
+	public int hashCode() {
+		return java.util.Objects.hash(getNotebookUserAccessType(), getNotebook(), getUser());
+	}
+
+	@Override
+	public String toString() {
+		final String space = "-";
+		final StringBuilder sb = new StringBuilder();
+		sb.append(getNotebook());
+		sb.append(space);
+		sb.append(getUser());
+		sb.append(space);
+		sb.append(getNotebookUserAccessType());
+		return sb.toString();
+	}
 
 }

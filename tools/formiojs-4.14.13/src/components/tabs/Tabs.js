@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import { eachComponent } from '../../utils/utils';
 import NestedComponent from '../_classes/nested/NestedComponent';
 
 export default class TabsComponent extends NestedComponent {
@@ -82,7 +83,7 @@ export default class TabsComponent extends NestedComponent {
   }
 
   render() {
-    return super.render(this.renderTemplate(
+    var rend = super.render(this.renderTemplate(
       'tab',
       {
         tabKey: this.tabKey,
@@ -95,6 +96,8 @@ export default class TabsComponent extends NestedComponent {
         this.options.flatten || this.options.pdf ? 'flat' : null
       ),
     ));
+    this.executeInitialLogicTabs();
+    return rend;
   }
 
   attach(element) {
@@ -135,7 +138,7 @@ export default class TabsComponent extends NestedComponent {
     }
 
     this.currentTab = index;
-
+    this.executeLogic(index);
     _.each(this.refs[this.tabKey], (tab) => {
       this.removeClass(tab, 'formio-tab-panel-active');
       tab.style.display = 'none';
@@ -158,6 +161,54 @@ export default class TabsComponent extends NestedComponent {
       this.addClass(this.refs[this.tabLinkKey][index], 'formio-tab-link-active');
     }
     this.triggerChange();
+  }
+
+  executeLogic(index) {
+    const form = this.getRoot();
+    const flattened = {};
+    const components = {};
+    eachComponent(form.components, (componentWrapper, path) => {
+      const component = componentWrapper.component || componentWrapper;
+      flattened[path] = component;
+      components[component.key] = component;
+    }, true);
+     this.evaluate(this.component.components[index].custom, {
+      form,
+      flattened,
+      components
+    });
+    this.triggerChange();
+  }
+
+  executeInitialLogicTabs() {
+    var that = this;
+    setTimeout(function() {
+      if (typeof that.component.initialLogic !== 'undefined') {
+        const form = that.getRoot();
+        const flattened = {};
+        const components = {};
+        if (window.attachMode === 'builder') {
+          Array.from(document.getElementsByClassName('nav nav-tabs card-header-tabs')).forEach(elem => elem.style.display = 'flex');
+          return;
+        }
+        if (form && typeof that.component !== 'undefined') {
+          eachComponent(form.components, (componentWrapper, path) => {
+            const component = componentWrapper.component || componentWrapper;
+            flattened[path] = component;
+            components[component.key] = component;
+          }, true);
+          if (typeof that.component.initialLogic !== 'undefined') {
+            that.evaluate(that.component.initialLogic, {
+              form,
+              flattened,
+              components
+            });
+            // that.triggerChange();
+          }
+        }
+      }
+      Array.from(document.getElementsByClassName('nav nav-tabs card-header-tabs')).forEach(elem => elem.style.display = 'flex');
+    }, 1000);
   }
 
   beforeFocus(component) {

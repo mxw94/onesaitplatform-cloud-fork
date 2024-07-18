@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -47,8 +47,7 @@ public class VersioningIOServiceImpl implements VersioningIOService {
 	private VersioningRepositoryFacade versioningRepositoryFacade;
 
 	private static final List<String> nonProcessableDirectories = List.of("bundle_extras");
-	private static final List<String> nonProcessableFiles = List.of(".zip", "bundle.metainf", "README.md",
-			"bundle.png");
+	private static final List<String> nonProcessableFiles = List.of("bundle.metainf", "README.md", "bundle.png");
 
 	@Override
 	public <T> void serializeToFileSystem(Versionable<T> versionable) {
@@ -221,11 +220,11 @@ public class VersioningIOServiceImpl implements VersioningIOService {
 	}
 
 	private boolean isFileExcluded(String f) {
-		return nonProcessableFiles.stream().anyMatch(s -> f.contains(s));
+		return nonProcessableFiles.stream().anyMatch(s -> f.contains(s) || f.endsWith(".zip"));
 	}
 
 	private boolean isDirectoryExcluded(String d) {
-		return nonProcessableFiles.stream().anyMatch(s -> d.contains(s));
+		return nonProcessableDirectories.stream().anyMatch(s -> d.contains(s));
 	}
 
 	@Override

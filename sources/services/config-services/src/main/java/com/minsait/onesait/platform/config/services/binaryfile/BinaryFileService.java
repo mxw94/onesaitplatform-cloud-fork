@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,6 +15,7 @@
 package com.minsait.onesait.platform.config.services.binaryfile;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.model.BinaryFile;
@@ -72,4 +73,16 @@ public interface BinaryFileService {
 	long countFiles(User user, Boolean showAuditFiles);
 
 	public List<BinaryFile> getAllFilesFiltered(User user, String fileName, String fileId, String fileExt, String metaData, String owner, Boolean showAuditFiles);
+
+	public List<BinaryFile> getAllFilesPageable(User user, Boolean showAuditFiles, String filter,
+			String columName, String order, Integer page, Integer limit);
+
+	List<BinaryFile> getAllFilesFilteredPageable(User user, String fileName, String fileId, String fileExt,
+			String metaData, String owner, Boolean showAuditFiles, String filter, String columName, String order,
+			Integer page, Integer limit);
+
+	public Integer countFilesPageable(User userlogged, Boolean showAuditFiles, String filter);
+
+	Integer countGetAllFilesFilteredPageable(User user, String fileName, String fileId, String fileExt, String metaData,
+			String owner, Boolean showAuditFiles, String filter);
 }

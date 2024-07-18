@@ -4,7 +4,7 @@
 // For latest version use empty string
 class CDN {
   constructor(baseUrl) {
-    this.baseUrl = baseUrl || 'https://cdn.form.io';
+    this.baseUrl = baseUrl || 'https://lab.onesaitplatform.com/controlpanel/static/formsio/libs';
     this.overrides = {};
     this.libs = {
       'ace': '1.4.12',

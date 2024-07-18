@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,28 +14,30 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EntityListeners;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "PROCESS_OPERATION")
-@EntityListeners(AuditEntityListener.class)
 @ToString
 public class ProcessOperation extends AuditableEntityWithUUID implements Comparable<ProcessOperation> {
 
@@ -44,16 +46,18 @@ public class ProcessOperation extends AuditableEntityWithUUID implements Compara
 	public enum Type {
 		INSERT, UPDATE, DELETE, QUERY;
 	}
-
+	
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@JoinColumn(name = "PROCESS_TRACE_ID", referencedColumnName = "ID", nullable = false)
 	@Getter
 	@Setter
 	private ProcessTrace processTraceId;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@JoinColumn(name = "ONTOLOGY_ID", referencedColumnName = "ID", nullable = true)
 	@Getter
 	@Setter
@@ -91,8 +95,9 @@ public class ProcessOperation extends AuditableEntityWithUUID implements Compara
 
 	@Override
 	public int compareTo(ProcessOperation op) {
-		if (op == null)
+		if (op == null) {
 			return -1;
+		}
 
 		return this.position.compareTo(op.getPosition());
 	}

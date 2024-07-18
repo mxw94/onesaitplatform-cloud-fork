@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,15 +14,12 @@
  */
 package com.minsait.onesait.platform.controlpanel.controller.dataflow;
 
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.ClientErrorException;
 import javax.ws.rs.NotAuthorizedException;
@@ -30,7 +27,9 @@ import javax.ws.rs.NotFoundException;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -55,6 +54,8 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.minsait.onesait.platform.config.model.DataflowInstance;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.PipelineUserAccess;
@@ -63,10 +64,20 @@ import com.minsait.onesait.platform.config.repository.PipelineRepository;
 import com.minsait.onesait.platform.config.repository.PipelineUserAccessRepository;
 import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
 import com.minsait.onesait.platform.config.services.dataflow.beans.InstanceBuilder;
+import com.minsait.onesait.platform.config.services.dataflow.dto.DuplicatePipelineResponseDTO;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.controlpanel.controller.dashboard.dto.UserDTO;
+import com.minsait.onesait.platform.controlpanel.rest.management.dataflow.DuplicatePipelineDTO;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 
 @RequestMapping("/dataflow")
@@ -100,7 +111,11 @@ public class DataflowController {
 	@Autowired
 	ServletContext context;
 
+	private final String DUPLICATE_NAME = "duplicate name";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
+	private int MAX_USERS_COMBO_BOX;
 
 	/* TEMPLATES VIEWS */
 
@@ -118,11 +133,17 @@ public class DataflowController {
 		if (!redirect.isPresent()) {
 			// CLEANING APP_ID FROM SESSION
 			httpSession.removeAttribute(APP_ID);
+			httpSession.removeAttribute(APP_WIZARD_ID);
 		} else {
 			final Object projectId = httpSession.getAttribute(APP_ID);
 			if (projectId != null) {
 				uiModel.addAttribute(APP_ID, projectId.toString());
 				httpSession.removeAttribute(APP_ID);
+			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				uiModel.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
 			}
 		}
 
@@ -193,11 +214,20 @@ public class DataflowController {
 					.collect(Collectors.toList());
 
 			// Get all users - not the same user from pipeline, active and analytics
-			final List<User> users = userService.getAllActiveUsers().stream()
-					.filter(user -> !user.getUserId().equals(pipeline.getUser().getUserId()))
-					.filter(user -> userService.isUserAdministrator(user) || userService.isUserAnalytics(user))
-					.filter(user -> !usersAlreadyGivenAccess.contains(user)).collect(Collectors.toList());
-
+			 List<User> users;
+			if (userService.getAllActiveUsers().stream()
+				.filter(user -> !user.getUserId().equals(pipeline.getUser().getUserId()))
+				.filter(user -> userService.isUserAdministrator(user) || userService.isUserAnalytics(user))
+				.filter(user -> !usersAlreadyGivenAccess.contains(user)).collect(Collectors.toList()).size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+					
+					users = userService.getAllActiveUsers().stream()
+							.filter(user -> !user.getUserId().equals(pipeline.getUser().getUserId()))
+							.filter(user -> userService.isUserAdministrator(user) || userService.isUserAnalytics(user)) 
+							.filter(user -> !usersAlreadyGivenAccess.contains(user)).collect(Collectors.toList());
+					
+				} else {
+					users = new ArrayList<>();
+				}
 			model.addAttribute("users", users);
 			model.addAttribute("int", pipelineUserAccesses);
 			model.addAttribute("pipelineid", pipeline.getId());
@@ -259,8 +289,13 @@ public class DataflowController {
 	@PutMapping(value = "/pipeline")
 	@ResponseBody
 	public ResponseEntity<String> createPipeline(@RequestBody Pipeline pipeline, BindingResult bindingResult) {
-		final Pipeline newPipeline = dataflowService.createPipeline(pipeline, utils.getUserId());
-		return new ResponseEntity<>(newPipeline.getIdstreamsets(), HttpStatus.CREATED);
+		try {
+			final Pipeline newPipeline = dataflowService.createPipeline(pipeline, utils.getUserId());
+			return new ResponseEntity<>(newPipeline.getIdstreamsets(), HttpStatus.CREATED);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(DUPLICATE_NAME, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DATASCIENTIST')")
@@ -270,17 +305,32 @@ public class DataflowController {
 			@RequestParam String identificationTo) {
 		final ResponseEntity<String> response = dataflowService.clonePipeline(utils.getUserId(), identificationFrom,
 				identificationTo);
-		final JSONObject createResponseObj = new JSONObject(response.getBody());
-		final String streamsetsId = createResponseObj.getJSONObject("pipelineConfig").getString("pipelineId");
-		return new ResponseEntity<>(streamsetsId, HttpStatus.CREATED);
+		try {
+			final JSONObject createResponseObj = new JSONObject(response.getBody());
+			final String streamsetsId = createResponseObj.getJSONObject("pipelineConfig").getString("pipelineId");
+			return new ResponseEntity<>(streamsetsId, HttpStatus.CREATED);
+		} catch (Exception e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(DUPLICATE_NAME, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DATASCIENTIST')")
 	@PostMapping(value = "/pipeline/rename", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	@ResponseBody
 	public ResponseEntity<String> renamePipeline(@RequestParam String id, @RequestParam String newIdentification) {
-		final Pipeline pipeline = dataflowService.renamePipeline(id, utils.getUserId(), newIdentification);
-		return new ResponseEntity<>(pipeline.getIdentification(), HttpStatus.OK);
+		Pipeline pipeline = null;
+		try {
+			pipeline = dataflowService.renamePipeline(id, utils.getUserId(), newIdentification);
+			if (pipeline == null) {
+				return new ResponseEntity<>(DUPLICATE_NAME, HttpStatus.INTERNAL_SERVER_ERROR);
+			}
+			return new ResponseEntity<>(pipeline.getIdentification(), HttpStatus.OK);
+		} catch (JsonProcessingException e) {
+			e.printStackTrace();
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+		} 
+		
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DATASCIENTIST')")
@@ -372,11 +422,14 @@ public class DataflowController {
 	public ResponseEntity<String> appRest(HttpServletRequest request, @RequestBody(required = false) String body) {
 		ResponseEntity<String> dataflowResponse = dataflowService.sendHttp(request,
 				HttpMethod.valueOf(request.getMethod()), body, utils.getUserId());
+		HttpHeaders headers = new HttpHeaders();
 		if (dataflowResponse.getHeaders().containsKey("Content-Disposition")) {
-			return ResponseEntity.status(dataflowResponse.getStatusCode()).headers(dataflowResponse.getHeaders()).body(dataflowResponse.getBody());
-		} else {
-			return ResponseEntity.status(dataflowResponse.getStatusCode()).body(dataflowResponse.getBody());
+			headers.addAll("Content-Disposition",dataflowResponse.getHeaders().get("Content-Disposition"));
 		}
+		if (dataflowResponse.getHeaders().getContentType() != null || !dataflowResponse.getHeaders().getContentType().equals("")) {
+			headers.set("Content-Type", dataflowResponse.getHeaders().getContentType().toString());
+		}
+		return ResponseEntity.status(dataflowResponse.getStatusCode()).headers(headers).body(dataflowResponse.getBody());
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
@@ -387,7 +440,12 @@ public class DataflowController {
 			HttpServletRequest request, @RequestBody(required = false) String body) {
 		ResponseEntity<String> dataflowResponse = dataflowService.sendHttpWithInstance(request,
 				HttpMethod.valueOf(request.getMethod()), body, instance);
-		return ResponseEntity.status(dataflowResponse.getStatusCode()).body(dataflowResponse.getBody());
+		if (dataflowResponse.getHeaders().getContentType() == null || dataflowResponse.getHeaders().getContentType().equals("")) {
+			return ResponseEntity.status(dataflowResponse.getStatusCode()).body(dataflowResponse.getBody());
+		} else {
+			return ResponseEntity.status(dataflowResponse.getStatusCode()).contentType(dataflowResponse.getHeaders().getContentType()).body(dataflowResponse.getBody());
+		}
+
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DATASCIENTIST')")
@@ -477,4 +535,29 @@ public class DataflowController {
 		log.info("free resource", id);
 	}
 
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@GetMapping(value = "instances/duplicates/pipelines", produces = "text/html")
+	public String exportPipelines(@RequestParam("pipelines") List<String> pipelines, Model model) {
+		List<DataflowInstance> instances = new ArrayList<DataflowInstance>();
+		try {
+			instances = dataflowService.getAllDataflowInstances();
+
+		} catch (final Exception e) {
+		}
+		model.addAttribute("instances", instances);
+		model.addAttribute("pipelines", pipelines);
+		return "dataflow/selectInstances";
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@PostMapping(value = "/instances/duplicates/pipelines")
+	@ResponseBody
+	public ResponseEntity<List<DuplicatePipelineResponseDTO>> importPipelines(
+			@Parameter(description = "Duplicate model containing pipelines and instances", required = true, schema = @Schema(implementation = DuplicatePipelineDTO.class)) @RequestBody DuplicatePipelineDTO duplicateModel)
+			throws UnsupportedEncodingException {
+		final List<String> pipelinesIdentifications = duplicateModel.getPipelines();
+		final List<String> instancesIdentifications = duplicateModel.getInstances();
+		return dataflowService.importPipelinesToInstances(utils.getUserId(), pipelinesIdentifications,
+				instancesIdentifications);
+	}
 }

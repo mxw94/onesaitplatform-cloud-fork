@@ -69,7 +69,8 @@
 		}
 		if(!window.authorization ) {	
 		  window.authorization={access_token: document.getElementById("oauthtoken").value} ;
-		}					
+		}
+		  window.formId=formId;					
     </script>
     
  
@@ -79,14 +80,10 @@
 	<script th:inline="javascript">
 	  
 	
-	    window.onload = function () { 
-			
-	        //initialice showFormbase var if not intilialice
-			
+	    window.onload = function () { 			
+	        //initialice showFormbase var if not intilialice			
 	        const builder = document.getElementById('builder');
 	    	builder.style.display = 'block';
-	        
-	        
 			if(formId){
 				if(oid){
 					 axios.get(`${formsBaseURLCreate}/${formId}${constData}${oid}`, {
@@ -119,12 +116,22 @@
 				        	ff.on('submit', function(submission) {
 				        		submission.metadata.formId = formId
 				        		submission.metadata.dataId = oid
-				        		//cleanFormForSubmit(ff, submission.data)
+				        	    let apiUrl = '/submit/update';				        		
 				        	    console.log('Submission was made!', submission);
+				        	    if(window.buttonJustCreate){
+									apiUrl = '/clonedata';
+									delete submission.metadata.dataId; 
+								}
 				        		const request = new XMLHttpRequest();
-								request.open("POST", `${formsBaseURLCreate}/submit/update`, false); // `false` makes the request synchronous
+								request.open("POST", `${formsBaseURLCreate}${apiUrl}`, false); // `false` makes the request synchronous
 								request.send(JSON.stringify(submission));
-								if (request.status === 200) {									
+								if (request.status === 200) {
+									if(request.response){
+										const resp=JSON.parse(request.response);
+										if(resp.ids && resp.ids.length>0){
+											window.resultId = resp.ids[0];
+										}
+									}											
 								  ff.emit("submitDone", submission);
 								}else{
 								  ff.emit("submitError", request.responseText);
@@ -135,9 +142,6 @@
 		            }).catch(function (error) {
 		            	//toastr.info(messagesForms.operations.genOpError,`${errorForm}`);
 		            })
-				 
-					
-					
 				}else{	
 			        axios.get(`${formsBaseURLCreate}/${formId}`, {
 			            headers: {
@@ -185,20 +189,15 @@
 				        })			        
 	
 		            }).catch(function (error) {
-		            	//toastr.info(messagesForms.operations.genOpError,`${errorForm}`);
 		            })
 				}
             }
 	    };
-
 	    
 	    var setSchema = (s) =>{
 	    	schema = s;
 	    	window.parent.postMessage({"schema": schema}, '*');
-	    }
-	
-	</script>
-		
+	    }	
+	</script>		
 </body>
-
 </html>

@@ -251,7 +251,11 @@ var OntologyCreateGraphController = function() {
 				throw Error(response.statusText);
 			}
 			toastr.info(messagesForms.operations.genOpSuccess,`OK`);
-			$('#modal-created').modal('show');
+			if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
+				$('#modal-created').modal('show');
+			} else {
+				navigateUrl(data.redirect);
+			}
 			//window.location.href= ontologyCreateReg.ontologies;
 		})
 		.catch(e => console.log("Waiting for background execution to finish"))
@@ -644,12 +648,7 @@ var OntologyCreateGraphController = function() {
 			var nameSelected = $(`#${type}FieldName`).val();
 			var typeSelected = $(`#${type}FieldType option:selected`).val();
 			
-			if (nameSelected !== "" && (typeSelected === "" || entityName === "")) {
-				toastr.error(messagesForms.operations.genOpError,'Fields must be filled correctly');
-				return false;
-			}
-			
-			if (nameSelected === "" && typeSelected === "" && entityName === "") {
+			if (nameSelected == "" || typeSelected === "" || entityName === "") {
 				toastr.error(messagesForms.operations.genOpError,'Fields must be filled correctly');
 				return false;
 			}

@@ -123,6 +123,7 @@ onesaitplatform:
         replication: 1
    analytics.notebook:
       zeppelinHostname: zeppelin
+      zeppelinPort: 8080
       platformAuth: ${NOTEBOOKPLATFORMAUTH}
    analytics.modelsmanager:
       hostname: modelsmanager
@@ -162,6 +163,10 @@ onesaitplatform:
          manager.server: ${GITLAB_MANAGER_URL}
          manager.server.internal: ${GITLAB_MANAGER_INTERNAL_URL}
          maxlimitsecondscompilenpmbloqued: ${GITLAB_LIMIT_NPM_COMPILE_TIME_SECONDS}
+   kubernetes:
+         init: ${KUBERNETES_INIT}
+         platform.path:  ${KUBERNETES_PLATFORM_PATH}
+         log.lines:  ${KUBERNETES_LOG_LINES}
 ldap:
   url: ${LDAP_URL}
   base: ${LDAP_BASE_DN}
@@ -213,8 +218,6 @@ spring:
       host: ${REALTIMEDBSERVERS}
    elasticsearch.jest:
       uris: http://${ELASTICDBHOST}:${ELASTICDBPORT}
-   jpa:
-      properties.hibernate.dialect: ${CONFIGDB_DIALECT}
 
 quartz:
     datasource:
@@ -234,6 +237,7 @@ logging:
 
 gravitee:
   version: ${GRAVITEE_VERSION}
+  ilm.age: ${GRAVITEE_ILM_AGE}
   migrate-apis: ${GRAVITEE_MIGRATE}
   enable: ${GRAVITEE_ON}
   clientId: ${GRAVITEE_CLIENTID}

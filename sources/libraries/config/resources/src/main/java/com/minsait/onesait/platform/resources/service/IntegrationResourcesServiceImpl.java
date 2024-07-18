@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -21,12 +21,13 @@ import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 
@@ -56,8 +57,8 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 	private String profile;
 
 	private Map<String, Urls> urlsMap = new HashMap<>();
-	
-	//private Urls urls;
+
+	// private Urls urls;
 
 	@Getter
 	private GlobalConfiguration globalConfiguration;
@@ -77,9 +78,9 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 		DIGITALTWINBROKER("digitalTwinBroker"), DOMAIN("domain"), MONITORINGUI("monitoringUI"), GRAVITEE("gravitee"),
 		RULES_ENGINE("rulesEngine"), BPM_ENGINE("bpmEngine"), NOTEBOOK("notebook"), DASHBOARDENGINE("dashboardEngine"),
 		GIS_VIEWER("gisViewer"), REPORT_ENGINE("reportEngine"), OPEN_DATA("openData"), DATACLEANERUI("dataCleanerUI"),
-		LOGCENTRALIZER("logCentralizer"), KEYCLOAK_MANAGER("keycloakManager"), EDGE("edge"), MINIO("minio"),
-		PRESTO("presto"), PROMETHEUS("prometheus"), SERVERLESS("serverless"), MODELJSONLD("modeljsonld"),
-		NEBULA_GRAPH("nebula"), SPARK("spark"), DATALABELING("datalabeling"), TRACINGUI("tracingUI");
+		LOGCENTRALIZER("logCentralizer"), KEYCLOAK_MANAGER("keycloakManager"), MINIO("minio"), PRESTO("presto"),
+		PROMETHEUS("prometheus"), SERVERLESS("serverless"), MODELJSONLD("modeljsonld"), NEBULA_GRAPH("nebula"),
+		SPARK("spark"), DATALABELING("datalabeling"), TRACINGUI("tracingUI");
 
 		String moduleString;
 
@@ -99,14 +100,14 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 	public void getActiveProfile() {
 
 		profile = profileDetector.getActiveProfile();
-		//loadConfigurations();
+		// loadConfigurations();
 		loadGlobalConfigurations();
 	}
 
 	@Override
 	public String getUrl(Module module, ServiceUrl service) {
 
-		final Urls urls = getUrls(); //Multitenant compatible
+		final Urls urls = getUrls(); // Multitenant compatible
 		try {
 			switch (module) {
 			case CONTROLPANEL:
@@ -312,13 +313,6 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 				default:
 					break;
 				}
-			case EDGE:
-				switch (service) {
-				case BASE:
-					return urls.getEdge().getBase();
-				default:
-					break;
-				}
 			case MINIO:
 				switch (service) {
 				case BASE:
@@ -393,7 +387,7 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 	@Override
 	public Map<String, String> getSwaggerUrls() {
 		final Map<String, String> map = new HashMap<>();
-		final Urls urls = getUrls(); //Multitenant compatible
+		final Urls urls = getUrls(); // Multitenant compatible
 		final String base = urls.getDomain().getBase();
 		String controlpanel = base.endsWith("/") ? base.concat("controlpanel") : base.concat("/controlpanel");
 		String iotbroker = base.endsWith("/") ? base.concat("iot-broker") : base.concat("/iot-broker");
@@ -425,12 +419,12 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 
 	@Override
 	public void reloadConfigurations() {
-		//loadConfigurations();
-		//Empty map so that new requests wil populate it
+		// loadConfigurations();
+		// Empty map so that new requests wil populate it
 		urlsMap = new HashMap<>();
 	}
-	
-	private Urls getUrls() { 
+
+	private Urls getUrls() {
 		final String vertical = MultitenancyContextHolder.getVerticalSchema();
 		if (!urlsMap.containsKey(vertical)) {
 			// load config for vertical
@@ -438,7 +432,7 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 		}
 		return urlsMap.get(vertical);
 	}
-	
+
 	private Urls loadConfigurations() {
 		Urls urls;
 		try {
@@ -451,7 +445,7 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 		}
 		return urls;
 	}
-	
+
 	private void loadGlobalConfigurations() {
 
 		globalConfiguration = configurationService.getGlobalConfiguration(profile);
@@ -466,7 +460,9 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 
 	private <T> T getConfigurationFromResource(String name, Class<T> clazz) {
 		final String config = loadFromResources(name);
-		final Constructor constructor = new Constructor(AllConfiguration.class);
+		final LoaderOptions loaderOptions = new LoaderOptions();
+		loaderOptions.setTagInspector(tag->true);
+		final Constructor constructor = new Constructor(AllConfiguration.class, loaderOptions);
 		final Yaml yaml = new Yaml(constructor);
 		return yaml.loadAs(config, clazz);
 	}

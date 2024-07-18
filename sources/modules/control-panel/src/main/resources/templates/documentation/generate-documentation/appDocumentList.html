@@ -1,0 +1,365 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:dt="http://www.thymeleaf.org/dandelion/datatables"
+	th:with="lang=${#locale.language}" th:lang="${lang}">
+
+<head>
+	<meta name="_csrf" th:content="${_csrf.token}" />
+	<meta name="_csrf_header" th:content="${_csrf.headerName}" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<meta http-equiv="Content-Language" th:content="${lang}" />
+	<title th:text="#{name.app}" />
+	<meta name="description" content="Gadget list template" />
+	<meta name="keywords" content="sofia2,smart,cities,platform,Indra" />
+	<meta name="author" content="Indra Sistemas, S.A." />
+
+	<!-- STYLE SHEETS -->
+
+
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
+	<!-- THEME -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+
+	<!-- PLUGINS STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}" />
+</head>
+<style>
+	.panel-heading {
+		background-color: transparent !important;
+	}
+
+	.panel-heading .accordion-toggle:after {
+		font: normal normal normal 14px/1 FontAwesome;
+		content: "\f077";
+		/* adjust as needed, taken from bootstrap.css */
+		float: right;
+		/* adjust as needed */
+		color: grey;
+		/* adjust as needed */
+		font-weight: 900;
+	}
+
+	.panel-heading .accordion-toggle.collapsed:after {
+		/* symbol for "collapsed" panels */
+		content: "\f078";
+		/* adjust as needed, taken from bootstrap.css */
+	}
+
+	.input-helper-class {
+		margin-top: 8px !important;
+		margin-right: 4px !important;
+	}
+
+	.ods-accordeon-border {
+		border-left: none;
+		border-right: none;
+	}
+</style>
+<!-- page-sidebar-closed to start page with collapsed menu -->
+
+<body class="page-header-fixed  page-content-white page-sidebar-closed">
+
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+
+		<!-- BEGIN HEADER INCLUDE -->
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
+		<!-- END HEADER -->
+
+		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
+		<div class="clearfix"></div>
+
+		<!-- BEGIN SIDEBAR -->
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
+		<!-- END SIDEBAR -->
+
+		<!-- BEGIN CONTENT -->
+		<div class="page-content-wrapper">
+
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+				<!-- SEARCH FORM -->
+
+
+				<!-- BEGIN PAGE HEADER-->
+
+				<!-- BEGIN PAGE BAR AND BREADCRUM -->
+				<div class="page-bar margin-bottom-20">
+					<ul class="page-breadcrumb">
+						<li><a th:href="@{/documentation/my-documents}"> <span
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.myList.title}"></span> <span
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.myList.title}"></span>
+							</a>
+
+							<i class="fa fa-angle-right"></i>
+						</li>
+						<li><a th:href="@{/documentation/generate}"><span
+									th:text="#{documentation.generate.title}"></span></a>
+							<i class="fa fa-angle-right"></i>
+
+						</li>
+						<li th:unless="${modeType == 'concept'}"><a
+								th:href="${modeType == 'application'} ? @{/documentation/generate/application-list} : @{/documentation/generate}"><span
+									th:text="#{ ${modeType == 'application'} ? documentation.generate.app : documentation.generate.cardConcept}">
+								</span></a>
+							<i class="fa fa-angle-right"></i>
+						</li>
+						<li th:if="${modeType == 'concept'}"><a th:href="@{/documentation/generate}">
+								<span th:text="#{documentation.generate.cardConcept}">
+								</span></a>
+							<i class="fa fa-angle-right"></i>
+						</li>
+
+						<li><a th:text="list"><span> List</span></a></li>
+					</ul>
+
+				</div>
+				<!-- END PAGE BAR -->
+
+				<!-- BEGIN PAGE TITLE-->
+				<h1 class="page-title hide ">
+					<span th:text="#{name.app}"> onesait platform Control Panel</span>
+				</h1>
+				<!-- END PAGE TITLE-->
+
+				<!-- MAIN ROW -->
+				<div class="row">
+					<div class="portlet light ">
+						<div class="portlet-title">
+							<div class="caption">
+
+								<span class="caption-subject"
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.generate.title }"> </span> <span class="caption-subject"
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.generate.title }"> </span>
+
+							</div>
+							<div class="col-md-2 col-xs-12"></div>
+							<div class="pull-right" style="margin-top: 10px">
+								<label style="margin-right:20px" class="mr-20"> <input style="margin-right:5px"
+										type="checkbox" id="seleccionar-todos">
+									Seleccionar todos
+								</label>
+
+								<button type="button" id="generate-button" onclick="getAllDocumentation()"
+									th:text="#{documentation.generate.title}" value="Search"
+									class="btn btn-primary btn-loading">
+									Buscar
+								</button>
+
+							</div>
+
+
+						</div>
+						<div class="portlet-body" style="display: block; height: auto;">
+							<div class="row main">
+								<!-- PROJECT LIST -->
+								<div class="col-md-12">
+									<div id="contenedor-tabla-outside" class="contiene">
+										<div>
+
+											<div class="panel-group" id="accordion" role="tablist"
+												aria-multiselectable="true">
+												<form id="select-form" onsubmit="submitForm(this)" method="post"
+													th:action="@{'/documentation/generate/document-resume/'} + ${modeType} + '/' + ${idproject}">
+													<div th:each="p : ${modulesDocu}"
+														class="panel panel-default ods-accordeon-border">
+														<div class="panel-heading"
+															style="background-color: transparent !important" role="tab"
+															th:id="${'heading-' + p.identification}">
+															<h4 class="panel-title">
+																<span id="count_ALL"
+																	style='margin-right: 5px; margin-bottom: 2px;'
+																	th:text="${#lists.size(p.keyValues)}"
+																	class="badge badge-info">3</span> <a
+																	th:text="#{documentation.tabs. + ${p.identification}}"
+																	class='accordion-toggle' role="button"
+																	data-toggle="collapse" data-parent="#accordion"
+																	th:href="${#lists.size(p.keyValues) > 0 ? '#collapse-' + p.identification : null} "
+																	aria-expanded="true"
+																	th:aria-controls="${'collapse-' + p.identification}">
+																	Name </a>
+															</h4>
+														</div>
+														<div th:id="${'collapse-' + p.identification}"
+															class="panel-collapse collapse" role="tabpanel"
+															th:aria-labelledby="${'heading-' + p.identification}">
+															<div class="panel-body">
+																<table>
+																	<tr>
+																		<td class="form-group"><input
+																				th:if="${not #lists.isEmpty(p.keyValues)}"
+																				checked
+																				th:attr="onclick=|check_uncheck_checkbox(this.checked,'${p.identification}')|"
+																				class="form-check-input input-helper-class select_all"
+																				th:name="${p.identification}"
+																				type="checkbox" /> <label
+																				th:for="${p.identification}">Seleccionar
+																				todos</label> <input type="hidden"
+																				name="_method" value="POST" /> <input
+																				id="data-val" type="hidden" name="data"
+																				value="" /> <input type="hidden"
+																				th:name="${_csrf.parameterName}"
+																				th:value="${_csrf.token}" /></td>
+																	</tr>
+																	<tr th:each="element : ${p.keyValues}">
+																		<td><input th:value="${element.id}"
+																				th:father='${p.identification}' checked
+																				th:class="${'form-check-input input-selected input-helper-class ' + 'input-' + p.identification}"
+																				type="checkbox" /> <label
+																				th:text=${element.identification}>one</label>
+																		</td>
+																	</tr>
+
+																</table>
+															</div>
+														</div>
+													</div>
+												</form>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- END PORTLET BASIC LIGHT -->
+				</div>
+				<!-- END MAIN ROW -->
+			</div>
+			<!-- END CONTENT BODY -->
+		</div>
+		<!-- END CONTENT page-content-wrapper -->
+	</div>
+	<!-- END MAIN PAGE WRAPPER -->
+
+	<!-- FOOTER-INCLUDE -->
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
+
+	<!-- CORE CONTROLLERS -->
+	<script th:src="@{/static/js/app.js}"></script>
+	<script th:src="@{/static/js/layout.js}"></script>
+
+	<!-- PLUGINS -->
+	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
+	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
+	<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}"></script>
+
+
+	<script th:inline="javascript">
+		mainDataToSend = null
+		$(document).ready(function () {
+			$('#seleccionar-todos').prop('checked', true);
+		});
+		function check_uncheck_checkbox(isChecked, id) {
+
+			if (isChecked) {
+				$('.input-' + id).each(function () {
+					this.checked = true;
+				});
+			} else {
+				$('.input-' + id).each(function () {
+					this.checked = false;
+				});
+			}
+		}
+		// DATATABLES LANGUAJE FROM PROPERTIES.
+		datatable_lang = [[#{ datatables_lang }]];
+		const documentationTexts = [[#{ documentation.generate.errorSelection }]];
+		var languageJson = JSON.parse(datatable_lang);
+		if (languageJson) {
+			$.extend(true, $.fn.dataTable.defaults, { language: languageJson });
+		}
+		var apps = /*[[${modulesDocu}]]*/ 'defaultanyvalue';
+		console.log(apps)
+		function submitForm(info) {
+
+			$("#data-val").val(JSON.stringify(mainDataToSend))
+			return true;
+		}
+
+
+		function getAllDocumentation() {
+			let arr = []
+			let data = []
+
+			$(".input-selected:checked").each(function () {
+				arr.push({ id: $(this).val(), module: $(this).attr("father") });
+			});
+
+
+
+			const dataToSend = apps.map(el => ({ identification: el.identification, ids: [] }))
+			arr.forEach(el => {
+				dataToSend.forEach(info => {
+					if (el.module === info.identification) {
+						info.ids = [
+							...info.ids,
+							el.id
+						]
+					}
+				})
+			})
+			let auxItem = {}
+			dataToSend.forEach(el => {
+				auxItem = {
+					...auxItem,
+					[el.identification]: el.ids
+				}
+			})
+			const modeType = /*[[${modeType}]]*/;
+			let projectId = ''
+			let url = ''
+			projectId = /*[[${idproject}]]*/ 'defaultanyvalue';
+			url = projectId + "/resume-list"
+			const text = /*[[#{documentation.generate.title}]]*/'defaultanyvalue';
+			if (!arr.length) {
+				toastr.error([[#{ documentation.generate.errorSelection }]]);
+				return
+			}
+			mainDataToSend = auxItem
+			document.getElementById("generate-button").disabled = true;
+
+			var button = document.getElementById("generate-button");
+			button.innerHTML = '<i class="fa fa-spinner fa-spin fa-2x" style="margin-right:5px"></i>' + text;
+			$("#select-form").submit();
+		}
+
+		document.getElementById('seleccionar-todos').addEventListener('click', function () {
+			var form = document.getElementById('select-form');
+			var elementos = form.elements;
+			for (var i = 0; i < elementos.length; i++) {
+				if (elementos[i].type === 'checkbox') {
+					elementos[i].checked = this.checked;
+				}
+			}
+		});
+	</script>
+
+
+
+</body>
+
+</html>

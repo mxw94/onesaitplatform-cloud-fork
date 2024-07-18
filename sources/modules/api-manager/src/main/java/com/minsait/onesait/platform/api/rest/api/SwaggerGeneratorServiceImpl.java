@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,7 +16,7 @@ package com.minsait.onesait.platform.api.rest.api;
 
 import java.util.Arrays;
 
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -222,12 +222,15 @@ public class SwaggerGeneratorServiceImpl implements SwaggerGeneratorService {
 	private Response getOtherApiWithSwagger(Api api, String numVersion) {
 		final ApiDTO apiDto = apiFIQL.toApiDTO(api);
 		final BeanConfig config = new BeanConfig();
-		config.setBasePath(getApiBasePath(api, numVersion));
+		if (StringUtils.hasText(api.getGraviteeId())) {
+			config.setHost(getGraviteeHost());
+			config.setBasePath(getGraviteeBasePath(api));
+		} else {
+			config.setBasePath(getApiBasePath(api, numVersion));
+		}
 		final RestSwaggerReader reader = new RestSwaggerReader();
 		final Swagger swagger = reader.read(apiDto, config);
-		if (StringUtils.hasText(api.getGraviteeId())) {
-			swagger.setHost(getGraviteeHost());
-		}
+
 		// TO OPENAPI 3
 		final OpenAPIParser openAPIParser = new OpenAPIParser();
 		final SwaggerParseResult swaggerParseResult = openAPIParser.readContents(Json.pretty(swagger), null, null);

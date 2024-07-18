@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,7 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,7 +47,10 @@ import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.client.ClientPlatformService;
 import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinDeviceService;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
+import com.minsait.onesait.platform.config.services.user.MasterUserAmplified;
+import com.minsait.onesait.platform.config.services.user.UserAmplified;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.user.dto.UsersAdditionalInfoDTO;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
@@ -562,13 +565,25 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 	}
 
 	@Override
-	public List<?> getAllLazy() {
+	public List<UsersAdditionalInfoDTO> getAllLazy() {
 
-		if (datasource.contains("postgresql")) {
-			return (masterUserRepository.findAllLazyPSQL());
-		} else {
-			return (masterUserRepository.findAllLazy());
+		final List<User> users = userService.getAllUsers();
+		List<String> userIds = new ArrayList<>();
+		for (User user : users) {
+		    userIds.add(user.getUserId());
 		}
+		List<MasterUser> userTenant =  masterUserRepository.getUserTenant(userIds);
+		
+		List<UsersAdditionalInfoDTO> usersWithInfo = new ArrayList<>();
+
+		for (int i = 0; i < userTenant.size(); i++) {
+			
+			MasterUser currentUserTenant = userTenant.get(i);
+		    UsersAdditionalInfoDTO userInfo = new UsersAdditionalInfoDTO(currentUserTenant, users);
+		    usersWithInfo.add(userInfo);
+		}
+		return usersWithInfo;
+		
 	}
 
 	@Override

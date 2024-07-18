@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -88,7 +88,7 @@ public interface IoTSessionRepository extends JpaRepository<IoTSession, String> 
 			@Param("clientPlatform") String clientPlatform, @Param("clientPlatformID") String clientPlatformID,
 			@Param("device") String device, @Param("token") MasterDeviceToken token, @Param("userID") String userID,
 			@Param("userName") String userName, @Param("expiration") long expiration,
-			@Param("lastAccess") ZonedDateTime lastAccess, @Param("updatedAt") Date updatedAt);
+			@Param("lastAccess") Date lastAccess, @Param("updatedAt") Date updatedAt);
 
 	List<IoTSession> findByClientPlatform(String clientPlatform);
 	

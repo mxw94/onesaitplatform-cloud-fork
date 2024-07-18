@@ -1,4 +1,4 @@
-FROM onesaitplatform/baseimage:latest-17
+FROM onesaitplatform/baseimage:latest-17-319
 
 # Metadata
 LABEL platform.image.name="plugins-manager"
@@ -47,7 +47,6 @@ ENV JAVA_OPTS="-Xms256M -Xmx1g -javaagent:/usr/local/opentelemetry-javaagent-1.2
     CONFIGDB_MAX_ACTIVE=2 \
     CONFIGDB_MAX_IDLE=2 \
 	CONFIGDB_DRIVER=com.mysql.cj.jdbc.Driver \
-	CONFIGDB_DIALECT=org.hibernate.dialect.MySQL5InnoDBDialect \
     JDBCPROTOCOL="jdbc:mysql:" \
     DBADDPROPS="" \
     OTEL_JAVAAGENT_ENABLED=false \

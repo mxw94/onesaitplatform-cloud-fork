@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,7 +14,7 @@
  */
 package com.minsait.onesait.platform.libraries.nodered.auth;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -70,7 +70,7 @@ public class NoderedAuthenticationServiceImpl implements NoderedAuthenticationSe
 	@PostConstruct
 	public void init() {
 		if (avoidSSLVerification) {
-			httpRequestFactory = SSLUtil.getHttpRequestFactoryAvoidingSSLVerification();
+			httpRequestFactory = SSLUtil.getHttpRequestFactoryRuntime(true);
 		} else {
 			httpRequestFactory = new HttpComponentsClientHttpRequestFactory();
 		}

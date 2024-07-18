@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,20 +14,22 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -35,6 +37,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "APP_ROLE_USER")
 @Configurable
 @Builder
@@ -48,7 +51,8 @@ public class AppUser extends AppUserParent {
 	private static final long serialVersionUID = -5195902973038606645L;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@JoinColumn(name = "ROLE", referencedColumnName = "ID", nullable = false)
 	@Getter
 	@Setter
@@ -56,7 +60,8 @@ public class AppUser extends AppUserParent {
 	private AppRole role;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
+	@CascadeOnDelete
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID", nullable = false)
 	@Getter
 	@Setter
@@ -70,6 +75,7 @@ public class AppUser extends AppUserParent {
 			user = u;
 		}
 	}
+
 	@JsonGetter("user")
 	public String getUserJson() {
 		return user == null ? null : user.getUserId();

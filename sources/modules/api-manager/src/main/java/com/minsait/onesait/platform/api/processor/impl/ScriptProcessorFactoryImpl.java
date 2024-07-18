@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,25 +18,24 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
-import javax.annotation.PostConstruct;
 import javax.script.Invocable;
-import javax.script.ScriptContext;
 import javax.script.ScriptEngine;
 import javax.script.ScriptEngineManager;
 import javax.script.ScriptException;
-import javax.script.SimpleScriptContext;
 
 import org.springframework.stereotype.Component;
 
 import com.minsait.onesait.platform.api.processor.ScriptProcessorFactory;
 
+import jakarta.annotation.PostConstruct;
+
 @Component
 public class ScriptProcessorFactoryImpl implements ScriptProcessorFactory {
 
-	private ScriptEngine engine = new ScriptEngineManager().getEngineByName("nashorn");
-	
+	private final ScriptEngine engine = new ScriptEngineManager().getEngineByName("nashorn");
+
 	private ThreadLocal<ScriptEngine> engineHolder;
-	
+
 	@PostConstruct
 	public void init() {
 		engineHolder = new ThreadLocal<ScriptEngine>() {
@@ -46,24 +45,24 @@ public class ScriptProcessorFactoryImpl implements ScriptProcessorFactory {
 			}
 		};
 	}
-	
+
 	@Override
 	public ScriptEngine getScriptEngine() {
 		return engine;
 	}
 
 	@Override
-	public Object invokeScript(String script,Object...data) throws ScriptException{
+	public Object invokeScript(String script, Object... data) throws ScriptException {
 		try {
-		
-			String scriptPostprocessFunction = "function postprocess(data){ " + script + " }";
-			ByteArrayInputStream scriptInputStream = new ByteArrayInputStream(
+
+			final String scriptPostprocessFunction = "function postprocess(data){ " + script + " }";
+			final ByteArrayInputStream scriptInputStream = new ByteArrayInputStream(
 					scriptPostprocessFunction.getBytes(StandardCharsets.UTF_8));
-					
+
 			engineHolder.get().eval(new InputStreamReader(scriptInputStream));
-			return ((Invocable)engineHolder.get()).invokeFunction("postprocess", data);
-		
-		} catch (NoSuchMethodException e) {
+			return ((Invocable) engineHolder.get()).invokeFunction("postprocess", data);
+
+		} catch (final NoSuchMethodException e) {
 			throw new ScriptException(e);
 		}
 	}

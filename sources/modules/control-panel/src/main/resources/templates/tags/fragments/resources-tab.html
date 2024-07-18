@@ -44,19 +44,40 @@
 								<input type="hidden" name="ids[]" th:value="${tag.id}"/>
 							</td>
 							<td  class="no-wrap text-center">											
-								<span th:if="${#strings.toUpperCase(resource.type)} == 'DASHBOARD' 
-										  OR ${#strings.toUpperCase(resource.type)} == 'GADGET' 
-										  OR ${#strings.toUpperCase(resource.type)} == 'GADGETTEMPLATE'
-										  OR ${#strings.toUpperCase(resource.type)} == 'GADGETDATASOURCE'"									  
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'DASHBOARD'"									  
 									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
 									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="URL Dashboard" 
 									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/dashboards/view/${resource.id}} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'GADGETDATASOURCE'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/datasources/show/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'GADGETTEMPLATE'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/gadgettemplates/view/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'GADGET'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/gadgets/show/${resource.id}/|} + '\');'">
 									<i class="la la-link font-hg"></i>
 								</span>
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'API'"   
 									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
 									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
 									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/invoke/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'CLIENTPLATFORM'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/devices/show/${resource.id}/|} + '\');'">
 									<i class="la la-link font-hg"></i>
 								</span>
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'ONTOLOGY'"   
@@ -87,6 +108,48 @@
 									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
 									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
 									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/dataflow/app/collector/pipeline/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'DIGITALTWINDEVICE'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/digitaltwindevices/show/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'CONFIGURATION'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/configurations/show/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'BINARYFILE'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/files/list/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'ONTOLOGYVIRTUALDATASOURCE'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/virtualdatasources/show/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'FORM'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/forms/show/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'MICROSERVICE'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/microservices/show/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'BPMDIAGRAM'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/bpm/view/${resource.id}/|} + '\');'">
 									<i class="la la-link font-hg"></i>
 								</span>
 								<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"  type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" th:title="#{tag.resource.delete.button}" style="background-color:transparent;" th:attr="onclick='javascript:TagCreateController.removeResourceTag(\''+|${resource.id}|+'\', \''+|${tag.id}|+'\')'"><i class="icon-delete"></i></button>

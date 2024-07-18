@@ -1,0 +1,313 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<head>
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/dhx-diagram/codebase/diagram.css}" />
+	<script th:src="@{/static/vendor/dhx-diagram/codebase/diagramWithEditor.js}"></script>
+	<script th:src="@{/static/js/pages/diagrams/architectureComponents.js}"></script>
+
+	<style>
+		.dhx_diagram,
+		.dhx_sample-controls {
+			background: #FFF;
+		}
+
+		.dhx_sample-container__without-editor {
+			height: calc(100% - 60px);
+		}
+
+		.dhx_sample-container__with-editor,
+		.dhx_sample-widget {
+			height: 100%;
+		}
+
+		.icon-container svg {
+			fill: #ff0000;
+		}
+
+		.diagram-card {
+			display: flex;
+			flex-direction: initial;
+
+			justify-content: space-evenly;
+			align-items: center;
+			width: 100%;
+			height: 100%;
+			background-repeat: no-repeat;
+			background-size: contain;
+
+		}
+
+		.diagram-card__text {
+			font-size: 1.3rem;
+			overflow: hidden;
+			/* padding: 0 0.2rem; */
+			padding-top: 3px;
+			white-space: break-spaces;
+			text-align: center;
+			white-space: nowrap;
+			overflow: hidden !important;
+			text-overflow: ellipsis;
+		}
+
+
+		.diagram-card__img {
+			width: 2rem;
+			height: 2rem;
+			pointer-events: none;
+		}
+
+		.background {
+
+			background: white;
+			border: 1px solid rgb(228, 228, 228);
+			transition: box-shadow 0.5s;
+			border-radius: 1px;
+		}
+
+		.background:hover {
+			box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+			cursor: pointer;
+		}
+
+		.modal {
+			overflow-y: hidden !important;
+			max-height: calc(100% - 30px);
+		}
+
+		.modal-content {
+			overflow: auto;
+			max-height: calc(100% - 30px);
+		}
+
+		.modal-header {
+			display: flex;
+			justify-content: space-between;
+			width: 100%;
+		}
+
+		.modal-header::before {
+			display: none
+		}
+
+		.modal-header::after {
+			display: none
+		}
+
+		.icon-red {
+			fill: #cbd4e0 !important;
+			width: 50px;
+			height: 50px;
+
+		}
+
+		.diagram-icons {
+			max-width: 75px;
+
+			display: flow-root;
+			text-align: center;
+			place-self: end;
+		}
+
+		#diagram-container {
+			width: 100%;
+			height: 500px;
+			transform-origin: center center;
+			transition: transform 0.5s ease-in-out;
+		}
+
+		#diagram-container.zoomed-in {
+			transform: scale(1.2);
+		}
+
+		#diagram-container.zoomed-out {
+			transform: scale(0.8);
+		}
+	</style>
+</head>
+
+<div class="container">
+	<div class="btn-group">
+		<button id="zoom-in-button" class="btn btn-default">
+			<i class="fa fa-search-plus" aria-hidden="true"></i> Zoom In
+		</button>
+		<button id="zoom-out-button" class="btn btn-default">
+			<i class="fa fa-search-minus" aria-hidden="true"></i> Zoom Out
+		</button>
+	</div>
+	<div id="diagram"></div>
+
+</div>
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div id="modal-header" class="modal-header">
+
+
+			</div>
+			<div id="modal-body" class="modal-body">
+
+				<p>Id: <span id="modal-item-id"></span></p>
+				<p>Identificación: <span id="modal-item-identificacion"></span></p>
+			</div>
+		</div>
+	</div>
+	<div class="modal-backdrop fade in"></div>
+</div>
+<!-- custom styles -->
+
+
+<!-- dataset -->
+
+<script th:inline="javascript">
+
+
+	const diagramData = /*[[${Diagram}]]*/'defaultanyvalue';
+
+	const parsedData = JSON.parse(diagramData)
+
+
+	const diagram = new dhx.Diagram("diagram");
+	diagram.config.autoLayout = true;
+	diagram.config.pageFitMode = "pageWidth";
+
+	const infoNoEntries = /*[[#{documentation.tabs.noEntries}]]*/'defaultanyvalue';
+	parsedData.forEach(el => { el.img = '/controlpanel/' + el.img })
+	let currentScale = 1;
+	const components = componentsShapesArchitecture()
+	Object.keys(components).forEach(function (key) {
+
+		diagram.addShape(key, {
+			template: components[key].template,
+			defaults: components[key].defaults,
+			properties: components[key].properties,
+		})
+	})
+	diagram.data.parse(parsedData);
+	const zoomInButton = document.getElementById("zoom-in-button");
+	const zoomOutButton = document.getElementById("zoom-out-button");
+
+	zoomInButton.addEventListener("click", () => {
+		currentScale += 0.1;
+		diagram.config.scale = currentScale;
+		diagram.paint()
+	});
+	zoomOutButton.addEventListener("click", () => {
+		currentScale -= 0.1;
+		diagram.config.scale = currentScale;
+		diagram.paint()
+	});
+	const diagramContainer = document.getElementById("diagram");
+
+	let isCtrlPressed = false;
+
+
+	document.addEventListener("keydown", (event) => {
+
+
+		if (event.key === "Control") {
+			isCtrlPressed = true;
+		}
+	});
+
+
+	document.addEventListener("keyup", (event) => {
+
+		if (event.key === "Control") {
+			isCtrlPressed = false;
+		}
+	});
+	diagramContainer.addEventListener("wheel", (event) => {
+
+
+		if (isCtrlPressed) {
+
+			const delta = Math.sign(event.deltaY);
+
+
+			if (delta > 0) {
+				diagram.config.scale -= 0.1;
+			} else if (delta < 0) {
+				diagram.config.scale += 0.1;
+			}
+
+			diagram.paint();
+		}
+	});
+	diagram.events.on("ShapeClick", function (id, event) {
+		const item = diagram.data.getItem(id);
+		const header = `<h4 class="modal-title" id="modal-title">Título del modal</h4>
+				<button type="button" class="btn btn-primary" id="goToElementBtn">Ir al elemento</button>`;
+		$("#modal-item-id").text(id);
+		$("#modal-item-identificacion").text(item.identifier);
+		$("#modal-header").html(header);
+		$("#modal-title").text(`${item.elementDescription} - ${item.identifier}`);
+		$("#myModal").modal("show");
+
+		const type = item.type
+		const data = dataFromThyme[item.type]
+		let element = null
+
+		if (data.elementData)
+			element = data.elementData.find(el => {
+				if (!el.id)
+					return el.identification === item.identifier
+				else
+					return el.id === item.itemId
+			})
+		const modalBody = $("#modal-body");
+		const noEntriesMsg = `<div style="display: flex; justify-content: center; align-items: center; height: 50%;">${infoNoEntries}</div>`
+
+		if (!data.url.length || !element) {
+			$('#goToElementBtn').prop('disabled', true)
+		}
+		else {
+			$('#goToElementBtn').prop('disabled', false);
+		}
+
+		if (!element) {
+			modalBody.html(noEntriesMsg);
+		} else {
+			var eachMainId = "#each-main-" + data.name + "-" + element.id;
+			modalBody.html($(eachMainId).html());
+		}
+
+
+		$('#goToElementBtn').click(function () {
+
+			let elementUrl = ''
+			if (data.url.length) {
+				elementUrl = data.url
+				if (data.name === 'serverless' || data.name === 'GISInfo')
+					elementUrl = elementUrl.replace('${changeit}', element.identification);
+				else
+					elementUrl = elementUrl.replace('${changeit}', element.id);
+
+				window.open(elementUrl, '_blank');
+			}
+
+		});
+
+		$(".modal").click(function (event) {
+			if ($(event.target).closest(".modal-dialog").length === 0) {
+				$("#myModal").modal("hide");
+			}
+		});
+	});
+
+
+
+</script>

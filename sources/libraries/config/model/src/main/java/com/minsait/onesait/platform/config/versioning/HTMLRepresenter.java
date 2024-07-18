@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.config.versioning;
 
+import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.DumperOptions.ScalarStyle;
 import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.nodes.Tag;
@@ -23,6 +24,7 @@ import org.yaml.snakeyaml.representer.Representer;
 public class HTMLRepresenter extends Representer {
 
 	public HTMLRepresenter() {
+		super(new DumperOptions());
 		representers.put(HTML.class, new YamlHTMLRepresenter());
 		representers.put(String.class, new YamlStringRepresenter());
 	}

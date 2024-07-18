@@ -62,7 +62,7 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"
+		<div th:insert="~{fragments/header::#headerFragment}"
 			class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
@@ -70,7 +70,7 @@
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment"
+		<div th:insert="~{fragments/menu::#menuFragment}"
 			class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
@@ -142,7 +142,7 @@
 						th:if="${element.id} != null" type="hidden" name="_method"
 						value="PUT" />
 					<!-- VERSIONING -->
-					<th:block th:include="versioning/fragments/form-commit"></th:block>
+					<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 					<input type="hidden" id="id" th:field="*{id}" />
 
 					<div id="header">
@@ -515,7 +515,7 @@
 <!-- END MAIN PAGE WRAPPER -->
 
 <!-- FOOTER-INCLUDE -->
-<footer th:include="fragments/footer::#footerFragment"
+<footer th:insert="~{fragments/footer::#footerFragment}"
 	class="page-footer"> </footer>
 
 	<!-- CORE CONTROLLERS -->
@@ -542,7 +542,14 @@
 	var csrfValue = [[${_csrf.token}]];	
 		
 
-	 
+	 	$(window).on("load",function(){
+
+		 $('.tabContainer > .option').click(function () {
+			const target = $(this).find('a')
+			$(target).tab('show');
+		 });
+		 
+	});
 	// INPUT MASK FOR ontology identification allow only letters, numbers and -_
 	$("#identification").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
 	

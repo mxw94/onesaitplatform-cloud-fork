@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -56,7 +56,8 @@ public class QueryProcessor implements MessageTypeProcessor {
 	ObjectMapper objectMapper;
 
 	@Override
-	public SSAPMessage<SSAPBodyReturnMessage> process(SSAPMessage<? extends SSAPBodyMessage> message, GatewayInfo info, Optional<IoTSession> session) {
+	public SSAPMessage<SSAPBodyReturnMessage> process(SSAPMessage<? extends SSAPBodyMessage> message, GatewayInfo info,
+			Optional<IoTSession> session) {
 
 		final SSAPMessage<SSAPBodyQueryMessage> queryMessage = (SSAPMessage<SSAPBodyQueryMessage>) message;
 		SSAPMessage<SSAPBodyReturnMessage> responseMessage = new SSAPMessage<>();
@@ -91,7 +92,15 @@ public class QueryProcessor implements MessageTypeProcessor {
 			responseStr = result.getResult();
 			messageStr = result.getMessage();
 
-			if (SSAPQueryType.SQL.equals(queryMessage.getBody().getQueryType())
+			if (result.isStatus() == false) {
+				// It is an error but it is already taken care on router (not exception)
+				log.error("Error proccesing query. Router msg={}", messageStr);
+
+				responseMessage = SSAPUtils.generateErrorMessage(SSAPErrorCode.PROCESSOR, messageStr);
+				if (messageStr != null) {
+					responseMessage.getBody().setError(messageStr);
+				}
+			} else if (SSAPQueryType.SQL.equals(queryMessage.getBody().getQueryType())
 					&& queryMessage.getBody().getQuery().trim().toLowerCase().startsWith("update")) {// Update
 
 				final MultiDocumentOperationResult multidocument = MultiDocumentOperationResult.fromString(responseStr);

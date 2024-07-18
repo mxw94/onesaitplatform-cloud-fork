@@ -59,21 +59,21 @@ Microservice.Create = (function(){
 		}
 		
 		if(exists.gitlab){
-			$('#gitlab-configuration').hide();
+			$('.gitlab-configuration').hide();
 			$("#checkbox-gitlab-default").on('change', function(){
 				if( $(this).is(':checked'))
-					$("#gitlab-configuration").hide();
+					$(".gitlab-configuration").hide();
 				else
-					$("#gitlab-configuration").show();
+					$(".gitlab-configuration").show();
 			});
 		}
 		if(exists.jenkins){
-			$('#jenkins-configuration').hide();
+			$('.jenkins-configuration').hide();
 			$("#checkbox-jenkins-default").on('change', function(){
 				if( $(this).is(':checked'))
-					$("#jenkins-configuration").hide();
+					$(".jenkins-configuration").hide();
 				else
-					$("#jenkins-configuration").show();
+					$(".jenkins-configuration").show();
 			});
 		}
 		if(exists.caas){

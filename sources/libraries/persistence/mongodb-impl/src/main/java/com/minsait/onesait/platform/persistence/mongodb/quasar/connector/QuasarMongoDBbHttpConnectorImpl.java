@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,17 +20,17 @@ import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.impl.conn.PoolingClientConnectionManager;
-import org.apache.http.params.BasicHttpParams;
-import org.apache.http.params.HttpConnectionParams;
-import org.apache.http.util.EntityUtils;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.HttpResponse;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.util.TimeValue;
 import org.springframework.beans.factory.annotation.Value;
 
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
@@ -57,8 +57,8 @@ public class QuasarMongoDBbHttpConnectorImpl implements QuasarMongoDBbHttpConnec
 	@Value("${onesaitplatform.database.mongodb.database:onesaitplatform_rtdb}")
 	private String database;
 
-	private PoolingClientConnectionManager cm;
-	private BasicHttpParams httpParams;
+	private PoolingHttpClientConnectionManager cm;
+//	private BasicHttpParams httpParams;
 
 	@PostConstruct
 	public void init() {
@@ -67,11 +67,16 @@ public class QuasarMongoDBbHttpConnectorImpl implements QuasarMongoDBbHttpConnec
 		 * input stream It must be a bug in HttpClient
 		 */
 
-		cm = new PoolingClientConnectionManager();
-		httpParams = new BasicHttpParams();
+		cm = new PoolingHttpClientConnectionManager();
 		cm.setMaxTotal(maxHttpConnections);
 		cm.setDefaultMaxPerRoute(maxHttpConnectionsPerRoute);
-		HttpConnectionParams.setConnectionTimeout(httpParams, connectionTimeout);
+		
+	
+//		httpParams = new BasicHttpParams();
+//		cm.setMaxTotal(maxHttpConnections);
+//		cm.setDefaultMaxPerRoute(maxHttpConnectionsPerRoute);
+//		HttpConnectionParams.setConnectionTimeout(httpParams, connectionTimeout);
+		
 	}
 
 	@Override
@@ -101,18 +106,22 @@ public class QuasarMongoDBbHttpConnectorImpl implements QuasarMongoDBbHttpConnec
 
 	private String invokeQuasar(String endpoint, String accept) {
 		HttpGet httpGet = null;
-		HttpResponse httpResponse = null;
+		CloseableHttpResponse httpResponse = null;
 		String output = null;
-		try (CloseableHttpClient httpClient = new DefaultHttpClient(cm, httpParams)) {
-			httpClient.getConnectionManager().closeIdleConnections(0, TimeUnit.SECONDS);
+		
+		
+		try (CloseableHttpClient httpClient = HttpClients.custom().setConnectionManager(cm).build()) {
+			cm.closeIdle(TimeValue.ofSeconds(0));
+			cm.closeExpired();
+			
 			httpGet = createHttpGetRequest(endpoint, accept, null);
 
 			if (httpGet != null) {
 				try {
 					log.info("Send message: to {}.", endpoint);
 					httpResponse = httpClient.execute(httpGet);
-					if (httpResponse != null && httpResponse.getStatusLine() != null) {
-						final int httpStatusCode = httpResponse.getStatusLine().getStatusCode();
+					if (httpResponse != null ) {
+						final int httpStatusCode = httpResponse.getCode();
 						if (httpStatusCode != 200) {
 							log.warn("Error notifying message to endpoint: {}. HTTP status code {}.", endpoint,
 									httpStatusCode);
@@ -121,6 +130,7 @@ public class QuasarMongoDBbHttpConnectorImpl implements QuasarMongoDBbHttpConnec
 						log.error("Error notifying message to endpoint: {}. Malformed HTTP response.", endpoint);
 					}
 					if (httpResponse != null) {
+						
 						final HttpEntity en = httpResponse.getEntity();
 						output = EntityUtils.toString(en);
 					}
@@ -130,7 +140,7 @@ public class QuasarMongoDBbHttpConnectorImpl implements QuasarMongoDBbHttpConnec
 					log.error("Error notifing message to endpoint: {}", endpoint, e);
 					throw new DBPersistenceException(e);
 				} finally {
-					httpGet.releaseConnection();
+					httpGet.reset();
 				}
 
 			}

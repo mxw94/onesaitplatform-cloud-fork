@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,20 +14,20 @@
  */
 package com.minsait.onesait.platform.security.plugin.mappers;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.boot.autoconfigure.security.oauth2.resource.AuthoritiesExtractor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
 
-public class KeycloakAuthoritiesExtractor implements AuthoritiesExtractor {
+public class KeycloakAuthoritiesExtractor implements GrantedAuthoritiesMapper {
+
+	public static final String AUTHORITIES = "authorities";
 
 	private static final String DEFAULT_ROLE = "ROLE_USER";
 
-	private static final String DEFAULT_ROLE_ADMIN = "ROLE_ADMINISTRATOR";
-
-	@Override
 	public List<GrantedAuthority> extractAuthorities(Map<String, Object> map) {
 		return AuthorityUtils.createAuthorityList(extractRole(map));
 	}
@@ -35,10 +35,15 @@ public class KeycloakAuthoritiesExtractor implements AuthoritiesExtractor {
 	@SuppressWarnings("unchecked")
 	public String extractRole(Map<String, Object> map) {
 		try {
-			return ((List<String>) map.get("authorities")).iterator().next();
+			return ((List<String>) map.get(AUTHORITIES)).iterator().next();
 		} catch (final Exception e) {
 			return DEFAULT_ROLE;
 		}
+	}
+
+	@Override
+	public Collection<? extends GrantedAuthority> mapAuthorities(Collection<? extends GrantedAuthority> authorities) {
+		return authorities;
 	}
 
 }

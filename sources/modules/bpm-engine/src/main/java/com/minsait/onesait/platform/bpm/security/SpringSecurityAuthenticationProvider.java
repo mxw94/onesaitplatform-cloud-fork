@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.bpm.security;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpServletRequest;
-
 import org.camunda.bpm.engine.IdentityService;
 import org.camunda.bpm.engine.ProcessEngine;
 import org.camunda.bpm.engine.identity.Tenant;
@@ -34,6 +32,7 @@ import com.minsait.onesait.platform.bpm.util.RoleConverterUtil;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepository;
 import com.minsait.onesait.platform.multitenant.util.VerticalResolver;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -76,8 +75,8 @@ public class SpringSecurityAuthenticationProvider extends ContainerBasedAuthenti
 				identityService.createTenantQuery().userMember(name).list().stream().map(Tenant::getId).toList());
 		if (log.isDebugEnabled()) {
 			log.debug("Authentication success webapp ROLE: {}, TENANTS: {}",
-				String.join(",", authenticationResult.getGroups()),
-				String.join(",", authenticationResult.getTenants()));
+					String.join(",", authenticationResult.getGroups()),
+					String.join(",", authenticationResult.getTenants()));
 		}
 		return authenticationResult;
 	}

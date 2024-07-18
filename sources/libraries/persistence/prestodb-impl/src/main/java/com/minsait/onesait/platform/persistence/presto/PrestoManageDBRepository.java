@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -30,12 +30,13 @@ import org.springframework.stereotype.Component;
 import com.minsait.onesait.platform.commons.model.DescribeColumnData;
 import com.minsait.onesait.platform.commons.rtdbmaintainer.dto.ExportData;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
+import com.minsait.onesait.platform.config.services.virtual.bucket.VirtualBucketService;
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
-import com.minsait.onesait.platform.persistence.historical.minio.HistoricalMinioException;
-import com.minsait.onesait.platform.persistence.historical.minio.HistoricalMinioService;
 import com.minsait.onesait.platform.persistence.interfaces.ManageDBRepository;
 import com.minsait.onesait.platform.persistence.presto.generator.PrestoSQLGenerator;
 import com.minsait.onesait.platform.persistence.presto.generator.PrestoSQLHelper;
+import com.minsait.onesait.platform.persistence.presto.object.storage.PrestoObjectStorageException;
+import com.minsait.onesait.platform.persistence.presto.object.storage.PrestoObjectStorageService;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -59,7 +60,8 @@ public class PrestoManageDBRepository implements ManageDBRepository {
 	private PrestoDatasourceManager prestoDatasourceManager;
 
 	@Autowired
-	private HistoricalMinioService historicalMinioService;
+	@Qualifier("HistoricalMinioService")
+	private PrestoObjectStorageService historicalMinioService;
 
 	@Autowired
 	private PrestoSQLGenerator sqlGenerator;
@@ -72,13 +74,23 @@ public class PrestoManageDBRepository implements ManageDBRepository {
 
 	@Autowired
 	private IntegrationResourcesService integrationResourcesService;
+	
+	@Autowired
+	@Qualifier("ExternalS3Service")
+	private PrestoObjectStorageService externalS3Service;
+	
+	@Autowired
+	private VirtualBucketService bucketService;
 
 	private String historicalCatalog;
+	private String externalS3Catalog;
 
 	@PostConstruct
 	public void init() {
 		historicalCatalog = Optional.ofNullable((String) integrationResourcesService.getGlobalConfiguration().getEnv()
 				.getDatabase().get("prestodb-historical-catalog")).orElse("minio");
+		externalS3Catalog = Optional.ofNullable((String) integrationResourcesService.getGlobalConfiguration().getEnv()
+				.getDatabase().get("prestodb-externals3-catalog")).orElse("externals3");
 	}
 
 	public JdbcTemplate getJdbTemplate(String catalog, String schema) {
@@ -129,7 +141,21 @@ public class PrestoManageDBRepository implements ManageDBRepository {
 								ontologySevice.getOntologyByIdentification(ontology).getUser().getUserId());
 						historicalMinioService.createBucketDirectory(ontology);
 
-					} catch (final HistoricalMinioException e) {
+					} catch (final PrestoObjectStorageException e) {
+						log.error("Error creating table", e);
+						throw new DBPersistenceException("Error creating table: " + e.getCause(), e);
+					}
+				} else if (catalog.equals(externalS3Catalog)) {
+					final String userId = ontologySevice.getOntologyByIdentification(ontology).getUser().getUserId();
+					final String bucket = externalS3Service.getBucketForOntology(ontology);
+					if (bucketService.hasUserVirtualBucketAccessByIdentification(bucket, userId) &&
+							!externalS3Service.validateBucketString(ontology, statement)) {
+						throw new DBPersistenceException(
+								"Error creating table: forbidden external location for entity");
+					}
+					try {
+						externalS3Service.createBucketDirectory(ontology);
+					} catch (final PrestoObjectStorageException e) {
 						log.error("Error creating table", e);
 						throw new DBPersistenceException("Error creating table: " + e.getCause(), e);
 					}

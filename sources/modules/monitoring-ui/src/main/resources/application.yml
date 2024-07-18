@@ -7,7 +7,7 @@ server: ## Config Web Server
    #   key-store: classpath:keystore.jks
     #  key-alias: tomcat
    #session.cookie.name : APPSESSIONID
-   max-http-header-size: 20000
+   max-http-request-header-size: 20000
    port: 18100
    servlet.contextPath: /monitoring
    tomcat:
@@ -21,6 +21,10 @@ master:
         username: root
         password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph) 
         driver-class-name: com.mysql.cj.jdbc.Driver
+#        jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_master_config
+#        username: postgres
+#        password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
+#        driver-class-name: org.postgresql.Driver
         pool-name: master-hikari-pool
         minimum-idle: 1
         maximum-pool-size: 2
@@ -33,7 +37,7 @@ onesaitplatform: #Config onesait Platform specific
    environment.name: local
    authentication:
       oauth:
-        osp-keycloak: false
+        osp-keycloak: true
       provider: configdb
       configdb:
         acl:
@@ -60,10 +64,9 @@ spring: ## General Config
    application.name: onesaitplatform-monitoring-ui
    boot.admin: #Spring Boot Admin Config    
       routes.endpoints: env,metrics,trace,dump,jolokia,info,configprops,logfile,refresh,loggers
-      monitor.period: 120000
+      monitor.status-interval: 120000
       monitor.status-lifetime: 120000
-      monitor.connect-timeout: 30000
-      monitor.read-timeout: 30000     
+      monitor.default-timeout: 30000   
       notify.mail.enabled: false
       notify.mail.to: support@onesaitplatform.com
       notify.mail.from: onesaitplatform@gmail.com      
@@ -83,39 +86,26 @@ spring: ## General Config
       jdbc-url: jdbc:mysql://localhost:3306/onesaitplatform_config?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true&nullDatabaseMeansCurrent=true
       username: root
       password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph) 
-      connection-timeout: 10000
       driver-class-name: com.mysql.cj.jdbc.Driver
+#      jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_config
+#      username: postgres
+#      password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
+#      driver-class-name: org.postgresql.Driver
+      connection-timeout: 10000
       minimum-idle: 5
       maximum-pool-size: 10
          
    jpa:
-      # The SQL dialect makes Hibernate generate better SQL for the chosen database
-      properties.hibernate.dialect: org.hibernate.dialect.MySQL5InnoDBDialect
-      # Hibernate ddl auto (create, create-drop, validate, update)
-      hibernate.ddl-auto: validate
-#  mail: ##Mail configuration
-   #  host: smtp.gmail.com
-   #  username: onesaitplatform@gmail.com
-   #  password: 2Octubre2018!
-   #  port: 587
-   #  properties.mail.smtp.auth: true
-   #  properties.mail.smtp.starttls.enable: true
+      properties:
+        eclipselink:
+          format_sql: false
+          show_sql: false
+          ddl-auto: none
 
 management.security.roles : ROLE_ADMINISTRATOR
 security:
   basic:
     enabled: false
-  oauth2:
-    client:
-      useCurrentUri: false
-      preEstablishedRedirectUri: http://localhost:18100/${server.servlet.contextPath}/login/oauth
-      clientId: onesaitplatform
-      clientSecret: onesaitplatform
-      accessTokenUri: http://localhost:21000/oauth-server/oauth/token
-      userAuthorizationUri: http://localhost:21000/oauth-server/oauth/authorize
-    resource:
-      userInfoUri: http://localhost:21000/oauth-server/user
-      checkTokenEndpoint: http://localhost:21000/oauth-server/oauth/check_token
           
 
 ## LOGGING CONF

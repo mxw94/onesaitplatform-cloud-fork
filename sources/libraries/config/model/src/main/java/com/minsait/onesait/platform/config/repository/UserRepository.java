@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.config.repository;
 import java.util.Collection;
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
@@ -26,6 +24,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.versioning.VersionableVO;
@@ -79,13 +78,13 @@ public interface UserRepository extends JpaRepository<User, String> {
 	@Query("SELECT o FROM User AS o WHERE o.active=true")
 	List<User> findAllActiveUsers();
 
-	@Query("SELECT COUNT(*) FROM User AS o WHERE o.active=true")
+	@Query("SELECT COUNT(o) FROM User AS o WHERE o.active=true")
 	int countAllActiveUsers();
 
-	@Query("SELECT COUNT(*) FROM User AS o WHERE o.active=false")
+	@Query("SELECT COUNT(o) FROM User AS o WHERE o.active=false")
 	int countAllInactiveUsers();
 
-	@Query("SELECT COUNT(*) FROM User AS o WHERE o.createdAt >= CURDATE()")
+	@Query(value = "SELECT COUNT(o) FROM User AS o WHERE o.createdAt >= CURRENT_DATE")
 	int countNewUsers();
 
 	@Query("SELECT o FROM User AS o WHERE o.email=:email")
@@ -106,7 +105,7 @@ public interface UserRepository extends JpaRepository<User, String> {
 	@Query("SELECT o FROM User AS o WHERE o.userId = :userId")
 	User findByUserNoCache(@Param("userId") String userId);
 
-	@Query("SELECT o FROM User AS o WHERE o.role !='ROLE_ADMINISTRATOR'")
+	@Query("SELECT o FROM User AS o WHERE o.role.id !='ROLE_ADMINISTRATOR'")
 	List<User> findUsersNoAdmin();
 
 	@Query("SELECT o FROM User AS o WHERE (o.userId LIKE :userId AND o.fullName LIKE :fullName AND o.email LIKE :email AND o.role.name LIKE :role)")
@@ -126,10 +125,10 @@ public interface UserRepository extends JpaRepository<User, String> {
 
 	@Query("SELECT o FROM User AS o WHERE o.userId LIKE %:userId% AND o.active=true ORDER BY o.userId DESC")
 	List<User> findByUsernameLike(@Param("userId") String userId);
-	
+
 	@Query("SELECT o FROM User AS o WHERE o.fullName LIKE %:fullNameLike% AND o.active=true ORDER BY o.userId DESC")
 	List<User> findByFullNameLike(@Param("fullNameLike") String fullNameLike);
-	
+
 	@Query("SELECT o.email FROM User AS o WHERE o.userId= :userId")
 	String findEmailByUserId(@Param("userId") String userId);
 

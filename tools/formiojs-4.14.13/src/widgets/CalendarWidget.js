@@ -191,11 +191,11 @@ export default class CalendarWidget extends InputWidget {
             if (this._input) {
               const { locale } = this.settings;
 
-              if (locale && locale.length >= 2 && locale !== 'en') {
+              if (locale && locale.length >= 2 && locale.toLowerCase() !== 'en') {
                 return Formio.requireLibrary(
-                  `flatpickr-${locale}`,
-                  `flatpickr-${locale}`,
-                  `${Formio.cdn['flatpickr-formio']}/l10n/flatpickr-${locale}.js`,
+                  `flatpickr-${locale.toLowerCase()}`,
+                  `flatpickr-${locale.toLowerCase()}`,
+                  `${Formio.cdn['flatpickr-formio']}/l10n/flatpickr-${locale.toLowerCase()}.js`,
                   false,
                   () => this.initFlatpickr(Flatpickr)
                 );

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,26 +14,25 @@
  */
 package com.minsait.onesait.platform.controlpanel.interceptor;
 
-import static com.minsait.onesait.platform.controlpanel.security.SpringSecurityConfig.BLOCK_PRIOR_LOGIN;
-import static com.minsait.onesait.platform.controlpanel.security.SpringSecurityConfig.BLOCK_PRIOR_LOGIN_PARAMS;
+import static com.minsait.onesait.platform.controlpanel.SpringSecurityConfig.BLOCK_PRIOR_LOGIN;
+import static com.minsait.onesait.platform.controlpanel.SpringSecurityConfig.BLOCK_PRIOR_LOGIN_PARAMS;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-
-import org.apache.http.client.utils.URLEncodedUtils;
-import org.apache.http.message.BasicNameValuePair;
+import org.apache.hc.core5.http.message.BasicNameValuePair;
+import org.apache.hc.core5.net.URLEncodedUtils;
 import org.springframework.http.HttpHeaders;
 
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 //@Component
@@ -54,9 +53,9 @@ public class HttpRequestLoggerFilter implements Filter {
 		try {
 			if (log.isDebugEnabled()) {
 				log.debug("Request URL {}",
-					httpRequest.getScheme() + "://" + httpRequest.getServerName() + ":" + httpRequest.getServerPort()
-					+ httpRequest.getRequestURI() + "?"
-					+ (httpRequest.getQueryString() == null ? "" : httpRequest.getQueryString()));
+						httpRequest.getScheme() + "://" + httpRequest.getServerName() + ":"
+								+ httpRequest.getServerPort() + httpRequest.getRequestURI() + "?"
+								+ (httpRequest.getQueryString() == null ? "" : httpRequest.getQueryString()));
 			}
 			if (httpRequest.getHeader(HttpHeaders.AUTHORIZATION) != null) {
 				if (log.isDebugEnabled()) {
@@ -66,14 +65,15 @@ public class HttpRequestLoggerFilter implements Filter {
 
 			if (httpRequest.getSession() != null && httpRequest.getSession().getAttribute(BLOCK_PRIOR_LOGIN) != null) {
 				if (log.isDebugEnabled()) {
-					log.debug("Attribute block prior login {} ", httpRequest.getSession().getAttribute(BLOCK_PRIOR_LOGIN));
+					log.debug("Attribute block prior login {} ",
+							httpRequest.getSession().getAttribute(BLOCK_PRIOR_LOGIN));
 				}
 			}
 			if (httpRequest.getSession() != null
 					&& httpRequest.getSession().getAttribute(BLOCK_PRIOR_LOGIN_PARAMS) != null) {
 				@SuppressWarnings("unchecked")
 				final Map<String, String[]> params = (Map<String, String[]>) httpRequest.getSession()
-				.getAttribute(BLOCK_PRIOR_LOGIN_PARAMS);
+						.getAttribute(BLOCK_PRIOR_LOGIN_PARAMS);
 				if (!params.isEmpty()) {
 					final String serializedParams = "?" + URLEncodedUtils.format(params.entrySet().stream()
 							.map(e -> new BasicNameValuePair(e.getKey(), e.getValue()[0])).collect(Collectors.toList()),

@@ -1,0 +1,568 @@
+{
+	"info": {
+		"_postman_id": "66fc0812-6615-4b2a-9e45-5761afd2ff43",
+		"name": "Client Platforms",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/List of Client Platform",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Client Platform",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(pm.request.body.raw);\r",
+							"pm.collectionVariables.set(\"digitalClientIdentification\", jsonData.identification);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"identification\": \"TEST-DClient-Postman\",\"description\": \"Cliente digital para pruebas Postman\",\"ontologies\": {\"HelsinkiPopulation\": \"ALL\"},\"metadata\": \"pruebas postman\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "PUT/Update Client Platform",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"identification\": \"TEST-DClient-Postman\",\"description\": \"Cliente digital para pruebas Postman mod\",\"ontologies\": {\"HelsinkiPopulation\": \"ALL\"},\"metadata\": \"pruebas postman\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Client Platform Tokens by Client Platform Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/{{digitalClientIdentification}}/token",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"{{digitalClientIdentification}}",
+						"token"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new Token in Digital Client by Digital Client Identification",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var data=responseBody;\r",
+							"pm.collectionVariables.set(\"digitalClientToken\", data.substring(7, 39));"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"identification\": \"Subcategoria_postman\",\"description\": \"pruebas postman\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/{{digitalClientIdentification}}/token",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"{{digitalClientIdentification}}",
+						"token"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Validate Token by Client Platform Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/validate/clientplatform/{{digitalClientIdentification}}/token/{{digitalClientToken}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"validate",
+						"clientplatform",
+						"{{digitalClientIdentification}}",
+						"token",
+						"{{digitalClientToken}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Disable Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"identification\": \"Subcategoria_postman\",\"description\": \"pruebas postman\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/token/{{digitalClientToken}}/active/false",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"token",
+						"{{digitalClientToken}}",
+						"active",
+						"false"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Validate Token by Client Platform Identification (NOT VALID)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/validate/clientplatform/{{digitalClientIdentification}}/token/{{digitalClientToken}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"validate",
+						"clientplatform",
+						"{{digitalClientIdentification}}",
+						"token",
+						"{{digitalClientToken}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Enable Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"identification\": \"Subcategoria_postman\",\"description\": \"pruebas postman\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/token/{{digitalClientToken}}/active/true",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"token",
+						"{{digitalClientToken}}",
+						"active",
+						"true"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Validate Token by Client Platform Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/validate/clientplatform/{{digitalClientIdentification}}/token/{{digitalClientToken}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"validate",
+						"clientplatform",
+						"{{digitalClientIdentification}}",
+						"token",
+						"{{digitalClientToken}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Token",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/token/{{digitalClientToken}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"token",
+						"{{digitalClientToken}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Validate Token by Client Platform Identification (NOT VALID)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/validate/clientplatform/{{digitalClientIdentification}}/token/{{digitalClientToken}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"validate",
+						"clientplatform",
+						"{{digitalClientIdentification}}",
+						"token",
+						"{{digitalClientToken}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Digital Client by Id",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/deleteClientPlatform/{{digitalClientIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"deleteClientPlatform",
+						"{{digitalClientIdentification}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "https://ultimate.onesaitplatform.com/",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		}
+	]
+}

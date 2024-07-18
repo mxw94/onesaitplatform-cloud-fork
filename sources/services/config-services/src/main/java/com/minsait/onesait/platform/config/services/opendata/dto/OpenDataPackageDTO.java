@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,8 +16,6 @@ package com.minsait.onesait.platform.config.services.opendata.dto;
 
 import java.util.Date;
 import java.util.List;
-
-import com.minsait.onesait.platform.config.model.ODTypology;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;

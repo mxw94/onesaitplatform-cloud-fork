@@ -1,0 +1,2179 @@
+{
+	"info": {
+		"_postman_id": "41092aba-949c-4052-813a-b2f24dd7dcfb",
+		"name": "Applications",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/Get All Applications",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						""
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new Application Administrator",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "\t{\r\n  \"identification\": \"projectPostman\",\r\n  \"type\": \"ENGINE\",\r\n  \"description\": \"TEST Project\"\r\n}"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						""
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create New User Developer Applications 01",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userProjects01\",\r\n  \"password\": \"userProjects01!\",\r\n  \"mail\": \"userProjects01@minsait.com\",\r\n  \"fullName\": \"User Project 01\",\r\n  \"role\": \"ROLE_DEVELOPER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create New User Developer Applications 02",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userProjects02\",\r\n  \"password\": \"userProjects02!\",\r\n  \"mail\": \"userProjects02@minsait.com\",\r\n  \"fullName\": \"User Projects 02\",\r\n  \"role\": \"ROLE_DEVELOPER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080,\\\"affiliations\\\":{\\\"eco\\\":\\\"GreenPeace\\\"}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new API For Assignment",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(responseBody);\r",
+							"pm.collectionVariables.set(\"apiId\", jsonData.id);\r",
+							"pm.collectionVariables.set(\"apiIdentification\", jsonData.identification);\r",
+							"pm.collectionVariables.set(\"apiVersion\", jsonData.version);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "\t{\r\n\t\t\"identification\": \"TEST-API-Automatizacion-POSTMAN-APP\",\r\n\t\t\"version\": 1,\r\n\t\t\"type\": \"INTERNAL_ONTOLOGY\",\r\n\t\t\"isPublic\": true,\r\n\t\t\"category\": \"ALL\",\r\n\t\t\"externalApi\": false,\r\n\t\t\"ontologyId\": \"HelsinkiPopulation\",\r\n\t\t\"apiLimit\": null,\r\n\t\t\"apiCacheTimeout\": null,\r\n\t\t\"endpoint\": \"{{ENVIRONMENT}}/api-manager/server/api/v1/TEST-API-Automatizacion-POSTMAN-APP\",\r\n\t\t\"endpointExt\": \"\",\r\n\t\t\"description\": \"API generada para pruebas automáticas\",\r\n\t\t\"metainf\": \"HelsinkiPopulation,TESTING\",\r\n\t\t\"imageType\": null,\r\n\t\t\"creationDate\": \"2023-02-23 16:19:24.411\",\r\n\t\t\"userId\": \"administrator\",\r\n\t\t\"swaggerJson\": null,\r\n\t\t\"operations\": [\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-POSTMAN-APP_DELETEID\",\r\n\t\t\t\t\"description\": \"Eliminación de un elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"DELETE\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-POSTMAN-APP_GET\",\r\n\t\t\t\t\"description\": \"Obtiene el elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"GET\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-POSTMAN-APP_GETAll\",\r\n\t\t\t\t\"description\": \"Obtiene todos los elementos\",\r\n\t\t\t\t\"operation\": \"GET\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/\",\r\n\t\t\t\t\"queryParams\": [],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-POSTMAN-APP_POST\",\r\n\t\t\t\t\"description\": \"Inserción de un elemento\",\r\n\t\t\t\t\"operation\": \"POST\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"body\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"BODY\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-POSTMAN-APP_PUT\",\r\n\t\t\t\t\"description\": \"Actualización de un elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"PUT\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"body\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"BODY\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t},\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t}\r\n\t\t],\r\n\t\t\"authentications\": [],\r\n\t\t\"publishInGravitee\": false,\r\n\t\t\"graviteeId\": null\r\n\t}"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Client Platform For Assignment",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(pm.request.body.raw);\r",
+							"pm.collectionVariables.set(\"digitalClientIdentification\", jsonData.identification);\r",
+							"pm.collectionVariables.set(\"digitalClientId\", responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"identification\": \"TEST-DClient-Postman-APP\",\"description\": \"Cliente digital para pruebas Postman\",\"ontologies\": {\"HelsinkiPopulation\": \"ALL\"},\"metadata\": \"pruebas postman\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new Application Developer",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "\t{\r\n  \"identification\": \"projectPostman\",\r\n  \"type\": \"ENGINE\",\r\n  \"description\": \"TEST Project\"\r\n}"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						""
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Application by Identification",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate User 01 to Application",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\"userProjects01\"]",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"user"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate User 02 to Application",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\"userProjects01\", \"userProjects02\"]",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"user"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All User from Application",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"users"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Disassociate User 02 from Application",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\"userProjects02\"]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"user"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All User from Application Validate Disassociation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"users"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate User 02 to Application",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\"userProjects02\"]",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"user"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate Resource to Application  User",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"resource\": \"{{apiIdentification}}\",\r\n    \"resourceType\": \"API\",\r\n    \"version\": {{apiVersion}},\r\n    \"userId\": \"userProjects01\",\r\n    \"accessType\": \"VIEW\"\r\n  }\r\n]\r\n",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources/user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources",
+						"user"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate Resource to Application User 02",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"resource\": \"{{apiIdentification}}\",\r\n    \"resourceType\": \"API\",\r\n    \"version\": {{apiVersion}},\r\n    \"userId\": \"userProjects02\",\r\n    \"accessType\": \"VIEW\"\r\n  }\r\n]\r\n",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources/user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources",
+						"user"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate Resource to Application Users",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"resource\": \"{{digitalClientIdentification}}\",\r\n    \"resourceType\": \"CLIENTPLATFORM\",\r\n    \"userId\": \"userProjects01\",\r\n    \"accessType\": \"VIEW\"\r\n  },\r\n  {\r\n    \"resource\": \"{{digitalClientIdentification}}\",\r\n    \"resourceType\": \"CLIENTPLATFORM\",\r\n    \"userId\": \"userProjects02\",\r\n    \"accessType\": \"VIEW\"\r\n  }\r\n]\r\n",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources/user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources",
+						"user"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Resources From Application",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Resources From Application User",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources/userProjects01",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources",
+						"userProjects01"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Disassociate User 01 From Application",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\"userProjects01\"]",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"user"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All User From Application Validate Disassociation 01",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"users"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Resources From Application Validate Disassociation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete User by ID 01",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/userProjects01",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"userProjects01"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete User by ID 02",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/userProjects02",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"userProjects02"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm For Assignment",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(pm.request.body.raw);\r",
+							"pm.collectionVariables.set(\"realmIdentification\", jsonData.identification);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "    {\r\n        \"identification\": \"RealmPostmanAPP\",\r\n        \"realmId\": \"RealmPostmanAPP\",\r\n        \"name\": \"RealmPostmanAPP\",\r\n        \"description\": \"RealmPostmanAPP\",\r\n        \"secret\": \"\",\r\n        \"tokenValiditySeconds\": null,\r\n        \"roles\": [\r\n            {\r\n                \"name\": \"role1\",\r\n                \"description\": \"Role 1\"\r\n            },\r\n            {\r\n                \"name\": \"role2\",\r\n                \"description\": \"Role 2\"\r\n            }\r\n        ],\r\n        \"users\": [],\r\n        \"associations\": []\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create New User Developer Applications 01 For Realm",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userProjects01\",\r\n  \"password\": \"userProjects01!\",\r\n  \"mail\": \"userProjects01@minsait.com\",\r\n  \"fullName\": \"user Projects 01\",\r\n  \"role\": \"ROLE_USER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080,\\\"affiliations\\\":{\\\"eco\\\":\\\"GreenPeace\\\"}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create New User Developer Applications 02 For Realm",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userProjects02\",\r\n  \"password\": \"userProjects02!\",\r\n  \"mail\": \"userProjects02@minsait.com\",\r\n  \"fullName\": \"user Projects 02\",\r\n  \"role\": \"ROLE_USER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080,\\\"affiliations\\\":{\\\"eco\\\":\\\"GreenPeace\\\"}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Realm with Roles For Assignment",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"userId\": \"userProjects01\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"userId\": \"userProjects02\",\r\n  \"roleName\": \"role2\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/{{realmIdentification}}/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"{{realmIdentification}}",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate Realm to Application",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/realm/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"realm",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All User From Application Validate Realm Association",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"users"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Disassociate Realm to Application",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/realm/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"realm",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All User From Application Validate Realm Disassociation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"users"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate Realm to Application 02",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/realm/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"realm",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate Resource to Application by Realm Role",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"resource\": \"{{apiIdentification}}\",\r\n    \"resourceType\": \"API\",\r\n    \"version\": {{apiVersion}},\r\n    \"realm\": \"{{realmIdentification}}\",\r\n    \"role\": \"role1\",\r\n    \"accessType\": \"VIEW\"\r\n  }\r\n]\r\n",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources/realm",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources",
+						"realm"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate Resource to Application by Realm Role 02",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"resource\": \"{{apiIdentification}}\",\r\n    \"resourceType\": \"API\",\r\n    \"version\": {{apiVersion}},\r\n    \"realm\": \"{{realmIdentification}}\",\r\n    \"role\": \"role2\",\r\n    \"accessType\": \"VIEW\"\r\n  }\r\n]\r\n",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources/realm",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources",
+						"realm"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Resources From Application Realm Association Validation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Associate Resources to Application by Realm Role",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"resource\": \"{{digitalClientIdentification}}\",\r\n    \"resourceType\": \"CLIENTPLATFORM\",\r\n    \"realm\": \"{{realmIdentification}}\",\r\n    \"role\": \"role1\",\r\n    \"accessType\": \"VIEW\"\r\n  },\r\n    {\r\n    \"resource\": \"{{digitalClientIdentification}}\",\r\n    \"resourceType\": \"CLIENTPLATFORM\",\r\n    \"realm\": \"{{realmIdentification}}\",\r\n    \"role\": \"role2\",\r\n    \"accessType\": \"VIEW\"\r\n  }\r\n]\r\n",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources/realm",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources",
+						"realm"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Resources From Application Realm Association Validation 02",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Disassociate Resources to Application by Realm Role",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"resource\": \"{{digitalClientIdentification}}\",\r\n    \"resourceType\": \"CLIENTPLATFORM\",\r\n    \"realm\": \"{{realmIdentification}}\",\r\n    \"role\": \"role1\",\r\n    \"accessType\": \"VIEW\"\r\n  },\r\n  {\r\n    \"resource\": \"{{apiIdentification}}\",\r\n    \"resourceType\": \"API\",\r\n    \"version\": {{apiVersion}},\r\n    \"realm\": \"{{realmIdentification}}\",\r\n    \"role\": \"role2\",\r\n    \"accessType\": \"VIEW\"\r\n  }\r\n]\r\n",
+					"options": {
+						"raw": {
+							"language": "text"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources/realm",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources",
+						"realm"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Resources From Application Realm Association Validation 03",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/resources",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"resources"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Disassociate Realm to Application 02",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/realm/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"realm",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All User From Application Validate Realm Disassociation 02",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman",
+						"users"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Realm by Realm Identification for Application",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Application by Identification",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/projects/projectPostman",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"projects",
+						"projectPostman"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Digital Client by Id For Assignment",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform/deleteClientPlatform/{{digitalClientIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform",
+						"deleteClientPlatform",
+						"{{digitalClientIdentification}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete by API Identification and Version For Assignment",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiIdentification}}?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiIdentification}}"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "https://ultimate.onesaitplatform.com/",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		}
+	]
+}

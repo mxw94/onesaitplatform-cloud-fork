@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -59,6 +59,7 @@ import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.token.TokenService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.multitenant.config.model.MasterDeviceToken;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -133,7 +134,8 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 	public ClientPlatform getByIdentification(String identification) {
 		return clientPlatformRepository.findByIdentification(identification);
 	}
-	
+
+	@Override
 	public ClientPlatform getIdByIdentification(String identification) {
 		return clientPlatformRepository.getIdByIdentification(identification);
 	}
@@ -150,7 +152,7 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 
 	@Override
 	public List<String> getclientPlatformsIdentificationByUser(String userId) {
-		User user = userService.getUser(userId);
+		final User user = userService.getUser(userId);
 		if (user.isAdmin()) {
 			return clientPlatformRepository.findAllIdentifications();
 		} else {
@@ -175,7 +177,8 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 			}
 		} else {
 			if (identification != null) {
-				final List<ClientPlatform> cliUs = clientPlatformRepository.findByUserAndIdentificationLike(user, identification);
+				final List<ClientPlatform> cliUs = clientPlatformRepository.findByUserAndIdentificationLike(user,
+						identification);
 				if (cliUs != null) {
 					clients.addAll(cliUs);
 				}
@@ -305,15 +308,14 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 			final AccessType accessType = AccessType.valueOf(ontology.getString(ACCESS_STR));
 
 			if (ontology.getString("id").equals(clientPlatformOntology.getOntology().getIdentification())) {
-				if (!ontologyService.hasUserPermission(userService.getUser(userId), accessType,	clientPlatformOntology.getOntology())) {
+				if (!ontologyService.hasUserPermission(userService.getUser(userId), accessType,
+						clientPlatformOntology.getOntology())) {
 					log.error(USER_HAS_NOT_CORRECT_ACCESS, userId, ontology.getString("id"));
-					throw new ClientPlatformServiceException(NOT_ACCESS);
+				} else {
+					clientPlatformOntology.setAccess(AccessType.valueOf(ontology.getString(ACCESS_STR)));
+					clientPlatformOntologyRepository.save(clientPlatformOntology);
+					kafkaAuthorizationService.addAclToOntologyClient(clientPlatformOntology);
 				}
-
-				clientPlatformOntology.setAccess(AccessType.valueOf(ontology.getString(ACCESS_STR)));
-				clientPlatformOntologyRepository.save(clientPlatformOntology);
-				kafkaAuthorizationService.addAclToOntologyClient(clientPlatformOntology);
-
 				return true;
 			}
 		}
@@ -527,8 +529,9 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 		final List tokens = new ArrayList();
 		if (isMultitenancyEnabled) {
 			for (final Token token : clientPlatform.getTokens()) {
+				final MasterDeviceToken mToken = multitenancyService.getMasterDeviceToken(token.getTokenName());
 				tokens.add(TokenDTO.builder().token(token.getTokenName()).active(token.isActive())
-						.tenant(multitenancyService.getMasterDeviceToken(token.getTokenName()).getTenant()).build());
+						.tenant(mToken != null ? mToken.getTenant() : null).build());
 			}
 		} else {
 			for (final Token token : clientPlatform.getTokens()) {
@@ -548,7 +551,7 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 
 	@Override
 	public List<OPResourceDTO> getDtoByUserAndPermissions(String userId, String identification, String description) {
-		User user = userService.getUser(userId);
+		final User user = userService.getUser(userId);
 		if (user.isAdmin()) {
 			return clientPlatformRepository.findAllDto(identification, description);
 		} else {

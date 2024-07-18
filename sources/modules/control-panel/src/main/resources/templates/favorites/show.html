@@ -1,0 +1,309 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:dt="http://www.thymeleaf.org/dandelion/datatables"
+	th:with="lang=${#locale.language}" th:lang="${lang}">
+
+<head>
+<meta name="_csrf" th:content="${_csrf.token}"/>
+<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+<meta name="viewport"
+	content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+<meta http-equiv="Content-Language" th:content="${lang}" />
+<title th:text="#{name.app}" />
+<meta name="description" content="Gadget list template" />
+<meta name="keywords" content="sofia2,smart,cities,platform,Indra" />
+<meta name="author" content="Indra Sistemas, S.A." />
+
+<!-- STYLE SHEETS -->
+<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
+<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
+<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
+<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
+<!-- THEME -->
+<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+
+<!-- PLUGINS STYLE SHEETS -->
+<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}" />
+<link rel="stylesheet" th:href="@{/static/vendor/jstree/dist/themes/default/style.min.css}" />
+
+<link rel="stylesheet" th:href="@{/static/vendor/jstree/dist/themes/default/style.min.css}" />
+
+<style type="text/css">
+.jstree-default .jstree-search {
+	color: #286090 !important;
+}
+</style>
+</head>
+
+<!-- page-sidebar-closed to start page with collapsed menu -->
+<body class="page-header-fixed  page-content-white page-sidebar-closed">
+
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+
+		<!-- BEGIN HEADER INCLUDE -->
+		<div th:insert="~{fragments/header::#headerFragment}"
+			class="page-header navbar navbar-fixed-top"></div>
+		<!-- END HEADER -->
+
+		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
+		<div class="clearfix"></div>
+
+		<!-- BEGIN SIDEBAR -->
+		<div th:insert="~{fragments/menu::#menuFragment}"
+			class="page-sidebar-wrapper"></div>
+		<!-- END SIDEBAR -->
+
+		<!-- BEGIN CONTENT -->
+		<div class="page-content-wrapper">
+
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+
+				<!-- BEGIN PAGE HEADER-->
+
+				<!-- BEGIN PAGE BAR AND BREADCRUM -->
+				<div class="page-bar margin-bottom-20">
+					<ul class="page-breadcrumb">
+						<li><a> <span
+								th:text="#{favorites.management}">Favorites Management</span></a>
+								</li>
+					</ul>
+				</div>
+				<!-- END PAGE BAR -->
+				<div id="header">
+					<div class="row pageCreateHeader">
+						<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="margin-top-4">
+								<span th:text="#{favorites.management}"></span>
+							</div>
+						</div>
+						
+						<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="pull-right">
+								<!-- CANCEL -->
+								<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/main} + '\');'" th:value="#{gen.cancelBtn}" ><span th:text="#{gen.cancelBtn}"> Cancel</span></button>
+								<!-- UPDATE -->
+								<button id="editBtn" type="button" class="btn btn-primary btn-primary-save" th:attr="onclick='updateFavorites(\'' + ${user.userId} + '\');'"><span th:text="#{gen.edit}">Edit</span></button>
+							</div>
+						</div>
+					</div>
+				</div>
+					<!-- MAIN ROW -->
+					<div class="mainPanel">
+						<div id="alertExecuteQuery" class="alert alert-info alert-dismissable">
+							<button  type="button" class="close" data-dismiss="alert" aria-hidden="true"></button>
+							<i class="fa fa-info-circle"></i>
+							<span th:text="#{favorites.info}"></span>
+						</div>
+						<div class="row main">
+						    <div class="container-fluid">
+						    	<div class="row main">
+									<div class="col-md-4 col-sm-4 col-xs-4 panelHeader">
+										<div>
+											<div class="pull-left">
+												<button th:attr="onclick='checkAll()'" id="btn-check	"
+													type="button" class="btn btn-circle btn-outline btn-primary">
+													<span th:text="#{versioning.check.all}"> Check </span>
+												</button>
+												<!-- EXPAND/COLLAPSE -->
+												<button th:attr="onclick='expandAll()'" id="btn-expand"
+													type="button" class="btn btn-circle btn-outline btn-primary">
+													<span th:text="#{versioning.expand.all}"> Expand </span>
+												</button>
+											</div>
+										</div>
+			
+									</div>
+			
+								</div>
+						        <div class="row">
+						            <div id="jsTree"></div>
+						        </div>
+						    </div>
+						</div>						
+					</div><!-- END MAIN ROW -->
+			</div>
+			<!-- END CONTENT BODY -->
+		</div>
+		<!-- END CONTENT page-content-wrapper -->
+	</div>
+	<!-- END MAIN PAGE WRAPPER -->
+
+	<!-- FOOTER-INCLUDE -->
+	<footer th:insert="~{fragments/footer::#footerFragment}"
+		class="page-footer"> </footer>
+
+	<!-- CORE CONTROLLERS -->
+	<script th:src="@{/static/js/app.js}" ></script>
+	<script th:src="@{/static/js/layout.js}" ></script>
+
+	<!-- PLUGINS -->
+	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}" ></script>
+	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}" ></script>
+	<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}" ></script>
+	<script th:src="@{/static/vendor/jstree/dist/jstree.min.js}"></script>
+	
+	<script th:src="@{/static/vendor/ace/ace.js}" charset="utf-8"></script>
+	<script th:src="@{/static/vendor/ace/mode-json.js}"></script>
+	<script th:src="@{/static/vendor/ace/theme-textmate.js}"></script>
+
+	<script th:inline="javascript">		
+	
+	// DATATABLES LANGUAJE FROM PROPERTIES.
+	datatable_lang = [[#{datatables_lang}]];	
+	var languageJson = JSON.parse(datatable_lang);
+	if ( languageJson ){
+		$.extend( true, $.fn.dataTable.defaults, { language: languageJson }); 
+	}
+	</script>
+	
+	<script type="text/javascript" th:inline="javascript">
+	
+	// MAIN WHEN READY
+	var editor;
+	
+	$( document ).ready(function() {
+		localStorage.removeItem('jstree');
+		generateJson();
+		expandAll();
+	});
+	//<![CDATA[
+		
+	var refreshTree = (data) =>{
+		$('#jsTree').jstree(true).settings.core.data = data;
+		$('#jsTree').jstree(true).refresh();
+	}
+	
+	var checkAll = () =>{
+		if($('#jsTree a.jstree-checked').length > 0){
+			$('#jsTree').jstree().uncheck_all(true);
+		}else{
+			$('#jsTree').jstree().check_all(true);
+		}
+		
+	}
+	
+	var expandAll = () => {
+		if($('#jsTree li.jstree-open').length > 0){
+			$("#jsTree").jstree("close_all");
+		}else{
+			$("#jsTree").jstree("open_all");
+		}
+	}
+	
+	var treeOptions = [[${treeOptions}]];
+	
+    function updateFavorites(userId){
+    	var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+		var data = JSON.stringify($('#jsTree').jstree().get_json());
+		
+		$.ajax({
+			url:"/controlpanel/favorites/update",
+			headers: {
+				[csrf_header]: csrf_value
+		    },
+			type:"POST",
+			async: true,
+			data: {"data": data, "userId": userId},
+			dataType:"json",
+			success: function(data){
+				if(data!=null){
+					toastr.success(messagesForms.operations.genOpSuccess, [[${successMessage}]]);
+					navigateUrl("/controlpanel/"+data.url);
+	     	   	}
+			}
+		}).fail(function() {
+			toastr.error(messagesForms.operations.genOpError,'');
+			;});
+    }
+	
+	var json = [];
+	var generateJson = () =>{
+		 
+		treeOptions.forEach((item, i) => {
+		    json.push({"id":item.id, "parent":"#" , "text": item.name, "icon" : item.icon, state: {checked: item.active}});
+		    item.children.forEach((child, i) => {
+			    json.push({"id" : child.id , "parent" : item.id, "text": child.name, "icon": "icon-arrow-right" , state: {checked: child.active} });
+			  });
+		  });
+
+		  $('#jsTree').jstree({
+		    "checkbox" : {
+		      "keep_selected_style" : true,
+		      "tie_selection": false
+		    },
+		    'core' : {
+		        'data' : json
+		    },
+		    "search" : {
+		    	"case_insensitive" : true
+		    },
+		    "plugins" : [
+		        "state", "changed", "checkbox", "search"
+		    ]
+		  });
+		  $('#jsTree').jstree(true).refresh(true, true);
+	}
+	
+	
+		
+	function navigateUrl(url){  window.location.href = url;	}
+	function navigateUrlBlank(url){ window.open(url, '_blank');};	
+	
+	function editMenu(menuId) {
+		var editURL;
+		var data;
+		if($('#tab-tree').hasClass('active')){
+			editURL = '/controlpanel/consolemenu/upload/tree';
+			data = JSON.stringify($('#jsTree').jstree().get_json());
+		}else{
+			editURL = '/controlpanel/consolemenu/upload';
+			data = editor.getText();
+		}
+		var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+		
+		$.ajax({
+				url:editURL,
+				headers: {
+					[csrf_header]: csrf_value
+			    },
+				type:"POST",
+				async: true,
+				data: {"menuId": menuId, "menuJson": data},
+				dataType:"json",
+				success: function(response,status){
+					toastr.success(messagesForms.validation.genFormSuccess,'');
+					window.location.pathname = "/controlpanel/consolemenu/list";
+				}
+			}).fail(function() {
+				toastr.error(messagesForms.operations.genOpError,'');
+				;});
+	};	
+	
+	//]]>
+	
+	</script>
+
+</body>
+</html>
+

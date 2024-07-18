@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,5 +20,6 @@ import javax.script.ScriptException;
 public interface ScriptProcessorFactory {
 
 	ScriptEngine getScriptEngine();
-	Object invokeScript(String script,Object...args) throws ScriptException;
+
+	Object invokeScript(String script, Object... args) throws ScriptException;
 }

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -31,13 +31,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import javax.validation.constraints.NotNull;
-
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.FileSystemUtils;
 import org.springframework.util.StringUtils;
@@ -63,6 +62,7 @@ import com.minsait.onesait.platform.multitenant.config.model.OAuthAccessToken;
 import com.minsait.onesait.platform.multitenant.config.repository.OAuthAccessTokenRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.OAuthRefreshTokenRepository;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -117,7 +117,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 			final long temp2 = System.currentTimeMillis();
 			if (log.isDebugEnabled()) {
 				log.debug("Serializing db versionables took: {} ms", temp2 - temp1);
-			}			
+			}
 			gitOperations.addAll(VersioningIOService.DIR);
 			gitOperations.commit("SNAPSHOT " + new DateTime().toString(), VersioningIOService.DIR);
 			try {
@@ -165,7 +165,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 			final long temp1 = System.currentTimeMillis();
 			if (log.isDebugEnabled()) {
 				log.debug("Retrieving db versionables took: {} ms", temp1 - start);
-			}			
+			}
 			report.setVersionablesInRepository(dbVersionables.size());
 
 			if (Files.exists(Paths.get(directory + "/" + bundle.getFolderName()))) {
@@ -177,7 +177,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 			final long temp2 = System.currentTimeMillis();
 			if (log.isDebugEnabled()) {
 				log.debug("Serializing db versionables took: {} ms", temp2 - temp1);
-			}			
+			}
 			final BundleMetaInf metaInf = BundleMetaInf.builder().version(bundle.getVersion())
 					.shortdescription(bundle.getShortDesc()).title(bundle.getTitle())
 					.createdAt(new SimpleDateFormat("yyyy-MM-dd").format(new Date())).build();
@@ -217,7 +217,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 			final long temp1 = System.currentTimeMillis();
 			if (log.isDebugEnabled()) {
 				log.debug("Retrieving db versionables took: {} ms", temp1 - start);
-			}			
+			}
 			report.setVersionablesInRepository(dbVersionables.size());
 
 			if (Files.exists(Paths.get(directory + "/" + bundle.getFolderName()))) {
@@ -229,7 +229,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 			final long temp2 = System.currentTimeMillis();
 			if (log.isDebugEnabled()) {
 				log.debug("Serializing db versionables took: {} ms", temp2 - temp1);
-			}			
+			}
 
 			final BundleMetaInf metaInf = BundleMetaInf.builder().version(bundle.getVersion())
 					.shortdescription(bundle.getShortDesc()).title(bundle.getTitle())
@@ -249,17 +249,29 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	@Transactional
 	public void restorePlatform(RestorePlatformDTO restoreDTO, RestoreReport report,
 			Map<String, String> versionableClasses, GitlabConfiguration gitConfig) {
+		final String vertical = Tenant2SchemaMapper
+				.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema());
 		try {
-			FileSystemUtils.deleteRecursively(new File(VersioningIOService.DIR));
-			gitOperations.createDirectory(VersioningIOService.DIR);
-			gitOperations.cloneRepository(VersioningIOService.DIR, restoreDTO.getSourceProject(),
+//			FileSystemUtils.deleteRecursively(new File(VersioningIOService.DIR));
+			// PREPARE RESTORAL DIR
+			FileSystemUtils.deleteRecursively(new File(VersioningIOService.RESTORE_DIR));
+			gitOperations.createDirectory(VersioningIOService.RESTORE_DIR);
+			gitOperations.cloneRepository(VersioningIOService.RESTORE_DIR, restoreDTO.getSourceProject(),
 					restoreDTO.getSourceUser(), restoreDTO.getSourceToken(), restoreDTO.getSourceBranchTag(), true);
-			gitOperations.configureGitAndInit(gitConfig.getUser(), gitConfig.getEmail(), VersioningIOService.DIR);
-
+			Assert.isTrue(new File(VersioningIOService.RESTORE_DIR + File.separator + vertical).exists(),
+					"Target restore repository doesn't have expected structure");
+			// END RESTORAL DIR
+			// MOVE VERTICAL DIR FOR RESTORE
+			FileSystemUtils.deleteRecursively(new File(VersioningIOService.DIR + File.separator + vertical));
+			gitOperations.createDirectory(VersioningIOService.DIR + File.separator + vertical);
+			FileSystemUtils.copyRecursively(new File(VersioningIOService.RESTORE_DIR + File.separator + vertical),
+					new File(VersioningIOService.DIR + File.separator + vertical));
+//			gitOperations.configureGitAndInit(gitConfig.getUser(), gitConfig.getEmail(), VersioningIOService.DIR);
+			// END MOVE VERTICAL DIR FOR RESTORE
 			// PROCESO SAVE AND DELETE
-			syncFilesystemToDB(report, versionableClasses);
+			syncFilesystemToDB(report, versionableClasses, restoreDTO.isIncremental());
 		} catch (final Exception e) {
-			log.error("Error generating snapshot", e);
+			log.error("Error restoring platform", e);
 			report.getErrors().add(e.getMessage());
 		}
 
@@ -272,7 +284,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 		try {
 			syncDirectoryToDB(report, versionableClasses, directory + "/" + folderName, userId);
 		} catch (final Exception e) {
-			log.error("Error generating snapshot", e);
+			log.error("Error restoring bundle", e);
 			report.getErrors().add(e.getMessage());
 		}
 	}
@@ -285,7 +297,6 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	}
 
 	@Override
-	@Transactional
 	public void syncOriginAndDB(String originSHA) {
 		final String sha1 = originSHA;
 		gitOperations.pullWithNoPrompt(VersioningIOService.DIR);
@@ -313,26 +324,28 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	 * @param versionableClasses
 	 */
 
-	private void syncFilesystemToDB(RestoreReport report, Map<String, String> versionableClasses) {
+	private void syncFilesystemToDB(RestoreReport report, Map<String, String> versionableClasses, boolean incremental) {
 		final long start = System.currentTimeMillis();
 		final List<Versionable<?>> versionables = versioningIOService.readAllVersionables();
 		final long temp1 = System.currentTimeMillis();
 		if (log.isDebugEnabled()) {
 			log.debug("Deserializing versionables took: {} ms", temp1 - start);
-		}		
+		}
 		report.setVersionablesInRepository(versionables.size());
 		VersioningCommitContextHolder.setProcessPostAllEvents(false);
-		processVersionablesToDelete(versionables, report, versionableClasses);
+		if (!incremental) {
+			processVersionablesToDelete(versionables, report, versionableClasses, userRepository.findAll());
+		}
 		final long temp2 = System.currentTimeMillis();
-		if (log.isDebugEnabled()) {
+		if (log.isDebugEnabled() && !incremental) {
 			log.debug("Deleting versionables took: {} ms", temp2 - temp1);
-		}		
+		}
 		prioritizeList(versionables, false);
 		processVersionablesToRestore(versionables, report);
 		final long temp3 = System.currentTimeMillis();
 		if (log.isDebugEnabled()) {
 			log.debug("Restoring versionables took: {} ms", temp3 - temp2);
-		}		
+		}
 	}
 
 	/**
@@ -351,7 +364,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 		final long temp1 = System.currentTimeMillis();
 		if (log.isDebugEnabled()) {
 			log.debug("Deserializing versionables took: {} ms", temp1 - start);
-		}		
+		}
 		report.setVersionablesInRepository(versionables.size());
 		if (userId != null) {
 			versionables.forEach(v -> v.setOwnerUserId(userId));
@@ -362,7 +375,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 		final long temp3 = System.currentTimeMillis();
 		if (log.isDebugEnabled()) {
 			log.debug("Restoring versionables took: {} ms", temp3 - temp1);
-		}		
+		}
 	}
 
 	private void processVersionablesToRestore(List<Versionable<?>> versionables, RestoreReport report) {
@@ -375,7 +388,8 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 				// TO-DO Maybe insert bulk by filtering first by Versionable class
 				versioningRepositoryFacade.save(v);
 				if (v instanceof Project) {
-					postProcessVersionable(versionables, v);
+					// DON'T NEED WITH ECLIPSELINK
+//					postProcessVersionable(versionables, v);
 				}
 			} catch (final Exception e) {
 				log.error("Could not save versionable with id {}", v.getId(), e);
@@ -388,7 +402,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	}
 
 	private void processVersionablesToDelete(List<Versionable<?>> versionables, RestoreReport report,
-			Map<String, String> versionableClasses) {
+			Map<String, String> versionableClasses, List<User> users) {
 		final List<String> listedClasses = new ArrayList<>(versionableClasses.keySet());
 		prioritizeClassList(listedClasses, true, false);
 		listedClasses.stream().forEach(e -> {
@@ -411,7 +425,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 			try {
 				final Versionable<?> o = (Versionable<?>) Class.forName(e).newInstance();
 				if (o instanceof User) {
-					userRepository.findAll().stream().filter(u -> !ids.contains(u.getUserId()))
+					users.stream().filter(u -> !ids.contains(u.getUserId()))
 							.forEach(u -> report.getUsersToBeRemoved().add(u.getUserId()));
 				} else {
 					final JpaRepository<Versionable<?>, Object> repo = versioningRepositoryFacade.getJpaRepository(o);
@@ -438,6 +452,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 		}
 	}
 
+	// DON'T NEED WITH ECLIPSELINK
 	private void postProcessVersionable(List<Versionable<?>> versionables, Versionable<?> v) {
 		final Project p = (Project) v;
 		// We need to add project to each user manually because of relationship
@@ -521,14 +536,14 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	}
 
 	private String getClassNameFromPath(String filePath) {
-		final String pattern = "^"
-				+ Tenant2SchemaMapper.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema())
-				+ "\\/([a-zA-Z]+)\\/.*$";
+		final String pattern = "^([a-zA-Z-_]+)\\/([a-zA-Z]+)\\/.*$";
 		final Pattern p = Pattern.compile(pattern);
 		final Matcher m = p.matcher(filePath);
 		String result = null;
 		if (m.matches()) {
-			result = m.group(1);
+			final String vertical = m.group(1);
+			MultitenancyContextHolder.setVerticalSchema(Tenant2SchemaMapper.verticalToSchema(vertical));
+			result = m.group(2);
 		}
 		return result;
 	}
@@ -568,11 +583,11 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	private void invalidateUserTokens(String userId) {
 		if (log.isDebugEnabled()) {
 			log.debug("Deleteing user token x-op-apikey for user {}", userId);
-		}		
+		}
 		userTokenRepository.deleteByUser(userId);
 		if (log.isDebugEnabled()) {
 			log.debug("Revoking Oauth2 access tokens for user{}", userId);
-		}		
+		}
 		final Collection<OAuthAccessToken> tokens = oauthAccessTokenRepository.findByUserName(userId);
 		tokens.forEach(t -> {
 			oauthRefreshTokenRepository.deleteById(t.getRefreshToken());

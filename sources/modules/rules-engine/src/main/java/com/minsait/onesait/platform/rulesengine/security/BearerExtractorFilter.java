@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,39 +16,31 @@ package com.minsait.onesait.platform.rulesengine.security;
 
 import java.io.IOException;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.authentication.BearerTokenExtractor;
-import org.springframework.security.oauth2.provider.authentication.TokenExtractor;
-import org.springframework.security.oauth2.provider.token.TokenStore;
-import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
+import org.springframework.util.StringUtils;
 
 import com.minsait.onesait.platform.config.model.security.UserPrincipal;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class BearerExtractorFilter implements Filter {
 
 	private PlugableOauthAuthenticator plugableOauthAuthenticator;
-	private final TokenStore tokenStore;
-
-	private final TokenExtractor tokenExtractor = new BearerTokenExtractor();
 
 	public BearerExtractorFilter() {
-		tokenStore = BeanUtil.getBean(TokenStore.class);
 		try {
 			plugableOauthAuthenticator = BeanUtil.getBean(PlugableOauthAuthenticator.class);
 		} catch (final Exception e) {
@@ -60,33 +52,29 @@ public class BearerExtractorFilter implements Filter {
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
 
-		if (((HttpServletRequest) request).getHeader(HttpHeaders.AUTHORIZATION) != null) {
-			final Authentication auth = tokenExtractor.extract((HttpServletRequest) request);
-			if (auth instanceof PreAuthenticatedAuthenticationToken) {
-				final Authentication oauth = loadAuthentication(auth);
-				setContexts(oauth);
-				if (oauth != null) {
-					MultitenancyContextHolder
-							.setVerticalSchema(((UserPrincipal) oauth.getPrincipal()).getVerticalSchema());
-					MultitenancyContextHolder.setTenantName(((UserPrincipal) oauth.getPrincipal()).getTenant());
-				}
-
-				chain.doFilter(request, response);
-				clearContexts();
-
-			} else {
-				chain.doFilter(request, response);
-			}
-		} else {
+		final String header = ((HttpServletRequest) request).getHeader(HttpHeaders.AUTHORIZATION);
+		// continue chain
+		if (!StringUtils.hasText(header) || !header.toLowerCase().startsWith("bearer ")) {
 			chain.doFilter(request, response);
+			return;
 		}
+		final String token = header.split(" ")[1].trim();
+		final Authentication auth = loadAuthentication(token);
+		setContexts(auth);
+		if (auth != null) {
+			MultitenancyContextHolder.setVerticalSchema(((UserPrincipal) auth.getPrincipal()).getVerticalSchema());
+			MultitenancyContextHolder.setTenantName(((UserPrincipal) auth.getPrincipal()).getTenant());
+		}
+		chain.doFilter(request, response);
+		clearContexts();
 	}
 
-	private Authentication loadAuthentication(Authentication auth) {
+	private Authentication loadAuthentication(String token) {
 		if (plugableOauthAuthenticator != null) {
-			return plugableOauthAuthenticator.loadFullAuthentication((String) auth.getPrincipal());
+			return plugableOauthAuthenticator.loadFullAuthentication(token);
 		} else {
-			return tokenStore.readAuthentication((String) auth.getPrincipal());
+			// TO-DO oauth base
+			return null;
 		}
 
 	}

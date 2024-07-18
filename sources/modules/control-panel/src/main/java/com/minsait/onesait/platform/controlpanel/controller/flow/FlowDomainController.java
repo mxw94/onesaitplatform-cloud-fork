@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,8 +19,8 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,6 +47,7 @@ import com.minsait.onesait.platform.commons.flow.engine.dto.FlowEngineDomain;
 import com.minsait.onesait.platform.commons.flow.engine.dto.FlowEngineDomainStatus;
 import com.minsait.onesait.platform.config.model.FlowDomain;
 import com.minsait.onesait.platform.config.model.FlowDomain.State;
+import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.flowdomain.FlowDomainService;
 import com.minsait.onesait.platform.config.services.user.UserService;
@@ -102,6 +103,9 @@ public class FlowDomainController {
 	private static final String FLOWS_CREATE = "flows/create";
 	private static final String REDIRECT_FLOWS_LIST = "redirect:/flows/list";
 	private static final String APP_ID = "appId";
+	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 
 	
 	private String getFlowEngineProxyUrl() {
@@ -112,6 +116,7 @@ public class FlowDomainController {
 	public String list(Model model) {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		final List<FlowEngineDomainStatus> domainStatusList = getUserDomains(model);
 		model.addAttribute(DOMAINS_STR, domainStatusList);
@@ -179,32 +184,77 @@ public class FlowDomainController {
 
 	@PostMapping(value = "/create")
 	public String create(@Valid FlowDomainDTO domain, BindingResult bindingResult, RedirectAttributes redirect) {
-
+		String redirectReturn = rediretToApplication(domain);
 		final User user = userService.getUser(utils.getUserId());
 		if (checkDomainsOwnedByUser(user) > 0) {
 			log.error("User already has one domain created.");
 			utils.addRedirectMessage("domain.create.error.already.owns.domains", redirect);
+			if(redirectReturn != null) {
+				return redirectReturn;
+			} else {
 			return REDIRECT_FLOWS_CREATE;
+			}
 		}
 		if (domain.getIdentification() == null || domain.getIdentification().isEmpty()) {
 			log.error("Domain identifier is missing");
 			utils.addRedirectMessage("domain.create.error", redirect);
-			return REDIRECT_FLOWS_CREATE;
+			if(redirectReturn != null) {
+				return redirectReturn;
+			} else {
+				return REDIRECT_FLOWS_CREATE;
+			}
 		}
 		try {
 			domainService.createFlowDomain(domain.getIdentification(), userService.getUser(utils.getUserId()));
 		} catch (final Exception e) {
 			log.error("Cannot create flow domain.");
 			utils.addRedirectException(e, redirect);
-			return REDIRECT_FLOWS_CREATE;
+			if(redirectReturn != null) {
+				return redirectReturn;
+			} else {
+				return REDIRECT_FLOWS_CREATE;
+			}
 		}
-		return REDIRECT_FLOWS_LIST;
+
+		if(redirectReturn != null) {
+			return redirectReturn;
+		} else {
+			return REDIRECT_FLOWS_LIST;
+		}
+	}
+	
+	private String rediretToApplication(FlowDomainDTO domain) {
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
+			httpSession.setAttribute("resourceIdentificationAdded", domain.getIdentification());
+			httpSession.removeAttribute(APP_ID);
+			return REDIRECT_PROJECT_SHOW + projectId.toString();
+		}
+		
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
+			httpSession.setAttribute("resourceIdentificationAdded", domain.getIdentification());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
+			return REDIRECT_PROJECT_WIZARD;
+		}
+		return null;
 	}
 
 	@GetMapping(value = "/create", produces = "text/html")
 	public String createForm(Model model) {
 		final FlowDomain domain = new FlowDomain();
 		model.addAttribute("domain", domain);
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 		return FLOWS_CREATE;
 
 	}

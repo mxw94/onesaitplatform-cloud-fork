@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,12 +14,17 @@
  */
 package com.minsait.onesait.platform.rtdbmaintainer.audit.aop;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.IntStream;
+
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.quartz.JobExecutionContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.Order;
@@ -44,11 +49,20 @@ public class RtdbMaintainerAuditableAspect extends BaseAspect {
 
 	private static final String PROCESSING_ACTIONS = "Processing Rtdb maintainer auditable recovery actions";
 
-	@Around("@annotation(auditable) && args(ontology,query,..)")
-	public Object exportToJsonAndDeleteAudit(ProceedingJoinPoint joinPoint, Ontology ontology,
-			RtdbMaintainerAuditable auditable, String query) throws Throwable {
-		String file = null;
+	@Around("@annotation(auditable)")
+	public Object exportToJsonAndDeleteAudit(ProceedingJoinPoint joinPoint,	RtdbMaintainerAuditable auditable) throws Throwable {
 		log.debug("execute rtdb maintainer aspect method export to json");
+		
+		final String[] keys = (((MethodSignature)joinPoint.getSignature())).getParameterNames();
+		final Object[] values = joinPoint.getArgs();
+		
+		final Map<String, Object> params = new HashMap<>();
+		IntStream.range(0, keys.length).boxed().forEach(i -> params.put(keys[i], values[i]));
+		final Ontology ontology = params.get("ontology") == null ? null : (Ontology) params.get("ontology"); 
+		
+		
+		String file = null;
+		
 		RtdbMaintainerAuditEvent event = auditProcessor.getEvent(ontology, joinPoint.getSignature().getName());
 		eventProducer.publish(event);
 		try {
@@ -64,11 +78,19 @@ public class RtdbMaintainerAuditableAspect extends BaseAspect {
 		return file;
 	}
 
-	@Around("@annotation(auditable) && args(collection,..)")
-	public Object deleteTmpGenCollection(ProceedingJoinPoint joinPoint, String collection,
-			RtdbMaintainerAuditable auditable) throws Throwable {
-		String file = null;
+	@Around("@annotation(auditable)")
+	public Object deleteTmpGenCollection(ProceedingJoinPoint joinPoint, RtdbMaintainerAuditable auditable) throws Throwable {
 		log.debug("execute rtdb maintainer drop collection tmp gen");
+		
+		final String[] keys = (((MethodSignature)joinPoint.getSignature())).getParameterNames();
+		final Object[] values = joinPoint.getArgs();
+		
+		final Map<String, Object> params = new HashMap<>();
+		IntStream.range(0, keys.length).boxed().forEach(i -> params.put(keys[i], values[i]));
+		final String collection = params.get("collection") == null ? null : (String) params.get("collection"); 
+		
+		String file = null;
+		
 		RtdbMaintainerAuditEvent event = auditProcessor.getEventDeleteCollection(collection);
 		eventProducer.publish(event);
 		try {
@@ -84,10 +106,18 @@ public class RtdbMaintainerAuditableAspect extends BaseAspect {
 		return file;
 	}
 	
-	@Around("@annotation(auditable) && args(context,..)")
-	public void kpiGeneration(ProceedingJoinPoint joinPoint, JobExecutionContext context,
-			RtdbMaintainerAuditable auditable) throws Throwable {
+	@Around("@annotation(auditable)")
+	public void kpiGeneration(ProceedingJoinPoint joinPoint, RtdbMaintainerAuditable auditable) throws Throwable {
 		log.info("execute rtdb maintainer KPI Generation");
+		
+		JobExecutionContext context = null;
+		final Object[] values=joinPoint.getArgs();
+		
+		for(final Object o:values) {
+			if(o instanceof JobExecutionContext){
+				context = (JobExecutionContext) o;
+			}
+		}
 		
 		final String user = context.getJobDetail().getJobDataMap().getString("userId");
 		final String query = context.getJobDetail().getJobDataMap().getString("query");
@@ -106,35 +136,70 @@ public class RtdbMaintainerAuditableAspect extends BaseAspect {
 	}
 	
 
-	@Before("@annotation(auditable) && args(opId,..)")
-	public void beforeKillOp(JoinPoint joinPoint, RtdbMaintainerAuditable auditable, long opId) {
+	@Before("@annotation(auditable)")
+	public void beforeKillOp(JoinPoint joinPoint, RtdbMaintainerAuditable auditable) {
+		
+		final String[] keys = (((MethodSignature)joinPoint.getSignature())).getParameterNames();
+		final Object[] values = joinPoint.getArgs();
+		
+		final Map<String, Object> params = new HashMap<>();
+		IntStream.range(0, keys.length).boxed().forEach(i -> params.put(keys[i], values[i]));
+		final Long opId = params.get("opId") == null ? null : (Long) params.get("opId"); 
+		
 		if (log.isDebugEnabled()) {
 			log.debug("Killing mongo op with id: {}", opId);
-		}		
+		}
+		
 		final RtdbMaintainerAuditEvent event = auditProcessor.getEventKillOp(opId);
 		eventProducer.publish(event);
 
 	}
 
-	@AfterThrowing(pointcut = "@annotation(auditable) && args(ontology,..)", throwing = "ex")
-	public void doRecoveryActions(JoinPoint joinPoint, RtdbMaintainerAuditable auditable, Ontology ontology,
-			Exception ex) {
+	@AfterThrowing(pointcut = "@annotation(auditable)", throwing = "ex")
+	public void doRecoveryActions(JoinPoint joinPoint, RtdbMaintainerAuditable auditable, Exception ex) {
+		
 		log.debug(PROCESSING_ACTIONS);
+		
+		Ontology ontology = null;
+		final Object[] values=joinPoint.getArgs();
+		
+		for(final Object o:values) {
+			if(o instanceof Ontology){
+				ontology = (Ontology) o;
+			}
+		}
+		
+		
 		final OPAuditError event = auditProcessor.getErrorEvent(ontology, ex);
 		eventProducer.publish(event);
 	}
 
-	@AfterThrowing(pointcut = "@annotation(auditable) && args(opId,..)", throwing = "ex")
-	public void doRecoveryActions(JoinPoint joinPoint, RtdbMaintainerAuditable auditable, Long opId, Exception ex) {
+	@AfterThrowing(pointcut = "@annotation(auditable)", throwing = "ex")
+	public void doRecoveryActionsId(JoinPoint joinPoint, RtdbMaintainerAuditable auditable, Exception ex) {
 		log.debug(PROCESSING_ACTIONS);
+		
+		final String[] keys = (((MethodSignature)joinPoint.getSignature())).getParameterNames();
+		final Object[] values = joinPoint.getArgs();
+		
+		final Map<String, Object> params = new HashMap<>();
+		IntStream.range(0, keys.length).boxed().forEach(i -> params.put(keys[i], values[i]));
+		final Long opId = params.get("opId") == null ? null : (Long) params.get("opId"); 
+		
 		final OPAuditError event = auditProcessor.getErrorEventOpKill(opId, ex);
 		eventProducer.publish(event);
 	}
 
-	@AfterThrowing(pointcut = "@annotation(auditable) && args(collection,..)", throwing = "ex")
-	public void doRecoveryActions(JoinPoint joinPoint, RtdbMaintainerAuditable auditable, String collection,
-			Exception ex) {
+	@AfterThrowing(pointcut = "@annotation(auditable)", throwing = "ex")
+	public void doRecoveryActionsCollection(JoinPoint joinPoint, RtdbMaintainerAuditable auditable, Exception ex) {
 		log.debug(PROCESSING_ACTIONS);
+		
+		final String[] keys = (((MethodSignature)joinPoint.getSignature())).getParameterNames();
+		final Object[] values = joinPoint.getArgs();
+		
+		final Map<String, Object> params = new HashMap<>();
+		IntStream.range(0, keys.length).boxed().forEach(i -> params.put(keys[i], values[i]));
+		final String collection = params.get("collection") == null ? null : (String) params.get("collection"); 
+		
 		final OPAuditError event = auditProcessor.getErrorEventDeleteCollection(collection, ex);
 		eventProducer.publish(event);
 	}

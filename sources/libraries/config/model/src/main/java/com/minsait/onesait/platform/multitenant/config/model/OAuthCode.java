@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,12 +14,10 @@
  */
 package com.minsait.onesait.platform.multitenant.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
-
-import org.hibernate.annotations.Type;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "oauth_code")
@@ -31,7 +29,7 @@ public class OAuthCode {
 
 //	@Lob
 	@Column(name = "authentication", length = 16777217)
-	@Type(type = "org.hibernate.type.BinaryType")
+//	@JdbcTypeCode(SqlTypes.BINARY)
 	private byte[] authentication;
 
 	public String getCode() {
@@ -52,19 +50,23 @@ public class OAuthCode {
 
 	@Override
 	public boolean equals(Object o) {
-		if (this == o)
+		if (this == o) {
 			return true;
-		if (!(o instanceof OAuthCode))
+		}
+		if (!(o instanceof OAuthCode)) {
 			return false;
+		}
 
-		OAuthCode oAuthCode = (OAuthCode) o;
+		final OAuthCode oAuthCode = (OAuthCode) o;
 
 		boolean result = true;
 		if (authentication != null ? !authentication.equals(oAuthCode.authentication)
-				: oAuthCode.authentication != null)
+				: oAuthCode.authentication != null) {
 			result = false;
-		if (code != null ? !code.equals(oAuthCode.code) : oAuthCode.code != null)
+		}
+		if (code != null ? !code.equals(oAuthCode.code) : oAuthCode.code != null) {
 			result = false;
+		}
 
 		return result;
 	}

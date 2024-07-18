@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -32,7 +32,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@Tag(name = "Themes")
+@Tag(name = "Themes Management")
 @RequestMapping("api/themes")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
 		@ApiResponse(responseCode = "500", description = "Internal server error"),

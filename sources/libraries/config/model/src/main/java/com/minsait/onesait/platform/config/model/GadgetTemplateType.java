@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,40 +17,43 @@ package com.minsait.onesait.platform.config.model;
 import java.io.IOException;
 import java.util.Map;
 
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 import com.minsait.onesait.platform.config.versioning.HTML;
 import com.minsait.onesait.platform.config.versioning.VersioningUtils;
 
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
-@Table(name = "GADGET_TEMPLATE_TYPE", uniqueConstraints = @UniqueConstraint(name = "UK_ID", columnNames = { "ID" }))
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
+@Table(name = "GADGET_TEMPLATE_TYPE", uniqueConstraints = @UniqueConstraint(name = "GTT_UK_ID", columnNames = { "ID" }))
 
 public class GadgetTemplateType extends AuditableEntityWithUUID implements Versionable<GadgetTemplateType> {
 
 	private static final long serialVersionUID = 1L;
 
 	@Id
-	@Column(name = "ID")
+	@Column(name = "ID", length = 50)
 	@Getter
 	@Setter
 	private String id;
@@ -64,7 +67,7 @@ public class GadgetTemplateType extends AuditableEntityWithUUID implements Versi
 	@Basic(fetch = FetchType.EAGER)
 	@Column(name = "TEMPLATE")
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String template;
@@ -72,7 +75,7 @@ public class GadgetTemplateType extends AuditableEntityWithUUID implements Versi
 	@Basic(fetch = FetchType.EAGER)
 	@Column(name = "TEMPLATEJS")
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String templateJS;
@@ -80,7 +83,7 @@ public class GadgetTemplateType extends AuditableEntityWithUUID implements Versi
 	@Basic(fetch = FetchType.EAGER)
 	@Column(name = "HEADERLIBS")
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String headerlibs;

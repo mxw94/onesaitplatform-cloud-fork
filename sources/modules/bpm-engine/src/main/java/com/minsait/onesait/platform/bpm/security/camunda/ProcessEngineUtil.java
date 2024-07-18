@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,11 +17,11 @@ package com.minsait.onesait.platform.bpm.security.camunda;
 import java.util.Iterator;
 import java.util.ServiceLoader;
 
-import javax.ws.rs.core.Response.Status;
-
 import org.camunda.bpm.engine.ProcessEngine;
 import org.camunda.bpm.engine.rest.exception.RestException;
 import org.camunda.bpm.engine.rest.spi.ProcessEngineProvider;
+
+import jakarta.ws.rs.core.Response.Status;
 
 public class ProcessEngineUtil {
 

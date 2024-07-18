@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,34 +14,30 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonSetter;
-import com.minsait.onesait.platform.config.model.Project.ProjectType;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 import com.minsait.onesait.platform.config.versioning.VersioningIOService;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "PROJECT_RESOURCE_ACCESS")
 @Configurable
 @NoArgsConstructor
@@ -55,7 +51,7 @@ public class ProjectResourceAccess extends ProjectResourceAccessParent {
 	@Setter
 	private OPResource resource;
 
-	@Fetch(FetchMode.JOIN)
+//	@Fetch(FetchMode.JOIN)
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "PROJECT_ID", referencedColumnName = "ID", nullable = false)
 	@Getter
@@ -73,14 +69,14 @@ public class ProjectResourceAccess extends ProjectResourceAccessParent {
 	@Getter
 	@Setter
 	private User user;
-	
-	@Column(name = "ACCESS_ALL")
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+
+	@Column(name = "ACCESS_ALL", columnDefinition = "boolean default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@Getter
 	@Setter
 	private Boolean access_all;
-	
+
 	public ProjectResourceAccess(User user, ResourceAccessType access, OPResource resource, Project project,
 			AppRole appRole, Boolean access_all) {
 		super(access);
@@ -88,7 +84,7 @@ public class ProjectResourceAccess extends ProjectResourceAccessParent {
 		this.project = project;
 		this.appRole = appRole;
 		this.user = user;
-		this.access_all= access_all;
+		this.access_all = access_all;
 	}
 
 	@Override

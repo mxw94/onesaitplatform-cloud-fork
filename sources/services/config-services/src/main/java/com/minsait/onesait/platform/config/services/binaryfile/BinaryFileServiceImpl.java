@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,10 +19,13 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -34,6 +37,7 @@ import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.Res
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.BinaryFileAccessRepository;
 import com.minsait.onesait.platform.config.repository.BinaryFileRepository;
+import com.minsait.onesait.platform.config.repository.GridFSRepositoryPageable;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 
@@ -48,6 +52,8 @@ public class BinaryFileServiceImpl implements BinaryFileService {
 	private BinaryFileAccessRepository accessRepository;
 	@Autowired
 	private UserService userService;
+	@Autowired
+	private GridFSRepositoryPageable gridFSRepositoryPageable;
 	@Autowired
 	@Lazy
 	private OPResourceService resourceService;
@@ -165,7 +171,45 @@ public class BinaryFileServiceImpl implements BinaryFileService {
 			return binaryFileRepository.findByUserNoAudit(user);
 		}
 	}
+	
+	public List<BinaryFile> getAllFilesPageable(User user, Boolean showAuditFiles, String filter,
+			String columName, String order, Integer page, Integer limit) {
+		
+		int offset = page;
+		if(page != 0) {
+			offset = (page / limit);
+		}
+		
+		if (userService.isUserAdministrator(user)) {
+			if (showAuditFiles) {
+				return gridFSRepositoryPageable.findAllPageable(filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			} else {
+				return gridFSRepositoryPageable.findAllNoAuditPageable(filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			}
+		}
+		if (showAuditFiles) {
+			return gridFSRepositoryPageable.findByUserPageable(user, filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+		} else {
+			return gridFSRepositoryPageable.findByUserNoAuditPageble(user, filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+		}
+	}
 
+	public Integer countFilesPageable(User user, Boolean showAuditFiles, String filter) {
+		
+		
+		if (userService.isUserAdministrator(user)) {
+			if (showAuditFiles) {
+				return gridFSRepositoryPageable.countFindAllPageable(filter);
+			} else {
+				return gridFSRepositoryPageable.countFindAllNoAuditPageable(filter);
+			}
+		}
+		if (showAuditFiles) {
+			return gridFSRepositoryPageable.countFindByUserPageable(user, filter);
+		} else {
+			return gridFSRepositoryPageable.countFindByUserNoAuditPageble(user, filter);
+		}
+	}
 	@Override
 	public List<BinaryFile> getAllFilesFiltered(User user, String fileName, String fileId, String fileExt, String metaData, String owner, Boolean showAuditFiles) {
 		if (userService.isUserAdministrator(user)) {
@@ -179,6 +223,47 @@ public class BinaryFileServiceImpl implements BinaryFileService {
 			return binaryFileRepository.findByUserByCriteria(user, fileName, fileId, fileExt, metaData);
 		} else {
 			return binaryFileRepository.findByUserByCriteriaNoAudit(user, fileName, fileId, fileExt, metaData);
+		}
+	}
+	
+	@Override
+	public List<BinaryFile> getAllFilesFilteredPageable(User user, String fileName, String fileId, String fileExt, String metaData, String owner, Boolean showAuditFiles, String filter,
+			String columName, String order, Integer page, Integer limit) {
+		int offset = page;
+		if(page != 0) {
+			offset = (page / limit);
+		}
+		
+		if (userService.isUserAdministrator(user)) {
+			if (showAuditFiles) {
+				return gridFSRepositoryPageable.findAllByCriteriaPageable(fileName, fileId, fileExt, metaData, owner, filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			} else {
+				return gridFSRepositoryPageable.findAllByCriteriaNoAuditPageable(fileName, fileId, fileExt, metaData, owner,  filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			}
+		}
+		if (showAuditFiles) {
+			return gridFSRepositoryPageable.findByUserByCriteriaPageable(user, fileName, fileId, fileExt, metaData, filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+		} else {
+			return gridFSRepositoryPageable.findByUserByCriteriaNoAuditPageable(user, fileName, fileId, fileExt, metaData, filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+		}
+	}
+	
+	
+	@Override
+	public Integer countGetAllFilesFilteredPageable(User user, String fileName, String fileId, String fileExt, String metaData,
+			String owner, Boolean showAuditFiles, String filter) {
+		
+		if (userService.isUserAdministrator(user)) {
+			if (showAuditFiles) {
+				return gridFSRepositoryPageable.countFindAllByCriteriaPageable(fileName, fileId, fileExt, metaData, owner, filter);
+			} else {
+				return gridFSRepositoryPageable.countFindAllByCriteriaNoAuditPageable(fileName, fileId, fileExt, metaData, owner, filter);
+			}
+		}
+		if (showAuditFiles) {
+			return gridFSRepositoryPageable.countFindByUserByCriteriaPageable(user, fileName, fileId, fileExt, metaData, filter);
+		} else {
+			return gridFSRepositoryPageable.countFindByUserByCriteriaNoAuditPageable(user, fileName, fileId, fileExt, metaData, filter);
 		}
 	}
 
@@ -339,5 +424,8 @@ public class BinaryFileServiceImpl implements BinaryFileService {
 	public long countBinaryFiles() {
 		return binaryFileRepository.count();
 	}
+
+
+	
 
 }

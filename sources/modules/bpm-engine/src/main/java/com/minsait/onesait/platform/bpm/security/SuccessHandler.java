@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,18 +17,10 @@ package com.minsait.onesait.platform.bpm.security;
 import java.io.IOException;
 import java.util.List;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
-import org.springframework.security.oauth2.provider.authentication.OAuth2AuthenticationDetails;
-import org.springframework.security.oauth2.provider.token.TokenStore;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
@@ -37,6 +29,9 @@ import com.minsait.onesait.platform.config.model.security.UserPrincipal;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -50,10 +45,6 @@ public class SuccessHandler implements AuthenticationSuccessHandler {
 	@Autowired(required = false)
 	private PlugableOauthAuthenticator plugableOauthAuthenticator;
 
-	@Autowired
-	@Lazy
-	private TokenStore tokenstore;
-
 	@Override
 	public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
 			Authentication authentication) throws IOException, ServletException {
@@ -66,12 +57,6 @@ public class SuccessHandler implements AuthenticationSuccessHandler {
 			MultitenancyContextHolder.setVerticalSchema(((UserPrincipal) auth.getPrincipal()).getVerticalSchema());
 			MultitenancyContextHolder.setTenantName(((UserPrincipal) auth.getPrincipal()).getTenant());
 
-		} else if (SecurityContextHolder.getContext().getAuthentication() instanceof OAuth2Authentication) {
-			OAuth2Authentication oauth = (OAuth2Authentication) SecurityContextHolder.getContext().getAuthentication();
-			oauth = tokenstore.readAuthentication(((OAuth2AuthenticationDetails) oauth.getDetails()).getTokenValue());
-			MultitenancyContextHolder.setVerticalSchema(((UserPrincipal) oauth.getPrincipal()).getVerticalSchema());
-			MultitenancyContextHolder.setTenantName(((UserPrincipal) oauth.getPrincipal()).getTenant());
-
 		}
 
 		if (!userService.userExistsInDB(loggedUserId)) {
@@ -81,7 +66,7 @@ public class SuccessHandler implements AuthenticationSuccessHandler {
 					.map(g -> g.getAuthority()).toList();
 			if (log.isDebugEnabled()) {
 				log.debug("SuccessHandler -> auths are: {} for user {}", String.join(";", auths), loggedUserId);
-			userService.updateGroups(loggedUserId, auths);
+				userService.updateGroups(loggedUserId, auths);
 			}
 		}
 		userService.createTenants(authentication);

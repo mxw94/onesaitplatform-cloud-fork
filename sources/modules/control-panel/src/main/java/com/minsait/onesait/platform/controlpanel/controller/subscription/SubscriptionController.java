@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,9 +18,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -77,6 +77,7 @@ public class SubscriptionController {
 	private static final String ERROR_403 = "error/403";
 	private static final String ERROR_500 = "error/500";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@Autowired
 	private SubscriptionService subscriptionService;
@@ -103,6 +104,7 @@ public class SubscriptionController {
 			@RequestParam(required = false, name = "description") String description) {
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		final List<Subscription> subscriptions = subscriptionService.getWebProjectsWithDescriptionAndIdentification(
 				userService.getUser(utils.getUserId()), identification, description);

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -39,6 +39,7 @@ import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.repository.FormRepository;
 import com.minsait.onesait.platform.config.repository.I18nResourcesRepository;
+import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
 import com.minsait.onesait.platform.config.services.exceptions.FormServiceException;
 import com.minsait.onesait.platform.config.services.internationalization.InternationalizationService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
@@ -60,7 +61,8 @@ public class FormServiceImpl implements FormService {
 
 	@Autowired
 	private UserService userService;
-
+	@Autowired
+	private OntologyVirtualRepository ontologyVirtualRepository;
 	@Autowired
 	I18nResourcesRepository i18nRR;
 	@Autowired
@@ -159,7 +161,7 @@ public class FormServiceImpl implements FormService {
 			}
 		}
 		if (jInternatilization.has("languages")) {
-			result.put("i18n", jInternatilization.getJSONObject("languages"));
+			result.put("i18n", flatteningNestedJson(jInternatilization.getJSONObject("languages")));
 		}
 		return result.toString();
 	}
@@ -172,278 +174,77 @@ public class FormServiceImpl implements FormService {
 		final ArrayNode components = mapper.createArrayNode();
 		((ObjectNode) form).put("display", "form");
 
+		// Not need entity
+		if (codeTemplate.equals("empty")) {
+			FormUtilsTemplate.createSubmitButton(mapper, components);
+			((ObjectNode) form).putArray("components").addAll(components);
+			return form.toString();
+		}
+		// Need entity
 		if (entity == null) {
-			if (codeTemplate.equals("empty")) {
-
-			}
-		} else {
-			// entity validation
-			Ontology o = ontologyService.getOntologyByIdentification(entity, userId);
-			if (o == null) {
-				o = ontologyService.getOntologyById(entity, userId);
-			}
-			if (o == null) {
-				return null;
-			}
-			// entity get fields
-			final Map<String, OntologyFieldDTO> pMap = ontologyService.getOntologyFieldsAndDescForms(entity, userId);
-
-			if (codeTemplate.equals("unorderedFields")) {
-				for (final OntologyFieldDTO ofDTO : pMap.values()) {
-					createComponent(mapper, ofDTO, components);
-
-				}
-				// add submit button to form
-				createSubmitButton(mapper, components);
-				((ObjectNode) form).putArray("components").addAll(components);
-			}
+			return null;
 		}
+		// entity validation
+		Ontology o = ontologyService.getOntologyByIdentification(entity, userId);
+		if (o == null) {
+			o = ontologyService.getOntologyById(entity, userId);
+		}
+		if (o == null) {
+			return null;
+		}
+		// entity get fields
+		final Map<String, OntologyFieldDTO> pMap = ontologyService.getOntologyFieldsAndDescForms(entity, userId);
+
+		if (codeTemplate.equals("unorderedFields")) {
+			for (final OntologyFieldDTO ofDTO : pMap.values()) {
+				FormUtilsTemplate.createComponent(mapper, ofDTO, components, false);
+
+			}
+			// add submit button to form
+			FormUtilsTemplate.createSubmitButton(mapper, components);
+			((ObjectNode) form).putArray("components").addAll(components);
+		} else if (codeTemplate.equals("ontologyList")) {
+
+			// header button
+			FormUtilsTemplate.createHeaderPlusButton(mapper, components);
+
+			// table component
+			FormUtilsTemplate.createTableFromEntity(mapper, pMap.values(), o, getUniqueColumn(o), components);
+
+			((ObjectNode) form).putArray("components").addAll(components);
+		} else if (codeTemplate.equals("ontologyServerList")) {
+
+			// header button
+			FormUtilsTemplate.createHeaderPlusButton(mapper, components);
+
+			// table component
+			FormUtilsTemplate.createTablePaginateOnServerFromEntity(mapper, pMap.values(), o, getUniqueColumn(o),
+					components);
+
+			((ObjectNode) form).putArray("components").addAll(components);
+		} else if (codeTemplate.equals("createRecord")) {
+
+			// header button
+			FormUtilsTemplate.createHeaderCreateCancelResetButtons(mapper, components);
+
+			// table component
+			FormUtilsTemplate.createPanelColumnsEntityParameters(mapper, pMap.values(), o, getUniqueColumn(o),
+					components, false);
+
+			((ObjectNode) form).putArray("components").addAll(components);
+		} else if (codeTemplate.equals("showRecord")) {
+
+			// header button
+			FormUtilsTemplate.createHeaderCancelButtons(mapper, components);
+
+			// table component
+			FormUtilsTemplate.createPanelColumnsEntityParameters(mapper, pMap.values(), o, getUniqueColumn(o),
+					components, true);
+
+			((ObjectNode) form).putArray("components").addAll(components);
+		}
+
 		return form.toString();
-	}
-
-	private void createComponent(ObjectMapper mapper, OntologyFieldDTO ofDTO, ArrayNode components) {
-
-		if (ofDTO.getType().equals("string")) {
-			if (ofDTO.getFormat() != null && ofDTO.getFormat().equals("date")) {
-				final JsonNode component = mapper.createObjectNode();
-				((ObjectNode) component).put("label", ofDTO.getPath());
-				((ObjectNode) component).put("format", "yyyy-MM-dd");
-				((ObjectNode) component).putObject("datePicker");
-				((ObjectNode) component.get("datePicker")).put("disableWeekends", false);
-				((ObjectNode) component.get("datePicker")).put("disableWeekdays", false);
-				((ObjectNode) component).put("tableView", true);
-				((ObjectNode) component).put("enableTime", false);
-				((ObjectNode) component).put("calculateValue",
-						"if(value!=null && value.trim().length>''){\n  value = moment(value).format(\"YYYY-MM-DD\")\n}");
-				((ObjectNode) component).put("enableMinDateInput", false);
-				((ObjectNode) component).put("enableMaxDateInput", false);
-				((ObjectNode) component).put("key", ofDTO.getPath());
-				((ObjectNode) component).put("type", "datetime");
-				((ObjectNode) component).put("input", true);
-				((ObjectNode) component).putObject("widget");
-				((ObjectNode) component.get("widget")).put("type", "calendar");
-				((ObjectNode) component.get("widget")).put("displayInTimezone", "viewer");
-				((ObjectNode) component.get("widget")).put("locale", "en");
-				((ObjectNode) component.get("widget")).put("useLocaleSettings", false);
-				((ObjectNode) component.get("widget")).put("allowInput", true);
-				((ObjectNode) component.get("widget")).put("mode", "single");
-				((ObjectNode) component.get("widget")).put("enableTime", false);
-				((ObjectNode) component.get("widget")).put("noCalendar", false);
-				((ObjectNode) component.get("widget")).put("format", "yyyy-MM-dd");
-				((ObjectNode) component.get("widget")).put("hourIncrement", 1);
-				((ObjectNode) component.get("widget")).put("minuteIncrement", 1);
-				((ObjectNode) component.get("widget")).put("time_24hr", false);
-				((ObjectNode) component.get("widget")).putNull("minDate");
-				((ObjectNode) component.get("widget")).put("disableWeekends", false);
-				((ObjectNode) component.get("widget")).put("disableWeekdays", false);
-				((ObjectNode) component.get("widget")).putNull("maxDate");
-
-				if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
-					((ObjectNode) component).put("tooltip", ofDTO.getDescription());
-				}
-				components.add(component);
-			} else if (ofDTO.getFormat() != null && ofDTO.getFormat().equals("datetime")) {
-				final JsonNode component = mapper.createObjectNode();
-				((ObjectNode) component).put("label", ofDTO.getPath());
-				((ObjectNode) component).put("format", "yyyy-MM-dd hh:mm:ss");
-				((ObjectNode) component).putObject("datePicker");
-				((ObjectNode) component.get("datePicker")).put("disableWeekends", false);
-				((ObjectNode) component.get("datePicker")).put("disableWeekdays", false);
-				((ObjectNode) component).putObject("timePicker");
-				((ObjectNode) component.get("timePicker")).put("showMeridian", false);
-				((ObjectNode) component).put("tableView", true);
-				((ObjectNode) component).put("enableTime", true);
-				((ObjectNode) component).put("calculateValue",
-						"if(value!=null && value.trim().length>''){\n  value = moment(value).format(\"YYYY-MM-DD HH:mm:ss\")\n}");
-				((ObjectNode) component).put("enableMinDateInput", false);
-				((ObjectNode) component).put("enableMaxDateInput", false);
-				((ObjectNode) component).put("key", ofDTO.getPath());
-				((ObjectNode) component).put("type", "datetime");
-				((ObjectNode) component).put("input", true);
-				((ObjectNode) component).putObject("widget");
-				((ObjectNode) component.get("widget")).put("type", "calendar");
-				((ObjectNode) component.get("widget")).put("displayInTimezone", "viewer");
-				((ObjectNode) component.get("widget")).put("locale", "en");
-				((ObjectNode) component.get("widget")).put("useLocaleSettings", false);
-				((ObjectNode) component.get("widget")).put("allowInput", true);
-				((ObjectNode) component.get("widget")).put("mode", "single");
-				((ObjectNode) component.get("widget")).put("enableTime", true);
-				((ObjectNode) component.get("widget")).put("noCalendar", false);
-				((ObjectNode) component.get("widget")).put("format", "yyyy-MM-dd hh:mm:ss");
-				((ObjectNode) component.get("widget")).put("hourIncrement", 1);
-				((ObjectNode) component.get("widget")).put("minuteIncrement", 1);
-				((ObjectNode) component.get("widget")).put("time_24hr", true);
-				((ObjectNode) component.get("widget")).putNull("minDate");
-				((ObjectNode) component.get("widget")).put("disableWeekends", false);
-				((ObjectNode) component.get("widget")).put("disableWeekdays", false);
-				((ObjectNode) component.get("widget")).putNull("maxDate");
-
-				if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
-					((ObjectNode) component).put("tooltip", ofDTO.getDescription());
-				}
-				components.add(component);
-
-			} else {
-				final JsonNode component = mapper.createObjectNode();
-				((ObjectNode) component).put("label", ofDTO.getPath());
-				((ObjectNode) component).put("tableView", true);
-				((ObjectNode) component).put("key", ofDTO.getPath());
-				((ObjectNode) component).put("type", "textfield");
-				((ObjectNode) component).put("input", true);
-				if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
-					((ObjectNode) component).put("tooltip", ofDTO.getDescription());
-				}
-				components.add(component);
-			}
-		} else if (ofDTO.getType().equals("number")) {
-			final JsonNode component = mapper.createObjectNode();
-			((ObjectNode) component).put("label", ofDTO.getPath());
-			((ObjectNode) component).put("mask", false);
-			((ObjectNode) component).put("tableView", true);
-			((ObjectNode) component).put("delimiter", false);
-			((ObjectNode) component).put("requireDecimal", false);
-			((ObjectNode) component).put("inputFormat", "plain");
-			((ObjectNode) component).put("truncateMultipleSpaces", false);
-			((ObjectNode) component).put("key", ofDTO.getPath());
-			((ObjectNode) component).put("type", "number");
-			((ObjectNode) component).put("input", true);
-			if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
-				((ObjectNode) component).put("tooltip", ofDTO.getDescription());
-			}
-			components.add(component);
-		} else if (ofDTO.getType().equals("integer")) {
-			final JsonNode component = mapper.createObjectNode();
-			((ObjectNode) component).put("label", ofDTO.getPath());
-			((ObjectNode) component).put("mask", false);
-			((ObjectNode) component).put("tableView", true);
-			((ObjectNode) component).put("delimiter", false);
-			((ObjectNode) component).put("requireDecimal", false);
-			((ObjectNode) component).put("inputFormat", "plain");
-			((ObjectNode) component).put("truncateMultipleSpaces", false);
-			((ObjectNode) component).put("key", ofDTO.getPath());
-			((ObjectNode) component).put("decimalLimit", 0);
-			((ObjectNode) component).put("type", "number");
-			((ObjectNode) component).put("input", true);
-			if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
-				((ObjectNode) component).put("tooltip", ofDTO.getDescription());
-			}
-			components.add(component);
-		} else if (ofDTO.getType().equals("boolean")) {
-			final JsonNode component = mapper.createObjectNode();
-			((ObjectNode) component).put("label", ofDTO.getPath());
-			((ObjectNode) component).put("tableView", true);
-			((ObjectNode) component).put("key", ofDTO.getPath());
-			((ObjectNode) component).put("type", "checkbox");
-			((ObjectNode) component).put("input", true);
-			((ObjectNode) component).put("defaultValue", false);
-			if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
-				((ObjectNode) component).put("tooltip", ofDTO.getDescription());
-			}
-			components.add(component);
-		} else if (ofDTO.getType().equals("date")) {
-			final JsonNode component = mapper.createObjectNode();
-			((ObjectNode) component).put("label", ofDTO.getPath());
-			((ObjectNode) component).put("format", "Y-m-d");
-			((ObjectNode) component).putObject("datePicker");
-			((ObjectNode) component.get("datePicker")).put("disableWeekends", false);
-			((ObjectNode) component.get("datePicker")).put("disableWeekdays", false);
-			((ObjectNode) component).put("tableView", true);
-			((ObjectNode) component).put("enableTime", false);
-			((ObjectNode) component).put("calculateValue",
-					"if(value!=null && value.trim().length>0){value = moment(value).format('YYYY-MM-DD')}");
-			((ObjectNode) component).put("enableMinDateInput", false);
-			((ObjectNode) component).put("enableMaxDateInput", false);
-			((ObjectNode) component).put("key", ofDTO.getPath());
-			((ObjectNode) component).put("type", "datetime");
-			((ObjectNode) component).put("input", true);
-			((ObjectNode) component).putObject("widget");
-			((ObjectNode) component.get("widget")).put("type", "calendar");
-			((ObjectNode) component.get("widget")).put("displayInTimezone", "viewer");
-			((ObjectNode) component.get("widget")).put("locale", "en");
-			((ObjectNode) component.get("widget")).put("useLocaleSettings", false);
-			((ObjectNode) component.get("widget")).put("allowInput", true);
-			((ObjectNode) component.get("widget")).put("mode", "single");
-			((ObjectNode) component.get("widget")).put("enableTime", false);
-			((ObjectNode) component.get("widget")).put("noCalendar", false);
-			((ObjectNode) component.get("widget")).put("format", "yyyy-MM-dd");
-			((ObjectNode) component.get("widget")).put("hourIncrement", 1);
-			((ObjectNode) component.get("widget")).put("minuteIncrement", 1);
-			((ObjectNode) component.get("widget")).put("time_24hr", false);
-			((ObjectNode) component.get("widget")).putNull("minDate");
-			((ObjectNode) component.get("widget")).put("disableWeekends", false);
-			((ObjectNode) component.get("widget")).put("disableWeekdays", false);
-			((ObjectNode) component.get("widget")).putNull("maxDate");
-
-			if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
-				((ObjectNode) component).put("tooltip", ofDTO.getDescription());
-			}
-			components.add(component);
-		} else if (ofDTO.getType().equals("date-time")) {
-			final JsonNode component = mapper.createObjectNode();
-			((ObjectNode) component).put("label", ofDTO.getPath());
-			((ObjectNode) component).put("format", "yyyy-MM-ddThh:mm:ss");
-			((ObjectNode) component).putObject("datePicker");
-			((ObjectNode) component.get("datePicker")).put("disableWeekends", false);
-			((ObjectNode) component.get("datePicker")).put("disableWeekdays", false);
-			((ObjectNode) component).putObject("timePicker");
-			((ObjectNode) component.get("timePicker")).put("showMeridian", false);
-			((ObjectNode) component).put("tableView", true);
-			((ObjectNode) component).put("enableTime", true);
-			((ObjectNode) component).put("calculateValue",
-					"if(value!=null && value.trim().length>0){ value = moment(value).format('YYYY-MM-DDTHH:mm:ss\\Z')}");
-			((ObjectNode) component).put("enableMinDateInput", false);
-			((ObjectNode) component).put("enableMaxDateInput", false);
-			((ObjectNode) component).put("key", ofDTO.getPath());
-			((ObjectNode) component).put("type", "datetime");
-			((ObjectNode) component).put("input", true);
-			((ObjectNode) component).putObject("widget");
-			((ObjectNode) component.get("widget")).put("type", "calendar");
-			((ObjectNode) component.get("widget")).put("displayInTimezone", "viewer");
-			((ObjectNode) component.get("widget")).put("locale", "en");
-			((ObjectNode) component.get("widget")).put("useLocaleSettings", false);
-			((ObjectNode) component.get("widget")).put("allowInput", true);
-			((ObjectNode) component.get("widget")).put("mode", "single");
-			((ObjectNode) component.get("widget")).put("enableTime", true);
-			((ObjectNode) component.get("widget")).put("noCalendar", false);
-			((ObjectNode) component.get("widget")).put("format", "yyyy-MM-dd hh:mm:ss\\Z");
-			((ObjectNode) component.get("widget")).put("hourIncrement", 1);
-			((ObjectNode) component.get("widget")).put("minuteIncrement", 1);
-			((ObjectNode) component.get("widget")).put("time_24hr", true);
-			((ObjectNode) component.get("widget")).putNull("minDate");
-			((ObjectNode) component.get("widget")).put("disableWeekends", false);
-			((ObjectNode) component.get("widget")).put("disableWeekdays", false);
-			((ObjectNode) component.get("widget")).putNull("maxDate");
-
-			if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
-				((ObjectNode) component).put("tooltip", ofDTO.getDescription());
-			}
-			components.add(component);
-
-		} else if (ofDTO.getType().equals("email")) {
-			final JsonNode component = mapper.createObjectNode();
-			((ObjectNode) component).put("label", ofDTO.getPath());
-			((ObjectNode) component).put("tableView", true);
-			((ObjectNode) component).put("key", ofDTO.getPath());
-			((ObjectNode) component).put("type", "email");
-			((ObjectNode) component).put("input", true);
-			if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
-				((ObjectNode) component).put("tooltip", ofDTO.getDescription());
-			}
-			components.add(component);
-
-		}
-
-	}
-
-	private void createSubmitButton(ObjectMapper mapper, ArrayNode components) {
-		final JsonNode component = mapper.createObjectNode();
-		((ObjectNode) component).put("label", "Submit");
-		((ObjectNode) component).put("showValidations", false);
-		((ObjectNode) component).put("tableView", true);
-		((ObjectNode) component).put("key", "submit");
-		((ObjectNode) component).put("type", "button");
-		((ObjectNode) component).put("input", true);
-		components.add(component);
 	}
 
 	@Override
@@ -584,4 +385,60 @@ public class FormServiceImpl implements FormService {
 		this.create(formCreateDTO, userId);
 	}
 
+	private String getUniqueColumn(final Ontology ontology) {
+		final Ontology.RtdbDatasource datasource = ontology.getRtdbDatasource();
+
+		if (datasource.equals(Ontology.RtdbDatasource.VIRTUAL)) {
+			return ontologyVirtualRepository
+					.findOntologyVirtualObjectIdByOntologyIdentification(ontology.getIdentification());
+		} else if (datasource.equals(Ontology.RtdbDatasource.ELASTIC_SEARCH)
+				|| datasource.equals(Ontology.RtdbDatasource.OPEN_SEARCH)) {
+			return "_id";
+		} else if (datasource.equals(Ontology.RtdbDatasource.COSMOS_DB)) {
+			return "id";
+		} else if (datasource.equals(Ontology.RtdbDatasource.PRESTO)) {
+			return "";
+		} else if (datasource.equals(Ontology.RtdbDatasource.TIMESCALE)) {
+			return null;
+		} else {
+			return "_id.$oid";
+		}
+	}
+
+	private JSONObject flatteningNestedJson(org.json.JSONObject json) {
+
+		JSONObject internationalization = new JSONObject();
+		// keys = EN,ES,...
+		Iterator<String> keys = json.keys();
+
+		while (keys.hasNext()) {
+			String key = keys.next();
+
+			if (json.get(key) instanceof JSONObject) {
+				JSONObject value = new JSONObject();
+				flatten(json.getJSONObject(key), value, "");
+				internationalization.put(key, value);
+
+			}
+		}
+		return internationalization;
+	}
+
+	private void flatten(Object json, JSONObject result, String prefix) {
+
+		if (json instanceof JSONObject) {
+			Iterator<String> keys = ((JSONObject) json).keys();
+			while (keys.hasNext()) {
+				String key = keys.next();
+				if (((JSONObject) json).get(key) instanceof JSONObject) {
+					flatten(((JSONObject) json).getJSONObject(key), result, prefix + key + ".");
+
+				} else {
+					result.put(prefix + key, ((JSONObject) json).get(key));
+				}
+			}
+		} else {
+			result.put(prefix, json);
+		}
+	}
 }

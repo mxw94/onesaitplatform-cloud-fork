@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -33,7 +33,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -173,8 +173,8 @@ public class EngineRestController {
 
 	@GetMapping(value = "/getEntitiesQueryPermission")
 	public @ResponseBody ResponseEntity<List<com.minsait.onesait.platform.bean.OntologyDTO>> getEntitiesQueryPermission() {
-		final List<OntologyDTO> ontologies = ontologyConfigService.getAllOntologiesForList(utils.getUserId(), "", "",
-				"", "");
+		final List<OntologyDTO> ontologies = ontologyConfigService
+				.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
 		List<com.minsait.onesait.platform.bean.OntologyDTO> ontologiesResult = new ArrayList<com.minsait.onesait.platform.bean.OntologyDTO>();
 		if (ontologies != null && ontologies.size() > 0) {
 			for (Iterator iterator = ontologies.iterator(); iterator.hasNext();) {

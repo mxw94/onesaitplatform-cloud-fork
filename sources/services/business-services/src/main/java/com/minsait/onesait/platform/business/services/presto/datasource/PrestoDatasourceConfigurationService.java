@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,7 +16,7 @@ package com.minsait.onesait.platform.business.services.presto.datasource;
 
 import java.util.Optional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +34,10 @@ public class PrestoDatasourceConfigurationService {
 	private static final String HISTORICAL_SCHEMA = "prestodb-historical-schema";
 
 	private static final String REALTIMEDB_CATALOG = "prestodb-realtimedb-catalog";
+	
+	private static final String EXTERNALS3_CATALOG = "prestodb-externals3-catalog";
+	
+	private static final String EXTERNALS3_SCHEMA = "prestodb-externals3-schema";
 
 	@Autowired
 	private IntegrationResourcesService integrationResourcesService;
@@ -50,6 +54,15 @@ public class PrestoDatasourceConfigurationService {
 	@Value("${onesaitplatform.database.prestodb.realtimedbCatalog:realtimedb}")
 	private String realtimedbCatalog;
 
+	@Getter
+	@Value("${onesaitplatform.database.prestodb.externalS3Catalog:externals3}")
+	private String externalS3Catalog;
+
+	@Getter
+	@Value("${onesaitplatform.database.prestodb.externalS3Schema:default}")
+	private String externalS3Schema;
+
+	
 	@PostConstruct
 	public void loadConfig() {
 		historicalCatalog = Optional.ofNullable((String) integrationResourcesService.getGlobalConfiguration().getEnv()
@@ -58,6 +71,10 @@ public class PrestoDatasourceConfigurationService {
 				.getDatabase().get(HISTORICAL_SCHEMA)).orElse(historicalSchema);
 		realtimedbCatalog = Optional.ofNullable((String) integrationResourcesService.getGlobalConfiguration().getEnv()
 				.getDatabase().get(REALTIMEDB_CATALOG)).orElse(realtimedbCatalog);
+		externalS3Catalog = Optional.ofNullable((String) integrationResourcesService.getGlobalConfiguration().getEnv()
+				.getDatabase().get(EXTERNALS3_CATALOG)).orElse(externalS3Catalog);
+		externalS3Schema = Optional.ofNullable((String) integrationResourcesService.getGlobalConfiguration().getEnv()
+				.getDatabase().get(EXTERNALS3_SCHEMA)).orElse(externalS3Schema);
 	}
 
 	public Boolean isHistoricalCatalog(String catalog) {
@@ -68,4 +85,9 @@ public class PrestoDatasourceConfigurationService {
 		return catalog.equals(realtimedbCatalog);
 	}
 
+	public Boolean isExternalS3Catalog(String catalog) {
+		return catalog.equals(externalS3Catalog);
+	}
+	
+	
 }

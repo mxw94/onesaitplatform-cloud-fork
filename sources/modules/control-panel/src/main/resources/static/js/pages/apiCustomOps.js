@@ -139,14 +139,23 @@ var ApiCustomOpsController = function() {
     }
 
     function showParams(query) {
-		 var param = "";
+		var param = "";
+		 
+		var operation;
+		for(var i=0; i<operations.length; i+=1){
+        	var op = operations [i];
+        	if (op.identification == $("#id_name_op_customsql").val()){
+        		operation=op;
+			}
+		}
+
 		 customsql_queryparam = new Array();
 		 while (query.indexOf("{$")>0 && query.indexOf("}")!=-1){
 			 var param = query.substring(query.indexOf("{$") + 2, query.indexOf("}", query.indexOf("{$")));
 		
 			 if (param.indexOf(":")==-1){
 				 if (!isParameterAdded(customsql_queryparam, param)){
-				 	loadParamQuery(param);
+					loadParamQuery(param);
 			 	 }
 				 query = query.substring(query.indexOf("}", query.indexOf("{$")) + 1);
 			 } else {
@@ -155,8 +164,7 @@ var ApiCustomOpsController = function() {
 		 }
 		 
 		 if (customsql_queryparam.length>0){
-			  
-			 $("#alertExecuteQuery").removeClass('hide');
+			$("#alertExecuteQuery").removeClass('hide');
 			$("#executeQuery").attr("disabled", true);
 			$("#customsql_noparam_div").css({ 'display': "none" });
 			$("#customsql_params_div").css({ 'display': "block" });
@@ -166,6 +174,8 @@ var ApiCustomOpsController = function() {
 		 	$("#customsql_params_div").css({ 'display': "none" });
 		 	$("#customsql_noparam_div").css({ 'display': "block" });
 		 }
+		 
+		 loadParamsCustomValues(operation.querystrings);
     }
     
     function isParameterAdded(customsql_queryparam, param) {
@@ -296,13 +306,15 @@ var ApiCustomOpsController = function() {
 
         var desc_op_customsql = $('#id_desc_op_customsql').val();
         if (id_type_op_customsql!=null && id_type_op_customsql!="" && id_name_op_customsql!=null && id_name_op_customsql!="" && desc_op_customsql!=null && desc_op_customsql!=""){
+
        	 if (errorQuery!=null && errorQuery==""){
 	             if (name_op_edit_customsql==null || name_op_edit_customsql==""){
 	                 if (!ApiCreateController.existOperation(id_name_op_customsql, id_type_op_customsql)){
 	                     var querystrings = new Array();
 	                     var headers = new Array();
+	                     
 	                     var operation = {identification: id_name_op_customsql, description: desc_op_customsql , operation: id_type_op_customsql, path: "", postprocess: postProcess, querystrings: querystrings, headers: headers};
-
+					
 	                     saveParamQueryCustomsql(operation);
 
 	                     addOperationCustomsql(operation);
@@ -317,14 +329,14 @@ var ApiCustomOpsController = function() {
 	                 }
 	             } else {
 	                 for(var i=0; i<operations.length; i+=1){
-	                     if (operations [i].identification == name_op_edit_customsql){
-	                    	 operations [i].description=desc_op_customsql;
-	                    	 operations [i].operation=id_type_op_customsql;
-	                    	 operations [i].postprocess=postProcess;
+	                     if (operations[i].identification == name_op_edit_customsql){
+	                    	 operations[i].description=desc_op_customsql;
+	                    	 operations[i].operation=id_type_op_customsql;
+	                    	 operations[i].postprocess=postProcess;
 
-	                    	 operations [i].querystrings = new Array();
+	                    	 operations[i].querystrings = new Array();
 
-	                         saveParamQueryCustomsql(operations [i]);
+	                         saveParamQueryCustomsql(operations[i]);
 	                         break;
 	                     }
 	                 }
@@ -370,7 +382,6 @@ var ApiCustomOpsController = function() {
 
     function addOperationCustomsql(operation){
     	var customsqlOpsDiv=document.getElementById("divCUSTOMSQLS");
-
    	 
    	var newCustomsqlParamDiv = document.createElement('div');
         newCustomsqlParamDiv.id= operation.identification;
@@ -378,7 +389,6 @@ var ApiCustomOpsController = function() {
         
         var newInputCustomsqlOperationDiv = document.createElement('div');
         newInputCustomsqlOperationDiv.className= "op_button_div row main";
-	
 		var newOpHeaderCol1Div = document.createElement('div');
 			newOpHeaderCol1Div.className= "col-md-7";
 		
@@ -723,6 +733,7 @@ var ApiCustomOpsController = function() {
     }
 
     function updateCustomSqlOperation(operation){
+		$('#' + operation.identification + "_OPERATION").val(operation.operation);
     	$('#' + operation.identification + "_PATH").html(operation.path);
         $('#' + operation.identification + "_DESC").html(operation.description);
         $('#' + operation.identification + "CUSTOMSQL").val(operation.operation);
@@ -746,6 +757,7 @@ var ApiCustomOpsController = function() {
     
     function changeHTTPMethodColors(){
     	let els = document.getElementsByClassName("op_button_selected");
+    	
 		Array.prototype.forEach.call(els, function(el) {
 			if(el.value === 'PUT'){
 				el.style = "background-color: #fca130;"

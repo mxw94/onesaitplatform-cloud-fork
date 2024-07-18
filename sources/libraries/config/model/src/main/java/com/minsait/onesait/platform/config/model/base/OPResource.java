@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,44 +14,41 @@
  */
 package com.minsait.onesait.platform.config.model.base;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Inheritance;
-import javax.persistence.InheritanceType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.User;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
-@Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+@Entity
 public abstract class OPResource extends AuditableEntity {
 
 	public enum Resources {
 		API, BINARYFILE, CLIENTPLATFORM, CONFIGURATION, DATAFLOW, DASHBOARD, DIGITALTWINDEVICE, ONTOLOGY,
-		ONTOLOGYVIRTUALDATASOURCE, FLOWDOMAIN, GADGET, GADGETDATASOURCE, GADGETTEMPLATE, NOTEBOOK, REPORT, 
-		FORM, MICROSERVICE
-
+		ONTOLOGYVIRTUALDATASOURCE, FLOWDOMAIN, GADGET, GADGETDATASOURCE, GADGETTEMPLATE, NOTEBOOK, REPORT, FORM,
+		MICROSERVICE, VIRTUALBUCKET, BPMDIAGRAM
 	}
 
 	private static final long serialVersionUID = 1L;
 
 	@Id
-	@GeneratedValue(generator = "uuid")
-	@GenericGenerator(name = "uuid", strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
+	@GeneratedValue(generator = "uuid", strategy = GenerationType.UUID)
+//	@GenericGenerator(name = "uuid", strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
 	@Column(name = "ID", length = 50)
 	@Getter
 	@Setter
@@ -64,7 +61,8 @@ public abstract class OPResource extends AuditableEntity {
 	private String identification;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
+	@CascadeOnDelete
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID", nullable = false)
 	@Getter
 	@Setter

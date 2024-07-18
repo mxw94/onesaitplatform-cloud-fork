@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,6 +17,8 @@ package com.minsait.onesait.platform.config.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.minsait.onesait.platform.config.model.OntologyRest;
 import com.minsait.onesait.platform.config.model.OntologyRestOperation;
@@ -24,7 +26,11 @@ import com.minsait.onesait.platform.config.model.OntologyRestOperation;
 public interface OntologyRestOperationRepository extends JpaRepository<OntologyRestOperation, String> {
 
 	List<OntologyRestOperation> findByOntologyRestId(OntologyRest ontologyRest);
-
-	OntologyRestOperation findByOntologyRestIdAndName(OntologyRest ontologyRest, String name);
+	
+	@Query("SELECT N FROM OntologyRestOperation N WHERE N.ontologyRestId.id = :#{#ontology.id} AND N.name = :name")
+	OntologyRestOperation findByOntologyRestIdAndName(@Param("ontology") OntologyRest ontologyRest,@Param("name") String name);
+	
+	
+	//OntologyRestOperation findByOntologyRestIdAndName(OntologyRest ontologyRest, String name);
 
 }

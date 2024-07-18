@@ -1,4 +1,4 @@
-FROM onesaitplatform/baseimage:latest-17
+FROM onesaitplatform/baseimage:latest-17-319
 
 # Metadata
 LABEL platform.image.name="monitoringui"
@@ -45,7 +45,6 @@ ENV SERVER_NAME=localhost \
     CONFIGDBUSER=root \
     CONFIGDBPASS=changeIt! \
 	CONFIGDB_DRIVER=com.mysql.cj.jdbc.Driver \
-	CONFIGDB_DIALECT=org.hibernate.dialect.MySQL5InnoDBDialect \
     JDBCPROTOCOL="jdbc:mysql:" \
     DBADDPROPS="" \
     CLIENTID="onesaitplatform" \

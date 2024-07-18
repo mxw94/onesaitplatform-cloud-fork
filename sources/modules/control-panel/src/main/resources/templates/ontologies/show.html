@@ -49,14 +49,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 			
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -108,14 +108,16 @@
 									<button th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${ontology.user.userId})"  id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteOntologyConfirmation(\'' + ${ontology.id} + '\');'" ><i class="icon-delete"></i> <span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
 									
 									<span class="sep" th:if="${#authentication.name} == ${ontology.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" sec:authorize="!@securityService.hasAnyRole('ROLE_PARTNER')"></span>
-										
+									
 									<!-- CANCEL -->											
 									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/ontologies/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 									
-									<span th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${ontology.user.userId} OR ${app_user_access.name()} =='MANAGE')" class="sep no-border"></span>
+									<span th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${ontology.user.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" class="sep no-border"></span>
 										
 									<!-- UPDATE -->
-									<button th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${ontology.user.userId} OR ${app_user_access.name()} =='MANAGE') AND (${'MASTER-DataModel-30' == ontology.dataModel.id})" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{/ontologies/update/} + ${ontology.id} + '\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
+
+									<button th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${ontology.user.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE')) AND (${'MASTER-DataModel-30' != ontology.dataModel.id})" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{/ontologies/update/} + ${ontology.id} + '\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
+									<button th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${ontology.user.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE')) AND (${'MASTER-DataModel-30' == ontology.dataModel.id})" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/ontologies/updatetimeseries/${ontology.id}/|} + '\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
 																																	
 								</div>
 							</div>
@@ -315,6 +317,10 @@
 											<p th:if="${ontology.rtdbDatasource.name()} == 'MONGO' OR ${ontology.rtdbDatasource.name()} == 'TIMESCALE'" id="pDatas" class="form-control-static-block " th:text="${ontology.rtdbDatasource}"> Rtdb instance </p>
 											<p th:if="${ontology.rtdbDatasource.name()} == 'VIRTUAL' OR ${ontology.rtdbDatasource.name()} == 'PRESTO'" id="pDatas" class="form-control-static-block " th:text="${connection} + ' ( ' + ${rtdbDatasourceType} + ' )'"> Rtdb instance </p>
 										</div>
+										<div th:if="${ontology.rtdbDatasource.name() == 'PRESTO' and bucket != ''}" class="form-group">
+											<label class="control-label margin-right-5" th:text="#{buckets.bucket}">Bucket</label>
+											<p id="bucket" class="form-control-static-block " th:text="${bucket}"> Bucket </p>											
+										</div>
 									</div>
 									<div th:if="${ontology.rtdbClean}" class="col-md-12 col-sm-12 col-xs-12">
 										<div class="form-group">
@@ -348,6 +354,26 @@
 										<div class="col-md-3">
 											<label class="control-label" th:text="#{ontology.mqtt.topic.name}">Topic name</label>
 											<input th:tabindex="1" id="mqttTopic" type="text" class="form-control" th:value="${mqttTopicPath}" readonly="readonly"/>
+										</div>
+									</div>
+									<div class="col-md-12 col-xs-12">
+										<input id="allowsNotificationBpm" class="margin-right-10" name="allowsNotificationBpm" type="checkbox" checked="checked" th:field="*{allowsNotificationBpm}" disabled="disabled" />
+										<label class="control-label margin-right-5" th:text="#{ontology.allowsNotificationBpm}">BPM Notifications</label>
+									</div>
+									<div id="bpm-table" class="row main borderPanel no-margin-left margin-right-10 hidden">
+										<div class="col-md-12 col-sm-6 col-xs-12 padding-bottom-10 no-padding-both" style="margin-top: -3px; min-height: calc(20vh); max-height: calc(20vh); overflow:auto">
+											<div id="template_schema" class="margin-bottom-20 ">
+												<table class="table table-hover" id="bpm_properties" data-loaded="false">
+													<thead>
+														<tr class="cabecera-tabla" role="row">
+															<th class="titulo-columnas" th:text="#{ontology.bpm.process}">Process</th>
+															<th class="titulo-columnas" th:text="#{ontology.bpm.message}">Event Message</th>
+														</tr>
+													</thead>
+													<tbody style="border-bottom: 1px solid #ddd;" th:remove="all-but-first">
+													</tbody>																
+												</table>
+											</div>	
 										</div>
 									</div>
 									
@@ -905,7 +931,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 	
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -948,6 +974,8 @@
 	var nebulaTags = [[${nebulaTags}]];
 	var nebulaEdges = [[${nebulaEdges}]];
 	var rtdbDatasource = [[${ontology.rtdbDatasource.name()}]];
+	var bpmNotifications = [[${input_notifications}]];
+	var isAllowsBpmNotifications = [[${ontology.allowsNotificationBpm}]];
 	
 	// DATATABLES LANGUAJE FROM PROPERTIES.
 	datatable_lang = [[#{datatables_lang}]];	
@@ -1029,6 +1057,19 @@
         }
         return instance;
     }
+		
+	var updateBpmNotifications = function(bpmsNotifications){	
+		$("#bpm-table").removeClass("hidden");
+		var selectedNotifications =  JSON.parse(bpmsNotifications);		 
+		if(selectedNotifications!==null && selectedNotifications.length >0){
+			 for (var i = 0; i < selectedNotifications.length; i++) {
+				var not = selectedNotifications[i];
+				 $('#bpm_properties > tbody').append('<tr data-processid="'+not.processId+'" style="height:32px;" data-messageid="'+not.messageId+'"><td>'+not.processName+'</td><td >'+not.messageName+'</td></tr>');			
+			 }
+		}
+		
+		
+	 }
 	
  // GENERARATE PROPERTY TYPES [ ARRAY ]
 	var generateArray = function(ontology, instance, parent){
@@ -1312,6 +1353,10 @@
 		
 		if($('#supportsJsonLd').is(':checked')){
 			$('#jsonLdCtxt').removeClass('hide');
+		}
+		
+		if(isAllowsBpmNotifications){
+			updateBpmNotifications(bpmNotifications);
 		}
 	});
 	

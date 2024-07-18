@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -140,6 +140,10 @@ public interface DashboardService {
 	void createModifyI18nResource(String id, DashboardCreateDTO dashboard, String userId);
 
 	void deleteDashboardUserAccessForAUser(String userAccessId);
+
+	List<Dashboard> findByUserPermission(User sessionUser);
+
+	List<Dashboard> findAll();
 	
 	
 

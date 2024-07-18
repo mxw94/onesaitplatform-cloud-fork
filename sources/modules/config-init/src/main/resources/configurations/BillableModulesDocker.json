@@ -16,7 +16,7 @@
 }, {
     "module": "keycloak",
     "name": "Advanced Identity Manager (Keycloak)",
-    "servicename": "keycloak-manager",
+    "servicename": "keycloakmanager",
     "port": 15500
 }, {
     "module": "logcentralizado",
@@ -37,7 +37,7 @@
     "module": "gravitee",
     "name": "Advanced API Manager (Gravitee)",
     "servicename": "graviteemngservice",
-    "port": 25000
+    "port": 8083
 }, {
     "module": "ruleengine",
     "name": "Rules Engine",

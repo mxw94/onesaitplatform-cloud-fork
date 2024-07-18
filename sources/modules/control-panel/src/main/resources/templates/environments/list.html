@@ -31,6 +31,8 @@
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/pulse.css}"/>
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/json/jsoneditor.css}"/>
 	<!-- THEME -->
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
 
@@ -47,14 +49,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -96,8 +98,8 @@
 							</div>
 						</div>
 						<div class="portlet-body" style="display: block; height: auto;">
-							<div class="margin-bottom-20" id="environment-kpis-fragment" th:include="environments/fragments/kpis"></div>
-							<div id="environment-list-fragment" th:include="environments/fragments/environments"></div>
+							<div class="margin-bottom-20" id="environment-kpis-fragment" th:insert="~{environments/fragments/kpis}"></div>
+							<div id="environment-list-fragment" th:insert="~{environments/fragments/environments}"></div>
 						</div>
 					</div>
 				</div>
@@ -109,7 +111,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -121,8 +123,22 @@
 	<!-- PLUGINS -->
 	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
 	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
+	
+	<!-- JSON EDITOR -->	
+	<!-- <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/jsoneditordarktheme.css}"/> -->
+	<script th:src="@{/static/vendor/json/jsoneditor.js}"></script>	
+	<script th:src="@{/static/vendor/ace/ace.js}" charset="utf-8"></script>
+	<script th:src="@{/static/vendor/ace/mode-json.js}"></script>
+	<script th:src="@{/static/vendor/ace/theme-textmate.js}"></script>	
 
 	<script  th:inline="javascript">
+		var pod = "";
+		var logfilenamecomponent ="";
+		
+		//STANDARD, PLATFORM, LOGFILE
+		var logreloading = false;
+		var refreshlogmode = "";
+		var editor;
 		var oTable;
 		var timeInterval;
 		var timeDelay;
@@ -130,11 +146,14 @@
 		var environmentControllerJson = {
 			"apiPath" : [[@{/environments}]],
 			"close" : [[#{gen.closeBtn}]],
+			"logs_dialog_title" : [[#{environment.logs}]],
 			"start_module" : [[#{environment.start}]],
 			"stop_module" : [[#{environment.stop}]],
 			"restart_module" : [[#{environment.restart}]],
 			"update_module" : [[#{environment.update}]],
 			"scale_module" : [[#{environment.scale}]],
+			"display_log" : [[#{environment.logs.files.view}]],
+			"download_log" : [[#{environment.logs.files.download}]],
 			"messages" : {
 				 "operationInProgress" : [[#{environment.operation.progress}]],
 				 "startConfirm" : [[#{environment.start.confirm.message}]],
@@ -145,7 +164,8 @@
 				 "updateConfirmError" : [[#{environment.update.confirm.message.error}]],
 				 "scaleConfirm" : [[#{environment.scale.confirm.message}]],
 				 "scaleConfirmPods" : [[#{environment.scale.confirm.message.pods}]],
-				 "scaleConfirmError" : [[#{environment.scale.confirm.message.error}]]
+				 "scaleConfirmError" : [[#{environment.scale.confirm.message.error}]],
+				 "downloadInProgress" : [[#{environment.logs.download.inprogress}]]
 			},
 			"errors" : {
 				 "general" : [[#{environment.monitor.not.running}]],
@@ -158,13 +178,32 @@
 				 "stopError" : [[#{environment.stop.error}]],
 				 "restartError" : [[#{environment.restart.error}]],
 				 "updateError" : [[#{environment.update.error}]],
-				 "scaleError" : [[#{environment.scale.error}]]
+				 "scaleError" : [[#{environment.scale.error}]],
+				 "logdisplayError" : [[#{environment.logs.display.error}]],
+				 "logdownloadError" : [[#{environment.logs.download.error}]],
+				 "logaccessError" : [[#{environment.logs.access.error}]],
+				 "logpathError" : [[#{environment.logs.path.error}]]				 
 			},
 			"datatable_lang" : [[#{datatables_lang}]]
 		};
 		
 		$(document).on('hidden.bs.modal', '#dialog-config', function () {
+			clearInterval(timeInterval);
 		    timeInterval = setInterval(EnvironmentController.reloadFragment, 10000);
+		});
+		
+		$(document).on('hidden.bs.modal', '#dialog-logs', function () {
+			clearInterval(timeInterval);
+		    timeInterval = setInterval(EnvironmentController.reloadFragment, 10000);
+		});
+		
+		$(document).on('hidden.bs.modal', '#dialog-tail', function () {
+			logreloading = false;
+			pod = "";
+			logfilenamecomponent ="";
+			refreshlogmode = "";
+
+			editor.setText(""); 
 		});
 		
 		// MAIN WHEN READY
@@ -177,8 +216,10 @@
 				toastr.error(messagesForms.operations.genOpError, environmentControllerJson.errors.general);
 				console.error(environmentControllerJson.errors.general);
 				
+				clearInterval(timeDelay);
 				timeDelay = setTimeout(function(){EnvironmentController.go([[@{/main}]])}, 10000);
 			} else {
+				clearInterval(timeInterval);
 				timeInterval = setInterval(EnvironmentController.reloadFragment, 10000);
 			}
 		});

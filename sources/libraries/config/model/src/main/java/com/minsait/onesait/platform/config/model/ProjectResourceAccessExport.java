@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,19 +14,20 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -34,6 +35,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "PROJECT_RESOURCE_ACCESS")
 @Configurable
 @Builder
@@ -51,7 +53,7 @@ public class ProjectResourceAccessExport extends ProjectResourceAccessParent {
 	private OPResource resource;
 
 	@JsonIgnore
-	@Fetch(FetchMode.JOIN)
+//	@Fetch(FetchMode.JOIN)
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "PROJECT_ID", referencedColumnName = "ID", nullable = false)
 	@Getter
@@ -73,8 +75,8 @@ public class ProjectResourceAccessExport extends ProjectResourceAccessParent {
 	private User user;
 
 	@Builder
-	public ProjectResourceAccessExport(User user, ResourceAccessType access, OPResource resource,
-			ProjectExport project, AppRoleExport appRole) {
+	public ProjectResourceAccessExport(User user, ResourceAccessType access, OPResource resource, ProjectExport project,
+			AppRoleExport appRole) {
 		super(access);
 		this.resource = resource;
 		this.project = project;
@@ -85,34 +87,37 @@ public class ProjectResourceAccessExport extends ProjectResourceAccessParent {
 	@Override
 	public boolean equals(Object obj) {
 
-		if (obj == null)
+		if (obj == null) {
 			return false;
+		}
 
-		if (this.getClass() != obj.getClass())
+		if (this.getClass() != obj.getClass()) {
 			return false;
+		}
 
 		final ProjectResourceAccessExport that = (ProjectResourceAccessExport) obj;
-		if (that != null && getAppRole() != null && that.getAppRole() != null)
+		if (that != null && getAppRole() != null && that.getAppRole() != null) {
 			return (getAppRole().getId().equals(that.getAppRole().getId())
 					&& getResource().getId().equals(that.getResource().getId())
 					&& getProject().getId().equals(that.getProject().getId()));
-		else if (that != null && getUser() != null && that.getUser() != null)
+		} else if (that != null && getUser() != null && that.getUser() != null) {
 			return (getUser().getUserId().equals(that.getUser().getUserId())
 					&& getResource().getId().equals(that.getResource().getId())
 					&& getProject().getId().equals(that.getProject().getId()));
-		else
+		} else {
 			return super.equals(obj);
+		}
 	}
 
 	@Override
 	public int hashCode() {
-		if (getAppRole() != null)
+		if (getAppRole() != null) {
 			return java.util.Objects.hash(getAppRole().getId(), getResource().getId(), getProject().getId());
-
-		else if (getUser() != null)
+		} else if (getUser() != null) {
 			return java.util.Objects.hash(getUser().getUserId(), getResource().getId(), getProject().getId());
-		else
+		} else {
 			return super.hashCode();
+		}
 	}
 
 }

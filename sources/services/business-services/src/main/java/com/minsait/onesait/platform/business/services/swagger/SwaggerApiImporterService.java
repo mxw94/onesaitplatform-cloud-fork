@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,7 +25,7 @@ public class SwaggerApiImporterService {
 
 	public String getApiDefinition(String url) {
 		String apiDoc = null;
-		final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 		final ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
 		apiDoc = response.getBody();

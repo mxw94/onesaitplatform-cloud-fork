@@ -56,7 +56,8 @@
 	    let formChanged = false;
 	    let schema = {}
 	    let fBuilder = {}
-	    window.useCache = true;
+	    window.useCache = false;
+	    window.attachMode='builder';	
 	    window.urlLibraries = urlLibraries;
 		if(!window.showformbase){
 			window.showformbase = formsShow;
@@ -82,7 +83,7 @@
 	        let components = {}
 	        
 			if(formId !== null){
-	
+	            window.formId=formId;			
 		        axios.get(`${formsBaseURLCreate}/${formId}${schemaURL}`, {
 		            headers: {
 		                'accept': 'application/json'
@@ -93,7 +94,7 @@
 	                setSchema(response.data);
 	                builder.style.display = 'block';
 			        Formio.builder(document.getElementById('builder'), components, {}).then(function (build) {
-						 
+											 
 		                build.on('change', function (event) {
 		                    formResult = build.schema;
 		                    fBuilder = build;

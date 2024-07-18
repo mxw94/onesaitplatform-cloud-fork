@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,35 +16,30 @@ package com.minsait.onesait.platform.serverless.security;
 
 import java.io.IOException;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.authentication.BearerTokenExtractor;
-import org.springframework.security.oauth2.provider.authentication.TokenExtractor;
-import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
+import org.springframework.util.StringUtils;
 
-import com.minsait.onesait.platform.serverless.security.oauth.OauthAuthenticator;
+import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class BearerExtractorFilter implements Filter {
 
-	private final OauthAuthenticator oauthAuthenticator;
+	private final PlugableOauthAuthenticator plugableOauthAuthenticator;
 
-	private final TokenExtractor tokenExtractor = new BearerTokenExtractor();
+	public BearerExtractorFilter(PlugableOauthAuthenticator plugableOauthAuthenticator) {
 
-	public BearerExtractorFilter(OauthAuthenticator oauthAuthenticator) {
-
-		this.oauthAuthenticator = oauthAuthenticator;
+		this.plugableOauthAuthenticator = plugableOauthAuthenticator;
 
 	}
 
@@ -52,24 +47,21 @@ public class BearerExtractorFilter implements Filter {
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 			throws IOException, ServletException {
 
-		if (((HttpServletRequest) request).getHeader(HttpHeaders.AUTHORIZATION) != null) {
-			final Authentication auth = tokenExtractor.extract((HttpServletRequest) request);
-			if (auth instanceof PreAuthenticatedAuthenticationToken) {
-				final Authentication oauth = loadAuthentication(auth);
-				setContexts(oauth);
-				chain.doFilter(request, response);
-				clearContexts();
-
-			} else {
-				chain.doFilter(request, response);
-			}
-		} else {
+		final String header = ((HttpServletRequest) request).getHeader(HttpHeaders.AUTHORIZATION);
+		// continue chain
+		if (!StringUtils.hasText(header) || !header.toLowerCase().startsWith("bearer ")) {
 			chain.doFilter(request, response);
+			return;
 		}
+		final String token = header.split(" ")[1].trim();
+		final Authentication auth = loadAuthentication(token);
+		setContexts(auth);
+		chain.doFilter(request, response);
+		clearContexts();
 	}
 
-	private Authentication loadAuthentication(Authentication auth) {
-		return oauthAuthenticator.loadOauthAuthentication((String) auth.getPrincipal());
+	private Authentication loadAuthentication(String token) {
+		return plugableOauthAuthenticator.loadFullAuthentication(token);
 	}
 
 	@Override

@@ -19,7 +19,7 @@
 		<div id="contenedor-tabla-outside" class="contiene hidden">
 			<div>
 				<!-- DATATABLE DANDELION CONF.  -->
-				<table id="environments" class="table table-hover table-striped" dt:table="true" dt:paginationtype="full">
+				<table id="environments" class="table table-hover table-striped dataTable no-footer" dt:table="true" dt:paginationtype="full" role="grid">
 					<thead>
 						<tr class="cabecera-tabla">
 							<th class="titulo-columnas" style="width: 150px;" th:text="#{environment.deploymentName}">Deployment Name</th>
@@ -33,8 +33,8 @@
 							</th>
 						</tr>
 					</thead>
-					<tbody th:remove="all-but-first">
-						<tr th:each="deployment : ${environment.deployments}" pages:paginate="10">
+					<tbody th:remove="all-but-first" pages:paginate="10">
+						<tr role="row" class="odd" th:each="deployment : ${environment.deployments}">
 							<!-- deploymentName -->
 							<td class="text-left no-wrap " th:text="${deployment.moduleName}"></td>
 							<!-- deploymentImage -->
@@ -61,34 +61,42 @@
 		
 							<!-- OPTIONS -->
 							<td class="icon text-center" style="white-space: nowrap">
-								<div class="grupo-iconos">
+								<div class="grupo-iconos text-center">
 									<!-- STOP -->
 									<span th:if="${!deployment.statusModule}" th:title="#{environment.start}"
 										class="btn btn-xs btn-no-border icon-on-table color-blue tooltips"
 										data-container="body" data-placement="bottom"
 										th:data-original-title="#{environment.start}"
 										th:attr="onclick='EnvironmentController.startEnvironmentConfirm(\'' + ${deployment.moduleName} + '\');'">
-										<i class="icon-play"></i>
+										<i class="icon-play margin-bottom-5 margin-top-4" style="font-size: 20px;"></i>
 									</span>
 									<span th:if="${deployment.statusModule}" th:title="#{environment.stop}"
 										class="btn btn-xs btn-no-border icon-on-table color-blue tooltips"
 										data-container="body" data-placement="bottom"
 										th:data-original-title="#{environment.stop}"
 										th:attr="onclick='EnvironmentController.stopEnvironmentConfirm(\'' + ${deployment.moduleName} + '\');'">
-										<i class="icon-stop" style="font-size: 10px; margin-right: 4px;"></i>
+										<i class="icon-stop margin-bottom-5 margin-top-4" style="font-size: 15px; margin-right: 4px;"></i>
 									</span>
 									<span th:title="#{environment.configuration}"
 										class="btn btn-xs btn-no-border icon-on-table color-blue tooltips"
 										data-container="body" data-placement="bottom"
 										th:data-original-title="#{environment.configuration}"
 										th:attr="onclick='EnvironmentController.loadConfig(\'' + ${deployment.moduleName} + '\')'">
-										<i class="icon-configuration" style="font-size: 12px;" ></i>
+										<i class="icon-configuration margin-bottom-5 margin-top-4" style="font-size: 15px;" ></i>
 									</span>
 		
 									<!-- DROP -->
 									<span class="dropdown">
 										<span class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true"><i class="icon-overflow"></i></span>
 										<ul class="dropdown-menu dropdown-menu-table download-menu">
+											<li th:if="${deployment.numPodsModule}!=0">
+												<span class="btn btn-xs btn-no-border btn-circle btn-outline color-blue"
+													data-container="body" data-placement="bottom"
+													th:attr="onclick='EnvironmentController.showLogDialog(\'' + ${deployment.moduleName} + '\')'">
+		
+													<span class="span-title-three-dots-icons" th:text="#{environment.logs}">Show Logs</span>
+												</span>
+											</li>
 											<li>
 												<span class="btn btn-xs btn-no-border btn-circle btn-outline color-blue"
 													data-container="body" data-placement="bottom"
@@ -133,7 +141,58 @@
 					<h4 class="modal-title" th:text="#{environment.configuration}"></h4>
 				</div>
 				<div class="modal-body">
-					<div id="deployment-detail-fragment" th:include="environments/fragments/deploymentdetail"></div>
+					<div id="deployment-detail-fragment" th:insert="~{environments/fragments/deploymentdetail}"></div>
+				</div>
+				<div class="modal-footer">
+			        <button type="button" class="btn btn-circle btn-outline blue" data-dismiss="modal" th:text = "#{apimanager.customsql.close}">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div id="dialog-logs" tabindex="-1" role="dialog" class="modal fade" style="display: none;">
+		<!-- MODAL FOR VIEW WHEN NODE-RED-->
+		<div class="modal-dialog">
+		    <!-- Modal content-->
+		    <div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal">&times;</button>
+					<h4 id="logsModuleTitle" class="modal-title" th:text="#{environment.logs}"></h4>
+				</div>
+				<div class="modal-body">
+					<div id="deployment-logs-fragment" th:include="environments/fragments/deploymentlogs"></div>
+				</div>
+				<div class="modal-footer">
+			        <button type="button" class="btn btn-circle btn-outline blue" data-dismiss="modal" th:text = "#{apimanager.customsql.close}">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div id="dialog-tail" tabindex="-1" role="dialog" class="modal fade" style="display: none;">
+		<!-- MODAL FOR VIEW WHEN NODE-RED-->
+		<div class="modal-dialog">
+		    <!-- Modal content-->
+		    <div class="modal-content">
+				<div class="modal-header">
+					<div class="col-md-3 col-sm-3 col-xs-3">
+						<h4 class="modal-title" th:text="#{environment.logs}"></h4>
+					</div>
+					<div class="col-md-8 col-sm-8 col-xs-8">
+						<span th:title="#{environment.logs.path.platformlogs.reload}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{environment.logs.path.platformlogs.reload}" onclick="EnvironmentController.reloadLog()" > <i class="icon-reload" style="font-size: 15px;" ></i></span>
+					</div>
+					<div class="col-md-1 col-sm-1 col-xs-1">
+						<button type="button" class="close" data-dismiss="modal">&times;</button>
+					</div>
+				</div>
+				<div class="modal-body">
+					<div class="row main">
+						<div class="col-md-12 col-sm-12 col-xs-12 margin-top-10">
+							<div id="logsTextAreaDiv">
+								<div class="form-group">
+									<div id="jsoneditor" style="height: 400px;" data-loaded="false"></div>
+								</div>
+							</div>
+						</div>
+					</div>
 				</div>
 				<div class="modal-footer">
 			        <button type="button" class="btn btn-circle btn-outline blue" data-dismiss="modal" th:text = "#{apimanager.customsql.close}">Close</button>

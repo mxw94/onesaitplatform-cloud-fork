@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -21,6 +21,8 @@ import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 public interface VersioningIOService {
 
 	public static final String DIR = "/tmp/resources/";
+
+	public static final String RESTORE_DIR = "/tmp/restore";
 
 	public static final String CONFIG_MODEL_CLASS_PREFIX = "com.minsait.onesait.platform.config.model.";
 

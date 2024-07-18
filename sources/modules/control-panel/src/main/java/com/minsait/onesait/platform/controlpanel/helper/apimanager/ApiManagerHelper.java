@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,6 +16,7 @@ package com.minsait.onesait.platform.controlpanel.helper.apimanager;
 
 import java.util.ArrayList;
 import java.util.List;
+
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -92,6 +93,8 @@ public class ApiManagerHelper {
 
 	@Value("${gravitee.enable}")
 	private boolean graviteeOn;
+	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
+	private int MAX_USERS_COMBO_BOX;
 
 	// To populate the List Api Form
 	public void populateApiManagerListForm(Model uiModel) {
@@ -176,8 +179,13 @@ public class ApiManagerHelper {
 		// POPULATE AUTH TAB
 
 		uiModel.addAttribute(CLIENTS_STR, toUserApiDTO(userApiRepository.findByApiId(apiId)));
-		uiModel.addAttribute(USERS_STR, userRepository.findUserByIdentificationAndNoRol(utils.getUserId(),
-				Role.Type.ROLE_ADMINISTRATOR.toString()));
+		List<User> users;
+		if (userRepository.findUserByIdentificationAndNoRol(utils.getUserId(),Role.Type.ROLE_ADMINISTRATOR.toString()).size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+			users = userRepository.findUserByIdentificationAndNoRol(utils.getUserId(),Role.Type.ROLE_ADMINISTRATOR.toString());
+		} else {
+			users = new ArrayList<>();
+		}
+		uiModel.addAttribute(USERS_STR, users);
 		if (apiManagerService.postProcess(api)) {
 			uiModel.addAttribute("postProcessFx", apiManagerService.getPostProccess(api));
 		}

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,7 +14,7 @@
  */
 package com.minsait.onesait.platform.config.services.ontology;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -107,6 +107,8 @@ public class OntologyConfiguration {
 	private String datasourceCatalog;
 	private String bucketName;
 	private String mqttTopicName;
+	private String bpmNotifications;
+	private String bucket;
 
 	public OntologyConfiguration(HttpServletRequest request) {
 		// rest ontology
@@ -130,6 +132,10 @@ public class OntologyConfiguration {
 		objectId = request.getParameter("objectId");
 		objectGeometry = request.getParameter("objectGeometry");
 		datasource = request.getParameter("datasource");
+
+		if (Boolean.valueOf(request.getParameter("allowsNotificationBpm"))) {
+			bpmNotifications = request.getParameter("input_notifications");
+		}
 
 		if (request.getParameter(ALLOWS_CREATE_TABLE) != null) {
 
@@ -188,6 +194,7 @@ public class OntologyConfiguration {
 		datasourceCatalog = request.getParameter("datasourceCatalog");
 		bucketName = request.getParameter("bucketName");
 		mqttTopicName = request.getParameter("nameTopicMqtt");
+		bucket = request.getParameter("bucket");
 	}
 
 }

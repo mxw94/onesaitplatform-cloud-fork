@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -77,7 +77,7 @@ public class RulesEngineServiceImpl implements RulesEngineService {
 
 	@Override
 	@Async
-	public List<Future<String>> executeRulesAsync(String ontology, String jsonInput, String vertical, String tenant) {
+	public void executeRulesAsync(String ontology, String jsonInput, String vertical, String tenant) {
 		MultitenancyContextHolder.setTenantName(tenant);
 		MultitenancyContextHolder.setVerticalSchema(vertical);
 		final List<DroolsRule> rules = droolsRuleService.getRulesForInputOntology(ontology);
@@ -101,7 +101,6 @@ public class RulesEngineServiceImpl implements RulesEngineService {
 
 		}).collect(Collectors.toList());
 		MultitenancyContextHolder.clear();
-		return results;
 
 	}
 

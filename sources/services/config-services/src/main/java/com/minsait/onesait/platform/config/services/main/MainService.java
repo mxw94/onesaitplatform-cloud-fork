@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,11 +15,14 @@
 package com.minsait.onesait.platform.config.services.main;
 
 import java.util.ArrayList;
+import java.util.Map;
 
+import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.main.dto.GroupModulesDTO;
 import com.minsait.onesait.platform.config.services.main.dto.GroupServicesDTO;
 import com.minsait.onesait.platform.config.services.main.dto.KpisDTO;
+import com.minsait.onesait.platform.config.services.project.MainPageResourceDTO;
 
 public interface MainService {
 
@@ -34,5 +37,9 @@ public interface MainService {
     public String getviewPanelUser(User user);
 
 	public void updateviewPanelUser(User user, String view);
+
+	public Map<String, String> getUrlsMap();
+
+	public MainPageResourceDTO createResourceFromProjectAccess(ProjectResourceAccess pra);
 
 }

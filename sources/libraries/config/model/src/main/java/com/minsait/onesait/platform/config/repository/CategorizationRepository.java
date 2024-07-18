@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -32,7 +32,7 @@ public interface CategorizationRepository extends JpaRepository<Categorization, 
 	@Query("SELECT o.id FROM Categorization AS o WHERE o.identification=:identification")
 	String findIdByIdentification(@Param("identification") String identification);
 
-	@Query("SELECT o FROM CategorizationUser AS o WHERE o.active=1")
+	@Query("SELECT o FROM CategorizationUser AS o WHERE o.active=TRUE")
 	List<Categorization> findActive();
 
 	@SuppressWarnings("unchecked")

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,14 +16,7 @@ package com.minsait.onesait.platform.config.model.listener;
 
 import java.lang.reflect.Field;
 import java.util.Date;
-import java.util.List;
 import java.util.UUID;
-
-import javax.persistence.Id;
-import javax.persistence.PostPersist;
-import javax.persistence.PostRemove;
-import javax.persistence.PostUpdate;
-import javax.persistence.Table;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -39,6 +32,11 @@ import com.minsait.onesait.platform.config.repository.TagRepository;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 
+import jakarta.persistence.Id;
+import jakarta.persistence.PostPersist;
+import jakarta.persistence.PostRemove;
+import jakarta.persistence.PostUpdate;
+import jakarta.persistence.Table;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -91,7 +89,7 @@ public class AuditEntityListener {
 
 	private void removeReferenceFromTags(Object entity) {
 		if (entity instanceof OPResource) {
-			BeanUtil.getBean(TagRepository.class).deleteByResourceId(List.of(((OPResource) entity).getId()));
+			BeanUtil.getBean(TagRepository.class).deleteByResourceId(((OPResource) entity).getId());
 		}
 	}
 

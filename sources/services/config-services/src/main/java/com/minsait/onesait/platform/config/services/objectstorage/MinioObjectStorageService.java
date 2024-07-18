@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,17 +15,20 @@
 package com.minsait.onesait.platform.config.services.objectstorage;
 
 import java.io.IOException;
+import java.net.HttpCookie;
 import java.net.URI;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import javax.activation.MimetypesFileTypeMap;
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -136,7 +139,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 
 	@PostConstruct
 	public void init() {
-		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 		restTemplate.getMessageConverters().add(0, new MappingJackson2HttpMessageConverter());
 		restTemplate.setErrorHandler(new ResponseErrorHandler() {// This error handler allow to handle 40X codes
 
@@ -150,7 +153,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 			}
 		});
 
-		restTemplateDownload = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplateDownload = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 		restTemplateDownload.setErrorHandler(new ResponseErrorHandler() {// This error handler allow to handle 40X codes
 
 			public boolean hasError(ClientHttpResponse response) throws IOException {
@@ -239,8 +242,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 		MinioCreateUserRequest createUserRequest = new MinioCreateUserRequest(userId, userPlatformToken,
 				new String[] { ONESAIT_PLATFORM_PUBLIC_FILES_GROUP }, policies.toArray(new String[policies.size()]));
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<MinioCreateUserRequest> entity = new HttpEntity<>(createUserRequest, headers);
 
@@ -270,11 +272,17 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	}
 
 	private ResponseEntity<MinioQueryUserResponse> getUserInResponseEntity(String authToken, String userId) {
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
-
-		UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(this.minioAdminUrl + "api/v1/user")
-				.queryParam("name", userId);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
+		
+	
+		UriComponentsBuilder builder;
+		if(this.isMinioVersion2024(authToken)) {
+			userId=Base64.getEncoder().encodeToString(userId.getBytes());
+			builder = UriComponentsBuilder.fromHttpUrl(this.minioAdminUrl + "api/v1/user/").path(userId);
+		}else {
+			builder = UriComponentsBuilder.fromHttpUrl(this.minioAdminUrl + "api/v1/user")
+					.queryParam("name", userId);
+		}
 
 		ResponseEntity<MinioQueryUserResponse> response = restTemplate.exchange(builder.toUriString(), HttpMethod.GET,
 				new HttpEntity<>(headers), MinioQueryUserResponse.class);
@@ -312,9 +320,19 @@ public class MinioObjectStorageService implements ObjectStorageService {
 		MinioLoginRequest credentials = new MinioLoginRequest(userAccesKey, userSecretKey);
 		ResponseEntity<MinioLoginResponse> response = restTemplate.postForEntity(serverUrl + "api/v1/login",
 				credentials, MinioLoginResponse.class);
-
-		if (response.getStatusCode() == HttpStatus.CREATED) {
-			return response.getBody().getSessionId();
+		
+		//Since 2024 update resturns NO_CONTENT and a Cookie
+		if (response.getStatusCode() == HttpStatus.CREATED || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+			if(null!=response.getBody()) {
+				return response.getBody().getSessionId();
+			}else {
+				List<HttpCookie> cookies = HttpCookie.parse(response.getHeaders().get("Set-Cookie").get(0));
+				Optional<HttpCookie> token=cookies.stream().filter(c-> c.getName().equals("token")).findAny();
+				if(token.isPresent()) {
+					return "token="+token.get().getValue();
+				}
+			}
+			
 		} else if ((response.getStatusCode() == HttpStatus.UNAUTHORIZED
 				|| response.getStatusCode() == HttpStatus.FORBIDDEN
 				|| response.getStatusCode() == HttpStatus.INTERNAL_SERVER_ERROR) && superUserToken != null) {// Sometimes
@@ -334,7 +352,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 				response = restTemplate.postForEntity(serverUrl + "api/v1/login", credentials,
 						MinioLoginResponse.class);
 
-				if (response.getStatusCode() != HttpStatus.CREATED) {
+				if (response.getStatusCode() != HttpStatus.CREATED && response.getStatusCode() != HttpStatus.NO_CONTENT) {
 					log.error("Error loggin to MinIO after changing password. Response code {}",
 							response.getStatusCodeValue());
 					throw new ObjectStoreLoginException(
@@ -342,9 +360,18 @@ public class MinioObjectStorageService implements ObjectStorageService {
 									+ response.getStatusCodeValue());
 				}
 
-				return response.getBody().getSessionId();
+				if(null!=response.getBody()) {
+					return response.getBody().getSessionId();
+				}else {
+					List<HttpCookie> cookies = HttpCookie.parse(response.getHeaders().get("Set-Cookie").get(0));
+					Optional<HttpCookie> token=cookies.stream().filter(c-> c.getName().equals("token")).findAny();
+					if(token.isPresent()) {
+						return token.get().getValue();
+					}
+				}
 			}
 		}
+		
 
 		log.warn("Error loggin to MinIO. Response code {}", response.getStatusCodeValue());
 		throw new ObjectStoreLoginException(
@@ -355,8 +382,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	private boolean changeUserPassword(String username, String newPassword, String superUserToken) {
 		MinioChangePasswordRequest changePwdRequest = new MinioChangePasswordRequest(username, newPassword);
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + superUserToken);
+		HttpHeaders headers = this.buildAuthHeader(superUserToken);
 
 		HttpEntity<MinioChangePasswordRequest> entity = new HttpEntity<>(changePwdRequest, headers);
 
@@ -393,8 +419,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 		MinioCreatePolicyBucketUserRequest createPolicyRequest = new MinioCreatePolicyBucketUserRequest(
 				"Allow_" + userId + "_Bucket", bucketName);
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<MinioCreatePolicyBucketUserRequest> entity = new HttpEntity<>(createPolicyRequest, headers);
 
@@ -410,13 +435,19 @@ public class MinioObjectStorageService implements ObjectStorageService {
 
 	@Override
 	public boolean existPolicy(String authToken, String policyName) {
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<Void> entityCheckPolicy = new HttpEntity<>(headers);
+		
+		String query;
+		if(this.isMinioVersion2024(authToken)){
+			query="/"+Base64.getEncoder().encodeToString(policyName.getBytes());
+		}else {
+			query="?name=" + policyName;
+		}
 
 		ResponseEntity<MinioPolicyResponse> responseCheckPolicy = restTemplate.exchange(
-				this.minioAdminUrl + "api/v1/policy?name=" + policyName, HttpMethod.GET, entityCheckPolicy,
+				this.minioAdminUrl + "api/v1/policy" + query, HttpMethod.GET, entityCheckPolicy,
 				MinioPolicyResponse.class);
 
 		return responseCheckPolicy.getStatusCode() == HttpStatus.OK;
@@ -427,8 +458,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	public void createPolicyToReadFile(String authToken, String policyName, String pathToFile)
 			throws ObjectStoreCreatePolicyException {
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		MinioCreatePolicyFileReadRequest createPolicyRequest = new MinioCreatePolicyFileReadRequest(policyName,
 				pathToFile);
@@ -451,8 +481,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	public void createPolicyToWriteFile(String authToken, String policyName, String pathToFile)
 			throws ObjectStoreCreatePolicyException {
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		MinioCreatePolicyFileWriteRequest createPolicyRequest = new MinioCreatePolicyFileWriteRequest(policyName,
 				pathToFile);
@@ -473,18 +502,46 @@ public class MinioObjectStorageService implements ObjectStorageService {
 
 	@Override
 	public boolean removePolicy(String authToken, String policyName) {
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<Void> entityCheckPolicy = new HttpEntity<>(headers);
+		
+		String query;
+		if(this.isMinioVersion2024(authToken)){
+
+			//Since 2024 is necessary to remove users from the policy before removing the policy
+			String[] users = this.getUsersForPolicy(authToken, policyName);
+			for(String user:users) {
+				ResponseEntity<MinioQueryUserResponse> userData=this.getUserInResponseEntity(authToken, user);
+				String[] policies=userData.getBody().getPolicy();
+				
+				List<String> remainingPolicies=new ArrayList<String>(Arrays.asList(policies));
+				remainingPolicies.remove(policyName);
+				
+				try {
+					this.setPoliciesForUser(authToken, remainingPolicies, user);
+				} catch (ObjectStoreCreatePolicyException e) {
+					log.error("Error", e);
+				}
+			}
+			
+			
+			query="/"+Base64.getEncoder().encodeToString(policyName.getBytes());
+		}else {
+			query="?name=" + policyName;
+		}
 
 		ResponseEntity<Void> responseCheckPolicy = restTemplate.exchange(
-				this.minioAdminUrl + "api/v1/policy?name=" + policyName, HttpMethod.DELETE, entityCheckPolicy,
+				this.minioAdminUrl + "api/v1/policy" + query, HttpMethod.DELETE, entityCheckPolicy,
 				Void.class);
 
 		return (responseCheckPolicy.getStatusCode() == HttpStatus.OK
 				|| responseCheckPolicy.getStatusCode() == HttpStatus.NO_CONTENT);
 	}
+	
+	
+	
 
 	@Override
 	public void setPoliciesForUser(String authToken, List<String> policiesForUser, String userToSetPolicies)
@@ -493,8 +550,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 		MinioSetPolicyToUserRequest setPolicyRequest = new MinioSetPolicyToUserRequest(
 				policiesForUser.toArray(new String[policiesForUser.size()]), userToSetPolicies);
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<MinioSetPolicyToUserRequest> entity = new HttpEntity<>(setPolicyRequest, headers);
 
@@ -512,8 +568,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	public void setPoliciesMulti(String authToken, List<String> policiesName, List<String> usersToSetPolicies,
 			List<String> groupsToSetPolicies) throws ObjectStoreCreatePolicyException {
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		MinioSetPolicyMultiRequest setPolicyRequest = new MinioSetPolicyMultiRequest(
 				policiesName.toArray(new String[policiesName.size()]),
@@ -533,9 +588,12 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	}
 
 	@Override
-	public String[] getUsersForPolicy(String authToken, String policyName) throws ObjectStoreCreatePolicyException {
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+	public String[] getUsersForPolicy(String authToken, String policyName) {
+		HttpHeaders headers = this.buildAuthHeader(authToken);
+		
+		if(this.isMinioVersion2024(authToken)) {
+			policyName=Base64.getEncoder().encodeToString(policyName.getBytes());
+		}
 
 		HttpEntity<Void> entityGetUsersForPolicy = new HttpEntity<>(headers);
 
@@ -546,7 +604,6 @@ public class MinioObjectStorageService implements ObjectStorageService {
 		if (responseGetUsersForPolicy.getStatusCode() != HttpStatus.OK
 				&& responseGetUsersForPolicy.getStatusCode() != HttpStatus.NO_CONTENT) {
 			log.warn("Error getting users for policy HttpCode: {}", responseGetUsersForPolicy.getStatusCodeValue());
-			throw new ObjectStoreCreatePolicyException("Error getting users for policy ");
 		}
 
 		return responseGetUsersForPolicy.getBody();
@@ -590,9 +647,12 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	public ResponseEntity<Resource> downloadFile(String authToken, String filePath) throws IOException {
 		String bucketName = filePath.substring(0, filePath.indexOf('/'));
 		String prefixSearch = filePath.substring(filePath.indexOf('/') + 1, filePath.length());
+		
+		if(this.isMinioVersion2024(authToken)) {
+			prefixSearch=Base64.getEncoder().encodeToString(prefixSearch.getBytes());
+		}
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<Void> entityGetFile = new HttpEntity<>(headers);
 
@@ -608,9 +668,12 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	public ResponseEntity<Resource> getFileListByPath(String authToken, String filePath) {
 		String bucketName = filePath.substring(0, filePath.indexOf('/'));
 		String prefixSearch = filePath.substring(filePath.indexOf('/') + 1, filePath.length());
+		
+		if(this.isMinioVersion2024(authToken)) {
+			prefixSearch=Base64.getEncoder().encodeToString(prefixSearch.getBytes());
+		}
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<Void> entityGetFile = new HttpEntity<>(headers);
 
@@ -625,8 +688,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	@Override
 	public ResponseEntity<Resource> getBuckets(String authToken) {
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<Void> entityGetFile = new HttpEntity<>(headers);
 		ResponseEntity<Resource> responseGetFile = restTemplate.exchange(this.minioAdminUrl + "api/v1/buckets",
@@ -637,8 +699,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 
 	@Override
 	public boolean uploadObject(String authToken, String bucketName, String fileDestinationPath, MultipartFile file) {
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 		headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
 		MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
@@ -654,16 +715,32 @@ public class MinioObjectStorageService implements ObjectStorageService {
 			if (tempfile != null && tempfile.size() > 0) {
 				binaryFileService.updateUpdateTime(tempfile.get(0).getId());
 			}
-
-			if (null != fileDestinationPath && fileDestinationPath.trim().length() > 0) {
-				fileDestinationPath = "?prefix=" + fileDestinationPath.trim();
-				if (!fileDestinationPath.endsWith("/")) {
-					fileDestinationPath += "/";
+			
+			
+			if(!this.isMinioVersion2024(authToken)) {
+				if (null != fileDestinationPath && fileDestinationPath.trim().length() > 0) {
+					fileDestinationPath = "?prefix=" + fileDestinationPath.trim();
+					if (!fileDestinationPath.endsWith("/")) {
+						fileDestinationPath += "/";
+					}
+				}	
+			}else {
+				if(null == fileDestinationPath || fileDestinationPath.trim().length() == 0) {
+					fileDestinationPath = file.getOriginalFilename();
 				}
+				else if (!fileDestinationPath.endsWith("/")) {
+					fileDestinationPath = fileDestinationPath.trim()+"/"+file.getOriginalFilename();
+				}else {
+					fileDestinationPath = fileDestinationPath.trim()+file.getOriginalFilename();
+				}
+				
+				fileDestinationPath = "?prefix=" + Base64.getEncoder().encodeToString(fileDestinationPath.getBytes());
 			}
+						
 
 			HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
-
+			
+		
 			ResponseEntity<String> responsePostFile = restTemplate.exchange(
 					this.minioAdminUrl + "api/v1/buckets/" + bucketName + "/objects/upload" + fileDestinationPath,
 					HttpMethod.POST, requestEntity, String.class);
@@ -686,14 +763,20 @@ public class MinioObjectStorageService implements ObjectStorageService {
 
 		String bucketName = filePath.substring(0, filePath.indexOf('/'));
 		String filePathInBucket = filePath.substring(filePath.indexOf('/') + 1, filePath.length());
+		
+		if(this.isMinioVersion2024(authToken)) {
+			filePathInBucket="?prefix="+Base64.getEncoder().encodeToString(filePathInBucket.getBytes());
+			filePathInBucket+="&all_versions=false&bypass=false&recursive=false";
+		}else {
+			filePathInBucket="?path="+filePathInBucket;
+		}
 
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<Void> entityCheckPolicy = new HttpEntity<>(headers);
 
 		ResponseEntity<Void> responseCheckPolicy = restTemplate.exchange(
-				this.minioAdminUrl + "api/v1/buckets/" + bucketName + "/objects?path=" + filePathInBucket,
+				this.minioAdminUrl + "api/v1/buckets/" + bucketName + "/objects" + filePathInBucket,
 				HttpMethod.DELETE, entityCheckPolicy, Void.class);
 
 		return (responseCheckPolicy.getStatusCode() == HttpStatus.OK
@@ -745,8 +828,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 
 	@Override
 	public void createGroup(String authToken, String groupName) throws ObjectStoreCreateGroupException {
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		MinioCreateGroupRequest createGroupRequest = new MinioCreateGroupRequest(groupName, new String[] {});
 
@@ -765,14 +847,23 @@ public class MinioObjectStorageService implements ObjectStorageService {
 
 	@Override
 	public boolean existsGroup(String authToken, String groupName) {
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<Void> entityGetGroup = new HttpEntity<>(headers);
-
-		ResponseEntity<MinioGetGroupResponse> responseCreateGroup = restTemplate.exchange(
-				this.minioAdminUrl + "api/v1/group?name=" + groupName, HttpMethod.GET, entityGetGroup,
-				MinioGetGroupResponse.class);
+		
+		ResponseEntity<MinioGetGroupResponse> responseCreateGroup;
+		if(this.isMinioVersion2024(authToken)) {
+			String b64GroupName=Base64.getEncoder().encodeToString(groupName.getBytes());
+			
+			responseCreateGroup = restTemplate.exchange(
+					this.minioAdminUrl + "api/v1/group/" + b64GroupName, HttpMethod.GET, entityGetGroup,
+					MinioGetGroupResponse.class);
+		}else {
+			responseCreateGroup = restTemplate.exchange(
+					this.minioAdminUrl + "api/v1/group?name=" + groupName, HttpMethod.GET, entityGetGroup,
+					MinioGetGroupResponse.class);
+		}
+				
 
 		if (responseCreateGroup.getStatusCode() != HttpStatus.OK) {
 			return false;
@@ -782,8 +873,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 
 	@Override
 	public List<MinioQueryUserResponse> getUsersInObjectStore(String authToken) throws ObjectStoreCreateGroupException {
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		HttpEntity<Void> entityGetAllUsers = new HttpEntity<>(headers);
 
@@ -806,8 +896,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	@Override
 	public void setUsersToGroup(String authToken, List<String> usersId, List<String> groupsName)
 			throws ObjectStoreSetGroupToUsersException {
-		HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		HttpHeaders headers = this.buildAuthHeader(authToken);
 
 		MinioUsersGroupsBulkRequest setUsersGroupRequest = new MinioUsersGroupsBulkRequest(
 				usersId.toArray(new String[usersId.size()]), groupsName.toArray(new String[groupsName.size()]));
@@ -822,6 +911,22 @@ public class MinioObjectStorageService implements ObjectStorageService {
 			log.warn("Error setting policy to user HttpCode: {}", responseSetGroup.getStatusCodeValue());
 			throw new ObjectStoreSetGroupToUsersException("Error setting policy to user");
 		}
+	}
+	
+	private HttpHeaders buildAuthHeader(String authToken) {
+		HttpHeaders headers = new HttpHeaders();
+		if(!authToken.startsWith("token=")) {
+			headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + authToken);
+		}else {
+			headers.add(HttpHeaders.COOKIE, authToken);
+		}
+		
+		return headers;
+		
+	}
+	
+	private boolean isMinioVersion2024(String authToken) {
+		return authToken.startsWith("token=");
 	}
 
 }

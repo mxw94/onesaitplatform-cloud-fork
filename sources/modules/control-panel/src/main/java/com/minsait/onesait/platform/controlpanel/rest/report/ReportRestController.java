@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.transaction.Transactional;
+import jakarta.annotation.PostConstruct;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
@@ -87,7 +87,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 
-@Tag(name = "Reports")
+@Tag(name = "Reports Management")
 @RestController
 @RequestMapping("api/reports")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
@@ -114,7 +114,7 @@ public class ReportRestController {
 
 	@PostConstruct
 	void setup() {
-		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 		restTemplate.getInterceptors().add((request, body, execution) -> {
 			if (utils.getCurrentXOpAPIKey() != null) {
 				request.getHeaders().add("X-OP-APIKey", utils.getCurrentXOpAPIKey());

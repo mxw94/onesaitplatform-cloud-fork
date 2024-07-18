@@ -4,7 +4,7 @@ master:
         jdbc-url: jdbc:mysql://localhost:3306/onesaitplatform_master_config?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true
         username: root
         password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
-        driver-class-name: com.mysql.cj.jdbc.Driver
+        driver-class-name: com.mysql.jdbc.Driver
 #        jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_master_config
 #        username: postgres
 #        password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
@@ -32,7 +32,7 @@ onesaitplatform: #Config Sofia2 specific
       elasticdb: false
       opensearchdb: false
       mailconfig: true
-      multitenant.update-mode: true
+      multitenant.update-mode: false
       multitenant.adminToken: 
       graylog: false
       flowEngineMonitor: false
@@ -101,6 +101,7 @@ spring:
    ## GENERAL CONFIG
    application.name: systemconfig-init
    main.allow-bean-definition-overriding: true   
+   main.allow-circular-references: true
    
    ## JPA Config
    datasource:
@@ -108,7 +109,7 @@ spring:
       jdbc-url: jdbc:mysql://localhost:3306/onesaitplatform_config?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true&nullDatabaseMeansCurrent=true
       username: root
       password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
-      driver-class-name: com.mysql.cj.jdbc.Driver
+      driver-class-name: com.mysql.jdbc.Driver
 #      jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_config
 #      username: postgres
 #      password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
@@ -119,20 +120,11 @@ spring:
 
 
    jpa:
-      generate-ddl: true
-      ## Hibernate Properties
-      # Hibernate ddl auto (create, create-drop, validate, update)
-      hibernate.ddl-auto: update
       properties:
-        hibernate:
+        eclipselink:
           format_sql: false
           show_sql: false
-#          physical_naming_strategy: com.minsait.onesait.platform.config.converters.CustomPhysicalNamingStrategy
-
-
-      # The SQL dialect makes Hibernate generate better SQL for the chosen database
-      properties.hibernate.dialect: org.hibernate.dialect.MySQL5InnoDBDialect
-#      properties.hibernate.dialect: org.hibernate.dialect.PostgreSQL95Dialect
+          ddl-auto: create-or-extend-tables
 
 ## LOGGING CONF
 logging:

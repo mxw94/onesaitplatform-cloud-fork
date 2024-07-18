@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,9 +25,9 @@ import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.Properties;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.apache.kafka.clients.admin.ConfigEntry;
 import org.apache.kafka.clients.admin.ConsumerGroupDescription;
@@ -109,6 +109,7 @@ public class KafkaClusterController {
 	private static final String REDIRECT_CONN_UPDATE = "redirect:/kafka/cluster/update/";
 	private static final String REDIRECT_CONN_SHOW = "redirect:/kafka/cluster/show/";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 
 	@Autowired
@@ -131,6 +132,7 @@ public class KafkaClusterController {
 			@RequestParam(required = false, name = "description") String description) {
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		List<KafkaClusterInstance> kafkaClusterConnections = null;
 

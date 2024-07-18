@@ -93,9 +93,9 @@
 					}});
 					
 					query = getMonacoValue();
-					if(query.indexOf(" limit ") < 0){						
+					/*if(query.indexOf(" limit ") < 0){						
 						query = query + " limit "+$('#maxvalues').val();
-					}
+					}*/
 					
 					timeStart = Date.now();	
 					$("#Canvasrespuesta").load('/controlpanel/querytool/query', { 'query': query, 'queryType': 'SQL', 'ontologyIdentification': testOntology},function(response){
@@ -233,14 +233,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -281,7 +281,7 @@
 					<!-- FORM ACTIONS FOR UPDATE -->											
 					<input th:if="${datasource.id} != null" type="hidden" name="action" th:value="@{/datasources/update}"/>
 					<input th:if="${datasource.id} != null" type="hidden" name="_method" value="PUT"/>
-					<th:block th:include="versioning/fragments/form-commit"></th:block>			 						
+					<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>			 						
 					
 					<div id="header">
 						<div class="row pageCreateHeader">
@@ -300,9 +300,10 @@
 									<span class="sep" th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner}) AND ${datasource.id} != null"></span>
 								
 									<!-- CANCEL -->											
-									<button th:if="(${appId} == null)"	id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:DatasourcesCreateController.cancel(\'' + ${datasource.id} + '\',\'' + @{/datasources/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appId} == null) and (${appWizardId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:DatasourcesCreateController.cancel(\'' + ${datasource.id} + '\',\'' + @{/datasources/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 									<button th:if="(${appId} != null)"	id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:DatasourcesCreateController.cancel(\'' + ${datasource.id} + '\',\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
-
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:DatasourcesCreateController.cancel(\'' + ${datasource.id} + '\',\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									
                                     <!-- RESET -->
                                     <button th:if="${datasource.id} == null" id="resetBtn" type="button" class="btn btn-primary-cancel" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
                                     <button th:if="${datasource.id} != null" id="resetBtn" type="button" class="btn btn-outline-search" name="reset"  th:value="#{gen.resetBtn}" disabled="true" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
@@ -312,7 +313,7 @@
 									<!-- CREATE -->
 									<button th:if="${datasource.id} == null" id="createBtn" type="submit" class="btn btn-primary btn-primary-save" name="create"  th:value="#{gen.createBtn}" ><span th:text="#{gen.createBtn}"> New</span></button>	
 									<!-- UPDATE -->
-									<button th:if="(${datasource.id} != null) AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR ${app_user_access.name()} =='MANAGE')" id="updateBtn" type="submit" class="btn btn-primary btn-primary-save" name="update"  th:value="#{gen.editBtn}" ><span th:text="#{gen.changes}"> Save Changes</span></button>								
+									<button th:if="(${datasource.id} != null) AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="updateBtn" type="submit" class="btn btn-primary btn-primary-save" name="update"  th:value="#{gen.editBtn}" ><span th:text="#{gen.changes}"> Save Changes</span></button>								
 								</div>
 							</div>
 						</div>
@@ -414,7 +415,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

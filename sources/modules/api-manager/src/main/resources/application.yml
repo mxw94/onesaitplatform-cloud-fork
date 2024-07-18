@@ -1,7 +1,7 @@
 ##--spring.config.name=apimanager
 ##security.require_ssl: true
 server: ## Config Web Server
-   max-http-header-size: 20000
+   max-http-request-header-size: 20000
    port: 19100
    servlet:
       contextPath: /api-manager
@@ -25,6 +25,10 @@ master:
         username: root
         password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph) 
         driver-class-name: com.mysql.cj.jdbc.Driver
+#        jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_master_config
+#        username: postgres
+#        password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
+#        driver-class-name: org.postgresql.Driver
         pool-name: master-hikari-pool
         minimum-idle: 1
         maximum-pool-size: 2
@@ -40,7 +44,7 @@ onesaitplatform: #Config onesaitplatform specific
    authentication:
       provider: configdb
       oauth:
-        osp-keycloak: false
+        osp-keycloak: true
       configdb:
         acl:
           enabled: false
@@ -111,19 +115,21 @@ spring: ## General Config
       password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph) 
       connection-timeout: 10000
       driver-class-name: com.mysql.cj.jdbc.Driver
+#      jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_config
+#      username: postgres
+#      password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
+#      driver-class-name: org.postgresql.Driver
       minimum-idle: 5
       maximum-pool-size: 10
       
    jpa:
       open-in-view: false
       # The SQL dialect makes Hibernate generate better SQL for the chosen database
-      properties.hibernate.dialect: org.hibernate.dialect.MySQL5InnoDBDialect   
-      # Hibernate ddl auto (create, create-drop, validate, update)
-      hibernate.ddl-auto: none
-      properties.hibernate.enable_lazy_load_no_trans: true
-      show-sql: false
-      properties.hibernate.format_sql: true
-      properties.hibernate.temp.use_jdbc_metadata_defaults: false
+      properties:
+        eclipselink:
+          format_sql: false
+          show_sql: false
+          ddl-auto: none
    jmx:
     enabled: true
    servlet:
@@ -158,7 +164,7 @@ logging:
    file.name: ${spring.application.name}
    level:
       com.minsait: DEBUG 
-      org.springframework.boot: WARN
+      org.springframework.boot: INFO
       org.jeasy.rules: ERROR      
       org.eclipse.jetty: WARN
       org.zalando.logbook: TRACE

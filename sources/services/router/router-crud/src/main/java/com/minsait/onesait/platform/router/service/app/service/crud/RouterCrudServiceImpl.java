@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -55,6 +55,13 @@ import com.minsait.onesait.platform.router.service.app.service.RouterCrudService
 import com.minsait.onesait.platform.router.service.app.service.RouterCrudServiceException;
 
 import lombok.extern.slf4j.Slf4j;
+
+import net.sf.jsqlparser.parser.CCJSqlParserUtil;
+import net.sf.jsqlparser.statement.Statement;
+import net.sf.jsqlparser.statement.delete.Delete;
+import net.sf.jsqlparser.statement.insert.Insert;
+import net.sf.jsqlparser.statement.select.Select;
+import net.sf.jsqlparser.statement.update.Update;
 
 @Service
 @Slf4j
@@ -570,23 +577,31 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 			if (METHOD.equalsIgnoreCase("GET") || METHOD.equalsIgnoreCase(OperationModel.OperationType.QUERY.name())) {
 
 				if (QUERY_TYPE != null) {
-					if (QUERY_TYPE.equalsIgnoreCase(QueryType.SQL.name())) {
+					if (QUERY_TYPE.equalsIgnoreCase(QueryType.SQL.name()) && !rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
 						// OUTPUT = queryToolService.querySQLAsJson(ontologyName, QUERY, 0);
 						OUTPUT = !nullString(CLIENTPLATFORM)
 								? queryToolService.querySQLAsJsonForPlatformClient(CLIENTPLATFORM, ontologyName, BODY,
 										0)
 								: queryToolService.querySQLAsJson(USER, ontologyName, BODY, 0);
-					} else if (QUERY_TYPE.equalsIgnoreCase(QueryType.NATIVE.name())) {
-						if (rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
-							OUTPUT = virtualRepo.queryNativeAsJson(ontologyName, BODY);
-						} else {
+					}else if (rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
+						final Statement statement = CCJSqlParserUtil.parse(BODY);
+
+						if (statement instanceof Select) {
+							OUTPUT = this.virtualRepo.queryNativeAsJson(ontologyName, BODY);
+						} else if (statement instanceof Insert) {
+							OUTPUT = this.virtualRepo.insertNative(ontologyName, BODY, false).toString();
+						} else if (statement instanceof Update) {
+							OUTPUT = this.virtualRepo.updateNative(ontologyName, BODY, false).toString();
+						} else if (statement instanceof Delete) {
+							OUTPUT = this.virtualRepo.deleteNative(ontologyName, BODY, false).toString();
+						}
+					} else if (QUERY_TYPE.equalsIgnoreCase(QueryType.NATIVE.name()) && !rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
 							// OUTPUT = queryToolService.queryNativeAsJson(ontologyName, QUERY, 0,0);
 							OUTPUT = !nullString(CLIENTPLATFORM)
 									? queryToolService.queryNativeAsJsonForPlatformClient(CLIENTPLATFORM, ontologyName,
 											BODY, 0, getMaxRegisters())
 									: queryToolService.queryNativeAsJson(USER, ontologyName, BODY, 0,
 											getMaxRegisters());
-						}
 					} else {
 						OUTPUT = basicOpsService.findById(ontologyName, OBJECT_ID);
 					}

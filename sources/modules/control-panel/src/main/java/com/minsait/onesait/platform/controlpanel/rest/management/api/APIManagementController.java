@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,8 +25,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.validation.Valid;
-
 import org.apache.commons.io.FileUtils;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +47,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.minsait.onesait.platform.business.services.api.APIBusinessService;
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
+import com.minsait.onesait.platform.config.dto.ApiForList;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.Api.ApiStates;
 import com.minsait.onesait.platform.config.model.Api.ApiType;
@@ -60,7 +59,6 @@ import com.minsait.onesait.platform.config.model.UserToken;
 import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
 import com.minsait.onesait.platform.config.services.client.ClientPlatformService;
 import com.minsait.onesait.platform.config.services.exceptions.ApiManagerServiceException;
-import com.minsait.onesait.platform.config.services.oauth.JWTService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
@@ -82,11 +80,12 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 
-@Tag(name = "APIs management")
+@Tag(name = "APIs Management")
 @RestController
 @RequestMapping("api/apis")
 public class APIManagementController {
@@ -105,8 +104,7 @@ public class APIManagementController {
 	IntegrationResourcesService resourcesService;
 	@Autowired
 	AppWebUtils utils;
-	@Autowired
-	JWTService jwtService;
+
 	@Autowired
 	ApiDTOConverter apiDTOConverter;
 
@@ -886,6 +884,47 @@ public class APIManagementController {
 		}
 
 	}
+	
+
+	@Operation(summary = "List Apis Pageable")
+	@PostMapping("/paginated/list-apis")
+	public ResponseEntity<?> listApisPageable(@RequestParam("page") Integer page, @RequestParam("limit") Integer limit,
+			@Parameter(description = "Api state ", required = false) @RequestParam(value="state" ,required = false, defaultValue = "") ApiStates state , @Parameter(description = "Owner user ", required = false) @RequestParam(value="owner" ,required = false, defaultValue = "") String owner,
+			@Parameter(description = "Api Identification", required = false) @RequestParam(value="identification" ,required = false, defaultValue = "") String identification) throws IOException {
+		
+		String filter = "";
+		String columName = null ;
+		String order = null ;
+		String stateApi = "";
+		page = (page - 1)  * limit;
+		// CLEANING APP_ID FROM SESSION
+		if(columName == null) {
+			columName = "id";
+		}
+		if(order == null) {
+			order = "ASC";
+		}
+		if(state == null) {
+			stateApi = "";
+		} else {
+			stateApi = state.toString();
+		}
+		
+		if (filter == null || filter.equals("")) {
+			filter = "%%";
+		} else if (filter != "") {
+			filter = "%" + filter + "%";
+		}
+		List<ApiForList>  apisList = null ;
+		apisList = apiManagerService.loadAPISByFilterForListPageable(identification, stateApi, owner, utils.getUserId(), filter, columName, order, page, limit);
+		apisList.stream().filter(a -> a.getGraviteeId() != null).forEach(a -> {
+			a.setSync(graviteeService.isApiSync(a.getGraviteeId()));
+		});
+		
+		return new ResponseEntity<>(apisList, HttpStatus.OK);
+
+	}
+	
 
 	@PostMapping(value = "/gravitee/update/swagger", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	public ResponseEntity<String> updateGraviteeSwagger(@RequestParam(name = "apiId") String apiId,

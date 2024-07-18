@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,6 +22,7 @@ import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.services.microservice.dto.DeployParameters;
@@ -76,4 +77,11 @@ public interface MicroserviceBusinessService {
 			throws URISyntaxException, IOException;
 
 	String getCurrentImage(Microservice microservice);
+
+	void updateGlobalConfiguration(MicroserviceGlobalConfiguration configuration);
+
+	MicroserviceGlobalConfiguration getGlobalConfiguration();
+
+	void deleteGlobalConfiguration();
+
 }

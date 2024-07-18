@@ -36,13 +36,22 @@ export default [
     },
   },
   {
-    type: 'textfield',
-    key: 'formCode',
-    label: 'Form Code',
+    type: 'select',
     input: true,
-    placeholder: 'Enter form code',
+    dataSrc: 'url',
+    data: {
+      url: '../api/forms/minimumDatalist'
+    },
+    searchEnabled: false,
+    template: '<span>{{ item.code }}</span>',
+    widget: 'choicesjs',
     tooltip: 'Enter the code of the form to which you will be redirected after submission',
+    disableLimit: true,
+    label: 'Form Code',
+    valueProperty: 'code',
+    key: 'formCode',
     weight: 160,
+    lazyLoad: false
   },
   {
     type: 'textfield',
@@ -109,6 +118,18 @@ export default [
     type: 'checkbox',
     input: true,
     inputType: 'checkbox',
+    key: 'justCreate',
+    label: 'Just create new records',
+    weight: 113,
+    tooltip: 'If this check is checked, only new records can be created and the data of a given record cannot be updated.',
+    conditional: {
+      json: { '===': [{ var: 'data.action' }, 'submit'] },
+    },
+  },
+  {
+    type: 'checkbox',
+    input: true,
+    inputType: 'checkbox',
     key: 'showValidations',
     label: 'Show Validations',
     weight: 115,
@@ -117,6 +138,18 @@ export default [
       json: { '!==': [{ var: 'data.action' }, 'submit'] },
     },
   },
+  /* {
+    type: 'checkbox',
+    input: true,
+    inputType: 'checkbox',
+    key: 'ejecutelogic ',
+    label: 'Run logic before sending?',
+    weight: 116,
+    tooltip: 'Run logic before sending.',
+    conditional: {
+      json: { '===': [{ var: 'data.action' }, 'submit'] },
+    },
+  }, */
   {
     type: 'textfield',
     label: 'Button Event',
@@ -178,7 +211,12 @@ export default [
     weight: 120,
     placeholder: "data['mykey'] = data['anotherKey'];",
     conditional: {
-      json: { '===': [{ var: 'data.action' }, 'custom'] },
+      json: {
+        or: [
+          { '===': [{ var: 'data.action' }, 'custom'] },
+          { '===': [{ var: 'data.action' }, 'submit'] }
+        ]
+      }
     },
   },
   {
@@ -199,6 +237,20 @@ export default [
         { label: 'Warning', value: 'warning' },
       ],
     },
+  },
+  {
+    weight: 141,
+    type: 'radio',
+    label: 'Persistent',
+    tooltip: 'Send the boolean value of the button in the form to persist it.',
+    key: 'persistent',
+    input: true,
+    inline: true,
+    defaultValue: 'client-only',
+    values: [
+      { label: 'Do not persist', value: 'client-only' },
+      { label: 'to persist', value: false }
+    ]
   },
   /* {
     type: 'select',

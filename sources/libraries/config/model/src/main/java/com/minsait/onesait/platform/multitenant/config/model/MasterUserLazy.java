@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,20 +15,26 @@
 package com.minsait.onesait.platform.multitenant.config.model;
 
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -36,6 +42,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "MASTER_USER")
 @Configurable
 @Getter
@@ -50,9 +57,13 @@ public class MasterUserLazy extends MasterUserParent {
 	private static final long serialVersionUID = 1L;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "TENANT_ID", referencedColumnName = "ID", nullable = false)
 	private TenantLazy tenant;
+
+	@OneToMany(mappedBy = "masterUser", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+	@Getter
+	@Setter
+	private Set<MasterUserHistoric> masterUserHistoric = new HashSet<>();
 
 	@Builder
 	public MasterUserLazy(@NotNull @Size(min = 4, message = "user.userid.error") String userId,
@@ -65,7 +76,7 @@ public class MasterUserLazy extends MasterUserParent {
 		super(userId, password, email, fullName, extraFields, active, failedAtemps, lastLogin, lastPswdUpdate,
 				resetPass);
 		this.tenant = tenant;
-
+		this.masterUserHistoric = new HashSet<>();
 	}
 
 }

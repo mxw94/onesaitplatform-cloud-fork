@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,20 +16,20 @@ package com.minsait.onesait.platform.config.repository;
 
 import java.util.Collection;
 import java.util.List;
-
-import javax.transaction.Transactional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.minsait.onesait.platform.config.dto.DashboardForList;
 import com.minsait.onesait.platform.config.model.App;
-import com.minsait.onesait.platform.config.model.Dashboard;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectList;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.versioning.VersionableVO;
 
@@ -59,7 +59,7 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 
 	@Query("SELECT o.id FROM Project AS o Where o.user = :user")
 	List<String> findIdsByUser(@Param("user") User user);
-	
+
 	@Query("SELECT o FROM Project AS o Where o.webProject.id = :webProjectId")
 	public List<Project> findByWebProject(@Param("webProjectId") String webProjectId);
 
@@ -70,33 +70,33 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 
 	@Modifying
 	@Transactional
-	@Query(value = "DELETE FROM PROJECT_RESOURCE_ACCESS WHERE PROJECT_RESOURCE_ACCESS.PROJECT_ID NOT IN :ids", nativeQuery = true)
-	void deleteProjectResourceAccessWhereIdNotIn(@Param("ids") Collection<String> ids);
+	@Query(value = "DELETE FROM PROJECT_RESOURCE_ACCESS WHERE PROJECT_RESOURCE_ACCESS.PROJECT_ID NOT IN (?1)", nativeQuery = true)
+	void deleteProjectResourceAccessWhereIdNotIn(String ids);
 
 	@Modifying
 	@Transactional
-	@Query(value = "DELETE FROM PROJECT_RESOURCE_ACCESS WHERE PROJECT_RESOURCE_ACCESS.PROJECT_ID= :id", nativeQuery = true)
-	void deleteProjectResourceAccessWhereIdIs(@Param("id") String id);
+	@Query(value = "DELETE FROM PROJECT_RESOURCE_ACCESS WHERE PROJECT_RESOURCE_ACCESS.PROJECT_ID= ?1", nativeQuery = true)
+	void deleteProjectResourceAccessWhereIdIs(String id);
 
 	@Modifying
 	@Transactional
-	@Query(value = "DELETE FROM USER_PROJECT WHERE USER_PROJECT.PROJECT_ID NOT IN :ids", nativeQuery = true)
-	void deleteProjectUsersWhereIdNotIn(@Param("ids") Collection<String> ids);
+	@Query(value = "DELETE FROM USER_PROJECT WHERE USER_PROJECT.PROJECT_ID NOT IN (?1)", nativeQuery = true)
+	void deleteProjectUsersWhereIdNotIn(String ids);
 
 	@Modifying
 	@Transactional
-	@Query(value = "DELETE FROM USER_PROJECT WHERE USER_PROJECT.PROJECT_ID= :id", nativeQuery = true)
-	void deleteProjectUsersWhereIdIs(@Param("id") String id);
+	@Query(value = "DELETE FROM USER_PROJECT WHERE USER_PROJECT.PROJECT_ID= ?1", nativeQuery = true)
+	void deleteProjectUsersWhereIdIs(String id);
 
 	@Modifying
 	@Transactional
-	@Query(value = "UPDATE APP SET PROJECT_ID=NULL WHERE PROJECT_ID NOT IN :ids", nativeQuery = true)
-	void setAppProjectToNullWhereIdNotIn(@Param("ids") Collection<String> ids);
+	@Query(value = "UPDATE APP SET PROJECT_ID=NULL WHERE PROJECT_ID NOT IN (?1)", nativeQuery = true)
+	void setAppProjectToNullWhereIdNotIn(String ids);
 
 	@Modifying
 	@Transactional
-	@Query(value = "UPDATE APP SET PROJECT_ID=NULL WHERE PROJECT_ID= :id", nativeQuery = true)
-	void setAppProjectToNullWhereIdIs(@Param("id") String id);
+	@Query(value = "UPDATE APP SET PROJECT_ID=NULL WHERE PROJECT_ID= ?1", nativeQuery = true)
+	void setAppProjectToNullWhereIdIs(String id);
 
 	@Modifying
 	@Transactional
@@ -106,9 +106,9 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 	@Modifying
 	@Transactional
 	default void deleteByIdNotIn(Collection<String> ids) {
-		deleteProjectUsersWhereIdNotIn(ids);
-		deleteProjectResourceAccessWhereIdNotIn(ids);
-		setAppProjectToNullWhereIdNotIn(ids);
+		deleteProjectUsersWhereIdNotIn(String.join(",", ids));
+		deleteProjectResourceAccessWhereIdNotIn(String.join(",", ids));
+		setAppProjectToNullWhereIdNotIn(String.join(",", ids));
 		deleteByIdNotInCustom(ids);
 	}
 
@@ -124,26 +124,36 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 
 	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.identification, o.id, 'Project') FROM Project AS o")
 	public List<VersionableVO> findVersionableViews();
+
+	@Query("SELECT pra FROM ProjectResourceAccess pra WHERE pra.project.id= :id")
+	public Set<ProjectResourceAccess> doFindProjectResourceAccessesById(@Param("id") String id);
+
+	public default Set<String> findProjectResourceAccessesById(@Param("id") String id) {
+		final Set<ProjectResourceAccess> pras = doFindProjectResourceAccessesById(id);
+		return pras.stream().map(pra -> pra.getResource().getId()).collect(Collectors.toSet());
+	}
+
+	@Query("SELECT o FROM ProjectList AS o Where LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification),'%')")
+	List<ProjectList> findByIdentificationProject(@Param("identification") String identification, Pageable pageable);
 	
-	@Query("SELECT o FROM ProjectList AS o Where LOWER(o.identification) LIKE LOWER('%' || :identification || '%')")
-	 List<ProjectList> findByIdentificationProject(@Param("identification") String identification,Pageable pageable);
-	
-	
-	@Query("SELECT DISTINCT o FROM ProjectList AS o LEFT JOIN o.users ou LEFT JOIN o.app ap LEFT JOIN ap.appRoles apr LEFT JOIN apr.appUsers apru " 
-			+ " WHERE (o.user=:user OR ou =:user OR apru.user=:user) AND"
-			+ "(LOWER(o.identification) LIKE LOWER('%' || :identification || '%'))")
-	List<ProjectList> findByUserAndPermissionsProjects(@Param("user") User user,
+
+	@Query("SELECT DISTINCT o FROM ProjectList AS o LEFT JOIN o.users ou LEFT JOIN o.app a LEFT JOIN a.appRoles ar LEFT JOIN ar.appUsers au LEFT JOIN au.user AS u WHERE "
+			+ "(o.user=:user OR ou=:user OR u =:user) AND (LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification),'%'))")
+	List<ProjectList> findByUserAndPermissionsProjects(@Param("user") User user, 
 			@Param("identification") String identification, Pageable pageable);
-	
-	@Query("SELECT COUNT(*) "
-			+ "FROM ProjectList AS o " + "WHERE "
-			+ "LOWER(o.identification) LIKE LOWER('%' || :identification || '%')")
-	
+
+	@Query("SELECT COUNT(o) " + "FROM ProjectList AS o " + "WHERE "
+			+ "LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification),'%')")
+
 	Integer countByIdentificationProject(@Param("identification") String identification);
 
-	@Query("SELECT COUNT(DISTINCT o.id) FROM ProjectList AS o LEFT JOIN o.users ou LEFT JOIN o.app ap LEFT JOIN ap.appRoles apr LEFT JOIN apr.appUsers apru " 
-			+ " WHERE (o.user=:user OR ou =:user OR apru.user=:user) AND"
-			+ "(LOWER(o.identification) LIKE LOWER('%' || :identification || '%'))")
-	Integer countByUserAndPermissionsProjects(@Param("user") User user,
-			@Param("identification") String identification);
+	@Query("SELECT COUNT(DISTINCT o) FROM ProjectList AS o "
+		     + "LEFT JOIN o.users ou "
+		     + "LEFT JOIN o.app a "
+		     + "LEFT JOIN a.appRoles ar "
+		     + "LEFT JOIN ar.appUsers au "
+		     + "LEFT JOIN au.user AS u "
+		     + "WHERE (o.user = :user OR ou = :user OR u = :user) "
+		     + "AND LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%')")
+	Integer countByUserAndPermissionsProjects(@Param("user") User user, @Param("identification") String identification);
 }

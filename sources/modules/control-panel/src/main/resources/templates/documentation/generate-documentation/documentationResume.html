@@ -1,0 +1,644 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:dt="http://www.thymeleaf.org/dandelion/datatables"
+	th:with="lang=${#locale.language}" th:lang="${lang}">
+
+<head>
+	<meta name="_csrf" th:content="${_csrf.token}" />
+	<meta name="_csrf_header" th:content="${_csrf.headerName}" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<meta http-equiv="Content-Language" th:content="${lang}" />
+	<title th:text="#{name.app}" />
+	<meta name="description" content="Gadget list template" />
+	<meta name="keywords" content="sofia2,smart,cities,platform,Indra" />
+	<meta name="author" content="Indra Sistemas, S.A." />
+
+	<!-- STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
+	<!-- THEME -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+
+	<!-- PLUGINS STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}" />
+
+</head>
+<style>
+	.main-data {
+		display: flex;
+		margin-top: 6rem;
+		place-content: space-around;
+		text-align: center;
+		margin-bottom: 4rem;
+		grid-gap: rem(8);
+		flex-wrap: wrap;
+	}
+
+	.minstyle {
+		width: unset;
+		min-width: 150px;
+	}
+
+	.main-data>div {
+		flex: 1 0 25%;
+		margin: 5px;
+	}
+
+	.boxes-data {
+		grid-template-columns: repeat(auto-fit, minmax(47%, 0fr));
+		gap: 2rem;
+		margin-top: 2rem;
+		display: grid;
+		place-content: center;
+		margin-bottom: 3rem;
+	}
+
+	.boxes-data-info-box {
+		max-height: 119px;
+
+		overflow-x: auto;
+		place-content: center;
+
+	}
+
+	.boxes-no-data {
+		height: calc(100% - 40px);
+		display: flex;
+		place-items: center;
+		min-height: 30px;
+		overflow-x: auto;
+		place-content: center;
+	}
+
+	.boxes-table-td {
+
+		height: 20px
+	}
+
+	.boxes-table-tr {
+		height: 30px;
+		text-align: center
+	}
+
+	.table {
+		margin-bottom: 0
+	}
+
+	.each-main {
+		padding: 1rem;
+		border: 1px solid #ddd;
+		border-radius: 5px;
+		margin-top: 2rem;
+	}
+
+	.each-main>h6 {
+		font-size: 16px
+	}
+
+	.each-general-data {
+		padding: 1rem;
+	}
+
+	.each-general-inputs {
+		gap: 2rem;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.panel-heading {
+		display: flex;
+		place-content: center;
+		background-color: transparent !important;
+	}
+
+	.panel {
+		margin-bottom: 0px
+	}
+
+	.panel-body {
+		max-height: 100px;
+		overflow-x: auto;
+	}
+
+	.table {
+		table-layout: fixed;
+		width: 100%;
+	}
+
+	.tab-pane:not(.active) {
+		display: none;
+	}
+
+	.container {
+		width: 100%;
+	}
+
+	.icon-width {
+		font-size: 25px;
+	}
+</style>
+<!-- page-sidebar-closed to start page with collapsed menu -->
+
+<body class="page-header-fixed  page-content-white page-sidebar-closed">
+
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+
+		<!-- BEGIN HEADER INCLUDE -->
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
+		<!-- END HEADER -->
+
+		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
+		<div class="clearfix"></div>
+
+		<!-- BEGIN SIDEBAR -->
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
+		<!-- END SIDEBAR -->
+
+		<!-- BEGIN CONTENT -->
+		<div class="page-content-wrapper">
+
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+				<!-- SEARCH FORM -->
+
+
+				<!-- BEGIN PAGE HEADER-->
+
+				<!-- BEGIN PAGE BAR AND BREADCRUM -->
+				<div class="page-bar margin-bottom-20">
+					<!--WHEN IS FROM DOCUMENTATION LIST-->
+					<ul th:if="${modeType == 'documentationList'}" class="page-breadcrumb">
+						<li><a th:href="@{/documentation/my-documents}"><span
+									th:text="#{documentation.myList.title}">Generate
+									documentation</span></a></li>
+						<span>&nbsp</span>
+						<i class="fa fa-angle-right"></i>
+						</li>
+						<span>&nbsp</span>
+						<li>
+							<span th:text="${documentationName}">
+								Generate documentation</span>&nbsp</a>&nbsp
+						</li>
+						</li>
+
+					</ul>
+
+					<!--WHEN IS FROM GENERATE DOCUMENTATION-->
+					<ul th:unless="${modeType == 'documentationList' || modeType == 'compare'}" class="page-breadcrumb">
+						<li><a th:href="@{/documentation/my-documents}"> <span
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.myList.title}">My documents</span> <span
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.myList.title}">My documents</span>
+							</a>
+
+							<i class="fa fa-angle-right"></i>
+						</li>
+						<li><a th:href="@{/documentation/generate}"><span
+									th:text="#{documentation.generate.title}">Generate
+									documentation</span></a></li>
+						<span>&nbsp</span>
+						<i class="fa fa-angle-right"></i>
+						</li>
+						<span>&nbsp</span>
+						<li><a th:href="@{'/documentation/generate/document-list/' + ${modeType} + '/' + ${idproject}}"><span
+									th:text="#{ ${modeType == 'application'} ? documentation.generate.app : documentation.generate.cardConcept}">
+									Generate documentation</span>&nbsp</a>&nbsp</li>
+						<i class="fa fa-angle-right"></i>
+						</li>
+						<span>&nbsp</span>
+						<li><a th:text="Resume"><span> Resume </span></a></li>
+					</ul>
+
+					<!--WHEN IS COMPARE DOCUMENTATION-->
+					<ul th:if="${modeType == 'compare'}" class="page-breadcrumb">
+						<li><a th:href="@{/documentation/my-documents}"><span
+									th:text="#{documentation.myList.title}">Generate
+									documentation</span></a></li>
+						<span>&nbsp</span>
+						<i class="fa fa-angle-right"></i>
+						</li>
+						<span>&nbsp</span>
+						<li>
+							<span>
+								Compare</span>&nbsp</a>&nbsp
+						</li>
+						</li>
+
+					</ul>
+				</div>
+				<!-- END PAGE BAR -->
+
+				<!-- BEGIN PAGE TITLE-->
+				<h1 class="page-title hide ">
+					<span th:text="#{name.app}"> onesait platform Control Panel</span>
+				</h1>
+				<!-- END PAGE TITLE-->
+
+				<!-- MAIN ROW -->
+				<div class="row">
+					<div class="portlet light ">
+						<div class="portlet-title">
+							<div class="caption">
+
+								<span class="caption-subject"
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.generate.resume }"> Generate
+									documentation per application </span> <span class="caption-subject"
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.generate.resume}"> Generate
+									documentation </span>
+
+							</div>
+							<div class="col-md-2 col-xs-12"></div>
+							<div th:unless="${modeType == 'documentationList' || modeType == 'compare'}"
+								class="pull-right " style="margin-top: 10px">
+								<button type="button" id="generate-button" th:attr="onclick='generateConfirmation();'"
+									th:text="#{documentation.tabs.save}" value="Search"
+									class="btn btn-primary">Search</button>
+							</div>
+
+						</div>
+						<div class="portlet-body" style="display: block; height: auto;">
+
+							<ul class="nav nav-tabs" role='tablist' id='tab-list'>
+								<li class="active" role="presentation">
+									<a th:if="${modeType != 'compare'}" href="#diagram" aria-controls="diagram"
+										role="tab" data-toggle="tab">Diagrama</a>
+									<a th:if="${modeType == 'compare'}" href="#compare-resume"
+										aria-controls="compare-resume" role="tab" data-toggle="tab">Resume</a>
+								</li>
+								<li role="presentation"><a href="#entity" aria-controls="entity" role="tab"
+										data-toggle="tab">Entidades</a>
+								</li>
+								<li role="presentation"><a href="#api" aria-controls="api" role="tab"
+										data-toggle="tab">APIs</a></li>
+								<li role="presentation"><a href="#digital-clients" aria-controls="digital-clients"
+										role="tab" data-toggle="tab">Digital
+										Clients</a></li>
+								<li role="presentation"><a href="#gadget" aria-controls="three" role="tab"
+										data-toggle="tab">Gadgets</a>
+								</li>
+
+								<li role="presentation"><a href="#gadget-templates" aria-controls="three" role="tab"
+										data-toggle="tab">Gadget
+										Templates</a></li>
+								<li role="presentation"><a href="#dashboards" aria-controls="dashboards" role="tab"
+										data-toggle="tab">Dashboards</a>
+								</li>
+								<li th:if="${modeType == 'concept' || modeType == 'compare' && serverless != null || modeType == 'documentationList' && serverless != null }"
+									role="presentation"><a href="#serverless" aria-controls="serverless" role="tab"
+										data-toggle="tab">Serverless</a>
+								</li>
+								<li role="presentation"><a href="#dataflows" aria-controls="dataflows" role="tab"
+										data-toggle="tab">Dataflows</a>
+								</li>
+
+								<li role="presentation"><a href="#digital-twins" aria-controls="digital-twins"
+										role="tab" data-toggle="tab">Digital
+										Twins</a></li>
+								<li role="presentation"><a href="#flujos" aria-controls="flujos" role="tab"
+										data-toggle="tab">Flujos</a></li>
+								<li role="presentation"><a href="#notebooks" aria-controls="notebooks" role="tab"
+										data-toggle="tab">Notebooks</a>
+								</li>
+
+								<li role="presentation"><a href="#reports" aria-controls="reports" role="tab"
+										data-toggle="tab">Reports</a>
+								</li>
+								<li role="presentation"><a href="#rules" aria-controls="rules" role="tab"
+										data-toggle="tab">Reglas</a></li>
+								<li role="presentation"><a href="#bpm" aria-controls="three" role="tab"
+										data-toggle="tab">BPMs</a></li>
+								<li role="presentation"><a href="#visores-gis" aria-controls="visores-gis" role="tab"
+										data-toggle="tab">Visores
+										GIS</a></li>
+								<li role="presentation"><a href="#web-projects" aria-controls="web-projects" role="tab"
+										data-toggle="tab">Proyectos
+										Web</a></li>
+
+
+							</ul>
+						</div>
+						<div class="tab-content">
+							<!-- ENTIDADES-->
+							<div th:if="${modeType != 'compare'}" class="tab-pane fade in active" id="diagram">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/diagram-tab" id="digital-twins-tab-fragment">
+								</div>
+							</div>
+							<div th:if="${modeType == 'compare'}" class="tab-pane fade in active" id="compare-resume">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/compare-resume-tab"
+									id="compare-resume-tab-fragment">
+								</div>
+							</div>
+							<div class="tab-pane fade" id="entity">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/entity-tab" id="entity-tab-fragment"></div>
+							</div>
+							<div class="tab-pane fade" id="api">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/api-tab" id="api-tab-fragment"></div>
+							</div>
+							<div class="tab-pane fade" id="digital-clients">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/digital-clients-tab"
+									id="digital-client-tab-fragment"></div>
+							</div>
+							<div class="tab-pane fade" id="gadget">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/gadget-tab" id="digital-twins-tab-fragment">
+								</div>
+							</div>
+							<div class="tab-pane fade" id="gadget-templates">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/gadget-templates-tab"
+									id="digital-twins-tab-fragment"></div>
+							</div>
+							<div class="tab-pane fade" id="dashboards">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/dashboards-tab"
+									id="digital-client-tab-fragment"></div>
+							</div>
+							<div class="tab-pane fade" id="dataflows">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/dataflows-tab" id="digital-client-tab-fragment">
+								</div>
+							</div>
+
+							<div class="tab-pane fade" id="digital-twins">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/digital-twins-tab"
+									id="digital-twins-tab-fragment"></div>
+							</div>
+							<div class="tab-pane fade" id="flujos">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/flows-tab" id="digital-twins-tab-fragment">
+								</div>
+							</div>
+							<div class="tab-pane fade" id="notebooks">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/notebooks-tab" id="digital-twins-tab-fragment">
+								</div>
+							</div>
+							<div class="tab-pane fade" id="reports">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/reports-tab" id="digital-twins-tab-fragment">
+								</div>
+							</div>
+							<div class="tab-pane fade" id="rules">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/rules-tab" id="digital-twins-tab-fragment">
+								</div>
+							</div>
+							<div class="tab-pane fade" id="bpm">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/bpm-tab" id="digital-twins-tab-fragment"></div>
+							</div>
+
+							<div class="tab-pane fade" id="serverless"
+								th:if="${modeType == 'concept' || modeType == 'compare' && serverless != null || modeType == 'documentationList' && serverless != null }">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/serverless-tab" id="digital-twins-tab-fragment">
+								</div>
+							</div>
+							<div class="tab-pane fade" id="visores-gis">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/visores-gis-tab" id="visores-gis-tab-fragment">
+								</div>
+							</div>
+							<div class="tab-pane fade" id="web-projects">
+								<div class="row main" style="margin-left: 10px;"
+									th:include="documentation/fragments/web-projects-tab"
+									id="digital-twins-tab-fragment"></div>
+							</div>
+
+						</div>
+						<!-- END MAIN ROW -->
+					</div>
+					<!-- END CONTENT BODY -->
+				</div>
+				<!-- END CONTENT page-content-wrapper -->
+			</div>
+			<div id="myModal" class="modal fade" role="dialog">
+				<div class="modal-dialog">
+					<div class="modal-content">
+						<div class="modal-header">
+							<button type="button" class="close" data-dismiss="modal">&times;</button>
+							<h2 class="modal-title">Introduce una identificación</h2>
+						</div>
+						<div class="modal-body">
+							<form>
+								<div class="form-group">
+									<label for="identification-input">Identificación:</label>
+									<input type="text" class="form-control" id="identification-input">
+								</div>
+							</form>
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+							<button type="button" class="btn btn-primary" id="submit-btn">Enviar</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- END MAIN PAGE WRAPPER -->
+
+			<!-- FOOTER-INCLUDE -->
+			<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
+
+			<!-- CORE CONTROLLERS -->
+			<script th:src="@{/static/js/app.js}"></script>
+			<script th:src="@{/static/js/layout.js}"></script>
+
+			<!-- PLUGINS -->
+			<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
+			<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
+			<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}"></script>
+
+
+
+</body>
+<script th:inline="javascript">
+	const data =  /*[[${JSONMapper}]]*/
+
+	const pepe = /*[[${serverless}]]*/
+		console.log(pepe)
+	function generateConfirmation() {
+		var id =  /*[[${idproject}]]*/
+			showConfirmGenerate(id);
+	}
+	function showConfirmGenerate(id) {
+		const csrf_value = $("meta[name='_csrf']").attr("content");
+		const csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+		//i18 labels
+		const Close = headerReg.btnCancelar;
+		const send = /*[[#{documentation.tabs.saveButton}]]*/ 'defaultanyvalue';
+		const Title = /*[[#{documentation.tabs.save}]]*/ 'defaultanyvalue';
+		const identify = /*[[#{documentation.tabs.identify}]]*/ 'defaultanyvalue';
+		const Content = '<form id="identification-form"><div class="form-group"><label for="identification-input">' + identify + '</label><input type="text" class="form-control" id="identification-input"></div></form>';
+		const data =  /*[[${JSONMapper}]]*/ 'defaultanyvalue';
+		let identifyValue = ''
+		// jquery-confirm DIALOG SYSTEM.
+		$.confirm({
+			title: Title,
+			theme: 'light',
+			columnClass: 'medium',
+			content: Content,
+			draggable: true,
+			dragWindowGap: 100,
+
+			backgroundDismiss: false,
+			onContentReady: function () { //Agregar evento input al input
+				var $input = this.$content.find('#identification-input')
+				$('.button-send').attr('disabled', true);
+				identifyValue = $input
+				$input.on('keyup', function () {
+					var isEmpty = $(this).val().trim().length === 0;
+					$('.button-send').attr('disabled', isEmpty);
+				});
+			},
+			buttons: {
+				close: {
+					text: Close,
+					btnClass: 'btn btn-outline blue dialog',
+					action: function () { } //GENERIC CLOSE.     
+				},
+				send: {
+					text: send,
+					btnClass: 'btn btn-primary button-send',
+					disabled: true,
+					action: function () {
+						var $input = this.$content.find('#identification-input');
+
+						const button = document.getElementsByClassName(".button-send");
+						button.innerHTML = '<i class="fa fa-spinner fa-spin fa-2x" style="margin-right:5px"></i>' + send;
+
+						$.ajax({
+							url: `/controlpanel/documentation/save`,
+							headers: {
+								[csrf_header]: csrf_value
+							},
+							async: true,
+							type: 'POST',
+							data: {
+								"identification": $input.val(),
+								"documentationData": data,
+								"projectId": id
+							},
+							dataType: "json",
+							success: function (result) {
+
+								toastr.success(/*[[#{documentation.tabs.saveSuccess}]]*/);
+								$('#generate-button').prop('disabled', true);
+							},
+							error: function () {
+								button.innerHTM = send
+								toastr.error(/*[[#{documentation.tabs.saveError}]]*/);
+							}
+						});
+					}
+				}
+			}
+		});
+	}
+
+	function getAllDocumentation() {
+		const projectId = /*[[${idproject}]]*/ 'defaultanyvalue';
+		window.location.href = projectId + "/resume-list"
+	}
+	datatable_lang = [[#{ datatables_lang }]];
+	var languageJson = JSON.parse(datatable_lang);
+	if (languageJson) {
+		$.extend(true, $.fn.dataTable.defaults, { language: languageJson });
+	}
+	const apps = /*[[${serverless}]]*/ 'defaultanyvalue';
+
+	$('#tab--content div:first').addClass('active');
+
+	var tabs = [
+		{ id: "entity", include: "documentation/fragments/entity-tab", active: true },
+		{ id: "api", include: "documentation/fragments/api-tab", active: false },
+		{ id: "digital-clients", include: "documentation/fragments/digital-clients-tab", active: false },
+		{ id: "dataflows", include: "documentation/fragments/dataflows-tab", active: false },
+		{ id: "dashboards", include: "documentation/fragments/dashboards-tab", active: false },
+		{ id: "digital-twins", include: "documentation/fragments/digital-twins-tab", active: false },
+		{ id: "flujos", include: "documentation/fragments/flows-tab", active: false },
+		{ id: "notebooks", include: "documentation/fragments/notebooks-tab", active: false },
+		{ id: "reports", include: "documentation/fragments/reports-tab", active: false },
+		{ id: "rules", include: "documentation/fragments/rules-tab", active: false },
+		{ id: "bpm", include: "documentation/fragments/bpm-tab", active: false },
+		{ id: "gadget", include: "documentation/fragments/gadget-tab", active: false },
+		{ id: "gadget-templates", include: "documentation/fragments/gadget-templates-tab", active: false },
+		{ id: "serverless", include: "documentation/fragments/serverless-tab", active: false },
+		{ id: "visores-gis", include: "documentation/fragments/visores-gis-tab", active: false },
+		{ id: "web-projects", include: "documentation/fragments/web-projects-tab", active: false },
+		{ id: "diagram", include: "documentation/fragments/diagram-tab", active: false }
+	];
+	function getDataFromThymeleaf() {
+		let data = {};
+
+		data.api = { elementData: /*[[${APIs}]]*/ null, name: 'APIs', url: '/controlpanel/apimanager/show/${changeit}/' }; // id
+		data.flow = { elementData: /*[[${flows}]]*/ null, name: 'flows', url: '/controlpanel/flows/show/${changeit}/' }; // id
+		data.webProjects = { elementData: /*[[${webProjects}]]*/ null, name: 'webProjects', url: '/controlpanel/webprojects/list' };
+		data.digitalTwins = { elementData: /*[[${digitalTwins}]]*/ null, name: 'digitalTwins', url: '/controlpanel/digitaltwindevices/show/${changeit}/' }; // id
+		data.bpmEngine = { elementData: /*[[${bpms}]]*/ null, name: 'bpms', url: '/controlpanel/bpm/list' }; // camunda / no tiene url posible
+		data.rules = { elementData: /*[[${rules}]]*/ null, name: 'rules', url: '/controlpanel/rule-domains/${changeit}/rules' }; // id
+		data.visoresGis = { elementData: /*[[${GISInfo}]]*/ null, name: 'GISInfo', url: '/controlpanel/viewers/view/${changeit}/' }; // nombre
+		// data.micro = { elementData: /*[[${microservices}]]*/ null, name: 'microservices', url: '/controlpanel/microservices/update/${changeit}/' }; // id
+		data.digitalClient = { elementData: /*[[${digitalClients}]]*/ null, name: 'digitalClients', url: '/controlpanel/devices/list' };
+		data.reports = { elementData: /*[[${reports}]]*/ null, name: 'reports', url: '/controlpanel/reports/edit/${changeit}/' }; // id
+		data.notebook = { elementData: /*[[${notebooks}]]*/ null, name: 'notebooks', url: '/controlpanel/notebooks/list' }; // no se puede)
+		data.dashboard = { elementData: /*[[${dashboards}]]*/ null, name: 'dashboards', url: '/controlpanel/dashboards/view/${changeit}/' }; // id
+		data.serverless = { elementData: /*[[${serverless}]]*/ null, name: 'serverless', url: '/controlpanel/serverless/applications/${changeit}/' };// nombre
+		data.gadgetTemplates = { elementData: /*[[${gadgetTemplates}]]*/ null, name: 'gadgetTemplates', url: '/controlpanel/gadgets/list' }; // hace falta form?
+		data.dataFlow = { elementData: /*[[${dataFlows}]]*/ null, name: 'dataFlows', url: '/controlpanel/dataflow/list' }; // no se puede
+		data.gadget = { elementData: /*[[${gadgets}]]*/ null, name: 'gadgets', url: '/controlpanel/gadgets/show/${changeit}/' }; // id
+		data.entity = { elementData: /*[[${entities}]]*/ null, name: 'entities', url: '/controlpanel/ontologies/show/${changeit}/' };// nombre
+		data.JSONMapper = { elementData: /*[[${JSONMapper}]]*/ null, name: 'JSONMapper', url: '' }; // no
+		data.Diagram = { elementData: /*[[${Diagram}]]*/ null, name: 'Diagram', url: '' }; // no)
+
+		data.entity.elementData = data.entity?.elementData.entities;
+		data.dataFlow.elementData = data.dataFlow?.elementData.dataFlowItemInfo;
+		data.bpmEngine.elementData = data.bpmEngine?.elementData.bpmitemInfo;
+		data.digitalClient.elementData = data.digitalClient?.elementData.digitalClientItemInfo;
+		data.rules.elementData = data.rules?.elementData.rulesItemInfo;
+		data.webProjects.elementData = data.webProjects?.elementData.webProjectsItemInfo;
+		data.dashboard.elementData = data.dashboard?.elementData.dashboardItemInfo;
+		data.reports.elementData = data.reports?.elementData.reportsItemInfo;
+		data.gadgetTemplates.elementData = data.gadgetTemplates?.elementData.gadgetTemplateItemInfo;
+		data.gadget.elementData = data.gadget?.elementData.gadgetItemInfo;
+		// data.micro.elementData = data.micro?.elementData?.microserviceItemInfo;
+		data.serverless.elementData = data.serverless?.elementData?.serverlessItemInfo;
+		data.api.elementData = data.api?.elementData.apiDataDTO;
+		data.flow.elementData = data.flow?.elementData.flowDomainItemInfo;
+		data.visoresGis.elementData = data.visoresGis?.elementData.GISItemInfo
+		data.digitalTwins.elementData = data.digitalTwins?.elementData.digitalTwinDeviceInfo
+		data.notebook.elementData = data.notebook?.elementData.notebookItemInfo
+		return data;
+	}
+	const dataFromThyme = getDataFromThymeleaf()
+</script>
+
+</html>

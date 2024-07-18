@@ -47,14 +47,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"	class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}"	class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment"	class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}"	class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -220,7 +220,7 @@
 	</div>
 </div>
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 			
 		
 	<!-- PLUGINS -->
@@ -403,17 +403,14 @@
 		}
 		var checked = {};
 		var setCheckedVersionables = () =>{
-			$('#versionablesJsTree').jstree(true).get_json().forEach((item, i) => {
-			  let currentClassName = item['id'].substring(0, item['id'].indexOf('-class'))
-			  item.children.forEach((item, i) => {
-			     if(item.state.checked){
-			       if(typeof checked[currentClassName] === 'undefined'){
-			         checked[currentClassName] = [];
-			       }
-			       checked[currentClassName].push(item.id)
-			     }
-			  });
-	
+			var rootElements = $('#versionablesJsTree').jstree(true).get_node('#').children;
+
+			rootElements.forEach(function(nodeId) {
+				let currentClassName = nodeId.substring(0, nodeId.indexOf('-class'));
+				var ids = $('#versionablesJsTree').jstree(true).get_checked(true)
+					.filter(node => $('#versionablesJsTree').jstree(true).get_node(nodeId).children.includes(node.id))
+	            	.map(node => node.id);
+             	checked[currentClassName] = ids; 
 			});
 		}
 		

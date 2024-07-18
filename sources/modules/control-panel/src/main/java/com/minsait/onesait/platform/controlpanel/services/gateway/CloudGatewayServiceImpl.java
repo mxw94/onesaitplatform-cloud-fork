@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.controlpanel.services.gateway;
 import java.io.IOException;
 import java.util.Base64;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -70,7 +70,7 @@ public class CloudGatewayServiceImpl implements CloudGatewayService {
 
 	@PostConstruct
 	void initRestTemplate() {
-		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	}
 
@@ -136,6 +136,11 @@ public class CloudGatewayServiceImpl implements CloudGatewayService {
 			}
 		}
 	}
+	
+	@Override
+	public String getGatewayUrl() {
+		return gatewayUrl;
+	}
 
 	// TO-DO refactor/externalize this methods
 	private <T> ResponseEntity<T> executeRequest(String url, HttpMethod method, HttpEntity<?> reqEntity,
@@ -189,5 +194,6 @@ public class CloudGatewayServiceImpl implements CloudGatewayService {
 		route.put("uri", redirectToHost);
 		return route;
 	}
+	
 
 }

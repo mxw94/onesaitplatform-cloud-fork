@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -26,7 +26,6 @@ import org.springframework.web.client.HttpServerErrorException;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
-import com.minsait.onesait.platform.rtdbmaintainer.audit.aop.RtdbMaintainerAuditable;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -37,12 +36,12 @@ public class OKPIJob {
 	@Autowired
 	private OntologyService ontologyConfigService;
 
-	@RtdbMaintainerAuditable
+	// @RtdbMaintainerAuditable
 	public void execute(JobExecutionContext context) throws IOException {
 
 		final String user = context.getJobDetail().getJobDataMap().getString("userId");
 
-		final String query = context.getJobDetail().getJobDataMap().getString("query");
+		final String query = context.getJobDetail().getJobDataMap().getString("query").replaceAll("[\\t\\n\\r]+", " ");
 
 		final String ontology = context.getJobDetail().getJobDataMap().getString("ontology");
 
@@ -60,7 +59,7 @@ public class OKPIJob {
 					context.getJobDetail().getJobDataMap().getString("postProcess"));
 			if (log.isDebugEnabled()) {
 				log.debug("Job KPI ontology for ontology", ontology);
-			}			
+			}
 		} catch (HttpClientErrorException | HttpServerErrorException e) {
 			log.error("Rest error: code {}, {}", e.getStatusCode(), e.getResponseBodyAsString());
 		} catch (final Exception e) {

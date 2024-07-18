@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -21,7 +21,6 @@ import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.persistence.control.NoPersistenceManageDBRepository;
-import com.minsait.onesait.platform.persistence.cosmosdb.CosmosDBManageDBRepository;
 import com.minsait.onesait.platform.persistence.elasticsearch.ElasticSearchManageDBRepository;
 import com.minsait.onesait.platform.persistence.external.virtual.VirtualRelationalOntologyManageDBRepository;
 import com.minsait.onesait.platform.persistence.interfaces.ManageDBRepository;
@@ -40,12 +39,12 @@ public class ManageDBRepositoryFactory {
 
 	@Autowired(required = false)
 	private ElasticSearchManageDBRepository elasticManage;
-	
+
 	@Autowired(required = false)
 	private OpenSearchManageDBRepository opensearchManage;
 
-	@Autowired
-	private CosmosDBManageDBRepository cosmosDB;
+//	@Autowired
+//	private CosmosDBManageDBRepository cosmosDB;
 
 	@Autowired
 	private NoPersistenceManageDBRepository noPersistenceManageDBRepository;
@@ -83,17 +82,17 @@ public class ManageDBRepositoryFactory {
 			return opensearchManage;
 		} else if (dataSource.equals(RtdbDatasource.VIRTUAL)) {
 			return relationalManager;
-		} else if (RtdbDatasource.COSMOS_DB.equals(dataSource)) {
-			return cosmosDB;
+//		} else if (RtdbDatasource.COSMOS_DB.equals(dataSource)) {
+//			return cosmosDB;
 		} else if (RtdbDatasource.NO_PERSISTENCE.equals(dataSource)) {
 			return noPersistenceManageDBRepository;
 		} else if (RtdbDatasource.TIMESCALE.equals(dataSource)) {
 			return timescaleManager;
 		} else if (RtdbDatasource.PRESTO.equals(dataSource)) {
 			return prestoManageDBRepository;
-		}else if (RtdbDatasource.AI_MINDS_DB.equals(dataSource)) {
+		} else if (RtdbDatasource.AI_MINDS_DB.equals(dataSource)) {
 			return mindsDBManageDBRepository;
-		}else if (RtdbDatasource.NEBULA_GRAPH.equals(dataSource)) {
+		} else if (RtdbDatasource.NEBULA_GRAPH.equals(dataSource)) {
 			return nebulaGraphDBManageDBRepository;
 		} else {
 			return mongoManage;

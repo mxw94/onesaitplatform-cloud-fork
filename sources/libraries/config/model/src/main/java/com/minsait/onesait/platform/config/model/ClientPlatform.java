@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,30 +18,32 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.Lob;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.Type;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Lob;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "CLIENT_PLATFORM", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
 @Configurable
 public class ClientPlatform extends OPResource implements Versionable<ClientPlatform> {
@@ -49,19 +51,20 @@ public class ClientPlatform extends OPResource implements Versionable<ClientPlat
 	private static final long serialVersionUID = 1L;
 
 	@OneToMany(mappedBy = "clientPlatform", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private Set<ClientPlatformOntology> clientPlatformOntologies = new HashSet<>();
 
-	@OneToMany(mappedBy = "clientPlatform", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+	@OneToMany(mappedBy = "clientPlatform", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
 	@Getter
 	@Setter
 	private Set<Token> tokens = new HashSet<>();
 
 	@OneToMany(mappedBy = "clientPlatform", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private Set<ClientConnection> clientConnections = new HashSet<>();
@@ -74,14 +77,14 @@ public class ClientPlatform extends OPResource implements Versionable<ClientPlat
 	@Column(name = "ENCRYPTION_KEY", nullable = false)
 	@NotNull
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String encryptionKey;
 
 	@Column(name = "METADATA")
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String metadata;

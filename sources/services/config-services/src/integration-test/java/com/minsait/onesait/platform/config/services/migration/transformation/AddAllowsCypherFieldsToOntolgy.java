@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,13 +14,14 @@
  */
 package com.minsait.onesait.platform.config.services.migration.transformation;
 
+import static de.galan.verjson.util.Transformations.obj;
+
+import java.util.function.Consumer;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 
 import de.galan.verjson.step.transformation.Transformation;
-import static de.galan.verjson.util.Transformations.*;
-
-import java.util.function.Consumer;
 
 
 public class AddAllowsCypherFieldsToOntolgy extends Transformation{

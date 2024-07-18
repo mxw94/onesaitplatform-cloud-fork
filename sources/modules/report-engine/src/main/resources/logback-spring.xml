@@ -81,22 +81,26 @@
 		<root level="INFO">
 			<appender-ref ref="stdoutAppender" />
 			<appender-ref ref="rollingFileAppender" />
-			<if condition='property("graylogEnabled").equals("true")'>
-				<then>
-					<appender-ref ref="ASYNC GELF" />
-				</then>
-			</if>
 		</root>
+		<if condition='property("graylogEnabled").equals("true")'>
+			<then>
+				<root level="INFO">
+					<appender-ref ref="ASYNC GELF" />
+				</root>
+			</then>
+		</if>
 	</springProfile>
 	<springProfile name="production,docker">
 		<root level="INFO">
 			<appender-ref ref="ASYNC" />
-			<if condition='property("graylogEnabled").equals("true")'>
-				<then>
-					<appender-ref ref="ASYNC GELF" />
-				</then>
-			</if>
 		</root>
+		<if condition='property("graylogEnabled").equals("true")'>
+			<then>
+				<root level="INFO">
+					<appender-ref ref="ASYNC GELF" />
+				</root>
+			</then>
+		</if>	
 	</springProfile>
 
 </configuration>   

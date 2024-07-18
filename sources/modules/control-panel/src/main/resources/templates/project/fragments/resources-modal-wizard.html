@@ -1,0 +1,75 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<!-- Modal Authorizations-->
+<div id="resources-modal-wizard" class="modal fade" role="dialog">
+	<div class="modal-dialog modal-xl">
+		<!-- Modal content-->
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal"></button>
+				<h4 class="modal-title" th:text="#{project.resources.results}">Resources matching input search</h4>
+			</div>
+			<div class="modal-body" style="height: calc(100vh - 300px);overflow-y:auto">
+			<!-- AUTHORIZATION ROLE-USER-TYPE -->
+				<div class="form-group" id="div-resources-results">
+					<div id="resources-results" class="margin-bottom-20">
+						<!-- <input  type="text"  id="filterResources"  onkeyup="ProjectCreateWizardController.filterResources()"  placeholder="Search resource" 
+						  title="Search resource"> -->
+						<select id="filterType" data-live-search="true" style="width:40%" onchange="ProjectCreateWizardController.filterResources()">
+							<option value="" class="resource-combo"></option>
+							<option value="API" class="resource-combo API">API</option>
+							<option value="BINARYFILE" class="resource-combo BINARYFILE">BINARYFILE</option>
+							<option value="CLIENTPLATFORM" class="resource-combo CLIENTPLATFORM">CLIENTPLATFORM</option>
+							<option value="CONFIGURATION" class="resource-combo CONFIGURATION">CONFIGURATION</option>
+							<option value="DASHBOARD" class="resource-combo DASHBOARD">DASHBOARD</option>
+							<option value="DATAFLOW" class="resource-combo DATAFLOW">DATAFLOW</option>
+							<option value="DIGITALTWINDEVICE" class="resource-combo DIGITALTWINDEVICE">DIGITALTWINDEVICE</option>
+							<option value="FLOWDOMAIN" class="resource-combo FLOWDOMAIN">FLOWDOMAIN</option>
+							<option value="FORM" class="resource-combo _FORM">FORM</option>
+							<option value="GADGET" class="resource-combo GADGET">GADGET</option>
+							<option value="GADGETDATASOURCE" class="resource-combo GADGETDATASOURCE">GADGETDATASOURCE</option>
+							<option value="GADGETTEMPLATE" class="resource-combo GADGETTEMPLATE">GADGETTEMPLATE</option>
+							<option value="MICROSERVICE" class="resource-combo MICROSERVICE">MICROSERVICE</option>
+							<option value="NOTEBOOK" class="resource-combo NOTEBOOK">NOTEBOOK</option>
+							<option value="ENTITY" class="resource-combo ENTITY">ENTITY</option>
+							<option value="ONTOLOGYVIRTUALDATASOURCE" class="resource-combo ONTOLOGYVIRTUALDATASOURCE">ONTOLOGY VIRTUAL DATASOURCE</option>	
+							<option value="REPORT" class="resource-combo REPORT">REPORT</option>
+						</select>
+						<table class="table" id="resources-results-wizard" dt:table="true" data-loaded="false">
+							<thead class="table-header-background">
+								<tr class="cabecera-tabla" role="row" >
+									<th class="titulo-columnas" th:text="#{project.resource.identification}">Identification</th>
+									<th class="titulo-columnas" th:text="#{project.resource.type}">Type</th>
+									<th class="titulo-columnas" th:text="#{project.resource.accesstype}">Access Type</th>
+									<th class="titulo-columnas" th:text="#{project.resource.roles}">Roles</th>
+									<th class="titulo-columnas text-center" th:text="#{gen.options}">Options</th>
+								</tr>
+							</thead>
+							<tbody id="resources-results-body" >
+								
+							</tbody>														
+						</table>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-outline btn-circle btn-primary" data-dismiss="modal">Close</button>
+			</div>
+		</div>
+
+	</div>
+</div>

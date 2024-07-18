@@ -42,8 +42,6 @@ spring: ## General Config
       maximum-pool-size: ${DS_MAX_ACTIVE}
       minimum-idle: ${DS_MIN_IDLE}
       driver-class-name: ${CONFIGDB_DRIVER}
-  jpa:
-     properties.hibernate.dialect: ${CONFIGDB_DIALECT}
 
 security:
   oauth2:

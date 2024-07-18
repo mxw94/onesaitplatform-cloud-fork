@@ -65,7 +65,7 @@
 						th:text="#{footer.legal}">Terms and Conditions</h4>
 				</div>
 				<div class="modal-body">
-					<!-- falta th:include="fragments/condicionesPartner::#contenido" -->
+					<!-- falta th:insert="~{fragments/condicionesPartner::#contenido}" -->
 					Terms and conditions (to-do)
 				</div>
 				<div class="modal-footer">
@@ -76,31 +76,6 @@
 		</div>
 	</div>
 	<!-- END MODAL TERMS AND CONDITIONS -->
-	
-		<div th:if="!${#arrays.contains(#request.getCookies(), 'RELEASE')}"
-		    class="modal fade" id="new-release" role="dialog">
-		<div class="modal-dialog modal-lg">
-			<div class="modal-content">
-				<div class="modal-header">
-					<button type="button" class="close" data-dismiss="modal">&times;</button>
-					<h4 class="modal-title">¡NEW RELEASE!</h4>
-				</div>
-				<div class="modal-body text-center">
-					<div>
-						<label style="font-size: 1.1em; color: #5C9BD1"
-							th:text="'We have new Release ' +#{build.version}+ ' available at Cloudlab.'"></label>
-					</div>
-					<div>
-						<a href="https://cloudlab.onesaitplatform.online/controlpanel"
-							target="_blank">https://cloudlab.onesaitplatform.online</a>
-					</div>
-				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-				</div>
-			</div>
-		</div>
-	</div>
 
 	<!-- Modal -->
 	<div id="modalApis" class="modal fade" role="dialog">
@@ -119,7 +94,7 @@
 						<h4 th:text="#{menu.modal.oauthtoken}">Oauth Token</h4>
 						<a id="oauthTokenCopy"><p id="oauthToken" 
 								th:data-original-title="#{menu.modal.click.copy}"	
-								th:text="#{menu.modal.bearer}+' '+${session.oauthToken}"
+								th:text="#{menu.modal.bearer}+' '+${tokenSession}"
 								class="dont-break-out tooltips"></p></a>
 						<h4 id="userTokenTitle" 
 							th:text="#{menu.modal.usertoken}" hidden>
@@ -129,26 +104,26 @@
 						<h4 th:text="#{menu.apis}">Apis</h4>
 						<h5>
 							<a target="_blank" th:text="#{menu.modal.controlpanel}"
-								th:href="${session.apis?.controlpanel}">Control panel:
+								th:href="${apisURLS?.controlpanel}">Control panel:
 								oauth, management, notebooks</a>
 						</h5>
 						<h5>
 							<a target="_blank" th:text="#{menu.modal.iotbroker}"
-								th:href="${session.apis?.iotbroker}">IoTBroker</a>
+								th:href="${apisURLS?.iotbroker}">IoTBroker</a>
 						</h5>
 						<h5>
 							<a target="_blank" th:text="#{menu.modal.apimanager}"
-								th:href="${session.apis?.apiManager}">Api Manager</a>
+								th:href="${apisURLS?.apiManager}">Api Manager</a>
 						</h5>
 						<!--Not accesible out 
 						<h4>
 							<a target="_blank" th:text="#{menu.modal.router}"
-								th:href="${session.apis?.routerStandAlone}">Semantic Information Broker</a>
+								th:href="${apisURLS?.routerStandAlone}">Semantic Information Broker</a>
 						</h4>
 						-->
 						<h5>
 							<a target="_blank" th:text="#{menu.modal.digitaltwinbroker}"
-								th:href="${session.apis?.digitalTwinBroker}">Digital Twin
+								th:href="${apisURLS?.digitalTwinBroker}">Digital Twin
 								broker</a>
 						</h5>
 					</div>

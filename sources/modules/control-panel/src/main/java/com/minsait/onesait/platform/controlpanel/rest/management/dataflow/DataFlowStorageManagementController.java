@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,6 +17,8 @@ package com.minsait.onesait.platform.controlpanel.rest.management.dataflow;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.ClientErrorException;
@@ -44,11 +46,13 @@ import org.springframework.web.client.RestClientException;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
 import com.minsait.onesait.platform.config.services.dataflow.StreamsetsApiWrapper;
+import com.minsait.onesait.platform.config.services.dataflow.dto.DuplicatePipelineResponseDTO;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -56,7 +60,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 
 
-@Tag(name = "Dataflow pipeline storage")
+@Tag(name = "Dataflow pipeline Storage")
 @RestController
 @RequestMapping("api/dataflows")
 public class DataFlowStorageManagementController {
@@ -105,7 +109,9 @@ public class DataFlowStorageManagementController {
 			@Parameter(description= "Overwrite pipeline if exists") @RequestParam(required = false, defaultValue = "false") boolean overwrite,
 			@RequestBody(required = false) String config) throws UnsupportedEncodingException {
 		final String identification = URLDecoder.decode(pipelineIdentification, StandardCharsets.UTF_8.name());
-		return dataflowService.importPipeline(utils.getUserId(), identification, config, overwrite);
+		ResponseEntity<String> response = dataflowService.importPipeline(utils.getUserId(), identification, config, overwrite);
+		return new ResponseEntity<String>(response.getBody(), response.getStatusCode());
+
 	}
 
 	@Operation(summary = "Import pipeline data")
@@ -241,6 +247,24 @@ public class DataFlowStorageManagementController {
 	@ResponseBody
 	public String handleOPException(final NotFoundException exception) {
 		return exception.getMessage();
+	}
+
+	@Operation(summary = "Duplicate a  list of pipelines")
+	@PostMapping("/pipelines/duplicate")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Duplicate command sent correctly", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
+			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
+	public ResponseEntity<List<DuplicatePipelineResponseDTO>> duplicatePipelines(
+			@Parameter(description = "Duplicate model containing pipelines and instances", required = true, schema = @Schema(implementation = DuplicatePipelineDTO.class)) @RequestBody DuplicatePipelineDTO duplicateModel)
+			throws UnsupportedEncodingException {
+		final List<String> pipelinesIdentifications = duplicateModel.getPipelines();
+		final List<String> instancesIdentifications = duplicateModel.getInstances();
+		return dataflowService.importPipelinesToInstances(utils.getUserId(), pipelinesIdentifications,
+				instancesIdentifications);
 	}
 
 }

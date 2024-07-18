@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,21 +18,9 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.EntityListeners;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
@@ -40,15 +28,27 @@ import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "APP")
 @Configurable
-@EntityListeners(AuditEntityListener.class)
 @ToString
 public class AppChild extends AppParent {
 
@@ -70,7 +70,8 @@ public class AppChild extends AppParent {
 	private User user;
 
 	@OneToMany(fetch = FetchType.EAGER, mappedBy = "app", cascade = CascadeType.ALL, orphanRemoval = true)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private Set<AppRole> appRoles = new HashSet<>();
@@ -140,6 +141,7 @@ public class AppChild extends AppParent {
 			user = u;
 		}
 	}
+
 	@JsonGetter("user")
 	public String getUserJson() {
 		return user == null ? null : user.getUserId();
@@ -156,6 +158,7 @@ public class AppChild extends AppParent {
 			project = p;
 		}
 	}
+
 	@JsonGetter("project")
 	public String getProjectJson() {
 		return project == null ? null : project.getId();
@@ -181,16 +184,14 @@ public class AppChild extends AppParent {
 		return n;
 	}
 
-
-	//TO-DO version childApp???
+	// TO-DO version childApp???
 	@JsonSetter("childApps")
 	public void setChildAppsJson(Set<String> ids) {
-		ids.forEach(i ->{
+		ids.forEach(i -> {
 			final AppChild ac = new AppChild();
 			ac.setId(i);
 			childApps.add(ac);
 		});
 	}
-
 
 }

@@ -55,14 +55,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -85,7 +85,7 @@
 								</span>
 							<div class="mt-step-title uppercase bold font-grey-steel" th:text="#{flow.ontology}">Modela el dato</div>
 							<div class="mt-step-content font-grey-steel flow-description" th:text="#{flow.ontology.description}">...</div>
-							<div class="mt-step-cta" th:style="${not hasOntology} ? 'background: #FFF; box-shadow:none;' : ''">
+							<div class="mt-step-cta" th:style="${!hasOntology} ? 'background: #FFF; box-shadow:none;' : ''">
 
 								<button th:if="${not hasOntology}" class="btn btn-circle btn-outline blue btn-setup" th:attr="onclick='javascript:navigateUrl(\'' + @{/ontologies/list} + '\');'" th:text="#{flow.button}">GO</button>
 								<div class="mt-step-done" th:if="${hasOntology}">
@@ -189,22 +189,22 @@
 					<th:block sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')">
 						<block id="GraphView" class="hide">
 							<div class="col-md-5" id="treeInclude" th:if="${hasCategorizationTreeActive}">
-								<div th:include="fragments/categorizationTree::#categorizationTree" style="overflow:auto"></div>
+								<div th:insert="~{fragments/categorizationTree::#categorizationTree}" style="overflow:auto"></div>
 							</div>
 							<div th:if="!${prometheusEnabled}" th:class="${hasCategorizationTreeActive} ? col-md-7 : col-md-12">
 								<!-- BEGIN ADMIN DASHBOARD INCLUDE -->
-								<div id="dashboardInclude" th:include="fragments/dashboard::#dashboardFragment" class="margin-top-40 margin-left-10"></div>
+								<div id="dashboardInclude" th:insert="~{fragments/dashboard::#dashboardFragment}" class="margin-top-40 margin-left-10"></div>
 								<!-- END DASHBOARD INCLUDE -->
 							</div>
 							<div th:if="${prometheusEnabled}" th:class="${hasCategorizationTreeActive} ? col-md-7 : col-md-12">
 								<!-- BEGIN ADMIN DASHBOARD INCLUDE -->
-								<div id="dashboardInclude" th:include="fragments/adminHome::#adminHomeFragment" class="margin-top-20 margin-left-10"></div>
+								<div id="dashboardInclude" th:insert="~{fragments/adminHome::#adminHomeFragment}" class="margin-top-20 margin-left-10"></div>
 								<!-- END DASHBOARD INCLUDE -->
 							</div>
 						</block>
 						<block id="ManageAplicationsView" class="hide"> 
 							<div th:class="col-md-12" >
-								<div id="projectView" th:include="fragments/projectView::#projectViewFragment" class=" margin-left-10"></div>
+								<div id="projectView" th:insert="~{fragments/projectView::#projectViewFragment}" class=" margin-left-10"></div>
 							</div>
 						</block>	
 					</th:block>
@@ -214,21 +214,21 @@
 							<div class="col-md-4 col-sm-12 padding-left-40" id="treeInclude" style="display:none" >
 								<div class="row main" style="margin-top: -20px;">
 									<div class="col-md-12 margin-bottom-10">
-										<div class="" th:include="fragments/categorizationTree::#categorizationTree" style="overflow:auto"></div>
+										<div class="" th:insert="~{fragments/categorizationTree::#categorizationTree}" style="overflow:auto"></div>
 									</div>
 								</div>
 							</div>
 							<div class="col-md-12 col-sm-12" id="graphInclude">
 								<div class="row main">
 									<div class="col-md-12 col-sm-12">
-										<div class="col-md-12 margin-bottom-10" th:include="fragments/graph::#graphFragment" ></div>
+										<div class="col-md-12 margin-bottom-10" th:insert="~{fragments/graph::#graphFragment}" ></div>
 									</div>
 								</div>
 							</div>
 						</block>
 						<block id="ManageAplicationsView" class="hide" > 
 								<div th:class="col-md-12" >
-									<div id="projectView" th:include="fragments/projectView::#projectViewFragment" class=" margin-left-10"></div>
+									<div id="projectView" th:insert="~{fragments/projectView::#projectViewFragment}" class=" margin-left-10"></div>
 								</div>
 						</block>
 					</th:block>
@@ -239,7 +239,7 @@
 		</div><!-- END CONTENT page-content-wrapper -->
 	</div>
 	<!-- END MAIN PAGE WRAPPER -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"/>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"/>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

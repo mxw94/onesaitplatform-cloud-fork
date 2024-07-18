@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import org.apache.http.client.utils.URIBuilder;
+import org.apache.hc.core5.net.URIBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.task.TaskExecutor;
@@ -44,7 +44,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.cdancy.jenkins.rest.domain.job.BuildInfo;
 import com.cdancy.jenkins.rest.domain.job.JobInfo;
 import com.minsait.onesait.platform.commons.ssl.SSLUtil;
+import com.minsait.onesait.platform.config.components.CaasConfiguration;
 import com.minsait.onesait.platform.config.components.JenkinsConfiguration;
+import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
 import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
 import com.minsait.onesait.platform.config.model.Microservice;
@@ -64,6 +66,7 @@ import com.minsait.onesait.platform.controlpanel.services.jenkins.JenkinsBuildWa
 import com.minsait.onesait.platform.controlpanel.services.jenkins.JenkinsService;
 import com.minsait.onesait.platform.controlpanel.services.project.MSAServiceDispatcher;
 import com.minsait.onesait.platform.controlpanel.services.project.MicroservicesGitServiceManager;
+import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.git.GitlabConfiguration;
 import com.minsait.onesait.platform.git.GitlabException;
 
@@ -93,6 +96,8 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 	private MicroserviceJenkinsTemplateUtil microserviceJenkinsTemplateUtil;
 	@Autowired
 	private MSAServiceDispatcher msaServiceDispatcher;
+	@Autowired
+	private AppWebUtils utils;
 
 	private static final String DOCKER_USERNAMEVALUE = "DOCKER_USERNAMEVALUE";
 	private static final String PRIVATE_REGISTRY = "PRIVATE_REGISTRY";
@@ -477,15 +482,34 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 		}
 		setJenkinsConfiguration(config, microservice, ms);
 
-		if (microservice.getCaas().equals(CaaS.RANCHER.toString())) {
-			setRancherConfiguration(config, microservice, ms);
+		if (config.isDefaultCaaS()) {
+			setDefaultCaaS(ms);
 		} else {
-			setOpenshiftConfiguration(config, microservice, ms);
+			if (microservice.getCaas().equals(CaaS.RANCHER.toString())) {
+				setRancherConfiguration(config, microservice, ms);
+			} else {
+				setOpenshiftConfiguration(config, microservice, ms);
+			}
 		}
 		if (!microservice.getTemplate().equals(Microservice.TemplateType.MLFLOW_MODEL.toString())) {
 			setGitlabConfiguration(config, microservice, ms);
 		}
 
+	}
+
+	private void setDefaultCaaS(Microservice ms) {
+		final MicroserviceGlobalConfiguration config = configurationService.getMSGlobalConfiguration();
+		if (CaaS.RANCHER.equals(config.getCaas().getType())) {
+			final RancherConfiguration rancherConfig = new RancherConfiguration(config.getCaas().getUrl(),
+					config.getCaas().getUser(), config.getCaas().getSecret());
+			ms.setRancherConfiguration(rancherConfig);
+			ms.setCaas(CaaS.RANCHER);
+		} else {
+			final CaasConfiguration caasConfig = new CaasConfiguration(config.getCaas().getUrl(),
+					config.getCaas().getUser(), config.getCaas().getSecret());
+			ms.setOpenshiftConfiguration(caasConfig);
+			ms.setCaas(config.getCaas().getType());
+		}
 	}
 
 	private void setJenkinsConfiguration(MSConfig config, MicroserviceDTO microservice, Microservice ms) {
@@ -645,7 +669,7 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 	private ResponseEntity<byte[]> sendHttp(String url, HttpMethod httpMethod, String body, String headersStr)
 			throws URISyntaxException, IOException {
 		RestTemplate restTemplate = null;
-		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 		restTemplate.getMessageConverters().add(new ByteArrayHttpMessageConverter());
 		final HttpHeaders headers = toHttpHeaders(headersStr);
 		headers.setAccept(Arrays.asList(MediaType.APPLICATION_OCTET_STREAM));
@@ -680,6 +704,22 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 			httpHeaders.add(headerName, headerValue);
 		}
 		return httpHeaders;
+	}
+
+	@Override
+	public void updateGlobalConfiguration(MicroserviceGlobalConfiguration configuration) {
+		configurationService.saveMSGlobalConfiguration(configuration, utils.getUserId());
+	}
+
+	@Override
+	public MicroserviceGlobalConfiguration getGlobalConfiguration() {
+		return configurationService.getMSGlobalConfiguration();
+	}
+
+	@Override
+	public void deleteGlobalConfiguration() {
+		configurationService.deleteMSGlobalConfiguration();
+
 	}
 
 }

@@ -15,7 +15,7 @@
 
 	<properties>
 		<license.dir>${project.parent.basedir}</license.dir>
-		<presto.version>0.278.1</presto.version>
+		<presto.version>0.286</presto.version>
 	</properties>
 
 	<dependencies>

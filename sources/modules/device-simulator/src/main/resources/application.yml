@@ -54,7 +54,6 @@ spring:
       
    jpa:
       # The SQL dialect makes Hibernate generate better SQL for the chosen database
-      properties.hibernate.dialect: org.hibernate.dialect.MySQL5InnoDBDialect
 #      properties.hibernate.dialect: org.hibernate.dialect.PostgreSQL95Dialect
 quartz:      
    datasource:
@@ -70,10 +69,8 @@ quartz:
         connection-timeout: 10000
         minimum-idle: 3
         maximum-pool-size: 10
-   jpa:
       ## Hibernate Properties
       # The SQL dialect makes Hibernate generate better SQL for the chosen database
-      properties.hibernate.dialect: org.hibernate.dialect.MySQL5Dialect
 #      properties.hibernate.dialect: org.hibernate.dialect.PostgreSQL95Dialect
       # Hibernate ddl auto (create, create-drop, validate, update)
 #      properties.hibernate.hbm2ddl.auto: validate

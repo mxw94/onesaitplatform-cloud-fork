@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,8 +16,6 @@ package com.minsait.onesait.platform.api.rule.rules;
 
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
-
 import org.jeasy.rules.annotation.Action;
 import org.jeasy.rules.annotation.Condition;
 import org.jeasy.rules.annotation.Priority;
@@ -30,7 +28,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.oauth2.common.exceptions.InvalidTokenException;
 import org.springframework.stereotype.Component;
 
 import com.minsait.onesait.platform.api.rule.DefaultRuleBase;
@@ -40,12 +37,13 @@ import com.minsait.onesait.platform.api.service.api.ApiManagerService;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.security.UserPrincipal;
-import com.minsait.onesait.platform.config.services.oauth.JWTService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
+import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 import com.minsait.onesait.platform.security.ri.ConfigDBDetailsService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -66,7 +64,7 @@ public class UserAndAPIRule extends DefaultRuleBase {
 	private ConfigDBDetailsService detailsService;
 
 	@Autowired(required = false)
-	private JWTService jwtService;
+	private PlugableOauthAuthenticator plugableOauthAuthenticator;
 
 	@Priority
 	public int getPriority() {
@@ -93,11 +91,12 @@ public class UserAndAPIRule extends DefaultRuleBase {
 			if (details != null) {
 //				SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details,
 //						details.getPassword(), details.getAuthorities()));
-				
-				// To avoid concurrency problem where getUser returns null: https://docs.spring.io/spring-security/site/docs/5.2.11.RELEASE/reference/html/overall-architecture.html#:~:text=concurrent%20requests%20in%20a%20single%20session
-				SecurityContext context = SecurityContextHolder.createEmptyContext();
-				context.setAuthentication(new UsernamePasswordAuthenticationToken(details,
-						details.getPassword(), details.getAuthorities()));
+
+				// To avoid concurrency problem where getUser returns null:
+				// https://docs.spring.io/spring-security/site/docs/5.2.11.RELEASE/reference/html/overall-architecture.html#:~:text=concurrent%20requests%20in%20a%20single%20session
+				final SecurityContext context = SecurityContextHolder.createEmptyContext();
+				context.setAuthentication(new UsernamePasswordAuthenticationToken(details, details.getPassword(),
+						details.getAuthorities()));
 				SecurityContextHolder.setContext(context);
 			}
 			user = userService.getUserByToken(TOKEN);
@@ -106,9 +105,9 @@ public class UserAndAPIRule extends DefaultRuleBase {
 		}
 
 		Api api = null;
-		if (user == null && JWT_TOKEN.length() > 0 && jwtService != null) {
+		if (user == null && JWT_TOKEN.length() > 0 && plugableOauthAuthenticator != null) {
 			try {
-				final Authentication auth = jwtService.getAuthentication(JWT_TOKEN);
+				final Authentication auth = plugableOauthAuthenticator.loadFullAuthentication(JWT_TOKEN);
 
 				if (auth != null) {
 					if (auth.getPrincipal() instanceof UserPrincipal) {
@@ -117,17 +116,18 @@ public class UserAndAPIRule extends DefaultRuleBase {
 						MultitenancyContextHolder.setVerticalSchema(principal.getVerticalSchema());
 					}
 					detailsService.loadUserByUsername(auth.getName());
-					
+
 //					SecurityContextHolder.getContext().setAuthentication(auth);
-					
-					// To avoid concurrency problem where getUser returns null: https://docs.spring.io/spring-security/site/docs/5.2.11.RELEASE/reference/html/overall-architecture.html#:~:text=concurrent%20requests%20in%20a%20single%20session
-					SecurityContext context = SecurityContextHolder.createEmptyContext();
+
+					// To avoid concurrency problem where getUser returns null:
+					// https://docs.spring.io/spring-security/site/docs/5.2.11.RELEASE/reference/html/overall-architecture.html#:~:text=concurrent%20requests%20in%20a%20single%20session
+					final SecurityContext context = SecurityContextHolder.createEmptyContext();
 					context.setAuthentication(auth);
 					SecurityContextHolder.setContext(context);
-					
+
 					user = userService.getUser(auth.getName());
 				}
-			} catch (final InvalidTokenException e) {
+			} catch (final Exception e) {
 				log.error("Invalid token {}", JWT_TOKEN);
 				log.debug(e.getMessage(), e);
 				stopAllNextRules(facts, "Invalid token " + JWT_TOKEN, DefaultRuleBase.ReasonType.SECURITY,

@@ -1,0 +1,310 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<div class="container">
+	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<div th:if="${modeType == 'compare'}">
+		<div class="main-data">
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${entities.entitiesCount < 0} ? 'la la-minus' : (${entities.entitiesCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${entities.entitiesCount}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newEntities}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${APIs.apis < 0} ? 'la la-minus' : (${APIs.apis == 0} ? 'la la-equals' : 'la la-plus')"></i>
+
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.apis}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newApis}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${dataFlows.count < 0} ? 'la la-minus' : (${dataFlows.count == 0} ? 'la la-equals' : 'la la-plus')"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${dataFlows.count}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newDataflows}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${bpms.bpmsCount < 0} ? 'la la-minus' : (${bpms.bpmsCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${bpms.bpmsCount}'></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newBpms}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${dashboards.dashboardCount < 0} ? 'la la-minus' : (${dashboards.dashboardCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${dashboards.dashboardCount}"></span>
+								</h3>
+								<span class="control-label"
+									th:text="#{documentation.tabs.compare.newDashboards}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-6 col-sm-6 col-xs-6 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${digitalClients.digitalClientCount  < 0} ? 'la la-minus' : (${digitalClients.digitalClientCount  == 0} ? 'la la-equals' : 'la la-plus')"></i>
+
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${digitalClients.digitalClientCount}'></span>
+								</h3>
+								<span class="control-label"
+									th:text="#{documentation.tabs.compare.newDigitalClient}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${digitalTwins.digitalTwinCount < 0} ? 'la la-minus' : (${digitalTwins.digitalTwinCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${digitalTwins.digitalTwinCount}'></span>
+								</h3>
+								<span class="control-label"
+									th:text="#{documentation.tabs.compare.newDigitalTwins}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${flows.flowCount < 0} ? 'la la-minus' : (${flows.flowCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${flows.flowCount}'></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newFlows}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${gadgets.gadgetsCount < 0} ? 'la la-minus' : (${gadgets.gadgetsCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${gadgets.gadgetsCount}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newGadgets}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${gadgetTemplates.gadgetTemplatesCount < 0} ? 'la la-minus' : (${gadgetTemplates.gadgetTemplatesCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${gadgetTemplates.gadgetTemplatesCount}"></span>
+								</h3>
+								<span class="control-label"
+									th:text="#{documentation.tabs.compare.newGadgetTemplates }"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${notebooks.notebookCount < 0} ? 'la la-minus' : (${notebooks.notebookCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${notebooks.notebookCount}'></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newNotebooks}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${reports.reportCount < 0} ? 'la la-minus' : (${reports.reportCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${reports.reportCount}'></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newReports}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${rules.rulesCount < 0} ? 'la la-minus' : (${rules.rulesCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.rulesCount}'></span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.compare.newRules}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-3 col-sm-3 col-xs-3 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${GISInfo.viewerCount < 0} ? 'la la-minus' : (${GISInfo.viewerCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+
+
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${GISInfo.viewerCount}">0</span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newGIS}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="font-hg" style="font-size: 25px"
+										th:classappend="${webProjects.webProjectCount < 0} ? 'la la-minus' : (${webProjects.webProjectCount == 0} ? 'la la-equals' : 'la la-plus')"></i>
+
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${webProjects.webProjectCount}">0</span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newWeb}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+</div>

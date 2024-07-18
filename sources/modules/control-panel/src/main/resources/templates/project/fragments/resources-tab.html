@@ -32,7 +32,7 @@
 			</thead>
 			<tbody style="border-bottom: 1px solid #ddd;">
 				<th:block th:each="access : ${projectObj.projectResourceAccesses}">
-					<tr th:if="(${access.access_all} != true) AND ((${#authentication.name == access.resource.user.userId}) OR (${#authentication.name} == ${projectObj.user.userId}) OR(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'))" class="table-model resource-row" th:classappend="${#strings.toUpperCase(access.resource.class.simpleName)}">
+					<tr th:if="(!${access.access_all}) AND ((${#authentication.name == access.resource.user.userId}) OR (${#authentication.name} == ${projectObj.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'))" class="table-model resource-row" th:classappend="${#strings.toUpperCase(access.resource.class.simpleName)}">
 						<td class="no-wrap text-center" style="width: 3%;">											
 							<input th:id="'checkbox_delete_' + ${access.id}" class="no-remove checkbox-filter" type="checkbox"/>
 						</td>	
@@ -54,6 +54,7 @@
 								<i th:if="${access.resource.class.simpleName == 'Report'}" class="la la-folder-open font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'BinaryFile'}" class="la la-file font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'GadgetTemplate'}" class="fa flaticon-app font-lg"></i>
+								<i th:if="${access.resource.class.simpleName == 'BpmDiagram'}" class="fa flaticon-cogwheel-2 font-lg"></i>
 								<input th:if="${access.resource.class.simpleName != 'Pipeline'} AND ${access.resource.class.simpleName != 'Ontology'} AND ${access.resource.class.simpleName != 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-left-5 no-border" th:value="${access.resource.class.simpleName}" style="width: 90%;"/>
 								<input th:if="${access.resource.class.simpleName == 'Ontology'}" type="text" readonly="readonly" class="no-border" th:value="#{gen.ontology}" style="margin-left-5 width: 90%;"/>
 								<input th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="no-border" th:value="#{datasource.breadcrumb.list}" style="margin-left-5 width: 90%;"/>
@@ -66,12 +67,12 @@
 							<input type="hidden" name="ids[]" th:value="${access.id}"/>
 						</td>
 						<td style="width: 5%;" th:text="${access.access.name()}"></td>
-						<td style="width: 20%;" th:if="${projectObj.app == null}">
-							<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="${access.user.fullName}  +' ('+ ${access.user.userId} +')'"/>
+						<td style="width: 20%;" th:if="${projectObj.app == null && access.access_all == false}">
+							<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="${access.user?.fullName}  +' ('+ ${access.user?.userId} +')'"/>
 						</td>
-						<td style="width: 20%;" th:if="${projectObj.app != null}">
-							<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="${access.appRole.name}  +' ('+ ${access.appRole.app.identification} +')'"/>
-						</td>											
+						<td style="width: 20%;" th:if="${projectObj.app != null && access.access_all == false}">
+							<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="${access.appRole?.name}  +' ('+ ${access.appRole?.app.identification} +')'"/>
+						</td>	
 						<td style="width: 7%;"class="no-wrap text-center">											
 							<button type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" th:attr="onclick='javascript:ProjectCreateController.removeAuthorization(\''+|${access.id}|+'\')'" th:title="#{project.resources.tooltip}"><i class="icon-delete"></i></button>
 						</td>			
@@ -97,6 +98,7 @@
 							<i th:if="${access.resource.class.simpleName == 'Report'}" class="la la-folder-open font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'BinaryFile'}" class="la la-file font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'GadgetTemplate'}" class="fa flaticon-app font-lg"></i>
+							<i th:if="${access.resource.class.simpleName == 'BpmDiagram'}" class="fa flaticon-cogwheel-2 font-lg"></i>
 							<input th:if="${access.resource.class.simpleName != 'Pipeline'} AND ${access.resource.class.simpleName != 'Ontology'} AND ${access.resource.class.simpleName != 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-top-4 no-border" th:value="${access.resource.class.simpleName}"/>
 							<input th:if="${access.resource.class.simpleName == 'Ontology'}" type="text" readonly="readonly" class="margin-top-4 no-border" th:value="#{gen.ontology}"/>
 							<input th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-top-4 no-border" th:value="#{datasource.breadcrumb.list}"/>

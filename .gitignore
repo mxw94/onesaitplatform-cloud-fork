@@ -40,3 +40,4 @@ transaction-logs
 .flattened-pom.xml
 secrets.yml
 .sts*
+.temp*

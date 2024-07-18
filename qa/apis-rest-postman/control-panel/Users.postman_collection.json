@@ -1,0 +1,1002 @@
+{
+	"info": {
+		"_postman_id": "4cd74b23-27be-4ec4-a776-b4ac8c098cfe",
+		"name": "Users",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "33120682"
+	},
+	"item": [
+		{
+			"name": "GET/Get All Active Users",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Users",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/all",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"all"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Users Roles",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/roles",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"roles"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User Paginated",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/paginated?page=0&size=2&filter=user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"paginated"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "0"
+						},
+						{
+							"key": "size",
+							"value": "2"
+						},
+						{
+							"key": "filter",
+							"value": "user"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User Paginated List-user",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/paginated?page=0&size=2&filter=user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"paginated"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "0"
+						},
+						{
+							"key": "size",
+							"value": "2"
+						},
+						{
+							"key": "filter",
+							"value": "user"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User By Id Like",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/username/like/user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"username",
+						"like",
+						"user"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User by ID",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/administrator",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"administrator"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create New User",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userPostman01\",\r\n  \"password\": \"userPostman01!\",\r\n  \"mail\": \"userPostman01@minsait.com\",\r\n  \"fullName\": \"User Postman 01\",\r\n  \"role\": \"ROLE_USER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080,\\\"affiliations\\\":{\\\"eco\\\":\\\"GreenPeace\\\"}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create New User 02",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userPostman02\",\r\n  \"password\": \"userPostman02!\",\r\n  \"mail\": \"userPostman02@minsait.com\",\r\n  \"fullName\": \"User Postman 02\",\r\n  \"role\": \"ROLE_USER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User By Extra-Fields Filter",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/filter/extra-fields/organization/myorganization",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"filter",
+						"extra-fields",
+						"organization",
+						"myorganization"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User Additional Info By Id",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/additionalInfo/userPostman01",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"additionalInfo",
+						"userPostman01"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Users Additional Info",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/allUsersAdditionalInfo",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"allUsersAdditionalInfo"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Update User No Password",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userPostman01\",\r\n  \"mail\": \"userPostman01@minsait.com\",\r\n  \"fullName\": \"User Postman 01 mod\",\r\n  \"role\": \"ROLE_USER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080,\\\"affiliations\\\":{\\\"eco\\\":\\\"GreenPeace\\\"}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "PUT/Update User Change Password",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userPostman01\",\r\n  \"password\": \"userPostman01mod!\",\r\n  \"mail\": \"userPostman01@minsait.com\",\r\n  \"fullName\": \"User Postman 01\",\r\n  \"role\": \"ROLE_USER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080,\\\"affiliations\\\":{\\\"eco\\\":\\\"GreenPeace\\\"}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "PATCH/Update User No Password",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userPostman01\",\r\n  \"mail\": \"userPostman01@minsait.com\",\r\n  \"fullName\": \"User Postman 01 mod\",\r\n  \"role\": \"ROLE_USER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080,\\\"affiliations\\\":{\\\"eco\\\":\\\"GreenPeace\\\"}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "PATCH/Update User Change Password",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userPostman01\",\r\n  \"password\": \"userPostman01modpatch!\",\r\n  \"mail\": \"userPostman01@minsait.com\",\r\n  \"fullName\": \"User Postman 01\",\r\n  \"role\": \"ROLE_USER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080,\\\"affiliations\\\":{\\\"eco\\\":\\\"GreenPeace\\\"}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/ Change User Password",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "OpenP2019!"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/userPostman01/change-password",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"userPostman01",
+						"change-password"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/ Reset User Password",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/v2/userPostman01@minsait.com/reset-password",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"v2",
+						"userPostman01@minsait.com",
+						"reset-password"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/ Deactivate by ID",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/deactivate/userPostman01",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"deactivate",
+						"userPostman01"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User by ID for Deactivation Check",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/userPostman01",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"userPostman01"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/ Activate by ID",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/activate/userPostman01",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"activate",
+						"userPostman01"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User by ID for Activation Check",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/administrator",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"administrator"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/ Deactivate Multiple",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"id\": \"userPostman01\"\r\n  },\r\n    {\r\n    \"id\": \"userPostman02\"\r\n  }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/deactivate",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"deactivate"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User By Id Like for Deactivation Multiple Check",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/username/like/man",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"username",
+						"like",
+						"man"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/ Activate Multiple",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"id\": \"userPostman01\"\r\n  },\r\n    {\r\n    \"id\": \"userPostman02\"\r\n  }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/activate/userPostman01",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"activate",
+						"userPostman01"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User By Id Like for Activation Multiple",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/username/like/userP",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"username",
+						"like",
+						"userP"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete User by ID",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/userPostman01",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"userPostman01"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Hard Delete User by ID",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users/userPostman01?hardDelete=true",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users",
+						"userPostman01"
+					],
+					"query": [
+						{
+							"key": "hardDelete",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create New User for Delete",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"username\": \"userPostman01\",\r\n  \"password\": \"userPostman01!\",\r\n  \"mail\": \"userPostman01@minsait.com\",\r\n  \"fullName\": \"User Postman 01\",\r\n  \"role\": \"ROLE_USER\",\r\n  \"tenant\": \"development\",\r\n  \"active\": true,\r\n  \"extraFields\": \"{\\\"organization\\\":\\\"myorganization\\\",\\\"postalCode\\\":28080,\\\"affiliations\\\":{\\\"eco\\\":\\\"GreenPeace\\\"}}\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete User Multiple",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"id\": \"userPostman01\"\r\n  },\r\n    {\r\n    \"id\": \"userPostman02\"\r\n  }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Hard Delete User Multiple",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"id\": \"userPostman01\"\r\n  },\r\n    {\r\n    \"id\": \"userPostman02\"\r\n  }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/users?hardDelete=true",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"users"
+					],
+					"query": [
+						{
+							"key": "hardDelete",
+							"value": "true"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "http://localhost:18000",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "1f7113876fe94338a008303850db92d8",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		}
+	]
+}

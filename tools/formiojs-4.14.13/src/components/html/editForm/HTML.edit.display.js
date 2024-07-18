@@ -81,11 +81,22 @@ export default [
     editor: 'ace',
     rows: 10,
     as: 'html',
-    label: 'Content',
-    tooltip: 'The content of this HTML element.',
+    label: 'Html content',
+    tooltip: 'The HTML content of this HTML element.',
     defaultValue: '<div class="well">Content</div>',
     key: 'content',
     weight: 80
+  },
+  {
+    type: 'textarea',
+    key: 'initialLogic',
+    label: 'Javascript content',
+    tooltip: 'The Javascript content of this HTML element. use the variable window as a global context variable to define functions and variables that need to be used in the html part example: window.functionA = function(){...} and then it can be used in a button for example like this onclick = window.functionA()',
+    rows: 5,
+    editor: 'ace',
+    input: true,
+    weight: 81,
+    placeholder: "data['mykey'] = data['anotherKey']; "
   },
   {
     weight: 85,

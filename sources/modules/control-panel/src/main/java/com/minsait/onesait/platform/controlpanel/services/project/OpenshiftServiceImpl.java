@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -118,7 +118,7 @@ public class OpenshiftServiceImpl implements MSAService {
 
 	private static final ObjectMapper mapper = new ObjectMapper();
 	private final RestTemplate remedyTemplate = new RestTemplate(
-			SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+			SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	static final ImmutableMap<String, String> SERVICE_TO_TEMPLATE = new ImmutableMap.Builder<String, String>()
 			.put("quasar", "/modulestemplates/11-template-quasar.yml")

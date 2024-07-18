@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.json.JSONException;
@@ -34,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 import com.minsait.onesait.platform.config.model.I18nResources;
 import com.minsait.onesait.platform.config.model.Internationalization;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
@@ -268,6 +269,20 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 			throw new InternationalizationServiceException("Internationalization already exists in Database", InternationalizationServiceException.Error.DUPLICATED_INTERNATIONALIZATION);
 
 		final Internationalization dAux = getNewInternationalization(internationalization, userId, restapi);
+
+		return dAux.getId();
+
+	}
+	
+	@Override
+	public String createNewInternationalization(String internationalization, String userId,
+			boolean restapi) {
+		Gson gson = new Gson();
+		Internationalization i = gson.fromJson(internationalization,Internationalization.class);
+		if (internationalizationExists(i.getIdentification()))
+			throw new InternationalizationServiceException("Internationalization already exists in Database", InternationalizationServiceException.Error.DUPLICATED_INTERNATIONALIZATION);
+
+		final Internationalization dAux = getNewInternationalization(i, userId, restapi);
 
 		return dAux.getId();
 

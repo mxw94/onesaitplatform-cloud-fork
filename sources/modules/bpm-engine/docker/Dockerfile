@@ -10,7 +10,7 @@
 #
 ############################################################
 #FROM openjdk:8-jre-alpine
-FROM onesaitplatform/baseimage:latest-17
+FROM onesaitplatform/baseimage:latest-17-319
 
 # metadata
 LABEL platform.image.name="bpm-engine"
@@ -76,16 +76,12 @@ ENV JAVA_OPTS="$JAVA_OPTS -javaagent:/usr/local/opentelemetry-javaagent-1.27.0.j
     CONFIGDB_MAX_ACTIVE=2 \
     CONFIGDB_MAX_IDLE=2 \
 	CONFIGDB_DRIVER=com.mysql.cj.jdbc.Driver \
-	CONFIGDB_DIALECT=org.hibernate.dialect.MySQL5InnoDBDialect \
     JDBCPROTOCOL="jdbc:mysql:" \
     DBADDPROPS="" \
     REALTIMEDBNAME=onesaitplatform_rtdb \
     CAMUNDA_ADMIN_USER=administrator \
     CAMUNDA_DB_URL="jdbc:mysql://configdb:3306/onesaitplatform_bpm?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true&nullDatabaseMeansCurrent=true" \
-    OAUTH_SERVER_URL=http://localhost:18000/controlpanel \
-    OAUTH_SERVER=http://localhost:21000/oauth-server \
-    OAUTH_CLIENT_SECRET=onesaitplatform \
-    OAUTH_CLIENT_ID=onesaitplatform \
+    REALM_CLIENT_ID=onesaitplatform \
     LOG_LEVEL=INFO \
     DS_TIME_BETWEEN_EVICTION_RUNS_MILLIS=10000 \
     DS_MIN_EVICTABLE_IDLE_TIME_MILLIS=180000 \
@@ -97,7 +93,6 @@ ENV JAVA_OPTS="$JAVA_OPTS -javaagent:/usr/local/opentelemetry-javaagent-1.27.0.j
     DS_MIN_IDLE=5 \
     DS_REMOVE_ABANDONED=true \
     DS_REMOVE_ABANDONED_TIMEOUT=60 \
-    OAUTH_USE_DEFAULT_URI=false \
     GRAYLOG_ENABLED=false \
     GRAYLOG_HOST=log-centralizer \
     GRAYLOG_PORT=12201 \

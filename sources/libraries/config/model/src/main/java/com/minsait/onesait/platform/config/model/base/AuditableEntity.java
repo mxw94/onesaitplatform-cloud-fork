@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,22 +17,17 @@ package com.minsait.onesait.platform.config.model.base;
 import java.io.Serializable;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.EntityListeners;
-import javax.persistence.MappedSuperclass;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSetter;
-import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
-import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -41,9 +36,8 @@ import lombok.ToString;
 // @JsonIgnoreProperties(value = {"createdAt", "updatedAt"},
 // allowGetters = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@EntityListeners({ AuditingEntityListener.class, VersioningListener.class , AuditEntityListener.class})
 @ToString
-public abstract class AuditableEntity implements Serializable {
+public class AuditableEntity implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 

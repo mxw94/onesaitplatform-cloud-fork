@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,10 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,17 +36,21 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.model.Microservice.CaaS;
 import com.minsait.onesait.platform.config.model.Microservice.TemplateType;
 import com.minsait.onesait.platform.config.model.MicroserviceTemplate;
 import com.minsait.onesait.platform.config.model.Notebook;
+import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.services.codeproject.dto.CodeProjectDTO;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.microservice.MicroserviceService;
 import com.minsait.onesait.platform.config.services.microservice.dto.DeployParameters;
@@ -66,6 +68,8 @@ import com.minsait.onesait.platform.controlpanel.services.gateway.CloudGatewaySe
 import com.minsait.onesait.platform.controlpanel.services.microservice.MicroserviceBusinessService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -98,15 +102,21 @@ public class MicroserviceController {
 
 	@Autowired
 	private HttpSession httpSession;
+	@Value("${onesaitplatform.gitlab.manager.server}")
+	private String gitlabManagerServer;
 
 	private static final String DEFAULT_SOURCES_PATH = "sources/";
 	private static final String DEFAULT_DOCKER_PATH = "sources/docker/";
 	private static final String APP_ID = "appId";
+	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 
 	@GetMapping("list")
 	public String list(Model model) {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		if (utils.isAdministrator()) {
 			model.addAttribute("microservices", microserviceService.getAllMicroservices());
@@ -114,6 +124,9 @@ public class MicroserviceController {
 			model.addAttribute("microservices",
 					microserviceService.getMicroservices(userService.getUser(utils.getUserId())));
 		}
+		model.addAttribute("caas", CaaS.values());
+		final MicroserviceGlobalConfiguration config = microserviceBusinessService.getGlobalConfiguration();
+		model.addAttribute("globalConfig", config == null ? new MicroserviceGlobalConfiguration() : config);
 
 		return "microservice/list";
 	}
@@ -169,16 +182,26 @@ public class MicroserviceController {
 		for (final TemplateType t : templates) {
 			templatesMap.put(t.toString(), t.toString());
 		}
-
+		final MicroserviceGlobalConfiguration config = microserviceBusinessService.getGlobalConfiguration();
 		model.addAttribute("templates", templatesMap);
-		model.addAttribute("defaultGitlab", configurationService.getDefautlGitlabConfiguration() != null);
-		model.addAttribute("defaultCaaS", configurationService.getDefaultRancherConfiguration() != null);
-		model.addAttribute("defaultJenkins", configurationService.getDefaultJenkinsConfiguration() != null);
+		model.addAttribute("defaultGitlab", config != null && config.getGit() != null);
+		model.addAttribute("defaultCaaS", config != null && config.getCaas() != null);
+		model.addAttribute("defaultJenkins", config != null && config.getJenkins() != null);
 		final List<OntologyDTO> ontologies = ontologyService
 				.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
 		model.addAttribute("ontologies", ontologies);
 		final List<Notebook> notebooks = notebookService.getNotebooks(utils.getUserId());
 		model.addAttribute("notebooks", notebooks);
+		
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
+		
 		return "microservice/create";
 	}
 
@@ -198,7 +221,7 @@ public class MicroserviceController {
 
 	}
 
-	@PostMapping("update/{id}")
+	@RequestMapping(value = "update/{id}", method = { RequestMethod.POST, RequestMethod.PUT })
 	public String update(Model model, MicroserviceDTO microservice, @PathVariable("id") String id) {
 		final Microservice serviceDb = microserviceService.getById(id);
 		if (serviceDb == null) {
@@ -242,6 +265,23 @@ public class MicroserviceController {
 				microserviceBusinessService.createMicroservice(microservice, microservice.getConfig(), null);
 			} else {
 				microserviceBusinessService.createMicroservice(microservice, microservice.getConfig(), null);
+			}
+			
+			final Object projectId = httpSession.getAttribute(APP_ID);
+			if (projectId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", microservice.getName());
+				httpSession.removeAttribute(APP_ID);
+				return REDIRECT_PROJECT_SHOW + projectId.toString();
+			}
+			
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", microservice.getName());
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				return REDIRECT_PROJECT_WIZARD;
 			}
 
 		} catch (final Exception e) {
@@ -450,6 +490,24 @@ public class MicroserviceController {
 		}
 		microserviceBusinessService.deleteMicroservice(microservice);
 		return new ResponseEntity<>("OK", HttpStatus.OK);
+	}
+
+	@GetMapping("sourcecode/{id}")
+	public String sourcecode(Model model, @PathVariable("id") String id) {
+
+		final Microservice ms = microserviceService.getById(id);
+		if (ms == null) {
+			return ERROR_404;
+		}
+
+		model.addAttribute("token", utils.getCurrentUserOauthToken());
+		model.addAttribute("baseUrl", gitlabManagerServer);
+
+		model.addAttribute("codeproject", CodeProjectDTO.builder().name(ms.getIdentification()).id(ms.getId())
+				.owner(ms.getUser().getUserId()).username(ms.getGitlabConfiguration().getUser())
+				.privateToken(ms.getGitlabConfiguration().getPrivateToken()).repo(ms.getGitlabRepository()).build());
+
+		return "microservice/sourcecode";
 	}
 
 	private String getCaas(Microservice m) {

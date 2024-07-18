@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,9 +18,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -68,6 +68,7 @@ public class ExecutionModelController {
 	private static final String PARAGRAPH_STR = "/paragraph/";
 	private static final String ERROR_PARSE_PARAM = "Error parsing parameters of execution model ";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@PostConstruct
 	public void init() {
@@ -79,6 +80,7 @@ public class ExecutionModelController {
 	public String list(org.springframework.ui.Model model, @PathVariable("id") String id) {
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		final Model modl = modelService.getModelById(id);
 		if (modl != null) {

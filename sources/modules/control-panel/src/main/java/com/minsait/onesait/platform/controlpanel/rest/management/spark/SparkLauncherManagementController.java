@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,7 +25,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.minsait.onesait.platform.config.services.spark.SparkLauncherExecutorService;
 import com.minsait.onesait.platform.config.services.spark.dto.SparkLaunchJobModel;
-import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -36,7 +35,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Tag(name = "Spark Launcher")
+@Tag(name = "Spark Launcher Management")
 @RestController
 @RequestMapping("api/sparklauncher")
 public class SparkLauncherManagementController {

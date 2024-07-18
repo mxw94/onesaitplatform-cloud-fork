@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,24 +14,12 @@
  */
 package com.minsait.onesait.platform.libraries.mail;
 
-import java.io.File;
 import java.io.IOException;
+import java.util.Base64;
 
-import javax.activation.DataHandler;
-import javax.activation.DataSource;
-import javax.activation.FileDataSource;
-import javax.mail.BodyPart;
-import javax.mail.MessagingException;
-import javax.mail.Transport;
-import javax.mail.internet.MimeBodyPart;
-import javax.mail.internet.MimeMessage;
-import javax.mail.internet.MimeMultipart;
-
-import org.apache.commons.codec.binary.Base64;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -40,6 +28,8 @@ import org.springframework.stereotype.Component;
 
 import com.minsait.onesait.platform.libraries.mail.util.HtmlFileAttachment;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -96,7 +86,8 @@ public class MailServiceImpl implements MailService {
 			// pass 'true' to the constructor to create a multipart message
 			if (attachment != null && attachName != null && attachName != "") {
 				helper = new MimeMessageHelper(message, true);
-				final byte[] decode = Base64.decodeBase64(attachment);
+				
+				final byte[] decode = Base64.getDecoder().decode(attachment);
 				helper.addAttachment(attachName, new ByteArrayResource(decode));
 			} else {
 				helper = new MimeMessageHelper(message);

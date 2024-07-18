@@ -11,6 +11,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+import javax.net.ssl.SSLContext;
+
+import java.security.KeyManagementException;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.cert.X509Certificate;
+
 import com.google.gson.reflect.TypeToken;
 import com.minsait.onesait.platform.zeppelin.authenticator.Beans.NotebookInfoBean;
 import com.minsait.onesait.platform.zeppelin.authenticator.Beans.UserInfoBean;
@@ -22,7 +29,11 @@ import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.utils.URIBuilder;
+import org.apache.http.conn.ssl.AllowAllHostnameVerifier;
 import org.apache.http.conn.ssl.NoopHostnameVerifier;
+import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
+import org.apache.http.conn.ssl.TrustStrategy;
+import org.apache.http.impl.NoConnectionReuseStrategy;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
@@ -74,6 +85,8 @@ public class OnesaitplatformRealm extends AuthorizingRealm {
 	private static final String EDIT_ACCESSTYPE = "EDIT";
 	private static final String RUN_ACCESSTYPE = "RUN";
 	
+	private static final String ADMIN_USER = "ADMIN";
+	
 	private static final Logger LOG = LoggerFactory.getLogger(OnesaitplatformRealm.class);
 	public static final String SERVICE_LOCATOR_NAME= "shared-locator";
 	
@@ -88,17 +101,28 @@ public class OnesaitplatformRealm extends AuthorizingRealm {
 		OWNER
 	}
 
-	public OnesaitplatformRealm() {
+	public OnesaitplatformRealm() throws KeyManagementException, NoSuchAlgorithmException, KeyStoreException {
 		super();
 		LOG.info("Init OnesaitplatformRealm v0.10.1");
 		RequestConfig config = RequestConfig.custom()
 				  .setConnectTimeout(timeout * 1000)
 				  .setConnectionRequestTimeout(timeout * 1000)
 				  .setSocketTimeout(timeout * 1000).build();
+		
+		final TrustStrategy acceptingTrustStrategy = (X509Certificate[] chain, String authType) -> true;
+		
+		final SSLContext sslContext = org.apache.http.ssl.SSLContexts.custom()
+				.loadTrustMaterial(null, acceptingTrustStrategy).build();
+		
+		final SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext,
+				AllowAllHostnameVerifier.INSTANCE);
+		
 		httpClient = HttpClients.custom()
 				.setDefaultRequestConfig(config)
+				.setConnectionReuseStrategy(NoConnectionReuseStrategy.INSTANCE)
 				.setConnectionTimeToLive(timeToLive, TimeUnit.SECONDS)
 				.setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)
+				.setSSLSocketFactory(csf)
 				.setMaxConnPerRoute(5)
 				.setMaxConnTotal(20)
 				.build();
@@ -183,9 +207,19 @@ public class OnesaitplatformRealm extends AuthorizingRealm {
 		}
 		try {
 			UserInfoBean infoUser = authenticateUserOauth(token.getUsername(), String.valueOf(token.getPassword()));
-			if(infoUser == null || infoUser.getPrincipal() == null || !infoUser.getPrincipal().equals(token.getUsername())){
-				throw new AuthenticationException("Invalid token with user");
+			if (infoUser == null) {
+				throw new AuthenticationException("Invalid Identity Manager response: answer invalid");
+			} else {
+				if (infoUser.getPrincipal() == null || !infoUser.getPrincipal().equals(token.getUsername())) { 
+					if (infoUser.getName() != null || infoUser.getName().equals(token.getUsername())) { //We recover principal from name if not valid
+						infoUser.setPrincipal(infoUser.getName());
+						LOG.info("Setting principal as name attribute because principal is not valid");
+					} else {
+						throw new AuthenticationException("Invalid Identity Manager response: principal and name attributes are null or not match with logged user");
+					}
+				}
 			}
+			
 			LOG.info("{} successfully login via onesaitPlatform", token.getUsername());
 			
 			loadNotebookAuthFromPlatform(infoUser, String.valueOf(token.getPassword()));
@@ -197,7 +231,7 @@ public class OnesaitplatformRealm extends AuthorizingRealm {
 	}
 
 	private UserInfoBean authenticateUserOauth(String username, String oauth2token)
-			throws ParseException, IOException, org.apache.http.auth.AuthenticationException, URISyntaxException {
+			throws ParseException, org.apache.http.auth.AuthenticationException, URISyntaxException, IOException {
 		URIBuilder builder = new URIBuilder(oauth2serverURL);
 		if (keycloakEnabled) {
 			builder.setPath(builder.getPath() + "/" + Utils.getVerticalFromToken(oauth2token) + oauth2serverCheckTokenPath);
@@ -209,20 +243,29 @@ public class OnesaitplatformRealm extends AuthorizingRealm {
 		HttpPost httpPost = new HttpPost(builder.build());
 
 		httpPost.addHeader("Authorization",oauth2token);
-
-		CloseableHttpResponse response = httpClient.execute(httpPost);
-		LOG.info("Status code login oauth server: {} ", response.getStatusLine().getStatusCode());
-
-		if (response.getStatusLine().getStatusCode() / 100 != 2) {
-			throw new AuthenticationException("Wrong code answer: " + response.getStatusLine().getStatusCode());
-		}
-
-		String jsonAnswer = EntityUtils.toString(response.getEntity());
-		LOG.info("{} answer from oauth server", username);
+		httpPost.addHeader("Connection", "close");
+		LOG.debug("Token: " + oauth2token);
 		
-		LOG.info("Response: {} ", jsonAnswer);
-
-		return gsonParser.fromJson(jsonAnswer, UserInfoBean.class);
+		try {
+			CloseableHttpResponse response = httpClient.execute(httpPost);
+			LOG.info("Status code login oauth server: {} ", response.getStatusLine().getStatusCode());
+	
+			if (response.getStatusLine().getStatusCode() / 100 != 2) {
+				throw new AuthenticationException("Wrong code answer: " + response.getStatusLine().getStatusCode());
+			}
+	
+			String jsonAnswer = EntityUtils.toString(response.getEntity());
+			LOG.info("{} answer from oauth server", username);
+			
+			LOG.info("Response: {} ", jsonAnswer);
+			
+			return gsonParser.fromJson(jsonAnswer, UserInfoBean.class);
+		} catch (IOException e) {
+			LOG.error("AuthConnectionFail: ", e);
+			throw new IOException(e);
+		} finally {
+			httpPost.releaseConnection();
+		}
 	}
 	
 	private void loadNotebookAuthFromPlatform(UserInfoBean infoUser, String oauth2token) {
@@ -235,7 +278,7 @@ public class OnesaitplatformRealm extends AuthorizingRealm {
 
 			httpGet.addHeader("Authorization", oauth2token);
 			httpGet.addHeader("Connection", "close");
-			LOG.info("Token: " + oauth2token);
+			LOG.debug("Token: " + oauth2token);
 			
 			List<NotebookInfoBean> lnib = new ArrayList<>();
 			try {
@@ -266,29 +309,31 @@ public class OnesaitplatformRealm extends AuthorizingRealm {
 			LOG.info("\n\nPermissions for user: " + infoUser.getPrincipal() + "\n");
 			for(NotebookInfoBean nib : lnib){
 				String idzep = nib.getIdzep();
-				if (nib.getAccessType() == null) {
-					if (nib.isPublic()) {
-						permission = NotePermissions.READ;
+				if (nib.getAccessType() != null) { //Skip null permission
+					if (nib.getAccessType() == null) {
+						if (nib.isPublic()) {
+							permission = NotePermissions.READ;
+						}
 					}
+					
+					switch (nib.getAccessType()) {
+						case RUN_ACCESSTYPE:
+							permission = NotePermissions.RUN;
+							break;
+						case READ_ACCESSTYPE:
+							permission = NotePermissions.READ;
+							break;
+						case EDIT_ACCESSTYPE:
+							permission = NotePermissions.OWNER;
+							break;
+						default:
+							permission = NotePermissions.READ;
+							break;
+					}
+					
+					notePermissions.put(idzep, permission);
+					LOG.info("Note: " + idzep + " - " + permission.toString());
 				}
-				
-				switch (nib.getAccessType()) {
-					case RUN_ACCESSTYPE:
-						permission = NotePermissions.RUN;
-						break;
-					case READ_ACCESSTYPE:
-						permission = NotePermissions.READ;
-						break;
-					case EDIT_ACCESSTYPE:
-						permission = NotePermissions.OWNER;
-						break;
-					default:
-						permission = NotePermissions.READ;
-						break;
-				}
-				
-				notePermissions.put(idzep, permission);
-				LOG.info("Note: " + idzep + " - " + permission.toString());
 				removeUserFromPermissions(idzep, infoUser.getPrincipal());
 			}
 			
@@ -298,31 +343,34 @@ public class OnesaitplatformRealm extends AuthorizingRealm {
 			
 			for (String noteId : noteManager.getNotesInfo().keySet()) {
 				LOG.info("NoteId: " + noteId);
+				
+				initPermissions(noteId);
+				
 				if (notePermissions.keySet().contains(noteId)) {
 					switch (notePermissions.get(noteId)) {
 						case RUN:
 							Set<String> runners = authorizationService.getRunners(noteId);
 							runners.add(infoUser.getPrincipal());
 							authorizationService.setRunners(noteId, runners, true);
-							LOG.info("\nPost Runners: " + runners);
+							LOG.debug("\nPost Runners: " + runners);
 							break;
 						case READ:
 							Set<String> readers = authorizationService.getReaders(noteId);
 							readers.add(infoUser.getPrincipal());
 							authorizationService.setReaders(noteId, readers, true);
-							LOG.info("\nPost Readers: " + readers);
+							LOG.debug("\nPost Readers: " + readers);
 							break;
 						case OWNER:
 							Set<String> owners = authorizationService.getOwners(noteId);
 							owners.add(infoUser.getPrincipal());
 							authorizationService.setOwners(noteId, owners, true);
-							LOG.info("\nPost Owners: " + owners);
+							LOG.debug("\nPost Owners: " + owners);
 							break;
 						case EDIT:
 							Set<String> writers = authorizationService.getWriters(noteId);
 							writers.add(infoUser.getPrincipal());
 							authorizationService.setWriters(noteId, writers, true);
-							LOG.info("\nPost Writers: " + writers);
+							LOG.debug("\nPost Writers: " + writers);
 							break;
 					}
 				}
@@ -379,6 +427,32 @@ public class OnesaitplatformRealm extends AuthorizingRealm {
 		}
 		if (ownersCheck) {
 			authorizationService.setOwners(noteId, owners, true);
+		}
+	}
+	
+	private void initPermissions(String noteId) throws IOException {
+		Set<String> runners = authorizationService.getRunners(noteId);
+		if (!runners.contains(ADMIN_USER)) {
+			runners.add(ADMIN_USER);
+			authorizationService.setRunners(noteId, runners, true);
+		}
+		
+		Set<String> readers = authorizationService.getReaders(noteId);
+		if (!readers.contains(ADMIN_USER)) {
+			readers.add(ADMIN_USER);
+			authorizationService.setReaders(noteId, readers, true);
+		}
+		
+		Set<String> owners = authorizationService.getOwners(noteId);
+		if (!owners.contains(ADMIN_USER)) {
+			owners.add(ADMIN_USER);
+			authorizationService.setOwners(noteId, owners, true);
+		}
+		
+		Set<String> writers = authorizationService.getWriters(noteId);
+		if (!writers.contains(ADMIN_USER)) {
+			writers.add(ADMIN_USER);
+			authorizationService.setWriters(noteId, writers, true);
 		}
 	}
 

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,8 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-
-import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -63,6 +61,7 @@ import com.minsait.onesait.platform.controlpanel.rest.management.client.model.Cl
 import com.minsait.onesait.platform.controlpanel.rest.management.model.ErrorValidationResponse;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.config.model.MasterDeviceToken;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -72,15 +71,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-
-
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("api/devices")
 @CrossOrigin(origins = "*")
 @Tag(name = "Client Platform Management")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
-	@ApiResponse(responseCode = "500", description = "Internal server error"), @ApiResponse(responseCode = "403", description = "Forbidden") })
+		@ApiResponse(responseCode = "500", description = "Internal server error"),
+		@ApiResponse(responseCode = "403", description = "Forbidden") })
 @Deprecated
 public class DevicesManagementController {
 
@@ -104,9 +103,9 @@ public class DevicesManagementController {
 	@Autowired
 	private OntologyService ontologyService;
 
-	@Operation(summary="Get all devices")
+	@Operation(summary = "Get all devices")
 	@GetMapping
-	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK", content=@Content(schema=@Schema(implementation=ClientPlatformDTO[].class))))
+	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = ClientPlatformDTO[].class))))
 	@Deprecated
 	public ResponseEntity<Object> getAllDevices() {
 
@@ -127,13 +126,14 @@ public class DevicesManagementController {
 		return ResponseEntity.ok(returnlist);
 	}
 
-	@Operation(summary="Get device by id")
+	@Operation(summary = "Get device by id")
 	@GetMapping("/{identification}")
-	@ApiResponses({ @ApiResponse(responseCode = "200", description = "OK", content=@Content(schema=@Schema(implementation=ClientPlatformDTO.class))),
-		@ApiResponse(responseCode = "404", description = "Not found") })
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = ClientPlatformDTO.class))),
+			@ApiResponse(responseCode = "404", description = "Not found") })
 	@Deprecated
 	public ResponseEntity<Object> getDeviceByID(
-			@Parameter(description= "identification  ", required = true) @PathVariable("identification") String identification) {
+			@Parameter(description = "identification  ", required = true) @PathVariable("identification") String identification) {
 		final ClientPlatform clientPlatform = clientPlatformService.getByIdentification(identification);
 		if (clientPlatform == null) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
@@ -146,9 +146,9 @@ public class DevicesManagementController {
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
 	}
 
-	@Operation(summary="Create new device")
+	@Operation(summary = "Create new device")
 	@PostMapping
-	@ApiResponses(@ApiResponse(responseCode = "201", description = "Default token", content=@Content(schema=@Schema(implementation=String.class))))
+	@ApiResponses(@ApiResponse(responseCode = "201", description = "Default token", content = @Content(schema = @Schema(implementation = String.class))))
 	@Deprecated
 	public ResponseEntity<?> createNewDevice(@Valid @RequestBody ClientPlatformCreate clientPlatformCreate,
 			Errors errors) {
@@ -203,9 +203,9 @@ public class DevicesManagementController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(token.getTokenName());
 	}
 
-	@Operation(summary="Update clientplatform")
+	@Operation(summary = "Update clientplatform")
 	@PutMapping
-	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK", content=@Content(schema=@Schema(implementation=String.class))))
+	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = String.class))))
 	@Deprecated
 	public ResponseEntity<?> updateClientplatform(@Valid @RequestBody ClientPlatformCreate clientPlatform,
 			Errors errors) {
@@ -283,8 +283,8 @@ public class DevicesManagementController {
 	@GetMapping(value = "/validate/device/{identification}/token/{token}")
 	@Deprecated
 	public ResponseEntity<?> validate(
-			@Parameter(description= "identification  ", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "Token", required = true) @PathVariable(name = "token") String token) {
+			@Parameter(description = "identification  ", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Token", required = true) @PathVariable(name = "token") String token) {
 
 		try {
 			final ClientPlatform cp = clientPlatformService.getByIdentification(identification);
@@ -325,10 +325,11 @@ public class DevicesManagementController {
 		} else {
 			final List<Token> tokens = tokenService.getTokens(clientPlatform);
 			if (tokens != null && !tokens.isEmpty()) {
-				return ResponseEntity.ok().body(tokens.stream()
-						.map(t -> TokenDTO.builder().id(t.getId()).token(t.getTokenName()).active(t.isActive())
-								.tenant(multitenancyService.getMasterDeviceToken(t.getTokenName()).getTenant()).build())
-						.collect(Collectors.toList()));
+				return ResponseEntity.ok().body(tokens.stream().map(t -> {
+					final MasterDeviceToken mToken = multitenancyService.getMasterDeviceToken(t.getTokenName());
+					return TokenDTO.builder().id(t.getId()).token(t.getTokenName()).active(t.isActive())
+							.tenant(mToken != null ? mToken.getTenant() : null).build();
+				}).collect(Collectors.toList()));
 			}
 			return ResponseEntity.ok().build();
 		}

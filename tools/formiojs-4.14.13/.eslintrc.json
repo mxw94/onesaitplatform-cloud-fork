@@ -23,7 +23,7 @@
         "ignoreStrings": true
       }
     ],
-    "max-statements": [2, 80],
+    "max-statements": [2, 200],
     "max-depth": [2, 10],
     "no-console": "off",
     "no-prototype-builtins": "off",

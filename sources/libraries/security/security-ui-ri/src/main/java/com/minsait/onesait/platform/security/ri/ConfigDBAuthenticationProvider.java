@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,6 +27,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -54,6 +55,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @ConditionalOnExpression("'${onesaitplatform.authentication.provider}' == 'cas' or '${onesaitplatform.authentication.provider}' == 'configdb' or '${onesaitplatform.authentication.provider}' == 'saml'")
 @Qualifier("configDBAuthenticationProvider")
+@Lazy(value = false)
 public class ConfigDBAuthenticationProvider implements AuthenticationProvider {
 
 	@Autowired
@@ -137,7 +139,7 @@ public class ConfigDBAuthenticationProvider implements AuthenticationProvider {
 		publishSuccess(auth);
 		if (log.isDebugEnabled()) {
 			log.debug("End configDB authentication, time: {}", System.currentTimeMillis() - start);
-		}		
+		}
 		return auth;
 	}
 
@@ -166,7 +168,6 @@ public class ConfigDBAuthenticationProvider implements AuthenticationProvider {
 		applicationEventPublisher.publishEvent(new AuthenticationFailureBadCredentialsEvent(auth,
 				new BadCredentialsException("Authentication failed. Password incorrect for " + user.getUserId())));
 	}
-
 
 	private MasterUserParent resetFailedAttemp(MasterUserLazy masterUser) {
 

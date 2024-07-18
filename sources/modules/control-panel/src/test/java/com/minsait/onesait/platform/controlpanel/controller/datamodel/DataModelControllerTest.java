@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,7 +23,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.ArrayList;
 import java.util.List;
 
-import org.hibernate.PersistentObjectException;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -61,10 +60,10 @@ public class DataModelControllerTest {
 	@Test
 	public void given_ThereAreTwoDataModels_When_TheyHaveToBeListedWithoutFilters_Then_AllOfThemAreListed()
 			throws Exception {
-		DataModel dm1 = new DataModel();
-		DataModel dm2 = new DataModel();
+		final DataModel dm1 = new DataModel();
+		final DataModel dm2 = new DataModel();
 
-		List<DataModel> allDataModels = new ArrayList<DataModel>(2);
+		final List<DataModel> allDataModels = new ArrayList<DataModel>(2);
 		allDataModels.add(dm1);
 		allDataModels.add(dm2);
 
@@ -78,12 +77,12 @@ public class DataModelControllerTest {
 	@Test
 	public void given_ThereIsOneDataModel_When_TheCorrectIdIsProvidedToShow_Then_TheDetailsOfTheDataModelIsShown()
 			throws Exception {
-		String userId = "administrator";
-		User user = new User();
+		final String userId = "administrator";
+		final User user = new User();
 		user.setUserId(userId);
 
-		DataModel dm = new DataModel();
-		String id = "1";
+		final DataModel dm = new DataModel();
+		final String id = "1";
 		dm.setId(id);
 		dm.setUser(user);
 
@@ -98,7 +97,7 @@ public class DataModelControllerTest {
 	@Test
 	public void given_ThereIsOneDataModel_When_AnInvalidIdIsProvidedToShow_Then_ItShowsView404() throws Exception {
 
-		String id = "1";
+		final String id = "1";
 
 		given(dataModelService.getDataModelById(id)).willReturn(null);
 
@@ -107,11 +106,11 @@ public class DataModelControllerTest {
 
 	@Test
 	public void given_ThereIsOneDataModel_When_ErrorInDataBase_Then_ItIsRedirectedToList() throws Exception {
-		DataModel dm = new DataModel();
-		String id = "1";
+		final DataModel dm = new DataModel();
+		final String id = "1";
 		dm.setId(id);
 
-		doThrow(new PersistentObjectException("Any Database Error")).when(dataModelService).getDataModelById(id);
+		doThrow(new RuntimeException("Any Database Error")).when(dataModelService).getDataModelById(id);
 
 		mockMvc.perform(get("/datamodels/show/" + id)).andExpect(view().name("datamodels/list"));
 	}

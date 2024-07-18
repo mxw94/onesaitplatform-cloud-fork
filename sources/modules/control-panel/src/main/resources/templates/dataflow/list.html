@@ -41,6 +41,7 @@
 		<script th:inline="javascript">
 			//<![CDATA[
 
+			var dataflowpath = [[@{/dataflow}]];
 			var version = /*[[${dataflowVersion}]]*/ '';
 			var microDisabled = version=="3.3.0"?"disabled":"";
 			var instanceName = /*[[${instance}]]*/ 'Default';
@@ -48,6 +49,7 @@
 			var cancelBtn = [[#{gen.cancelBtn}]];
 			var confirmBtn = [[#{gen.confirmBtn}]];
 			var deleteBtn = [[#{gen.deleteBtn}]];
+			var duplicateName = [[#{dataflow.duplicate.name}]];
 
 			function navigateUrl(url,reload){
 				if(reload){
@@ -69,7 +71,7 @@
 				    '<form action="" class="formName">' +
 					    '<div class="form-group">' +
 					    	'<label>Pipeline name</label>' +
-					    	'<input class="col-md-12 form-control " placeholder="Insert pipeline name here" type=text id="newPipeline" pattern="[a-zA-Z0-9_-]+" required></input>' +
+					    	'<input class="col-md-12 form-control " placeholder="Insert pipeline name here" type=text id="newPipeline" pattern="[a-zA-Z0-9_\\-]+" required></input>' +
 				    	'</div>' +
 				    	'<div class="form-group">' +
 					    	'<label>Pipeline type</label>' +
@@ -95,6 +97,9 @@
 								
 								if ([[${appId}]]!=null){
 									window.location.href = "/controlpanel/projects/update/" + [[${appId}]];
+								}
+								if ([[${appWizardId}]]!=null){
+									window.location.href = "/controlpanel/projects/createwizard/";
 								}
 								
 							} //GENERIC CLOSE.
@@ -134,15 +139,12 @@
 				    },
 				    contentType: "application/json",
 				    data: JSON.stringify(data),
-					url:"pipeline"
+					url: dataflowpath + "/pipeline"
 				}).done(function(data) {
 					localStorage.setItem("reload","true");
 					window.location.href = "/controlpanel/dataflow/app/collector/pipeline/" + data;
 				}).fail(function(e){
-					$.alert({
-						title: 'Error requesting new Dataflow',
-					    content: "Response message: " + e.responseText
-					});
+					toastr.error(messagesForms.operations.genOpError,duplicateName);
 				})
 			}
 
@@ -183,7 +185,7 @@
 						[csrf_header]: csrf_value
 				    },
 				    contentType: "application/json",
-					url:"pipeline/"+id
+					url: dataflowpath + "/pipeline/" + id
 				}).done(function(data){
 					window.location.reload();
 				}).fail(function(e){
@@ -232,7 +234,7 @@
 						[csrf_header]: csrf_value
 				    },
 				    contentType: "application/json",
-					url:"pipeline/hardDelete/"+id
+					url: dataflowpath + "/pipeline/hardDelete/" + id
 				}).done(function(data){
 					window.location.reload();
 				}).fail(function(e){
@@ -296,16 +298,13 @@
 						[csrf_header]: csrf_value
 				    },
 				    data: { identificationFrom : identificationFrom, identificationTo : identificationTo },
-					url:"pipeline/clone",
+					url: dataflowpath + "/pipeline/clone",
 					async: true,
 					dataType:"text",
 				}).done(function(data) {
 					window.location.href = "/controlpanel/dataflow/app/collector/pipeline/" + data;
 				}).fail(function(e){
-					$.alert({
-						title: 'Error requesting cloning Dataflow',
-					    content: "Response message: " + e.responseText
-					});
+					toastr.error(messagesForms.operations.genOpError,duplicateName);
 				})
 			}
 
@@ -366,16 +365,13 @@
 				    },
 				    data: {"id": id, "newIdentification": pipelineNewName},
 				    async: true,
-					url:"pipeline/rename",
+					url: dataflowpath + "/pipeline/rename",
 					dataType:"text",
 				}).done(function(data) {
 					localStorage.setItem("reload","true");
 					window.location.reload();
 				}).fail(function(e){
-					$.alert({
-						title: 'Error requesting renaming Dataflow',
-					    content: "Response message: " + e.responseText
-					});
+					toastr.error(messagesForms.operations.genOpError,duplicateName);
 				})
 			}
 
@@ -391,14 +387,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -464,6 +460,7 @@
 								<div class="pull-right btn-title-group">
 									<span type="button" class="btn btn-outline blue dialog btn-no-border tooltips" id='startPipelines' th:title="#{dataflow.start.selected}" ><i class="la fa-play font-hg"></i></span>
 									<span type="button" class="btn btn-outline blue dialog btn-no-border tooltips" id='stopPipelines' th:title="#{dataflow.stop.selected}" ><i class="la fa-stop fa-1 font-hg"></i></span>
+									<span type="button" th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="btn btn-outline blue dialog btn-no-border tooltips" id='duplicatePipelines' th:title="#{dataflow.duplicate.selected}" ><i class="la fa-copy font-hg"></i></span>
 									<a th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" type="button" class="btn btn-outline blue dialog btn-no-border" href="/controlpanel/dataflow/instances" th:text="#{dataflow.instances.management}"> Instances</a>
 									<div class="pull-right btn-group" id="divcreate" style="margin-left:30px;">
 										<button type="button" class="btn btn-primary button-plus-create" onclick="showCreatePipelineDialog()" ><a><i class="icon-new" style="color:white;"></i></a></button>
@@ -515,7 +512,7 @@
 													</div>
 												</div>
 												<!-- VERSIONING -->
-												<th:block th:include="versioning/fragments/form-commit-special"></th:block>
+												<th:block th:insert="~{versioning/fragments/form-commit-special}"></th:block>
 
 												<!-- DATATABLE DANDELION CONF. -->
 												<table id="pipelines" class="table table-hover table-striped" dt:table="true" dt:paginationtype="full">
@@ -628,7 +625,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -767,7 +764,20 @@
 		    });
 		    navigateUrl('/controlpanel/dataflow/list');
 		});
-	
+
+		$('#duplicatePipelines').on('click', function(e) {
+
+    		var table = $('#pipelines').DataTable();
+    		var pipelines_selected  = table.rows({ selected: true }).data();
+			var names_pipelines_selected = [];
+			$.each(pipelines_selected, function(index, rowId){
+		       var name = rowId[2].match(/>(.*)</).pop();
+		       names_pipelines_selected.push(name);
+		    });
+			var elements = names_pipelines_selected.join("&pipelines=");
+   			navigateUrl('/controlpanel/dataflow/instances/duplicates/pipelines?pipelines='+ elements, true);
+		});
+
 		//$('#column_toggler').find("input[type='checkbox']").prop('checked', true);  
 		
 	 
@@ -809,6 +819,9 @@
 		$("#contenedor-tabla-outside").removeClass("hidden");
 
 		if ([[${appId}]]!=null){
+			showCreatePipelineDialog();
+		}
+		if ([[${appWizardId}]]!=null){
 			showCreatePipelineDialog();
 		}
 		 $('#column_toggler').find("input[type='checkbox']").prop('checked', true);

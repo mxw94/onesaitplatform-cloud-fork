@@ -44,7 +44,7 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"
+		<div th:insert="~{fragments/header::#headerFragment}"
 			class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
@@ -52,7 +52,7 @@
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -85,7 +85,7 @@
 					<input th:if="${kafkaClusterConnection.id} != null" type="hidden" name="action" th:value="@{/kafka/cluster/update/}" /> 
 					<input th:if="${kafkaClusterConnection.id} != null" type="hidden" name="_method" value="PUT" />
 					<input type="hidden" name="id" th:value="${kafkaClusterConnection.id}"/>
-					<th:block th:include="versioning/fragments/form-commit"></th:block>
+					<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 				
 					<div id="header">
 						<div class="row pageCreateHeader">
@@ -216,7 +216,7 @@
 	</div>
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}" ></script>

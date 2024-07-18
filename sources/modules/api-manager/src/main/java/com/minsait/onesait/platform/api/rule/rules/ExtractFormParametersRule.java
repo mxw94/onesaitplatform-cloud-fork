@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,9 +19,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
-import org.apache.commons.fileupload.servlet.ServletFileUpload;
+import org.apache.commons.fileupload2.jakarta.JakartaServletFileUpload;
 import org.jeasy.rules.annotation.Action;
 import org.jeasy.rules.annotation.Condition;
 import org.jeasy.rules.annotation.Priority;
@@ -51,7 +51,7 @@ public class ExtractFormParametersRule {
 	public boolean processRequest(Facts facts) {
 		final Map<String, Object> data = facts.get(RuleManager.FACTS);
 		final HttpServletRequest request = (HttpServletRequest) data.get(ApiServiceInterface.REQUEST);
-		return ServletFileUpload.isMultipartContent(request);
+		return JakartaServletFileUpload.isMultipartContent(request);
 	}
 
 	@Action

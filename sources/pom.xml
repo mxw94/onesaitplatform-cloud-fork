@@ -7,36 +7,34 @@
 	<artifactId>onesaitplatform-parent</artifactId>
 	<version>${revision}</version>
 	<packaging>pom</packaging>
-
 	<name>onesaitplatform-parent</name>
 	<description>onesait Platform is the Digital Platform of Minsait, aka Open Platform</description>
-
 	<properties>
-
-		<revision>5.3.0-ce</revision>
+		<revision>6.0.2-vegas</revision>
 		<docker.image.username>onesaitplatform</docker.image.username>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-
 		<java.version>17</java.version>
 		<!-- para solucionar problema JDK>8 https://bugs.java.com/bugdatabase/view_bug.do?bug_id=8212636-->
 		<!--con Java 8 no funciona esta propiedad, la ccomentamos de momento hasta que pasemos a Java 17 -->
 		<maven.compiler.release>17</maven.compiler.release>
 		<maven.compiler.source>17</maven.compiler.source>
 		<maven.compiler.target>17</maven.compiler.target>
-
-		<commons-io.version>2.4</commons-io.version>
-		<javafaker.version>0.14</javafaker.version>
-		<spring-boot.version>2.7.15</spring-boot.version>
-		<aspectj.version>1.9.8</aspectj.version>
-		
-		<spring-boot-admin-server.version>2.6.2</spring-boot-admin-server.version>
-		<spring-boot-admin-starter-client.version>2.6.2</spring-boot-admin-starter-client.version>
-		<httpclient.version>4.5.2</httpclient.version>
+		<commons-io.version>2.15.1</commons-io.version>
+		<javafaker.version>1.0.2</javafaker.version>
+		<spring-boot.version>3.2.2</spring-boot.version>
+		<aspectj.version>1.9.21</aspectj.version>
+		<spring-boot-admin-server.version>3.2.2</spring-boot-admin-server.version>
+		<spring-boot-admin-starter-client.version>3.2.2</spring-boot-admin-starter-client.version>
+		<apache.httpclient5.version>5.2</apache.httpclient5.version>
+		<apache.httpclient4.version>4.5.14</apache.httpclient4.version>
 		<docker-spotify.version>1.0.0</docker-spotify.version>
-		<springfox-swagger2.version>2.8.0</springfox-swagger2.version>
-		<org.json.version>20190722</org.json.version>
-
+		<org.json.version>20240303</org.json.version>
+		<jackson.version>2.16.1</jackson.version>
+		<jaxrs-swagger.version>1.6.13</jaxrs-swagger.version>
+		<swagger.annotations.version>2.2.20</swagger.annotations.version>
+		<swagger-parser-v3.version>2.1.20</swagger-parser-v3.version>
+		<swagger.springboot.version>2.0.2</swagger.springboot.version>
 		<!--LICENSE INFO -->
 		<license.dir>${basedir}</license.dir>
 		<project.name>onesait Platform</project.name>
@@ -48,20 +46,18 @@
 		<maven.install>2.5.2</maven.install>
 		<jsqlparser.version>4.6</jsqlparser.version>
 		<sql-to-mongo.version>5.0.1</sql-to-mongo.version>
-		<mongo-driver.version>4.3.1</mongo-driver.version>
+		<mongo-driver.version>5.0.0</mongo-driver.version>
 		<mockito.version>2.22.0</mockito.version>
-		<tika.version>1.20</tika.version>
+		<tika.version>2.9.1</tika.version>
 		<onesaitplatform.quartzURL>jdbc:mysql://localhost:3306/onesaitplatform_scheduler?useUnicode=true&amp;characterEncoding=UTF-8&amp;allowMultiQueries=true&amp;useSSL=false&amp;autoReconnect=true</onesaitplatform.quartzURL>
 		<onesaitplatform.client.version>3.2.0-RELEASE</onesaitplatform.client.version>
 		<hazelcast-client.version>3.12.12</hazelcast-client.version>
 		<hazelcast.zookeeper.version>4.0.2</hazelcast.zookeeper.version>
 		<hazelcast.version>5.1.3</hazelcast.version>
-		<curator.version>5.4.0</curator.version>
-		<jasypt.version>2.0.0</jasypt.version>
-		<saml2.version>1.0.3.RELEASE</saml2.version>
-		<gson.version>2.8.5</gson.version>
+		<curator.version>5.6.0</curator.version>
+		<jasypt.version>3.0.5</jasypt.version>
+		<gson.version>2.10.1</gson.version>
 		<joda.version>2.10</joda.version>
-
 		<jaspersoft.ws.version>1.0.1</jaspersoft.ws.version>
 		<postgresql.version>42.2.8</postgresql.version>
 		<mariadb.version>2.4.3</mariadb.version>
@@ -69,49 +65,47 @@
 		<mysql.driver.version>8.0.18</mysql.driver.version>
 		<oracle.version>11.2.0.4</oracle.version>
 		<guava.version>18.0</guava.version>
-		<log4j-api.version>2.8</log4j-api.version>
+		<log4j-api.version>2.23.0</log4j-api.version>
 		<spring.security.oauth.version>2.5.2.RELEASE</spring.security.oauth.version>
 		<spring.security.oauth-autoconfigure.version>2.6.7</spring.security.oauth-autoconfigure.version>
 		<minio.version>7.1.4</minio.version> <!-- Versiones 8+ son incompatibles con la version actual de Hazelcast -->
-		<json-ld.version>1.3.3</json-ld.version>
-		<snakeyaml.version>1.30</snakeyaml.version>
+		<json-ld.version>1.4.0</json-ld.version>
+		<snakeyaml.version>2.2</snakeyaml.version>
 		<thymeleaf-extras-springsecurity4.version>3.0.4.RELEASE</thymeleaf-extras-springsecurity4.version>
 		<nashorn.version>15.4</nashorn.version>
-        <h2.version>2.2.224</h2.version>		
+		<camunda.restapi.version>7.20.2</camunda.restapi.version>
+		<h2.version>2.2.224</h2.version>
 		<dependency.check.version>8.4.0</dependency.check.version>
 		<properties.maven.version>1.0.0</properties.maven.version>
+		<jolokia.version>2.0.1</jolokia.version>
+		<eclipselink.version>4.0.2</eclipselink.version>
 	</properties>
-
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
 				<groupId>org.zalando</groupId>
 				<artifactId>logbook-spring-boot-starter</artifactId>
-				<version>2.14.0</version>
+				<version>3.7.2</version>
 			</dependency>
 			<dependency>
 				<groupId>com.fasterxml.jackson.dataformat</groupId>
 				<artifactId>jackson-dataformat-yaml</artifactId>
-				<version>2.13.2</version>
+				<version>${jackson.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>com.fasterxml.jackson.core</groupId>
 				<artifactId>jackson-databind</artifactId>
-				<version>2.13.2</version>
+				<version>${jackson.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>com.fasterxml.jackson.core</groupId>
 				<artifactId>jackson-annotations</artifactId>
-				<version>2.13.2</version>
+				<version>${jackson.version}</version>
 			</dependency>
-
-
-
-
 			<dependency>
 				<groupId>com.fasterxml.jackson.core</groupId>
 				<artifactId>jackson-core</artifactId>
-				<version>2.13.2</version>
+				<version>${jackson.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.yaml</groupId>
@@ -123,22 +117,17 @@
 				<artifactId>onesaitplatform-plugin-interfaces</artifactId>
 				<version>${project.version}</version>
 			</dependency>
-
-
 			<!-- https://mvnrepository.com/artifact/org.mongodb/mongodb-driver-sync -->
 			<dependency>
 				<groupId>org.mongodb</groupId>
 				<artifactId>mongodb-driver-sync</artifactId>
 				<version>${mongo-driver.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>org.mongodb</groupId>
 				<artifactId>mongodb-driver-core</artifactId>
 				<version>${mongo-driver.version}</version>
 			</dependency>
-
-
 			<dependency>
 				<groupId>org.mongodb</groupId>
 				<artifactId>bson</artifactId>
@@ -188,48 +177,45 @@
 				<scope>test</scope>
 			</dependency>
 			<dependency>
-				<groupId>io.springfox</groupId>
-				<artifactId>springfox-swagger2</artifactId>
-				<version>${springfox-swagger2.version}</version>
+				<groupId>io.swagger</groupId>
+				<artifactId>swagger-jaxrs</artifactId>
+				<version>${jaxrs-swagger.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>io.springfox</groupId>
-				<artifactId>springfox-swagger-ui</artifactId>
-				<version>${springfox-swagger2.version}</version>
+				<groupId>io.swagger.parser.v3</groupId>
+				<artifactId>swagger-parser</artifactId>
+				<version>${swagger-parser-v3.version}</version>
 			</dependency>
-
-
-
+			<dependency>
+				<groupId>io.swagger.core.v3</groupId>
+				<artifactId>swagger-annotations</artifactId>
+				<version>${swagger.annotations.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springdoc</groupId>
+				<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+				<version>${swagger.springboot.version}</version>
+			</dependency>
 			<dependency>
 				<groupId>com.spotify</groupId>
 				<artifactId>docker-maven-plugin</artifactId>
 				<version>${docker-spotify.version}</version>
 			</dependency>
-
-			<dependency>
-				<groupId>commons-logging</groupId>
-				<artifactId>commons-logging</artifactId>
-				<version>1.2</version>
-			</dependency>
-
 			<dependency>
 				<groupId>org.apache.tika</groupId>
 				<artifactId>tika-core</artifactId>
 				<version>${tika.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>com.google.code.gson</groupId>
 				<artifactId>gson</artifactId>
 				<version>${gson.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>org.mockito</groupId>
 				<artifactId>mockito-core</artifactId>
 				<version>${mockito.version}</version>
 			</dependency>
-
 			<!-- Zookeeper SPI -->
 			<dependency>
 				<groupId>org.apache.curator</groupId>
@@ -246,7 +232,6 @@
 				<artifactId>hazelcast-zookeeper</artifactId>
 				<version>${hazelcast.zookeeper.version}</version>
 			</dependency>
-
 			<!-- Hazelcast -->
 			<dependency>
 				<groupId>com.hazelcast</groupId>
@@ -263,22 +248,12 @@
 				<artifactId>hazelcast-client</artifactId>
 				<version>${hazelcast-client.version}</version>
 			</dependency>
-
 			<!-- Jasypt encription -->
 			<dependency>
 				<groupId>com.github.ulisesbocchio</groupId>
 				<artifactId>jasypt-spring-boot-starter</artifactId>
 				<version>${jasypt.version}</version>
 			</dependency>
-
-			<dependency>
-				<groupId>org.springframework.security.extensions</groupId>
-				<artifactId>spring-security-saml2-core</artifactId>
-				<version>${saml2.version}</version>
-			</dependency>
-
-
-
 			<dependency>
 				<groupId>commons-io</groupId>
 				<artifactId>commons-io</artifactId>
@@ -289,62 +264,83 @@
 				<artifactId>jaspersoft-webservices-dataadapter</artifactId>
 				<version>${jaspersoft.ws.version}</version>
 			</dependency>
-
 			<!-- Persistence external dependencies -->
 			<dependency>
 				<groupId>org.postgresql</groupId>
 				<artifactId>postgresql</artifactId>
 				<version>${postgresql.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>org.mariadb.jdbc</groupId>
 				<artifactId>mariadb-java-client</artifactId>
 				<version>${mariadb.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>com.microsoft.sqlserver</groupId>
 				<artifactId>mssql-jdbc</artifactId>
 				<version>${sqlserver.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>com.oracle</groupId>
 				<artifactId>ojdbc6</artifactId>
 				<version>${oracle.version}</version>
 			</dependency>
-
 			<!-- minio -->
 			<dependency>
 				<groupId>io.minio</groupId>
 				<artifactId>minio</artifactId>
 				<version>${minio.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>com.apicatalog</groupId>
 				<artifactId>titanium-json-ld</artifactId>
 				<version>${json-ld.version}</version>
 			</dependency>
-
 			<dependency>
-    			<groupId>org.openjdk.nashorn</groupId>
-    			<artifactId>nashorn-core</artifactId>
-    			<version>${nashorn.version}</version>
+				<groupId>org.openjdk.nashorn</groupId>
+				<artifactId>nashorn-core</artifactId>
+				<version>${nashorn.version}</version>
 			</dependency>
-            
-            <!-- H2 dependency check internal database -->
-            <dependency>
-                <groupId>com.h2database</groupId>
-                <artifactId>h2</artifactId>
-                <version>${h2.version}</version>
-            </dependency>
-
-
+			<!-- H2 dependency check internal database -->
+			<dependency>
+				<groupId>com.h2database</groupId>
+				<artifactId>h2</artifactId>
+				<version>${h2.version}</version>
+			</dependency>
+			<!--Spring boot 3 -->
+			<dependency>
+				<groupId>org.apache.httpcomponents.client5</groupId>
+				<artifactId>httpclient5</artifactId>
+				<version>${apache.httpclient5.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.httpcomponents</groupId>
+				<artifactId>httpclient</artifactId>
+				<version>${apache.httpclient4.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.jolokia</groupId>
+				<artifactId>jolokia-support-spring</artifactId>
+				<version>${jolokia.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.eclipse.persistence</groupId>
+				<artifactId>org.eclipse.persistence.jpa</artifactId>
+				<version>${eclipselink.version}</version>
+			</dependency>
+			<!-- H2 dependency check internal database -->
+			<dependency>
+				<groupId>com.h2database</groupId>
+				<artifactId>h2</artifactId>
+				<version>${h2.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.camunda.community</groupId>
+				<artifactId>camunda-engine-rest-client-openapi-springboot</artifactId>
+				<version>${camunda.restapi.version}</version>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
-
 	<repositories>
 		<repository>
 			<id>onesait platform releases</id>
@@ -355,9 +351,9 @@
 			<url>https://nexus.onesaitplatform.com/nexus/repository/snapshots/</url>
 		</repository>
 		<repository>
-            <id>mavencentral</id>
-            <url>https://repo.spring.io/milestone</url>
-        </repository>
+			<id>mavencentral</id>
+			<url>https://repo.spring.io/milestone</url>
+		</repository>
 		<repository>
 			<id>central Maven</id>
 			<url>https://repo1.maven.org</url>
@@ -367,34 +363,28 @@
 			<id>confluent</id>
 			<url>https://packages.confluent.io/maven/</url>
 		</repository>
-
 		<repository>
 			<id>jcenter</id>
 			<url>https://jcenter.bintray.com/</url>
 		</repository>
 	</repositories>
-
 	<modules>
 		<!-- <module>sofia2-springboot-autoconfigure-starter</module> -->
 		<!-- PLUGIN LIBRARIES -->
 		<module>plugins/interfaces</module>
 		<module>plugins/keycloak-onesaitplatform</module>
-
 		<!--LIBRARIES -->
 		<module>libraries/commons</module>
 		<module>libraries/audit</module>
 		<module>libraries/cache</module>
 		<module>libraries/onelog</module>
-
 		<!--SECURITY -->
 		<module>libraries/security/security-ui-ri</module>
 		<module>libraries/security/security-ldap-ri</module>
 		<module>libraries/security/security-oauth2-ri</module>
 		<module>libraries/security/kafka-login</module>
 		<module>libraries/security/spark-auth</module>
-
 		<module>services/nodered-auth-services</module>
-
 		<!--PERSISTENCE -->
 		<module>libraries/persistence/interfaces</module>
 		<module>libraries/persistence/mongodb-impl</module>
@@ -406,30 +396,26 @@
 		<module>libraries/persistence/prestodb-impl</module>
 		<module>libraries/persistence/ai-mindsdb</module>
 		<module>libraries/persistence/nebula-graph</module>
-
 		<!--DIGITAL TWIN -->
 		<module>libraries/digital-twin/digital-twin-library</module>
 		<module>libraries/digital-twin/command-executor-library</module>
 		<!-- module>libraries/digital-twin/sensehat-library</module -->
-
 		<!--CONFIG -->
 		<module>libraries/config/model</module>
 		<module>libraries/config/resources</module>
-
 		<!--ROUTER -->
 		<module>libraries/router/router-client-base</module>
 		<module>libraries/router/router-core</module>
 		<module>libraries/router/router-client-rest</module>
 		<module>libraries/router/advicer-client-rest</module>
 		<module>libraries/binary-repository/</module>
-
 		<!--METRICS -->
 		<module>libraries/metrics/metrics-input</module>
 		<module>libraries/metrics/metrics-aggregator</module>
-
 		<!--PASSWORD ENCRYPTOR -->
 		<module>libraries/pass-encryptor</module>
-
+		<!--QUARTZ-->
+		<module>libraries/planner</module>
 		<!--SERVICES -->
 		<module>services/business-services</module>
 		<module>services/mail-services</module>
@@ -441,7 +427,6 @@
 		<module>services/router/router-services</module>
 		<module>services/router/router-crud</module>
 		<module>services/router/router-digitaltwin</module>
-
 		<!--MODULES -->
 		<module>modules/config-init</module>
 		<module>libraries/iot-broker-plugable</module>
@@ -449,54 +434,54 @@
 		<module>modules/control-panel</module>
 		<module>modules/monitoring-ui</module>
 		<module>modules/api-manager</module>
-		<module>modules/planner</module>
 		<module>modules/semantic-inf-broker</module>
 		<module>modules/audit-router</module>
 		<module>modules/cache-server</module>
 		<module>modules/flow-engine</module>
 		<module>modules/dashboard-engine</module>
 		<module>modules/device-simulator</module>
-		<module>modules/oauth-server</module>
+		<!--<module>modules/oauth-server</module-->
+		<module>modules/bpm-engine</module>
 		<module>modules/digitaltwin-broker</module>
 		<module>modules/rtdb-maintainer</module>
 		<module>modules/rules-engine</module>
-		<module>modules/bpm-engine</module>
 		<module>modules/rest-planner</module>
 		<module>modules/microservices-gateway</module>
 		<module>modules/report-engine</module>
 		<module>modules/serverless-manager</module>
 		<module>modules/analytics-engine-launcher-manager</module>
 		<module>modules/plugin-manager</module>
-
-
 		<!--<module>modules/scripting-engine</module -->
 		<!--<module>modules/streaming-twitter</module> -->
-
 		<!--THEMES -->
 		<module>libraries/themes/onesaitplatform-base-theme</module>
 		<module>libraries/themes/onesaitplatform-iwire-theme</module>
-
 		<!--CONTRIBUTIONS -->
 		<module>libraries/contributions/spring-boot-admin-server-ui-onesaitplatform</module>
 		<module>libraries/contributions/spring-boot-admin-server-ui-login</module>
-
 		<!--<module>modules/scripting-engine</module -->
 		<!--<module>modules/streaming-twitter</module> -->
-
-
 	</modules>
-
 	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<version>3.10.1</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
-				<version>2.6.4</version>
+				<version>3.2.2</version>
 			</plugin>
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>flatten-maven-plugin</artifactId>
-				<version>1.1.0</version>
+				<version>1.6.0</version>
 				<configuration>
 					<updatePomFile>true</updatePomFile>
 					<flattenMode>resolveCiFriendliesOnly</flattenMode>
@@ -518,11 +503,10 @@
 					</execution>
 				</executions>
 			</plugin>
-
 			<plugin>
 				<groupId>com.mycila</groupId>
 				<artifactId>license-maven-plugin</artifactId>
-				<version>3.0</version>
+				<version>4.1</version>
 				<configuration>
 					<header>${license.dir}/LICENSE-code</header>
 					<properties>
@@ -550,12 +534,11 @@
 					</execution>
 				</executions>
 			</plugin>
-
 			<!--as exists com.mycila:license-maven-plugin call this with mvn org.codehaus.mojo:license-maven-plugin:2.0.0:aggregate-add-third-party -->
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>license-maven-plugin</artifactId>
-				<version>2.0.0</version>
+				<version>2.4.0</version>
 				<executions>
 					<execution>
 						<id>default-cli</id>
@@ -581,7 +564,6 @@
 					</execution>
 				</executions>
 			</plugin>
-
 			<plugin>
 				<groupId>com.github.spotbugs</groupId>
 				<artifactId>spotbugs-maven-plugin</artifactId>
@@ -731,20 +713,7 @@
 					</execution>
 				</executions>
 			</plugin>
-    
 		</plugins>
-		
-		<pluginManagement> 
-			<plugins>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-compiler-plugin</artifactId>
-					<version>3.10.1</version>
-				</plugin>
-			</plugins>
-		</pluginManagement>
-
-
 		<resources>
 			<resource>
 				<directory>src/main/resources</directory>
@@ -756,8 +725,6 @@
 			</resource>
 		</resources>
 	</build>
-
-
 	<profiles>
 		<profile>
 			<id>development</id>
@@ -791,7 +758,6 @@
 				<skip.integration.tests>true</skip.integration.tests>
 			</properties>
 		</profile>
-
 		<!-- INI artifacts deployment section -->
 		<profile>
 			<id>releases</id>
@@ -812,7 +778,6 @@
 				</repository>
 			</distributionManagement>
 		</profile>
-
 		<profile>
 			<id>snapshots</id>
 			<activation>
@@ -833,7 +798,6 @@
 			</distributionManagement>
 		</profile>
 		<!-- END artifacts deployment section -->
-
 		<!-- Dashboard Compile Section -->
 		<profile>
 			<id>Windows</id>
@@ -860,15 +824,13 @@
 			</properties>
 		</profile>
 		<!-- En Dashboard Compile Section -->
-
 		<!-- BEGIN: Dependency Check plugin execution control -->
 		<profile>
 			<id>vulscan</id>
 			<activation>
 				<activeByDefault>false</activeByDefault>
 			</activation>
-
-            <!-- Dependency Check plugin -->
+			<!-- Dependency Check plugin -->
 			<build>
 				<plugins>
 					<plugin>
@@ -876,19 +838,19 @@
 						<artifactId>properties-maven-plugin</artifactId>
 						<version>${properties.maven.version}</version>
 						<executions>
-						<execution>
-							<phase>initialize</phase>
+							<execution>
+								<phase>initialize</phase>
 								<goals>
 									<goal>read-project-properties</goal>
 								</goals>
-						</execution>
+							</execution>
 						</executions>
 						<configuration>
-						<files>
-							<file>/usr/share/maven/conf/h2.properties</file>
-						</files>
+							<files>
+								<file>/usr/share/maven/conf/h2.properties</file>
+							</files>
 						</configuration>
-					</plugin>				
+					</plugin>
 					<plugin>
 						<groupId>org.owasp</groupId>
 						<artifactId>dependency-check-maven</artifactId>
@@ -910,7 +872,7 @@
 								<format>CSV</format>
 								<format>JSON</format>
 							</formats>
-							<prettyPrint>true</prettyPrint>							
+							<prettyPrint>true</prettyPrint>
 						</configuration>
 						<executions>
 							<execution>
@@ -922,8 +884,7 @@
 					</plugin>
 				</plugins>
 			</build>
-            <!-- Dependency plugin -->	
-
+			<!-- Dependency plugin -->
 			<reporting>
 				<plugins>
 					<plugin>
@@ -944,11 +905,8 @@
 						</reportSets>
 					</plugin>
 				</plugins>
-			</reporting>					
-
-		</profile>	
-
+			</reporting>
+		</profile>
 		<!-- END: Dependency Check plugin execution control -->
 	</profiles>
-    
 </project>

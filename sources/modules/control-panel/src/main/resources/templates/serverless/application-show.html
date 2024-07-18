@@ -58,14 +58,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -381,8 +381,7 @@
 								</div>
 							</div>
 						</div>
-						<div id="wrapper-environment-fragment" th:include="serverless/fragments/environment-modal">
-						</div>
+						<div id="wrapper-environment-fragment" th:insert="~{serverless/fragments/environment-modal}"></div>
 					</div>
 				</form>
 			</div><!-- END CONTENT BODY -->
@@ -391,7 +390,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -424,7 +423,7 @@
 	<!-- MAIN SCRIPT -->
 	<script type="text/javascript" th:inline="javascript">
 		var appName = [[${app.name}]];
-		var baseUrl = [[@{/ serverless / applications}]];
+		var baseUrl = [[@{/serverless/applications}]];
 		function navigateUrl(url) {window.location.href = url;}
 		// DATATABLES LANGUAJE FROM PROPERTIES.
 		datatable_lang = [[#{datatables_lang}]];
@@ -534,7 +533,10 @@
 				yadcf.exResetAllFilters(oTable);
 			});
 
-
+			$('.tabContainer > .option').click(function () {
+				const target = $(this).find('a')
+				$(target).tab('show');
+			});
 			// ADJUST CSS FOR DATATABLE FILTERS 
 			var filters = $('.dtFilter .yadcf-filter-wrapper .yadcf-filter');
 			var filtersResets = $('.dtFilter .yadcf-filter-wrapper .yadcf-filter-reset-button');
@@ -707,7 +709,7 @@
 		}
 
 
-		var backUrl = [[@{/ serverless / applications /}]];
+		var backUrl = [[@{/serverless/applications/}]];
 		var constants = {
 			deleteApplication: [[#{serverless.application.delete}]],
 			deleteApplicationInfo: [[#{serverless.application.delete.info}]],

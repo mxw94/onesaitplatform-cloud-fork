@@ -51,18 +51,18 @@
 			</div>
 		</div>
 	</div>
-	<div th:if="${deployment.podDTO}!=null">
+	<div th:unless="${#lists.isEmpty(deployment.podsDTO)}">
 		<div class="row main">
 			<div class="col-md-9 col-sm-9 col-xs-9">
 				<div class="form-group">
 					<label class="control-label"><span th:text="#{environment.image}">Image</span> </label>
-					<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${deployment.podDTO.containerList[0].containerImage}"> Image </span>
+					<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${deployment.podsDTO[0].containerList[0].containerImage}"> Image </span>
 				</div>
 			</div>
 			<div class="col-md-3 col-sm-3 col-xs-3">
 				<div class="form-group">
 					<label class="control-label"><span th:text="#{environment.pullpolicy}">Pull Policy</span> </label>
-					<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${deployment.podDTO.containerList[0].containerImagePullPolicy}"> Image </span>
+					<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${deployment.podsDTO[0].containerList[0].containerImagePullPolicy}"> Image </span>
 				</div>
 			</div>
 		</div>
@@ -70,18 +70,18 @@
 			<div class="col-md-6 col-sm-6 col-xs-6">
 				<div class="form-group">
 					<label class="control-label"><span th:text="#{environment.ports}">Ports</span> </label>
-					<div th:each="port: ${deployment.podDTO.containerList[0].containerPorts}">
+					<div th:each="port: ${deployment.podsDTO[0].containerList[0].containerPorts}">
 						<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${port}"> Port Name </span>
-						<span class="form-control-static-block" style="font-size: 10px;" th:text="${deployment.podDTO.containerList[0].containerPorts.get(port)}"> Port </span>
+						<span class="form-control-static-block" style="font-size: 10px;" th:text="${deployment.podsDTO[0].containerList[0].containerPorts.get(port)}"> Port </span>
 					</div>
 				</div>
 			</div>
 			<div class="col-md-6 col-sm-6 col-xs-6">
 				<div class="form-group">
 					<label class="control-label"><span th:text="#{environment.storage}">Storage</span> </label>
-					<div th:each="storage: ${deployment.podDTO.containerList[0].containerStorage}">
+					<div th:each="storage: ${deployment.podsDTO[0].containerList[0].containerStorage}">
 						<span class="sbold" style="font-size: 10px;" th:text="${storage}"> Storage Name </span>
-						<span style="font-size: 10px;" th:text="${deployment.podDTO.containerList[0].containerStorage.get(storage)}"> Dir </span>
+						<span style="font-size: 10px;" th:text="${deployment.podsDTO[0].containerList[0].containerStorage.get(storage)}"> Dir </span>
 					</div>
 				</div>
 			</div>
@@ -91,27 +91,27 @@
 				<div class="form-group">
 					<label class="control-label"><span th:text="#{environment.envvars}">Environment Variables</span> </label>
 					<div class="borderPanel" style="height: 200px; overflow-y: scroll; padding: 5px;">
-						<div th:each="envvar: ${deployment.podDTO.containerList[0].containerEnvVariables}">
+						<div th:each="envvar: ${deployment.podsDTO[0].containerList[0].containerEnvVariables}">
 							<span class="sbold" style="font-size: 12px;" th:text="${envvar}"> Nombre Variable </span>
-							<span style="font-size: 12px;" th:text="${deployment.podDTO.containerList[0].containerEnvVariables.get(envvar)}"> Valor </span>
+							<span style="font-size: 12px;" th:text="${deployment.podsDTO[0].containerList[0].containerEnvVariables.get(envvar)}"> Valor </span>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
 	</div>
-	<div th:if="${deployment.podDTO}==null">
+	<div th:if="${#lists.isEmpty(deployment.podsDTO)}">
 		<div class="row main">
 			<div class="col-md-9 col-sm-9 col-xs-9">
 				<div class="form-group">
 					<label class="control-label"><span th:text="#{environment.image}">Image</span> </label>
-					<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${deployment.podDTOTemplate.containerList[0].containerImage}"> Image </span>
+					<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${deployment.podsDTOTemplate[0].containerList[0].containerImage}"> Image </span>
 				</div>
 			</div>
 			<div class="col-md-3 col-sm-3 col-xs-3">
 				<div class="form-group">
 					<label class="control-label"><span th:text="#{environment.pullpolicy}">Pull Policy</span> </label>
-					<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${deployment.podDTOTemplate.containerList[0].containerImagePullPolicy}"> Image </span>
+					<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${deployment.podsDTOTemplate[0]].containerList[0].containerImagePullPolicy}"> Image </span>
 				</div>
 			</div>
 		</div>
@@ -121,7 +121,7 @@
 					<label class="control-label"><span th:text="#{environment.ports}">Ports</span> </label>
 					<div th:each="port: ${deployment.podDTOTemplate.containerList[0].containerPorts}">
 						<span class="form-control-static-block sbold" style="font-size: 10px;" th:text="${port}"> Port Name </span>
-						<span class="form-control-static-block" style="font-size: 10px;" th:text="${deployment.podDTOTemplate.containerList[0].containerPorts.get(port)}"> Port </span>
+						<span class="form-control-static-block" style="font-size: 10px;" th:text="${deployment.podsDTOTemplate[0].containerList[0].containerPorts.get(port)}"> Port </span>
 					</div>
 				</div>
 			</div>
@@ -130,7 +130,7 @@
 					<label class="control-label"><span th:text="#{environment.storage}">Storage</span> </label>
 					<div th:each="storage: ${deployment.podDTOTemplate.containerList[0].containerStorage}">
 						<span class="sbold" style="font-size: 10px;" th:text="${storage}"> Storage Name </span>
-						<span style="font-size: 10px;" th:text="${deployment.podDTOTemplate.containerList[0].containerStorage.get(storage)}"> Dir </span>
+						<span style="font-size: 10px;" th:text="${deployment.podsDTOTemplate[0].containerList[0].containerStorage.get(storage)}"> Dir </span>
 					</div>
 				</div>
 			</div>
@@ -142,7 +142,7 @@
 					<div class="borderPanel" style="height: 200px; overflow-y: scroll; padding: 5px;">
 						<div th:each="envvar: ${deployment.podDTOTemplate.containerList[0].containerEnvVariables}">
 							<span class="sbold" style="font-size: 12px;" th:text="${envvar}"> Nombre Variable </span>
-							<span style="font-size: 12px;" th:text="${deployment.podDTOTemplate.containerList[0].containerEnvVariables.get(envvar)}"> Valor </span>
+							<span style="font-size: 12px;" th:text="${deployment.podDsTOTemplate[0].containerList[0].containerEnvVariables.get(envvar)}"> Valor </span>
 						</div>
 					</div>
 				</div>

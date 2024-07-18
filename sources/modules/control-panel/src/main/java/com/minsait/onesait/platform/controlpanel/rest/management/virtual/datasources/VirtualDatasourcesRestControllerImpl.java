@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.controlpanel.rest.management.virtual.dataso
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -50,7 +50,7 @@ import lombok.extern.slf4j.Slf4j;
 
 
 @RestController
-@Tag(name = "External Database Connections")
+@Tag(name = "External Database Connections Management")
 @RequestMapping("api/externaldatabaseconnections")
 @EnableAutoConfiguration
 @Slf4j

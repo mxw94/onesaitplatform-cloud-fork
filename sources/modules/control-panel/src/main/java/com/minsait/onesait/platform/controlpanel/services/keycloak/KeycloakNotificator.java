@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -47,7 +47,7 @@ public class KeycloakNotificator {
 	@Autowired
 	private MultitenancyService multitenancyService;
 
-	private final RestTemplate template = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	private final RestTemplate template = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	public void notifyRealmToKeycloak(String realm, AdviceNotification.Type type) {
 		final AdviceNotification notification = AdviceNotification.builder().newVertical(false).realm(true).type(type)

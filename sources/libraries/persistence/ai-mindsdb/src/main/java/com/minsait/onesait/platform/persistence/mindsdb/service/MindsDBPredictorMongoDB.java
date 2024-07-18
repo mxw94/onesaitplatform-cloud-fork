@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,8 +15,6 @@
 package com.minsait.onesait.platform.persistence.mindsdb.service;
 
 import java.util.HashMap;
-
-import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -36,6 +34,7 @@ import com.minsait.onesait.platform.persistence.mindsdb.util.MindsDBSQLGenericUt
 import com.minsait.onesait.platform.persistence.mindsdb.util.MindsDBSQLGenericUtil.SERVER_PART;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -44,7 +43,6 @@ public class MindsDBPredictorMongoDB extends MindsDBPredictorManager {
 
 	public static final String MONGODB_CONN_NAME = "mongo_onesaitplatform";
 	public static final String PREDICTORS_COLLECTION = "predictors";
-
 
 	@Autowired
 	private MindsDBDatasourcesManager mindsDBDatasourcesManager;
@@ -55,9 +53,9 @@ public class MindsDBPredictorMongoDB extends MindsDBPredictorManager {
 	@Autowired
 	private Environment env;
 
-
 	@PostConstruct
 	public void setUpConnections() {
+		log.info("Creating default DS MindsDB");
 		createDefaultDS();
 	}
 
@@ -97,7 +95,6 @@ public class MindsDBPredictorMongoDB extends MindsDBPredictorManager {
 		// NO-OP
 	}
 
-
 	private void createDefaultDS() {
 		final String mongodbHost = MindsDBSQLGenericUtil.getMongoDB(
 				(String) resourcesService.getGlobalConfiguration().getEnv().getDatabase().get("mongodb-servers"),
@@ -107,6 +104,8 @@ public class MindsDBPredictorMongoDB extends MindsDBPredictorManager {
 				SERVER_PART.PORT);
 		final String user = env.getProperty("REALTIMEDBUSER") == null ? "" : env.getProperty("REALTIMEDBUSER");
 		final String pass = env.getProperty("REALTIMEDBPASS") == null ? "" : env.getProperty("REALTIMEDBPASS");
+		log.info("Creating datasource for MindsDB with name: {}, engine: {}, host: {}, port:{}, user:{} , pass:{}",
+				MONGODB_CONN_NAME, "mongodb", mongodbHost, mongodbPort, user, pass);
 		mindsDBDatasourcesManager.createDatasource(MONGODB_CONN_NAME, "mongodb", mongodbHost, mongodbPort, user, pass);
 	}
 }

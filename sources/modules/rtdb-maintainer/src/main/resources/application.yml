@@ -83,23 +83,23 @@ spring: ## General Config
       jdbc-url: jdbc:mysql://localhost:3306/onesaitplatform_config?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true&nullDatabaseMeansCurrent=true
       username: root
       password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph) 
-      connection-timeout: 10000
       driver-class-name: com.mysql.cj.jdbc.Driver
 #      jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_config
 #      username: postgres
 #      password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
 #      driver-class-name: org.postgresql.Driver
+      connection-timeout: 10000
       minimum-idle: 5
       maximum-pool-size: 10
       
            
    jpa:
       # The SQL dialect makes Hibernate generate better SQL for the chosen database
-      properties.hibernate.dialect: org.hibernate.dialect.MySQL5InnoDBDialect
-#      properties.hibernate.dialect: org.hibernate.dialect.PostgreSQL95Dialect
-      # Hibernate ddl auto (create, create-drop, validate, update)
-      hibernate.ddl-auto: validate
-      hibernate.temp.use_jdbc_metadata_defaults: false
+      properties:
+        eclipselink:
+          format_sql: false
+          show_sql: false
+          ddl-auto: none
    boot.admin: #Spring Boot Admin Config   
       client.url: http://localhost:18100/monitoring
       client.username: operations
@@ -138,6 +138,7 @@ quartz:
       - backupMinioScheduler
 #   driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
    driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate  
+#org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
    
 ## LOGGING CONF
 logging:

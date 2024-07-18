@@ -69,6 +69,7 @@ onesaitplatform:
       writeConcern: ${REALTIMEDBWRITECONCERN}
       quasar.connector.http.endpoint: http://${QUASARHOST}:${QUASARPORT}/query/fs/
    database.elasticsearch.enabled: ${ELASTICSEARCH_ENABLED}
+   database.opensearch.enabled: ${OPENSEARCH_ENABLED}
    database.timescaledb:
       enabled: ${TIMESCALE_ENABLED}
       url: ${TIMESCALE_URL}
@@ -104,8 +105,6 @@ spring:
       host: ${REALTIMEDBSERVERS}
    elasticsearch.jest:
       uris: http://${ELASTICDBHOST}:${ELASTICDBPORT}
-   jpa:
-      properties.hibernate.dialect: ${CONFIGDB_DIALECT}
 ## LOGGING CONF
 logging:
    file.path: /var/log/platform-logs

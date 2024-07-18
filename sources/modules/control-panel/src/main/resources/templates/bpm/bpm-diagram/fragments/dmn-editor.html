@@ -1,0 +1,796 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8" />
+	<title>dmn-js properties panel demo</title>
+
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/dmn/diagram-js.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/dmn/dmn-js-shared.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/dmn/dmn-js-drd.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/dmn/dmn-js-decision-table.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/dmn/dmn-js-decision-table-controls.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/dmn/dmn-js-literal-expression.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/dmn/dmn-font/css/dmn.css}" />
+
+	<style>
+		.loading-center {
+			height: calc(100vh - 406px);
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+
+		.buttons {
+			position: unset;
+			margin-bottom: 1rem;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		.buttons-left {
+			display: flex;
+			gap: 1rem;
+		}
+
+		.bio-properties-panel-header {
+			border-top: 1px solid hsl(225, 10%, 75%);
+			border-right: 1px solid hsl(225, 10%, 75%);
+		}
+
+		.bio-properties-panel-scroll-container {
+			border-right: 1px solid hsl(225, 10%, 75%);
+			border-bottom: 1px solid hsl(225, 10%, 75%);
+		}
+
+		.main-box {
+			padding: 20px 0px 20px 20px;
+		}
+
+		.action-buttons {
+			gap: 10px;
+			display: flex;
+			align-items: center;
+		}
+
+		.content {
+			position: relative;
+			width: 100%;
+			height: 100%;
+			display: flex;
+		}
+
+		.message {
+			width: 100%;
+			height: 100%;
+			text-align: center;
+			display: table;
+
+			font-size: 16px;
+			color: #111;
+
+			.note {
+				vertical-align: middle;
+				text-align: center;
+				display: table-cell;
+			}
+	</style>
+</head>
+
+<body>
+	<div class="main-box">
+
+		<div class="row main">
+			<div class="col-md-4 col-sm-12">
+				<div class="form-group">
+					<label class="control-label" th:text="#{gen.identification}">Identification</label><span
+						class="required"> *</span>
+					<input id="identification" type="text" name="identification" th:required="true" maxlength="100"
+						class="form-control " oninput="handleInputChange()" />
+				</div>
+			</div>
+			<div class="col-md-8 col-sm-12">
+				<div class="form-group">
+					<label class="control-label" th:text="#{gen.description}">Description</label><span class="required">
+						*</span>
+					<input id="description" type="text" name="description" th:required="true" maxlength="100"
+						class="form-control " oninput="handleInputChange()" />
+				</div>
+			</div>
+
+		</div>
+		<div class="buttons">
+			<div class="buttons-left">
+
+
+
+				<a id="dmn-download-diagram" type="button" class="btn btn-sm btn-circle btn-outline blue"
+					value="cancel"><span th:text="#{bpm.editor.download.dmn}">Descargar dmn</span></a>
+
+
+				<div class="action-buttons">
+
+					<a class=" blue" th:attr="onclick='javascript:fullScreen();'"><span> <span class="fa fa-arrows-alt"
+								id="fullscreenIcon"></span></a>
+					<a class="blue " name="zoomOut" th:attr="onclick='javascript:zoomOut();'"> <span class="fa fa-minus"
+							ng-click="zoomOut($event)"></span></a>
+
+
+					<a class=" blue" name="zoomIn" th:attr="onclick='javascript:zoomIn();'"><span> <span
+								class="fa fa-plus" ng-click="zoomIn($event)"></span></a>
+
+					<a class=" blue" name="resetZoom" th:attr="onclick='javascript:zoomReset();'"><span> zoom reset
+						</span></a>
+				</div>
+			</div>
+			<div>
+				<input type="file" id="fileInput" style="display:none;" />
+				<button href="#" id="openFileButton" type="button" class="btn btn-sm btn-circle btn-outline blue">
+					<span th:text="#{bpm.editor.load}">Cargar diagrama</span>
+				</button>
+			</div>
+		</div>
+
+		<div id="loadingIndicator" class="loading-center" style="display: none">
+			<div class="loading-indicator text-center">
+				<div id="pulse-custom" class="col-md-12">
+					<div class="pulsating-circle"></div>
+				</div>
+			</div>
+		</div>
+		<div style="max-height: calc(100vh - 350px);" class="with-diagram">
+
+
+			<div id="dmn-js-drop-zone" class="message intro">
+				<div class="note">
+					<span th:text="#{bpm.editor.start.first.dmn}">Drop BPMN diagram from your desktop or</span> <a
+						id="bpm-create-diagram" th:text="#{bpm.editor.start.second}" href>create a new diagram</a> <span
+						th:text="#{bpm.editor.start.third}">to
+						get started.</span>
+				</div>
+			</div>
+
+			<div style="width: 100%;" class="test-container">
+				<div style="width: 100%;" class="editor-parent">
+					<div style="width: 100%;" class="editor-container"></div>
+					<div class="editor-tabs"></div>
+				</div>
+			</div>
+
+		</div>
+
+
+		<div id="diagramUploadModal" class="modal fade" role="dialog">
+			<div class="modal-dialog modal-sm">
+				<!-- Modal content-->
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal"></button>
+						<h4 class="modal-title" th:text="#{bpm.editor.newDeploy.dmn}">
+							New Process
+						</h4>
+					</div>
+					<div class="modal-body">
+						<div class="form-group">
+							<form enctype="multipart/form-data" id="form_upload" method="post">
+								<input class="form-group button_text hide" id="data" type="file"
+									accept=".bpmn,.html,.dmn" name="data" multiple="multiple" />
+								<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+								<div class="form-group">
+									<label class="control-label" th:text="#{bpm.editor.deployName.dmn}">DMN deploy
+										name</label>
+									<input type="hidden" name="tenantId" id="diagramId" value="" />
+									<input class="form-control no-remove" type="text" name="name" id="processName" />
+								</div>
+								<div class="form-group row">
+									<div class="col-sm-6">
+										<label class="control-label" th:text="#{bpm.editor.dmn}">diagram
+											name</label>
+										<input type="hidden" name="tenantId" id="diagram-content" value="" />
+										<input class="form-control no-remove" type="text" name="diagramName"
+											id="diagramName" th:disabled="${true}" />
+									</div>
+									<div class="col-sm-6">
+										<label class="control-label">Tenant</label>
+										<select id="tenantsSelect" class="selectpicker form-control no-remove"
+											data-live-search="true" data-width="100%" th:required="true">
+										</select>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button data-dismiss="modal" id="btn-cancel" name="btn-cancel" type="button"
+							class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}"
+							value="cancel">
+							<span th:text="#{gen.cancelBtn}"> Cancel </span>
+						</button>
+						<button type="button" class="btn btn-outline btn-circle btn-primary" id="submitProcess"
+							onclick="submitForm()" disabled="true" th:text="#{bpm.editor.newDeploy.dmn}">
+							Submit
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- modeler distro -->
+</body>
+<script th:src="@{/static/dmn/dmn-modeler.development.js}"></script>
+
+
+<script th:inline="javascript">
+	let diagramIsMounted = false;
+	var dmnTranslations = {
+		createSuccess: /*[[#{bpm.editor.create.success.dmn}]]*/"",
+		updateSuccess: /*[[#{bpm.editor.update.success.dmn}]]*/"updateSuccess",
+		createError: /*[[#{bpm.editor.create.error.dmn}]]*/"",
+		importError: /*[[#{bpm.editor.update.error.dmn}]]*/"",
+		updateError: /*[[#{bpm.editor.update.error.dmn}]]*/"",
+		uploadError: /*[[#{bpm.editor.upload.error.dmn}]]*/"",
+		uploadSuccess: /*[[#{bpm.editor.upload.success.dmn}]]*/"",
+
+	};
+
+	var downloadLink = $("#dmn-download-diagram");
+	var downloadSvgLink = $("#dmn-download-svg");
+
+	const diagramUrl = `<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/"
+             id="definitions"
+             name="Untitled DMN"
+             namespace="http://camunda.org/schema/1.0/dmn">
+    <!-- Aquí puedes agregar tus elementos DMN como decisiones, datos de entrada, etc. -->
+</definitions>`
+
+	const CLASS_NAMES = {
+		drd: "dmn-icon-lasso-tool",
+		decisionTable: "dmn-icon-decision-table",
+		literalExpression: "dmn-icon-literal-expression",
+	};
+
+	const $container = $(".editor-container");
+	const $tabs = $(".editor-tabs");
+
+	const dmnModeler = new DmnJS({
+		container: $container,
+		height: 500,
+		width: "100%",
+		keyboard: {
+			bindTo: window,
+		},
+	});
+	const fullscreenButton = document.getElementById('fullscreenButton');
+
+	const fullscreenIcon = document.getElementById('fullscreenIcon');
+	const fullscreenElement = document.getElementById('fullscreenElement');
+	var isFullScreen = false;
+
+	function fullScreen() {
+		if (!isFullScreen) {
+			if (document.fullscreenEnabled) {
+
+				fullscreenElement.requestFullscreen();
+				fullscreenIcon.classList.remove('fa-arrows-alt');
+				fullscreenIcon.classList.add('fa-compress');
+				isFullScreen = true;
+			} else {
+				alert('La función de pantalla completa no está disponible en este navegador.');
+			}
+		} else {
+			if (document.exitFullscreen) {
+				document.exitFullscreen();
+				fullscreenIcon.classList.remove('fa-compress');
+				fullscreenIcon.classList.add('fa-arrows-alt');
+				isFullScreen = false;
+			}
+		}
+	}
+	dmnModeler.on('changed', function (event) {
+		console.log('Se detectó un cambio en el editor DMN');
+
+	});
+
+	function updateButtons(isChanged) {
+		const identificationValue = $("#identification").val();
+		const descriptionValue = $("#description").val();
+
+
+		const areInputsFilled = identificationValue.trim() !== '' && descriptionValue.trim() !== '';
+
+
+		$(".buttons-left a").attr("disabled", !isChanged || !diagramIsMounted);
+
+		$("#create-button").attr("disabled", !areInputsFilled || !diagramIsMounted);
+		$("#save-button").attr("disabled", !areInputsFilled || !diagramIsMounted);
+		const canvas = dmnModeler.getActiveViewer()
+
+		if (isChanged) {
+			console.log("El diagrama ha cambiado y tiene contenido.");
+			$(".buttons a").addClass("active");
+
+		} else {
+			console.log("No hay cambios en el diagrama para activar los botones.");
+		}
+	}
+	const downloadLinkXML = document.getElementById('dmn-download-diagram');
+	downloadLinkXML.addEventListener('click', downloadDiagramXML);
+
+	var exportArtifacts = async function () {
+
+		try {
+			const {svg} = await dmnModeler.saveSVG();
+
+			setEncoded(downloadSvgLink, "diagram.svg", svg);
+		} catch (err) {
+			console.error("Error happened saving SVG: ", err);
+
+			setEncoded(downloadSvgLink, "diagram.svg", null);
+		}
+		try {
+			const {xml} = await dmnModeler.saveXML({format: true});
+
+			setEncoded(downloadLink, "diagram.dmn", xml);
+		} catch (err) {
+			console.log("Error happened saving XML: ", err);
+
+			setEncoded(downloadLink, "diagram.dmn", null);
+		}
+	};
+	function setEncoded(link, name, data) {
+		var encodedData = encodeURIComponent(data);
+
+		if (data) {
+			link.addClass("active").attr({
+				href: "data:application/bpmn20-xml;charset=UTF-8," + encodedData,
+				download: name,
+			});
+		} else {
+			link.removeClass("active");
+		}
+	}
+	function handleInputChange() {
+		updateButtons();
+	}
+	updateButtons();
+	$tabs.delegate(".tab", "click", async function (e) {
+
+		const viewIdx = parseInt(this.getAttribute("data-id"), 10);
+
+		const view = dmnModeler.getViews()[viewIdx];
+
+		try {
+			await dmnModeler.open(view);
+			dmnModeler.on("views.changed", function (event) {
+
+			});
+		} catch (err) {
+			console.error("error opening tab", err);
+		}
+	});
+
+	dmnModeler.on("views.changed", function (event) {
+		
+	});
+	dmnModeler.on('viewer.created', ({viewer}) => {
+
+		viewer.on('elements.changed', ({elements}) => {
+			updateButtons(true)
+			
+
+		});
+	});
+
+	dmnModeler.on("views.changed", function (event) {
+		// get views from event
+		const {views, activeView} = event;
+		
+		// clear tabs
+		$tabs.empty();
+
+		views.forEach(function (v, idx) {
+			const className = CLASS_NAMES[v.type];
+
+			const tab = $(`
+          <div class="tab ${v === activeView ? "active" : ""}" data-id="${idx}">
+            <span class="${className}"></span>
+            ${v.element.name || v.element.id}
+          </div>
+        `);
+
+			$tabs.append(tab);
+		});
+	});
+	// Función para hacer zoom in
+	function zoomIn() {
+		const canvas = dmnModeler.getActiveViewer().get('canvas');
+		const zoomLevel = canvas.zoom() * 1.1;
+		canvas.zoom(zoomLevel);
+	}
+
+	// Función para hacer zoom out
+	function zoomOut() {
+		const canvas = dmnModeler.getActiveViewer().get('canvas');
+		const zoomLevel = canvas.zoom() * 0.9;
+		canvas.zoom(zoomLevel);
+	}
+
+	// Función para hacer reset al zoom
+	function zoomReset() {
+		const canvas = dmnModeler.getActiveViewer().get('canvas');
+		canvas.zoom('fit-viewport');
+	}
+	function downloadDiagramXML() {
+		dmnModeler.saveXML({format: true}, function (err, xml) {
+			if (!err) {
+				var blob = new Blob([xml], {type: 'text/xml'});
+				var url = window.URL.createObjectURL(blob);
+				var downloadLink = document.createElement('a');
+				downloadLink.href = url;
+				downloadLink.download = 'diagram.bpmn';
+				downloadLink.click();
+				window.URL.revokeObjectURL(url);
+			} else {
+				console.error('Error al guardar el XML del diagrama:', err);
+			}
+		});
+	}
+
+	async function openUploadModal() {
+
+		$("#diagramName").val(document.getElementById("identification").value);
+
+		$("#diagramUploadModal").modal("show");
+	}
+	async function submitForm() {
+		const path = window.location.pathname;
+
+		const mode = path.includes("/update/") ? 'update' : 'create'
+
+		const dataResponse = await getData(mode, true);
+
+		const name = document.getElementById("processName").value;
+		const diagramName = document.getElementById("diagramName").value;
+		const tenantId = document.getElementById("tenantsSelect").value;
+		const formData = new FormData();
+
+		formData.append("name", name);
+		formData.append("tenantId", tenantId);
+		formData.append("diagramId", dataResponse.id);
+		const {xml} = await dmnModeler.saveXML({format: true});
+
+		const fileBlob = new Blob([xml], {type: "application/xml"});
+		const file = new File([fileBlob], diagramName + ".dmn");
+
+		formData.append("data", file);
+
+		$.ajax({
+			type: "POST",
+			url: "/controlpanel/bpm/upload",
+			data: formData,
+			contentType: false,
+			processData: false,
+			success: function (response) {
+				console.log("Respuesta de la solicitud AJAX (upload): ", response);
+				toastr.success(dmnTranslations.uploadSuccess);
+
+				$("#diagramUploadModal").modal("hide");
+				var identificationValue = $("#identification").val();
+
+
+				if (mode === 'create' && dataResponse.id) {
+					$("#createTextBread").text(identificationValue);
+					$("#createText").text(identificationValue);
+					$('#identification').prop('disabled', true);
+					var newUrl = `/controlpanel/bpm/dmn-diagram/update/${dataResponse.id}`;
+					history.pushState({}, '', newUrl);
+				}
+			},
+			error: function (xhr, status, error) {
+				if (xhr.responseText) {
+					var responseJSON;
+					try {
+						responseJSON = JSON.parse(xhr.responseText)
+					} catch {
+						console.warn("No JSON answer")
+					}
+
+					if (typeof responseJSON === 'object' && responseJSON !== null && responseJSON.message && responseJSON.type) {
+						toastr.error(dmnTranslations.uploadError, responseJSON.type + ": " + responseJSON.message);
+					} else {
+						toastr.error(dmnTranslations.uploadError, xhr.responseText);
+					}
+				} else {
+					toastr.error(uplaodError);
+				}
+				console.error("Error en la solicitud AJAX de upload: ", error);
+			}
+		})
+	}
+
+	const getTenants = () => {
+
+		const dataService = $.ajax({
+			url: "/controlpanel/bpm/listRest",
+			type: "GET",
+			success: function (data) {
+				var tenantsSelect = $("#tenantsSelect");
+				tenantsSelect.empty();
+			
+
+				for (var i = 0; i < data.tenants?.length; i++) {
+					tenantsSelect.append(
+						'<option value="' +
+						data.tenants[i] +
+						'">' +
+						data.tenants[i] +
+						"</option>"
+					);
+				}
+				tenantsSelect.selectpicker('refresh');
+				return data
+			},
+			error: function () {
+				console.error("Error al obtener datos de tenants");
+			},
+		});
+		document.getElementById("processName").addEventListener("input", function () {
+			const submitButton = document.getElementById("submitProcess");
+			submitButton.disabled =
+				this.value.trim() === "" ||
+				document.getElementById("tenantsSelect").value.trim() === "";
+		});
+
+		document
+			.getElementById("tenantsSelect")
+			.addEventListener("change", function () {
+
+				const submitButton = document.getElementById("submitProcess");
+				submitButton.disabled =
+					this.value.trim() === "" ||
+					document.getElementById("processName").value.trim() === "";
+			});
+		return dataService
+	}
+	getTenants();
+	async function exportDiagram() {
+		try {
+
+			const {xml} = await dmnModeler.saveXML({format: true});
+
+			alert("Diagram exported. Check the developer tools!");
+
+			diagramIsMounted = true
+		} catch (err) {
+			console.error("could not save DMN 1.3 diagram", err);
+		}
+	}
+
+	const openFileButton = document.getElementById('openFileButton');
+	const fileInput = document.getElementById('fileInput');
+
+	openFileButton.addEventListener('click', function () {
+
+		fileInput.click();
+	});
+
+	function handleFileSelect(file, callback) {
+		var reader = new FileReader();
+
+		reader.onload = function (e) {
+			var xml = e.target.result;
+			callback(xml);
+		};
+
+		reader.readAsText(file);
+	}
+
+	fileInput.addEventListener('change', function (event) {
+		const file = event.target.files[0];
+
+		handleFileSelect(file, function (xml) {
+			openDiagram(xml);
+		});
+	});
+	async function openDiagram(dmnXML) {
+
+		try {
+			const {warnings} = await dmnModeler.importXML(dmnXML);
+
+			if (warnings.length) {
+				console.log("import with warnings", warnings);
+			} else {
+				console.log("import successful");
+			}
+
+			const canvas = dmnModeler.getActiveViewer().get('canvas');
+
+			canvas.zoom("fit-viewport");
+			diagramIsMounted = true
+			updateButtons();
+			$("#dmn-js-drop-zone").hide();
+			$("#loadingIndicator").hide();
+		} catch (err) {
+			$("#loadingIndicator").hide();
+			console.error("could not import DMN 1.3 diagram", err);
+		}
+	}
+
+	$("#bpm-create-diagram").click(function (e) {
+		e.stopPropagation();
+		e.preventDefault();
+
+		createDiagram();
+
+	});
+	async function createDiagram() {
+		try {
+
+
+			dmnModeler.on("elementTemplates.errors", (event) => {
+				const {errors} = event;
+
+				showTemplateErrors(errors);
+			});
+			openDiagram(diagramUrl);
+		} catch (err) {
+
+			console.error(err);
+		}
+	}
+	async function fetchDataById(dmnId) {
+		try {
+			$("#dmn-js-drop-zone").hide();
+			$("#create-button").prop("disabled", true);
+
+			$("#loadingIndicator").show();
+			var csrfValue = $("meta[name='_csrf']").attr("content");
+			var csrfHeader = $("meta[name='_csrf_header']").attr("content");
+			const response = await $.ajax({
+				url: `/controlpanel/api/bpm-diagram/getBpmById/` + dmnId,
+				type: "GET",
+				headers: {
+					[csrfHeader]: csrfValue
+				}
+			});
+
+			const createTextSpans = document.getElementsByClassName('createText');
+			for (const span of createTextSpans) {
+				span.innerText = response.identification;
+			}
+			$("#identification").val(response.identification);
+			$("#description").val(response.description);
+
+			openDiagram(response.xmlSchema);
+			updateButtons()
+		} catch (err) {
+			console.error("Error al obtener datos por ID: ", err);
+			$("#create-button").prop("disabled", true);
+		}
+	}
+
+
+
+	function utf8_to_b64(str) {
+		return window.btoa(unescape(encodeURIComponent(str)));
+	}
+	async function getData(way, isDeploy) {
+		try {
+
+			const {xml} = await dmnModeler.saveXML({format: true});
+			
+			const xmlBase64 = utf8_to_b64(xml);
+			const identificationValue = $("#identification").val();
+			const descriptionValue = $("#description").val();
+			const csrfValue = $("meta[name='_csrf']").attr("content");
+			const csrfHeader = $("meta[name='_csrf_header']").attr("content");
+			const createUrl = "/controlpanel/api/bpm-diagram/create";
+			let requestConfig = {};
+			let data = {}
+			$("#create-button").attr("disabled", true);
+			const path = window.location.pathname;
+			const mode = path.includes("/update/") ? 'update' : 'create'
+
+			if (mode === "update") {
+				const finaldmnId = typeof dmnId !== 'undefined' ? dmnId : null;
+				const currentUrl = window.location.href;
+				const lastSlashIndex = currentUrl.lastIndexOf('/');
+				const dmnDiagramId = !finaldmnId ? currentUrl.substring(lastSlashIndex + 1) : finaldmnId;
+				const updateUrl = `/controlpanel/api/bpm-diagram/updateBpm/${dmnDiagramId}`;
+
+				requestConfig = {
+					url: updateUrl,
+					type: "PUT",
+					contentType: "application/json",
+					data: JSON.stringify({
+						xmlSchema: xmlBase64,
+						identification: identificationValue,
+						description: descriptionValue,
+						type: 'dmn'
+					}),
+				};
+			} else {
+				requestConfig = {
+					url: createUrl,
+					type: "POST",
+					contentType: "application/json",
+					data: JSON.stringify({
+						xmlSchema: xmlBase64,
+						identification: identificationValue,
+						description: descriptionValue,
+						type: 'dmn'
+					}),
+				};
+			}
+			return $.ajax({
+				...requestConfig,
+				headers: {
+					[csrfHeader]: csrfValue
+				}
+			}).done(function (response) {
+				console.log(`Respuesta de la solicitud AJAX (${mode}): `, response);
+				toastr.success(dmnTranslations[mode === "update" ? "updateSuccess" : "createSuccess"]);
+				$("#save-button").prop("disabled", true);
+				if (!isDeploy) {
+
+					setTimeout(() => {
+						navigateUrl("/controlpanel/bpm/list");
+					}, 1000);
+				}
+				return response
+
+
+			}).fail(async function (xhr, status, error) {
+
+				const errorText = await !xhr.responseText ? dmnTranslations[mode !== "update" ? "createError" : "updateError"] : xhr.responseText
+
+				$("#create-button").attr("disabled", false);
+				console.log(`Error en la solicitud AJAX de ${mode}: `, error);
+				toastr.error(errorText);
+			});
+
+		} catch (err) {
+			console.log("Error happened saving XML: ", err);
+		}
+	}
+
+	$(document).ready(function () {
+
+
+		updateButtons();
+
+		const dmnIdAux = typeof urlId !== 'undefined' ? urlId : null;
+		const path = window.location.pathname;
+
+		if (dmnIdAux) {
+
+			if (path.includes("/update/") || path.includes("/show/")) {
+				$('#identification').prop('disabled', true);
+				fetchDataById(dmnIdAux);
+			}
+		}
+	});
+</script>
+</body>
+
+</html>

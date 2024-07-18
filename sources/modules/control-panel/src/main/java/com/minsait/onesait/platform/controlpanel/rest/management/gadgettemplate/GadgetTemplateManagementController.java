@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,8 +16,6 @@ package com.minsait.onesait.platform.controlpanel.rest.management.gadgettemplate
 
 import java.util.ArrayList;
 import java.util.List;
-
-import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -47,8 +45,8 @@ import com.minsait.onesait.platform.config.services.gadgettemplate.dto.GadgetTem
 import com.minsait.onesait.platform.config.services.gadgettemplate.dto.GadgetTemplateExportDto;
 import com.minsait.onesait.platform.config.services.gadgettemplate.dto.GadgetTemplateImportResponsetDto;
 import com.minsait.onesait.platform.config.services.subcategory.SubcategoryService;
-import com.minsait.onesait.platform.controlpanel.rest.management.gadgettemplate.model.GadgetTemplateDTOList;
 import com.minsait.onesait.platform.controlpanel.rest.management.gadgettemplate.model.GadgetTemplateDTOCreate;
+import com.minsait.onesait.platform.controlpanel.rest.management.gadgettemplate.model.GadgetTemplateDTOList;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -58,12 +56,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import jakarta.validation.Valid;
 
 
 
-@Tag(name = "Gadget templates management")
+@Tag(name = "Gadget templates Management")
 @RestController
 @RequestMapping("api/gadgettemplates")
 public class GadgetTemplateManagementController {
@@ -205,7 +202,7 @@ public class GadgetTemplateManagementController {
 			@Parameter(description= "Gadget Template identification", required = true) @PathVariable("identification") String identification) {
 		GadgetTemplateExportDto gadgetTemplateExportDto;
 		try {
-			gadgetTemplateExportDto = templatesService.exportGradgetTemplate(identification, utils.getUserId());
+			gadgetTemplateExportDto = templatesService.exportGadgetTemplate(identification, utils.getUserId());
 		} catch (GadgetTemplateServiceException e) {
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
@@ -218,7 +215,7 @@ public class GadgetTemplateManagementController {
 	public ResponseEntity<?> exportGadgetTemplateByUser() {
 		List<GadgetTemplateExportDto> gadgetTemplatesExportDto;
 		try {
-			gadgetTemplatesExportDto = templatesService.exportGradgetTemplateByUser(utils.getUserId());
+			gadgetTemplatesExportDto = templatesService.exportGadgetTemplateByUser(utils.getUserId());
 		} catch (GadgetTemplateServiceException e) {
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
@@ -234,7 +231,7 @@ public class GadgetTemplateManagementController {
 			Errors errors) {
 		try {
 			List<GadgetTemplateImportResponsetDto> result = templatesService
-					.importGradgetTemplateByUser(utils.getUserId(), gadgetTemplatesExportDto, overwrite);
+					.importGadgetTemplateByUser(utils.getUserId(), gadgetTemplatesExportDto, overwrite);
 			return new ResponseEntity<>(result, HttpStatus.OK);
 		} catch (GadgetTemplateServiceException e) {
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -293,7 +290,7 @@ public class GadgetTemplateManagementController {
 		template.setPublic(dto.isPublic());
 		template.setTemplate(dto.getHtml());
 		template.setTemplateJS(dto.getJs());
-		template.setUser(userRepo.findByUserId(utils.getUserId()));
+		template.setUser(utils.getUserId());
 		template.setCategory(dto.getCategory());
 		template.setSubcategory(dto.getSubcategory());
 		return template;

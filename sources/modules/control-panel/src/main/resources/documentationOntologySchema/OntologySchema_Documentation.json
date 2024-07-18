@@ -1,0 +1,41 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "PlatformDocumentation",
+    "type": "object",
+    "required": [
+        "PlatformDocumentation"
+    ],
+    "properties": {
+        "PlatformDocumentation": {
+            "type": "string",
+            "$ref": "#/datos"
+        }
+    },
+    "datos": {
+        "description": "Properties for DataModel PlatformDocumentation",
+        "type": "object",
+        "required": [
+            "identification"
+        ],
+        "properties": {
+            "identification": {
+                "type": "string"
+            },
+            "user": {
+                "type": "string"
+            },
+            "date": {
+                "type": "string"
+            },
+            "project": {
+                "type": "string"
+            },
+            "documentation": {
+                "type": "object"
+            }
+        }
+    },
+    "description": "Ontology used to store the saved documentation results",
+    "entitydclass": [],
+    "additionalProperties": true
+}

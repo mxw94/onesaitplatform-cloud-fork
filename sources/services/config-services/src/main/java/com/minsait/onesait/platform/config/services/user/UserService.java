@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -120,5 +120,25 @@ public interface UserService {
 	List<UserAmplified> getAllActiveUsersListPageable(Integer page, Integer size, String filter);
 
 	long countUsers();
+
+
+	List<UserAmplified> getAllUsersListPageable(String userId, String columName, String order, String user,
+			int page, int limit);
+
+	Integer getCountAllUsersListPageable(String userId);
+
+	List<User> getAllUsersByCriteriaPageable(String filter, String userId, String fullName, String email,
+			String roleType, Boolean active, String columName, String order, String user, int page, int limit);
+
+
+
+	List<UserAmplified> getAllUsersByCriteriaListPageable(String filter, String userId, String fullName, String email, String roleType,
+			Boolean active, String columName, String order, String userId2, Integer page, Integer limit);
+
+	Integer getCountUsersByCriteriaListPageable(String filter ,String userId, String fullName, String email, String roleType,
+			Boolean active);
+
+
+
 
 }

@@ -21,11 +21,6 @@
 
 
 	<dependencies>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-properties-migrator</artifactId>
-			<scope>runtime</scope>
-		</dependency>
 		<!-- To overwrite MySQL version -->
 		<dependency>
 			<groupId>mysql</groupId>
@@ -55,6 +50,12 @@
 			<groupId>com.minsait.onesait.platform</groupId>
 			<artifactId>onesaitplatform-persistence-services</artifactId>
 			<version>${project.version}</version>
+			<exclusions>
+				<exclusion>
+					<groupId>org.apache.calcite.avatica</groupId>
+					<artifactId>avatica</artifactId>
+				</exclusion>	
+			</exclusions>
 		</dependency>
 		
 		<!-- OneLog -->
@@ -118,6 +119,12 @@
 		    <groupId>jakarta.json</groupId>
 		    <artifactId>jakarta.json-api</artifactId>
 		    <version>2.1.0</version>
+		</dependency>
+		
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-properties-migrator</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 
 	</dependencies>

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,8 +17,8 @@ package com.minsait.onesait.platform.persistence.presto.generator.model.statemen
 import com.google.gson.*;
 import com.minsait.onesait.platform.persistence.presto.generator.PrestoSQLGenerator;
 
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.*;
 import java.util.stream.Collectors;
 

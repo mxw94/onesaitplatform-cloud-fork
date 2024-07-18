@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,7 +18,6 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
 import com.minsait.onesait.platform.multitenant.config.model.MasterUserHistoric;
@@ -29,8 +28,7 @@ public interface MasterUserHistoricRepository extends JpaRepository<MasterUserHi
 
 	public List<MasterUserHistoric> findByMasterUserAndPassword(MasterUser masterUser, String password);
 
-	@Query(value = "SELECT * FROM master_user_historic as c WHERE c.master_user_id=:userID order by c.created_at DESC limit :limitValue", nativeQuery = true)
-	List<MasterUserHistoric> findByMasterUserLastNvalues(@Param("userID") String userID,
-			@Param("limitValue") int limitValue);
+	@Query(value = "SELECT * FROM master_user_historic as c WHERE c.master_user_id=?1 order by c.created_at DESC limit ?2", nativeQuery = true)
+	List<MasterUserHistoric> findByMasterUserLastNvalues(String userID, int limitValue);
 
 }

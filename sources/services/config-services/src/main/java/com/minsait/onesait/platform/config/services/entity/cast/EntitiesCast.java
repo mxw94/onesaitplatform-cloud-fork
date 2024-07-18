@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -365,6 +365,7 @@ public final class EntitiesCast {
 			p.setUser(pral.getUser());
 			p.setResource(pral.getResource());
 			p.setAccess(pral.getAccess());
+			p.setAccess_all(pral.getAccessAll());
 			return p;
 		} else {
 			return null;

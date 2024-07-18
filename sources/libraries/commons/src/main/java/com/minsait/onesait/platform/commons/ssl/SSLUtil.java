@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,20 +18,25 @@ import java.security.KeyManagementException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.X509Certificate;
+import java.time.Duration;
 
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.conn.ssl.TrustStrategy;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
+import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactoryBuilder;
+import org.apache.hc.client5.http.ssl.TrustAllStrategy;
+import org.apache.hc.core5.ssl.SSLContexts;
+import org.jline.utils.Log;
+import org.springframework.http.client.BufferingClientHttpRequestFactory;
+import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-
-import com.minsait.onesait.platform.commons.exception.GenericRuntimeOPException;
 
 public final class SSLUtil {
 
@@ -60,30 +65,61 @@ public final class SSLUtil {
 		HttpsURLConnection.setDefaultHostnameVerifier(NoopHostnameVerifier.INSTANCE);
 	}
 
-	public static HttpComponentsClientHttpRequestFactory getHttpRequestFactoryAvoidingSSLVerification() {
-		final TrustStrategy acceptingTrustStrategy = (X509Certificate[] chain, String authType) -> true;
-
-		SSLContext sslContext;
-
+	public static HttpComponentsClientHttpRequestFactory getHttpRequestFactoryRuntime(boolean trustAll)
+			throws RuntimeException {
 		try {
-			sslContext = org.apache.http.ssl.SSLContexts.custom().loadTrustMaterial(null, acceptingTrustStrategy)
-					.build();
-		} catch (KeyManagementException | NoSuchAlgorithmException | KeyStoreException e) {
-			throw new GenericRuntimeOPException("Problem configuring SSL verification", e);
+			final HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
+
+			requestFactory.setHttpClient(getHttpClient(trustAll, 200, 200));
+			requestFactory.setConnectionRequestTimeout(Duration.ofMillis(5000));
+			requestFactory.setConnectTimeout(Duration.ofMillis(5000));
+			return requestFactory;
+		} catch (final Exception e) {
+			Log.error("Error configuring HttpClient", e);
+			throw new RuntimeException("Error configuring HttpClient", e);
 		}
-
-		final SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext,
-				NoopHostnameVerifier.INSTANCE);
-
-		final CloseableHttpClient httpClient = closeableHttpClientWithProxySettings(csf);
-
-		final HttpComponentsClientHttpRequestFactory httpRequestFactory = new HttpComponentsClientHttpRequestFactory();
-		httpRequestFactory.setHttpClient(httpClient);
-		return httpRequestFactory;
 	}
 
-	private static CloseableHttpClient closeableHttpClientWithProxySettings(SSLConnectionSocketFactory csf) {
-		CloseableHttpClient httpClient;
+	public static ClientHttpRequestFactory getHttpRequestFactoryRuntimeBeta(boolean trustAll) throws RuntimeException {
+		try {
+			final HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
+
+			requestFactory.setHttpClient(getHttpClient(trustAll, 200, 200));
+			requestFactory.setConnectionRequestTimeout(Duration.ofMillis(5000));
+			requestFactory.setConnectTimeout(Duration.ofMillis(5000));
+			return new BufferingClientHttpRequestFactory(requestFactory);
+		} catch (final Exception e) {
+			Log.error("Error configuring HttpClient", e);
+			throw new RuntimeException("Error configuring HttpClient", e);
+		}
+	}
+
+	public static HttpComponentsClientHttpRequestFactory getHttpRequestFactory(boolean trustAll)
+			throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
+
+		final HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
+
+		requestFactory.setHttpClient(getHttpClient(trustAll, 200, 200));
+		requestFactory.setConnectionRequestTimeout(Duration.ofMillis(5000));
+		requestFactory.setConnectTimeout(Duration.ofMillis(5000));
+		return requestFactory;
+	}
+
+	public static HttpComponentsClientHttpRequestFactory getHttpRequestFactory(boolean trustAll, int maxTotalConnection,
+			int maxTotalConnectionsPerRoute)
+			throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
+
+		final HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
+
+		requestFactory.setHttpClient(getHttpClient(trustAll, maxTotalConnection, maxTotalConnectionsPerRoute));
+		requestFactory.setConnectionRequestTimeout(Duration.ofMillis(5000));
+		requestFactory.setConnectTimeout(Duration.ofMillis(5000));
+		return requestFactory;
+	}
+
+	private static CloseableHttpClient getHttpClient(boolean trustAll, int maxTotalConnection,
+			int maxTotalConnectionsPerRoute)
+			throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
 
 		boolean configureSystemProperties = false;
 
@@ -113,16 +149,22 @@ public final class SSLUtil {
 			configureSystemProperties = true;
 		}
 
-		if (configureSystemProperties) {
-			httpClient = HttpClients.custom().disableCookieManagement().useSystemProperties().setMaxConnPerRoute(200)
-					.setMaxConnTotal(200).setSSLSocketFactory(csf).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)
-					.build();
-		} else {
-			httpClient = HttpClients.custom().disableCookieManagement().setMaxConnPerRoute(200).setMaxConnTotal(200)
-					.setSSLSocketFactory(csf).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE).build();
+		final PoolingHttpClientConnectionManagerBuilder poolingHttpClientConnectionManagerBuilder = PoolingHttpClientConnectionManagerBuilder
+				.create().setMaxConnPerRoute(maxTotalConnectionsPerRoute).setMaxConnTotal(maxTotalConnection);
+
+		if (trustAll) {
+			poolingHttpClientConnectionManagerBuilder.setSSLSocketFactory(SSLConnectionSocketFactoryBuilder.create()
+					.setSslContext(SSLContexts.custom().loadTrustMaterial(null, TrustAllStrategy.INSTANCE).build())
+					.setHostnameVerifier((s, sslSession) -> true).build());
 		}
 
-		return httpClient;
+		final HttpClientBuilder httpClientBuilder = HttpClients.custom().disableCookieManagement();
+		if (configureSystemProperties) {
+			httpClientBuilder.useSystemProperties();
+		}
+		httpClientBuilder.setConnectionManager(poolingHttpClientConnectionManagerBuilder.build());
+
+		return httpClientBuilder.build();
 	}
 
 	private SSLUtil() {

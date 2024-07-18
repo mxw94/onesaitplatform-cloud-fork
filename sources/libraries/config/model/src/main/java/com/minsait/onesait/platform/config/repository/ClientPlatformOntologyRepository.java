@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,14 +16,13 @@ package com.minsait.onesait.platform.config.repository;
 
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.ClientPlatform;
 import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
@@ -42,16 +41,19 @@ public interface ClientPlatformOntologyRepository extends JpaRepository<ClientPl
 	List<ClientPlatformOntology> findByClientPlatform(ClientPlatform clientPlatform);
 
 	@Cacheable(cacheNames = "ClientPlatformOntologyRepositoryByClientPlatformAndInsertAccess", unless = "#result == null")
-	@Query("SELECT o " + "FROM ClientPlatformOntology AS o " + "WHERE o.access != 'QUERY' AND "
+	@Query("SELECT o " + "FROM ClientPlatformOntology AS o "
+			+ "WHERE o.access != com.minsait.onesait.platform.config.model.Ontology.AccessType.QUERY AND "
 			+ "o.clientPlatform.identification = :clientPlatformId")
 	List<ClientPlatformOntology> findByClientPlatformAndInsertAccess(
 			@Param("clientPlatformId") String clientPlatformId);
 
-	@Query("SELECT o " + "FROM ClientPlatformOntology AS o " + "WHERE o.access != 'QUERY' AND "
+	@Query("SELECT o " + "FROM ClientPlatformOntology AS o "
+			+ "WHERE o.access != com.minsait.onesait.platform.config.model.Ontology.AccessType.QUERY AND "
 			+ "o.ontology = :ontologyId")
 	List<ClientPlatformOntology> findByOntologyAndInsertAccess(@Param("ontologyId") Ontology ontologyId);
 
-	@Query("SELECT o " + "FROM ClientPlatformOntology AS o " + "WHERE o.access != 'INSERT' AND "
+	@Query("SELECT o " + "FROM ClientPlatformOntology AS o "
+			+ "WHERE o.access != com.minsait.onesait.platform.config.model.Ontology.AccessType.INSERT AND "
 			+ "o.ontology = :ontologyId")
 	List<ClientPlatformOntology> findByOntologyAndQueryAccess(@Param("ontologyId") Ontology ontologyId);
 
@@ -60,11 +62,14 @@ public interface ClientPlatformOntologyRepository extends JpaRepository<ClientPl
 
 	@Cacheable(cacheNames = "ClientPlatformOntologyRepositoryByOntology", unless = "#result==null or #result.size()==0", key = "#p0.id")
 	List<ClientPlatformOntology> findByOntology(Ontology ontology);
+	
+	@Query("SELECT o FROM ClientPlatformOntology AS o WHERE o.ontology = :ontologyId")
+	List<ClientPlatformOntology> findByOntologyIdNoCacheable(@Param("ontologyId") Ontology ontology);
 
 	@Transactional
 	@CacheEvict(cacheNames = { "ClientPlatformOntologyRepository",
 			"ClientPlatformOntologyRepositoryByOntologyAndClientPlatform",
-	"ClientPlatformOntologyRepositoryByOntology" }, allEntries = true)
+			"ClientPlatformOntologyRepositoryByOntology" }, allEntries = true)
 	@Modifying
 	void deleteByOntology(Ontology ontology);
 
@@ -72,20 +77,20 @@ public interface ClientPlatformOntologyRepository extends JpaRepository<ClientPl
 	@Transactional
 	@CacheEvict(cacheNames = { "ClientPlatformOntologyRepository",
 			"ClientPlatformOntologyRepositoryByOntologyAndClientPlatform",
-	"ClientPlatformOntologyRepositoryByOntology" }, allEntries = true)
+			"ClientPlatformOntologyRepositoryByOntology" }, allEntries = true)
 	@Modifying
 	void deleteById(String id);
 
 	@Override
 	@CacheEvict(cacheNames = { "ClientPlatformOntologyRepository",
-			"ClientPlatformOntologyRepositoryByOntologyAndClientPlatform",
-	"ClientPlatformOntologyRepositoryByOntology","ClientPlatformOntologyRepositoryByClientPlatformAndInsertAccess" }, allEntries = true)
+			"ClientPlatformOntologyRepositoryByOntologyAndClientPlatform", "ClientPlatformOntologyRepositoryByOntology",
+			"ClientPlatformOntologyRepositoryByClientPlatformAndInsertAccess" }, allEntries = true)
 	ClientPlatformOntology save(ClientPlatformOntology entity);
 
 	@Override
 	@CacheEvict(cacheNames = { "ClientPlatformOntologyRepository",
 			"ClientPlatformOntologyRepositoryByOntologyAndClientPlatform",
-	"ClientPlatformOntologyRepositoryByOntology" }, allEntries = true)
+			"ClientPlatformOntologyRepositoryByOntology" }, allEntries = true)
 	@Modifying
 	@Transactional
 	void delete(ClientPlatformOntology entity);
@@ -93,10 +98,10 @@ public interface ClientPlatformOntologyRepository extends JpaRepository<ClientPl
 	@Override
 	@CacheEvict(cacheNames = { "ClientPlatformOntologyRepository",
 			"ClientPlatformOntologyRepositoryByOntologyAndClientPlatform",
-	"ClientPlatformOntologyRepositoryByOntology" }, allEntries = true)
+			"ClientPlatformOntologyRepositoryByOntology" }, allEntries = true)
 	void flush();
 
-	default List<ClientPlatformOntology> findByUser(User user){
+	default List<ClientPlatformOntology> findByUser(User user) {
 		return findAll();
 	}
 }

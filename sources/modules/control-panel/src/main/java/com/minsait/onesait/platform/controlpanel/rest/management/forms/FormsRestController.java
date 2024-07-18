@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -51,6 +51,7 @@ import com.google.gson.JsonObject;
 import com.minsait.onesait.platform.business.services.crud.CrudService;
 import com.minsait.onesait.platform.business.services.datasources.dto.FilterStt;
 import com.minsait.onesait.platform.business.services.datasources.dto.InputMessage;
+import com.minsait.onesait.platform.business.services.datasources.dto.OrderByStt;
 import com.minsait.onesait.platform.business.services.datasources.exception.DatasourceException;
 import com.minsait.onesait.platform.business.services.datasources.service.DatasourceService;
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
@@ -58,20 +59,22 @@ import com.minsait.onesait.platform.config.model.ApiOperation;
 import com.minsait.onesait.platform.config.model.Form;
 import com.minsait.onesait.platform.config.model.GadgetDatasource;
 import com.minsait.onesait.platform.config.model.Ontology;
+import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
-import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.services.form.FormCloneValueDTO;
 import com.minsait.onesait.platform.config.services.form.FormCreateDTO;
 import com.minsait.onesait.platform.config.services.form.FormDTO;
 import com.minsait.onesait.platform.config.services.form.FormDataDTO;
+import com.minsait.onesait.platform.config.services.form.FormMinimumDTO;
 import com.minsait.onesait.platform.config.services.form.FormService;
 import com.minsait.onesait.platform.config.services.form.ListElemSubFormDTO;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataUnauthorizedException;
 import com.minsait.onesait.platform.controlpanel.rest.management.forms.model.DatasourcesFieldsDTO;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.persistence.external.generator.model.common.OrderByStatement;
 import com.minsait.onesait.platform.persistence.external.generator.model.common.WhereStatement;
 import com.minsait.onesait.platform.persistence.external.generator.model.statements.SelectStatement;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
@@ -84,7 +87,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
-@Tag(name = "Forms")
+@Tag(name = "Forms Management")
 @RequestMapping("api/forms")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
 		@ApiResponse(responseCode = "500", description = "Internal server error"),
@@ -146,8 +149,9 @@ public class FormsRestController {
 					return ResponseEntity.status(HttpStatus.CONFLICT).body(result);
 				}
 			}
-		} catch (final JsonProcessingException e) {
+		} catch (final DatasourceException | JsonProcessingException e) {
 			log.error("Could not submit form ", e);
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
 		}
 
 		return ResponseEntity.ok(result);
@@ -171,8 +175,9 @@ public class FormsRestController {
 				datasourceService.insertData(f.getOntology().getIdentification(), utils.getUserId(),
 						MAPPER.writeValueAsString(payload.at("/data")));
 			}
-		} catch (final JsonProcessingException e) {
+		} catch (final DatasourceException | JsonProcessingException e) {
 			log.error("Could not submit form ", e);
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
 		}
 		return ResponseEntity.ok(form);
 	}
@@ -201,10 +206,10 @@ public class FormsRestController {
 							.body("Error the operation could not be performed");
 				}
 			}
-		} catch (final JsonProcessingException e) {
+		} catch (final DatasourceException | JsonProcessingException e) {
 			log.error("Could not submit form ", e);
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
 		}
-
 		return ResponseEntity.ok(form);
 	}
 
@@ -291,6 +296,34 @@ public class FormsRestController {
 	}
 
 	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK"))
+	@Operation(summary = "List Forms")
+	@GetMapping("/minimumDatalist")
+//	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
+	public ResponseEntity<List<FormMinimumDTO>> getMinimumDatalist() {
+
+		final List<FormDTO> l = formService.getForms(utils.getUserId());
+		List<FormMinimumDTO> minList = cast(l);
+		return ResponseEntity.ok(minList);
+	}
+
+	private List<FormMinimumDTO> cast(List<FormDTO> l) {
+		List<FormMinimumDTO> minList = new ArrayList<FormMinimumDTO>();
+		for (Iterator iterator = l.iterator(); iterator.hasNext();) {
+			FormDTO form = (FormDTO) iterator.next();
+			FormMinimumDTO fm = new FormMinimumDTO();
+			fm.setCode(form.getCode());
+			fm.setDateCreated(form.getDateCreated());
+			fm.setDateUpdated(form.getDateUpdated());
+			fm.setDescription(form.getDescription());
+			fm.setEntity(form.getEntity());
+			fm.setI18n(form.getI18n());
+			fm.setName(form.getName());
+			minList.add(fm);
+		}
+		return minList;
+	}
+
+	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK"))
 	@Operation(summary = "Delete Form")
 	@DeleteMapping("/{id}")
 //	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
@@ -304,7 +337,8 @@ public class FormsRestController {
 			ProjectResourceAccessList getResource = null;
 			getResource = projectResourceAccessRepository.getResource_id(f.getId());
 			if (getResource != null) {
-				return new ResponseEntity<>("This Form is shared via App, remove it from Apps before deleting it.", HttpStatus.CONFLICT);
+				return new ResponseEntity<>("This Form is shared via App, remove it from Apps before deleting it.",
+						HttpStatus.CONFLICT);
 			}
 			formService.deleteForm(id, utils.getUserId());
 		} catch (final Exception e) {
@@ -320,6 +354,9 @@ public class FormsRestController {
 	public ResponseEntity<String> deleteRecord(@PathVariable("formcode") String formcode,
 			@PathVariable("oid") String oid) {
 		try {
+			if (formcode == null) {
+				return ResponseEntity.badRequest().build();
+			}
 			final FormDTO f = formService.getForm(formcode);
 			ontologyService.getOntologyByIdentificationInsert(f.getEntity(), utils.getUserId());
 			crudService.processQuery("", f.getEntity(), ApiOperation.Type.DELETE, "", oid, utils.getUserId());
@@ -335,6 +372,9 @@ public class FormsRestController {
 //	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
 	public ResponseEntity<String> datasource(@RequestBody InputMessage msg) {
 		if (msg == null) {
+			return ResponseEntity.notFound().build();
+		}
+		if (msg.getDs() == null || msg.getDs().trim().length() == 0) {
 			return ResponseEntity.notFound().build();
 		}
 		log.info("Look for datasource");
@@ -366,12 +406,12 @@ public class FormsRestController {
 	@PostMapping("/entitydata")
 //	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
 	public ResponseEntity<String> entitydata(@RequestBody InputMessage msg) {
-		if (msg == null || msg.getDs() == null) {
+		if (msg == null || msg.getDs() == null || msg.getDs().trim().length() == 0) {
 			return ResponseEntity.notFound().build();
 		}
 		log.info("Look for entity");
 
-		final Ontology ontology = ontologyService.getOntologyByIdentificationInsert(msg.getDs(), utils.getUserId());
+		final Ontology ontology = ontologyService.getOntologyByIdentification(msg.getDs(), utils.getUserId());
 		if (ontology == null) {
 			return ResponseEntity.notFound().build();
 		}
@@ -389,6 +429,9 @@ public class FormsRestController {
 			}
 			if (msg.getOffset() > 0) {
 				selectStatement.setOffset(msg.getOffset());
+			}
+			if (msg.getSort() != null && !msg.getSort().isEmpty()) {
+				selectStatement.setOrderBy(mapOrderbyForEntity(msg.getSort()));
 			}
 			f = crudService.queryParams(selectStatement, utils.getUserId());
 		} catch (DatasourceException e) {
@@ -409,6 +452,24 @@ public class FormsRestController {
 			whereStList.add(where);
 		}
 		return whereStList;
+	}
+
+	private List<OrderByStatement> mapOrderbyForEntity(List<OrderByStt> orderBy) {
+		List<OrderByStatement> OrderBytList = new ArrayList<OrderByStatement>();
+		for (Iterator iterator = orderBy.iterator(); iterator.hasNext();) {
+			OrderByStt ordby = (OrderByStt) iterator.next();
+			OrderByStatement result = new OrderByStatement();
+			result.setColumn(ordby.getField());
+			String order = "ASC";
+			if (ordby.isAsc()) {
+				order = "ASC";
+			} else {
+				order = "DESC";
+			}
+			result.setOrder(order);
+			OrderBytList.add(result);
+		}
+		return OrderBytList;
 	}
 
 	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK"))
@@ -465,7 +526,6 @@ public class FormsRestController {
 		String f;
 		try {
 			f = formService.generateFormFromEntity(codeTemplate, entity, utils.getUserId());
-
 			if (f == null) {
 				return ResponseEntity.notFound().build();
 			}
@@ -559,6 +619,64 @@ public class FormsRestController {
 		} catch (final Exception e) {
 			return ResponseEntity.internalServerError().build();
 		}
+	}
+
+	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK"))
+	@Operation(summary = "This service inserts a new record eliminating the identifier and the context data if these are included in the form submission")
+	@PostMapping(value = "/clonedata")
+//	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
+	public ResponseEntity<String> cloneData(@RequestBody String form) {
+		JsonNode payload;
+		String result = "";
+		try {
+			payload = MAPPER.readValue(form, JsonNode.class);
+			String code = "";
+			code = payload.at("/metadata/formId").asText();
+			if (!formService.hasUserAccess(utils.getUserId(), code, ResourceAccessType.VIEW)) {
+				log.warn("User {} does not have access to form {}", utils.getUserId(), code);
+				return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			}
+			final Form f = formService.getDBForm(code);
+			if (f == null) {
+				log.warn("User {} does not have access to form {}", utils.getUserId(), code);
+				return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			}
+
+			final Ontology ontology = f.getOntology();
+			if (ontology == null) {
+				return ResponseEntity.notFound().build();
+			}
+
+			JsonObject jsonObject = new Gson().fromJson(payload.get("data").toString(), JsonObject.class);
+
+			String id = crudService.getUniqueColumn(ontology.getIdentification(), true);
+			if (id != null && id.length() > 0) {
+				if (ontology.getRtdbDatasource().equals(RtdbDatasource.MONGO)) {
+					deleteJsonElement(jsonObject, "_id");
+				}
+
+				else if (ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)) {
+					updateJsonElement(jsonObject, id,
+							Long.toString(Math.abs(UUID.randomUUID().getLeastSignificantBits())));
+				} else {
+					deleteJsonElement(jsonObject, id);
+				}
+			}
+
+			if (ontology.isContextDataEnabled()) {
+				deleteJsonElement(jsonObject, "contextData");
+			}
+			// create new data
+			result = datasourceService.insertData(ontology.getIdentification(), utils.getUserId(),
+					jsonObject.toString());
+			if (result != null && result.indexOf("\"error\":") > -1) {
+				return ResponseEntity.status(HttpStatus.CONFLICT).body(result);
+			}
+		} catch (final DatasourceException | JsonProcessingException e) {
+			log.error("Could not submit form ", e);
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+		}
+		return ResponseEntity.ok(result);
 	}
 
 	@Operation(summary = "Clone registry by oid, form code, path parameter and new value")

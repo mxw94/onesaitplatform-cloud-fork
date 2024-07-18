@@ -1258,7 +1258,7 @@ export function translateHTMLTemplate(template, translate) {
  * @param string
  * @returns {*}
  */
-export function sanitize(string, options) {
+export function sanitize(string) {
   return string;
   /*if (typeof dompurify.sanitize !== 'function') {
     return string;

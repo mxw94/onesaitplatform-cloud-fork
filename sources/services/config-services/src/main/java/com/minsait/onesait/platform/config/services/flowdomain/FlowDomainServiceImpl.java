@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,8 +14,11 @@
  */
 package com.minsait.onesait.platform.config.services.flowdomain;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,11 +31,9 @@ import com.minsait.onesait.platform.config.model.Flow;
 import com.minsait.onesait.platform.config.model.FlowDomain;
 import com.minsait.onesait.platform.config.model.FlowDomain.State;
 import com.minsait.onesait.platform.config.model.FlowNode;
-import com.minsait.onesait.platform.config.model.FlowNode.Type;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.FlowDomainRepository;
-import com.minsait.onesait.platform.config.repository.FlowNodeRepository;
 import com.minsait.onesait.platform.config.repository.FlowRepository;
 import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
 import com.minsait.onesait.platform.config.services.exceptions.FlowDomainServiceException;
@@ -65,9 +66,6 @@ public class FlowDomainServiceImpl implements FlowDomainService {
 	private FlowRepository flowRepository;
 
 	@Autowired
-	private FlowNodeRepository nodeRepository;
-
-	@Autowired
 	@Lazy
 	private OPResourceService resourceService;
 	@Autowired
@@ -83,25 +81,19 @@ public class FlowDomainServiceImpl implements FlowDomainService {
 			return domainRepository.findAll();
 		}
 		final List<FlowDomain> domains = domainRepository.findByUserAndPermissions(user);
+		domains.addAll(resourceService.getResourcesForUser(user.getUserId(), FlowDomain.class));
+		//remove duplicate domains
+	    Set<FlowDomain> nodups= new HashSet<FlowDomain>();
+	    nodups.addAll(domains); 
+	    domains.clear();
+	    domains.addAll(nodups);  
 		return domains;
 	}
 
 	@Override
 	public void deleteFlowDomainFlows(String domainIdentification, User user) {
 		final FlowDomain domain = domainRepository.findByIdentification(domainIdentification);
-		// Delete all data from this Domain,
-		// including flows, nodes and properties
-		final List<Flow> flows = flowRepository.findByFlowDomain_Identification(domain.getIdentification());
-		for (final Flow flow : flows) {
-			final List<FlowNode> nodes = nodeRepository.findByFlow_NodeRedFlowId(flow.getNodeRedFlowId());
-			for (final FlowNode node : nodes) {
-				if (node.getFlowNodeType() == Type.API_REST) {
-					deleteFlowAPI(node, user);
-				}
-				//				nodeRepository.delete(node);
-			}
-			//			flowRepository.delete(flow);
-		}
+		// Delete all data from this Domain, except flows, nodes and properties
 		domain.getFlows().clear();
 		domainRepository.save(domain);
 	}
@@ -110,12 +102,12 @@ public class FlowDomainServiceImpl implements FlowDomainService {
 		try {
 			final List<Api> apis = apiManagerService.loadAPISByFilter(node.getIdentification(), null, null,
 					user.getUserId());
-			String apiIdentificaction = null;
+			String apiIdentification = null;
 			for (final Api api : apis) {
 				if (api.getIdentification().equals(node.getIdentification())
 						&& api.getUser().getUserId().equals(user.getUserId())) {
-					apiIdentificaction = api.getId();
-					apiManagerService.removeAPI(apiIdentificaction);
+					apiIdentification = api.getId();
+					apiManagerService.removeAPI(apiIdentification);
 				}
 			}
 		} catch (final Exception e) {
@@ -148,7 +140,7 @@ public class FlowDomainServiceImpl implements FlowDomainService {
 		if (multitenancyService.getFlowDomainByIdentification(identification) != null) {
 			if (log.isDebugEnabled()) {
 				log.debug("Flow domain {} already exist.", identification);
-			}			
+			}
 			throw new FlowDomainServiceException("The requested flow domain already exists in CDB");
 		}
 

@@ -50,14 +50,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -150,7 +150,7 @@
                                 </a>
                             </div>                                                                   
                             <div id="tab-authorizations" class="option" >
-                                <a href="#tab2" data-toggle="tab" th:classappend="${organization?.id} == null ? disabled : ''" aria-expanded="false">
+                                <a href="#tab2" data-toggle="tab" th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:classappend="${organization?.id} == null ? disabled : ''" aria-expanded="false">
                                     <span class="" th:text="#{organizations.authorizations}" >Authorizations </span>
                                 </a>
                             </div>
@@ -208,7 +208,9 @@
                                                 <i class="fa fa-info-circle"></i><span th:text="#{organizations.auth.user.select}"> </span>
                                             </div>
                                             <label class="control-label" th:text="#{organizations.auth.user}"></label>
+                                            <i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
                                             <select id="users" th:title="#{organizations.userselect}" class="selectpicker form-control" data-live-search="true" data-width="100%" >
+												<option value="" th:text="#{dashboards.userselect}"> Select User...</option>
                                                 <option th:each="opendataUser :${users}" th:value="${opendataUser.name}" th:text="${opendataUser.display_name + '(' +opendataUser.name +')'}" ></option>                                                        
                                             </select>
                                         </div>
@@ -266,7 +268,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -313,7 +315,26 @@
 			"authorizations" : [[${authorizations}]]
 		};   
 		
+	function addListenerToUsersSearch(){
+		$('#users').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsers(event.target.value);
+			}
+		})
+		
+	}
 	
+	function searchUsers(value){
+		var apiUsersURL = [[@{/api/users/username/like/}]]
+		fetch(apiUsersURL+value)
+		.then(r => r.json())
+		.then(r =>{
+			$('#users').empty();
+			$('#users').append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
+			$('#users').selectpicker('refresh')
+			addListenerToUsersSearch()
+		})
+	}
 	</script>	
 </body>
 </html>

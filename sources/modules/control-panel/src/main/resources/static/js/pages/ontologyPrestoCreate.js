@@ -347,6 +347,12 @@ var OntologyCreateController = function() {
 	        $('#tab-table-schema').addClass('active');
 	    });
 		
+		// adv settings tab control
+		$(".option a[href='#tab_settings']").on("click", function(e) {
+	        $('.tabContainer').find('.option').removeClass('active');
+	        $('#tab-advanced-options').addClass('active');
+	    });
+		
 		// authorization tab control 
 		$(".option a[href='#tab_2']").on("click", function(e) {
 		  if ($(this).hasClass("disabled")) {

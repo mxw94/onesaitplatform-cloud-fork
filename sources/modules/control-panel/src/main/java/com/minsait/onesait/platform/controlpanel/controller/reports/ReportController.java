@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,10 +27,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.http.HttpSession;
-import javax.transaction.Transactional;
-import javax.validation.Valid;
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.transaction.annotation.Transactional;
+import jakarta.validation.Valid;
 
 import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -130,12 +130,14 @@ public class ReportController {
 	private static final String REPORT_API_PATH = "/api/reports";
 	private static final String APP_ID = "appId";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
-
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
+	
 	private RestTemplate restTemplate;
 
 	@PostConstruct
 	void setup() {
-		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 		restTemplate.getInterceptors().add((request, body, execution) -> {
 
@@ -173,6 +175,7 @@ public class ReportController {
 
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		model.addAttribute("owners",
 				userService.getAllActiveUsers().stream()
@@ -223,6 +226,10 @@ public class ReportController {
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			newModel.addObject(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			newModel.addObject(APP_WIZARD_ID, projectWizardId.toString());
 		}
 
 		return newModel;
@@ -309,6 +316,14 @@ public class ReportController {
 				httpSession.setAttribute("resourceIdentificationAdded", entity.getIdentification());
 				httpSession.removeAttribute(APP_ID);
 				return REDIRECT_PROJECT_SHOW + projectId.toString();
+			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.REPORT.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", entity.getIdentification());
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				return REDIRECT_PROJECT_WIZARD;
 			}
 
 			return "redirect:/reports/list";
@@ -479,7 +494,7 @@ public class ReportController {
 
 				return new ResponseEntity<>(response.getBody(), HttpStatus.OK);
 			} catch (final HttpClientErrorException | HttpServerErrorException e) {
-				log.error("Error: code {}, {}", e.getStatusCode(), e.getResponseBodyAsString());
+				log.error("Error: code {}, {}", e.getStatusCode(), e.getResponseBodyAsString(), e);
 				return new ResponseEntity<>(e.getResponseBodyAsString(), e.getStatusCode());
 			}
 

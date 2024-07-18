@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -38,4 +38,5 @@ public class TaskExecutorConfig {
 		executor.setQueueCapacity(queueCapacity);
 		return executor;
 	}
+
 }

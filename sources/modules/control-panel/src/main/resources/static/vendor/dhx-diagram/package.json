@@ -1,0 +1,42 @@
+{
+  "_from": "@ods/dhx-diagram@^4.2.0",
+  "_id": "@ods/dhx-diagram@4.2.0",
+  "_inBundle": false,
+  "_integrity": "sha512-ZKwgssLWyBUxeQQmtAgkXa2sA7hZpOn2gseKwX0o1wc2lq1iuynVXmICQJTMFVu5ADf272mDso+yrCbB9QJ9Ug==",
+  "_location": "/@ods/dhx-diagram",
+  "_phantomChildren": {},
+  "_requested": {
+    "type": "range",
+    "registry": true,
+    "raw": "@ods/dhx-diagram@^4.2.0",
+    "name": "@ods/dhx-diagram",
+    "escapedName": "@ods%2fdhx-diagram",
+    "scope": "@ods",
+    "rawSpec": "^4.2.0",
+    "saveSpec": null,
+    "fetchSpec": "^4.2.0"
+  },
+  "_requiredBy": [
+    "/"
+  ],
+  "_resolved": "https://nexus.devops.onesait.com/repository/onesait-technology-ux/@ods/dhx-diagram/-/dhx-diagram-4.2.0.tgz",
+  "_shasum": "bfea0358728fcb05e35daf4a3235cc13d29327c6",
+  "_spec": "@ods/dhx-diagram@^4.2.0",
+  "_where": "/Users/onesait/Indra/control-center/sources/ui/platform-front",
+  "bugs": {
+    "url": "https://forum.dhtmlx.com",
+    "email": "support@dhtmlx.com"
+  },
+  "bundleDependencies": false,
+  "deprecated": false,
+  "description": "dhtmlxDiagram widget",
+  "homepage": "https://docs.dhtmlx.com/diagram",
+  "main": "codebase/diagram.js",
+  "name": "@ods/dhx-diagram",
+  "private": false,
+  "publishConfig": {
+    "registry": "https://nexus.devops.onesait.com/repository/onesait-technology-ux/"
+  },
+  "types": "codebase/diagram.d.ts",
+  "version": "4.2.0"
+}

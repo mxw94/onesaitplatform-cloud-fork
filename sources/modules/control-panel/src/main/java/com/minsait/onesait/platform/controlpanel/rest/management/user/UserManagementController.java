@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -29,7 +29,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.apache.commons.io.FileUtils;
 import org.json.JSONException;
@@ -64,6 +64,7 @@ import com.minsait.onesait.platform.config.services.exceptions.UserServiceExcept
 import com.minsait.onesait.platform.config.services.user.MasterUserAmplified;
 import com.minsait.onesait.platform.config.services.user.UserAmplified;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.user.dto.UsersAdditionalInfoDTO;
 import com.minsait.onesait.platform.controlpanel.rest.management.model.ErrorValidationResponse;
 import com.minsait.onesait.platform.controlpanel.rest.management.user.model.UserId;
 import com.minsait.onesait.platform.controlpanel.rest.management.user.model.UserSimplified;
@@ -184,11 +185,27 @@ public class UserManagementController {
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 		}
 	}
-
+	
 	@Operation(summary = "Get all active users with paging filtered by user id or full name")
+	@Deprecated
 	@GetMapping("paginated")
 	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = UserAmplified.class)), responseCode = "200", description = "OK"))
 	public ResponseEntity<?> getAllPageable(@RequestParam("page") Integer page, @RequestParam("size") Integer size,
+			@RequestParam(value = "filter", required = false) String filter) {
+
+		if (utils.isAdministrator()) {
+			final List<UserAmplified> users = userService.getAllActiveUsersListPageable(page, size, filter);
+
+			return new ResponseEntity<>(users, HttpStatus.OK);
+		} else {
+			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+		}
+	}
+
+	@Operation(summary = "Get all active users with paging filtered by user id or full name")
+	@GetMapping("paginated/list-user")
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = UserAmplified.class)), responseCode = "200", description = "OK"))
+	public ResponseEntity<?> getAllPageableV2(@RequestParam("page") Integer page, @RequestParam("size") Integer size,
 			@RequestParam(value = "filter", required = false) String filter) {
 
 		if (utils.isAdministrator()) {
@@ -208,8 +225,8 @@ public class UserManagementController {
 		log.debug("New GET request for users");
 		if (utils.isAdministrator()) {
 			final List<MasterUserAmplified> masterUsersAmplified = new ArrayList<MasterUserAmplified>();
-			final List<?> mUsers = multitenancyService.getAllLazy();
-			for (final Object muser : mUsers) {
+			final List<UsersAdditionalInfoDTO> mUsers = multitenancyService.getAllLazy();
+			for (final UsersAdditionalInfoDTO muser : mUsers) {
 				log.debug("Found users");
 				final MasterUserAmplified masterUserAmplified = new MasterUserAmplified(muser);
 				masterUsersAmplified.add(masterUserAmplified);

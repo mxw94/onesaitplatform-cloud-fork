@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,9 +22,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -155,9 +155,10 @@ public class GadgetController {
 	private static final String APP_ID = "appId";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
 	private static final String GADGETTYPE = "gadgetType";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 	private static final String APP_USER_ACCESS = "app_user_access";
 	private static final String OWNER_USER = "owner";
-
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
 	@RequestMapping(value = "/list", produces = "text/html")
@@ -165,6 +166,7 @@ public class GadgetController {
 
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		uiModel.addAttribute("user", utils.getUserId());
 		uiModel.addAttribute("userRole", utils.getRole());
@@ -306,6 +308,10 @@ public class GadgetController {
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 
 		return GADGETS_CREATE;
 
@@ -347,7 +353,15 @@ public class GadgetController {
 			httpSession.removeAttribute(APP_ID);
 			return REDIRECT_PROJECT_SHOW + projectId.toString();
 		}
-
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.GADGET.toString());
+			httpSession.setAttribute("resourceIdentificationAdded", gadget.getIdentification());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
+			return REDIRECT_PROJECT_WIZARD;
+		}
+		
 		return REDIRECT_GADGETS_LIST;
 
 	}

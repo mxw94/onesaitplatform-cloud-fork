@@ -18,6 +18,6 @@ else
       
 fi		
 
-java $JAVA_OPTS -Dspring.application.json=$ONESAIT_PROPERTIES -Djava.security.egd=file:/dev/./urandom -Dspring.profiles.active=docker org.springframework.boot.loader.JarLauncher
+java $JAVA_OPTS -Dspring.application.json=$ONESAIT_PROPERTIES -Djava.security.egd=file:/dev/./urandom -Dspring.profiles.active=docker org.springframework.boot.loader.launch.JarLauncher
 
 exit 0

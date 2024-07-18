@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -702,6 +702,19 @@ public class GitOperationsImpl implements GitOperations {
 			executeAndReadOutput(pb.start());
 		} catch (final Exception e) {
 			throw new GitException("Could not pullWithNoPrompt", e);
+		}
+	}
+
+	@Override
+	public void resetHard(String directory) {
+		try {
+			final ProcessBuilder pb = new ProcessBuilder("git", "reset", "--hard");
+			pb.redirectErrorStream(true);
+			log.info(pb.command().toString());
+			pb.directory(new File(directory));
+			executeAndReadOutput(pb.start());
+		} catch (final Exception e) {
+			throw new GitException("Could not reset hard repository", e);
 		}
 	}
 

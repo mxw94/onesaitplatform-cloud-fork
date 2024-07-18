@@ -1,0 +1,267 @@
+{
+	"info": {
+		"_postman_id": "b5df1162-cb3f-4dcc-bd28-07ce30a2a221",
+		"name": "OpenData",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "Typologies",
+			"item": [
+				{
+					"name": "GET/Get All Typologies",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/opendata/typologies",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"opendata",
+								"typologies"
+							]
+						},
+						"description": "Elimina un API por ID"
+					},
+					"response": []
+				},
+				{
+					"name": "POST/Create New Typology",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData=JSON.parse(pm.request.body.raw);\r",
+									"pm.collectionVariables.set(\"typologyIdentification\", jsonData.identification);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"identification\": \"typologyPostman\",\r\n  \"description\": \"Test Typology\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/opendata/typologies",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"opendata",
+								"typologies"
+							]
+						},
+						"description": "Elimina un API por ID"
+					},
+					"response": []
+				},
+				{
+					"name": "PUT/Update Typology",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"identification\": \"typologyPostman\",\r\n  \"description\": \"Test Typology Modif\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/opendata/typologies",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"opendata",
+								"typologies"
+							]
+						},
+						"description": "Elimina un API por ID"
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Typology by Identification",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/opendata/typologies/{{typologyIdentification}}",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"opendata",
+								"typologies",
+								"{{typologyIdentification}}"
+							]
+						},
+						"description": "Elimina un API por ID"
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Typology by Identification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/opendata/typologies/{{typologyIdentification}}",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"opendata",
+								"typologies",
+								"{{typologyIdentification}}"
+							]
+						},
+						"description": "Elimina un API por ID"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "https://ultimate.onesaitplatform.com/",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		},
+		{
+			"key": "typologyIdentification",
+			"value": ""
+		}
+	]
+}

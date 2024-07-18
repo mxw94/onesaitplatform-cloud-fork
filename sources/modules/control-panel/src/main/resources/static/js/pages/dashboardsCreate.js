@@ -527,6 +527,9 @@ var DashboardsCreateController = function() {
 			if(!$("[name='id']").val()){
 				$("#dimensionsPanel").hide();
 			}
+			if($("#dashboardConfId").val() === ''){//Select initial style
+				$("#dashboardConfId").val("MASTER-DashboardConf-0").selectpicker("refresh"); 
+			}
 			handleValidation();
 			initAccess();
 			initTemplateElements();

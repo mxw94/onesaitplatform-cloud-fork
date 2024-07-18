@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -336,6 +336,21 @@ public class MicroservicesGitlabRestServiceImpl extends MicroservicesGitRestServ
 	}
 
 	@Override
+	public JsonNode commitChanges(String url, String token, String projectId, String body, boolean isPrivateToken) throws GitlabException {
+		try {
+			ResponseEntity<JsonNode> response = sendHttp(url.concat(GITLAB_API_PATH).concat(GITLAB_PROJECTS).concat("/").
+					concat(projectId).concat("/repository/commits"), HttpMethod.POST, body, token, isPrivateToken);
+
+			return response.getBody();
+		} catch (final HttpClientErrorException | HttpServerErrorException e) {
+			log.error("Could not create project {}", e.getResponseBodyAsString());
+			throw new GitlabException(e.getResponseBodyAsString());
+		} catch (final Exception e) {
+			throw new GitlabException(e.getMessage());
+		}
+	}
+	
+	@Override
 	public JsonNode createProject(String url, String token, String name, int namespaceId, boolean isPrivateToken)
 			throws GitlabException {
 		String body = "{\"name\":\"" + name + "\",\"visibility\":\"private\", \"namespace_id\":" + namespaceId + "}";
@@ -343,13 +358,17 @@ public class MicroservicesGitlabRestServiceImpl extends MicroservicesGitRestServ
 			body = "{\"name\":\"" + name + "\",\"visibility\":\"private\"}";
 		}
 		try {
+			if (url.endsWith("/")) {
+				url = url.substring(0, url.length() - 1);
+			}
 			final ResponseEntity<JsonNode> response = sendHttp(url.concat(GITLAB_API_PATH).concat(GITLAB_PROJECTS),
 					HttpMethod.POST, body, token, isPrivateToken);
 			return response.getBody();
 		} catch (final HttpClientErrorException | HttpServerErrorException e) {
-			log.error("Could not create project {}", e.getResponseBodyAsString());
+			log.error("Could not create project", e);
 			throw new GitlabException(e.getResponseBodyAsString());
 		} catch (final Exception e) {
+			log.error("Could not create project", e);
 			throw new GitlabException(e.getMessage());
 		}
 

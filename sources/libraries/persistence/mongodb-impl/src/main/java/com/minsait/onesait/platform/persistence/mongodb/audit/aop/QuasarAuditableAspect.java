@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,15 +18,14 @@ import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Around;
-import org.aspectj.lang.annotation.Aspect;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 import com.minsait.onesait.platform.audit.aop.BaseAspect;
 import com.minsait.onesait.platform.audit.bean.OPAuditError;
 
-@Component
-@Aspect
+//@Component
+//@Aspect
+@Deprecated
 public class QuasarAuditableAspect extends BaseAspect {
 
 	private static final String MAP_REDUCE = "mapreduce";
@@ -40,8 +39,9 @@ public class QuasarAuditableAspect extends BaseAspect {
 		String compiledQuery = null;
 		try {
 			compiledQuery = (String) joinPoint.proceed();
-			if (compiledQuery.toLowerCase().contains(MAP_REDUCE))
+			if (compiledQuery.toLowerCase().contains(MAP_REDUCE)) {
 				eventProducer.publish(auditProcessor.getWarningEvent(query, compiledQuery, collection));
+			}
 
 		} catch (final Throwable e) {
 			throw e;

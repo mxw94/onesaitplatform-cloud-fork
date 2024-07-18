@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,20 +14,19 @@
  */
 package com.minsait.onesait.platform.onesaitplatform.plugin.manager.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
 
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
@@ -39,16 +38,15 @@ import lombok.Setter;
 public class Plugin {
 
 	@Id
-	@GeneratedValue(generator = "uuid")
-	@GenericGenerator(name = "uuid", strategy = "uuid2")
+	@GeneratedValue(generator = "uuid", strategy=GenerationType.UUID)
 	@Column(name = "ID", nullable = false)
 	private String id;
 
 	@Column(name = "JAR_FILE", length = 512, nullable = false)
 	private String jarFile;
 
-	@Column(name = "LOADED", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	
+	@Column(name = "LOADED", nullable = false, columnDefinition = "boolean not null")
 	@NotNull
 	@Getter
 	@Setter

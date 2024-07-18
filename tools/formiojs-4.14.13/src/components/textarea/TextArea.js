@@ -141,6 +141,12 @@ export default class TextAreaComponent extends TextFieldComponent {
           if (this.component.theme) {
             settings.theme = this.component.theme;
           }
+          if (this.component.maxLines) {
+            settings.maxLines = this.component.maxLines;
+          }
+          if (this.component.minLines) {
+            settings.minLines = this.component.minLines;
+          }
           this.addAce(element, settings, (newValue) => this.updateEditorValue(index, newValue)).then((ace) => {
             this.editors[index] = ace;
             let dataValue = this.dataValue;

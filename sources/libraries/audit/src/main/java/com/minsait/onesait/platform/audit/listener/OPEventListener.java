@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -24,7 +24,6 @@ import org.springframework.security.access.event.AuthorizationFailureEvent;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
-import org.springframework.security.oauth2.client.filter.OAuth2AuthenticationFailureEvent;
 import org.springframework.security.oauth2.provider.authentication.OAuth2AuthenticationDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.stereotype.Component;
@@ -80,7 +79,7 @@ public class OPEventListener {
 
 		if (event.getSource() instanceof UsernamePasswordAuthenticationToken
 				&& ((UsernamePasswordAuthenticationToken) event.getSource())
-				.getDetails() instanceof WebAuthenticationDetails) {// Login in web
+						.getDetails() instanceof WebAuthenticationDetails) {// Login in web
 			log.trace("Authentication success event for user {}", event.getAuthentication().getPrincipal().toString());
 			s2event.setOperationType(OperationType.LOGIN.name());
 		} else { // OAuth Token generation after login
@@ -157,7 +156,7 @@ public class OPEventListener {
 
 	@EventListener
 	@Async
-	public void handleAuthorizationFailureEvent(OAuth2AuthenticationFailureEvent errorEvent) {
+	public void handleAuthorizationFailureEvent(AuthenticationFailureBadCredentialsEvent errorEvent) {
 		log.error("OAuth2AuthenticationFailureEvent", errorEvent.getException());
 		log.warn("authorization failure  event for user {} ", errorEvent.getAuthentication().getPrincipal().toString());
 
@@ -169,7 +168,7 @@ public class OPEventListener {
 		s2event.setModule(Module.CONTROLPANEL);
 		s2event.setLogUser(errorEvent.getAuthentication().getName());
 		s2event.setUser(SYS_ADMIN);
-		s2event.setOtherType(AuthorizationFailureEvent.class.getName());
+		s2event.setOtherType(AuthenticationFailureBadCredentialsEvent.class.getName());
 		s2event.setMessage(errorEvent.getException().getMessage());
 		s2event.setResultOperation(ResultOperationType.ERROR);
 

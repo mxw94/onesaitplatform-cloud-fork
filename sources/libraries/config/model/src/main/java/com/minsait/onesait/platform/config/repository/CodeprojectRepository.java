@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -34,7 +34,7 @@ public interface CodeprojectRepository extends JpaRepository<CodeProject, String
 	@Override
 	<S extends CodeProject> S save(S entity);
 
-	@Query(value = "SELECT * FROM code_project cp WHERE cp.active = true AND cp.identification LIKE %:desc% OR cp.name LIKE %:desc%", nativeQuery = true)
+	@Query(value = "SELECT cp FROM CodeProject cp WHERE cp.active = true AND cp.identification LIKE %:desc% OR cp.name LIKE %:desc%")
 	List<CodeProject> findByDescActiveTrue(@Param("desc") String desc);
 
 	CodeProject findByIdentification(String identification);

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,9 +14,9 @@
  */
 package com.minsait.onesait.platform.config.model.listener;
 
-import javax.persistence.PostPersist;
-import javax.persistence.PostRemove;
-import javax.persistence.PostUpdate;
+import jakarta.persistence.PostPersist;
+import jakarta.persistence.PostRemove;
+import jakarta.persistence.PostUpdate;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.StringUtils;
@@ -25,6 +25,7 @@ import com.minsait.onesait.platform.commons.git.VersioningCommitContextHolder;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.versioning.VersioningManager;
 import com.minsait.onesait.platform.config.versioning.VersioningManager.EventType;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 
 import lombok.extern.slf4j.Slf4j;
@@ -51,10 +52,12 @@ public class VersioningListener {
 			final Versionable<T> versionable = (Versionable<T>) o;
 			if (log.isDebugEnabled()) {
 				log.debug("Fired serialization for new Versionable Entity of type {}",
-					versionable.getClass().getSimpleName());
+						versionable.getClass().getSimpleName());
 			}
+			MultitenancyContextHolder.getVerticalSchema();
 			versioningManager.serialize(versionable, getCurrentUser(), VersioningCommitContextHolder.getCommitMessage(),
-					EventType.CREATE);
+					EventType.CREATE, MultitenancyContextHolder.getVerticalSchema(),
+					MultitenancyContextHolder.getTenantName());
 		}
 	}
 
@@ -66,10 +69,11 @@ public class VersioningListener {
 			final Versionable<T> versionable = (Versionable<T>) o;
 			if (log.isDebugEnabled()) {
 				log.debug("Fired serialization for updated Versionable Entity of type {} with id {}",
-					versionable.getClass().getSimpleName(), versionable.getId());
+						versionable.getClass().getSimpleName(), versionable.getId());
 			}
 			versioningManager.serialize(versionable, getCurrentUser(), VersioningCommitContextHolder.getCommitMessage(),
-					EventType.UPDATE);
+					EventType.UPDATE, MultitenancyContextHolder.getVerticalSchema(),
+					MultitenancyContextHolder.getTenantName());
 		}
 	}
 
@@ -81,10 +85,11 @@ public class VersioningListener {
 			final Versionable<T> versionable = (Versionable<T>) o;
 			if (log.isDebugEnabled()) {
 				log.debug("Fired removal of serialized Versionable Entity of type {} with id {}",
-					versionable.getClass().getSimpleName(), versionable.getId());
+						versionable.getClass().getSimpleName(), versionable.getId());
 			}
 			versioningManager.removeSerialization(versionable, getCurrentUser(),
-					VersioningCommitContextHolder.getCommitMessage(), EventType.DELETE);
+					VersioningCommitContextHolder.getCommitMessage(), EventType.DELETE,
+					MultitenancyContextHolder.getVerticalSchema(), MultitenancyContextHolder.getTenantName());
 		}
 	}
 

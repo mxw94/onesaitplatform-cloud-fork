@@ -86,14 +86,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -112,8 +112,9 @@
 						</li>
 						<li th:if="${ontology?.id} == null"><a th:href="@{/ontologies/create}">
 							<span th:text="#{ontology.breadcrumb.create}">Show Ontology</span></a><i class="fa fa-angle-right"></i>
-							<span th:if="${!historical == true}" th:text="#{ontology.fromexternaldb}">Virtual Ontology</span>
-							<span th:if="${historical == true}" th:text="#{ontology.historical.create.title}">Virtual Ontology</span>
+							<span th:if="${historical == false and externalS3 == false}" th:text="#{ontology.fromexternaldb}">Virtual Ontology</span>
+							<span th:if="${historical == true and externalS3 == false}" th:text="#{ontology.historical.create.title}">Virtual Ontology</span>
+							<span th:if="${historical == false and externalS3 == true}" th:text="#{virtualbuckets.frombucket}">Virtual Ontology</span>
 						</li>
 						<li th:if="${ontology?.id} != null">
 							<span  th:text="#{ontology.breadcrumb.update}">Update Ontology</span>
@@ -123,6 +124,7 @@
 				<!-- END PAGE BAR -->
 				
 				<input id="historical" type="hidden" th:value="${historical}" />
+				<input id="externalS3" type="hidden" th:value="${externalS3}" />
 				
 				<!-- BEGIN PAGE TITLE-->
 				<h1 class="page-title hide "><span th:text="#{name.app}"> </span></h1>
@@ -140,14 +142,14 @@
 				
 					<input id="datamodelid" class="hidden-validation" type="hidden" th:required="true" th:field="*{dataModel}" />											
 					<input id="jsonschema"  class="hidden-validation" type="hidden" th:required="true" th:field="*{jsonSchema}"  />
-					<input id="rtdb" name="rtdb" type="hidden" th:value="${historical} == true ? 'PRESTO' : 'VIRTUAL'" th:field="*{rtdbDatasource}"/>
+					<input id="rtdb" name="rtdb" type="hidden" th:value="${historical} == true or ${externalS3} == true ? 'PRESTO' : 'VIRTUAL'" th:field="*{rtdbDatasource}"/>
 					<input id="authMethod" name="authMethod" type="hidden" value=''/>
-					<input id="datasource" name="datasource" type="hidden" th:value="${historical} == true ? 'PRESTO' : ''"/>
+					<input id="datasource" name="datasource" type="hidden" th:value="${historical} == true or ${externalS3} == true  ? 'PRESTO' : ''"/>
 					<input id="datasourceTableName" name="datasourceTableName" type="hidden" value=""/>
 					<input id="datasourceDatabase" name="datasourceDatabase" type="hidden" value=''/>
-					<input id="datasourceSchema" name="datasourceSchema" type="hidden" th:value="${historical} == true ? ${historicalSchema} : ''"/>
-					<input id="datasourceCatalog" name="datasourceCatalog" type="hidden" th:value="${historical} == true ? ${historicalCatalog} : ''"/>
-					<input th:if="${historical == true}" id="allowsCreateTable" name="allowsCreateTable" type="hidden" value="true"/>	
+					<input id="datasourceSchema" name="datasourceSchema" type="hidden" th:value="${historical} == true ? ${historicalSchema} : (${externalS3} == true ? ${externalS3Schema} : '')"/>
+					<input id="datasourceCatalog" name="datasourceCatalog" type="hidden" th:value="${historical} == true ? ${historicalCatalog} : (${externalS3} == true ? ${externalS3Catalog} : '')"/>
+					<input th:if="${historical == true or externalS3 == true}" id="allowsCreateTable" name="allowsCreateTable" type="hidden" value="true"/>	
 					<input th:if="${historical == true}" id="bucketName" name="bucketName" type="hidden" th:value="${userBucketOntologiesPath}"/>				
 					
 					<!-- FORM ACTIONS FOR INSERT-->
@@ -192,14 +194,16 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">								
 									<!-- CANCEL -->											
-									<button th:if="${appId} == null and ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
-									<button th:if="${appId} == null and ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/ontologies/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="${appId} == null and ${appWizardId} == null and ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="${appId} == null and ${appWizardId} == null and ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/ontologies/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
 									<button th:if="(${appId} != null)"	id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
 									<!-- RESET -->
-									<button th:if="${historical == false}" id="resetBtnCreate" type="button" class="btn btn-primary-cancel" onclick="location.href='../ontologies/createvirtual'" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
-									<button th:if="${historical == true}" id="resetBtnCreate" type="button" class="btn btn-primary-cancel" onclick="location.href='../ontologies/createhistorical'" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
+									<button th:if="${historical == false and externalS3 == false}" id="resetBtnCreate" type="button" class="btn btn-primary-cancel" onclick="location.href='../ontologies/createvirtual'" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
+									<button th:if="${historical == true and externalS3 == false}" id="resetBtnCreate" type="button" class="btn btn-primary-cancel" onclick="location.href='../ontologies/createhistorical'" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
+                                    <button th:if="${historical == false and externalS3 == true}" id="resetBtnCreate" type="button" class="btn btn-primary-cancel" onclick="location.href='../ontologies/createexternals3'" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
                                     										
 									<!-- CONTINUE -->
 									<button id="continueBtn" type="button" class="btn btn-primary btn-primary-save" name="continue"  onclick="OntologyCreateController.wizardContinue()" th:value="#{gen.continueBtn}" disabled="disabled"><span th:text="#{gen.continueBtn}"> Continue</span></button>
@@ -256,13 +260,13 @@
 									<span class="caption-subject " th:text="#{ontology.section.templates.schemas}"> TEMPLATES / SCHEMA</span>
 								</a>
 							</div>
-							<div id="tab-advanced-options" class="option"  th:if="${historical == false}" >
+							<div id="tab-advanced-options" class="option"  th:if="${historical == false and externalS3 == false}" >
 								<a href="#tab_settings" data-toggle="tab" aria-expanded="true">
 									<span th:text="#{ontology.advancedsettings}" >Advanced Settings </span>
 								</a>
 							</div>
 							<div id="tab-authorizations" class="option"  >
-								<a href="#tab_2" data-toggle="tab" th:classappend="${ontology?.id} == null ? disabled : ''" aria-expanded="true">
+								<a href="#tab_2" data-toggle="tab" th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:classappend="${ontology?.id} == null ? disabled : ''" aria-expanded="true">
 									<span class="caption-subject " th:text="#{ontology.authorizations}" >AUTORIZACIONES </span>
 								</a>
 							</div>				
@@ -278,7 +282,7 @@
 										<span th:text="#{gen.denotesRequired}" class="denotesRequired">* Denotes Required Field</span>
 									</div>
 								</div>
-								<div th:if="${historical == false} or ${ontology?.id} != null" class="row main" th:style="${historical == true} ? 'display:none' : ''" >
+								<div th:if="${historical == false and externalS3 == false} or ${ontology?.id} != null" class="row main" th:style="${historical == true or externalS3 == true} ? 'display:none' : ''" >
 									<div class="form-group col-xs-2" th:classappend="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' ? col-md-3  : col-md-3 ">
 										<label class="control-label" th:text="#{ontology.virtual.datasource.select}">Select a Datasource</label><span class="required"> *</span>
 										<select th:if="${ontology?.id} == null" id="datasources" class="selectpicker form-control" th:title="#{ontology.virtual.datasource.combo}" data-live-search="true" data-width="100%" th:required="true" >
@@ -310,7 +314,7 @@
 										</div>										
 									</div>
 								</div>
-								<div th:if="${historical == false} and ${ontology?.id} == null" class="row main" sec:authorize="!@securityService.hasAnyRole('ROLE_PARTNER')">
+								<div th:if="${historical == false && externalS3 == false} and ${ontology?.id} == null" class="row main">
 									<div class="col-md-2 col-sm-2 col-xs-6">
 										<input id="allowsCreateTable" name="allowsCreateTable" type="checkbox" class="margin-right-10" onclick="OntologyCreateController.toggleFieldCreation()" disabled="disabled"/>
 										<label class="control-label margin-right-5" th:text="#{ontology.virtual.create.table}">Create Table</label>
@@ -325,7 +329,7 @@
 											<span id="identificationInfo" class="help-block" th:text="#{ontology.description.min}"><i class="la la-warning"></i></span>
 										</div>
 									</div>
-									<div th:if="${historical == false}" class="col-md-3 col-sm-3 col-xs-6" id ="selectTable">							
+									<div th:if="${historical == false and externalS3 == false}" class="col-md-3 col-sm-3 col-xs-6" id ="selectTable">							
 										<div class="form-group">		
 											<label class="control-label" th:text="#{ontology.virtual.select.collection}">Select one collection</label><span class="required"> *</span>							
 											<select th:disabled="disabled"  th:if="${ontology?.id} == null" class="selectpicker select show-tick form-control no-remove" onchange="OntologyCreateController.changeCollection(1)" id="collections" data-live-search="true" data-width="100%" th:title="#{ontology.virtual.collection}">
@@ -349,14 +353,14 @@
 									</div>
 								</div>
 								<div class="row main">
-									<div th:class="${historical == true} and ${ontology?.id != null} ? 'col-md-9 col-sm-12 col-xs-12' : 'col-md-6 col-sm-6 col-xs-12'">
+									<div th:class="${historical == true or externalS3 == true} and ${ontology?.id != null} ? 'col-md-9 col-sm-12 col-xs-12' : 'col-md-6 col-sm-6 col-xs-12'">
 										<div class="form-group">
 											<label class="control-label" th:text="#{ontology.description}">Comments </label><span class="required"> *</span>
 											<textarea th:tabindex="3" class="element textarea small form-control" id="description" name="description" maxlength="512" th:field="*{description}" th:required="true" style="resize:vertical; min-height:10%" cols="" rows=""></textarea>
 											<span id="descriptionInfo" class="help-block" th:text="#{ontology.description.min}"><i class="la la-warning"></i></span>
 										</div>
 									</div>
-									<div th:if="${historical == true} and ${ontology?.id != null}" class="col-md-3 col-sm-12 col-xs-12">
+									<div th:if="${historical == true or externalS3 == true} and ${ontology?.id != null}" class="col-md-3 col-sm-12 col-xs-12">
 										<div class="form-group margin-top-27">
 										    <button type="button" class="btn btn-outline btn-circle btn-primary " id="showModalFile" onclick="$('#modal-file').modal('show')" th:text="#{ontology.historical.upload.file.to.ontology}" >Submit</button>
 										</div>
@@ -366,7 +370,7 @@
 									<div class="col-md-12 col-sm-12 col-xs-12">
 										<label class="control-label" th:text="#{gen.options}">Options</label>
 									</div>
-									<div class="col-md-12 col-xs-12" sec:authorize="!@securityService.hasAnyRole('ROLE_PARTNER')">
+									<div class="col-md-12 col-xs-12">
 										<input id="active" class="margin-right-10" name="active" type="checkbox" checked="checked" th:field="*{active}" />
 										<label class="control-label margin-right-5" th:text="#{ontology.activeontology}">Active</label>
 										<i class="la la-info-circle popovers" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{ontology.active.help},data-title=#{ontology.active}"></i>
@@ -376,7 +380,7 @@
 										<label class="control-label margin-right-5" th:text="#{ontology.publicontology}">Public</label>
 										<i class="la la-info-circle popovers"  data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{ontology.public.help},data-title=#{ontology.public}"></i>
 									</div>								
-									<div th:if="${historical == false}" class="col-md-12 col-xs-12">
+									<div th:if="${historical == false and externalS3 == false}" class="col-md-12 col-xs-12">
 										<input id="allowsCypherFields" class="margin-right-10" name="allowsCypherFields" type="checkbox" checked="checked" th:field="*{allowsCypherFields}" />
 										<label class="control-label margin-right-5" th:text="#{ontology.allowsCypherFields}">Allows Cypher</label>
 										<i class="la la-info-circle popovers"  data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{ontology.allowsCypherFields.help},data-title=#{ontology.allowsCypherFields}"></i>
@@ -384,7 +388,7 @@
 								</div>
 							</div>
 							<div class="tab-pane" id="tab_table_schema">
-								<div class="row main" th:if="${ontology.id} == null or (${ontology.id} != null and ${historical} == false)">
+								<div class="row main" th:if="${ontology.id} == null or (${ontology.id} != null and ${historical} == false and ${externalS3} == false)">
 									<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
 										<span th:text="#{database.table}">Table</span>
 									</div>
@@ -392,7 +396,7 @@
 										<span th:text="#{gen.denotesRequired}" class="denotesRequired">* Denotes Required Field</span>
 									</div>
 								</div>
-								<div th:if="${ontology?.id} == null" id="fieldCreationForm" th:style="${historical} == false ? 'display: none;' : ''">
+								<div th:if="${ontology?.id} == null" id="fieldCreationForm" th:style="${historical} == false and ${externalS3} == false ? 'display: none;' : ''">
 
 									<div class="row main pageCreateHeader no-margin-left padding-left-10 ">
 										<label class="no-padding-bottom" th:text=="'+'"></label>
@@ -423,7 +427,7 @@
 											</div>
 											
 											<!-- Field: Default Value Column--> 
-											<div class="form-group" th:style="${historical == true} ? 'display:none' : ''"> 
+											<div class="form-group" th:style="${historical == true or externalS3 == true} ? 'display:none' : ''"> 
 												<label class="control-label" th:text="#{ontology.virtual.field.defaultvalue}">DefaultValue</label><span	class="optional"></span>
 												<input id="fieldDefaultValue" type="text" name="fieldDefaultValue" maxlength="100" class="form-control " th:placeholder="#{ontology.timeseries.name}"/>
 											</div>
@@ -435,7 +439,7 @@
 											</div>
 		
 											<!-- Field: AutoIncremental Column -->
-											<div class="form-group" id="autoIncrementalColumn" th:style="${historical == true} ? 'display:none' : ''">
+											<div class="form-group" id="autoIncrementalColumn" th:style="${historical == true or externalS3 == true} ? 'display:none' : ''">
 												<input id="fieldAutoInc" name="fieldAutoInc" class="margin-right-10" type="checkbox" th:field="*{active}" th:checked="checked"/>
 												<label class="control-label margin-right-5" th:text="#{ontology.virtual.field.autoinc}"></label>
 											</div>
@@ -455,7 +459,7 @@
 																<th class="titulo-columnas" th:text="#{gen.name}">Name</th>
 																<th class="titulo-columnas"	th:text="#{gen.type}">Type</th>
 																<th class="titulo-columnas"	th:text="#{ontology.virtual.field.notnull}">NOTNULL</th>
-																<th th:if="${historical == false}" th:text="#{ontology.virtual.field.autoinc}">AUTOINC</th>
+																<th th:if="${historical == false and externalS3 == false}" th:text="#{ontology.virtual.field.autoinc}">AUTOINC</th>
 																<th class="titulo-columnas"	th:text="#{gen.description}">DESCRIPTION</th>
 																<th class="titulo-columnas"	th:text="#{ontology.virtual.field.defaultvalue}">DefaultValue</th>
 																<th class="titulo-columnas"></th>
@@ -471,7 +475,7 @@
 									</div>
 								</div>
 
-								<div th:if="${ontology?.id} == null and ${historical == false}"  id="constraintsCreationForm" class="margin-top-20" style="display:none;">
+								<div th:if="${ontology?.id} == null and ${historical == false and externalS3 == false}"  id="constraintsCreationForm" class="margin-top-20" style="display:none;">
 
 									<div class="row main pageCreateHeader no-margin-left padding-left-10 ">
 										<label class="no-padding-bottom" th:text=="'+'"></label>
@@ -553,7 +557,7 @@
 									</div>
 								</div>
 								<!-- FILE FORMAT FORM -->
-								<div class="row main" th:if="${ontology?.id == null and historical == true}" id="fileFormatCreationForm">
+								<div class="row main" th:if="${ontology?.id == null and (historical == true or externalS3 == true)}" id="fileFormatCreationForm">
 									<div class="col-md-12 col-sm-12 col-xs-12">
 										<span th:text="#{ontology.historical.file.options}">File Options</span>
 									</div>
@@ -586,7 +590,7 @@
 									</div>									
 								</div>
 								<!-- HISTORICAL PARTITIONS FORM -->
-								<div class="row main" th:if="${ontology?.id} == null and ${historical == true}" id="historicalPartitionsCreationForm">
+								<div class="row main" th:if="${ontology?.id == null and (historical == true or externalS3 == true)}" id="historicalPartitionsCreationForm">
 									<div class="col-md-12 col-sm-12 col-xs-12">
 										<span th:text="#{ontology.historical.partitions}">Partitions</span>
 									</div>
@@ -613,8 +617,24 @@
 										</div>
 									</div>
 								</div>	
+								<!-- EXTERNAL S3 BUCKETS FORM -->
+								<div class="row main" th:if="${historical == false and externalS3 == true}" id="externalS3BucketSelectionForm">
+									<div class="col-md-12 col-sm-12 col-xs-12">
+										<span th:text="#{virtualbuckets.bucket}">Bucket</span>
+									</div>
+									<!-- Buckets: Bucket name-->
+									<div class="col-md-4 col-sm-4 col-xs-12">
+										<div class="form-group">
+											<label th:text="#{virtualbuckets.identification}">Bucket</label><span class="required"> *</span>
+											<select  th:if="${ontology?.id} == null" id="bucket" name="bucket" class="selectpicker form-control" data-live-search="true" data-width="100%" style="display:none;" th:required="true">
+												<option value="" selected="selected" disabled="disabled" style="display:none;" th:text="#{virtualbuckets.select.bucket}"> Select a bucket...</option>	
+												<option th:each="bucket :${bucketList}" th:value="${bucket.identification}" th:id="${bucket.identification}" th:text="${bucket.identification}" ></option>												
+											</select>	
+										</div>
+									</div>
+								</div>
 								<!-- SELECT TABLE FORM -->
-								<div th:if="${historical == false}" id ="selectTableAssociated">
+								<div th:if="${historical == false and externalS3 == false}" id ="selectTableAssociated">
 									<div class="row main">
 										<div id="asociateIdTableCheck" class="col-md-6 col-sm-6 col-xs-6">
 											<input id="id" class="margin-right-10" type="checkbox" onclick="OntologyCreateController.schemaToTable();"/>
@@ -653,7 +673,7 @@
 								</div>
 									
 								<!-- SQL EDITOR -->
-								<div th:if="${ontology?.id} == null" th:style="${historical == false}? 'display: none;' : ''" class="row main" id="sqlEditorRow">
+								<div th:if="${ontology?.id} == null" th:style="${historical == false and externalS3 == false} ? 'display: none;' : ''" class="row main" id="sqlEditorRow">
 									<!-- SQL EDITOR: Generate SQL button -->
 	
 									<div class="col-md-10 margin-top-10">
@@ -738,6 +758,7 @@
 									<!-- USER SELECTION -->
 										<div class="form-group">
 											<label class="control-label" th:text="#{ontology.user}">User</label>
+											<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
 											<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 												<option value="" th:text="#{ontology.userselect}"> Select User...</option>
 												<option th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>														
@@ -767,7 +788,7 @@
 															<th class="titulo-columnas text-center" th:text="#{gen.options}">Options</th>
 														</tr>
 													</thead>
-													<tbody style="border-bottom: 1px solid #ddd;" th:remove="all-but-first">
+													<tbody id="ontology_autthorizations_tbody" style="border-bottom: 1px solid #ddd;" th:remove="all-but-first">
 														<tr class="authorization-model">
 															<td><input type="text" name="users[]" readonly="readonly" class="form-control"/></td>
 															<td><input name="accesstypes[]" type="text" class="form-control" readonly="readonly"/></td>																
@@ -818,16 +839,17 @@
 				</div>
 			</div><!-- END COL-12 -->
 				<!-- MODAL LD -->
-					<div th:include="fragments/ontology-create-ld-modal">
+					<div th:insert="fragments/ontology-create-ld-modal">
 					</div>
 				<!-- Modal -->
-				<div th:if="${historical == true}" id="modal-file" class="modal fade" role="dialog" data-backdrop="static" data-keyboard="false" >
+				<div th:if="${historical == true or externalS3 == true}" id="modal-file" class="modal fade" role="dialog" data-backdrop="static" data-keyboard="false" >
 					<div class="modal-dialog modal-sm">
 						<!-- Modal content-->
 						<div class="modal-content">
 							<div class="modal-header">
 								<button th:if="${ontology?.id == null && appId !=null}"  type="button" class="close" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} +'\');'" data-dismiss="modal"></button>
-								<button th:if="${ontology?.id == null && appId ==null}"  type="button" class="close" th:attr="onclick='javascript:navigateUrl(\'' + @{/ontologies/list} +'\');'" data-dismiss="modal"></button>
+								<button th:if="${ontology?.id == null && appWizardId !=null}"  type="button" class="close" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'" data-dismiss="modal"></button>
+								<button th:if="${ontology?.id == null && appId ==null && appWizardId == null}"  type="button" class="close" th:attr="onclick='javascript:navigateUrl(\'' + @{/ontologies/list} +'\');'" data-dismiss="modal"></button>
 								<button th:if="${ontology?.id} != null"  type="button" class="close" onclick="" data-dismiss="modal"></button>
 								<h4 class="modal-title" th:text="#{ontology.historical.upload.file}"></h4>
 							</div>
@@ -852,7 +874,8 @@
 					      	</div>
 							<div class="modal-footer">
 							    <button type="button" class="btn btn-outline btn-circle btn-primary " id="submitNewFile" data-dismiss="modal" onclick="OntologyCreateController.submitModalFile()" disabled="true" th:text="#{gen.submit}" >Submit</button>
-							    <button th:if="${ontology?.id == null && appId !=null}" type="button" class="btn btn-default" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'" data-dismiss="modal" th:text="#{gen.closeBtn}">Close</button>
+							    <button th:if="${ontology?.id == null && appId !=null && appWizardId == null}" type="button" class="btn btn-default" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'" data-dismiss="modal" th:text="#{gen.closeBtn}">Close</button>
+								<button th:if="${ontology?.id == null && appWizardId !=null}"  type="button" class="btn btn-default" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'" data-dismiss="modal"th:text="#{gen.closeBtn}">Close</button>
 								<button th:if="${ontology?.id == null && appId ==null}" type="button" class="btn btn-default" th:attr="onclick='javascript:navigateUrl(\'' + @{/ontologies/list} + '\');'" data-dismiss="modal" th:text="#{gen.closeBtn}">Close</button>
 								<button th:if="${ontology?.id} != null" type="button" class="btn btn-default" onclick="" data-dismiss="modal" th:text="#{gen.closeBtn}">Close</button>
 							</div>
@@ -865,7 +888,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -957,7 +980,9 @@
 		"collection"  : [[${tableName}]],
 		"authorities" : [[${#strings.arrayJoin(#authentication.authorities,'')}]],
 		"historical": [[${historical}]],
+		"externalS3": [[${externalS3}]],
 		"timeseriesdb": [[${timeseriesdb}]],
+		"bucketList": [[${bucketList}]],
 		"validations" : {
 			"duplicates": [[#{ontology.valid.duplicates}]],
 			"tplschema": [[#{ontology.valid.tplschema}]],
@@ -974,13 +999,38 @@
 			"datamodelchange" : [[#{ontology.confirm.datamodel}]],
 			"schema" : [[#{ontology.virtual.schema.error}]],
 			"datasource" : [[#{ontology.virtual.datasources.empty}]],
-			"jsonldformat": [[#{ontology.valid.jsonldformat}]]
+			"jsonldformat": [[#{ontology.valid.jsonldformat}]],
+			"selectdatasource": [[#{ontology.valid.select.datasource}]],
+			"setname": [[#{ontology.valid.set.name}]],
+			"selectbucket": [[#{ontology.valid.select.bucket}]],
 		},
-		"appId" : [[${appId}]]
+		"appId" : [[${appId}]],
+		"appWizardId": [[${appWizardId}]]
 	};
 	
 	$("#stepOneCheckbox").click(function() { return false; });	
 	$("#stepTwoCheckbox").click(function() { return false; });	
+	
+	function addListenerToUsersSearch(){
+		$('#users').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsers(event.target.value);
+			}
+		})
+		
+	}
+	
+	function searchUsers(value){
+		var apiUsersURL = [[@{/api/users/username/like/}]]
+		fetch(apiUsersURL+value)
+		.then(r => r.json())
+		.then(r =>{
+			$('#users').empty();
+			$('#users').append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
+			$('#users').selectpicker('refresh')
+			addListenerToUsersSearch()
+		})
+	}
 	
 	// LOAD DATA TO USE IN CREATE WIZARD CONTROLLER
 	// CREATE WIZARD CONTROLLER LOAD AND INIT ITSELF	

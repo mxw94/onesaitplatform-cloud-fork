@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,12 +17,11 @@ package com.minsait.onesait.platform.config.repository;
 import java.util.Collection;
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.dto.ApiForList;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
@@ -31,6 +30,7 @@ import com.minsait.onesait.platform.config.model.Api.ApiStates;
 import com.minsait.onesait.platform.config.model.Api.ApiType;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.User;
+
 
 public interface ApiRepository extends JpaRepository<Api, String> {
 
@@ -100,42 +100,41 @@ public interface ApiRepository extends JpaRepository<Api, String> {
 	List<Api> findApisByIdentificationOrStateOrUser(@Param("apiId") String apiId, @Param("state") ApiStates state,
 			@Param("userId") String userId);
 
-	@Query("SELECT a FROM Api AS a WHERE (a.user.userId LIKE %:userId% AND (a.identification LIKE %:apiId% OR a.state LIKE %:state%)) AND a.isPublic IS true")
+	@Query("SELECT a FROM Api AS a WHERE (a.user.userId LIKE %:userId% AND (a.identification LIKE %:apiId% OR a.state= :state)) AND a.isPublic=TRUE")
 	List<Api> findApisByIdentificationOrStateAndUserAndIsPublicTrue(@Param("apiId") String apiId,
 			@Param("state") String state, @Param("userId") String userId);
 
-	@Query("SELECT a FROM Api AS a WHERE (a.user.userId = :userId) OR (a.state = 'PUBLISHED' AND a.isPublic=true)")
+	@Query("SELECT a FROM Api AS a WHERE (a.user.userId = :userId) OR (a.state = com.minsait.onesait.platform.config.model.Api.ApiStates.PUBLISHED AND a.isPublic=true)")
 	List<Api> findMyApisOrApisPublicAndPublished(@Param("userId") String userId);
 
-	@Query("SELECT a FROM Api as a WHERE a.isPublic = false AND (a.state = 'PUBLISHED' or a.state = 'DEVELOPMENT') ORDER BY a.identification asc")
+	@Query("SELECT a FROM Api as a WHERE a.isPublic = false AND (a.state = com.minsait.onesait.platform.config.model.Api.ApiStates.PUBLISHED or a.state = com.minsait.onesait.platform.config.model.Api.ApiStates.DEVELOPMENT) ORDER BY a.identification asc")
 	List<Api> findApisNotPublicAndPublishedOrDevelopment();
 
-	@Query("SELECT a FROM Api as a WHERE a.user.userId = :userId AND a.isPublic = false AND (a.state = 'PUBLISHED' or a.state = 'DEVELOPMENT') ORDER BY a.identification asc")
+	@Query("SELECT a FROM Api as a WHERE a.user.userId = :userId AND a.isPublic = false AND (a.state = com.minsait.onesait.platform.config.model.Api.ApiStates.PUBLISHED or a.state = com.minsait.onesait.platform.config.model.Api.ApiStates.DEVELOPMENT) ORDER BY a.identification asc")
 	List<Api> findApisByUserNotPublicAndPublishedOrDevelopment(@Param("userId") String userId);
 
-	@Query("SELECT a FROM Api as a WHERE (((:userloggedRole = 'ROLE_ADMINISTRATOR') OR (a.user.userId = :userloggedId) OR ((a.isPublic IS true) AND (a.state != 'CREATED' AND a.state != 'DELETED')) OR ((a.id IN (SELECT ua.api.id FROM UserApi AS ua WHERE ua.api.id = a.id and ua.user.userId = :userloggedId)) AND (a.state != 'CREATED' AND a.state != 'DELETED'))) AND (a.identification LIKE %:apiId% AND a.user.userId LIKE %:userId%)) ORDER BY a.identification asc")
+	@Query("SELECT a FROM Api as a WHERE (((:userloggedRole = 'ROLE_ADMINISTRATOR') OR (a.user.userId = :userloggedId) OR ((a.isPublic=TRUE) AND (a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.CREATED AND a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.DELETED)) OR ((a.id IN (SELECT ua.api.id FROM UserApi AS ua WHERE ua.api.id = a.id and ua.user.userId = :userloggedId)) AND (a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.CREATED AND a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.DELETED))) AND (a.identification LIKE %:apiId% AND a.user.userId LIKE %:userId%)) ORDER BY a.identification asc")
 	List<Api> findApisByIdentificationOrUserForAdminOrOwnerOrPublicOrPermission(
 			@Param("userloggedId") String userloggedId, @Param("userloggedRole") String userloggedRole,
 			@Param("apiId") String apiId, @Param("userId") String userId);
 
-	@Query("SELECT a FROM Api as a WHERE (((:userloggedRole = 'ROLE_ADMINISTRATOR') OR (a.user.userId = :userloggedId) OR ((a.isPublic IS true) AND (a.state != 'CREATED' AND a.state != 'DELETED')) OR ((a.id IN (SELECT ua.api.id FROM UserApi AS ua WHERE ua.api.id = a.id and ua.user.userId = :userloggedId)) AND (a.state != 'CREATED' AND a.state != 'DELETED'))) AND (a.identification LIKE %:apiId% AND a.state = :state AND a.user.userId LIKE %:userId%)) ORDER BY a.identification asc")
+	@Query("SELECT a FROM Api as a WHERE (((:userloggedRole = 'ROLE_ADMINISTRATOR') OR (a.user.userId = :userloggedId) OR ((a.isPublic=TRUE) AND (a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.CREATED AND a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.DELETED)) OR ((a.id IN (SELECT ua.api.id FROM UserApi AS ua WHERE ua.api.id = a.id and ua.user.userId = :userloggedId)) AND (a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.CREATED AND a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.DELETED))) AND (a.identification LIKE %:apiId% AND a.state = :state AND a.user.userId LIKE %:userId%)) ORDER BY a.identification asc")
 	List<Api> findApisByIdentificationOrStateOrUserForAdminOrOwnerOrPublicOrPermission(
 			@Param("userloggedId") String userloggedId, @Param("userloggedRole") String userloggedRole,
 			@Param("apiId") String apiId, @Param("state") ApiStates state, @Param("userId") String userId);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.ApiForList(a.id, a.identification, a.description, a.numversion,  a.user, a.apiType, a.isPublic, a.image, a.state, a.imageType, a.apicachetimeout, a.graviteeId, a.createdAt, a.updatedAt) " +
-		   "FROM Api as a WHERE (((:userloggedRole = 'ROLE_ADMINISTRATOR') OR (a.user.userId = :userloggedId) OR ((a.isPublic IS true) AND (a.state != 'CREATED' AND a.state != 'DELETED')) OR ((a.id IN (SELECT ua.api.id FROM UserApi AS ua WHERE ua.api.id = a.id and ua.user.userId = :userloggedId)) AND (a.state != 'CREATED' AND a.state != 'DELETED'))) AND (a.identification LIKE %:apiId% AND a.user.userId LIKE %:userId%)) ORDER BY a.identification asc")
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.ApiForList(a.id, a.identification, a.description, a.numversion,  a.user, a.apiType, a.isPublic, a.image, a.state, a.imageType, a.apicachetimeout, a.graviteeId, a.createdAt, a.updatedAt) "
+			+ "FROM Api as a WHERE (((:userloggedRole = 'ROLE_ADMINISTRATOR') OR (a.user.userId = :userloggedId) OR ((a.isPublic=TRUE) AND (a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.CREATED AND a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.DELETED)) OR ((a.id IN (SELECT ua.api.id FROM UserApi AS ua WHERE ua.api.id = a.id and ua.user.userId = :userloggedId)) AND (a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.CREATED AND a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.DELETED))) AND (a.identification LIKE %:apiId% AND a.user.userId LIKE %:userId%)) ORDER BY a.identification asc")
 	List<ApiForList> findApisByIdentificationOrUserForAdminOrOwnerOrPublicOrPermissionForList(
 			@Param("userloggedId") String userloggedId, @Param("userloggedRole") String userloggedRole,
 			@Param("apiId") String apiId, @Param("userId") String userId);
 
-		
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.ApiForList(a.id, a.identification, a.description, a.numversion,  a.user, a.apiType, a.isPublic,  a.image, a.state, a.imageType, a.apicachetimeout, a.graviteeId, a.createdAt, a.updatedAt) " +
-		   "FROM Api as a WHERE (((:userloggedRole = 'ROLE_ADMINISTRATOR') OR (a.user.userId = :userloggedId) OR ((a.isPublic IS true) AND (a.state != 'CREATED' AND a.state != 'DELETED')) OR ((a.id IN (SELECT ua.api.id FROM UserApi AS ua WHERE ua.api.id = a.id and ua.user.userId = :userloggedId)) AND (a.state != 'CREATED' AND a.state != 'DELETED'))) AND (a.identification LIKE %:apiId% AND a.state = :state AND a.user.userId LIKE %:userId%)) ORDER BY a.identification asc")
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.ApiForList(a.id, a.identification, a.description, a.numversion,  a.user, a.apiType, a.isPublic,  a.image, a.state, a.imageType, a.apicachetimeout, a.graviteeId, a.createdAt, a.updatedAt) "
+			+ "FROM Api as a WHERE (((:userloggedRole = 'ROLE_ADMINISTRATOR') OR (a.user.userId = :userloggedId) OR ((a.isPublic=TRUE) AND (a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.CREATED AND a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.DELETED)) OR ((a.id IN (SELECT ua.api.id FROM UserApi AS ua WHERE ua.api.id = a.id and ua.user.userId = :userloggedId)) AND (a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.CREATED AND a.state != com.minsait.onesait.platform.config.model.Api.ApiStates.DELETED))) AND (a.identification LIKE %:apiId% AND a.state = :state AND a.user.userId LIKE %:userId%)) ORDER BY a.identification asc")
 	List<ApiForList> findApisByIdentificationOrStateOrUserForAdminOrOwnerOrPublicOrPermissionForList(
 			@Param("userloggedId") String userloggedId, @Param("userloggedRole") String userloggedRole,
 			@Param("apiId") String apiId, @Param("state") ApiStates state, @Param("userId") String userId);
-	
+
 	@Query("SELECT a FROM Api as a WHERE ((a.user.userId = :userId) OR (a.id IN (SELECT ua.api.id FROM UserApi AS ua WHERE ua.api.id = a.id and ua.user.userId = :userId))) ORDER BY a.identification asc")
 	List<Api> findApisByUserOrPermission(@Param("userId") String userId);
 
@@ -150,19 +149,15 @@ public interface ApiRepository extends JpaRepository<Api, String> {
 
 	@Query("SELECT a FROM Api as a WHERE a.user.userId = :userId ORDER BY a.createdAt desc")
 	List<Api> findByUserOrderByDate(@Param("userId") String userId);
-	
-	
 
 	@Query("SELECT a.apiType FROM Api as a WHERE a.id = :apiId")
 	String typeOntology(@Param("apiId") String apiId);
-	
-	@Query("SELECT a.ontology.id FROM Api as a WHERE a.id= :apiId")
-	String 	getOntologyId(@Param("apiId") String apiId);
 
+	@Query("SELECT a.ontology.id FROM Api as a WHERE a.id= :apiId")
+	String getOntologyId(@Param("apiId") String apiId);
 
 	@Query("SELECT a FROM Api as a ORDER BY a.createdAt desc")
 	List<Api> findAllOrderByDate();
-
 
 	@Modifying
 	@Transactional

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,8 +19,8 @@ import java.util.Map;
 
 import org.springframework.boot.actuate.audit.AuditEvent;
 import org.springframework.boot.actuate.security.AbstractAuthorizationAuditListener;
-import org.springframework.security.access.event.AbstractAuthorizationEvent;
-import org.springframework.security.access.event.AuthorizationFailureEvent;
+import org.springframework.security.authorization.event.AuthorizationEvent;
+import org.springframework.security.authorization.event.AuthorizationDeniedEvent;
 import org.springframework.security.web.FilterInvocation;
 import org.springframework.stereotype.Component;
 
@@ -30,23 +30,26 @@ public class ExposeAttemptedPathAuthorizationAuditListener extends AbstractAutho
 	public static final String AUTHORIZATION_FAILURE = "AUTHORIZATION_FAILURE";
 
 	@Override
-	public void onApplicationEvent(AbstractAuthorizationEvent event) {
-		if (event instanceof AuthorizationFailureEvent) {
-			onAuthorizationFailureEvent((AuthorizationFailureEvent) event);
+	public void onApplicationEvent(AuthorizationEvent event) {
+		if (event instanceof AuthorizationDeniedEvent) {
+			onAuthorizationDeniedEvent((AuthorizationDeniedEvent) event);
 		}
 	}
 
-	private void onAuthorizationFailureEvent(AuthorizationFailureEvent event) {
+	private void onAuthorizationDeniedEvent(AuthorizationDeniedEvent event) {
 		final Map<String, Object> data = new HashMap<>();
-		data.put("type", event.getAccessDeniedException().getClass().getName());
-		data.put("message", event.getAccessDeniedException().getMessage());
+		
+		data.put("type", event.getClass().getName());
+		data.put("message", event.getClass().getName());
+		
+		
 		if (event.getSource() instanceof FilterInvocation) {
 			final String requestUrl = ((FilterInvocation) event.getSource()).getRequestUrl();
 			data.put("requestUrl", requestUrl);
 		}
-		if (event.getAuthentication().getDetails() != null) {
-			data.put("details", event.getAuthentication().getDetails());
+		if (event.getAuthentication().get().getDetails() != null) {
+			data.put("details", event.getAuthentication().get().getDetails());
 		}
-		publish(new AuditEvent(event.getAuthentication().getName(), AUTHORIZATION_FAILURE, data));
+		publish(new AuditEvent(event.getAuthentication().get().getName(), AUTHORIZATION_FAILURE, data));
 	}
 }

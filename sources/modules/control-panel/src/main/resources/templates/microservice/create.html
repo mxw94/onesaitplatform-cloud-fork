@@ -42,14 +42,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"	class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}"	class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment"	class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}"	class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -116,9 +116,10 @@
                             <div class="col-md-6 col-sm-6 col-xs-12">
                                 <div class="pull-right">
                                     <!-- CANCEL  -->
-                                    <button id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}" value="cancel"><span th:text="#{gen.cancelBtn}"> Cancel </span>
-                                    </button>
-        
+        							<button th:if="(${appId} == null) and (${appWizardId} == null)" id="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appId} != null)" id="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)" id="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+        							
                                     <!-- RESET create -->
                                     <button id="resetBtn" type="button" th:if="${microservice.id} == null" class="btn btn-outline-search" name="reset" th:value="#{gen.resetBtn}"><span th:text="#{gen.resetBtn}"> Reset </span></button>
                                     <button th:if="${microservice.id} != null" id="resetBtn" type="button" class="btn btn-outline-search" name="reset"  th:value="#{gen.resetBtn}" disabled="true" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
@@ -386,12 +387,12 @@
             					</div>
             				</div>
             			</div>
-            			<div id="gitlab-configuration">
-            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+            			<div id="gitlab-configuration" class="col-sm-12 col-md-12">
+            				<div class="col-md-4 col-sm-4 col-xs-12 form-group gitlab-configuration">
             					<label th:text="#{microservice.gitlab.site}">Git Site URL</label><span class="required"> *</span>
             					<input id="gitlab-site" type="text" name="gitlabSite"  th:field="*{gitlabConfiguration.site}" class="form-control " placeholder="Git URL"/>
             				</div>
-            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+            				<div class="col-md-4 col-sm-4 col-xs-12 form-group gitlab-configuration">
             					<label th:text="#{microservice.gitlab.privatetoken}">Git Private Token</label><span th:if="!*{id}" class="required"> *</span>
             					<input id="gitlab-private-token" type="text" name="privateToken"  th:field="*{gitlabConfiguration.privateToken}" class="form-control " placeholder="Token"/>
             				</div>
@@ -420,15 +421,15 @@
             			</div>
             			<div id="jenkins-configuration" class="col-sm-12 col-md-12">
             				<div class="row">
-            					<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+            					<div class="col-md-4 col-sm-4 col-xs-12 form-group jenkins-configuration">
             						<label th:text="#{microservice.jenkins.site}">Jenkins Site URL</label><span class="required"> *</span>
             						<input id="jenkins-site" type="text" name="jenkinsSite" th:field="*{jenkinsConfiguration.jenkinsUrl}" class="form-control " placeholder="Jenkins URL"/>
             					</div>
-            					<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+            					<div class="col-md-4 col-sm-4 col-xs-12 form-group jenkins-configuration">
             						<label th:text="#{microservice.jenkins.username}">Jenkins Username</label><span th:if="!*{id}" class="required"> *</span>
             						<input id="jenkins-username" type="text" name="jenkinsUsername"  th:field="*{jenkinsConfiguration.username}" class="form-control " th:placeholder="#{binaryfiles.user}"/>
             					</div>
-            					<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+            					<div class="col-md-4 col-sm-4 col-xs-12 form-group jenkins-configuration">
             						<label th:text="#{microservice.jenkins.token}">Jenkins Token/Password</label><span th:if="!*{id}" class="required"> *</span>
             						<input id="jenkins-credentials" type="text" name="jenkinsCredentials"  th:field="*{jenkinsConfiguration.token}" class="form-control " placeholder="Token"/>
             					</div>
@@ -458,13 +459,9 @@
             					<label class="font-sm" th:text="#{microservice.caas.configuration}">CaaS Configuration</label>
             				</div>
             			
-            				<div th:if="!${microservice.id}" class="col-md-4 col-sm-4 col-xs-12">
-            					<select id="caas-select" class="selectpicker form-control onto" data-live-search="true" data-size="10" data-width="100%" th:field="*{caas}">
-            						<option th:each="c:${caas}" th:value="${c}" th:text="${c}"></option>
-            					</select>
-            				</div>
+            			</div>
             		
-            				<div th:if="${defaultCaaS}" class="col-md-8 col-sm-4 col-xs-12">
+            				<div th:if="${defaultCaaS}" class="col-md-4 col-sm-4 col-xs-12">
             					<div class="form-group">
             						<div class="mt-checkbox-list"> 
             							<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body"  th:attr="data-content=#{microservice.caas.configuration.help},data-title=#{microservice.caas.configuration}"><i class="la la-lightbulb-o font-md"></i> <div class="inline font-xs" th:text="#{microservice.configuration.default} +'?'">Create Git Repository?</div>
@@ -475,6 +472,15 @@
             					</div>
             				</div>
             				<div id="caas-configuration">
+            					<div class="row">
+            						<div class="col-md-12 col-sm-12 col-xs-12">
+		            					<div th:if="!${microservice.id}" class="col-md-4 col-sm-4 col-xs-12 form-group">
+			            					<select id="caas-select" class="selectpicker form-control onto" data-live-search="true" data-size="10" data-width="100%" th:field="*{caas}">
+			            						<option th:each="c:${caas}" th:value="${c}" th:text="${c}"></option>
+			            					</select>
+			            				</div>
+			            			</div>
+		            			</div>
             					<div class="row">
             						<div id="caas-rancher-configuration" class="col-md-12 col-sm-12 col-xs-12">
             							<div class="col-md-4 col-sm-4 col-xs-12 form-group">
@@ -508,7 +514,7 @@
             						</div>
             					</div>
             				</div>
-            			</div>
+            			
             		</div>								
                 </div>			
     		</form>
@@ -516,7 +522,7 @@
 	</div>
 </div>
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 			
 		
 	<!-- Modal error -->
@@ -576,6 +582,8 @@
 	<script th:src="@{/static/js/layout.js}"></script>	
 	
 	<script th:inline="javascript">
+		function navigateUrl(url){  window.location.href = url;	}
+	
 	//<![CDATA[
 		
 		var currentLanguage = [[${lang}]];

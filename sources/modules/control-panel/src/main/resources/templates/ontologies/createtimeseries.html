@@ -47,14 +47,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -95,7 +95,7 @@
 				<form role="form" id="ontology_create_form" th:object="${ontologyTSDTO}" th:method="post" class="form">
 					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 					<!-- VERSIONING -->
-					<th:block th:include="versioning/fragments/form-commit"></th:block>
+					<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 					<input id="datamodelid" type="hidden"  />
 					<input id="schema" type="hidden" th:field="*{jsonSchema}" />
 					<input id="rtdb" name="rtdb" type="hidden" value="MONGO" th:field="*{rtdbDatasource}"/>
@@ -156,11 +156,12 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">								
 									<!-- CANCEL -->
-									<button th:if="${appId} == null and ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:cancelGo(\'' + ${ontologyTSDTO.id} + '\',\'' + @{/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
-									<button th:if="${appId} == null and ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:cancelGo(\'' + ${ontologyTSDTO.id} + '\',\'' + @{/ontologies/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="${appId} == null and ${appWizardId} == null and ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:cancelGo(\'' + ${ontologyTSDTO.id} + '\',\'' + @{/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="${appId} == null and ${appWizardId} == null and ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:cancelGo(\'' + ${ontologyTSDTO.id} + '\',\'' + @{/ontologies/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
 									<button th:if="(${appId} != null)"	id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
-
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									
 									<!-- RESET -->
 									<button id="resetBtnCreate" type="button" class="btn btn-primary-cancel" onclick="location.href='../ontologies/createtimeseries'" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
                                     										
@@ -235,7 +236,7 @@
 								</a>
 							</div>
 							<div id="tab-authorizations" class="option" >
-								<a href="#tab_2" data-toggle="tab" th:classappend="${ontologyTSDTO?.id} == null ? disabled : ''" aria-expanded="true">
+								<a href="#tab_2" data-toggle="tab" th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}"  th:classappend="${ontologyTSDTO?.id} == null ? disabled : ''" aria-expanded="true">
 									<span class="caption-subject " th:text="#{ontology.authorizations}" >AUTORIZACIONES </span>
 								</a>
 							</div>	
@@ -327,7 +328,7 @@
 									<div class="col-md-12 col-sm-12 col-xs-12">
 										<label class="control-label" th:text="#{gen.options}">Options</label>
 									</div>
-									<div class="col-md-12 col-xs-12" sec:authorize="!@securityService.hasAnyRole('ROLE_PARTNER')">
+									<div class="col-md-12 col-xs-12">
 										<input id="active" class="margin-right-10" name="active" type="checkbox" checked="checked" th:field="*{active}" />
 										<label class="control-label margin-right-5" th:text="#{ontology.activeontology}">Active</label>
 										<i class="la la-info-circle popovers" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{ontology.active.help},data-title=#{ontology.active}"></i>
@@ -547,9 +548,9 @@
 												<label class="control-label" th:text="#{ontology.timeseries.unit}">Unit</label><span class="required"> *</span>
 												<select class="selectpicker form-control" id="freqnumTimescale" name="freqnumTimescale" disabled="disabled"></select>
 											</div>
-											<div class="form-group pull-right">														
-												<button type="button" class="btn btn-primary btn-primary-save pull-right" id="button5" onclick="addTimescaleWindowRow()"><span th:text="#{ontology.timeseries.add.window}">Add</span></button>															
-											</div>
+											<div class="form-group" style="flex-grow: 1;">                                                       
+            									<button type="button" class="btn btn-primary btn-primary-save pull-right" id="button5" onclick="addTimescaleWindowRow()"><span th:text="#{ontology.timeseries.add.window}">Add</span></button>                                                              
+        									</div>
 										</div>
 										<div class="col-md-9 col-sm-6 col-xs-12 padding-bottom-10 no-padding-both" style="margin-top: -3px; min-height: calc(30vh); max-height: calc(50vh); overflow:auto">
 											<div id="template_schema_timescale" class="margin-bottom-20 ">
@@ -801,7 +802,7 @@
 											<label class="control-label" th:text="#{ontology.timescale.bucket.aggregation}">Bucket Aggregation</label>
 											<select id="timescaleContAggrFreq" class="selectpicker form-control" data-live-search="true" data-width="100%" style="display:none;" onchange="activateNum('timescaleContAggrFreq','timescaleContAggrFreqNum')">
 												<option value="" th:text="#{ontology.timeseries.frequency.combo}" selected="selected" disabled="disabled" style="display:none;"> Select Frequency...</option>	
-												<option th:each="freq :${frequencies}"  th:if="${freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NONE}" th:value="${freq}" th:id="${freq}" th:text="#{ontology.timeseries.__${#strings.toLowerCase(freq)}__}" ></option>													
+												<option th:each="freq :${frequencies}"  th:if="${freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NONE and freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NODUPS}" th:value="${freq}" th:id="${freq}" th:text="#{ontology.timeseries.__${#strings.toLowerCase(freq)}__}" ></option>													
 											</select>
 										</div>
 										<div class="form-group" style="width:20%;display:inline-block; float:right;">
@@ -824,7 +825,7 @@
 											<label class="control-label" th:text="#{ontology.timeseries.schedule.policy}">Schedule policy</label>
 											<select id="schedulePolicy" class="selectpicker form-control" data-live-search="true" data-width="100%" style="display:none;" onchange="activateNum('schedulePolicy','schedulePolicyNum')">
 												<option value="" th:text="#{ontology.timeseries.frequency.combo}" selected="selected" disabled="disabled" style="display:none;"> Select Frequency...</option>	
-												<option th:each="freq :${frequencies}"  th:if="${freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NONE}" th:value="${freq}" th:id="${freq}" th:text="#{ontology.timeseries.__${#strings.toLowerCase(freq)}__}" ></option>													
+												<option th:each="freq :${frequencies}"  th:if="${freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NONE and freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NODUPS}" th:value="${freq}" th:id="${freq}" th:text="#{ontology.timeseries.__${#strings.toLowerCase(freq)}__}" ></option>													
 											</select>
 										</div>
 										<div class="form-group" style="width:20%;display:inline-block; float:right;">
@@ -835,7 +836,7 @@
 											<label class="control-label" th:text="#{ontology.timeseries.start.offset}">Start offset</label>
 											<select id="startOffset" class="selectpicker form-control" data-live-search="true" data-width="100%" style="display:none;" onchange="activateNum('startOffset','startOffsetNum')">
 												<option value="" th:text="#{ontology.timeseries.frequency.combo}" selected="selected" disabled="disabled" style="display:none;"> Select Frequency...</option>	
-												<option th:each="freq :${frequencies}" th:if="${freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NONE}" th:value="${freq}" th:id="${freq}" th:text="#{ontology.timeseries.__${#strings.toLowerCase(freq)}__}" ></option>										
+												<option th:each="freq :${frequencies}" th:if="${freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NONE and freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NODUPS}" th:value="${freq}" th:id="${freq}" th:text="#{ontology.timeseries.__${#strings.toLowerCase(freq)}__}" ></option>										
 											</select>
 										</div>
 										<div class="form-group" style="width:20%;display:inline-block; float:right;">
@@ -846,7 +847,7 @@
 											<label class="control-label" th:text="#{ontology.timeseries.end.offset}">End offset</label>
 											<select id="endOffset" class="selectpicker form-control" data-live-search="true" data-width="100%" style="display:none;" onchange="activateNum('endOffset','endOffsetNum')">
 												<option value="" th:text="#{ontology.timeseries.frequency.combo}" selected="selected" disabled="disabled" style="display:none;"> Select Frequency...</option>	
-												<option th:each="freq :${frequencies}"  th:if="${freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NONE}" th:value="${freq}" th:id="${freq}" th:text="#{ontology.timeseries.__${#strings.toLowerCase(freq)}__}" ></option>													
+												<option th:each="freq :${frequencies}"  th:if="${freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NONE and freq != T(com.minsait.onesait.platform.config.model.OntologyTimeSeriesWindow.FrecuencyUnit).NODUPS}" th:value="${freq}" th:id="${freq}" th:text="#{ontology.timeseries.__${#strings.toLowerCase(freq)}__}" ></option>													
 											</select>
 										</div>
 										<div class="form-group" style="width:20%;display:inline-block; float:right;">
@@ -927,6 +928,7 @@
 									<!-- USER SELECTION -->
 										<div class="form-group">
 											<label class="control-label" th:text="#{ontology.user}">User</label>
+											<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
 											<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 												<option value="" th:text="#{ontology.userselect}"> Select User...</option>
 												<option th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>														
@@ -1030,7 +1032,7 @@
 													</thead>
 													<tbody style="border-bottom: 1px solid #ddd;" th:remove="all-but-first">
 														<tr class="userdataaccess-model">
-															<td><input type="text" name="user" readonly="readonly" class="form-control"/></td>
+															<td><input type="text" name="userdataaccess" readonly="readonly" class="form-control"/></td>
 															<td><input type="text" name="rule" class="form-control"/></td>
 															<td class="hide"><input type="text" name="idDataAccess"/></td>
 															<td  width="150px" class="no-wrap text-center">
@@ -1128,7 +1130,7 @@
 				</form>
 			</div><!-- END MAIN ROW -->
 			<!-- MODAL LD -->
-				<div th:include="fragments/ontology-create-ld-modal">
+				<div th:insert="~{fragments/ontology-create-ld-modal}">
 				</div>
 				<!-- Modal -->
 				<div id="modal-created" data-backdrop="static" class="modal fade" role="dialog">
@@ -1158,7 +1160,7 @@
 	</div><!-- END CONTENT page-content-wrapper -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -1629,8 +1631,17 @@
 			$('.timescaleSignalProps').hide();
 			$("#auxdataDiv").show();
 			$('#tab-advanced-options').hide()
+			
+			$("#tagName").inputmask('remove');
+			$("#optionalFieldName").inputmask('remove');
+			$("#fieldName").inputmask('remove');
+			
 		} else {	
 			//Add ARRAY data types if not exists
+			$("#tagName").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+			$("#optionalFieldName").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+			$("#fieldName").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+			
 			$("#auxdataDiv").hide();
 			$('#tab-advanced-options').show()
 			var optionExists = ($('#fieldType option[value="ARRAY"]').length > 0);
@@ -1755,6 +1766,27 @@
 			toastr.error(messagesForms.operations.genOpError,[[#{ontology.valid.duplicates}]]);
 			return false;
 		}
+	}
+	
+	function addListenerToUsersSearch(){
+		$('#users').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsers(event.target.value);
+			}
+		})
+		
+	}
+	
+	function searchUsers(value){
+		var apiUsersURL = [[@{/api/users/username/like/}]]
+		fetch(apiUsersURL+value)
+		.then(r => r.json())
+		.then(r =>{
+			$('#users').empty();
+			$('#users').append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
+			$('#users').selectpicker('refresh')
+			addListenerToUsersSearch()
+		})
 	}
 	
 	var addFieldRow = function() {
@@ -2584,7 +2616,11 @@
 									if(form.baseURI.includes('/updatetimeseries')){ //update entity timeseries
 											navigateUrl(data.redirect);
 									}else { //create entity timeseries
+										if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
 											$('#modal-created').modal('show');
+										} else {
+											navigateUrl(data.redirect);
+										}
 									}
 								
 								//	navigateUrl(data.redirect);
@@ -2807,7 +2843,7 @@
 			// MOUNTING DATA ACCESS ARRAY
 			$.each( dataaccessesJson, function (key, object){
 				if (object.userId!=null && object.userId!=''){
-					var propUserAccess = {"user": object.userId, "rule": object.rule, "idDataAccess": object.id};
+					var propUserAccess = {"userdataaccess": object.userId, "rule": object.rule, "idDataAccess": object.id};
 					
 					accessUserArr.push(propUserAccess);
 					
@@ -3059,7 +3095,7 @@
 				success: function(response,status){							
 					if (response.userId!=null && response.userId!=""){
 					
-						var propUserAccess = {"user": response.userId, "rule": response.rule, "idDataAccess": response.id};
+						var propUserAccess = {"userdataaccess": response.userId, "rule": response.rule, "idDataAccess": response.id};
 						
 						// remove object
 						const elementIndex = accessUserArr.findIndex(function(item) {return item.idDataAccess == response.id;});
@@ -3357,6 +3393,7 @@
 			"jsonldformat": [[#{ontology.valid.jsonldformat}]]
 		},
 		"appId" : [[${appId}]],
+		"appWizardId": [[${appWizardId}]],
 		"dataaccesses" : [[${dataaccesses}]]
 	};
 	$(window).on("load",function(){

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,16 +17,14 @@ package com.minsait.onesait.platform.controlpanel.controller.user;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,14 +57,23 @@ import com.minsait.onesait.platform.business.services.user.UserOperationsService
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyUserAccess;
+import com.minsait.onesait.platform.config.model.Pipeline;
+import com.minsait.onesait.platform.config.model.PipelineUserAccess;
+import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserToken;
+import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.repository.PipelineUserAccessRepository;
+import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
+import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionServiceImpl;
 import com.minsait.onesait.platform.config.services.exceptions.UserServiceException;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
+import com.minsait.onesait.platform.config.services.user.UserAmplified;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.user.dto.UsersTablePaginationDTO;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.libraries.mail.MailService;
 import com.minsait.onesait.platform.libraries.mail.util.HtmlFileAttachment;
@@ -75,6 +82,10 @@ import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -88,13 +99,18 @@ public class UserController {
 	private UserService userService;
 	@Autowired
 	private AppWebUtils utils;
-
+	@Autowired
+	private DataflowService dataflowService;
+	@Autowired
+	private PipelineUserAccessRepository pipelineUserAccessRepository;
 	@Autowired
 	private UserOperationsService operations;
 	@Autowired
 	private OntologyService ontologyService;
 	@Autowired
 	private EntityDeletionService entityDeleteService;
+	@Autowired
+	private UserRepository userRepository;
 
 	@Autowired()
 	@Qualifier("cachePendingRegistryUsers")
@@ -141,6 +157,7 @@ public class UserController {
 	private static final String TRUE_STR = "/true";
 	private static final String USERS_UPDATE_STR = "/users/update/";
 	private static final String USER_REMOVE_DATA_ERROR = "user.remove.data.error";
+	private static final String USER_MENU_FAVORITES_ERROR = "user.menu.favorites.error";
 	private static final String REDIRECT_USER_SHOW = "redirect:/users/show/";
 	private static final String OBSOLETE_STR = "obsolete";
 	private static final String REDIRECT_LOGIN = "redirect:/login";
@@ -154,6 +171,7 @@ public class UserController {
 	private static final String MESSAGE_CONSTANT = "message";
 	private static final String PASSWORD_PATTERN = "password-pattern";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String USER_EMAIL_IN_USE_ERROR = "user.email.use.error";
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
@@ -214,6 +232,7 @@ public class UserController {
 			model.addAttribute("user", user);
 			model.addAttribute("passwordPattern", getPasswordPattern());
 		}
+
 		return "users/create";
 	}
 
@@ -288,8 +307,6 @@ public class UserController {
 		final String Pass = request.getParameter("passwordbox");
 		final String newPass = request.getParameter("newpasswordbox");
 		final String repeatPass = request.getParameter("repeatpasswordbox");
-	
-
 
 		if (bindingResult.hasErrors()) {
 			log.error("Some user properties missing: ");
@@ -318,19 +335,18 @@ public class UserController {
 								.fromYaml(configuration.getYmlConfig()).get("Authentication");
 						final int numberLastEntriesToCheck = (Integer) ymlExpirationUsersPassConfig
 								.get("numberLastEntriesToCheck");
-						 	
-						
+
 						if (!utils.isAdministrator()) {
-							if(!multitenancyService.checkCurrentPasword(user.getUserId(), Pass)) {
+							if (!multitenancyService.checkCurrentPasword(user.getUserId(), Pass)) {
 								throw new UserServiceException(
 										"The current password is not correct, please check the current password or contact the administrator");
 							}
 						}
-						
+
 						if (!multitenancyService.isValidPass(user.getUserId(), newPass, numberLastEntriesToCheck)) {
 							throw new UserServiceException(
 									"Password not valid because it has already been used before");
-						
+
 						}
 						userService.updatePassword(user);
 						userService.updateUser(user);
@@ -424,52 +440,108 @@ public class UserController {
 			@RequestParam(required = false) String email, @RequestParam(required = false) Boolean active) {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
+		final String userRole = utils.getRoleOrParent();
+		model.addAttribute("userRole", userRole);
+		final String userlogin = utils.getUserId();
+		model.addAttribute("userlogin", userlogin);
+		model.addAttribute("roleTypes", userService.getAllRoles());
+		return "users/list";
+
+	}
+
+	@PostMapping(value = "/paginated/listUser")
+	public @ResponseBody UsersTablePaginationDTO listUsersPageable (HttpServletRequest request, Model model)  {
+		
+		Integer page = Integer.valueOf( request.getParameter("start"));
+		Integer	limit = Integer.valueOf( request.getParameter("length"));
+		Integer	draw = Integer.valueOf( request.getParameter("draw"));
+		String filter = request.getParameter("search[value]");
+
+		String columnIndex = request.getParameter("order[0][column]");
+		String columName = request.getParameter("columns[" + columnIndex + "][name]");
+		String order = request.getParameter("order[0][dir]");
+		String userId = request.getParameter("userIdFilter");
+		String fullName = request.getParameter("fullnameFilter");
+		String email = request.getParameter("emailFilter");
+		String roleType = request.getParameter("roleTypeFilter");
+		String activefilter = request.getParameter("activeFilter");
+		Boolean active = null;
+		if (activefilter == null || activefilter.equals("")) {
+			active = null;
+		} else {
+			if (activefilter.equals("true")) {
+				active = true;
+			} else {
+				active = false;
+			}
+		}
+		// CLEANING APP_ID FROM SESSION
+		httpSession.removeAttribute(APP_ID);
+		if (columName == null) {
+			columName = "userId";
+		}
+		if (order == null) {
+			order = "ASC";
+		}
 
 		Boolean filtered = false;
-		
+
 		if (userId == null || userId.equals("")) {
 			userId = "%%";
 		} else if (userId != "") {
 			userId = "%" + userId + "%";
 			filtered = true;
 		}
-		
+
 		if (fullName == null || fullName.equals("")) {
 			fullName = "%%";
 		} else if (fullName != "") {
 			fullName = "%" + fullName + "%";
 			filtered = true;
 		}
-		
+
 		if (email == null || email.equals("")) {
 			email = "%%";
 		} else if (email != "") {
 			email = "%" + email + "%";
 			filtered = true;
 		}
-		
+
 		if (roleType == null || roleType.equals("")) {
 			roleType = "%%";
 		} else if (roleType != "") {
 			filtered = true;
 		}
-
-		model.addAttribute("roleTypes", userService.getAllRoles());
-
-		if (!filtered && active == null) {
-			log.debug("No params for filtering, loading all users");
-			if (userService.countUsers() < 200L) {
-				model.addAttribute("users", userService.getAllUsersList());
-			}
-
-		} else {
-			log.debug("Params detected, filtering users...");
-			model.addAttribute("users",
-					userService.getAllUsersByCriteriaList(userId, fullName, email, roleType, active));
+		if (filter == null || filter.equals("")) {
+			filter = "%%";
+		} else if (filter != "") {
+			filter = "%" + filter + "%";
 		}
 
+		model.addAttribute("roleTypes", userService.getAllRoles());
+		List<UserAmplified> UsersList = null;
+		Integer countUserList = 0;
+		if (!filtered && active == null) {
+			log.debug("No params for filtering, loading all users");
+			UsersList = userService.getAllUsersListPageable(filter, columName, order, utils.getUserId(), page, limit);
+			countUserList = userService.getCountAllUsersListPageable(filter);
+		} else {
+			log.debug("Params detected, filtering users...");
+			UsersList = userService.getAllUsersByCriteriaListPageable(filter, userId, fullName, email, roleType, active,
+					columName, order, utils.getUserId(), page, limit);
+			countUserList = userService.getCountUsersByCriteriaListPageable(filter, userId, fullName, email, roleType,
+					active);
+		}
 
-		return "users/list";
+		UsersTablePaginationDTO UsersTable = new UsersTablePaginationDTO();
+
+		UsersTable.setITotalRecords(countUserList);
+		UsersTable.setITotalDisplayRecords(countUserList);
+		UsersTable.setDraw(draw);
+		UsersTable.setAaData(UsersList);
+
+		return UsersTable;
 
 	}
 
@@ -657,50 +729,51 @@ public class UserController {
 		log.info("Received request to validate new user");
 
 		final UserPendingValidation userPendingValidation = cachePendingRegistryUsers.get(uuid);
-		try {
-			if (null == userPendingValidation) {// Expired
-				log.debug("Link to reset password is expired");
-				utils.addRedirectMessage("user.create.expired", redirectAttributes);
-				return REDIRECT_LOGIN;
-			}
-
-			final String nameRole = userPendingValidation.getRoleName();
-			final User firstFormUser = userPendingValidation.getUser();
-
-			if (user.getPassword() == null || user.getPassword().trim().equals("")
-					|| !utils.paswordValidation(user.getPassword())) {
-				log.info("Password not valid because does not apply the pattern");
-				utils.addRedirectMessage("login.pattern.password", redirectAttributes);
-
-				model.addAttribute(USERS_CONSTANT, new User());
-				model.addAttribute(PASS_CONSTANT, getPasswordPattern());
-				model.addAttribute(VALIDATION_ID_CONSTANT, uuid);
-				model.addAttribute(ACTION_CONSTANT, "resetPasswordFromLogin");
-				return "redirect:/users/validateResetPassword/" + uuid;
-
-			}
-
-			firstFormUser.setPassword(user.getPassword());
-
-			if (nameRole.equalsIgnoreCase("user")) {
-				userService.registerRoleUser(firstFormUser);
-				operations.createPostOperationsUser(firstFormUser);
-				operations.createPostOntologyUser(firstFormUser);
-
-			} else {
-				userService.registerRoleDeveloper(firstFormUser);
-				operations.createPostOperationsUser(firstFormUser);
-				operations.createPostOntologyUser(firstFormUser);
-
-			}
-
-			log.info("User created from login");
-
-			utils.addRedirectMessage("user.create.success", redirectAttributes);
-		} finally {
-			cachePendingRegistryUsers.remove(uuid);
+		
+		if (null == userPendingValidation) {// Expired
+			log.debug("Link to reset password is expired");
+			utils.addRedirectMessage("user.create.expired", redirectAttributes);
+			return REDIRECT_LOGIN;
 		}
+
+		final String nameRole = userPendingValidation.getRoleName();
+		final User firstFormUser = userPendingValidation.getUser();
+
+		if (user.getPassword() == null || user.getPassword().trim().equals("")
+				|| !utils.paswordValidation(user.getPassword())) {
+			log.info("Password not valid because does not apply the pattern");
+			utils.addRedirectMessage("login.pattern.password", redirectAttributes);
+
+			cacheResetPasswordUsers.put(uuid, firstFormUser.getUserId());
+			
+			model.addAttribute(USERS_CONSTANT, new User());
+			model.addAttribute(PASS_CONSTANT, getPasswordPattern());
+			model.addAttribute(VALIDATION_ID_CONSTANT, uuid);
+			model.addAttribute(ACTION_CONSTANT, "resetPasswordFromLogin");
+			return "redirect:/users/validateResetPassword/" + uuid;
+		}
+
+		createUserFromLogin(firstFormUser, user, nameRole, uuid);
+		
+		utils.addRedirectMessage("user.create.success", redirectAttributes);
+		
 		return REDIRECT_LOGIN;
+	}
+	
+
+	private void createUserFromLogin(User firstFormUser, User user, String nameRole, String uuid) {
+		firstFormUser.setPassword(user.getPassword());
+		if (nameRole.equalsIgnoreCase("user")) {
+			userService.registerRoleUser(firstFormUser);
+		} else {
+			userService.registerRoleDeveloper(firstFormUser);
+		}
+		operations.createPostOperationsUser(firstFormUser);
+		operations.createPostOntologyUser(firstFormUser);
+		
+		log.info("User created from login");
+		cacheResetPasswordUsers.remove(uuid);
+		cachePendingRegistryUsers.remove(uuid);
 	}
 
 	@GetMapping(value = "/deactivateUser/{userId}")
@@ -836,8 +909,9 @@ public class UserController {
 		log.info("Received request to validate new user");
 
 		final String userPendingReset = cacheResetPasswordUsers.get(uuid);
+		final UserPendingValidation userPendingValidation = cachePendingRegistryUsers.get(uuid);
 
-		if (null == userPendingReset) {// Expired
+		if (null == userPendingReset && null == userPendingValidation) {// Expired
 			log.debug("Link to reset password is expired");
 			utils.addRedirectMessage("user.create.expired", redirectAttributes);
 			return REDIRECT_LOGIN;
@@ -865,7 +939,33 @@ public class UserController {
 			return REDIRECT_LOGIN;
 		}
 
+		final UserPendingValidation userPendingValidation = cachePendingRegistryUsers.get(uuid);
 		final MasterUser userToResetPassword = multitenancyService.getUser(userPendingResetPassword);
+		
+		if (userPendingValidation != null) {
+			final String nameRole = userPendingValidation.getRoleName();
+			final User firstFormUser = userPendingValidation.getUser();
+
+			if (user.getPassword() == null || user.getPassword().trim().equals("")
+					|| !utils.paswordValidation(user.getPassword())) {
+				log.info("Password not valid because does not apply the pattern");
+				utils.addRedirectMessage("login.pattern.password", redirectAttributes);
+
+				cacheResetPasswordUsers.put(uuid, firstFormUser.getUserId());
+				
+				model.addAttribute(USERS_CONSTANT, new User());
+				model.addAttribute(PASS_CONSTANT, getPasswordPattern());
+				model.addAttribute(VALIDATION_ID_CONSTANT, uuid);
+				model.addAttribute(ACTION_CONSTANT, "resetPasswordFromLogin");
+				return "redirect:/users/validateResetPassword/" + uuid;
+			}
+
+			createUserFromLogin(firstFormUser, user, nameRole, uuid);
+			
+			utils.addRedirectMessage("user.create.success", redirectAttributes);
+			
+			return REDIRECT_LOGIN;
+		}
 
 		if (userToResetPassword == null) {
 			log.debug("Mail invalid");
@@ -966,7 +1066,8 @@ public class UserController {
 		final HtmlFileAttachment demoImg = new HtmlFileAttachment();
 
 		try {
-			InputStream imgOnesaitPlatformIS = new ClassPathResource("static/img/onesaitplatform.jpeg").getInputStream();
+			InputStream imgOnesaitPlatformIS = new ClassPathResource("static/img/onesaitplatform.jpeg")
+					.getInputStream();
 			File imgOnesaitPlatform = File.createTempFile("onesaitplatform", ".jpeg");
 			FileUtils.copyInputStreamToFile(imgOnesaitPlatformIS, imgOnesaitPlatform);
 
@@ -993,6 +1094,74 @@ public class UserController {
 
 		log.debug("Pass reset");
 	}
+	
+	
+	@PostMapping(value = "/custom/filter/username")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DATASCIENTIST,ROLE_DEVELOPER')")
+	public @ResponseBody List<User> filterUserName(@RequestParam("type") String type, @RequestParam("id") String id, @RequestParam("filter") String filter,
+			@RequestParam("userId") String userId) {
+		List<User> users =  new ArrayList<>();
+		
+		if (type.equals(OPResource.Resources.DATAFLOW.name())) {
+				final Pipeline pipeline = dataflowService.getPipelineById(id);
+				final List<PipelineUserAccess> pipelineUserAccesses = pipelineUserAccessRepository.findByPipeline(pipeline);
+				final List<User> usersAlreadyGivenAccess = pipelineUserAccesses.stream().map(PipelineUserAccess::getUser)
+					.collect(Collectors.toList());
+				
+				users = userService.getAllActiveUsers().stream()
+	                .filter(user -> !user.getUserId().equals(pipeline.getUser().getUserId()))
+	                .filter(user -> userService.isUserAdministrator(user) || userService.isUserAnalytics(user))
+	                .filter(user -> !usersAlreadyGivenAccess.contains(user))
+	                .filter(user -> filter == null || user.getUserId().contains(filter))
+	                .collect(Collectors.toList());
+					
+		} else if (type.equals(OPResource.Resources.NOTEBOOK.name())) {
+			final String userlogin = utils.getUserId();
+			final User userNotebook = userRepository.findByUserId(userlogin);
+			if (userId.equals(userlogin) || utils.getRole().equals("ROLE_ADMINISTRATOR")) {
+				users = userService.getDifferentUsersWithRole(userNotebook, Role.Type.ROLE_DATASCIENTIST).stream()
+						.filter(u -> !u.getUserId().equals(userId))
+						.filter(u -> filter == null || u.getUserId().contains(filter))
+						.collect(Collectors.toList());	;
+			}
+			
+		} else if(type.equals(OPResource.Resources.DASHBOARD.name())) {
+			final String currentUser = utils.getUserId();
+			final List<User> usersDashboards = userService.getAllActiveUsers();
+			final ArrayList<User> userList = new ArrayList<>();
+			List<User> usuarios = new ArrayList<User>();
+
+			if (usersDashboards != null && !usersDashboards.isEmpty()) {
+				for (final User user : usersDashboards) {
+					final User uDTO = new User();
+					uDTO.setUserId(user.getUserId());
+					uDTO.setFullName(user.getFullName());
+					userList.add(uDTO);
+				}
+			}
+			for (final User user : userList) {
+			    if (!user.getUserId().equals(currentUser) && (filter == null || user.getUserId().contains(filter))) {
+			        usuarios.add(user);
+			    }
+			}
+			users = usuarios;
+			
+		} else if (type.equals(OPResource.Resources.API.name())){
+			users = userService.getAllActiveUsers().stream()
+					.filter(u -> !u.isAdmin())
+					.filter(user -> !user.getUserId().equals(utils.getUserId()))
+					.filter(user -> filter == null || user.getUserId().contains(filter))
+					.collect(Collectors.toList());
+			
+		} else if (type.equals("APP")) {
+				users = userService.getAllActiveUsers().stream()
+					.filter(u -> !u.isAdmin())
+					.filter(user -> filter == null || user.getUserId().contains(filter))
+					.collect(Collectors.toList());
+		} 
+		return users;
+	}
+	
 
 	@GetMapping(value = "/showGeneratedCredentials/{uuid}")
 	public String showGeneratedCredentials(@PathVariable(name = "uuid") String uuid, HttpServletRequest request,

@@ -9,6 +9,7 @@ var createConstrains 		= []; // object to receive table constarins to create tab
 var creationConfig          = {}; // object to save request params corresponding to OntologyConfiguration class
 var selectedDatasource      = undefined // object to save selected datasource
 var historicalPartitions    = [];
+var bucketUrl				= '';
 
 var form1 = $('#ontology_create_form');
 
@@ -670,7 +671,7 @@ var OntologyCreateController = function() {
 				$('#tab-table-schema a').click();
 				$('#continueBtn').addClass('hide');
 				$('#createWizardBtn').removeClass('hide');
-				if (($("#allowsCreateTable") && $("#allowsCreateTable").is(':checked')) || ontologyCreateJson.historical) {
+				if (($("#allowsCreateTable") && $("#allowsCreateTable").is(':checked')) || ontologyCreateJson.historical || ontologyCreateJson.externalS3) {
 					$('#saveSqlCode').show();
 				} else {
 					$('#createWizardBtn').prop('disabled', false);			
@@ -763,12 +764,16 @@ var OntologyCreateController = function() {
 			if ((infojson && infojson.hasSchema) || ($("#schemas").val() && $("#schemas").val() !== "")) {
 				$("#datasourceSchema").val($("#schemas").val());
 			}
+						
+			if ($('#datasources').val() === ontologyCreateJson.timeseriesdb) {					
+				$('#ontology_create_form').append('<input type="hidden" name="allowsCreateTable" value="on" />')
+			}
 				
 			form1.ajaxSubmit({type: 'post', success : function(data){
 					toastr.success(messagesForms.validation.genFormSuccess,'');
 					if (ontologyCreateJson.historical && ontologyCreateReg.actionMode === null) {
 						$('#modal-file').modal('show');	
-					} else if (ontologyCreateReg.actionMode === null){
+					} else if (ontologyCreateReg.actionMode === null && ontologyCreateJson.appId===null && ontologyCreateJson.appWizardId === null){
 						$('#modal-created').modal('show');
 					} else {
 						navigateUrl(data.redirect);
@@ -777,10 +782,6 @@ var OntologyCreateController = function() {
 					toastr.error(messagesForms.operations.genOpError,data.responseJSON.cause);
 				}
 			})
-			
-			if ($('#datasources').val() === ontologyCreateJson.timeseriesdb) {					
-				$('#ontology_create_form').append('<input type="hidden" name="allowsCreateTable" value="on" />')
-			}
 			
 		} else {
 			toastr.error(messagesForms.validation.genFormError,'');										
@@ -793,6 +794,8 @@ var OntologyCreateController = function() {
 	var initTemplateElements = function(){
 		logControl ? console.log('initTemplateElements() ->  resetForm,  currentLanguage: ' + currentLanguage) : '';
 		
+		$("#fieldName").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+		$("#constraintName").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
 		$('#linked-data-modal').on("hide.bs.modal", function() {updateSchemaProperties()})
 		$('#btn-updateSchema').on('click',function(){ updateSchemaProperties(); });
 		$('#btn-ld').on('click',function(){ mountLDModal(); });
@@ -951,7 +954,7 @@ var OntologyCreateController = function() {
 				$("#submitNewFile").prop('disabled',false)
 	 	}
 	  	});
-		
+	  	
 		// INSERT MODE ACTIONS  (ontologyCreateReg.actionMode = NULL ) 
 		if ( ontologyCreateReg.actionMode === null){
 			logControl ? console.log('|---> Action-mode: INSERT') : '';
@@ -1236,8 +1239,49 @@ var OntologyCreateController = function() {
 										
 					// TO-HTML
 					if ($('#authorizations').attr('data-loaded') === 'true'){
-						$('#ontology_autthorizations > tbody').html("");
-						$('#ontology_autthorizations > tbody').append(mountableModel2);
+						
+						var authTable = document.getElementById('ontology_autthorizations_tbody');
+						
+						var nuevaFila = document.createElement('tr');
+					  
+						var celda1 = document.createElement('td');
+						var input1 = document.createElement('input');
+						input1.setAttribute('type', 'text');
+						input1.setAttribute('name', 'users[]');
+						input1.setAttribute('readonly', 'readonly');
+						input1.setAttribute('class', 'form-control');
+						input1.setAttribute('value', propAuth.users);
+						celda1.appendChild(input1);
+					 
+					 	var celda2 = document.createElement('td');
+						var input2 = document.createElement('input');
+						input2.setAttribute('type', 'text');
+						input2.setAttribute('name', 'accesstypes[]');
+						input2.setAttribute('readonly', 'readonly');
+						input2.setAttribute('class', 'form-control');
+						input2.setAttribute('value', propAuth.accesstypes);
+						celda2.appendChild(input2);
+						
+						var celda3 = document.createElement('td');
+						var button = document.createElement('button');
+						button.setAttribute('type', 'button');
+						button.setAttribute('class', 'btn btn-xs btn-no-border icon-on-table color-red tooltips btn-mountable-authorization-remove');
+						button.setAttribute('style', 'background-color:transparent;');
+						button.setAttribute('onclick', 'OntologyCreateController.removeAuthorization(this)');
+						var icon = document.createElement('i');
+						icon.setAttribute('class', 'icon-delete');
+						button.appendChild(icon);
+						
+						celda3.style.width = '150px';
+						celda3.classList.add('no-wrap', 'text-center');
+						celda3.appendChild(button);
+						  
+						nuevaFila.appendChild(celda1);
+						nuevaFila.appendChild(celda2);
+						nuevaFila.appendChild(celda3);
+						authTable.appendChild(nuevaFila);
+						
+						document.getElementById("imageNoElementsOnTable").hidden = true;
 					}
 					console.log('authorizationsArr: ' + authorizationsArr.length + ' Arr: ' + JSON.stringify(authorizationsArr));
 					$('#ontology_autthorizations').mounTable(authorizationsArr,{
@@ -1618,7 +1662,7 @@ var OntologyCreateController = function() {
 				return this;
 			};
 			
-			if (ontologyCreateJson.historical) {
+			if (ontologyCreateJson.historical || ontologyCreateJson.externalS3) {
 				selectedDatasource = {'sgbd' : PRESTO};
 				$("#rtdb").val(PRESTO);
 			}
@@ -1770,7 +1814,7 @@ var OntologyCreateController = function() {
 				$("#fields").selectpicker('deselectAll').selectpicker('refresh');
 			}
 			
-			if (ontologyCreateJson.historical) {
+			if (ontologyCreateJson.historical || ontologyCreateJson.externalS3) {
 				datasource = ontologyCreateJson.datasource;
 				collection = ontologyCreateJson.collection.toLowerCase();
 			}
@@ -1979,7 +2023,7 @@ var OntologyCreateController = function() {
 					// JSON-STRING SCHEMA TO JSON 
 					schema = spStaticV.render()
 					if 		(typeof schema == 'string'){ data = JSON.parse(schema); }
-					else if (typeof schema == 'object'){ data = schema; } else { $.alert({title: 'ERROR!', theme: 'light', type: 'red', content: ontologyCreateReg.validations.noschemaontologyCreateReg.validations.noschema}); $("#id").removeAttr("checked"); return false; }
+					else if (typeof schema == 'object'){ data = schema; } else { $.alert({title: 'ERROR!', theme: 'light', type: 'red', content: ontologyCreateReg.validations.noschema}); $("#id").removeAttr("checked"); return false; }
 					
 					// needs Ontology name and description to Run.
 					if (($('#identification').val() == '') || ($('#description').val() == '')){
@@ -2065,7 +2109,7 @@ var OntologyCreateController = function() {
 					} else if (typeof schema == 'object'){
 						data = schema;
 					} else {
-						toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.noschemaontologyCreateReg.validations.noschema);
+						toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.noschema);
 						$("#id").removeAttr("checked");
 						return false;
 					}
@@ -2225,7 +2269,7 @@ var OntologyCreateController = function() {
 				return false; 
 			}
 			
-			if($('#historical').val()=="false"){
+			if($('#historical').val()=="false" && $('#externalS3').val()=="false"){
 				$('#field_properties > tbody').append(
 					'<tr id="field_'+column['name']+' class="tagRow">'
 					+'<td>'+ column['name'] + '</td>'
@@ -2515,13 +2559,22 @@ var OntologyCreateController = function() {
 			var csrf_header = $("meta[name='_csrf_header']").attr("content");
 
 			if (identification.value === undefined || identification.value === "") {
-				toastr.error(messagesForms.operations.genOpError,"Must set name before");
+				toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.setname);
 				return;
 			}
 
 			if (selectedDatasource === undefined) {
-				toastr.error(messagesForms.operations.genOpError,"Must select datasource before");
+				toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.selectdatasource);
 				return;
+			}
+			
+			if (ontologyCreateJson.externalS3) {
+				if ($('#bucket').val() === undefined || $('#bucket').val() === null) {
+					toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.selectbucket)
+					return;
+				}
+				var bucketObj = ontologyCreateJson.bucketList.filter(obj => obj.identification === $('#bucket').val())[0];
+				bucketUrl = bucketObj.bucket_url;
 			}
 			
 			var body = {
@@ -2530,14 +2583,16 @@ var OntologyCreateController = function() {
 				"columnConstraints": createConstrains
 			}
 			
-			if (ontologyCreateJson.historical) {
+			if (ontologyCreateJson.historical || ontologyCreateJson.externalS3) {
 				body.historicalOptions = {};
 				body.historicalOptions['fileFormat'] = $('#fileFormatSelect').val();
 				body.historicalOptions['escapeCharacter'] = $('#escapeChar').val();
 				body.historicalOptions['quoteCharacter'] = $('#quoteChar').val();
 				body.historicalOptions['separatorCharacter'] = $('#separatorChar').val();
 				body.historicalOptions['partitions'] = historicalPartitions;
-				body.historicalOptions['externalLocation'] = 's3a://' + $('#bucketName').val() + '/' + $("#identification").val() + '/';
+				if (ontologyCreateJson.historical)
+					bucketUrl = 's3a://' + $('#bucketName').val();
+				body.historicalOptions['externalLocation'] =  bucketUrl + '/' + $("#identification").val().toLowerCase() + '/';
 			}
 			
 			var url = "/controlpanel/ontologies/virtual/sql/converter/create/" 

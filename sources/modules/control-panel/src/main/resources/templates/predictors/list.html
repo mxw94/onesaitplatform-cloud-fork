@@ -45,14 +45,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -86,14 +86,18 @@
 					<ul class="page-breadcrumb">
 						<!--<li><a th:href="@{/}">Home</a><i class="fa fa-angle-right"></i></li>-->
 						<li><a th:href="@{/predictors/list}"> 
-							<span th:text="#{predictor.my}">Models</span>
+							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:text="#{predictor.my}">Models</span>
+							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:text="#{predictor}">Models</span>
 						</a></li>						
 					</ul>						
 				</div>
 				<!-- END PAGE BAR -->
 				
 				<!-- BEGIN PAGE TITLE-->
-				<h1 class="page-title hide "><span th:text="#{predictor.my}">My Predictors </span></h1>
+				<h1 class="page-title hide ">
+					<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:text="#{predictor.my}">My Predictors </span>
+					<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:text="#{predictor}">Models</span>
+				</h1>
 				<!-- END PAGE TITLE-->			
 				
 				<!-- MAIN ROW -->
@@ -101,7 +105,8 @@
 						<div class="portlet light ">
 							<div class="portlet-title">
 								<div class="caption">									
-									<span class="caption-subject" th:text="#{predictor.my}"> Manage predictors </span>
+									<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" class="caption-subject" th:text="#{predictor.my}"> Manage predictors </span>
+									<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="caption-subject" th:text="#{predictor}">Models</span>
 									<!-- <span class="caption-helper">Subtitulo de contenedor</span> -->
 								</div>
 								<div class="caption" style="padding: 22px 8px 8px 10px">
@@ -260,7 +265,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -388,7 +393,10 @@
 		// SEARCH FORM RESET
 		$('#reset_model').on('click',function(){
 			console.log('reset form...');
-			 location.reload();
+			$('#form_model')[0].reset();
+			$('#form_model')[0].submit();
+			/*$('#identification').val('');
+			$('#predictors').DataTable().column(0).search('').draw();*/
 		});
 		
 		// SEARCH FORM

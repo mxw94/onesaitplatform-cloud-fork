@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,8 +16,9 @@ package com.minsait.onesait.platform.config.services.subcategory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -72,6 +73,7 @@ public class SubcategoryServiceImpl implements SubcategoryService {
 			throw new CategoryServiceException("Subcategory identification already exists");
 		}
 		subcategory.setCategory(category);
+		subcategory.setId(UUID.randomUUID().toString());
 		subcategoryRepository.save(subcategory);
 	}
 

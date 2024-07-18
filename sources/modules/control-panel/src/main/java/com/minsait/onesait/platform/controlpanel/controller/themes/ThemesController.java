@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,8 +19,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,6 +74,7 @@ public class ThemesController {
 	private static final String FAIL = "{\"status\" : \"fail\"}";
 	private static final String DELETINGERROR = "Error delating the support request: ";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@GetMapping(value = "/create", produces = "text/html")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
@@ -109,7 +110,8 @@ public class ThemesController {
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	public String show(Model model) {
 		//CLEANING APP_ID FROM SESSION
-		httpSession.removeAttribute(APP_ID);		
+		httpSession.removeAttribute(APP_ID);	
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		model.addAttribute("themes", themesRepository.findAll());
 		return "themes/list";

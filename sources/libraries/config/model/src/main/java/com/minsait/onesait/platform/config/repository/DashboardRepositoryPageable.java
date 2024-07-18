@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,76 +27,71 @@ import com.minsait.onesait.platform.config.model.Dashboard;
 import com.minsait.onesait.platform.config.model.Dashboard.DashboardType;
 import com.minsait.onesait.platform.config.model.User;
 
-public interface DashboardRepositoryPageable extends PagingAndSortingRepository<Dashboard, String>{
+public interface DashboardRepositoryPageable extends PagingAndSortingRepository<Dashboard, String> {
 
 	List<Dashboard> findByIdentificationOrTypeEquals(String identification, DashboardType type, Pageable pageable);
+
 	List<Dashboard> findByIdentificationAndTypeEquals(String identification, DashboardType type);
-	
-	
+
 	@Query("SELECT new com.minsait.onesait.platform.config.dto.DashboardForList(o.id, o.identification, o.description, o.type, o.user, o.image, o.isPublic, o.createdAt, o.updatedAt, 'EDIT') "
 			+ "FROM Dashboard AS o " + "WHERE "
-			+ "LOWER(o.identification) LIKE LOWER('%' || :identification || '%') AND  (o.type = :typeDashboard or o.type is null) ")
+			+ "LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%') AND  (o.type = :typeDashboard or o.type is null) ")
 	List<DashboardForList> findByIdentificationDashboarContainingAndType(@Param("identification") String identification,
-			@Param("typeDashboard") Dashboard.DashboardType typeDashboard,Pageable pageable);
-	
+			@Param("typeDashboard") Dashboard.DashboardType typeDashboard, Pageable pageable);
+
 	@Query("SELECT new com.minsait.onesait.platform.config.dto.DashboardForList(o.id, o.identification, o.description, o.type, o.user, o.image, o.isPublic, o.createdAt, o.updatedAt, 'EDIT') "
 			+ "FROM Dashboard AS o " + "WHERE "
-			+ "LOWER(o.identification) LIKE LOWER('%' || :identification || '%') AND  o.type = :typeDashboard")
-	List<DashboardForList> findByIdentificationSynopticsContainingAndType(@Param("identification") String identification,
+			+ "LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%') AND  o.type = :typeDashboard")
+	List<DashboardForList> findByIdentificationSynopticsContainingAndType(
+			@Param("identification") String identification,
 			@Param("typeDashboard") Dashboard.DashboardType typeDashboard, Pageable pageable);
-	
+
 	@Query("SELECT new com.minsait.onesait.platform.config.dto.DashboardForList(o.id, o.identification, o.description, o.type, o.user, o.image, o.isPublic, o.createdAt, o.updatedAt, 'EDIT')"
 			+ "FROM Dashboard AS o " + "WHERE (o.isPublic=TRUE OR " + "o.user=:user OR "
 			+ "o.id IN (SELECT uo.dashboard.id " + "FROM DashboardUserAccess AS uo " + "WHERE uo.user=:user) OR "
-			+ "o.id IN (SELECT pra.resource.id " + "FROM ProjectResourceAccess AS pra " + "WHERE pra.user=:user) OR "
-			+ "o.id IN (SELECT prar.resource.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user )) AND "
-			+ "(LOWER(o.identification) LIKE LOWER('%' || :identification || '%') AND (o.type = :type or o.type is null)) ")
-	
+			+ "o.id IN (SELECT pra.id " + "FROM ProjectResourceAccess AS pra " + "WHERE pra.user=:user) OR "
+			+ "o.id IN (SELECT prar.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user )) AND "
+			+ "(LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%') AND (o.type = :type or o.type is null)) ")
 	List<DashboardForList> findByUserAndPermissionsDashboards(@Param("user") User user,
-			@Param("identification") String identification, @Param("type") Dashboard.DashboardType type, Pageable pageable);
-	
+			@Param("identification") String identification, @Param("type") Dashboard.DashboardType type,
+			Pageable pageable);
+
 	@Query("SELECT new com.minsait.onesait.platform.config.dto.DashboardForList(o.id, o.identification, o.description, o.type, o.user, o.image, o.isPublic, o.createdAt, o.updatedAt, 'EDIT')"
 			+ "FROM Dashboard AS o " + "WHERE (o.isPublic=TRUE OR " + "o.user=:user OR "
 			+ "o.id IN (SELECT uo.dashboard.id " + "FROM DashboardUserAccess AS uo " + "WHERE uo.user=:user) OR "
-			+ "o.id IN (SELECT pra.resource.id " + "FROM ProjectResourceAccess AS pra " + "WHERE pra.user=:user) OR "
-			+ "o.id IN (SELECT prar.resource.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user )) AND "
-			+ "(LOWER(o.identification) LIKE LOWER('%' || :identification || '%') AND o.type = :type )")
-	
+			+ "o.id IN (SELECT pra.id " + "FROM ProjectResourceAccess AS pra " + "WHERE pra.user=:user) OR "
+			+ "o.id IN (SELECT prar.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user )) AND "
+			+ "(LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%') AND o.type = :type )")
 	List<DashboardForList> findByUserAndPermissionsSynoptics(@Param("user") User user,
-			@Param("identification") String identification, @Param("type") Dashboard.DashboardType type, Pageable pageable);
-	
-	@Query("SELECT COUNT(*) "
-			+ "FROM Dashboard AS o " + "WHERE "
-			+ "LOWER(o.identification) LIKE LOWER('%' || :identification || '%')  AND  (o.type = :typeDashboard or o.type is null)")
+			@Param("identification") String identification, @Param("type") Dashboard.DashboardType type,
+			Pageable pageable);
+
+	@Query("SELECT COUNT(o) " + "FROM Dashboard AS o " + "WHERE "
+			+ "LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%')  AND  (o.type = :typeDashboard or o.type is null)")
 	Integer countByIdentificationDashboardContainingAndType(@Param("identification") String identification,
 			@Param("typeDashboard") Dashboard.DashboardType typeDashboard);
-	
-	@Query("SELECT COUNT(*) "
-			+ "FROM Dashboard AS o " + "WHERE "
-			+ "LOWER(o.identification) LIKE LOWER('%' || :identification || '%')  AND  o.type = :typeDashboard")
+
+	@Query("SELECT COUNT(o) " + "FROM Dashboard AS o " + "WHERE "
+			+ "LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%')  AND  o.type = :typeDashboard")
 	Integer countByIdentificationSynopticsContainingAndType(@Param("identification") String identification,
 			@Param("typeDashboard") Dashboard.DashboardType typeDashboard);
-	
-	@Query("SELECT COUNT(*) "
-			+ "FROM Dashboard AS o " + "WHERE (o.isPublic=TRUE OR " + "o.user=:user OR "
+
+	@Query("SELECT COUNT(o) " + "FROM Dashboard AS o " + "WHERE (o.isPublic=TRUE OR " + "o.user=:user OR "
 			+ "o.id IN (SELECT uo.dashboard.id " + "FROM DashboardUserAccess AS uo " + "WHERE uo.user=:user) OR "
-			+ "o.id IN (SELECT pra.resource.id " + "FROM ProjectResourceAccess AS pra " + "WHERE pra.user=:user) OR "
-			+ "o.id IN (SELECT prar.resource.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user )) AND "
-			+ "(LOWER(o.identification) LIKE LOWER('%' || :identification || '%')  AND (o.type = :type or o.type is null)) ")
-	
+			+ "o.id IN (SELECT pra.id " + "FROM ProjectResourceAccess AS pra " + "WHERE pra.user=:user) OR "
+			+ "o.id IN (SELECT prar.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user )) AND "
+			+ "(LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%')  AND (o.type = :type or o.type is null)) ")
 	Integer countByUserAndPermissionsDashboards(@Param("user") User user,
 			@Param("identification") String identification, @Param("type") Dashboard.DashboardType type);
-	
-	@Query("SELECT COUNT(*) "
-			+ "FROM Dashboard AS o " + "WHERE (o.isPublic=TRUE OR " + "o.user=:user OR "
+
+	@Query("SELECT COUNT(o) " + "FROM Dashboard AS o " + "WHERE (o.isPublic=TRUE OR " + "o.user=:user OR "
 			+ "o.id IN (SELECT uo.dashboard.id " + "FROM DashboardUserAccess AS uo " + "WHERE uo.user=:user) OR "
-			+ "o.id IN (SELECT pra.resource.id " + "FROM ProjectResourceAccess AS pra " + "WHERE pra.user=:user) OR "
-			+ "o.id IN (SELECT prar.resource.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user )) AND "
-			+ "(LOWER(o.identification) LIKE LOWER('%' || :identification || '%')  AND o.type = :type )")
-	
-	Integer countByUserAndPermissionsSynoptycs(@Param("user") User user,
-			@Param("identification") String identification, @Param("type") Dashboard.DashboardType type);
-	
+			+ "o.id IN (SELECT pra.id " + "FROM ProjectResourceAccess AS pra " + "WHERE pra.user=:user) OR "
+			+ "o.id IN (SELECT prar.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user )) AND "
+			+ "(LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%')  AND o.type = :type )")
+	Integer countByUserAndPermissionsSynoptycs(@Param("user") User user, @Param("identification") String identification,
+			@Param("type") Dashboard.DashboardType type);
+
 	@Override
 	Page<Dashboard> findAll(Pageable pageable);
 

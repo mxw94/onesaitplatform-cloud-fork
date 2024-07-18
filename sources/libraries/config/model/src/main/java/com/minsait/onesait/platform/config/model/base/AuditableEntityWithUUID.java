@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,35 +14,28 @@
  */
 package com.minsait.onesait.platform.config.model.base;
 
-import javax.persistence.Column;
-import javax.persistence.EntityListeners;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.MappedSuperclass;
-
-import org.hibernate.annotations.GenericGenerator;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
 import lombok.Setter;
 
 @MappedSuperclass
-@JsonIgnoreProperties(value = {"createdAt", "updatedAt"},
-allowGetters = true)
-@EntityListeners(AuditingEntityListener.class)
+//@JsonIgnoreProperties(value = { "createdAt", "updatedAt" }, allowGetters = true)
 public abstract class AuditableEntityWithUUID extends AuditableEntity {
 
 	private static final long serialVersionUID = 1L;
 
 	@Id
-	@GeneratedValue(generator = "uuid")
-	//@GenericGenerator(name = "uuid", strategy = "uuid2")
-	@GenericGenerator(name = "uuid", 
-		strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
+	@GeneratedValue(generator = "uuid", strategy = GenerationType.UUID)
+	// @GenericGenerator(name = "uuid", strategy = "uuid2")
+//	@GenericGenerator(name = "uuid",
+//		strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
 	@Column(name = "ID", length = 50)
-	@Getter @Setter private String id;
-
+	@Getter
+	@Setter
+	private String id;
 
 }

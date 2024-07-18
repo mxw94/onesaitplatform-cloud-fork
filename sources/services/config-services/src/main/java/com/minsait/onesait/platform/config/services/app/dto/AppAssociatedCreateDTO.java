@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,7 +16,7 @@ package com.minsait.onesait.platform.config.services.app.dto;
 
 
 
-import javax.persistence.Id;
+import jakarta.persistence.Id;
 
 import lombok.Getter;
 import lombok.Setter;

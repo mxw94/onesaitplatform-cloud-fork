@@ -73,12 +73,6 @@
 			<artifactId>onesaitplatform-onelog</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-data-jpa</artifactId>
-		</dependency>
-
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
@@ -184,7 +178,12 @@
 		
 		<dependency>
 			<groupId>org.jolokia</groupId>
-			<artifactId>jolokia-core</artifactId>
+			<artifactId>jolokia-support-spring</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-properties-migrator</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 
 

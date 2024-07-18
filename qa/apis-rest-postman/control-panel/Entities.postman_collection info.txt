@@ -1,0 +1,6 @@
+IMPORTANTE!!!
+
+Si en el entorno al que se lanzan las peticiones ya se han ejecutado previamente estas pruebas,
+es probable que las entidades no se creen al existir las colecciones/recursos asociados.
+
+Será necesario modificar al realizar las invocaciones los identificadores de las entidades.

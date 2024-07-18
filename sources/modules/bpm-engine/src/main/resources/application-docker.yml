@@ -2,6 +2,7 @@ server: ## Config Web Server
    port: 27000
    max-http-header-size: ${MAX_HTTP_HEADER_SIZE}
 onesaitplatform:
+    clientId: ${REALM_CLIENT_ID}
     authentication:
       oauth:
         osp-keycloak: ${USE_KEYCLOAK}
@@ -37,8 +38,6 @@ spring: ## General Config
       maximum-pool-size: ${DS_MAX_ACTIVE}
       minimum-idle: ${DS_MIN_IDLE}
       driver-class-name: ${CONFIGDB_DRIVER}
-   jpa:
-      properties.hibernate.dialect: ${CONFIGDB_DIALECT}
 camunda:
    datasource:
       jdbc-url: ${CAMUNDA_DB_URL}${DBADDPROPS}
@@ -54,19 +53,6 @@ camunda:
       removeAbandonedTimeout: ${CAMUNDA_REMOVE_ABANDONED_TIMEOUT}
       driver-class-name: ${CONFIGDB_DRIVER}
 
-security:
-  oauth2:
-    client:
-      logoutUrl: https://${SERVER_NAME}/oauth-server/logout?redirect_uri=http://${SERVER_NAME}/bpm-engine
-      useCurrentUri: ${OAUTH_USE_DEFAULT_URI}
-      preEstablishedRedirectUri: https://${SERVER_NAME}${server.servlet.contextPath}/login/oauth
-      clientId: ${OAUTH_CLIENT_ID}
-      clientSecret: ${OAUTH_CLIENT_SECRET}
-      accessTokenUri: ${OAUTH_SERVER_URL}/oauth/token
-      userAuthorizationUri: ${OAUTH_SERVER_URL}/oauth/authorize
-      checkTokenEndpointUrl: ${OAUTH_SERVER_URL}/oauth/check_token
-    resource:
-      userInfoUri: ${OAUTH_SERVER}/user
 logging:
    file.path: /var/log/platform-logs
    level:

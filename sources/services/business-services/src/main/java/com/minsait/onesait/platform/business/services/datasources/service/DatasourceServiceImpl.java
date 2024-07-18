@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -154,7 +154,7 @@ public class DatasourceServiceImpl implements DatasourceService {
 		if (ont == null) {
 			ont = getOntologyFromDatasource(gd, userId);
 		}
-		
+
 		log.info("Invoke datasource");
 		return getSolverByDatasource(ont.getRtdbDatasource(), ont.getIdentification()).buildQueryAndSolve(gd.getQuery(),
 				gd.getMaxvalues(), im.getFilter(), im.getProject(), im.getGroup(), im.getSort(), im.getOffset(),
@@ -183,7 +183,7 @@ public class DatasourceServiceImpl implements DatasourceService {
 			ontologyService.getOntologyByIdInsert(entityId, userId);
 			return crudService.processQuery("", entityId, ApiOperation.Type.POST, data, "", userId);
 		} catch (final Exception e) {
-			throw new DatasourceException(DatasourceException.Error.GENERIC_EXCEPTION, e);
+			throw new DatasourceException(DatasourceException.Error.GENERIC_EXCEPTION, e.getMessage());
 		}
 	}
 
@@ -193,7 +193,7 @@ public class DatasourceServiceImpl implements DatasourceService {
 			ontologyService.getOntologyByIdInsert(entityId, userId);
 			return crudService.processQuery("", entityId, ApiOperation.Type.PUT, data, oid, userId);
 		} catch (final Exception e) {
-			throw new DatasourceException(DatasourceException.Error.GENERIC_EXCEPTION, e);
+			throw new DatasourceException(DatasourceException.Error.GENERIC_EXCEPTION, e.getMessage());
 		}
 	}
 

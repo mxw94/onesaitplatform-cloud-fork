@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -58,6 +58,7 @@ import com.minsait.onesait.platform.config.versioning.RestoreReport.OperationRes
 import com.minsait.onesait.platform.config.versioning.VersioningException;
 import com.minsait.onesait.platform.controlpanel.interceptor.VersioningCommitSetterFilter;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -274,6 +275,9 @@ public class VersioningController {
 			}
 		}
 		report.setExecutionId(UUID.randomUUID().toString());
+		// MULTITENANT SET
+		report.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
+		report.setTenantName(MultitenancyContextHolder.getTenantName());
 		versioningBusinessService.generateSnapShot(tagName, report);
 		ra.addFlashAttribute(EXECUTION_ID, report.getExecutionId());
 		return "redirect:/versioning/snapshot/platform";
@@ -294,6 +298,9 @@ public class VersioningController {
 	public String restorePlatformPost(@ModelAttribute RestorePlatformDTO restoreDTO, RedirectAttributes ra) {
 		final RestoreReport report = new RestoreReport();
 		report.setExecutionId(UUID.randomUUID().toString());
+		// MULTITENANT SET
+		report.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
+		report.setTenantName(MultitenancyContextHolder.getTenantName());
 		versioningBusinessService.restorePlatform(restoreDTO, report);
 		ra.addFlashAttribute(EXECUTION_ID, report.getExecutionId());
 		return "redirect:/versioning/restore/platform";

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,9 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.minsait.onesait.platform.config.model.Category;
+import com.minsait.onesait.platform.config.model.Category.Type;
 import com.minsait.onesait.platform.config.model.CategoryRelation;
 import com.minsait.onesait.platform.config.model.Subcategory;
-import com.minsait.onesait.platform.config.model.Category.Type;
 import com.minsait.onesait.platform.config.repository.CategoryRelationRepository;
 
 @Service

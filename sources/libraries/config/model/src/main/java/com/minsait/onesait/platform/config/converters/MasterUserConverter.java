@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -46,6 +46,14 @@ public class MasterUserConverter implements Converter<User, MasterUser> {
 	public MasterUserLazy convertToLazyNoRaw(User user) {
 		return MasterUserLazy.builder().email(user.getEmail()).userId(user.getUserId()).password(STORED_FLAG+shaConverter.convertToDatabaseColumn(user.getRawPassword()))
 				.extraFields(user.getExtraFields()).fullName(user.getFullName()).active(user.isActive()).build();
+	}
+
+	public MasterUserLazy convertToLazyNoRaw(User user, MasterUserLazy masterUserDB) {
+		return MasterUserLazy.builder().email(user.getEmail()).userId(user.getUserId()).password(STORED_FLAG+shaConverter.convertToDatabaseColumn(user.getRawPassword()))
+				.extraFields(user.getExtraFields()).fullName(user.getFullName()).active(user.isActive())
+				.tenant(masterUserDB.getTenant()).failedAtemps(masterUserDB.getFailedAtemps())
+				.lastLogin(masterUserDB.getLastLogin()).lastPswdUpdate(masterUserDB.getLastPswdUpdate())
+				.build();
 	}
 
 }

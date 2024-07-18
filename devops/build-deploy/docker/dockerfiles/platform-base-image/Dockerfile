@@ -1,4 +1,6 @@
-FROM openjdk:8-jre-alpine
+FROM alpine:3.19
+
+RUN apk --update add openjdk17-jre-headless
 
 # Metadata
 LABEL platform.image.maintainer="Onesait Platform"
@@ -20,6 +22,9 @@ ENV JVM_YOUNG_GENERATION=1g
 # JVM Logging
 # ENV JVM_LOGGING="-XX:+PrintGCDetails -XX:+PrintGCDateStamps -Xloggc:/tmp/gc.log"
 
+#AspectJ version
+ENV ASPECTJ_VERSION 1.9.21
+
 # Datasource pool configuration. These variables are used by modules that use configdb.
 ENV DS_TIME_BETWEEN_EVICTION_RUNS_MILLIS=10000 \
     DS_MIN_EVICTABLE_IDLE_TIME_MILLIS=180000 \
@@ -32,13 +37,13 @@ ENV DS_TIME_BETWEEN_EVICTION_RUNS_MILLIS=10000 \
     DS_REMOVE_ABANDONED=true \
     DS_REMOVE_ABANDONED_TIMEOUT=60
 
-ENV JAVA_OPTS="$JAVA_OPTS -Xms${JVM_INITIAL_JAVA_HEAP} \
+ENV JAVA_OPTS="$JAVA_OPTS --add-modules java.se --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/sun.nio.ch=ALL-UNNAMED --add-opens java.management/sun.management=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED \
+                          -Xms${JVM_INITIAL_JAVA_HEAP} \
                           -Xmx${JVM_MAX_JAVA_HEAP} \
                           -Xmn${JVM_YOUNG_GENERATION} \
                           -XX:-TieredCompilation \
                           -XX:ReservedCodeCacheSize=240m \
                           -XX:+UnlockExperimentalVMOptions \
-                          -XX:+UseCGroupMemoryLimitForHeap \
                           -XX:+ExitOnOutOfMemoryError \
                           -XX:+HeapDumpOnOutOfMemoryError \
                           -Djava.security.egd=file:/dev/./urandom \

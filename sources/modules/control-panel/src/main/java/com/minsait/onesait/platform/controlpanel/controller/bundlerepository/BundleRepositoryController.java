@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,8 +20,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.UUID;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
@@ -83,11 +83,13 @@ public class BundleRepositoryController {
 	private static final String BUNDLE_SHOW = "bundlerepository/show";
 	private static final String APP_ID = "appId";
 	private static final String IMPORT_RESULT_ERROR = "importResultError";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@GetMapping(value = "/list", produces = "text/html")
 	public String list(Model model, HttpServletRequest request) {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		final BundleConfiguration config = configurationService.getBundleConfiguration();
 		
@@ -103,6 +105,7 @@ public class BundleRepositoryController {
 	public Object viewbunddle(Model model, @PathVariable String bundleId, HttpServletRequest request) {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		final String accept = request.getHeader(org.springframework.http.HttpHeaders.ACCEPT);
 		if (accept.contains("image") && !accept.contains("html")) {
 			final String referer = request.getHeader(org.springframework.http.HttpHeaders.REFERER);

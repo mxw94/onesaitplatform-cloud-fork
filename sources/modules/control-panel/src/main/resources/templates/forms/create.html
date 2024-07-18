@@ -46,14 +46,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -96,16 +96,16 @@
 								<span th:if="${form?.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId})" class="sep"></span>
 								
 								<!-- CANCEL  -->
-								<button th:attr="onclick='javascript:navigateUrlBack();'" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}" value="cancel">
-									<span th:text="#{gen.cancelBtn}"> Cancel </span>
-								</button>
+								<button th:if="(${appId} == null) and (${appWizardId} == null)" th:attr="onclick='javascript:navigateUrlBack();'" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}" value="cancel"><span th:text="#{gen.cancelBtn}"> Cancel	</span>	</button>
+								<button th:if="(${appId} != null)" id="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+								<button th:if="(${appWizardId} != null)" id="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 								
 								<span class="sep no-border" th:if="(${form?.id} != null)"></span>
 
 								<!-- CREATE -->
 								<button th:if="${form?.id} == null" id="btn-save" type="submit" class="btn btn-primary btn-primary-save" name="create" th:value="#{gen.createBtn}" onclick="submitForm()"><span th:text="#{gen.createBtn}"> New</span></button>
 								<!-- UPDATE -->
-								<button th:if="${form?.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId} OR ${app_user_access.name()} =='MANAGE')" id="btn-save" type="submit" class="btn btn-primary btn-primary-save" name="create" th:value="#{gen.createBtn}" onclick="submitForm()"><span th:text="#{gen.changes}"> Save Changes</span></button>
+								<button th:if="${form?.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="btn-save" type="submit" class="btn btn-primary btn-primary-save" name="create" th:value="#{gen.createBtn}" onclick="submitForm()"><span th:text="#{gen.changes}"> Save Changes</span></button>
 							</div>
 						</div>
 					</div>
@@ -121,9 +121,10 @@
 					</div>
 					<div class="row main">
 						<div class="col-md-2 col-sm-2 col-xs-12 form-group">
-							<label th:text="#{forms.identification}">Id</label><span class="required"> *</span>
-							<input id="identification" th:disabled="${form?.id} != null" type="text" class="form-control "
+							<label id="identification-label" th:text="#{forms.identification}">Id</label><span class="required "> *</span>
+							<input id="identification" th:disabled="${form?.id} != null" type="text" class="form-control errorIdent "
 								th:placeholder="#{forms.identification}" required />
+							<span id="identification-error" class="help-block help-block-error" th:text="#{notebook.min.five}" style="display: none; color: #a94442;" ></span>
 						</div>
 						<div th:if="${form?.id} != null" class="col-md-2 col-sm-2 col-xs-12 form-group">
 							<label th:text="#{forms.code}">Code</label><span class="required"> *</span>
@@ -131,9 +132,10 @@
 								th:placeholder="#{forms.code}" required />
 						</div>
 						<div class="col-md-2 col-sm-2 col-xs-12 form-group">
-							<label th:text="#{gen.description}">Description</label> 
-							<input id="description" type="text" class="form-control "
+							<label id="description-label" th:text="#{gen.description}">Description</label><span class="required "> *</span>
+							<input id="description" type="text" class="form-control errorDescription"
 								th:placeholder="#{gen.description}" required />
+							<span id="description-error" class="help-block help-block-error" th:text="#{notebook.min.five}" style="display: none; color: #a94442;"></span>
 						</div>
 						<div class="col-md-2 col-sm-2 col-xs-12 form-group">
 							<label th:text="#{forms.main.entity}">Main entity</label>
@@ -568,7 +570,7 @@
 		</div>
  
 		<!-- FOOTER INCLUDE -->
-		<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+		<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 
 		<!-- PLUGINS -->
@@ -605,6 +607,8 @@
 		<script th:inline="javascript">
 			var backUrl = [[@{/forms/list}]];
 			function navigateUrlBack() {window.location.href = backUrl;}
+			function navigateUrl(url){  window.location.href = url;	}
+			
 			const formsBaseURLCreate = [[@{/api/forms}]]
 			const formsShow = [[@{/forms/form-show}]]
 			const form = [[${form}]]
@@ -623,14 +627,23 @@
 			const textType = /*[[#{gen.type}]]*/'';
 			const textCopy = /*[[#{gen.copyBtn}]]*/'';
 			const textNoRecords = /*[[#{gen.no.records}]]*/'';
+			const appId = [[${session.appId}]];
+			const appWizardId = [[${session.appWizardId}]];
 			const textEntity = /*[[#{forms.main.entity}]]*/'';
 			const textSimpleValue = /*[[#{layer.simbology.value}]]*/'';
 			const textFromEntityField = /*[[#{forms.filter.from.entity}]]*/'';
-
 			const textInfoQueryParameters = /*[[#{forms.info.query.parameters}]]*/'';
 			const fieldsSelectTitle	= [[#{querytool.select.fields}]] || 'SELECT FIELDS';
 			const labelOperator		= [[#{crud.operador}]];
 		    const labelCondition		= [[#{querytool.condition}]];
+		    const cardEmptyForm = [[#{forms.card.emptyform}]]
+			const cardUnorderedForm = [[#{forms.card.unorderedform}]]
+			const cardListEntityForm = [[#{forms.card.list.entityform}]]
+			const cardServerPaginatedForm = [[#{forms.card.serverpaginatedform}]]
+			const cardCreateForm = [[#{forms.card.createform}]]
+			const cardshowForm = [[#{forms.card.showform}]]
+		    
+		    
 		    var entitiFields = {};
 			var ds = {}
 			var schema = {}
@@ -670,14 +683,37 @@
 					schema = event.data.schema
 				}
 			})
+		
+			$(document).ready(function() {
+			    function validarInput(input, errorSpan) {
+			        var value = input.val();
+			        if (value.length < 5) {
+			            input.addClass('error').css('border-color', '#a94442');
+			            errorSpan.show();
+			            $('#' + input.attr('id') + '-label').css('color', '#a94442'); 
+			        } else {
+			            input.removeClass('error').css('border-color', '');
+			            errorSpan.hide();
+			            $('#' + input.attr('id') + '-label').css('color', ''); 
+			        }
+			    }
+			    $('#identification, #description').focusout(function() {
+			        validarInput($(this), $('#' + $(this).attr('id') + '-error'));
+			    });
+			    $('#identification, #description').keyup(function() {
+			        validarInput($(this), $('#' + $(this).attr('id') + '-error'));
+			    });
+			});
 
+
+			
 			function submitForm() {
 				let name = $('#identification').val();
 				let description = $('#description').val();
 				let i18n = $('#i18n').val();
 				let configuration = {'datasources':datasourcesList}
 				
-				if (name !== '' && Object.keys(schema).length > 0) {
+				if (name !== '' && name.length > 4 && description.length > 4 && Object.keys(schema).length > 0) {
 					let payload = {
 						jsonSchema: JSON.stringify(schema),
 						name: name,
@@ -696,7 +732,20 @@
 					})
 						.then(function (response) {
 							console.log('Service response:', response.data);
-							navigateUrlBack();
+							if (appId!=null){
+								//httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
+								//httpSession.setAttribute("resourceIdentificationAdded", api.getIdentification());
+								sessionStorage.setItem("resourceTypeAdded", "FORM");
+								sessionStorage.setItem("resourceIdentificationAdded", name);
+								navigateUrl([[@{'/projects/update/'} + ${appId}]]);
+							} else if (appWizardId!=null){
+								sessionStorage.setItem("resourceTypeAdded", "FORM");
+								sessionStorage.setItem("resourceIdentificationAdded", name);
+								sessionStorage.removeItem("appWizardId");
+								navigateUrl([[@{'/projects/createwizard/'} ]]);
+							} else {
+								navigateUrlBack();
+							}
 						})
 						.catch(function (error) {
 							toastr.info(messagesForms.operations.genOpError, `${errorFormCreate}`);
@@ -1167,20 +1216,19 @@ var deleteFilter = function(elem,indexFilter){
             useBootstrap: false,
 			columnClass: 'medium',
 			content: `
-			<div class="col-md-12 ">
-				
+			<div class="col-md-12 ">				
 				<div class="project-container project-container-dashboards col-md-4 col-sm-6 col-xs-12  " onclick="generateFormFromEntity('empty')"
 					style="box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px; padding: 5px !important;">
 					<div class="panel panel-white ">
 						<div class="panel panel-white card" style=" margin-bottom: -20px">
-							<img src="/controlpanel/img/wireframe.svg" class="img-responsive "
-								style=" height: 100px;  width: 100%; padding: 30px;  background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
+							<img src="/controlpanel/images/forms/emptyform.png" class="img-responsive "
+								style=" height: 200px;  width: 100%;    background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
 							 
 							<div class="card-body project-title" style="padding:  0px 10px 5px 12px">
 									<div class="uppercase no-wrap text-truncate-md panelSubHeader btn-circle btn-outline tooltips "
 									title="Empty form"
 									style="margin: 10px 15px 0px 0px; color: #505D66; font-size: 10px;"
-									text="Empty form">Empty form</div>								
+									text="${cardEmptyForm}">${cardEmptyForm}</div>								
 							</div>
 						</div>
 					</div>
@@ -1190,70 +1238,85 @@ var deleteFilter = function(elem,indexFilter){
 					style="box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px; padding: 5px !important;${dissableStyle}">
 					<div class="panel panel-white ">
 						<div class="panel panel-white card" style=" margin-bottom: -20px">
-							<img src="/controlpanel/img/wireframe.svg" class="img-responsive "
-								style=" height: 100px;  width: 100%; padding: 30px;  background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
+							<img src="/controlpanel/images/forms/unorderedform.png" class="img-responsive "
+								style=" height: 200px;  width: 100%;    background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
 							 
 							<div class="card-body project-title" style="padding:  0px 10px 5px 12px">
 									<div class="uppercase no-wrap text-truncate-md panelSubHeader btn-circle btn-outline tooltips "
 									title="unordered fields of the entity"
 									style="margin: 10px 15px 0px 0px; color: #505D66; font-size: 10px;"
-									text="unordered fields of the entity">unordered fields of the entity</div>								
+									text="${cardUnorderedForm}">${cardUnorderedForm}</div>								
 							</div>
 						</div>
 					</div>
 				</div>
 				
-			<!--	<div class="project-container project-container-dashboards col-md-4 col-sm-6 col-xs-12  " onclick="generateFormFromEntity('ontologyList')"
+				<div class="project-container project-container-dashboards col-md-4 col-sm-6 col-xs-12  " onclick="generateFormFromEntity('ontologyList')"
 					style="box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px; padding: 5px !important;${dissableStyle}">
 					<div class="panel panel-white ">
 						<div class="panel panel-white card" style=" margin-bottom: -20px">
-							<img src="/controlpanel/img/wireframe.svg" class="img-responsive "
-								style=" height: 100px;  width: 100%; padding: 30px;  background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
+							<img src="/controlpanel/images/forms/noserverform.png" class="img-responsive "
+								style=" height: 200px;  width: 100%;    background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
 							 
 							<div class="card-body project-title" style="padding:  0px 10px 5px 12px">
 									<div class="uppercase no-wrap text-truncate-md panelSubHeader btn-circle btn-outline tooltips "
 									title="List of entity records"
 									style="margin: 10px 15px 0px 0px; color: #505D66; font-size: 10px;"
-									text="List of entity records">List of entity records</div>								
+									text="${cardListEntityForm}">${cardListEntityForm}</div>								
 							</div>
 						</div>
 					</div>
 				</div>
-				
+				<div class="project-container project-container-dashboards col-md-4 col-sm-6 col-xs-12  " onclick="generateFormFromEntity('ontologyServerList')"
+					style="box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px; padding: 5px !important;${dissableStyle}">
+					<div class="panel panel-white ">
+						<div class="panel panel-white card" style=" margin-bottom: -20px">
+							<img src="/controlpanel/images/forms/serverform.png" class="img-responsive "
+								style=" height: 200px;  width: 100%;    background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
+							 
+							<div class="card-body project-title" style="padding:  0px 10px 5px 12px">
+									<div class="uppercase no-wrap text-truncate-md panelSubHeader btn-circle btn-outline tooltips "
+									title="Entity record list paginated on server"
+									style="margin: 10px 15px 0px 0px; color: #505D66; font-size: 10px;"
+									text="${cardServerPaginatedForm}">${cardServerPaginatedForm}</div>								
+							</div>
+						</div>
+					</div>
+				</div>
 				<div class="project-container project-container-dashboards col-md-4 col-sm-6 col-xs-12  " onclick="generateFormFromEntity('createRecord')"
 					style="box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;    padding: 5px !important; ${dissableStyle}">
 					<div class="panel panel-white ">
 						<div class="panel panel-white card" style=" margin-bottom: -20px">
-							<img src="/controlpanel/img/wireframe.svg" class="img-responsive "
-								style=" height: 100px;  width: 100%; padding: 30px;  background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
+							<img src="/controlpanel/images/forms/editform.png" class="img-responsive "
+								style=" height: 200px;  width: 100%;    background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
 							 
 							<div class="card-body project-title" style="padding:  0px 10px 5px 12px">
 									<div class="uppercase no-wrap text-truncate-md panelSubHeader btn-circle btn-outline tooltips "
 									title="Record creation form from Entity"
 									style="margin: 10px 15px 0px 0px; color: #505D66; font-size: 10px;"
-									text="Record creation screen">Record creation form from Entity</div>								
+									text="${cardCreateForm}">${cardCreateForm}</div>								
 							</div>
 						</div>
 					</div>
 				</div>
-				
-				<div class="project-container project-container-dashboards col-md-4 col-sm-6 col-xs-12  onclick="generateFormFromEntity('showRecord')" "
-					style="box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;    padding: 5px !important;${dissableStyle}">
+				<div class="project-container project-container-dashboards col-md-4 col-sm-6 col-xs-12  " onclick="generateFormFromEntity('showRecord')"
+					style="box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;    padding: 5px !important; ${dissableStyle}">
 					<div class="panel panel-white ">
 						<div class="panel panel-white card" style=" margin-bottom: -20px">
-							<img src="/controlpanel/img/wireframe.svg" class="img-responsive "
-								style=" height: 100px;  width: 100%; padding: 30px;  background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
+							<img src="/controlpanel/images/forms/showform.png" class="img-responsive "
+								style=" height: 200px;  width: 100%;    background-color:  #ecf4fa  ;  border-bottom: 1px solid #D7DADC;">
 							 
 							<div class="card-body project-title" style="padding:  0px 10px 5px 12px">
 									<div class="uppercase no-wrap text-truncate-md panelSubHeader btn-circle btn-outline tooltips "
-									title="Records display form"
+									title="Record creation form from Entity"
 									style="margin: 10px 15px 0px 0px; color: #505D66; font-size: 10px;"
-									text="Records display form">Records display form from Entity</div>								
+									text="${cardshowForm}">${cardshowForm}</div>								
 							</div>
 						</div>
 					</div>
 				</div>
-				-->
+				 
+				
 				
 			</div>
 			`,

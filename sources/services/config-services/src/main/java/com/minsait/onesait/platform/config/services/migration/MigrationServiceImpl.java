@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,27 +27,15 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
-import javax.persistence.EntityManager;
-import javax.persistence.EntityNotFoundException;
-import javax.persistence.ManyToOne;
-import javax.persistence.PersistenceContext;
-import javax.persistence.metamodel.EntityType;
-import javax.persistence.metamodel.ManagedType;
-import javax.persistence.metamodel.PluralAttribute;
-import javax.persistence.metamodel.SingularAttribute;
-import javax.persistence.metamodel.Type;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.stereotype.Service;
@@ -60,7 +48,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.minsait.onesait.platform.config.ConfigDBTenantConfig;
+import com.google.common.collect.Lists;
+import com.minsait.onesait.platform.config.ConfigDBMasterConfig;
 import com.minsait.onesait.platform.config.converters.MasterUserConverter;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
 import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
@@ -69,18 +58,17 @@ import com.minsait.onesait.platform.config.model.Gadget;
 import com.minsait.onesait.platform.config.model.GadgetDatasource;
 import com.minsait.onesait.platform.config.model.GadgetTemplate;
 import com.minsait.onesait.platform.config.model.MigrationData;
-import com.minsait.onesait.platform.config.model.Ontology;
-import com.minsait.onesait.platform.config.model.OntologyKPI;
-import com.minsait.onesait.platform.config.model.OntologyUserAccess;
 import com.minsait.onesait.platform.config.model.MigrationData.DataType;
 import com.minsait.onesait.platform.config.model.MigrationData.Status;
 import com.minsait.onesait.platform.config.model.Notebook;
 import com.minsait.onesait.platform.config.model.NotebookUserAccess;
+import com.minsait.onesait.platform.config.model.Ontology;
+import com.minsait.onesait.platform.config.model.OntologyKPI;
+import com.minsait.onesait.platform.config.model.OntologyUserAccess;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.PipelineUserAccess;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectExport;
-import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessExport;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserExport;
@@ -93,12 +81,20 @@ import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.TenantRepository;
 
-import com.google.common.collect.Lists;
 import de.galan.verjson.core.IOReadException;
 import de.galan.verjson.core.NamespaceMismatchException;
 import de.galan.verjson.core.Verjson;
 import de.galan.verjson.core.VersionNotSupportedException;
 import de.galan.verjson.step.ProcessStepException;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.metamodel.EntityType;
+import jakarta.persistence.metamodel.ManagedType;
+import jakarta.persistence.metamodel.PluralAttribute;
+import jakarta.persistence.metamodel.SingularAttribute;
+import jakarta.persistence.metamodel.Type;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -107,7 +103,7 @@ import lombok.extern.slf4j.Slf4j;
 //@Lazy
 public class MigrationServiceImpl implements MigrationService {
 
-	@PersistenceContext(unitName = ConfigDBTenantConfig.PERSISTENCE_UNIT_NAME_TENANT)
+	@PersistenceContext(unitName = ConfigDBMasterConfig.PERSISTENCE_UNIT_NAME_TENANT)
 	private EntityManager entityManager;
 
 	@Autowired
@@ -151,7 +147,7 @@ public class MigrationServiceImpl implements MigrationService {
 	private static final String FLOWDOMAIN = "com.minsait.onesait.platform.config.model.Flow";
 
 	private final Map<String, String> idFixMapper = new HashMap<>();
-	
+
 	@Getter
 	private final MigrationErrors exportErrors = new MigrationErrors();
 
@@ -174,7 +170,7 @@ public class MigrationServiceImpl implements MigrationService {
 		final HashMap processedInstances = new HashMap<String, String>();
 		MigrationErrors errors = new MigrationErrors();
 		if (isProject) {
-			Set<Serializable> ids = config.get(ProjectExport.class);
+			final Set<Serializable> ids = config.get(ProjectExport.class);
 			errors = data.addObjectsProject(config, entityManager, processedInstances, ids.iterator().next());
 		} else {
 			errors = data.addObjects(config, entityManager, processedInstances);
@@ -214,19 +210,20 @@ public class MigrationServiceImpl implements MigrationService {
 		String identification = null;
 		try {
 			identification = MigrationUtils.getIdentificationField(entity);
-		} catch (IllegalAccessException e1) {
+		} catch (final IllegalAccessException e1) {
 		}
 		try {
 			if (clazz.equals(Gadget.class)) {
-				Integer r = entityManager.createNativeQuery("DELETE FROM gadget_measure WHERE gadget_id = :id")
+				final Integer r = entityManager.createNativeQuery("DELETE FROM gadget_measure WHERE gadget_id = :id")
 						.setParameter("id", id).executeUpdate();
 				if (log.isDebugEnabled()) {
 					log.debug("Remove {} GadgetMeasures instances for Gadget ID: {}", r, id);
 				}
 			}
-			checkPlatformToPlatformDestination(entity, clazz); //for specific platform fix, ids of destination, preserve client-ontology relation, ...
+			checkPlatformToPlatformDestination(entity, clazz); // for specific platform fix, ids of destination,
+																// preserve client-ontology relation, ...
 			storedObj = entityManager.merge(entity);
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			log.error("Error Persisting data", e);
 			Instance instance;
 			try {
@@ -269,34 +266,32 @@ public class MigrationServiceImpl implements MigrationService {
 		while (!entitiesForTheNextStep.isEmpty()) {
 			iterationCount++;
 			if (log.isDebugEnabled()) {
-				log.debug(
-					"##### Entities to be persisted in round {}: {}", iterationCount, entitiesForTheNextStep.size());
-			}			
+				log.debug("##### Entities to be persisted in round {}: {}", iterationCount,
+						entitiesForTheNextStep.size());
+			}
 			final List<Object> nextProcessingList = entitiesForTheNextStep;
-			final Iterator<Object> it = nextProcessingList.iterator();
 			entitiesForTheNextStep = new LinkedList<>();
 
 			int count = 0;
-			while (it.hasNext()) {
+			for (final Object entity : nextProcessingList) {
 				count++;
 				if (log.isDebugEnabled()) {
-					log.debug("####### Entity number: {}-{}" , iterationCount, count);
+					log.debug("####### Entity number: {}-{}", iterationCount, count);
 				}
-				
-				final Object entity = it.next();
+
 				final Serializable id = MigrationUtils.getId(entity);
 				final Class<?> entityClazz = entity.getClass();
 
 				if (log.isDebugEnabled()) {
 					log.debug("Entity to process: {}{}{}", entityClazz, ID_STR, id);
 				}
-			
+
 				if (!processedEntities.contains(entity) && !entitiesForTheNextStep.contains(entity)) {
 					doPersistData(entity, entityClazz, id, managedTypes);
 					if (log.isDebugEnabled()) {
-						log.debug("Entity to be persisted: {}" , id.toString());
+						log.debug("Entity to be persisted: {}", id.toString());
 					}
-					
+
 					try {
 						final EntityType<? extends Object> entityMetaModel;
 						entityMetaModel = entityManager.getMetamodel().entity(entityClazz);
@@ -328,11 +323,12 @@ public class MigrationServiceImpl implements MigrationService {
 							errors.addError(msg);
 							processedEntities.add(entity);
 							if (log.isDebugEnabled()) {
-								log.debug("Entity persisted: {}", id.toString()); //If this log is not show could be a problem in persist element
+								log.debug("Entity persisted: {}", id.toString()); // If this log is not show could be a
+																					// problem in persist element
 							}
-							
+
 						}
-					} catch (final javax.persistence.EntityNotFoundException e) {
+					} catch (final jakarta.persistence.EntityNotFoundException e) {
 						entitiesForTheNextStep.addLast(entity);
 						if (log.isDebugEnabled()) {
 							log.debug("Entity not found: {}", e.getMessage());
@@ -383,9 +379,9 @@ public class MigrationServiceImpl implements MigrationService {
 			if (attObject != null) {
 				final Serializable attObjectId = MigrationUtils.getId(attObject);
 				if (log.isDebugEnabled()) {
-					log.debug("\t\tId of entity attribute: {}" , attObjectId.toString());
+					log.debug("\t\tId of entity attribute: {}", attObjectId.toString());
 				}
-				Object attObjectInDB = entityManager.find(attObject.getClass(), attObjectId);
+				final Object attObjectInDB = entityManager.find(attObject.getClass(), attObjectId);
 
 				if (attObjectInDB != null) {
 					declaredField.setAccessible(true);
@@ -411,9 +407,7 @@ public class MigrationServiceImpl implements MigrationService {
 			declaredField.setAccessible(accessible);
 			final Collection<?> collection = (Collection<?>) attObject;
 			if (collection != null) {
-				final Iterator<?> subIt = collection.iterator();
-				while (subIt.hasNext()) {
-					final Object subAtt = subIt.next();
+				for (final Object subAtt : collection) {
 					if (subAtt != null) {
 						final Serializable subId = MigrationUtils.getId(subAtt);
 						if (log.isDebugEnabled()) {
@@ -717,13 +711,13 @@ public class MigrationServiceImpl implements MigrationService {
 			throws ClassNotFoundException, NoSuchFieldException, IllegalAccessException, InstantiationException {
 
 		try {
-			//Reset ids change
+			// Reset ids change
 			idFixMapper.clear();
 			if (!isProjectLoad && !isUserLoad) {
 
 				final MigrationConfiguration configAux = new MigrationConfiguration();
 				log.debug("User loading: First the user");
-				List<String> users = new ArrayList<>();
+				final List<String> users = new ArrayList<>();
 				for (int i = 0; i < config.size(); i++) {
 					final Instance inst = config.getInstance(i);
 					final Class<?> clazz = inst.getClazz();
@@ -754,19 +748,21 @@ public class MigrationServiceImpl implements MigrationService {
 				// project itself to avoid persistence problems
 
 				MigrationConfiguration configAux = new MigrationConfiguration();
-				List<String> users = new ArrayList<>();
+				final List<String> users = new ArrayList<>();
 				log.debug("User loading: First the user");
 
-				Map<Instance, List<String>> mapUsers = new HashMap<>();
+				final Map<Instance, List<String>> mapUsers = new HashMap<>();
 				for (int i = 0; i < config.size(); i++) {
 					final Instance inst = config.getInstance(i);
 					final Class<?> clazz = inst.getClazz();
 					if (clazz.getName().equals(USER_EXPORT) || clazz.getName().equals(USER)) {
-						Map<String, Object> instanceData = data.getInstanceData(Class.forName(USER_EXPORT), inst.getId());
+						Map<String, Object> instanceData = data.getInstanceData(Class.forName(USER_EXPORT),
+								inst.getId());
 						if (instanceData == null) {
 							instanceData = data.getInstanceData(Class.forName(USER), inst.getId());
 						}
-						List<String> projects = new ArrayList<>((Collection<String>) instanceData.get("projects"));
+						final List<String> projects = new ArrayList<>(
+								(Collection<String>) instanceData.get("projects"));
 						mapUsers.put(inst, projects);
 						instanceData.put("projects", new ArrayList<>());
 						configAux.addUser(inst.getClazz(), inst.getId());
@@ -788,9 +784,9 @@ public class MigrationServiceImpl implements MigrationService {
 
 				errors.addAll(doImportData(configAux, data, override).getErrors());
 
-				for (Map.Entry<Instance, List<String>> entry : mapUsers.entrySet()) {
-					Instance instance = entry.getKey();
-					List<String> projects = entry.getValue();
+				for (final Map.Entry<Instance, List<String>> entry : mapUsers.entrySet()) {
+					final Instance instance = entry.getKey();
+					final List<String> projects = entry.getValue();
 					if (!projects.isEmpty()) {
 						Map<String, Object> instanceData = data.getInstanceData(UserExport.class, instance.getId());
 						if (instanceData == null) {
@@ -809,7 +805,8 @@ public class MigrationServiceImpl implements MigrationService {
 				for (int i = 0; i < config.size(); i++) {
 					final Instance inst = config.getInstance(i);
 					final Class<?> clazz = inst.getClazz();
-					if (!clazz.getName().equals(PROJECT_EXPORT) && !clazz.getName().equals(PROJECT) && !clazz.getName().equals(USER_EXPORT) && !clazz.getName().equals(USER)) {
+					if (!clazz.getName().equals(PROJECT_EXPORT) && !clazz.getName().equals(PROJECT)
+							&& !clazz.getName().equals(USER_EXPORT) && !clazz.getName().equals(USER)) {
 						configAux.addProject(inst.getClazz(), inst.getId(), inst.getIdentification());
 					}
 				}
@@ -825,7 +822,7 @@ public class MigrationServiceImpl implements MigrationService {
 
 				final MigrationConfiguration configAux = new MigrationConfiguration();
 				log.debug("User loading: First the user");
-				List<String> users = new ArrayList<>();
+				final List<String> users = new ArrayList<>();
 				for (int i = 0; i < config.size(); i++) {
 					final Instance inst = config.getInstance(i);
 					final Class<?> clazz = inst.getClazz();
@@ -865,11 +862,12 @@ public class MigrationServiceImpl implements MigrationService {
 	}
 
 	private void createMasterUsers(List<String> usersName) {
-		List<User> users = new ArrayList<>();
-		for (String u : usersName) {
-			User user = userRepository.findByUserId(u);
-			if (user != null)
+		final List<User> users = new ArrayList<>();
+		for (final String u : usersName) {
+			final User user = userRepository.findByUserId(u);
+			if (user != null) {
 				users.add(user);
+			}
 		}
 
 		users.stream().map(userToMasterConverter::convert).forEach(mu -> {
@@ -1115,145 +1113,150 @@ public class MigrationServiceImpl implements MigrationService {
 		repository.delete(data);
 
 	}
-	
+
 	private void checkPlatformToPlatformDestination(Object entity, Class<?> clazz) {
-		if (clazz.equals(ProjectResourceAccessExport.class) ) { //we use idFixMapper that was filled with changed ids elements
-			OPResource opr = ((ProjectResourceAccessExport)entity).getResource();
-			if(idFixMapper.containsKey(opr.getId())) {
+		if (clazz.equals(ProjectResourceAccessExport.class)) { // we use idFixMapper that was filled with changed ids
+																// elements
+			final OPResource opr = ((ProjectResourceAccessExport) entity).getResource();
+			if (idFixMapper.containsKey(opr.getId())) {
 				opr.setId(idFixMapper.get(opr.getId()));
 			}
 		}
-		// For ClientPlatform and ClientPlatformOntology. If clientplatform exists by identification
+		// For ClientPlatform and ClientPlatformOntology. If clientplatform exists by
+		// identification
 		else if (clazz.equals(ClientPlatform.class)) {
-			checkByIdentificationAndUpdateId((ClientPlatform)entity);
-			String internalId = ((ClientPlatform)entity).getId();
-			List<ClientPlatformOntology> lcpo = entityManager.createQuery("SELECT e FROM ClientPlatformOntology e WHERE e.clientPlatform.id = :id", ClientPlatformOntology.class)
+			checkByIdentificationAndUpdateId(entity);
+			final String internalId = ((ClientPlatform) entity).getId();
+			final List<ClientPlatformOntology> lcpo = entityManager
+					.createQuery("SELECT e FROM ClientPlatformOntology e WHERE e.clientPlatform.id = :id",
+							ClientPlatformOntology.class)
 					.setParameter("id", internalId).getResultList();
-			if(!lcpo.isEmpty()) { //Avoid delete ClientPlatformOntology relation in import
+			if (!lcpo.isEmpty()) { // Avoid delete ClientPlatformOntology relation in import
 				log.info("Keep Previous ClientPlatformOntology: " + internalId);
-				for (ClientPlatformOntology cpo : lcpo) {
-					((ClientPlatform)entity).getClientPlatformOntologies().add(cpo);
+				for (final ClientPlatformOntology cpo : lcpo) {
+					((ClientPlatform) entity).getClientPlatformOntologies().add(cpo);
 				}
 			}
+		} else if (clazz.equals(ClientPlatformOntology.class)) {
+			final ClientPlatform cp = ((ClientPlatformOntology) entity).getClientPlatform();
+			checkByIdentificationAndUpdateId(cp);
+			checkAndUpdateOrigin((ClientPlatformOntology) entity);
 		}
-		else if (clazz.equals(ClientPlatformOntology.class)) {
-			ClientPlatform cp = ((ClientPlatformOntology)entity).getClientPlatform();
-			checkByIdentificationAndUpdateId((ClientPlatform)cp);
-			checkAndUpdateOrigin((ClientPlatformOntology)entity);
-		}
-		//For Pipeline, PipelineUserAccess and ProjectResourceAccess. If pipeline exists by identification, we use the pipeline id of the destination environment to avoid UK fail in persist, 
-		else if (clazz.equals(Pipeline.class)) {  
-			checkAndUpdateOrigin((Pipeline)entity);
-		}
-		else if (clazz.equals(Notebook.class)) {  
-			checkAndUpdateOrigin((Notebook)entity);
-		}
-		else if (clazz.equals(PipelineUserAccess.class)) { 
-			PipelineUserAccess pua = (PipelineUserAccess)entity;
+		// For Pipeline, PipelineUserAccess and ProjectResourceAccess. If pipeline
+		// exists by identification, we use the pipeline id of the destination
+		// environment to avoid UK fail in persist,
+		else if (clazz.equals(Pipeline.class)) {
+			checkAndUpdateOrigin((Pipeline) entity);
+		} else if (clazz.equals(Notebook.class)) {
+			checkAndUpdateOrigin((Notebook) entity);
+		} else if (clazz.equals(PipelineUserAccess.class)) {
+			final PipelineUserAccess pua = (PipelineUserAccess) entity;
 			checkAndUpdateOrigin(pua.getPipeline());
-		}
-		else if (clazz.equals(NotebookUserAccess.class)) { 
-			NotebookUserAccess pua = (NotebookUserAccess)entity;
+		} else if (clazz.equals(NotebookUserAccess.class)) {
+			final NotebookUserAccess pua = (NotebookUserAccess) entity;
 			checkAndUpdateOrigin(pua.getNotebook());
-		}
-		else if (clazz.equals(Ontology.class) || clazz.equals(Dashboard.class) || clazz.equals(GadgetTemplate.class) || clazz.equals(GadgetDatasource.class)) {  
+		} else if (clazz.equals(Ontology.class) || clazz.equals(Dashboard.class) || clazz.equals(GadgetTemplate.class)
+				|| clazz.equals(GadgetDatasource.class)) {
 			checkByIdentificationAndUpdateId(entity);
-		}
-		else if (clazz.equals(OntologyUserAccess.class) || clazz.equals(OntologyKPI.class)) { 
+		} else if (clazz.equals(OntologyUserAccess.class) || clazz.equals(OntologyKPI.class)) {
 			checkByIdentificationAndUpdateIdForMethod(entity, "getOntology");
 		}
 	}
-	
+
 	// for id of clientplatformontology, check id by clientplatform and ontology
 	private void checkAndUpdateOrigin(ClientPlatformOntology porigin) {
 		List<ClientPlatformOntology> lp;
 		try {
-			lp = entityManager.createQuery("SELECT e FROM ClientPlatformOntology e WHERE e.clientPlatform = :clientplatform AND e.ontology = :ontology AND e.id != :id", ClientPlatformOntology.class)
-					.setParameter("clientplatform", porigin.getClientPlatform()).setParameter("ontology", porigin.getOntology()).setParameter("id", porigin.getId()).getResultList();
-			if(!lp.isEmpty()) {
-				ClientPlatformOntology pdestination = lp.get(0); //if not empty we have the 0 position
+			lp = entityManager.createQuery(
+					"SELECT e FROM ClientPlatformOntology e WHERE e.clientPlatform = :clientplatform AND e.ontology = :ontology AND e.id != :id",
+					ClientPlatformOntology.class).setParameter("clientplatform", porigin.getClientPlatform())
+					.setParameter("ontology", porigin.getOntology()).setParameter("id", porigin.getId())
+					.getResultList();
+			if (!lp.isEmpty()) {
+				final ClientPlatformOntology pdestination = lp.get(0); // if not empty we have the 0 position
 				idFixMapper.put(porigin.getId(), pdestination.getId());
-				log.info("Change origin ClientPlatformOntology id from origin " + porigin.getId() +  " to " + pdestination.getId());
+				log.info("Change origin ClientPlatformOntology id from origin " + porigin.getId() + " to "
+						+ pdestination.getId());
 				porigin.setId(pdestination.getId());
 			}
-		}
-		catch (EntityNotFoundException e){
-			//Entity not found, continue execution
+		} catch (final EntityNotFoundException e) {
+			// Entity not found, continue execution
 		}
 	}
-	
+
 	// for id of pipelines, check id + update idstreamsets
 	private void checkAndUpdateOrigin(Pipeline porigin) {
-		Pipeline pdestination = (Pipeline) checkByIdentificationAndUpdateId(porigin);
+		final Pipeline pdestination = (Pipeline) checkByIdentificationAndUpdateId(porigin);
 		if (pdestination != null) {
 			porigin.setIdstreamsets(pdestination.getIdstreamsets());
 		}
 	}
-	
+
 	// for id of notebook, check id + update idzep
 	private void checkAndUpdateOrigin(Notebook porigin) {
-		Notebook pdestination = (Notebook) checkByIdentificationAndUpdateId(porigin);
+		final Notebook pdestination = (Notebook) checkByIdentificationAndUpdateId(porigin);
 		if (pdestination != null) {
 			porigin.setIdzep(pdestination.getIdzep());
 		}
 	}
-	
-	// for id in general check by identification and update in input data model: for method (data in some field of resource)
-	private Object checkByIdentificationAndUpdateIdForMethod (Object porigin, String method) {
+
+	// for id in general check by identification and update in input data model: for
+	// method (data in some field of resource)
+	private Object checkByIdentificationAndUpdateIdForMethod(Object porigin, String method) {
 		Method getMethod;
 		try {
-			getMethod = porigin.getClass()
-					.getMethod(method);
+			getMethod = porigin.getClass().getMethod(method);
 			return checkByIdentificationAndUpdateId(getMethod.invoke(porigin));
-		} catch (NoSuchMethodException e) {
+		} catch (final NoSuchMethodException e) {
 			log.error("No Such Method Exception in id change import: " + e.getMessage());
-		} catch (SecurityException e) {
+		} catch (final SecurityException e) {
 			log.error("Security Exception in id change import: " + e.getMessage());
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			log.error("IllegalArgumentException in id change import: " + e.getMessage());
-		} catch (InvocationTargetException e) {
+		} catch (final InvocationTargetException e) {
 			log.error("InvocationTargetException in id change import: " + e.getMessage());
-		} catch (IllegalAccessException e) {
+		} catch (final IllegalAccessException e) {
 			log.error("IllegalAccessException in id change import: " + e.getMessage());
 		}
 		return null;
-	} 
+	}
 
 	// for id in general check by identification and update in input data model
 	private Object checkByIdentificationAndUpdateId(Object porigin) {
-		
+
 		List<?> lp;
-		String classname = porigin.getClass().getCanonicalName();
+		final String classname = porigin.getClass().getCanonicalName();
 		try {
-			final Method getIdentification = porigin.getClass()
-					.getMethod("getIdentification");
-			final Method getId = porigin.getClass()
-					.getMethod("getId");
-			final Method setId = porigin.getClass()
-					.getMethod("setId", String.class);
-			String id = (String) getId.invoke(porigin);
-			String identification = (String) getIdentification.invoke(porigin); 
-			lp = entityManager.createQuery("SELECT e FROM " + classname + " e WHERE e.identification = :identification AND e.id != :idorigin", porigin.getClass())
+			final Method getIdentification = porigin.getClass().getMethod("getIdentification");
+			final Method getId = porigin.getClass().getMethod("getId");
+			final Method setId = porigin.getClass().getMethod("setId", String.class);
+			final String id = (String) getId.invoke(porigin);
+			final String identification = (String) getIdentification.invoke(porigin);
+			lp = entityManager
+					.createQuery(
+							"SELECT e FROM " + classname
+									+ " e WHERE e.identification = :identification AND e.id != :idorigin",
+							porigin.getClass())
 					.setParameter("identification", identification).setParameter("idorigin", id).getResultList();
-			if(!lp.isEmpty()) {
-				Object pdestination = lp.get(0); //if not empty we have the 0 position
-				String destId = (String) getId.invoke(pdestination);
+			if (!lp.isEmpty()) {
+				final Object pdestination = lp.get(0); // if not empty we have the 0 position
+				final String destId = (String) getId.invoke(pdestination);
 				idFixMapper.put(id, destId);
-				log.info("Change origin pipeline id for " + identification + " from origin " + id +  " to " + destId);
+				log.info("Change origin pipeline id for " + identification + " from origin " + id + " to " + destId);
 				setId.invoke(porigin, destId);
 				return pdestination;
 			}
-		} catch (EntityNotFoundException e){
-			//Entity not found, continue execution
-		} catch (NoSuchMethodException e) {
+		} catch (final EntityNotFoundException e) {
+			// Entity not found, continue execution
+		} catch (final NoSuchMethodException e) {
 			log.error("No Such Method Exception in id change import: " + e.getMessage());
-		} catch (SecurityException e) {
+		} catch (final SecurityException e) {
 			log.error("Security Exception in id change import: " + e.getMessage());
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			log.error("IllegalArgumentException in id change import: " + e.getMessage());
-		} catch (InvocationTargetException e) {
+		} catch (final InvocationTargetException e) {
 			log.error("InvocationTargetException in id change import: " + e.getMessage());
-		} catch (IllegalAccessException e) {
+		} catch (final IllegalAccessException e) {
 			log.error("IllegalAccessException in id change import: " + e.getMessage());
 		}
 		return null;

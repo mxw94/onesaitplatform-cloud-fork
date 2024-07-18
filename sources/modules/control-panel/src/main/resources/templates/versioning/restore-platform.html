@@ -43,14 +43,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"	class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}"	class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment"	class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}"	class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -107,14 +107,21 @@
                     </div>  
     				<!-- MAIN ROW -->
     				<div class="mainPanel">
-    					<div class="row main">
-                             <div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
-                                <span th:text="#{versioning.restore.platform.parameters}">Git Configuration Fields</span>
-                             </div>
-                             <div class="col-md-3 col-sm-3 col-xs-3">
+                         <div class="row main">
+                        	<div class="col-md-9 col-sm-9 col-xs-9">
+	    					   <div class="form-group">
+	    						  <div class="mt-checkbox-list col-md-4 col-sm-4 col-xs-4">
+	    							 <label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body"  th:attr="data-content=#{versioning.incremental.info},data-title=#{versioning.incremental.title}"><i class="la la-lightbulb-o font-md"></i> <div class="inline font-xs" th:text="#{versioning.incremental}">Zip?</div>
+	    							     <input id="checkbox-incremental" class="form-control no-remove" type="checkbox" />
+	    							     <span></span>
+	    							 </label>
+	    						  </div>
+	    					   </div>
+	    				    </div>
+	    				    <div class="col-md-3 col-sm-3 col-xs-3">
                                <span class="denotesRequired">* Denotes Required Field</span>
                              </div>
-                         </div>						
+                        </div>					
                         <div class="row main">	
                         	<div class="col-md-4 col-sm-4 col-xs-12 form-group">
             					<label th:text="#{versioning.restore.source.project}">Gitlab Site URL</label><span class="required"> *</span>
@@ -142,8 +149,10 @@
             					<label th:text="#{versioning.restore.source.token}">Gitlab Private Token</label><span  class="required"> *</span>
             					<input id="git-token" type="text" name="privateToken"  th:field="*{sourceToken}" class="form-control " placeholder="Token" th:required="true"/>
             				</div>
-                        </div>		
-                </div>			
+                        </div>	
+                        
+                </div>		
+                <input id="incremental" type="hidden" th:field="*{incremental}" value="false"/>		
     		</form>
     		<div id="pulse" class="col-md-12 hide">	
 		  		<div class="pulsating-circle"></div>										
@@ -152,7 +161,7 @@
 	</div>
 </div>
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 			
 		
 	<!-- PLUGINS -->
@@ -245,6 +254,10 @@
 		$( document ).ready(function() {
 		    let action = $('#action-form').val();
 		    $('#form-git-config').attr('action',action);
+		    $('#checkbox-incremental').off().on('change', function(){
+		    	let checked = $('#checkbox-incremental').is(':checked');
+		    	$('#incremental').val(checked)
+		    })
 		    $('#checkbox-create-git').off().on('change', function(){
 		    	let checked = $('#checkbox-create-git').is(':checked');
 		    	if(checked){

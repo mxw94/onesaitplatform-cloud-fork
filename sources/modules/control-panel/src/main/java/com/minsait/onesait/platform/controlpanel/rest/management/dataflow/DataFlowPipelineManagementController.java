@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,6 +17,8 @@ package com.minsait.onesait.platform.controlpanel.rest.management.dataflow;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.ClientErrorException;
@@ -45,6 +47,7 @@ import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -52,7 +55,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 
 
-@Tag(name = "Dataflow pipeline manager")
+@Tag(name = "Dataflow pipeline Manager")
 @RestController
 @RequestMapping("api/dataflows")
 public class DataFlowPipelineManagementController {

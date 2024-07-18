@@ -10,3 +10,14 @@
   
 }
 
+.ce-eol-banner {
+	display: none !important;
+}
+
+.brand-logo {
+	display: none !important;
+}
+
+.action-links {
+	display: none !important;
+}

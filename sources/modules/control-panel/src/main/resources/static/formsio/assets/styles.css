@@ -6,6 +6,12 @@
 .form-box {
   margin-top: 2rem;
 }
+.form-group{
+	margin:0.5rem 0 0.5rem 0!important;
+}
+.formio-component-htmlelement{
+	overflow-y: hidden;
+}
 .text-right {
   text-align: right;
 }

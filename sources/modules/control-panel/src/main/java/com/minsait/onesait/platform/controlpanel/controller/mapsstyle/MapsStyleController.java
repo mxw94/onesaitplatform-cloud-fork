@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,13 +14,8 @@
  */
 package com.minsait.onesait.platform.controlpanel.controller.mapsstyle;
 
-import java.util.Iterator;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
-
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +27,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -39,13 +35,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.minsait.onesait.platform.config.model.MapsStyle;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
 import com.minsait.onesait.platform.config.services.exceptions.MapsStyleServiceException;
-import com.minsait.onesait.platform.config.services.mapsmap.dto.MapsMapDTO;
 import com.minsait.onesait.platform.config.services.mapsstyle.MapsStyleService;
 import com.minsait.onesait.platform.config.services.mapsstyle.dto.MapsStyleDTO;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @RequestMapping("/mapsstyle")
@@ -81,10 +78,9 @@ public class MapsStyleController {
 		return STYLE_LIST;
 	}
 
-	 
 	@GetMapping(value = "/create")
 	public String create(Model model) {
-		MapsStyle maps = new MapsStyle();
+		final MapsStyle maps = new MapsStyle();
 
 		model.addAttribute(ELEMENT, maps);
 		return STYLE_CREATE;
@@ -92,7 +88,7 @@ public class MapsStyleController {
 
 	@GetMapping(value = "/update/{id}", produces = "text/html")
 	public String update(Model model, @PathVariable("id") String id) {
-		MapsStyle mapsStyle = this.mapsStyleService.getById(id);
+		final MapsStyle mapsStyle = this.mapsStyleService.getById(id);
 		if (mapsStyle != null) {
 			if (!mapsStyleService.hasUserEditPermission(id, this.utils.getUserId())) {
 				return ERROR_403;
@@ -115,7 +111,7 @@ public class MapsStyleController {
 			return STYLE_CREATE;
 		}
 		// Error identification exist
-		List<MapsStyle> list = this.mapsStyleService.getByIdentifier(mapsStyle.getIdentification());
+		final List<MapsStyle> list = this.mapsStyleService.getByIdentifier(mapsStyle.getIdentification());
 		if (list.size() > 0) {
 			mapsStyle.setId(null);
 			model.addAttribute(MESSAGE, utils.getMessage("gen.identifier.exist", ""));
@@ -137,7 +133,7 @@ public class MapsStyleController {
 		}
 	}
 
-	@PostMapping(value = "/update/{id}", produces = "text/html")
+	@RequestMapping(value = "/update/{id}", produces = "text/html", method = { RequestMethod.POST, RequestMethod.PUT })
 	public String update(Model model, @PathVariable("id") String id, @Valid MapsStyle mapsStyle,
 			BindingResult bindingResult, RedirectAttributes redirect) {
 
@@ -146,12 +142,13 @@ public class MapsStyleController {
 			utils.addRedirectMessage("gen.update.error", redirect);
 			return "redirect:/mapsstyle/update/" + id;
 		}
-		if (!mapsStyleService.hasUserEditPermission(id, this.utils.getUserId()))
+		if (!mapsStyleService.hasUserEditPermission(id, this.utils.getUserId())) {
 			return ERROR_403;
+		}
 		try {
 
 			this.mapsStyleService.update(mapsStyle);
-		} catch (MapsStyleServiceException e) {
+		} catch (final MapsStyleServiceException e) {
 			log.error("Cannot update MapsStyle. {}", e.getMessage());
 			utils.addRedirectException(e, redirect);
 			return "redirect:/mapsstyle/update/" + id;
@@ -202,7 +199,7 @@ public class MapsStyleController {
 	public String show(Model model, @PathVariable("id") String id) {
 		MapsStyle mapsStyle = this.mapsStyleService.getById(id);
 		if (mapsStyle == null) {
-			List<MapsStyle> mapsSt = this.mapsStyleService.getByIdentifier(id);
+			final List<MapsStyle> mapsSt = this.mapsStyleService.getByIdentifier(id);
 			if (mapsSt.size() > 0) {
 				mapsStyle = mapsSt.get(0);
 			}

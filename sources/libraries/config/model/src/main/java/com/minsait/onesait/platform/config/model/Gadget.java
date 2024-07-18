@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,21 +17,9 @@ package com.minsait.onesait.platform.config.model;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EntityListeners;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.Type;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -43,7 +31,18 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -51,15 +50,16 @@ import lombok.extern.slf4j.Slf4j;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "GADGET", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
-@EntityListeners(AuditEntityListener.class)
 @ToString
 @Slf4j
 public class Gadget extends OPResource implements Versionable<Gadget> {
 
 	private static final long serialVersionUID = 1L;
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@JoinColumn(name = "TYPE", referencedColumnName = "ID", nullable = true)
 	@Getter
 	@Setter
@@ -70,29 +70,29 @@ public class Gadget extends OPResource implements Versionable<Gadget> {
 	@Setter
 	private String description;
 
-	@Column(name = "PUBLIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@Getter
 	@Setter
 	private boolean isPublic;
 
-	@Column(name = "INSTANCE")
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "INSTANCE", columnDefinition = "boolean")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@Getter
 	@Setter
 	private boolean instance;
 
 	@Column(name = "CONFIG")
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String config;
-	
+
 	@Basic(fetch = FetchType.EAGER)
 	@Column(name = "IMAGE", length = 50000)
 	@Lob
-	@Type(type = "org.hibernate.type.BinaryType")
+//	@JdbcTypeCode(SqlTypes.BINARY)
 	@Getter
 	@Setter
 	private byte[] image;

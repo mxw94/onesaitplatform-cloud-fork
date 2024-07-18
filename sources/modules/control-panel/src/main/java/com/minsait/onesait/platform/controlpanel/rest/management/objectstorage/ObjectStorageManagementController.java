@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -60,7 +60,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Tag(name = "Object Storage")
+@Tag(name = "Object Storage Management")
 @RestController
 @RequestMapping("api/objectstorage")
 public class ObjectStorageManagementController {
@@ -111,13 +111,8 @@ public class ObjectStorageManagementController {
 			return new ResponseEntity<Void>(HttpStatus.FORBIDDEN);
 		}
 
-		if (requesterRole.equals(Role.Type.ROLE_DATAVIEWER.name()) || requesterRole.equals(Role.Type.ROLE_DEVOPS.name())
-				|| requesterRole.equals(Role.Type.ROLE_PLATFORM_ADMIN.name())
+		if (requesterRole.equals(Role.Type.ROLE_PLATFORM_ADMIN.name())
 				|| requesterRole.equals(Role.Type.ROLE_USER.name())
-				|| requesterRole.equals(Role.Type.ROLE_EDGE_ADMINISTRATOR.name())
-				|| requesterRole.equals(Role.Type.ROLE_EDGE_DEVELOPER.name())
-				|| requesterRole.equals(Role.Type.ROLE_EDGE_USER.name())
-				|| requesterRole.equals(Role.Type.ROLE_PARTNER.name())
 				|| requesterRole.equals(Role.Type.ROLE_PREVERIFIED_TENANT_USER.name())) {
 			return new ResponseEntity<Void>(HttpStatus.FORBIDDEN);
 		}

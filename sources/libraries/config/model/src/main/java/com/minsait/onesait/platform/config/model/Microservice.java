@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,18 +14,7 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Convert;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.Lob;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.Type;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.components.CaasConfiguration;
 import com.minsait.onesait.platform.config.components.JenkinsConfiguration;
@@ -35,16 +24,33 @@ import com.minsait.onesait.platform.config.converters.GitlabConfigurationConvert
 import com.minsait.onesait.platform.config.converters.JenkinsConfigurationConverter;
 import com.minsait.onesait.platform.config.converters.RancherConfigurationConverter;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
+
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+
 import com.minsait.onesait.platform.git.GitlabConfiguration;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "MICROSERVICE", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
 @Getter
 @Setter
-public class Microservice extends OPResource {
+public class Microservice extends OPResource implements Versionable<Microservice> {
 
 	private static final long serialVersionUID = 1L;
 
@@ -72,7 +78,7 @@ public class Microservice extends OPResource {
 
 	@Column(name = "JENKINS_XML")
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	private String jenkinsXML;
 
 	@Column(name = "JENKINS_JOB_NAME")
@@ -88,7 +94,7 @@ public class Microservice extends OPResource {
 	@Column(name = "GITLAB_REPOSITORY")
 	private String gitlabRepository;
 
-	@Column(name = "CAAS")
+	@Column(name = "CAAS", columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
 	private CaaS caas;
 
@@ -121,14 +127,14 @@ public class Microservice extends OPResource {
 	@Column(name = "TEMPLATE_TYPE")
 	private String templateType;
 
-	@Column(name = "ACTIVE", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ACTIVE", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@NotNull
 	private boolean active;
 
-	@Column(name = "STRIP_ROUTE_PREFIX", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "STRIP_ROUTE_PREFIX", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	private boolean stripRoutePrefix;
 
@@ -162,5 +168,17 @@ public class Microservice extends OPResource {
 		default:
 			return openshiftNamespace;
 		}
+	}
+
+	@Override
+	public String fileName() {
+		return getIdentification() + ".yaml";
+	}
+
+	@Override
+	public void setOwnerUserId(String userId) {
+		final User u = new User();
+		u.setUserId(userId);
+		this.setUser(u);
 	}
 }

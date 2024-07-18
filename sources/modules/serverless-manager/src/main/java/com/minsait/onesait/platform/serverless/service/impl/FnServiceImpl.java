@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,8 +23,6 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -54,6 +52,7 @@ import com.minsait.onesait.platform.serverless.model.Function;
 import com.minsait.onesait.platform.serverless.service.FnService;
 import com.minsait.onesait.platform.serverless.utils.SSLUtil;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -136,8 +135,9 @@ public class FnServiceImpl implements FnService {
 				final ResponseEntity<FnFunction> response = restTemplate.exchange(baseURL + APPS_REST + "/" + appId,
 						HttpMethod.PUT, new HttpEntity<>(fnApp, headers), FnFunction.class);
 				if (log.isDebugEnabled()) {
-					log.debug("Updated app {} with result body: {}", appId, mapper.writeValueAsString(response.getBody()));
-				}				
+					log.debug("Updated app {} with result body: {}", appId,
+							mapper.writeValueAsString(response.getBody()));
+				}
 			}
 		} catch (final HttpClientErrorException e) {
 			log.error("Error while updating application for appId {}, errorCode {} , message {}", appId,
@@ -273,7 +273,7 @@ public class FnServiceImpl implements FnService {
 	public FnFunction deploy(Application app, Function function, String basePath) {
 		if (log.isDebugEnabled()) {
 			log.debug("Deploying app {}, function {}", app.getName(), function.getName());
-		}		
+		}
 		final StringBuilder builder = new StringBuilder();
 		final ProcessBuilder pb = new ProcessBuilder(FN_CMD, VERBOSE, "deploy", "--app", app.getName());
 		pb.redirectErrorStream(true);
@@ -291,7 +291,7 @@ public class FnServiceImpl implements FnService {
 			}
 			if (log.isDebugEnabled()) {
 				log.debug("Result of deploy: {}", builder.toString());
-			}			
+			}
 			if (builder.toString().toLowerCase().contains("could not find function file")) {
 				log.error(EXECUTED_COMMAND_WITH_RESULT, pb.command(), builder.toString());
 				throw new FnException("Yaml file not found for function", Code.BAD_REQUEST);

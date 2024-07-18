@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,9 +22,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.hazelcast.internal.json.Json;
-import com.hazelcast.org.json.JSONArray;
-import com.hazelcast.org.json.JSONException;
-import com.hazelcast.org.json.JSONObject;
 import com.minsait.onesait.platform.config.model.DataModel;
 import com.minsait.onesait.platform.config.model.DataModel.MainType;
 import com.minsait.onesait.platform.config.model.Ontology;

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -30,7 +30,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
@@ -84,7 +84,7 @@ public class OpenAPI3Utils {
 
 	@PostConstruct
 	private void setUp() {
-		template = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		template = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 		template.getMessageConverters().add(0, new StringHttpMessageConverter(StandardCharsets.UTF_8));
 	}
 

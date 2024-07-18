@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,6 +16,7 @@ package com.minsait.onesait.platform.serverless.dto;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -35,11 +36,14 @@ public class ApplicationInfo {
 	private Map<String, Object> environment = new HashMap<>();
 	private String name;
 	private GitInfo gitInfo;
+	private Date createdAt;
+	private Date updatedAt;
 
 	public ApplicationInfo(Application app) {
 		owner = app.getUser().getUserId();
 		name = app.getName();
 		gitInfo = app.getGitInfo();
+		createdAt = app.getCreatedAt();
+		updatedAt = app.getUpdatedAt();
 	}
-
 }

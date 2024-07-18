@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -67,7 +67,7 @@ public class GadgetTemplateDTO implements Serializable {
 
 	@Getter
 	@Setter
-	private User user;
+	private String user;
 	
 	@Getter
 	@Setter

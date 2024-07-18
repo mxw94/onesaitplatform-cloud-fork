@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,14 +17,13 @@ package com.minsait.onesait.platform.config.repository;
 import java.util.Collection;
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.FlowNode;
 import com.minsait.onesait.platform.config.model.FlowNode.MessageType;
@@ -40,7 +39,7 @@ public interface FlowNodeRepository extends JpaRepository<FlowNode, String> {
 
 	@Cacheable(cacheNames = "FlowNodeRepositoryByOntologyAndMessageType", key = "#p0.concat('-').concat(#p1.name())")
 	@Query("SELECT N FROM FlowNode N "
-			+ "WHERE N.flowNodeType = 'HTTP_NOTIFIER' AND N.ontology.identification = :ontology AND N.messageType = :messageType")
+			+ "WHERE N.flowNodeType = com.minsait.onesait.platform.config.model.FlowNode.Type.HTTP_NOTIFIER AND N.ontology.identification = :ontology AND N.messageType = :messageType")
 	List<FlowNode> findNotificationByOntologyAndMessageType(@Param("ontology") String ontology,
 			@Param("messageType") MessageType messageType);
 

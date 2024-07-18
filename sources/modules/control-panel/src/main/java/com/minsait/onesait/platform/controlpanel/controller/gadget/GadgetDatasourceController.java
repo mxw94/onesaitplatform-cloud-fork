@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,11 +18,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,7 +42,6 @@ import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.dto.GadgetDatasourceForList;
 import com.minsait.onesait.platform.config.model.GadgetDatasource;
 import com.minsait.onesait.platform.config.model.Ontology;
-import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
@@ -58,8 +55,10 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
-import com.minsait.onesait.platform.persistence.services.QueryToolService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @RequestMapping("/datasources")
@@ -94,6 +93,9 @@ public class GadgetDatasourceController {
 	@Autowired
 	private OPResourceService resourceService;
 
+	@Autowired
+	private MessageSource messageSource;
+
 	private static final String DATASOURCE_STR = "datasource";
 	private static final String DATASOURCE_ONT_SEL_STR = "datasourceOntologySelected";
 	private static final String ONTOLOGIES_STR = "ontologies";
@@ -103,6 +105,8 @@ public class GadgetDatasourceController {
 	private static final String ERROR_TRUE_STR = "{\"error\":\"true\"}";
 	private static final String APP_ID = "appId";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 	private static final String APP_USER_ACCESS = "app_user_access";
 	private static final String OWNER_USER = "owner";
 
@@ -112,6 +116,7 @@ public class GadgetDatasourceController {
 		
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		String identification = request.getParameter("identification");
 		String description = request.getParameter("description");
@@ -151,6 +156,10 @@ public class GadgetDatasourceController {
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId!=null) {
 			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId!=null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
 		
 		return "datasources/create";
@@ -228,6 +237,14 @@ public class GadgetDatasourceController {
 			httpSession.setAttribute("resourceIdentificationAdded", gadgetDatasource.getIdentification());
 			httpSession.removeAttribute(APP_ID);
 			return REDIRECT_PROJECT_SHOW + projectId.toString();
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.GADGETDATASOURCE.toString());
+			httpSession.setAttribute("resourceIdentificationAdded", gadgetDatasource.getIdentification());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
+			return REDIRECT_PROJECT_WIZARD;
 		}
 
 		return REDIRECT_DATAS_LIST;
@@ -333,7 +350,7 @@ public class GadgetDatasourceController {
 		try {
 			this.entityDeletionService.deleteGadgetDataSource(id, utils.getUserId());
 		} catch (final RuntimeException e) {
-			utils.addRedirectException(e, redirect);
+			redirect.addFlashAttribute("message", messageSource.getMessage("datasources.delete.gadget.exist", null, LocaleContextHolder.getLocale()));
 		}
 		return REDIRECT_DATAS_LIST;
 	}

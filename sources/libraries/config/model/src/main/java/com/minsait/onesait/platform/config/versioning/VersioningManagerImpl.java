@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.config.versioning;
 import java.io.IOException;
 import java.util.Optional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,6 +39,7 @@ import com.minsait.onesait.platform.config.model.Configuration.Type;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.repository.ConfigurationRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -93,7 +94,8 @@ public class VersioningManagerImpl implements VersioningManager {
 	@Override
 	@Async
 	public synchronized <T> void serialize(Versionable<T> versionable, String userId, String message,
-			EventType eventType) {
+			EventType eventType, String verticalShema, String tenantName) {
+		setMultitenantContext(verticalShema, tenantName);
 		versioningIOService.serializeToFileSystem(versionable);
 		commit(versionable, userId, message, eventType);
 	}
@@ -106,7 +108,8 @@ public class VersioningManagerImpl implements VersioningManager {
 	@Override
 	@Async
 	public synchronized <T> void removeSerialization(Versionable<T> versionable, String userId, String message,
-			EventType eventType) {
+			EventType eventType, String verticalShema, String tenantName) {
+		setMultitenantContext(verticalShema, tenantName);
 		versioningIOService.removeFromFileSystem(versionable);
 		commit(versionable, userId, message, eventType);
 	}
@@ -293,9 +296,20 @@ public class VersioningManagerImpl implements VersioningManager {
 		if (isActive()) {
 			final Configuration config = configurationRepository.findByTypeAndEnvironment(Configuration.Type.VERSIONING,
 					profileDetector.getActiveProfile());
-			return Optional.of(config.getId());
-		} else {
-			return Optional.empty();
+			if (config != null) {
+				return Optional.of(config.getId());
+			}
+		}
+		return Optional.empty();
+
+	}
+
+	private void setMultitenantContext(String verticalSchema, String tenantName) {
+		if (verticalSchema != null) {
+			MultitenancyContextHolder.setVerticalSchema(verticalSchema);
+		}
+		if (tenantName != null) {
+			MultitenancyContextHolder.setTenantName(tenantName);
 		}
 	}
 

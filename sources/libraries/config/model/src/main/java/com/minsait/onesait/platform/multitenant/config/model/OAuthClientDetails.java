@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -26,15 +26,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
-import javax.persistence.Transient;
-
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.util.StringUtils;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "oauth_client_details")
@@ -87,11 +87,11 @@ public class OAuthClientDetails implements Serializable {
 		this.clientId = clientId;
 
 		if (StringUtils.hasText(resourceIds) && !resourceIds.isEmpty()) {
-				this.resourceIds = resourceIds;
+			this.resourceIds = resourceIds;
 		}
 
 		if (StringUtils.hasText(scopes) && !scopes.isEmpty()) {
-				this.scope = scopes;
+			this.scope = scopes;
 		}
 
 		if (StringUtils.hasText(grantTypes)) {
@@ -119,8 +119,8 @@ public class OAuthClientDetails implements Serializable {
 
 	public Set<String> getResourceIds() {
 		if (resourceIds != null && !resourceIds.isEmpty()) {
-			String[] split = resourceIds.split(",");
-			List<String> strings = Arrays.asList(split);
+			final String[] split = resourceIds.split(",");
+			final List<String> strings = Arrays.asList(split);
 			return new LinkedHashSet<>(strings);
 		} else {
 			return Collections.<String>emptySet();
@@ -143,8 +143,8 @@ public class OAuthClientDetails implements Serializable {
 
 	public Set<String> getScope() {
 		if (scope != null && !scope.isEmpty()) {
-			String[] split = scope.split(",");
-			List<String> strings = Arrays.asList(split);
+			final String[] split = scope.split(",");
+			final List<String> strings = Arrays.asList(split);
 			return new LinkedHashSet<>(strings);
 		} else {
 			return Collections.<String>emptySet();
@@ -157,8 +157,8 @@ public class OAuthClientDetails implements Serializable {
 
 	public Set<String> getAuthorizedGrantTypes() {
 		if (authorizedGrantTypes != null && !authorizedGrantTypes.isEmpty()) {
-			String[] split = authorizedGrantTypes.split(",");
-			List<String> strings = Arrays.asList(split);
+			final String[] split = authorizedGrantTypes.split(",");
+			final List<String> strings = Arrays.asList(split);
 			return new HashSet<>(strings);
 		} else {
 			return Collections.<String>emptySet();
@@ -199,8 +199,8 @@ public class OAuthClientDetails implements Serializable {
 
 	public Set<String> getRegisteredRedirectUri() {
 		if (registeredRedirectUri != null && !registeredRedirectUri.isEmpty()) {
-			String[] split = registeredRedirectUri.split(",");
-			List<String> strings = Arrays.asList(split);
+			final String[] split = registeredRedirectUri.split(",");
+			final List<String> strings = Arrays.asList(split);
 			return new LinkedHashSet<>(strings);
 		} else {
 			return Collections.<String>emptySet();
@@ -213,11 +213,10 @@ public class OAuthClientDetails implements Serializable {
 
 	public Map<String, Object> getAdditionalInformation() {
 		if (additionalInformation != null && !additionalInformation.isEmpty()) {
-			Map<String, Object> myMap = new HashMap<>();
-			String[] pairs = additionalInformation.split(",");
-			for (int i = 0; i < pairs.length; i++) {
-				String pair = pairs[i];
-				String[] keyValue = pair.split(":");
+			final Map<String, Object> myMap = new HashMap<>();
+			final String[] pairs = additionalInformation.split(",");
+			for (final String pair : pairs) {
+				final String[] keyValue = pair.split(":");
 				myMap.put(keyValue[0], Integer.valueOf(keyValue[1]));
 			}
 			return myMap;

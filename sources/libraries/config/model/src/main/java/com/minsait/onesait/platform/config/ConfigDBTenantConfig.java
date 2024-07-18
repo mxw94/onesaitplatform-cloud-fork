@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -35,9 +35,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @AutoConfigureOrder(Ordered.HIGHEST_PRECEDENCE - 1)
 @Import({ ConfigDBMasterConfig.class })
-public class ConfigDBTenantConfig {
 
-	public static final String PERSISTENCE_UNIT_NAME_TENANT = "onesaitplatform";
-	public static final String CONFIGDB_TENANT_ENVVAR = "CONFIGDB_SCHEMA";
+public class ConfigDBTenantConfig {
 
 }

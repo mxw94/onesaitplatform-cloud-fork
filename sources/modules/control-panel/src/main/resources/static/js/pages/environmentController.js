@@ -8,6 +8,10 @@ var EnvironmentController = function(){
 	var currentLanguage = ''; // loaded from template.	
 	var internalLanguage = 'en';
 	
+	var modulename = "";
+	var podname = "";
+	var podstorage = "";
+	
 	// REDIRECT URL
 	var navigateUrl = function(url){
 		window.location.href = url; 
@@ -18,6 +22,30 @@ var EnvironmentController = function(){
 		logControl ? console.log('initTemplateElements() -> resetForm') : '';
 	}
 	
+	var createEditor = function(){
+		if (editor==null){
+			console.log('|--->   createEditor()');
+			var container = document.getElementById('jsoneditor');	
+			var options = {
+				mode: 'text',
+				theme: 'bootstrap3',
+				required_by_default: true,
+				modes: ['view'], // allowed modes
+				error: function (err) {
+					
+					toastr.error(err.toString(),'');
+					return false;
+				},
+				onChange: function(){
+					
+					console.log('se modifica el editor en modo:' + editor.mode + ' contenido: ' + editor.getText());
+				}
+			};
+			editor = new jsoneditor.JSONEditor(container, options, "");
+		}		
+		
+	}
+		
 	function initTable () {
 		var languageJson = JSON.parse(environmentControllerJson.datatable_lang);
 		if ( languageJson ){ $.extend( true, $.fn.dataTable.defaults, { language: languageJson }); }
@@ -324,6 +352,209 @@ var EnvironmentController = function(){
 			}
 		);
 	}
+	
+	function showLogDialog (modulename){
+		$('#deployment-logs-fragment').load(environmentControllerJson.apiPath + "/getpods/" + modulename,
+			function(data) {
+				clearInterval(timeInterval);
+
+				$('#logsModuleTitle').text(environmentControllerJson.logs_dialog_title + " (" + modulename + ")");
+		
+				$('#dialog-logs').modal('toggle');
+			}
+		);
+	}
+	
+	function reloadLog(){
+		logreloading = true;
+		if (refreshlogmode == "STANDARD"){
+			tailLog("/tailplatformstandardlog/", pod);
+		} else if (refreshlogmode == "PLATFORM"){
+			tailLog("/tailplatformlog/", podname);
+		} else if (refreshlogmode == "LOGFILE"){
+			tailPodLog(logfilenamecomponent)
+		}
+	}
+	
+	function tailPlatformStandardLog(podid) {
+		refreshlogmode = "STANDARD";
+		pod=podid;
+		tailLog("/tailplatformstandardlog/", pod);
+	}
+	
+	function tailPlatformLog() {
+		refreshlogmode = "PLATFORM";
+		tailLog("/tailplatformlog/", podname);
+	}
+	
+	function tailLog(url, pod) {
+		$('#pulse').removeClass("hide");
+		// Lógica para obtener logs de plataforma
+		clearInterval(timeInterval);
+		fetch(environmentControllerJson.apiPath + url + pod + "/" , {
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json"
+			}})
+			.then(response => {
+				if (!response.ok) {
+					$('#pulse').addClass("hide");
+					toastr.error(messagesForms.operations.genOpError, environmentControllerJson.errors.logdisplayError);
+					console.error("environmentControllerJson.errors.logdisplayError", error);
+				} else {
+					response.text().then(function (text) {
+						$('#pulse').addClass("hide");
+						if (editor ==null){
+							createEditor(); 
+						}
+						$('#jsoneditor').attr('data-loaded', true);
+						editor.setText(text); 
+						editor.setMode('text');
+						if (!logreloading){
+							$('#dialog-tail').modal('toggle');
+						}
+					});
+				}
+			})
+			.catch(error => {
+				$('#pulse').addClass("hide");
+				toastr.error(messagesForms.operations.genOpError, environmentControllerJson.errors.logdisplayError);
+				console.error("environmentControllerJson.errors.logdisplayError", error);
+			});
+	}
+	
+	function tailPodLog(logfilenamecomponentid) {
+		logfilenamecomponent=logfilenamecomponentid;
+		refreshlogmode = "LOGFILE";
+		$('#pulse').removeClass("hide");
+		var filename = logfilenamecomponent.closest('tr').getAttribute("data-filename");
+		podstorage = $('#podstoragepath').val();
+		
+		// Lógica para obtener logs de un pod generico
+		clearInterval(timeInterval);
+    	var params = {pod:podname, path:podstorage, logfilename:filename};
+
+		fetch(environmentControllerJson.apiPath + "/taillog" + '?' + ( new URLSearchParams( params ) ).toString(), {
+			method: "GET",
+			headers: {
+				"Content-Type": "application/json"
+			}})
+			.then(response => {
+				if (!response.ok) {
+					$('#pulse').addClass("hide");
+					toastr.error(messagesForms.operations.genOpError, environmentControllerJson.errors.logdisplayError);
+					console.error("environmentControllerJson.errors.logdisplayError", error);
+				} else {
+					response.text().then(function (text) {
+						$('#pulse').addClass("hide");
+						if (editor ==null){
+							createEditor(); 
+						}
+						$('#jsoneditor').attr('data-loaded', true);
+						editor.setText(text); 
+						editor.setMode('text');
+						if (!logreloading){
+							$('#dialog-tail').modal('toggle');
+						}
+					});
+				}
+			})
+			.catch(error => {
+				$('#pulse').addClass("hide");
+				toastr.error(messagesForms.operations.notification, environmentControllerJson.messages.logdisplayError);
+				console.error("environmentControllerJson.errors.logdisplayError", error);
+			});
+	}
+	
+	function downloadPlatformLog() {
+		toastr.info(messagesForms.operations.notification, environmentControllerJson.messages.downloadInProgress);
+		window.location= environmentControllerJson.apiPath + "/download/platformlog?podname=" + podname;
+	}
+	
+	function downloadLog(logfilenamecomponent) {
+		toastr.info(messagesForms.operations.notification, environmentControllerJson.messages.downloadInProgress);
+		podstorage = $('#podstoragepath').val();
+		var filename = logfilenamecomponent.closest('tr').getAttribute("data-filename");
+		window.location= environmentControllerJson.apiPath + "/download/log?pod=" + podname + "&path=" + encodeURIComponent(podstorage) + "&logfilename=" + filename;
+	}
+	
+	function showFilesLogPanel (podcomponent){
+		if (podcomponent!=null){
+			modulename = podcomponent.getAttribute("data-modulename");
+			podname = podcomponent.getAttribute("data-podname");
+			podstorage = podcomponent.getAttribute("data-podstorage");
+			if (podstorage != null && podstorage!=""){
+				$("#podstoragepath").val(podstorage);
+				$("#downloadplatformlog").show();
+				$("#tailplatformlog").show();
+				loadFileLogs();
+			} else {
+				$("#podstoragepath").val(podstorage);
+				$("#downloadplatformlog").hide();
+				$("#tailplatformlog").hide();
+			}
+			$('#pathconfigurationpanel').show();
+		}
+	}
+	
+	function loadFileLogs(){
+		$('#pulse').removeClass("hide");
+		
+		$('#logfilestable > tbody').empty();
+		podstorage = $('#podstoragepath').val();
+		if (podstorage==null || podstorage.trim()==""){
+			toastr.error(messagesForms.operations.genOpError, environmentControllerJson.errors.logpathError);
+			console.error("environmentControllerJson.errors.logpathError", error);
+			$('#pulse').addClass("hide");
+		} else {
+			fetch(environmentControllerJson.apiPath + "/storage/logfiles?"+ new URLSearchParams({pod: podname, path: podstorage}), {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				}})
+				.then(response => {
+					if (!response.ok) {
+						toastr.error(messagesForms.operations.genOpError, environmentControllerJson.errors.logaccessError);
+						console.error("environmentControllerJson.errors.logaccessError", error);
+						$('#pulse').addClass("hide");
+					} else {
+						response.text().then(function (text) {
+							var textfiles = text.substr(1,text.length-2);
+							if (textfiles.length<4){
+								toastr.error(messagesForms.operations.genOpError, environmentControllerJson.errors.logaccessError);
+								console.error("environmentControllerJson.errors.logaccessError", error);
+							} else {
+								var arrayfiles = textfiles.split(",");
+								arrayfiles.forEach((filename) => addFileRow(filename.substring(1,filename.length-1)));
+								$('#logfilespanel').show();
+							}
+							$('#pulse').addClass("hide");
+						});
+					}
+				})
+				.catch(error => {
+					toastr.error(messagesForms.operations.genOpError, environmentControllerJson.errors.logaccessError);
+					console.error("environmentControllerJson.errors.logaccessError", error);
+					$('#pulse').addClass("hide");
+				});
+		}
+	}
+	
+	function addFileRow(filename) {
+		$('#logfilestable > tbody')
+			.append(
+				'<tr data-modulename="'	+ modulename
+					+ '" data-podname="' + podname
+					+ '" data-path="' + podstorage
+					+ '" data-filename="' + filename							
+					+ '"><td>'
+					+ filename
+					+ '</td><td class="icon" style="white-space: nowrap"><div class="grupo-iconos"><span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="' 
+					+  environmentControllerJson.display_log + '" data-original-title="' +  environmentControllerJson.display_log 
+					+ '" onclick="EnvironmentController.tailPodLog(this)"><i class="icon-file margin-bottom-5 margin-top-4" style="font-size: 15px;" ></i></span><span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="' 
+					+  environmentControllerJson.download_log + '" data-original-title="' +  environmentControllerJson.download_log
+					+ '" onclick="EnvironmentController.downloadLog(this)"><i class="icon-download margin-bottom-5 margin-top-4" style="font-size: 15px; margin-right: 4px;"></i></span></div></tr>');
+	}
 		
 	// CONTROLLER PUBLIC FUNCTIONS
 	return{
@@ -380,6 +611,42 @@ var EnvironmentController = function(){
 		
 		loadConfig: function(modulename) {
 			loadConfigDialog(modulename);
+		},
+		
+		showLogDialog: function(modulename) {
+			showLogDialog(modulename);
+		},
+		
+		tailPlatformStandardLog: function(podname) {
+			tailPlatformStandardLog(podname);
+		},
+		
+		tailPlatformLog: function(podname) {
+			tailPlatformLog(podname);
+		},
+
+		tailPodLog: function(logfilecomponent) {
+			tailPodLog(logfilecomponent);
+		},
+		
+		reloadLog: function (){
+			reloadLog();
+		},
+
+		downloadPlatformLog: function() {
+			downloadPlatformLog();
+		},
+		
+		downloadLog: function(logfilecomponent) {
+			downloadLog(logfilecomponent);
+		},
+		
+		showFilesLogPanel: function(podcomponent){
+			showFilesLogPanel(podcomponent)
+		},
+		
+		loadFileLogs: function(){
+			loadFileLogs()
 		}
 	};
 	

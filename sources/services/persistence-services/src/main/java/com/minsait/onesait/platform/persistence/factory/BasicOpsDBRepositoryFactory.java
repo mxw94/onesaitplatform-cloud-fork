@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,7 +22,6 @@ import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.persistence.control.NoPersistenceBasicOpsDBRepository;
-import com.minsait.onesait.platform.persistence.cosmosdb.CosmosDBBasicOpsDBRepository;
 import com.minsait.onesait.platform.persistence.elasticsearch.ElasticSearchBasicOpsDBRepository;
 import com.minsait.onesait.platform.persistence.external.api.rest.ExternalApiRestOpsDBRepository;
 import com.minsait.onesait.platform.persistence.external.virtual.VirtualOntologyOpsDBRepository;
@@ -39,7 +38,7 @@ public class BasicOpsDBRepositoryFactory {
 
 	@Autowired(required = false)
 	private ElasticSearchBasicOpsDBRepository elasticBasicOps;
-	
+
 	@Autowired(required = false)
 	private OpenSearchBasicOpsDBRepository opensearchBasicOps;
 
@@ -56,8 +55,8 @@ public class BasicOpsDBRepositoryFactory {
 	@Lazy
 	private VirtualOntologyOpsDBRepository virtualRepository;
 
-	@Autowired
-	private CosmosDBBasicOpsDBRepository cosmosBasicOps;
+//	@Autowired
+//	private CosmosDBBasicOpsDBRepository cosmosBasicOps;
 
 	@Autowired
 	private NoPersistenceBasicOpsDBRepository noPersistenceBasicOpsDBRepository;
@@ -91,8 +90,8 @@ public class BasicOpsDBRepositoryFactory {
 			return externalApiRest;
 		} else if (RtdbDatasource.VIRTUAL.equals(dataSource)) {
 			return virtualRepository;
-		} else if (RtdbDatasource.COSMOS_DB.equals(dataSource)) {
-			return cosmosBasicOps;
+//		} else if (RtdbDatasource.COSMOS_DB.equals(dataSource)) {
+//			return cosmosBasicOps;
 		} else if (RtdbDatasource.NO_PERSISTENCE.equals(dataSource)) {
 			return noPersistenceBasicOpsDBRepository;
 		} else if (RtdbDatasource.TIMESCALE.equals(dataSource)) {
@@ -101,7 +100,7 @@ public class BasicOpsDBRepositoryFactory {
 			return prestoBasicOpsDBRepository;
 		} else if (RtdbDatasource.AI_MINDS_DB.equals(dataSource)) {
 			return mindsDBBasicOpsDBRepository;
-		}else if(RtdbDatasource.NEBULA_GRAPH.equals(dataSource)) {
+		} else if (RtdbDatasource.NEBULA_GRAPH.equals(dataSource)) {
 			return nebulaGraphDBBasicOpsDBRepository;
 		} else {
 			return mongoBasicOps;

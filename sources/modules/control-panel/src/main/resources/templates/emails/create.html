@@ -43,14 +43,14 @@
     	<div class="page-wrapper">
     
     		<!-- BEGIN HEADER INCLUDE -->
-    		<div th:include="fragments/header::#headerFragment"	class="page-header navbar navbar-fixed-top"></div>
+    		<div th:insert="~{fragments/header::#headerFragment}"	class="page-header navbar navbar-fixed-top"></div>
     		<!-- END HEADER -->
     
     		<!-- HEADER AND CONTENT DIVIDER -->
     		<div class="clearfix"></div>
     
     		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-    		<div th:include="fragments/menu::#menuFragment"	class="page-sidebar-wrapper"></div>
+    		<div th:insert="~{fragments/menu::#menuFragment}"	class="page-sidebar-wrapper"></div>
     		<!-- END SIDEBAR -->
     
     		<!-- BEGIN CONTENT -->
@@ -81,7 +81,7 @@
                         <input th:if="${email.id} == null" type="hidden" id="email-save-action" name="action" th:value="@{/emails/save}" />
                         <input th:if="${email.id} != null" type="hidden" id="email-save-action" name="action" th:value="@{/emails/update}" />                           
                         <input th:if="${email.id} != null" type="hidden" id="email-save-id" name="id" th:field="*{id}" />
-                        <th:block th:include="versioning/fragments/form-commit"></th:block>
+                        <th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
                         <div id="header">
                             <div class="row pageCreateHeader">
                                 <div class="col-md-6 col-sm-6 col-xs-12">
@@ -107,8 +107,9 @@
                                         <span th:if="${email.id} != null" class="sep no-border" ></span>
                                         
                                         <!-- CANCEL --> 
-                                        <button th:if="(${appId} == null)" id="btn-email-cancel" name="btn-email-cancel" type="button" class="btn btn-primary-cancel" th:value="#{gen.cancelBtn}" value="cancel"> <span th:text="#{gen.cancelBtn}"> Cancel </span> </button>
+                                        <button th:if="(${appId} == null) and (${appWizardId} == null)" id="btn-email-cancel" name="btn-email-cancel" type="button" class="btn btn-primary-cancel" th:value="#{gen.cancelBtn}" value="cancel"> <span th:text="#{gen.cancelBtn}"> Cancel </span> </button>
        									<button th:if="(${appId} != null)" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-primary-cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+                                        <button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
                                         
                                         <!-- RESET create -->
                                         <button id="resetBtn" type="button" th:if="${email.id} == null" class="btn btn-outline-search" name="reset" th:value="#{gen.resetBtn}"> <span th:text="#{gen.resetBtn}"> Reset </span> </button>
@@ -174,7 +175,7 @@
     	</div><!-- END MAIN PAGE WRAPPER -->
     
     	<!-- FOOTER INCLUDE -->
-    	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+    	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
     			
     		
     	<!-- Modal error -->

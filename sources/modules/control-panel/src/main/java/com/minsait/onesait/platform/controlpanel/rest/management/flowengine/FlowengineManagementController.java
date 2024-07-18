@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,8 +25,8 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
-import javax.validation.Valid;
+import jakarta.annotation.PostConstruct;
+import jakarta.validation.Valid;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -127,7 +127,7 @@ public class FlowengineManagementController {
 	@PostConstruct
 	public void init() {
 		if (avoidSSLVerification) {
-			httpRequestFactory = SSLUtil.getHttpRequestFactoryAvoidingSSLVerification();
+			httpRequestFactory = SSLUtil.getHttpRequestFactoryRuntime(true);
 		} else {
 			httpRequestFactory = new HttpComponentsClientHttpRequestFactory();
 		}
@@ -242,7 +242,7 @@ public class FlowengineManagementController {
 		}
 	}
 
-	private ResponseEntity<String> exportDomain(FlowDomain domain) {
+	public ResponseEntity<String> exportDomain(FlowDomain domain) {
 
 		if (domain.getState().equals("STOP")) {
 			try {

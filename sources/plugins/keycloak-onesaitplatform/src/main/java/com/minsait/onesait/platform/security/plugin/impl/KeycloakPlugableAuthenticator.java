@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,34 +14,57 @@
  */
 package com.minsait.onesait.platform.security.plugin.impl;
 
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.UserInfoTokenServices;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
-import org.springframework.security.oauth2.provider.OAuth2Request;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 import com.minsait.onesait.platform.security.plugin.cache.PluginCacheManager;
 import com.minsait.onesait.platform.security.plugin.condition.PluginLoadCondition;
 import com.minsait.onesait.platform.security.plugin.mappers.ClaimsExtractor;
+import com.minsait.onesait.platform.security.plugin.mappers.KeycloakAuthoritiesExtractor;
+import com.minsait.onesait.platform.security.plugin.mappers.KeycloakPrincipalExtractor;
+import com.minsait.onesait.platform.security.plugin.model.KeycloakOauth2User;
 import com.minsait.onesait.platform.security.plugin.model.User;
 import com.minsait.onesait.platform.security.plugin.service.UserService;
+import com.nimbusds.jose.JOSEObjectType;
+import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.JWSObject;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
+import com.nimbusds.jose.proc.DefaultJOSEObjectTypeVerifier;
+import com.nimbusds.jose.proc.JWSKeySelector;
+import com.nimbusds.jose.proc.JWSVerificationKeySelector;
+import com.nimbusds.jose.proc.SecurityContext;
+import com.nimbusds.jwt.JWTClaimNames;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.proc.ConfigurableJWTProcessor;
+import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
+import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -51,46 +74,43 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class KeycloakPlugableAuthenticator implements PlugableOauthAuthenticator {
 
+	private static final String VERTICAL = "vertical";
 	@Autowired
 	private UserService userService;
-	@Autowired
+	@Autowired(required = false)
 	@Qualifier("configDBDetailsService")
 	private UserDetailsService userDetailsService;
 	@Autowired
-	private UserInfoTokenServices userInfoTokenServices;
+	private PluginCacheManager pluginCacheManager;
 	@Autowired
 	private ClaimsExtractor claimsExtractor;
-	@Autowired
-	private PluginCacheManager pluginCacheManager;
-
-	private static final ObjectMapper mapper = new ObjectMapper();
 
 	private static final String DEFAULT_CLIENT = "onesaitplatform";
+	private static final String REGEX_REALM = ".*\\/realms\\/([a-z-_]+).*";
+	private static final Pattern PATTERN_REALM = Pattern.compile(REGEX_REALM);
+	private final Map<String, ConfigurableJWTProcessor<SecurityContext>> jwtProcessors = new HashMap<>();
 
 	@Value("${oauth2.client.clientId}")
 	private String clientId;
+	@Value("${oauth2.client.jwksUri}")
+	private String jwksUri;
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public void postProcessAuthentication(Authentication authentication) {
-		if (authentication instanceof OAuth2Authentication) {
+		if (authentication instanceof OAuth2AuthenticationToken) {
 			try {
 				final User user = claimsExtractor
-						.mapFromClaims((Map<String, Object>) ((OAuth2Authentication) authentication)
-								.getUserAuthentication().getDetails());
+						.mapFromClaims(((OAuth2User) authentication.getPrincipal()).getAttributes());
 				if (!userService.userExists(user.getUsername())) {
 					userService.createUser(user);
 				}
 				MultitenancyContextHolder.setForced(true);
 				MultitenancyContextHolder.setVerticalSchema(user.getVertical());
 				final UserDetails details = userDetailsService.loadUserByUsername(authentication.getName());
-				final OAuth2Request request = new OAuth2Request(null, clientId, null, true, null, null, null, null,
-						null);
-				SecurityContextHolder.getContext()
-						.setAuthentication(new OAuth2Authentication(request,
-								new UsernamePasswordAuthenticationToken(details, details.getPassword(),
-										DEFAULT_CLIENT.equals(clientId) ? details.getAuthorities()
-												: authentication.getAuthorities())));
+				final UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(details,
+						details.getPassword(),
+						DEFAULT_CLIENT.equals(clientId) ? details.getAuthorities() : authentication.getAuthorities());
+				SecurityContextHolder.getContext().setAuthentication(auth);
 			} catch (final Exception e) {
 				log.error("Error creating user", e);
 				throw new RuntimeException("Error creating user within plugin");
@@ -101,9 +121,8 @@ public class KeycloakPlugableAuthenticator implements PlugableOauthAuthenticator
 
 	@Override
 	public String generateTokenForControlpanel(Authentication authentication) {
-		if (authentication instanceof OAuth2Authentication) {
-			return (String) mapper.convertValue(((OAuth2Authentication) authentication).getDetails(), Map.class)
-					.get("tokenValue");
+		if (authentication.getPrincipal() instanceof KeycloakOauth2User) {
+			return ((KeycloakOauth2User) authentication.getPrincipal()).getAccessToken();
 		}
 		return null;
 
@@ -111,33 +130,42 @@ public class KeycloakPlugableAuthenticator implements PlugableOauthAuthenticator
 
 	@Override
 	public Authentication loadOauthAuthentication(String token) {
-		final OAuth2Authentication auth = userInfoTokenServices.loadAuthentication(token);
-		if (auth != null) {
-			try {
-				@SuppressWarnings("unchecked")
-				final Map<String, Object> claims = (Map<String, Object>) auth.getUserAuthentication().getDetails();
-				if (claims.get("vertical") != null) {
-					final String value = (String) claims.get("vertical");
-					MultitenancyContextHolder.setVerticalSchema(Tenant2SchemaMapper.verticalToSchema(value));
-					MultitenancyContextHolder.setForced(true);
-				}
-			} catch (final Exception e) {
-				log.error("Could not read vertical from authentication");
+		try {
+			final JWSObject jwt = JWSObject.parse(token);
+			final String jwksUri = computeJwksURL(jwt);
+			final ConfigurableJWTProcessor<SecurityContext> jwtProcessor = getJwtProcessor(jwksUri);
+			final JWTClaimsSet claims = jwtProcessor.process(token, null);
+			MultitenancyContextHolder
+					.setVerticalSchema(Tenant2SchemaMapper.verticalToSchema(claims.getStringClaim(VERTICAL)));
+			MultitenancyContextHolder.setForced(true);
+			if (userDetailsService != null) {
+				final UserDetails details = userDetailsService
+						.loadUserByUsername(claims.getStringClaim(KeycloakPrincipalExtractor.USERNAME));
+				final UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(details,
+						details.getPassword(), AuthorityUtils.createAuthorityList(
+								claims.getStringListClaim(KeycloakAuthoritiesExtractor.AUTHORITIES)));
+				return auth;
+			} else {
+				final UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+						new KeycloakOauth2User(
+								AuthorityUtils.createAuthorityList(
+										claims.getStringListClaim(KeycloakAuthoritiesExtractor.AUTHORITIES)),
+								claims.toJSONObject(), KeycloakPrincipalExtractor.USERNAME, token),
+						"", AuthorityUtils.createAuthorityList(
+								claims.getStringListClaim(KeycloakAuthoritiesExtractor.AUTHORITIES)));
+				return auth;
 			}
+
+		} catch (final Exception e) {
+			log.error("Error loading authentication from JWT token", e);
 		}
-		return auth;
+		return null;
 	}
 
 	@Override
 	@Cacheable(cacheNames = "loadFullAuthentication", unless = "#result==null")
 	public Authentication loadFullAuthentication(String token) {
-		final Authentication authentication = loadOauthAuthentication(token);
-		if (authentication != null) {
-			final UserDetails details = userDetailsService.loadUserByUsername(authentication.getName());
-			return new UsernamePasswordAuthenticationToken(details, details.getPassword(),
-					authentication.getAuthorities());
-		}
-		return null;
+		return loadOauthAuthentication(token);
 	}
 
 	@Scheduled(fixedDelayString = "${cache.eviction.time}")
@@ -151,5 +179,46 @@ public class KeycloakPlugableAuthenticator implements PlugableOauthAuthenticator
 	@Override
 	public String getLogoutUrl() {
 		return logoutUrl;
+	}
+
+	public ConfigurableJWTProcessor<SecurityContext> getJwtProcessor(String jwksUri) throws MalformedURLException {
+		if (jwtProcessors.containsKey(jwksUri)) {
+			return jwtProcessors.get(jwksUri);
+		} else {
+			final ConfigurableJWTProcessor<SecurityContext> jwtProcessor = doGetJwtProcessor(jwksUri);
+			jwtProcessors.put(jwksUri, jwtProcessor);
+			return jwtProcessor;
+		}
+	}
+
+	public ConfigurableJWTProcessor<SecurityContext> doGetJwtProcessor(String jwksUri) throws MalformedURLException {
+		final ConfigurableJWTProcessor<SecurityContext> jwtProcessor = new DefaultJWTProcessor<>();
+		jwtProcessor.setJWSTypeVerifier(new DefaultJOSEObjectTypeVerifier<>(JOSEObjectType.JWT));
+		final JWKSource<SecurityContext> keySource = JWKSourceBuilder.create(new URL(jwksUri)).retrying(true).build();
+		final JWSAlgorithm expectedJWSAlg = JWSAlgorithm.RS256;
+		final JWSKeySelector<SecurityContext> keySelector = new JWSVerificationKeySelector<>(expectedJWSAlg, keySource);
+		jwtProcessor.setJWSKeySelector(keySelector);
+		jwtProcessor.setJWTClaimsSetVerifier(new DefaultJWTClaimsVerifier<>(new JWTClaimsSet.Builder().build(),
+				new HashSet<>(Arrays.asList(KeycloakPrincipalExtractor.USERNAME, JWTClaimNames.ISSUED_AT,
+						JWTClaimNames.EXPIRATION_TIME, JWTClaimNames.JWT_ID))));
+		return jwtProcessor;
+	}
+
+	private String computeJwksURL(JWSObject jwt) {
+		final String issuer = jwt.getPayload().toJSONObject().get("iss").toString();
+		Matcher matcher = PATTERN_REALM.matcher(issuer);
+		String realm = null;
+		if (matcher.find()) {
+			realm = matcher.group(1);
+		} else {
+			log.info("No match found for keycloak realm");
+		}
+		if (realm != null) {
+			matcher = PATTERN_REALM.matcher(jwksUri);
+			if (matcher.find()) {
+				return new StringBuilder(jwksUri).replace(matcher.start(1), matcher.end(1), realm).toString();
+			}
+		}
+		return jwksUri;
 	}
 }

@@ -51,14 +51,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -106,7 +106,7 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="${#authentication.name} == ${digitaltwintype.user.userId}" sec:authorize="!hasAuthority('ROLE_PARTNER')" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteDigitalTwinTypeConfirmation(\'' + ${digitaltwintype.id} + '\');'" ><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}"  class="delete-btn-text"> Delete </span></button>
+									<button th:if="${#authentication.name} == ${digitaltwintype.user.userId}" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteDigitalTwinTypeConfirmation(\'' + ${digitaltwintype.id} + '\');'" ><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}"  class="delete-btn-text"> Delete </span></button>
 									
 									<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${digitaltwintype.user.userId}" class="sep" ></span>
 															
@@ -115,7 +115,7 @@
 									<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>	
 
 									<!-- UPDATE -->
-									<button th:if="${#authentication.name} == ${digitaltwintype.user.userId}" sec:authorize="!hasAuthority('ROLE_PARTNER')"  id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/digitaltwintypes/update/${digitaltwintype.id}/|} + '\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
+									<button th:if="${#authentication.name} == ${digitaltwintype.user.userId}" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/digitaltwintypes/update/${digitaltwintype.id}/|} + '\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
 								</div>
 							</div>
 						</div>
@@ -257,7 +257,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

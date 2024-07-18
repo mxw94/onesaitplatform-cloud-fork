@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,13 +16,10 @@ package com.minsait.onesait.platform.security.plugin.mappers;
 
 import java.util.Map;
 
-import org.springframework.boot.autoconfigure.security.oauth2.resource.PrincipalExtractor;
+public class KeycloakPrincipalExtractor {
 
-public class KeycloakPrincipalExtractor implements PrincipalExtractor {
+	public static final String USERNAME = "username";
 
-	private static final String USERNAME = "username";
-
-	@Override
 	public Object extractPrincipal(Map<String, Object> map) {
 		return map.get(USERNAME);
 	}

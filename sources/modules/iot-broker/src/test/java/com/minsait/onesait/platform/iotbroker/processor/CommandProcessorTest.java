@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,8 +14,8 @@
  */
 package com.minsait.onesait.platform.iotbroker.processor;
 
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -84,9 +84,9 @@ public class CommandProcessorTest {
 
 	private void auditMocks() {
 		try {
-			doNothing().when(iotBrokerAuditableAspect).processTx(any(), any(), any(), any());
-			doNothing().when(iotBrokerAuditableAspect).doRecoveryActions(any(), any(), any(), any(), any());
-		} catch (Throwable e) {
+			doNothing().when(iotBrokerAuditableAspect).processTx(any(), any());
+			doNothing().when(iotBrokerAuditableAspect).doRecoveryActions(any(), any(), any());
+		} catch (final Throwable e) {
 			log.error(e.getMessage());
 		}
 

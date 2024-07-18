@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -64,6 +64,9 @@ public class KafkaClusterConnectionFIQL {
 	
 	public static KafkaClusterInstance toKafkaClusterInstance(KakfaClusterConnectionDTO dto) throws IOException{
 		KafkaClusterInstance res = new KafkaClusterInstance();
+		if(dto.getId().isEmpty()) {
+			dto.setId(null);
+		}
 		res.setId(dto.getId());
 		res.setIdentification(dto.getIdentification());
 		res.setDescription(dto.getDescription());

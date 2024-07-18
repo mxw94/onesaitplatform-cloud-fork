@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -72,6 +72,7 @@ public class FlowEngineNotebookService {
 			notebookDTO.setName(notebook.getIdentification());
 			notebooks.add(notebookDTO);
 		}
+		notebooks.sort((o1, o2) -> o1.getName().compareTo(o2.getName()));
 		return notebooks;
 	}
 

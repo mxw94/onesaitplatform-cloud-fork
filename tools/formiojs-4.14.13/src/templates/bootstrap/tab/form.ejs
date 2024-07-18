@@ -1,6 +1,6 @@
 <div class="card{{ ctx.component.verticalLayout ? ' card-vertical' : ''}}">
   <div class="card-header">
-    <ul class="nav nav-tabs card-header-tabs{{ ctx.component.verticalLayout ? ' nav-tabs-vertical' : ''}}" role="tablist">
+    <ul class="nav nav-tabs card-header-tabs{{ ctx.component.verticalLayout ? ' nav-tabs-vertical' : ''}}" style="display:none" role="tablist">
       {% ctx.component.components.forEach(function(tab, index) { %}
       <li class="nav-item{{ ctx.currentTab === index ? ' active' : ''}}" role="tab" ref="{{ctx.tabLikey}}">
         <a

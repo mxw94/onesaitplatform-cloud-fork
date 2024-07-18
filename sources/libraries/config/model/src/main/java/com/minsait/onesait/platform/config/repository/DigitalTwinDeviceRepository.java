@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,13 +14,14 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
 import com.minsait.onesait.platform.config.model.DigitalTwinType;
@@ -45,7 +46,7 @@ public interface DigitalTwinDeviceRepository extends JpaRepository<DigitalTwinDe
 	void deleteById(String id);
 
 	List<DigitalTwinDevice> findByUser(User user);
-	
+
 	List<DigitalTwinDevice> findByUserAndIdentificationLike(User user, String identification);
 
 	List<DigitalTwinDevice> findByTypeId(DigitalTwinType typeId);
@@ -64,5 +65,9 @@ public interface DigitalTwinDeviceRepository extends JpaRepository<DigitalTwinDe
 
 	@Query("SELECT o.id FROM DigitalTwinDevice AS o where o.user = :user AND o.typeId = :typeId")
 	List<String> findIdsByUserAndTypeId(@Param("user") User user, @Param("typeId") DigitalTwinType typeId);
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
 
 }

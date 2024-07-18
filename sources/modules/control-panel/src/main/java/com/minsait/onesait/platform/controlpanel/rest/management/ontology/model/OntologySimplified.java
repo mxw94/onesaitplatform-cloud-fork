@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,9 +16,9 @@ package com.minsait.onesait.platform.controlpanel.rest.management.ontology.model
 
 import java.util.List;
 
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.validation.constraints.NotNull;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -35,7 +35,7 @@ import lombok.Setter;
 
 @NoArgsConstructor
 @AllArgsConstructor
-@JsonInclude(value=Include.NON_NULL)
+@JsonInclude(value = Include.NON_NULL)
 public class OntologySimplified implements Comparable<OntologySimplified> {
 
 	@NotNull
@@ -120,6 +120,13 @@ public class OntologySimplified implements Comparable<OntologySimplified> {
 	@Getter
 	@Setter
 	private boolean allowsCreateNotificationTopic;
+	@NotNull
+	@Getter
+	@Setter
+	private boolean allowsBpmNotification;
+	@Getter
+	@Setter
+	private List<BpmProcessMessageDTO> bpmNotifications;
 
 	@NotNull
 	@Getter
@@ -168,6 +175,8 @@ public class OntologySimplified implements Comparable<OntologySimplified> {
 		updatedAt = ontology.getUpdatedAt().toString();
 		template = ontology.getDataModel().getIdentification();
 		templateCategory = ontology.getDataModel().getType();
+		allowsBpmNotification = ontology.isAllowsNotificationBpm();
+
 	}
 
 	@Override

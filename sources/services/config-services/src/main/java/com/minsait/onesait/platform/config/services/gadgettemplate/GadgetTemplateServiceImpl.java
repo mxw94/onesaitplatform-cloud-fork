@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.config.services.gadgettemplate;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.jline.utils.Log;
@@ -140,7 +140,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 		} else {
 			Log.info("user has not permission");
 			ResourceAccessType resourceAccess = resourceService.getResourceAccess(userId, id);
-			if (resourceAccess.equals(ResourceAccessType.MANAGE)){
+			if (resourceAccess!=null && resourceAccess.equals(ResourceAccessType.MANAGE)){
 				return true;
 			}
 			return gadgetTemplateRepository.findById(id).orElse(null).getUser().getUserId().equals(userId);
@@ -157,7 +157,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 	@Transactional
 	@Override
 	public void createGadgetTemplate(GadgetTemplateDTO dto) {
-		GadgetTemplate gadgetTemplate = getNewGadgetTemplate(dto, dto.getUser().getUserId());
+		GadgetTemplate gadgetTemplate = getNewGadgetTemplate(dto, dto.getUser());
 		try {
 			gadgetTemplateRepository.save(gadgetTemplate);
 		} catch (final Exception e) {
@@ -220,7 +220,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 	}
 
 	@Override
-	public GadgetTemplateExportDto exportGradgetTemplate(String identification, String userId) {
+	public GadgetTemplateExportDto exportGadgetTemplate(String identification, String userId) {
 		final GadgetTemplate gadgetTemplate = getGadgetTemplateByIdentification(identification);
 		final GadgetTemplateDTO dto = getGadgetTemplateDTOByIdentification(identification);
 		if (gadgetTemplate == null || !hasUserPermission(gadgetTemplate, userId)) {
@@ -229,7 +229,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 		}
 
 		final GadgetTemplateExportDto gadgetTemplateDTO = GadgetTemplateExportDto.builder().id(dto.getId())
-				.identification(dto.getIdentification()).user(dto.getUser().getUserId()).headerlibs(dto.getHeaderlibs())
+				.identification(dto.getIdentification()).user(dto.getUser()).headerlibs(dto.getHeaderlibs())
 				.createdAt(gadgetTemplate.getCreatedAt()).description(dto.getDescription())
 				.modifiedAt(gadgetTemplate.getUpdatedAt()).type(dto.getType()).isPublic(dto.isPublic())
 				.template(dto.getTemplate()).templateJS(dto.getTemplateJS()).category(dto.getCategory())
@@ -248,7 +248,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 	}
 
 	@Override
-	public List<GadgetTemplateExportDto> exportGradgetTemplateByUser(String userId) {
+	public List<GadgetTemplateExportDto> exportGadgetTemplateByUser(String userId) {
 		final List<GadgetTemplate> gadgetTemplates = getUserGadgetTemplate(userId);
 		List<GadgetTemplateExportDto> dtos = new ArrayList<>();
 
@@ -264,7 +264,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 	}
 
 	@Override
-	public List<GadgetTemplateImportResponsetDto> importGradgetTemplateByUser(String userId,
+	public List<GadgetTemplateImportResponsetDto> importGadgetTemplateByUser(String userId,
 			List<GadgetTemplateExportDto> gadgetTemplates, Boolean override) {
 		List<GadgetTemplateImportResponsetDto> responses = new ArrayList<>();
 		for (GadgetTemplateExportDto gadgetTemplateDTO : gadgetTemplates) {
@@ -279,7 +279,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 					GadgetTemplateDTO gadgetTemplate = toGadgetTemplate(gadgetTemplateDTO);
 					if (hasUserPermission(gadgetTemplate.getId(), userId)) {
 						final User user = userRepository.findByUserId(userId);
-						gadgetTemplate.setUser(user);
+						gadgetTemplate.setUser(user.getUserId());
 						createGadgetTemplate(gadgetTemplate);
 						responses.add(GadgetTemplateImportResponsetDto.builder()
 								.identification(gadgetTemplate.getIdentification()).id(gadgetTemplate.getId()).build());
@@ -309,7 +309,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 		template.setHeaderlibs(dto.getHeaderlibs());
 		template.setTemplate(dto.getTemplate());
 		template.setTemplateJS(dto.getTemplateJS());
-		template.setUser(userRepository.findByUserId(dto.getUser()));
+		template.setUser(dto.getUser());
 		template.setCategory(dto.getCategory());
 		template.setSubcategory(dto.getSubcategory());
 		return template;
@@ -432,7 +432,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 		gadgetTemplate.setTemplate(gt.getTemplate());
 		gadgetTemplate.setTemplateJS(gt.getTemplateJS());
 		gadgetTemplate.setHeaderlibs(gt.getHeaderlibs());
-		gadgetTemplate.setUser(gt.getUser());
+		gadgetTemplate.setUser(gt.getUser().getUserId());
 		gadgetTemplate.setConfig(gt.getConfig());
 
 		final CategoryRelation cr = categoryRelationService.getByIdType(gt.getId());

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,10 +14,12 @@
  */
 package com.minsait.onesait.platform.controlpanel.rest.management.ontology.model;
 
-import javax.validation.constraints.NotNull;
+
+import jakarta.validation.constraints.NotNull;
+import java.util.List;
+
 
 import com.minsait.onesait.platform.config.model.Ontology.RtdbCleanLapse;
-import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbToHdbStorage;
 
 import lombok.AllArgsConstructor;
@@ -28,52 +30,52 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OntologyUpdate {
-	
+
 	@Getter
 	@Setter
 	@NotNull
 	private String identification;
-	
+
 	@Getter
 	@Setter
 	private String description;
-	
+
 	@Getter
 	@Setter
 	private String metainf;
-	
+
 	@Getter
 	@Setter
 	private Boolean active;
-	
+
 	@Getter
 	@Setter
 	private Boolean isPublic;
-	
+
 	@Getter
 	@Setter
 	private Boolean allowsCypherFields;
-	
+
 	@Getter
 	@Setter
 	private String jsonSchema;
-	
+
 	@Getter
 	@Setter
 	private Boolean rtdbClean;
-	
+
 	@Getter
 	@Setter
 	private RtdbCleanLapse rtdbCleanLapse;
-	
+
 	@Getter
 	@Setter
 	private Boolean rtdbToHdb;
-	
+
 	@Getter
 	@Setter
 	private RtdbToHdbStorage rtdbToHdbStorage;
-	
+
 	@Getter
 	@Setter
 	private Boolean allowsCreateTopic;
@@ -86,6 +88,12 @@ public class OntologyUpdate {
 	@Setter
 	private Boolean contextDataEnabled;
 
+	@Getter
+	@Setter
+	private Boolean allowsNotificationBpm;
 
+	@Getter
+	@Setter
+	private List<BpmProcessMessageDTO> bpmNotifications;
 
 }

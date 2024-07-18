@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,8 +14,8 @@
  */
 package com.minsait.onesait.platform.controlpanel.config;
 
-import org.springdoc.core.GroupedOpenApi;
 import org.springdoc.core.customizers.OperationCustomizer;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.HandlerMethod;
@@ -205,7 +205,7 @@ public class SwaggerConfig {
 		return GroupedOpenApi.builder().group("Projects").pathsToMatch("/api/projects", "/api/projects/**")
 				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
 	}
-	
+
 	@Bean
 	public GroupedOpenApi kubernetes() {
 		return GroupedOpenApi.builder().group("Kubernetes").pathsToMatch("/api/kubernetes", "/api/kubernetes/**")
@@ -421,6 +421,12 @@ public class SwaggerConfig {
 	}
 
 	@Bean
+	public GroupedOpenApi bpmDiagramApi() {
+		return GroupedOpenApi.builder().group("BpmDiagram").pathsToMatch("/api/bpm-diagram", "/api/bpm-diagram/**")
+				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
+
+	}
+	@Bean
 	public GroupedOpenApi codeprojectApi() {
 		return GroupedOpenApi.builder().group("Codeproject").pathsToMatch("/api/codeproject", "/api/codeproject/**")
 				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
@@ -432,10 +438,11 @@ public class SwaggerConfig {
 				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
 
 	}
-	
+
 	@Bean
 	public GroupedOpenApi virtualDatasourcesAPI() {
-		return GroupedOpenApi.builder().group("External Database Conections").pathsToMatch("/api/externaldatabaseconnections", "/api/externaldatabaseconnections/**")
+		return GroupedOpenApi.builder().group("External Database Conections")
+				.pathsToMatch("/api/externaldatabaseconnections", "/api/externaldatabaseconnections/**")
 				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
 
 	}

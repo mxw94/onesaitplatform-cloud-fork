@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,14 +17,10 @@ package com.minsait.onesait.platform.controlpanel.rest.management.project;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -45,11 +41,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.minsait.onesait.platform.config.model.App;
 import com.minsait.onesait.platform.config.model.AppRole;
-import com.minsait.onesait.platform.config.model.AppUser;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
 import com.minsait.onesait.platform.config.services.app.AppService;
 import com.minsait.onesait.platform.config.services.form.FormDTO;
 import com.minsait.onesait.platform.config.services.form.FormService;
@@ -63,15 +59,14 @@ import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
 
-@Tag(name = "Projects management")
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+
+@Tag(name = "Projects Management")
 @RestController
 @RequestMapping("api/projects")
 public class ProjectManagementController {
@@ -88,7 +83,9 @@ public class ProjectManagementController {
 	private UserService userService;
 	@Autowired
 	private AppWebUtils utils;
-
+	@Autowired
+	private HttpSession httpSession;
+	
 	private static final String ERROR_USER_NOT_FOUND = "Invalid input data: User not found";
 	private static final String ERROR_REALM_NOT_FOUND = "Invalid input data: Realm not found";
 	private static final String ERROR_USER_IN_PROJECT = "Invalid input data: User is already in the project";
@@ -98,6 +95,7 @@ public class ProjectManagementController {
 	private static final String ERROR_USERACCESS_ROL = "Not possible to give access to administrator: role not allowed";
 	private static final String ERROR_RESOURCES_IN_PROJECT = "There are resources still attached to users in the project";
 	private static final String ERROR_403 = "error/403";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@Operation(summary = "List projects")
 	@GetMapping(value = "/")
@@ -163,8 +161,8 @@ public class ProjectManagementController {
 			Project currentProject = projectService.getByName(projectId);
 			Set<ProjectResourceAccess> userAccesses = projectService.getAllResourcesAccesses(project.getId());
 
-			JSONArray resources = resourceAccessestoJson(userAccesses, project);
-			JSONArray users = projectUserstoJson(project);
+			JSONArray resources = projectService.resourceAccessestoJson(userAccesses, project);
+			JSONArray users = projectService.projectUserstoJson(project);
 
 			JSONObject jsonAccess = new JSONObject();
 			jsonAccess.put("name", currentProject.getIdentification());
@@ -239,7 +237,8 @@ public class ProjectManagementController {
 
 	@Operation(summary = "Create project")
 	@PostMapping(value = "/")
-	public ResponseEntity<?> newProject(@Valid @RequestBody ProjectRestDTO projectDTO) {
+	public ResponseEntity<?> newProject(@Valid @RequestBody ProjectRestDTO projectDTO,
+			@RequestParam(name="viaWizard", required = false) Boolean viaWizard) {
 
 		try {
 
@@ -271,13 +270,13 @@ public class ProjectManagementController {
 			projDTO.setIdentification(projectDTO.getIdentification());
 			projDTO.setType(projectDTO.getType());
 			projDTO.setUser(user);
-			projectService.createProject(projDTO);
-
+			Project project = projectService.createProject(projDTO);
+			if(viaWizard!= null && viaWizard) {
+				httpSession.setAttribute(APP_WIZARD_ID, project.getId());
+			}
 			return new ResponseEntity<>("OK", HttpStatus.OK);
 
-		} catch (
-
-		Exception exception) {
+		} catch (Exception exception) {
 			return new ResponseEntity<>(exception.getMessage(), HttpStatus.BAD_REQUEST);
 		}
 	}
@@ -428,7 +427,7 @@ public class ProjectManagementController {
 
 			Set<ProjectResourceAccess> userAccesses = projectService.getAllResourcesAccesses(project.getId());
 
-			JSONArray responseInfo = resourceAccessestoJson(userAccesses, project);
+			JSONArray responseInfo = projectService.resourceAccessestoJson(userAccesses, project);
 
 			return new ResponseEntity<>(responseInfo.toString(), HttpStatus.OK);
 
@@ -461,10 +460,10 @@ public class ProjectManagementController {
 				return new ResponseEntity<>(String.format("User with id %s is not authorized", userId),
 						HttpStatus.UNAUTHORIZED);
 			}
+			
+			Set<ProjectResourceAccess> userAccesses = new HashSet<ProjectResourceAccess> (projectService.getResourcesAccessesForUserAdminOrOwner(project.getId(), userId));
 
-			Set<ProjectResourceAccess> userAccesses = projectService.getAllResourcesAccesses(project.getId());
-
-			JSONArray responseInfo = resourceAccessestoJson(userAccesses, project);
+			JSONArray responseInfo = projectService.resourceAccessestoJson(userAccesses, project);
 
 			return new ResponseEntity<>(responseInfo.toString(), HttpStatus.OK);
 
@@ -499,7 +498,7 @@ public class ProjectManagementController {
 						HttpStatus.UNAUTHORIZED);
 			}
 
-			JSONArray responseInfo = projectUserstoJson(project);
+			JSONArray responseInfo = projectService.projectUserstoJson(project);
 
 			return new ResponseEntity<>(responseInfo.toString(), HttpStatus.OK);
 
@@ -533,7 +532,7 @@ public class ProjectManagementController {
 						HttpStatus.UNAUTHORIZED);
 			}
 
-			JSONArray responseInfo = projectUserstoJson(project);
+			JSONArray responseInfo = projectService.projectUserstoJson(project);
 
 			return new ResponseEntity<>(responseInfo.toString(), HttpStatus.OK);
 
@@ -615,7 +614,7 @@ public class ProjectManagementController {
 			Set<ProjectResourceAccess> userAccesses = projectService.getResourcesAccessesForUser(project.getId(),
 					userId);
 
-			JSONArray responseInfo = resourceAccessestoJson(userAccesses, project);
+			JSONArray responseInfo = projectService.resourceAccessestoJson(userAccesses, project);
 
 			return new ResponseEntity<>(responseInfo.toString(), HttpStatus.OK);
 
@@ -650,21 +649,31 @@ public class ProjectManagementController {
 			if (user == null) {
 				return new ResponseEntity<>(String.format("User not found with id %s", userId), HttpStatus.BAD_REQUEST);
 			}
-
-			if (!(loggedUserId.equals(userId) || projectService.isUserAuthorized(project.getId(), loggedUserId))) {
-				return new ResponseEntity<>(String.format("User is not authorized in project", userId),
-						HttpStatus.UNAUTHORIZED);
-			}
-
+			
 			if (!projectService.isUserInProject(userId, project.getId())) {
 				return new ResponseEntity<>(String.format("User with id %s is not in project", userId),
 						HttpStatus.UNAUTHORIZED);
 			}
 
-			Set<ProjectResourceAccess> userAccesses = projectService.getResourcesAccessesForUser(project.getId(),
-					userId);
+			if (!(loggedUserId.equals(userId) || projectService.isUserAuthorized(project.getId(), loggedUserId))) {
+				return new ResponseEntity<>(String.format("User %s is not allowed to perform the operation", loggedUserId),
+						HttpStatus.UNAUTHORIZED);
+			}
+			
+			Set<ProjectResourceAccess> userAccesses = null;
+			
+			if (projectService.isUserAuthorized(project.getId(), userId)) {
+				userAccesses = new HashSet<> (projectService.getResourcesAccessesForUserAdminOrOwner(project.getId(), userId));
+			} else {
+				userAccesses = projectService.getResourcesAccessesForUser(project.getId(), userId);
+			}
+			
+			userAccesses.forEach(userAccess -> userAccess.setUser(user));
+			userAccesses.forEach(userAccess -> userAccess.setAccess_all(null));
 
-			JSONArray responseInfo = resourceAccessestoJson(userAccesses, project);
+			project.setApp(null);
+
+			JSONArray responseInfo = projectService.resourceAccessestoJson(userAccesses, project);
 
 			return new ResponseEntity<>(responseInfo.toString(), HttpStatus.OK);
 
@@ -710,7 +719,7 @@ public class ProjectManagementController {
 			Set<ProjectResourceAccess> appRoleAccesses = projectService.getResourcesAccessesForAppRole(project.getId(),
 					appRole.getId());
 
-			JSONArray responseInfo = resourceAccessestoJson(appRoleAccesses, project);
+			JSONArray responseInfo = projectService.resourceAccessestoJson(appRoleAccesses, project);
 
 			return new ResponseEntity<>(responseInfo.toString(), HttpStatus.OK);
 
@@ -752,11 +761,25 @@ public class ProjectManagementController {
 				return new ResponseEntity<>(String.format("Role not found with id %s", appRoleName),
 						HttpStatus.BAD_REQUEST);
 			}
+			
+			Set<ProjectResourceAccess> appRoleAccesses = null;
+			
+			if (projectService.isUserAuthorized(project.getId(), loggedUser.getUserId())) {
+				appRoleAccesses = projectService.getResourcesAccessesForAppRole(project.getId(), appRole.getId());
+			} else {
+				if (appRole.getAppUsers().stream().filter(appUser -> appUser.getUser().equals(loggedUser)).findAny().isPresent()) {
+					appRoleAccesses = projectService.getResourcesAccessesForAppRole(project.getId(), appRole.getId());
+				} else {
+					return new ResponseEntity<>(String.format("User %s is not allowed to perform the operation", userId),
+							HttpStatus.UNAUTHORIZED);
+				}
+			}
+			
+			appRoleAccesses.forEach(appRoleAccess -> appRoleAccess.setAppRole(appRole));
+			appRoleAccesses.forEach(appRoleAccess -> appRoleAccess.setAccess_all(null));
+		
 
-			Set<ProjectResourceAccess> appRoleAccesses = projectService.getResourcesAccessesForAppRole(project.getId(),
-					appRole.getId());
-
-			JSONArray responseInfo = resourceAccessestoJson(appRoleAccesses, project);
+			JSONArray responseInfo = projectService.resourceAccessestoJson(appRoleAccesses, project);
 
 			return new ResponseEntity<>(responseInfo.toString(), HttpStatus.OK);
 
@@ -1169,10 +1192,11 @@ public class ProjectManagementController {
 			Integer version;
 			projectResources.sort(Comparator.comparing(ProjectResourceRestRealmDTO::getResourceType).reversed());
 			for (ProjectResourceRestRealmDTO projectResource : projectResources) {
+				String resourceType = projectResource.getResourceType().toString();
 				realmIds.add(projectResource.getRealm());
 				roleIds.add(projectResource.getRole());
 				resources.add(projectResource.getResource());
-				resourceTypes.add(projectResource.getResourceType().toString());
+				resourceTypes.add(resourceType);
 				version = projectResource.getVersion();
 				if (version == null)
 					versions.add(null);
@@ -1795,61 +1819,12 @@ public class ProjectManagementController {
 
 	}
 
-	JSONArray resourceAccessestoJson(Set<ProjectResourceAccess> userAccesses, Project project) {
-		JSONArray responseInfo = new JSONArray();
-		Iterator<ProjectResourceAccess> i1 = userAccesses.iterator();
-		while (i1.hasNext()) {
-			ProjectResourceAccess currentUserAccess = i1.next();
-			JSONObject jsonAccess = new JSONObject();
-			jsonAccess.put("resource", currentUserAccess.getResource().getIdentification());
-			jsonAccess.put("resourceType", currentUserAccess.getResource().getClass().getSimpleName().toUpperCase());
-			if (currentUserAccess.getResource() instanceof com.minsait.onesait.platform.config.model.Api) {
-				jsonAccess.put("version",
-						((com.minsait.onesait.platform.config.model.Api) currentUserAccess.getResource())
-								.getNumversion());
-			}
-			if (project.getApp() == null)
-				jsonAccess.put("userId", currentUserAccess.getUser().getUserId());
-			else {
-				jsonAccess.put("realm", currentUserAccess.getAppRole().getApp().getIdentification());
-				jsonAccess.put("role", currentUserAccess.getAppRole().getName());
-			}
-			jsonAccess.put("accessType", currentUserAccess.getAccess().name());
-			responseInfo.put(jsonAccess);
-		}
-		return responseInfo;
+	@Operation(summary = "List resources types")
+	@GetMapping(value = "/resourcesTypes")
+	public ResponseEntity<?> listResources() {
+		return new ResponseEntity<>(Resources.values(), HttpStatus.OK);
 	}
 
-	JSONArray projectUserstoJson(Project project) {
-		JSONArray responseInfo = new JSONArray();
-		if (project.getApp() == null) {
-			Set<User> projectUsers = projectService.getUsersInProject(project.getId());
 
-			Iterator<User> i1 = projectUsers.iterator();
-			while (i1.hasNext()) {
-				User currentUser = i1.next();
-				JSONObject jsonAccess = new JSONObject();
-				jsonAccess.put("userId", currentUser.getUserId());
-				responseInfo.put(jsonAccess);
-			}
-		} else {
-			Set<AppRole> roles = projectService.getProjectRoles(project.getId());
-			if (!roles.isEmpty()) {
-				Map<AppRole, Set<AppUser>> projectUserRoles = projectService.getAllRoleUsersInProject(roles);
-
-				for (Map.Entry<AppRole, Set<AppUser>> entry : projectUserRoles.entrySet()) {
-					Iterator<AppUser> i2 = entry.getValue().iterator();
-					while (i2.hasNext()) {
-						AppUser currentUser = i2.next();
-						JSONObject jsonAccess = new JSONObject();
-						jsonAccess.put("roleId", entry.getKey().getName());
-						jsonAccess.put("userId", currentUser.getUser().getUserId());
-						responseInfo.put(jsonAccess);
-					}
-				}
-			}
-		}
-		return responseInfo;
-	}
 
 }

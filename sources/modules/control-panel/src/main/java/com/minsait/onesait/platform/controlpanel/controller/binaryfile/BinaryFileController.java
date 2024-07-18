@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,11 +25,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import javax.transaction.Transactional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
@@ -41,6 +36,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -68,6 +64,7 @@ import com.minsait.onesait.platform.config.model.BinaryFileAccess;
 import com.minsait.onesait.platform.config.model.ODBinaryFilesDataset;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.services.binaryfile.BinaryFileGridfsPaginationDTO;
 import com.minsait.onesait.platform.config.services.binaryfile.BinaryFileService;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.objectstorage.MinioObjectStorageService;
@@ -81,6 +78,10 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -127,6 +128,8 @@ public class BinaryFileController {
 	private static final String REDIRECT_MINIO_FILES_LIST = "redirect:/files/minio";
 	public static final String MODULE_NOT_ACTIVE_KEY = "moduleNotActive";
 	private static final String REDIRECT_GCP_FILES_LIST = "redirect:/files/gcp";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 
 	@Value("${onesaitplatform.controlpanel.binaryfiles.limit:200}")
 	private int maxLoadedFiles;
@@ -134,9 +137,12 @@ public class BinaryFileController {
 	@Value("${onesaitplatform.controlpanel.binaryfiles.showAuditFiles:false}")
 	private boolean showAuditFiles;
 
+	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
+	private int MAX_USERS_COMBO_BOX;
+	
 	@PostConstruct
 	public void init() {
-		Urls urls = configurationService.getEndpointsUrls(profileDetector.getActiveProfile());
+		final Urls urls = configurationService.getEndpointsUrls(profileDetector.getActiveProfile());
 
 		this.minioBaseUrl = urls.getMinio().getBase();
 		this.minioAdminExternalUrl = urls.getMinio().getAdmin().getExternal();
@@ -161,6 +167,7 @@ public class BinaryFileController {
 		if (!redirect.isPresent()) {
 			// CLEANING APP_ID FROM SESSION
 			httpSession.removeAttribute(APP_ID);
+			httpSession.removeAttribute(APP_WIZARD_ID);
 		}
 		return "binaryfiles/list";
 	}
@@ -174,36 +181,37 @@ public class BinaryFileController {
 
 		if (fileName != null && fileName.trim().equals("")) {
 			fileName = null;
-		} else if(fileName != null) {
+		} else if (fileName != null) {
 			fileName = "%" + fileName + "%";
 		}
 		if (fileId != null && fileId.trim().equals("")) {
 			fileId = null;
-		} else if(fileId != null) {
+		} else if (fileId != null) {
 			fileId = "%" + fileId + "%";
 		}
 		if (fileExt != null && fileExt.trim().equals("")) {
 			fileExt = null;
-		} else if(fileExt != null) {
+		} else if (fileExt != null) {
 			fileExt = "%" + fileExt + "%";
 		}
 		if (metaData != null && metaData.trim().equals("")) {
 			metaData = null;
-		} else if(metaData != null) {
+		} else if (metaData != null) {
 			metaData = "%" + metaData + "%";
 		}
 		if (owner != null && owner.trim().equals("")) {
 			owner = null;
-		} else if(owner != null) {
+		} else if (owner != null) {
 			owner = "%" + owner + "%";
 		}
 
-		User userlogged = userService.getUser(webUtils.getUserId());
+		final User userlogged = userService.getUser(webUtils.getUserId());
+		model.addAttribute("userlogin", userlogged);
 
 		if (fileName == null && fileId == null && fileExt == null && metaData == null && owner == null) {
 			log.debug("No params for filtering, loading all files");
 
-			long files = binaryFileService.countFiles(userlogged, showAuditFiles);
+			final long files = binaryFileService.countFiles(userlogged, showAuditFiles);
 
 			if (files < maxLoadedFiles) {
 				final List<BinaryFile> list = binaryFileService.getAllFiles(userlogged, showAuditFiles).stream()
@@ -216,8 +224,9 @@ public class BinaryFileController {
 						.filter(bf -> !bf.getUser().getUserId().equals(webUtils.getUserId()))
 						.collect(Collectors.toList());
 				filteredList.forEach(bf -> bf.getFileAccesses().forEach(bfa -> {
-					if (bfa.getUser().getUserId().equals(webUtils.getUserId()))
+					if (bfa.getUser().getUserId().equals(webUtils.getUserId())) {
 						accessMap.put(bf.getId(), bfa.getAccessType().name());
+					}
 				}));
 				model.addAttribute("files", list);
 				model.addAttribute("accessMap", accessMap);
@@ -235,8 +244,9 @@ public class BinaryFileController {
 			final List<BinaryFile> filteredList = list.stream()
 					.filter(bf -> !bf.getUser().getUserId().equals(webUtils.getUserId())).collect(Collectors.toList());
 			filteredList.forEach(bf -> bf.getFileAccesses().forEach(bfa -> {
-				if (bfa.getUser().getUserId().equals(webUtils.getUserId()))
+				if (bfa.getUser().getUserId().equals(webUtils.getUserId())) {
 					accessMap.put(bf.getId(), bfa.getAccessType().name());
+				}
 			}));
 			model.addAttribute("files", list);
 			model.addAttribute("accessMap", accessMap);
@@ -248,11 +258,147 @@ public class BinaryFileController {
 			httpSession.removeAttribute(APP_ID);
 		}
 
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
+		}
+
+		model.addAttribute("accessTypes", BinaryFileAccess.Type.values());
+		List<User> users;
+		if (userService.getAllUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+			users = userService.getAllUsers();
+		} else {
+			users = new ArrayList<>();
+		}
+		model.addAttribute("users", users);
+		model.addAttribute("repos", RepositoryType.values());
+
+		return "binaryfiles/gridfs";
+	}
+
+	@PostMapping(value = "/paginated/list-files-gridfs")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_USER')")
+	@Transactional
+	public @ResponseBody BinaryFileGridfsPaginationDTO listFilesGridfsPageable(HttpServletRequest request,
+			Model model) {
+
+		final Integer page = Integer.valueOf(request.getParameter("start"));
+		final Integer limit = Integer.valueOf(request.getParameter("length"));
+		final Integer draw = Integer.valueOf(request.getParameter("draw"));
+		String filter = request.getParameter("search[value]");
+
+		final String columnIndex = request.getParameter("order[0][column]");
+		String columName = request.getParameter("columns[" + columnIndex + "][name]");
+		String order = request.getParameter("order[0][dir]");
+		String fileName = request.getParameter("fileNameFilter");
+		String fileId = request.getParameter("fileIdFilter");
+		String fileExt = request.getParameter("fileExtFilter");
+		String metaData = request.getParameter("metaDataFilter");
+		String owner = request.getParameter("ownerFilter");
+
+		if (columName == null) {
+			columName = "id";
+		}
+		if (order == null) {
+			order = "ASC";
+		}
+		if (filter == null || filter.equals("")) {
+			filter = "%%";
+		} else if (filter != "") {
+			filter = "%" + filter + "%";
+		}
+
+		if (fileName == null || fileName.equals("")) {
+			fileName = "%%";
+		} else if (fileName != "") {
+			fileName = "%" + fileName + "%";
+		}
+
+		if (fileId == null || fileId.equals("")) {
+			fileId = "%%";
+		} else if (fileId != "") {
+			fileId = "%" + fileId + "%";
+		}
+
+		if (fileExt == null || fileExt.equals("")) {
+			fileExt = "%%";
+		} else if (fileExt != "") {
+			fileExt = "%" + fileExt + "%";
+		}
+		if (metaData == null || metaData.equals("")) {
+			metaData = "%%";
+		} else if (metaData != "") {
+			metaData = "%" + metaData + "%";
+		}
+		if (owner == null || owner.equals("")) {
+			owner = "%%";
+		} else if (owner != "") {
+			owner = "%" + owner + "%";
+		}
+
+		final User userlogged = userService.getUser(webUtils.getUserId());
+		List<BinaryFile> listGridfs = null;
+		Integer countGridfsList = 0;
+
+		if (fileName == "%%" && fileId == "%%" && fileExt == "%%" && metaData == "%%" && owner == "%%") {
+			log.debug("No params for filtering, loading all files");
+
+			countGridfsList = binaryFileService.countFilesPageable(userlogged, showAuditFiles, filter);
+
+			listGridfs = binaryFileService
+					.getAllFilesPageable(userlogged, showAuditFiles, filter, columName, order, page, limit).stream()
+					.filter(bf -> (bf.getRepository() != RepositoryType.MINIO_S3
+							&& bf.getRepository() != RepositoryType.GCP))
+					.collect(Collectors.toList());
+
+			final Map<String, String> accessMap = new HashMap<>();
+			final List<BinaryFile> filteredList = listGridfs.stream()
+					.filter(bf -> !bf.getUser().getUserId().equals(webUtils.getUserId())).collect(Collectors.toList());
+			filteredList.forEach(bf -> bf.getFileAccesses().forEach(bfa -> {
+				if (bfa.getUser().getUserId().equals(webUtils.getUserId())) {
+					accessMap.put(bf.getId(), bfa.getAccessType().name());
+				}
+			}));
+
+		} else {
+			countGridfsList = binaryFileService.countGetAllFilesFilteredPageable(userlogged, fileName, fileId, fileExt,
+					metaData, owner, true, filter);
+
+			listGridfs = binaryFileService
+					.getAllFilesFilteredPageable(userlogged, fileName, fileId, fileExt, metaData, owner, true, filter,
+							columName, order, page, limit)
+					.stream().filter(bf -> (bf.getRepository() != RepositoryType.MINIO_S3
+							&& bf.getRepository() != RepositoryType.GCP))
+					.collect(Collectors.toList());
+
+			final Map<String, String> accessMap = new HashMap<>();
+			final List<BinaryFile> filteredList = listGridfs.stream()
+					.filter(bf -> !bf.getUser().getUserId().equals(webUtils.getUserId())).collect(Collectors.toList());
+			filteredList.forEach(bf -> bf.getFileAccesses().forEach(bfa -> {
+				if (bfa.getUser().getUserId().equals(webUtils.getUserId())) {
+					accessMap.put(bf.getId(), bfa.getAccessType().name());
+				}
+			}));
+
+		}
+
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+			httpSession.removeAttribute(APP_ID);
+		}
 		model.addAttribute("accessTypes", BinaryFileAccess.Type.values());
 		model.addAttribute("users", userService.getAllUsers());
 		model.addAttribute("repos", RepositoryType.values());
 
-		return "binaryfiles/gridfs";
+		final BinaryFileGridfsPaginationDTO listGridfsTable = new BinaryFileGridfsPaginationDTO();
+		listGridfsTable.setITotalRecords(countGridfsList);
+		listGridfsTable.setITotalDisplayRecords(countGridfsList);
+		listGridfsTable.setDraw(draw);
+		listGridfsTable.setAaData(listGridfs);
+		return listGridfsTable;
 	}
 
 	@PostMapping("gridfs")
@@ -260,7 +406,9 @@ public class BinaryFileController {
 	public String addBinary(@RequestParam("file") MultipartFile file,
 			@RequestParam(value = "metadata", required = false) String metadata,
 			@RequestParam(value = "repository", required = false) RepositoryType repository,
-			@RequestParam(value = "appID", required = false) String appID, RedirectAttributes redirectAttributes) {
+			@RequestParam(value = "appID", required = false) String appID,
+			@RequestParam(value = "appWizardID", required = false) String appWizardID,
+			RedirectAttributes redirectAttributes) {
 
 		if (file.getSize() <= 0) {
 			webUtils.addRedirectMessage("binaryfiles.error.empty", redirectAttributes);
@@ -284,6 +432,11 @@ public class BinaryFileController {
 				httpSession.setAttribute("resourceIdentificationAdded", file.getOriginalFilename());
 				return REDIRECT_PROJECT_SHOW + appID;
 			}
+			if (appWizardID != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.BINARYFILE.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", file.getOriginalFilename());
+				return REDIRECT_PROJECT_WIZARD;
+			}
 
 			return REDIRECT_GRIDFS_FILES_LIST;
 
@@ -295,6 +448,12 @@ public class BinaryFileController {
 			if (projectId != null) {
 				httpSession.removeAttribute(APP_ID);
 				return REDIRECT_PROJECT_SHOW + projectId.toString();
+			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				return REDIRECT_PROJECT_WIZARD;
 			}
 
 			return REDIRECT_GRIDFS_FILES_LIST;
@@ -347,7 +506,7 @@ public class BinaryFileController {
 		try {
 			if (binaryFileService.isUserOwner(fileId, userService.getUser(webUtils.getUserId()))) {
 
-				List<ODBinaryFilesDataset> bfilesDatasetList = binaryFilesDatasetService
+				final List<ODBinaryFilesDataset> bfilesDatasetList = binaryFilesDatasetService
 						.getBinaryFilesByFilesId(fileId);
 				if (bfilesDatasetList == null || bfilesDatasetList.isEmpty()) {
 					binaryFactory.getInstance(RepositoryType.MONGO_GRIDFS).removeBinary(fileId);
@@ -360,7 +519,7 @@ public class BinaryFileController {
 		} catch (final RuntimeException e) {
 			webUtils.addRedirectException(e, ra);
 			return e.getMessage();
-		} catch (BinaryRepositoryException ex) {
+		} catch (final BinaryRepositoryException ex) {
 			webUtils.addRedirectException(ex, ra);
 			return ex.getMessage();
 		}
@@ -372,8 +531,9 @@ public class BinaryFileController {
 			@RequestParam(value = "metadata", required = false) String metadata, @RequestParam("fileId") String fileId,
 			RedirectAttributes redirectAttributes) {
 		try {
-			if (file.getSize() > webUtils.getMaxFileSizeAllowed().longValue())
+			if (file.getSize() > webUtils.getMaxFileSizeAllowed().longValue()) {
 				throw new BinarySizeException("The file size is larger than max allowed");
+			}
 			binaryFactory.getInstance(RepositoryType.MONGO_GRIDFS).updateBinary(fileId, file, metadata);
 			return REDIRECT_GRIDFS_FILES_LIST;
 
@@ -388,10 +548,11 @@ public class BinaryFileController {
 	@GetMapping("/gridfs/metadata/{fileId}")
 	@ResponseBody
 	public String getMetadata(@PathVariable String fileId) {
-		if (binaryFileService.hasUserPermissionRead(fileId, userService.getUser(webUtils.getUserId())))
+		if (binaryFileService.hasUserPermissionRead(fileId, userService.getUser(webUtils.getUserId()))) {
 			return binaryFileService.getFile(fileId).getMetadata();
-		else
+		} else {
 			return "forbidden";
+		}
 
 	}
 
@@ -407,6 +568,7 @@ public class BinaryFileController {
 			accesses.stream().forEach(a -> authorizationsDTO.add(new BinaryFileAccessDTO(a)));
 			return new ResponseEntity<>(authorizationsDTO, HttpStatus.OK);
 		} catch (final RuntimeException e) {
+			log.error("error on authorization", e);
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 	}
@@ -422,6 +584,7 @@ public class BinaryFileController {
 			return new ResponseEntity<>(binaryFileAccessDTO, HttpStatus.CREATED);
 
 		} catch (final RuntimeException e) {
+			log.error("error on authorization", e);
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 
@@ -434,6 +597,7 @@ public class BinaryFileController {
 			binaryFileService.deleteBinaryFileAccess(id, userService.getUser(webUtils.getUserId()));
 			return new ResponseEntity<>("{\"status\" : \"ok\"}", HttpStatus.OK);
 		} catch (final RuntimeException e) {
+			log.error("error on authorization", e);
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 	}
@@ -449,6 +613,7 @@ public class BinaryFileController {
 
 			return new ResponseEntity<>(binaryFileAccessDTO, HttpStatus.OK);
 		} catch (final RuntimeException e) {
+			log.error("error on authorization", e);
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 	}
@@ -464,14 +629,14 @@ public class BinaryFileController {
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR, ROLE_SYS_ADMIN')")
 	public String adminConsole(HttpServletResponse response, Model model) throws Exception {
 
-		String requesterUser = webUtils.getUserId();
+		final String requesterUser = webUtils.getUserId();
 
-		String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
+		final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
 
 		String objectStoreAuthToken = null;
 		try {
 			objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
-		} catch (ObjectStoreLoginException e) {
+		} catch (final ObjectStoreLoginException e) {
 			log.error("Error loing with superuser in MinIO", e);
 			throw e;
 		}
@@ -479,13 +644,18 @@ public class BinaryFileController {
 		try {
 			// Hace login con el token del usuario, crea la cookie y redirige al iframe que
 			// tiene embebida la consola
-			String userTokenForCookie = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
-					requesterUserToken, objectStoreAuthToken);
+			final String userTokenForCookie = this.objectStorageService
+					.logIntoAdministrationObjectStorage(requesterUser, requesterUserToken, objectStoreAuthToken);
 
-			response.setHeader("Set-Cookie", "token=" + userTokenForCookie + "; Domain=" + this.cookieDomain
-					+ "; Path=/; Secure; SameSite=None");
+			if (!userTokenForCookie.startsWith("token=")) {
+				response.setHeader("Set-Cookie", "token=" + userTokenForCookie + "; Domain=" + this.cookieDomain
+						+ "; Path=/; Secure; SameSite=None");
+			} else {
+				response.setHeader("Set-Cookie",
+						userTokenForCookie + "; Domain=" + this.cookieDomain + "; Path=/; Secure; SameSite=None");
+			}
 
-		} catch (ObjectStoreLoginException e) {
+		} catch (final ObjectStoreLoginException e) {
 			log.error("Error login user in MinIO", e);
 		}
 
@@ -504,22 +674,22 @@ public class BinaryFileController {
 			return "redirect:/files/list";
 		}
 
-		String requesterUser = webUtils.getUserId();
+		final String requesterUser = webUtils.getUserId();
 
-		String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
+		final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
 
 		String objectStoreAuthToken = null;
 		try {
 			objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
-		} catch (ObjectStoreLoginException e) {
+		} catch (final ObjectStoreLoginException e) {
 			log.error("Error loing with superuser in MinIO", e);
 			throw e;
 		}
 
 		try {
 
-			boolean existsUserInObjectStore = this.objectStorageService.existUserInObjectStore(objectStoreAuthToken,
-					requesterUser);
+			final boolean existsUserInObjectStore = this.objectStorageService
+					.existUserInObjectStore(objectStoreAuthToken, requesterUser);
 			if (!existsUserInObjectStore) { // Creates User
 				objectStorageService.createBucketForUser(requesterUser);
 				objectStorageService.createPolicyForBucketUser(objectStoreAuthToken, requesterUser);
@@ -535,13 +705,24 @@ public class BinaryFileController {
 		try {
 			// Hace login con el token del usuario, crea la cookie y redirige al iframe que
 			// tiene embebida la consola
-			String userTokenForCookie = this.objectStorageService.logIntoBrowserObjectStorage(requesterUser,
+			final String userTokenForCookie = this.objectStorageService.logIntoBrowserObjectStorage(requesterUser,
 					requesterUserToken, objectStoreAuthToken);
+			if (!userTokenForCookie.startsWith("token=")) {
+				response.setHeader("Set-Cookie", "token=" + userTokenForCookie + "; Domain=" + this.cookieDomain
+						+ "; Path=/; Secure; SameSite=None");
 
-			response.setHeader("Set-Cookie", "token=" + userTokenForCookie + "; Domain=" + this.cookieDomain
-					+ "; Path=/; Secure; SameSite=None");
+				model.addAttribute("url", this.minioBrowserExternalUrl + "buckets/"
+						+ this.objectStorageService.getUserBucketName(requesterUser) + "/browse");
 
-		} catch (ObjectStoreLoginException e) {
+			} else {
+				response.setHeader("Set-Cookie",
+						userTokenForCookie + "; Domain=" + this.cookieDomain + "; Path=/; Secure; SameSite=None");
+
+				model.addAttribute("url", this.minioBrowserExternalUrl + "browser/"
+						+ this.objectStorageService.getUserBucketName(requesterUser));
+			}
+
+		} catch (final ObjectStoreLoginException e) {
 			log.error("Error login user in MinIO", e);
 		}
 
@@ -554,17 +735,18 @@ public class BinaryFileController {
 		final Map<String, String> accessMap = new HashMap<>();
 
 		lFilesAllowed.forEach(bf -> bf.getFileAccesses().forEach(bfa -> {
-			if (bfa.getUser().getUserId().equals(webUtils.getUserId()))
+			if (bfa.getUser().getUserId().equals(webUtils.getUserId())) {
 				accessMap.put(bf.getId(), bfa.getAccessType().name());
+			}
 		}));
 
 		final List<BinaryFile> lAllFiles = Stream.concat(lFilesOwner.stream(), lFilesAllowed.stream())
 				.collect(Collectors.toList());
 
 		// Elimina duplicados (Hechos públicos por el propio usuario)
-		Map<String, BinaryFile> mFiles = new HashMap<String, BinaryFile>();
+		final Map<String, BinaryFile> mFiles = new HashMap<String, BinaryFile>();
 		lAllFiles.forEach(file -> {
-			BinaryFile storedFile = mFiles.get(file.getPath());
+			final BinaryFile storedFile = mFiles.get(file.getPath());
 			if (null == storedFile) {
 				mFiles.put(file.getPath(), file);
 			} else {
@@ -578,11 +760,15 @@ public class BinaryFileController {
 		model.addAttribute("files", lAllFiles);
 		model.addAttribute("accessMap", accessMap);
 		model.addAttribute("accessTypes", BinaryFileAccess.Type.values());
-		model.addAttribute("users", userService.getAllUsers());
+		List<User> users;
+		if (userService.getAllUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+			users = userService.getAllUsers();
+		} else {
+			users = new ArrayList<>();
+		}
+		model.addAttribute("users", users);
 		model.addAttribute("repos", RepositoryType.values());
 		model.addAttribute("userBucket", objectStorageService.getUserBucketName(requesterUser));
-		model.addAttribute("url", this.minioBrowserExternalUrl + "buckets/"
-				+ this.objectStorageService.getUserBucketName(requesterUser) + "/browse");
 		model.addAttribute("s3Server", minioBaseUrl);
 		return "binaryfiles/minio"; // Embebe la consola en un iframe
 	}
@@ -592,20 +778,20 @@ public class BinaryFileController {
 	public ResponseEntity<Resource> getBinaryMinio(@PathVariable("id") String fileId,
 			@RequestParam(value = "disposition", required = false) String disposition) {
 		try {
-			String requesterUser = webUtils.getUserId();
-			String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
+			final String requesterUser = webUtils.getUserId();
+			final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
 			String objectStoreAuthToken = null;
 			try {
 				objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
-			} catch (ObjectStoreLoginException e) {
+			} catch (final ObjectStoreLoginException e) {
 				log.error("Error loing with superuser in MinIO", e);
 				throw e;
 			}
 
-			String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
+			final String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
 					requesterUserToken, objectStoreAuthToken);
 
-			BinaryFile bFileFromBDC = this.binaryFileService.getFile(fileId);
+			final BinaryFile bFileFromBDC = this.binaryFileService.getFile(fileId);
 
 			String filePath = null;
 			if (null != bFileFromBDC) {
@@ -619,7 +805,7 @@ public class BinaryFileController {
 		} catch (final IOException e) {
 			log.error("Error downloading file", e);
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-		} catch (ObjectStoreLoginException e) {
+		} catch (final ObjectStoreLoginException e) {
 			log.error("Error authenticating with object store server", e);
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 		}
@@ -629,12 +815,12 @@ public class BinaryFileController {
 	@GetMapping(value = "/minio/authorization/{fileId}", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR, ROLE_DEVELOPER, ROLE_DATASCIENTIST, ROLE_SYS_ADMIN')")
 	public @ResponseBody ResponseEntity<List<BinaryFileAccessDTO>> getAuthorizationsMinio(@PathVariable String fileId) {
-		String objectPath = this.objectStorageService.decodeTemporalId(fileId);
+		final String objectPath = this.objectStorageService.decodeTemporalId(fileId);
 
 		try {
 			final List<BinaryFileAccessDTO> authorizationsDTO = new ArrayList<>();
 
-			List<BinaryFile> files = binaryFileService.getFileByPath(objectPath);
+			final List<BinaryFile> files = binaryFileService.getFileByPath(objectPath);
 			if (files != null && files.size() > 0) {// El fichero ha sido guardado en BD previamente
 				fileId = files.get(0).getId();
 
@@ -658,16 +844,16 @@ public class BinaryFileController {
 
 		try {
 
-			String requesterUser = webUtils.getUserId();
-			String objectPath = this.objectStorageService.decodeTemporalId(fileId);
+			final String requesterUser = webUtils.getUserId();
+			final String objectPath = this.objectStorageService.decodeTemporalId(fileId);
 
 			String persistedFileId;
 
-			List<BinaryFile> lBFiles = binaryFileService.getFileByPath(objectPath);
+			final List<BinaryFile> lBFiles = binaryFileService.getFileByPath(objectPath);
 			if (null != lBFiles && lBFiles.size() > 0) {
 				persistedFileId = lBFiles.get(0).getId();
 			} else {
-				BinaryFile bFile = this.objectStorageService.buildBinaryFile(requesterUser, objectPath);
+				final BinaryFile bFile = this.objectStorageService.buildBinaryFile(requesterUser, objectPath);
 				binaryFileService.createBinaryFile(bFile);
 				persistedFileId = binaryFileService.getFileByPath(objectPath).get(0).getId();
 			}
@@ -678,9 +864,9 @@ public class BinaryFileController {
 			final BinaryFileAccessDTO binaryFileAccessDTO = new BinaryFileAccessDTO(binaryFileAccessCreated);
 
 			// Crea la politica en MinIO
-			String objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
+			final String objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
 
-			String newUserToken = userTokenService.getToken(userService.getUser(user)).getToken();
+			final String newUserToken = userTokenService.getToken(userService.getUser(user)).getToken();
 
 			this.createPolicyInObjectStoreAndSetToUser(objectStoreAuthToken, objectPath, user, newUserToken,
 					BinaryFileAccess.Type.valueOf(accesstype));
@@ -701,7 +887,7 @@ public class BinaryFileController {
 	public @ResponseBody String deleteMinio(Model model, @PathVariable String fileId, RedirectAttributes ra) {
 		try {
 
-			BinaryFile bFileFromBDC = this.binaryFileService.getFile(fileId);
+			final BinaryFile bFileFromBDC = this.binaryFileService.getFile(fileId);
 
 			String filePath = null;
 			if (null != bFileFromBDC) {
@@ -710,11 +896,11 @@ public class BinaryFileController {
 				filePath = this.objectStorageService.decodeTemporalId(fileId);
 			}
 
-			String requesterUser = webUtils.getUserId();
-			String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
+			final String requesterUser = webUtils.getUserId();
+			final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
 
-			String objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
-			String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
+			final String objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
+			final String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
 					requesterUserToken, objectStoreAuthToken);
 
 			// Borrar el fichero en el Object Store
@@ -725,8 +911,8 @@ public class BinaryFileController {
 
 			// Borrar las politicas asociadas al fichero que pudieran existir (READ o WRITE
 			// al haber concedido permisos)
-			String policyReadName = "Allow_READ_" + filePath.replace('/', '_').replace('.', '_');
-			String policyWriteName = "Allow_WRITE_" + filePath.replace('/', '_').replace('.', '_');
+			final String policyReadName = "Allow_READ_" + filePath.replace('/', '_').replace('.', '_');
+			final String policyWriteName = "Allow_WRITE_" + filePath.replace('/', '_').replace('.', '_');
 
 			if (this.objectStorageService.existPolicy(objectStoreAuthToken, policyReadName)) {
 				this.objectStorageService.removePolicy(objectStoreAuthToken, policyReadName);
@@ -737,12 +923,12 @@ public class BinaryFileController {
 			}
 
 			// Borrar las asociaciaciones asociadas el fichero en BDC
-			List<BinaryFile> lFilesFromBDC = this.binaryFileService.getFileByPath(filePath);
+			final List<BinaryFile> lFilesFromBDC = this.binaryFileService.getFileByPath(filePath);
 			if (null != lFilesFromBDC && lFilesFromBDC.size() > 0) {
 				this.binaryFileService.deleteFile(lFilesFromBDC.get(0).getId());
 			}
 
-		} catch (ObjectStoreLoginException e) {
+		} catch (final ObjectStoreLoginException e) {
 			log.error("Error removing file", e);
 			webUtils.addRedirectException(e, ra);
 			return e.getMessage();
@@ -752,13 +938,13 @@ public class BinaryFileController {
 
 	/**
 	 * Crea la politica si no existe y la asignarla al usuario de Minio
-	 * 
+	 *
 	 */
 	private void createPolicyInObjectStoreAndSetToUser(String authToken, String pathToFile, String userToAllow,
 			String newUserToken, BinaryFileAccess.Type accessType)
 			throws ObjectStoreCreatePolicyException, ObjectStoreBucketCreateException, ObjectStoreCreateUserException {
 
-		String policyName = "Allow_" + accessType.name() + "_" + pathToFile.replace('/', '_').replace('.', '_');
+		final String policyName = "Allow_" + accessType.name() + "_" + pathToFile.replace('/', '_').replace('.', '_');
 
 		// Consulta si existe la politica y si no la crea
 		if (!this.objectStorageService.existPolicy(authToken, policyName)) { // La politica no existe, se crea
@@ -776,7 +962,8 @@ public class BinaryFileController {
 		}
 
 		// Comprueba si el usuario existe en MinIO y si no lo crea
-		boolean existsUserInObjectStore = this.objectStorageService.existUserInObjectStore(authToken, userToAllow);
+		final boolean existsUserInObjectStore = this.objectStorageService.existUserInObjectStore(authToken,
+				userToAllow);
 		if (!existsUserInObjectStore) { // Creates User
 			this.objectStorageService.createBucketForUser(userToAllow);
 			this.objectStorageService.createPolicyForBucketUser(authToken, userToAllow);
@@ -786,10 +973,10 @@ public class BinaryFileController {
 		// Asocia la politica al usuario --> Primero hay que recuperar las politicas que
 		// tiene asociadas y luego llamar al set-policy separandolas por comas en el
 		// pathparam
-		String[] currentPoliciesForUser = this.objectStorageService.getUserInObjectStore(authToken, userToAllow)
+		final String[] currentPoliciesForUser = this.objectStorageService.getUserInObjectStore(authToken, userToAllow)
 				.getPolicy();
 
-		List<String> lCurrentPoliciesForUser = new ArrayList<String>(Arrays.asList(currentPoliciesForUser));
+		final List<String> lCurrentPoliciesForUser = new ArrayList<String>(Arrays.asList(currentPoliciesForUser));
 		lCurrentPoliciesForUser.add(policyName);
 
 		this.objectStorageService.setPoliciesForUser(authToken, lCurrentPoliciesForUser, userToAllow);
@@ -805,7 +992,7 @@ public class BinaryFileController {
 
 			this.deletePolicyInObjectStore(id);
 
-			User requesterUser = userService.getUser(webUtils.getUserId());
+			final User requesterUser = userService.getUser(webUtils.getUserId());
 			binaryFileService.deleteBinaryFileAccess(id, requesterUser);
 
 			return new ResponseEntity<>("{\"status\" : \"ok\"}", HttpStatus.OK);
@@ -837,17 +1024,17 @@ public class BinaryFileController {
 				throw new BinarySizeException("The file size is larger than max allowed");
 			}
 
-			String requesterUser = webUtils.getUserId();
-			String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
+			final String requesterUser = webUtils.getUserId();
+			final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
 			String objectStoreAuthToken = null;
 			try {
 				objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
-			} catch (ObjectStoreLoginException e) {
+			} catch (final ObjectStoreLoginException e) {
 				log.error("Error loing with superuser in MinIO", e);
 				throw e;
 			}
 
-			String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
+			final String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
 					requesterUserToken, objectStoreAuthToken);
 
 			this.objectStorageService.uploadObject(userToken,
@@ -869,20 +1056,20 @@ public class BinaryFileController {
 			RedirectAttributes redirectAttributes) {
 		try {
 
-			String requesterUser = webUtils.getUserId();
-			String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
+			final String requesterUser = webUtils.getUserId();
+			final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
 			String objectStoreAuthToken = null;
 			try {
 				objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
-			} catch (ObjectStoreLoginException e) {
+			} catch (final ObjectStoreLoginException e) {
 				log.error("Error loing with superuser in MinIO", e);
 				throw e;
 			}
 
-			String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
+			final String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
 					requesterUserToken, objectStoreAuthToken);
 
-			BinaryFile bFileFromBDC = this.binaryFileService.getFile(fileId);
+			final BinaryFile bFileFromBDC = this.binaryFileService.getFile(fileId);
 
 			String filePath = null;
 			if (null != bFileFromBDC) {
@@ -890,7 +1077,7 @@ public class BinaryFileController {
 				binaryFileService.updateUpdateTime(fileId);
 			} else {
 				filePath = this.objectStorageService.decodeTemporalId(fileId);
-				List<BinaryFile> tempfile = this.binaryFileService.getFileByPath(filePath);
+				final List<BinaryFile> tempfile = this.binaryFileService.getFileByPath(filePath);
 				if (tempfile != null && tempfile.size() > 0) {
 					binaryFileService.updateUpdateTime(tempfile.get(0).getId());
 				}
@@ -920,21 +1107,22 @@ public class BinaryFileController {
 
 	private void deletePolicyInObjectStore(String authorizationId)
 			throws ObjectStoreLoginException, ObjectStoreCreatePolicyException {
-		BinaryFileAccess bFileAccess = binaryFileService.getAuthorizationById(authorizationId);
+		final BinaryFileAccess bFileAccess = binaryFileService.getAuthorizationById(authorizationId);
 
 		if (null != bFileAccess) {
-			String accessType = bFileAccess.getAccessType().name();
-			String pathToFile = bFileAccess.getBinaryFile().getPath();
-			String userToDeny = bFileAccess.getUser().getUserId();
+			final String accessType = bFileAccess.getAccessType().name();
+			final String pathToFile = bFileAccess.getBinaryFile().getPath();
+			final String userToDeny = bFileAccess.getUser().getUserId();
 
-			String objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
-			String[] currentPoliciesForUser = this.objectStorageService
+			final String objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
+			final String[] currentPoliciesForUser = this.objectStorageService
 					.getUserInObjectStore(objectStoreAuthToken, userToDeny).getPolicy();
 
-			String policyToDenyName = "Allow_" + accessType + "_" + pathToFile.replace('/', '_').replace('.', '_');
+			final String policyToDenyName = "Allow_" + accessType + "_"
+					+ pathToFile.replace('/', '_').replace('.', '_');
 
-			List<String> newPoliciesForUser = new ArrayList<String>();
-			for (String policy : currentPoliciesForUser) {
+			final List<String> newPoliciesForUser = new ArrayList<String>();
+			for (final String policy : currentPoliciesForUser) {
 				if (!policy.equals(policyToDenyName)) {
 					newPoliciesForUser.add(policy);
 				}
@@ -958,15 +1146,15 @@ public class BinaryFileController {
 
 			this.deletePolicyInObjectStore(id);
 
-			String objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
+			final String objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
 
-			BinaryFileAccess bFileAccess = binaryFileService.getAuthorizationById(id);
+			final BinaryFileAccess bFileAccess = binaryFileService.getAuthorizationById(id);
 
 			if (null != bFileAccess) {
-				String pathToFile = bFileAccess.getBinaryFile().getPath();
-				String userToModify = bFileAccess.getUser().getUserId();
+				final String pathToFile = bFileAccess.getBinaryFile().getPath();
+				final String userToModify = bFileAccess.getUser().getUserId();
 
-				String newUserToken = userTokenService.getToken(userService.getUser(userToModify)).getToken();
+				final String newUserToken = userTokenService.getToken(userService.getUser(userToModify)).getToken();
 				this.createPolicyInObjectStoreAndSetToUser(objectStoreAuthToken, pathToFile, userToModify, newUserToken,
 						BinaryFileAccess.Type.valueOf(accesstype));
 			}
@@ -991,9 +1179,9 @@ public class BinaryFileController {
 		// los usuarios que se creen pertenecerán a ese grupo
 		// Cuando se haga publico un fichero, se asociará la politicia al grupo
 		try {
-			String requesterUser = webUtils.getUserId();
+			final String requesterUser = webUtils.getUserId();
 
-			BinaryFile bFileFromBDC = this.binaryFileService.getFile(fileId);
+			final BinaryFile bFileFromBDC = this.binaryFileService.getFile(fileId);
 
 			boolean setPublic = false;
 			String filePath = null;
@@ -1011,7 +1199,7 @@ public class BinaryFileController {
 			} else {// Si el fichero no estaba en BDC es privado, lo pasamos a publico
 				filePath = this.objectStorageService.decodeTemporalId(fileId);
 				// Creates file as Public in BDC
-				BinaryFile bfile = this.objectStorageService.buildBinaryFile(requesterUser, filePath);
+				final BinaryFile bfile = this.objectStorageService.buildBinaryFile(requesterUser, filePath);
 				bfile.setPublic(true);
 				this.binaryFileService.createBinaryFile(bfile);
 				setPublic = true;
@@ -1020,7 +1208,7 @@ public class BinaryFileController {
 			String objectStoreAuthToken = null;
 			try {
 				objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
-			} catch (ObjectStoreLoginException e) {
+			} catch (final ObjectStoreLoginException e) {
 				log.error("Error loing with superuser in MinIO", e);
 				return "ko";
 			}
@@ -1031,7 +1219,7 @@ public class BinaryFileController {
 				this.setPrivateFile(objectStoreAuthToken, filePath);
 			}
 
-		} catch (ObjectStoreCreatePolicyException e) {
+		} catch (final ObjectStoreCreatePolicyException e) {
 			log.error("Error setting file to public", e);
 			return "ko";
 		}
@@ -1048,7 +1236,7 @@ public class BinaryFileController {
 
 	private void setPublicFile(String objectStoreAuthToken, String filePath) throws ObjectStoreCreatePolicyException {
 
-		String policyName = "Allow_PUBLIC_" + filePath.replace('/', '_').replace('.', '_');
+		final String policyName = "Allow_PUBLIC_" + filePath.replace('/', '_').replace('.', '_');
 
 		// Creates the policy
 		if (!this.objectStorageService.existPolicy(objectStoreAuthToken, policyName)) {
@@ -1063,7 +1251,7 @@ public class BinaryFileController {
 
 	private void setPrivateFile(String objectStoreAuthToken, String filePath) throws ObjectStoreCreatePolicyException {
 
-		String policyName = "Allow_PUBLIC_" + filePath.replace('/', '_').replace('.', '_');
+		final String policyName = "Allow_PUBLIC_" + filePath.replace('/', '_').replace('.', '_');
 
 		// Removes the policy
 		if (this.objectStorageService.existPolicy(objectStoreAuthToken, policyName)) {
@@ -1090,19 +1278,32 @@ public class BinaryFileController {
 		final List<BinaryFile> filteredList = list.stream()
 				.filter(bf -> !bf.getUser().getUserId().equals(webUtils.getUserId())).collect(Collectors.toList());
 		filteredList.forEach(bf -> bf.getFileAccesses().forEach(bfa -> {
-			if (bfa.getUser().getUserId().equals(webUtils.getUserId()))
+			if (bfa.getUser().getUserId().equals(webUtils.getUserId())) {
 				accessMap.put(bf.getId(), bfa.getAccessType().name());
+			}
 		}));
 		model.addAttribute("files", list);
 		model.addAttribute("accessMap", accessMap);
 		model.addAttribute("accessTypes", BinaryFileAccess.Type.values());
-		model.addAttribute("users", userService.getAllUsers());
+		List<User> users;
+		if (userService.getAllUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+			users = userService.getAllUsers();
+		} else {
+			users = new ArrayList<>();
+		}
+		model.addAttribute("users", users);
 		model.addAttribute("repos", RepositoryType.values());
 
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
 			httpSession.removeAttribute(APP_ID);
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
 		}
 
 		return "binaryfiles/gcp";
@@ -1114,6 +1315,7 @@ public class BinaryFileController {
 			@RequestParam(value = "metadata", required = false) String metadata,
 			@RequestParam(value = "repository", required = false) RepositoryType repository,
 			@RequestParam(value = "appID", required = false) String appID,
+			@RequestParam(value = "appWizardID", required = false) String appWizardID,
 			@RequestParam(value = "filePath", required = false) String filePath,
 			RedirectAttributes redirectAttributes) {
 
@@ -1139,6 +1341,11 @@ public class BinaryFileController {
 				httpSession.setAttribute("resourceIdentificationAdded", file.getOriginalFilename());
 				return REDIRECT_PROJECT_SHOW + appID;
 			}
+			if (appWizardID != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.BINARYFILE.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", file.getOriginalFilename());
+				return REDIRECT_PROJECT_WIZARD;
+			}
 
 			return REDIRECT_GCP_FILES_LIST;
 
@@ -1150,6 +1357,12 @@ public class BinaryFileController {
 			if (projectId != null) {
 				httpSession.removeAttribute(APP_ID);
 				return REDIRECT_PROJECT_SHOW + projectId.toString();
+			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				return REDIRECT_PROJECT_WIZARD;
 			}
 
 			return REDIRECT_GCP_FILES_LIST;
@@ -1202,7 +1415,7 @@ public class BinaryFileController {
 		try {
 			if (binaryFileService.isUserOwner(fileId, userService.getUser(webUtils.getUserId()))) {
 
-				List<ODBinaryFilesDataset> bfilesDatasetList = binaryFilesDatasetService
+				final List<ODBinaryFilesDataset> bfilesDatasetList = binaryFilesDatasetService
 						.getBinaryFilesByFilesId(fileId);
 				if (bfilesDatasetList == null || bfilesDatasetList.isEmpty()) {
 					binaryFactory.getInstance(RepositoryType.GCP).removeBinary(fileId);
@@ -1215,7 +1428,7 @@ public class BinaryFileController {
 		} catch (final RuntimeException e) {
 			webUtils.addRedirectException(e, ra);
 			return e.getMessage();
-		} catch (BinaryRepositoryException ex) {
+		} catch (final BinaryRepositoryException ex) {
 			webUtils.addRedirectException(ex, ra);
 			return ex.getMessage();
 		}
@@ -1227,8 +1440,9 @@ public class BinaryFileController {
 			@RequestParam(value = "metadata", required = false) String metadata, @RequestParam("fileId") String fileId,
 			RedirectAttributes redirectAttributes) {
 		try {
-			if (file.getSize() > webUtils.getMaxFileSizeAllowed().longValue())
+			if (file.getSize() > webUtils.getMaxFileSizeAllowed().longValue()) {
 				throw new BinarySizeException("The file size is larger than max allowed");
+			}
 			binaryFactory.getInstance(RepositoryType.GCP).updateBinary(fileId, file, metadata);
 			return REDIRECT_GCP_FILES_LIST;
 
@@ -1243,10 +1457,11 @@ public class BinaryFileController {
 	@GetMapping("/gcp/metadata/{fileId}")
 	@ResponseBody
 	public String getMetadataGcp(@PathVariable String fileId) {
-		if (binaryFileService.hasUserPermissionRead(fileId, userService.getUser(webUtils.getUserId())))
+		if (binaryFileService.hasUserPermissionRead(fileId, userService.getUser(webUtils.getUserId()))) {
 			return binaryFileService.getFile(fileId).getMetadata();
-		else
+		} else {
 			return "forbidden";
+		}
 
 	}
 

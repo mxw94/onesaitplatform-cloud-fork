@@ -1,0 +1,363 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<div class="container">
+	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<div th:if="${modeType == 'compare'}">
+		<div class="main-data">
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-plus font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.apis}">0</span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newApis}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-cog font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.newDeveloping}"></span>
+								</h3>
+								<span class="control-label"
+									th:text="#{documentation.tabs.compare.newdeveloping}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-file-code-o font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.newCreated}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.compare.newCreated}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-lock font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.newDeprecated}"></span>
+								</h3>
+								<span class="control-label"
+									th:text="#{documentation.tabs.compare.newDeprecated}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-globe font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.newPublished}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.published}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+		</div>
+	</div>
+	<div th:unless="${modeType == 'compare'}">
+		<div class="main-data">
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-calculator font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.count}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-plus font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.newAPIs}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-cog font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.inDevelop}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.inDevelopment }"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-file-code-o font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.created}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.created}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-lock font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.deprecated}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.deprecated}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-globe font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text="${APIs.published}"></span>
+								</h3>
+								<span class="control-label" th:text="#{documentation.tabs.published}"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+		</div>
+
+
+
+		<div class="boxes-data">
+			<div class="panel panel-default">
+				<div th:text="#{documentation.tabs.API.userNumber}" class="panel-heading">
+				</div>
+
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(APIs.newApiIdentification)}"
+					class="boxes-no-data">No entries</div>
+				<div th:if="${ not #lists.isEmpty(APIs.newApiIdentification)}" class="boxes-data-info-box">
+					<table class="table table-bordered">
+						<tbody th:each="p : ${APIs.newApiIdentification}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" style="" th:text="${p.identification}"></td>
+								<td class="boxes-table-td" th:text="${p.count}"></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div>
+		<h5>APIs</h5>
+
+		<div class="each-main" th:id="'each-main-APIs-' + ${api.id}" th:each="api :  ${APIs.apiDataDTO}">
+			<h6 th:text="${api.identification}"></h6>
+			<div>
+				<div class="each-general-data">
+					<h6 th:text="#{documentation.tabs.generalData}"></h6>
+					<div>
+						<form>
+							<div>
+								<label th:text="#{documentation.tabs.description}"></label>
+								<div>
+									<textarea style="margin-bottom: 1rem" type="text" readonly
+										class="formSelects formSelects selectpicker form-control accessLevel"
+										th:text="${api.description}">
+                					</textarea>
+								</div>
+							</div>
+							<div class="each-general-inputs">
+								<div>
+									<label th:text="#{documentation.tabs.owner}"></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${api.owner}" />
+									</div>
+								</div>
+
+								<div>
+									<label th:text="#{documentation.tabs.initDate}"></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${api.createdAt}" />
+									</div>
+								</div>
+								<div>
+									<label th:text="#{documentation.tabs.modification}"></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${api.updatedAt}" />
+									</div>
+								</div>
+								<div>
+									<label th:text="#{documentation.tabs.status}"></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="#{${'documentation.tabs.' + api.status}}" />
+									</div>
+								</div>
+								<div>
+									<label th:text="#{documentation.tabs.API.actualState }"></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${api.daysInStatus}" />
+									</div>
+								</div>
+								<div>
+									<label th:text="#{documentation.tabs.API.type }"></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="#{${'documentation.tabs.' + api.type}}" />
+									</div>
+								</div>
+								<div th:if="${api.type == 'INTERNAL_ONTOLOGY'}">
+									<label th:text="#{documentation.tabs.ontology}"></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${api.ontology}" />
+									</div>
+								</div>
+								<div th:if="${api.type != 'INTERNAL_ONTOLOGY'}">
+									<label>Url</label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${api.serviceUrl}" />
+									</div>
+								</div>
+								<div>
+									<label th:text="#{documentation.tabs.API.operationsDone }"></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${api.operationsDone}" />
+									</div>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+			<div class="boxes-data">
+
+				<div class="panel panel-default">
+					<div th:text="#{documentation.tabs.entities.autoricedUsers}" class="panel-heading">
+					</div>
+
+					<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(api.authoricedUsers)}"
+						class="boxes-no-data"></div>
+					<div th:if="${ not #lists.isEmpty(api.authoricedUsers)}" class="boxes-data-info-box">
+						<table class="table table-bordered">
+							<tbody th:each="p : ${api.authoricedUsers}">
+								<tr class="boxes-table-tr">
+									<td class="boxes-table-td" th:text="${p}"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>
+</script>

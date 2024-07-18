@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,63 +14,42 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "ONTOLOGY_PRESTO_DATASOURCE")
 public class OntologyPrestoDatasource extends OPResource {
 
 	/**
-	 * 
+	 *
 	 */
 	private static final long serialVersionUID = 1L;
 
 	public enum PrestoDatasourceType {
-		ACCUMULO ("accumulo"), 
-		BIGQUERY ("bigquery"), 
-		BLACKHOLE ("blackhole"), 
-		CASSANDRA ("cassandra"), 
-		CLICKHOUSE ("clickhouse"), 
-		DELTA_LAKE ("delta"), 
-		DRUID ("druid"), 
-		ELASTICSEARCH ("elasticsearch"), 
-		HIVE ("hive-hadoop2"),
-		HUDI ("hudi"),
-		ICEBERG ("iceberg"),
-		JMX ("jmx"),
-		KAFKA ("kafka"),
-		KUDU ("kudu"),
-		LARK_SHEETS ("lark-sheets"),
-		LOCAL_FILE ("localfile"),
-		MEMORY ("memory"),
-		MONGODB ("mongodb"),
-		MYSQL ("mysql"),
-		ORACLE ("oracle"),
-		APACHE_PINOT ("pinot"),
-		POSTGRESQL ("postgresql"),
-		PROMETHEUS ("prometheus"),
-		REDIS ("redis"),
-		REDSHIFT ("redshift"),
-		SQL_SERVER ("sqlserver"),
-		THRIFT ("presto-thrift"),
-		TPCDS ("tpcds"),
-		TPCH ("tpch");
-		
+		ACCUMULO("accumulo"), BIGQUERY("bigquery"), BLACKHOLE("blackhole"), CASSANDRA("cassandra"),
+		CLICKHOUSE("clickhouse"), DELTA_LAKE("delta"), DRUID("druid"), ELASTICSEARCH("elasticsearch"),
+		HIVE("hive-hadoop2"), HUDI("hudi"), ICEBERG("iceberg"), JMX("jmx"), KAFKA("kafka"), KUDU("kudu"),
+		LARK_SHEETS("lark-sheets"), LOCAL_FILE("localfile"), MEMORY("memory"), MONGODB("mongodb"), MYSQL("mysql"),
+		ORACLE("oracle"), APACHE_PINOT("pinot"), POSTGRESQL("postgresql"), PROMETHEUS("prometheus"), REDIS("redis"),
+		REDSHIFT("redshift"), SQL_SERVER("sqlserver"), THRIFT("presto-thrift"), TPCDS("tpcds"), TPCH("tpch");
+
 		@Getter
 		private final String prestoDatasourceType;
 
@@ -85,10 +64,10 @@ public class OntologyPrestoDatasource extends OPResource {
 	@NotNull
 	@Enumerated(EnumType.STRING)
 	private PrestoDatasourceType type;
-	
-	@Column(name = "PUBLIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+
+	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	@Getter
 	@Setter

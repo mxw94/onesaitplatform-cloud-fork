@@ -19,6 +19,8 @@
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
+		<meta name="_csrf" th:content="${_csrf.token}"/>
+		<meta name="_csrf_header"  th:content="${_csrf.headerName}"/>
 		<title th:text="#{name.app}"/>
 
 		<!-- STYLE SHEETS -->
@@ -44,14 +46,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -62,7 +64,6 @@
 				<div id="searchFilter" class="row">
 					<!-- SEARCH FORM -->
 					<form id="form_api" action="list.html" th:action="@{/apimanager/list}" class="" role="form" method="get">
-						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 						<div class="col-md-3 col-sm-4 col-xs-12">
 							<div class="input-icon">
 								<i class="icon-search font-grey-mint"></i>
@@ -134,8 +135,6 @@
 									<a href="" class="fullscreen" data-original-title="" title=""> </a>
 								</div>
 								<div class="pull-right btn-title-group">
-										<span class="btn color-blue" data-container="body" data-placement="bottom" onclick="$('#statefilter').toggleClass('hide');turnFirstOptionToGrey();" style="padding:0"><i class="icon-filter"></i></span>
-										<span id="statefilter" class="hide" style="display:inline-block" > </span>
 										<span class="separator"></span>
 										<button th:if="${graviteeOn}" sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" id="graviteeIM" type="button" class="btn btn-outline blue dialog btn-no-border" th:attr="onclick='javascript:recreateIM();'" style="margin-left:15px"><span th:text="#{apimanager.gravitee.recreate.im}"> IM </span></button>
 										<button id="tokenBtn" type="button" class="btn btn-outline blue dialog btn-no-border" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/token/list|} + '\');'" style="margin-left:15px"><span th:text="#{apimanager.usertoken}"> Token </span></button>
@@ -176,121 +175,6 @@
 														</tr>
 
 													</thead>
-													<tbody th:remove="all-but-first">
-														<tr th:each="api : ${apis}" pages:paginate="10">
-															<!-- ID -->
-															<td class="text-left no-wrap text-truncate-md" th:text="${api.id}"></td>
-															<!-- IMAGE -->
-															<td class="text-left no-wrap">
-																<img class="img-responsive thumbnail" style="max-width: 125px; margin-bottom: 0px;" th:if="${not #lists.isEmpty(api.image)}" th:src="@{${api.id} + '/getImage'}" />
-																<img class="img-responsive thumbnail" style="max-width: 125px; margin-bottom: 0px;" th:if="${#lists.isEmpty(api.image)}" th:src="@{/img/API.png}" />
-															</td>
-															<!-- IDENTIFICATION - VERSION -->
-															<td class="text-left no-wrap" th:text="${api.identification} + ' - V' + ${api.numversion}"></td>
-															<!-- OWNER -->
-															<td class="text-left no-wrap " th:text="${api.user.userId}"></td>
-															<!-- DESCRIPTION -->
-															<td class="text-left no-wrap text-truncate-md" th:text="${api.description}"></td>
-															<!-- PUBLIC -->
-															<td class="text-left" th:if="${api.public}"><span th:text="1" style="display:none" ></span><i class="badge badge-empty-success"></i><span th:text="' '+#{gen.public}" style="color: #2E6B33;"></span></td>
-															<td class="text-left" th:if="${!api.public}"><span th:text="0" style="display:none" ></span><i class="badge badge-empty-error"></i><span th:text="' '+#{gen.private}" style="color: #A73535;"></span></td>
-															<!-- STATE -->
-															<td class="text-left no-wrap " th:text="#{apimanager.state.__${api.state}__}"></td>
-															<!-- DATE -->
-															<td class="text-left" th:if="${api.createdAt!=null}"><span th:text="${#dates.format(api.createdAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(api.createdAt,'dd/MM/yyyy')}" ></span></td>
-															<td class="text-left" th:if="${api.createdAt==null}" th:text="'---'"></td>
-															<!-- UPDATE -->
-															<td class="text-left" th:if="${api.updatedAt!=null}"><span th:text="${#dates.format(api.updatedAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(api.updatedAt,'dd/MM/yyyy')}" ></span></td>
-															<td class="text-left" th:if="${api.updatedAt==null}" th:text="'---'"></td>
-															<!-- OPTIONS -->
-															<td class="icon text-center" style="white-space: nowrap">
-																<div class="grupo-iconos">
-																<!-- VIEW -->
-																<span th:title="#{gen.view}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{gen.view}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/show/${api.id}/|} + '\');'"><i class="la la-eye font-hg"></i></span>
-
-																<!-- EDIT -->
-
-																<span th:if="!(${api.graviteeId} AND ${graviteeOn}) AND (((${#authentication.name} == ${api.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')) AND (${api.state.name() == 'CREATED'} OR ${api.state.name() == 'DEVELOPMENT'} OR ${api.state.name() == 'PUBLISHED'}))"  class="btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body" data-placement="bottom" th:title="#{gen.edit}" th:data-original-title="#{gen.edit}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/update/${api.id}/|} + '\');'"><i class="icon-edit"></i></span>
-																<span th:if="!(${api.graviteeId} AND ${graviteeOn}) AND !((((${#authentication.name} == ${api.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')) AND (${api.state.name() == 'CREATED'} OR ${api.state.name() == 'DEVELOPMENT'} OR ${api.state.name() == 'PUBLISHED'})))" disabled  class="btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body" data-placement="bottom" th:title="#{gen.edit}" th:data-original-title="#{gen.edit}"><i class="icon-edit"></i></span>
-
-																<!-- GRAVITEE IO-->
-																<span th:if="${api.graviteeId} AND ${!api.isSync}" th:title="#{apimanager.gravitee.sync}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{apimanager.gravitee.sync}" th:attr="onclick='javascript:deployGraviteeAPI(\'' + ${api.id} + '\');'"><i class="la la-sync"></i></span>
-																
-																<span th:if="${api.graviteeId} AND ${graviteeOn}" class="dropdown">
-																	<span   class="btn btn-xs btn-no-border color-blue icon-on-table tooltips"   th:title="#{apimanager.gravitee}" th:data-original-title="#{apimanager.gravitee}" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-gravitee"></i></span>
-																	<!--<i class="icon-gravitee dropdown-toggle" data-toggle="dropdown"></i><span class="span-title-three-dots-icons" th:text="#{apimanager.gravitee}" > Gravitee Stats</span>
-																	<a href="#" class="dropdown-toggle" data-toggle="dropdown">
-																		<img style="width:22px" th:src="@{/static/images/graviteeio.png}"></img>
-																	</a>-->
-																	<ul class="dropdown-menu dropdown-menu-table download-menu" >
-																		<li><a th:href="@{|/apimanager/gravitee/${api.id}?iframe=analytics|}">Analytics</a></li>
-																		<li><a th:href="@{|/apimanager/gravitee/${api.id}?iframe=policies|}">Policies</a></li>
-																		<li><a target="_blank" th:href="${graviteeUI}">Gravitee UI</a></li>
-																	</ul>
-																	<span aria-hidden="true" class="stretchy-nav-bg"></span>
-																</span>
-
-																<span class="dropdown">
-																	<span class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>
-																	<ul class="dropdown-menu dropdown-menu-table download-menu">
-
-																		<li th:if="${api.graviteeId} AND ${graviteeOn}">
-																			<span th:if="(((${#authentication.name} == ${api.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')) AND (${api.state.name() == 'CREATED'} OR ${api.state.name() == 'DEVELOPMENT'} OR ${api.state.name() == 'PUBLISHED'}))"  class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:title="#{gen.edit}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/update/${api.id}/|} + '\');'"><i class="icon-edit"></i><span class="span-title-three-dots-icons" th:title="#{gen.edit}">Edit</span></span>
-
-																		</li>
-
-																		<li>
-																			<!-- CLONE -->
-																			<span th:if="(((${#authentication.name} == ${api.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')) AND (${api.state.name() == 'CREATED'} OR ${api.state.name() == 'DEVELOPMENT'} OR ${api.state.name() == 'PUBLISHED'}))"  class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:attr="onclick='javascript:cloneApi(\'' + ${api.id} + '\', \'' + ${api.identification} + '\');'"><i class="icon-clone"></i><span class="span-title-three-dots-icons" th:title="#{gen.clone}">Clone</span></span>
-																			</span>
-																		</li>
-																		<li>
-																			<!-- JAVASCRIPT CLIENT-->
-																			<span class="btn btn-xs btn-no-border btn-circle btn-outline btn-client-gen" data-container="body" data-placement="bottom" ><i class="icon-generate-js"></i><span class="span-title-three-dots-icons" th:text="#{apimanager.client-js}" >Generate JS client</span>
-																			</span>
-																		</li>
-																		<li>
-																			<!-- SWAGGER UI -->
-																			<span th:if="(${api.state.name() != 'DELETED'})" title="SWAGGER" class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/invoke/${api.id}/|} + '\');'"><i class="icon-swagger"></i><span class="span-title-three-dots-icons" th:text="#{apimanager.swagger}" >Swagger</span></span>
-																		</li>
-																		<li>
-																			<!-- SWAGGER EDITOR -->
-																			<span th:if="(${api.state.name() != 'DELETED'})" class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" title="SWAGGER EDITOR" th:attr="onclick='javascript:navigateWindow(\'https://editor.swagger.io/?url=' + @{|${apiServices}v${api.numversion}/${api.identification}/swagger.json|} + '\');'"><i class="icon-swagger-edition"></i><span class="span-title-three-dots-icons" th:text="#{apimanager.swagger.editor}" >Swagger Editor</span></span>
-																		</li>
-																		<li>
-																			<!-- DEVELOPMENT -->
-			                              									<span th:if="(((${#authentication.name} == ${api.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')) AND (${api.state.name() == 'CREATED'}))" class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/updateState/${api.id}/DEVELOPMENT|} + '\');'"><i class="icon-developer"></i><span class="span-title-three-dots-icons" th:text="#{apimanager.state.action.DEVELOPMENT}" >Development</span></span>
-			                              								</li>
-			                              								<li>
-			                              									<!-- PUBLISH -->
-																			<span th:if="(((${#authentication.name} == ${api.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')) AND (${api.state.name() == 'CREATED'} OR ${api.state.name() == 'DEVELOPMENT'}))" class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/updateState/${api.id}/PUBLISHED|} + '\');'"><i class="icon-upload"></i><span class="span-title-three-dots-icons" th:text="#{apimanager.state.action.PUBLISH}" >Publish</span></span>
-																		</li>
-																		<li>
-																			<!-- DEPRECATE -->
-			                              									<span th:if="(((${#authentication.name} == ${api.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')) AND (${api.state.name() == 'PUBLISHED'}))" class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/updateState/${api.id}/DEPRECATED|} + '\');'"> <i class="icon-disable"></i><span class="span-title-three-dots-icons" th:text="#{apimanager.state.action.DEPRECATE}" >Deprecate</span></span>
-			                              								</li>
-			                              								<li>
-			                              									<!-- DELETE -->
-			                              									<span th:if="(((${#authentication.name} == ${api.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')) AND (${api.state.name() == 'DEPRECATED'}))" class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/updateState/${api.id}/DELETED|} + '\');'"> <i class="icon-eraser"></i><span class="span-title-three-dots-icons" th:text="#{apimanager.state.action.DELETE}" >Delete</span></span>
-			                              								</li>
-			                              								<li>
-			                              									<!-- CREATE -->
-			                              									<span th:if="(((${#authentication.name} == ${api.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')) AND ((${api.state.name() == 'DEPRECATED'}) OR (${api.state.name() == 'DELETED'})))" class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:attr="onclick='javascript:navigateUrl(\'' + @{|/apimanager/updateState/${api.id}/CREATED|} + '\');'"> <i class="icon-reload"></i><span class="span-title-three-dots-icons" th:text="#{apimanager.state.action.CREATE}" >Create</span></span>
-			                              								</li>
-			                              								<li>
-																			<!-- DELETE API-->
-																			<span th:if="${#authentication.name} == ${api.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom" th:attr="onclick='deleteApi(\'' + ${api.id} + '\');'"><i class="icon-delete"></i>  <span class="span-title-three-dots-icons" th:text="#{gen.deleteBtn}" >DELETE</span></span>
-																		</li>
-																		<li>
-																			<!-- CACHE -->
-																			<span th:if="${api.apicachetimeout}!=null AND (${#authentication.name} == ${api.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom" th:attr="onclick='clearApiCache(\'' + ${api.identification} + '\',\'' + ${api.numversion} + '\');'"><i class="icon-restapi"></i><span class="span-title-three-dots-icons" th:text="#{gen.clearCacheBtn}" >Clear API Cache</span></span>
-																		</li>
-																	</ul>
-																</span>
-															</div>
-															</td>
-														</tr>
-													</tbody>
 												</table>
 
 												<!-- TABLE COLUMNS CONTAINER SHOW/HIDE -->
@@ -432,7 +316,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -449,6 +333,8 @@
 	<script th:src="@{/static/vendor/modernizr.js}"></script>
 	<script th:src="@{/static/js/pages/apiList.js}"></script>
 	<script th:src="@{/static/vendor/json/mountable.min.js}" type="text/javascript"></script>
+	<script th:src="@{/static/vendor/moment/v2.18.1/moment.min.js}"></script>
+	
 
 	<script th:inline="javascript">
 
@@ -459,8 +345,35 @@
 	var deleteUrl =  [[@{/apimanager}]];
 	var apis = [[${apis}]]
 	var endpoint = /*[[${endpointBase}]]*/;
+	var  Rute = [[@{/apimanager/}]];
+	var image = [[@{/img/API.png}]];
+	var public = [[#{gen.public}]];
+	var titleClone  = [[#{gen.clone}]];
+	var deleteApiTittle = [[#{gen.deleteBtn}]];
+	var clearCacheApi = [[#{gen.clearCacheBtn}]];
+	var private = [[#{gen.private}]];
+	var userlogin = [[${userlogin}]];
+	var userRole = [[${userRole}]];
+	var graviteeUI = [[${graviteeUI}]];
+	var graviteeOnValue = [[${graviteeOn}]];
+	var view = [[#{gen.view}]];
+	var edit = [[#{gen.edit}]];
+	var graviteeSync = [[#{apimanager.gravitee.sync}]];
+	var gravitee = [[#{apimanager.gravitee}]]; 
+	var developmentTitle = [[#{apimanager.state.action.DEVELOPMENT}]];
+	var publishTitle = [[#{apimanager.state.action.PUBLISH}]];
+	var deprecatedTitle = [[#{apimanager.state.action.DEPRECATE}]];
+	var deletedTitle = [[#{apimanager.state.action.DELETE}]];
+	var createdTitle = [[#{apimanager.state.action.CREATE}]];
+	var swaggerEditor = [[#{apimanager.swagger.editor}]];
+	var viewApisConfUrl = [[@{|/apimanager/show/|}]];
+	var editApisConfUrl = [[@{|/apimanager/update/|}]];
+	var swaggerUIApisConfUrl = [[@{|/apimanager/invoke/|}]];
+	var updateStateApisConfUrl = [[@{|/apimanager/updateState/|}]];
+	var swaggerEditorApisConfUrl = [[@{|${apiServices}|}]];
 
-
+	var titleSwagger = [[#{apimanager.swagger}]];
+	var titleClientJS = [[#{apimanager.client-js}]];
 	//GET SEARCH DATA
 	apiId ? $('#apiId').val(apiId) : apiId = '';
 	userparam ? $('#user').val(userparam) : userparam = '';
@@ -631,7 +544,7 @@
 						$.ajax({
 						    url: endpoint + 'services/management/apis/cache/clean',
 						    beforeSend: function (xhr) {
-						        xhr.setRequestHeader ("X-OP-APIKey", /*[[${session.oauthToken}]]*/);
+						        xhr.setRequestHeader ("X-OP-APIKey", /*[[${userToken_X_Op_Aapikey}]]*/);
 						    },
 			                headers: {
 								[csrf_header]: csrf_value,
@@ -675,11 +588,12 @@
 					action: function(){
 						var csrf_value = $("meta[name='_csrf']").attr("content");
 						var csrf_header = $("meta[name='_csrf_header']").attr("content");
+						
 						console.log("clean cache" + idApi + "-" + numversion);
 						$.ajax({
 						    url: endpoint + 'services/management/apis/cache/clean/' + idApi + '/' + numversion,
 						    beforeSend: function (xhr) {
-						        xhr.setRequestHeader ("X-OP-APIKey", /*[[${session.oauthToken}]]*/);
+						        xhr.setRequestHeader ("X-OP-APIKey", /*[[${userToken_X_Op_Aapikey}]]*/);
 						    },
 			                headers: {
 								[csrf_header]: csrf_value
@@ -823,27 +737,319 @@
 		});
 
 		// SEARCH FORM
-		$('#search_api').on('click',function(){ $('#form_api')[0].submit(); });
+		$('#search_api').on('click',function(){ 
+			
+    var filters = {
+        apiIdFilter: $('#apiId').val(),
+		ownerFilter: $('#user').val(),
+		stateFilter: $('#state').val(),
+        start: $('#apis').DataTable().page.info().start,
+        length:  $('#apis').DataTable().page.info().length,
+        draw: $('#apis').DataTable().ajax.params().draw + 1  ,
+        orderColumnIndex: $('#apis').DataTable().ajax.params().order[0].column,
+        orderDir: $('#apis').DataTable().ajax.params().order[0].dir
+    };
+    
+    $.ajax({
+        url: "/controlpanel/apimanager/paginated/listApis",
+        type: "POST",
+        data: filters,
+        success: function(response) {
+      
+       $('#apis').DataTable().clear().rows.add(response.aaData).draw();
+        
+        },
+        error: function(xhr, status, error) {
+            // Manejar errores
+            console.error(error);
+        }
+    });
+});
+		
+		
 
 		//Stretchy
 	   loadStretchy();
 
-	   $('.btn-client-gen').each(function() {
-			$(this).on('click', function (e) {
+	  $(document).on('click', '.btn-client-gen', function(e) {
 				e.preventDefault();
 				var id = $(this).data('id');
 				resetTable();
 				$("#clientGenModal").modal('show');
 			});
-		});
+		
 
 	   $('.btn-generate').off().on('click', function(e){
 		   generateClientRequest();
 	   })
 	   
-		var oTable = $('#apis').DataTable({
-	      "bAutoWidth": false
-	      });
+	       oTable = $('#apis').DataTable({
+			       
+			"bAutoWidth": false,
+			"processing": true,
+		    "serverSide": true,
+		    "lengthChange": false,
+		    
+		    "ajax": {
+	              "url": "/controlpanel/apimanager/paginated/listApis",
+	              "type": "POST",
+	              "data": function ( d ) {
+			            d.apiIdFilter = $('#apiId').val();
+			            d.ownerFilter = $('#user').val();
+			            d.stateFilter = $('#state').val();
+			           
+			        }
+			    },
+				          
+	          "columns": [
+	                { "data": "id" , "name": "id"},
+                    { "data": "image", "name": "image" },
+                    { "data": "identification", "name": "identification" },
+                    { "data": "user.userId", "name": "user" },
+                    { "data": "description", "name": "description"},
+                    { "data": "public", "name": "isPublic" },
+                    { "data": "state", "name": "state" },
+                    { "data": "createdAt", "name": "createdAt" },
+                    { "data": "updatedAt", "name": "updatedAt" }               
+                ],
+		    
+		     columnDefs:[
+               
+			                {targets:0, render:function(data, type, row){
+
+							return '<div class="text-left no-wrap text-truncate-md" ><td >'+data+'</td></div>'
+
+					        }},
+					        {targets:1, "orderable": false, render:function(data, type, row){
+								if(data != null && data != ""){
+								return '<div class="text-left no-wrap text-truncate-md" ><img class="img-responsive thumbnail" style="max-width: 125px; max-height: 70px; object-fit: contain; margin-bottom: 1px;" src="'+Rute+row.id+'/getImage" /></div>'
+							} else{	
+								return '<div class="text-left no-wrap text-truncate-md" ><img class="img-responsive thumbnail" style="max-width: 125px; max-height: 70px; margin-bottom: 1px;" src="'+image+'" /></div>'
+							}
+							
+					        }},
+					       
+					       	{targets:2, render:function(data, type, row){
+								
+							return '<div class="text-left no-wrap internalId " ><td >'+data + ' - V' + row.numversion +'</td></div>'
+												
+					        }},
+					        {targets:3, render:function(data, type, row){
+
+							return '<div class="text-left no-wrap " ><td >'+data+'</td></div>'
+
+					        }},
+					        
+					         {targets:4, render:function(data, type, row){
+
+							return '<div class="text-left no-wrap text-truncate-md" ><td >'+data+'</td></div>'
+
+					        }},
+					        {targets:5, render:function(data, type, row){
+
+							if (data == true){
+            					 return '<i class="text-left" ><span text="1" style="display:none" ></span><i class="badge badge-empty-success"> </i><span style="color: #2E6B33;"></span><td >'+"  "+public +'</td>';
+           
+          						}else{ 
+								return '<i class="text-left" ><span text="0" style="display:none" ></span><i class="badge badge-empty-error"> </i><span style="color:  #A73535;">'+"  "+private +'</span>';}
+											
+
+					        }},
+			
+					        {targets:6, render:function(data, type, row){
+								var state = data.charAt(0).toUpperCase() + data.slice(1).toLowerCase()
+								return '<div class="text-left no-wrap " ><td >'+state+'</td></div>'
+									
+					        }},
+					         
+					         {targets:[7,8], render:function(data, type, row){
+								 if(data != null){
+									
+									 return '<div class="text-left"><td>'+moment(data).format('DD/MM/YYYY')+'</td></div>'
+								 }else {
+									 return '<div class="text-left"><td > --- </td></div>'
+								 }
+					        	
+					        }},
+ 
+					        {targets:9, render:function(data, type, row){
+
+								
+								apisTable= "";
+								
+								apisTable= apisTable + '<div class="grupo-iconos text-center" style="white-space: nowrap"> ';
+									
+								//<!-- VIEW -->	
+							
+									apisTable = apisTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+view+'" onclick="javascript:navigateUrl(\'' +viewApisConfUrl + row.id+ '\');" ><i class="la la-eye font-hg"></i></a>';					
+								
+								
+								//<!-- EDIT -->//  
+								if(!(row.graviteeId && graviteeOnValue) && (userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) && (row.state == "CREATED" || row.state == "DEVELOPMENT" || row.state == "PUBLISHED" )){	
+									apisTable = apisTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+edit+'" onclick="javascript:navigateUrl(\'' +editApisConfUrl + row.id+ '\');" ><i class="icon-edit"></i></a> ';					
+								} 
+								if(!(row.graviteeId && graviteeOnValue) && !((userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) && (row.state == "CREATED" || row.state == "DEVELOPMENT" || row.state == "PUBLISHED" ))){	
+								 
+									apisTable = apisTable + ' <a  disabled="true" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+edit+'"><i class="icon-edit"></i></a> ';
+								}
+								
+								
+							   //<!-- GRAVITEE IO-->
+								if(row.graviteeId && !row.isSync){	
+									apisTable = apisTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+graviteeSync+'" onclick="javascript:deployGraviteeAPI(\'' + row.id+ '\');" ><i class="la la-sync"></i></a> ';					
+								}
+								//	<!-- GRAVITEE dropdown -->
+								if(row.graviteeId && graviteeOnValue){	
+									apisTable = apisTable + '<span class="dropdown">'+
+											'<span   class="btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-gravitee"></i></span>'+
+											'<ul class="dropdown-menu dropdown-menu-table download-menu">';		
+								
+																			
+										// <!-- Analytics --> 
+										
+										apisTable = apisTable + '<li>'+
+													'<a  href="/controlpanel/apimanager/gravitee/'+row.id+'?iframe=analytics" >Analytics</a>'+
+													'</li>';
+													
+										// <!-- Policies --> 
+										
+										apisTable = apisTable + '<li>'+
+													'<a  href="/controlpanel/apimanager/gravitee/'+row.id+'?iframe=policies" >Policies</a>'+
+													'</li>';
+										// <!-- Gravitee UI --> 	
+										apisTable = apisTable + '<li>'+
+													'<a  target="_blank" href="'+graviteeUI+'" >Gravitee UI</a>'+
+													'</li>';
+											
+										apisTable = apisTable + '</ul>'+
+																'<span aria-hidden="true" class="stretchy-nav-bg"></span>'+
+																'</span>'+
+																'</span>';
+								}
+								//	<!-- dropdown -->
+								apisTable = apisTable + '<span class="dropdown">'+
+											'<span   class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>'+
+											'<ul class="dropdown-menu dropdown-menu-table download-menu">';
+																			
+																			
+										// <!-- Edit--> 
+										if(row.graviteeId && graviteeOnValue){	
+											if((userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) && (row.state == "CREATED" || row.state == "DEVELOPMENT" || row.state == "PUBLISHED" )){	
+											apisTable = apisTable + 	'<li>'+
+														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"  onclick="javascript:navigateUrl(\'' +editApisConfUrl + row.id+ '\');"  ><i class="icon-edit"></i><span class="span-title-three-dots-icons" text="'+edit+'" >'+edit+'</span></span>'+
+														'</li>';
+											}
+										}
+										
+										// <!-- CLONE--> 
+										
+										if((userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) && (row.state == "CREATED" || row.state == "DEVELOPMENT" || row.state == "PUBLISHED" )){	
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"  onclick="javascript:cloneApi(\'' +row.id + '\', \'' + row.identification + '\');"  ><i class="icon-clone"></i><span class="span-title-three-dots-icons" text="'+titleClone+'" >'+titleClone+'</span></span>'+
+													'</li>';
+										}
+										
+										//<!-- JAVASCRIPT CLIENT--> 
+				
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline btn-client-gen" data-container="body" data-placement="bottom"  ><i class="icon-generate-js"></i><span class="span-title-three-dots-icons" text="'+titleClientJS+'" >'+titleClientJS+'</span></span>'+
+													'</li>';
+										
+										
+										//<!-- SWAGGER UI--> 
+										
+										if (row.state != "DELETED"){	
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"' +
+													'onclick="javascript:navigateUrl(\'' +swaggerUIApisConfUrl +row.id +'/'+'\');" ><i class="icon-swagger"></i><span class="span-title-three-dots-icons" text="'+titleSwagger+'" >'+titleSwagger+'</span></span>'+
+													'</li>';
+										} 
+										
+										//<!-- SWAGGER EDITOR--> 
+										
+										if (row.state != "DELETED"){	
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"' +
+													'onclick="javascript:navigateWindow(\'https://editor.swagger.io/?url=' +swaggerEditorApisConfUrl + 'v'+ row.numversion +'/' +row.id +'/'+ row.identification +'/swagger.json'+ '\');" ><i class="icon-swagger-edition"></i><span class="span-title-three-dots-icons" text="'+swaggerEditor+'" >'+swaggerEditor+'</span></span>'+
+													'</li>';
+										} 
+										
+										//<!-- DEVELOPMENT--> 
+										
+										if ((userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) && (row.state == "CREATED")){	
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"' +
+													'onclick="javascript:navigateUrl(\'' +updateStateApisConfUrl +row.id +'/'+ 'DEVELOPMENT'+'\');" ><i class="icon-developer"></i><span class="span-title-three-dots-icons" text="'+developmentTitle+'" >'+developmentTitle+'</span></span>'+
+													'</li>';
+										} 
+										
+										//<!-- PUBLISH--> 
+										
+										if ((userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) && (row.state == "CREATED" || row.state == "DEVELOPMENT"  )){	
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"' +
+													'onclick="javascript:navigateUrl(\'' +updateStateApisConfUrl +row.id +'/'+ 'PUBLISHED'+'\');" ><i class="icon-upload"></i><span class="span-title-three-dots-icons" text="'+publishTitle+'" >'+publishTitle+'</span></span>'+
+													'</li>';
+										} 
+										
+											//<!-- DEPRECATED--> 
+										
+										if ((userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) && (row.state == "PUBLISHED")){	
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"' +
+													'onclick="javascript:navigateUrl(\'' +updateStateApisConfUrl +row.id +'/'+ 'DEPRECATED'+'\');" ><i class="icon-disable"></i><span class="span-title-three-dots-icons" text="'+deprecatedTitle+'" >'+deprecatedTitle+'</span></span>'+
+													'</li>';
+										} 
+													
+											//<!-- DELETE--> 
+										
+										if ((userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) && (row.state == "DEPRECATED")){	
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"' +
+													'onclick="javascript:navigateUrl(\'' +updateStateApisConfUrl +row.id +'/'+ 'DELETED'+'\');" ><i class="icon-eraser"></i><span class="span-title-three-dots-icons" text="'+deletedTitle+'" >'+deletedTitle+'</span></span>'+
+													'</li>';
+										} 
+											//<!-- CREATE--> 
+										
+										if ((userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) && (row.state == "DEPRECATED" || row.state == "DELETED"  )){
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"' +
+													'onclick="javascript:navigateUrl(\'' +updateStateApisConfUrl +row.id +'/'+ 'CREATED'+'\');" ><i class="icon-reload"></i><span class="span-title-three-dots-icons" text="'+createdTitle+'" >'+createdTitle+'</span></span>'+
+													'</li>';
+										} 
+										//<!-- DELETE API--> 
+										
+										if (userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin){
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom"' +
+													'onclick="deleteApi(\'' +row.id +'\');" ><i class="icon-delete"></i><span class="span-title-three-dots-icons" text="'+deleteApiTittle+'" >'+deleteApiTittle+'</span></span>'+
+													'</li>';
+										} 
+										
+										//<!-- CACHE--> 
+										
+										if ( (row.apicachetimeout != null) && (userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin) ){
+										apisTable = apisTable + 	'<li>'+
+													'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"' +
+													'onclick="javascript:clearApiCache(\'' +row.identification + '\', \'' + row.numversion + '\');"><i class="icon-restapi"></i><span class="span-title-three-dots-icons" text="'+clearCacheApi+'" >'+clearCacheApi+'</span></span>'+
+													'</li>';
+										} 
+																																			
+																																	
+										apisTable = apisTable + '</ul>'+
+																'</span>'+
+																'</span>'+									
+																'</div>';										
+								return apisTable;
+									
+																																																															
+			
+										
+							}}]		
+							
+		 
+		}); 
+		
 
 		//TABLE STYLES
 		$('#divcreate').prepend($('#dataTable-vis-toggle'));
@@ -875,15 +1081,7 @@
 	         $(this).data("myDropdownMenu").removeAttr('style');
 	     });
 
-		// RESET ALL FILTERS BTN
-		$('#clearFilters').on('click', function(){
-			yadcf.exResetAllFilters(oTable);
-		});
-
-		yadcf.init(oTable, [
-			    {column_number : 6, filter_type: "select",filter_container_id:"statefilter",filter_default_label: [[#{apimanager.state}]]}
-			  ]);
-
+		
         var filtersResets = $('.yadcf-filter-reset-button');
 	    filtersResets.html('<i class="icon-delete"></i>');
 	    filtersResets.addClass("btn color-blue");

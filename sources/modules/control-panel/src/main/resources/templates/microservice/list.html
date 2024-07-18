@@ -33,6 +33,7 @@
 		
 		<!-- PLUGINS STYLE SHEETS -->
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}"/>	
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}"/>
 		<style type="text/css">
 			.pulsating-circle {
 			  left: 45% !important;
@@ -48,14 +49,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 				
@@ -123,6 +124,8 @@
 								</div>
 								<div class="pull-right btn-group btn-title-group" id="divcreate" >
 										<button type="button" id="btn-microservice-reload" name="btn-microservice-reload" value="Reload" class="btn btn-primary button-dropdown-table-columns margin-right-10" title="Reload" style="border: none;"><i class="icon-reload"></i></button>
+										<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" type="button"  onclick="$('#global-config-modal').modal('show')"
+											class="btn btn-primary button-dropdown-table-columns" style="margin-right: 10px;border: none;"><span class="tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{microservice.global.configuration}"><i class="icon-configuration" style="font-size:16px"></i></span></button>
 										<button sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-primary button-plus-create" id="btn-report-create"><a><i class="icon-new" style="color:white;"></i></a></button>			
 								</div>							
 							</div><!-- // TITTLE CONTENT -->
@@ -154,7 +157,7 @@
 													dt:filterSelector="#filterButton" dt:filterClearSelector="#filterClearButton" > <!-- dt:dom="l0frtip" -->
 													<thead>
 														<tr class="cabecera-tabla">
-															<th dt:property="id" class="titulo-columnas" th:text="#{gen.identification}">Identification</th>
+															<th dt:property="id" class="titulo-columnas" th:text="#{gen.id}">ID</th>
 															<th dt:property="name" class="titulo-columnas" th:text="#{gen.name}">Name</th>
 															<th dt:property="owner" class="titulo-columnas" th:text="#{gen.owner}">Owner</th>
 															<th dt:property="gitlab"  dt:renderFunction="Microservice.List.dtRenderLinks" class="titulo-columnas">Git URL</th>
@@ -162,7 +165,7 @@
 															<!-- <th dt:property="lastBuild"  class="titulo-columnas" th:text="#{microservice.last.build}">Last Successful Build</th> -->
 															<th dt:property="caasUrl"  dt:renderFunction="Microservice.List.dtRenderLinks" class="titulo-columnas">Caas URL</th>	
 															<th dt:sortable="false" dt:renderFunction="Microservice.List.dtRenderCICD" class="titulo-columnas text-center"><span>CI/CD</span></th>
-															<th dt:sortable="false" dt:renderFunction="Microservice.List.dtRenderOptions" class="titulo-columnas text-center" style="width:85px"><span th:text="#{gen.options}">Options</span></th>
+															<th dt:sortable="false" dt:renderFunction="Microservice.List.dtRenderOptions" class="titulo-columnas text-center" style="width:120px"><span th:text="#{gen.options}">Options</span></th>
 														</tr>
 													</thead>
 													<tbody></tbody>
@@ -170,9 +173,10 @@
 												<!-- TABLE COLUMNS CONTAINER SHOW/HIDE -->
 												<div id="dataTable-vis-toggle" class="btn-group hide">
 													<a  class="dropdown-togglebtn btn-primary button-dropdown-table-columns"  data-toggle="dropdown" aria-expanded="false"  > <i class="icon-show-columns" ></i></a>
-													<div id="column_toggler" data-container="body" class="dropdown-menu hold-on-click pull-right"><span class="checkbox-column">
-															<input class="toggle-vis" type="checkbox" data-column="0" checked/>
-															<label th:text="#{gen.id}"> Identification </label>
+													<div id="column_toggler" data-container="body" class="dropdown-menu hold-on-click pull-right">
+														<span class="checkbox-column">
+															<input class="toggle-vis" type="checkbox" data-column="0"/>
+															<label th:text="#{gen.id}"> ID </label>
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="1" checked/>
@@ -252,9 +256,80 @@
 									
 									  </div>
 									</div>
-									<div id="wrapper-deployment-fragment" th:include="microservice/fragments/deployment-modal"></div>
-									<div id="wrapper-openshift-deployment-fragment" th:include="microservice/fragments/deployment-openshift-modal"></div>
-									<div id="wrapper-upgrade-fragment" th:include="microservice/fragments/upgrade-modal"></div>
+									<!-- Modal ROLE-MAPPING -->
+									<div id="global-config-modal" class="modal fade" role="dialog" style="z-index:9998">
+									  <div class="modal-dialog modal-xl">
+									    <!-- Modal content-->
+									    <div class="modal-content">
+									      <div class="modal-header">
+									        <button type="button" class="close" data-dismiss="modal"></button>
+									        <h4 class="modal-title" th:text="#{microservice.global.configuration}">Mappings</h4>
+									      </div>		
+									      <div class="modal-body">
+									         
+									      <div id="gitlab-configuration">
+					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            					<label th:text="#{microservice.gitlab.site}">Git Site URL</label><span class="required"> *</span>
+					            					<input id="gitlab-site" type="text" name="gitlabSite"   class="form-control " placeholder="Git URL"/>
+					            				</div>
+					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            					<label th:text="#{microservice.gitlab.privatetoken}">Git Private Token</label><span th:if="!*{id}" class="required"> *</span>
+					            					<input id="gitlab-private-token" type="text" name="privateToken" class="form-control " placeholder="Token"/>
+					            				</div>
+					            				
+					            			</div>
+					            			<div id="jenkins-configuration" class="col-sm-12 col-md-12">
+					            				<div class="row">
+					            					<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            						<label th:text="#{microservice.jenkins.site}">Jenkins Site URL</label><span class="required"> *</span>
+					            						<input id="jenkins-site" type="text" name="jenkinsSite"  class="form-control " placeholder="Jenkins URL"/>
+					            					</div>
+					            					<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            						<label th:text="#{microservice.jenkins.username}">Jenkins Username</label><span th:if="!*{id}" class="required"> *</span>
+					            						<input id="jenkins-username" type="text" name="jenkinsUsername"   class="form-control " th:placeholder="#{binaryfiles.user}"/>
+					            					</div>
+					            					<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            						<label th:text="#{microservice.jenkins.token}">Jenkins Token/Password</label><span th:if="!*{id}" class="required"> *</span>
+					            						<input id="jenkins-credentials" type="text" name="jenkinsCredentials"  class="form-control " placeholder="Token"/>
+					            					</div>
+					            				</div>
+					            			</div>
+					            			<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            				<label th:text="#{microservice.caas.provider}">CaaS</label><span class="required"> *</span>
+				            					<select id="caas-select" class="selectpicker form-control no-remove" data-live-search="true" data-width="100%" th:title="#{microservice.caas.provider}" th:required="true">
+				            						<option th:each="c:${caas}" th:value="${c}" th:text="${c}"></option>
+				            					</select>
+				            				</div>
+					            			<div class="row" id="caas-config">
+			            						<div id="caas-rancher-configuration" class="col-md-12 col-sm-12 col-xs-12">
+			            							<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+			            								<label th:text="#{microservice.caas.url}">Site URL</label><span class="required"> *</span>
+			            								<input id="caas-site" type="text" name="caasSite"  class="form-control " placeholder="Rancher URL"/>
+			            							</div>
+			            							<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+			            								<label th:text="#{microservice.caas.user}">Rancher Access Key</label><span th:if="!*{id}" class="required"> *</span>
+			            								<input id="caas-user" type="text" name="accessKey"  class="form-control " placeholder=""/>
+			            							</div>
+			            							<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+			            								<label th:text="#{microservice.caas.token}">Rancher Secret Key</label><span th:if="!*{id}" class="required"> *</span>
+			            								<input id="caas-secret" type="text" name="secretKey"  class="form-control " placeholder=""/>
+			            							</div>
+			            						</div>
+			            					</div>
+									      </div>
+									      <br/>
+										  									      
+									      <div class="modal-footer">
+									      	<button type="button" class="btn btn-primary btn-primary-delete"  onclick="deleteConfigurationConfirmation()"  ><span class="delete-btn-text" th:text="#{gen.delete}" ></span></button>
+									        <button type="button" class="btn btn-outline btn-circle btn-primary "  onclick="submitConfig()"  th:text="#{model.run.save}" >Submit</button>
+									      </div>
+									    </div>
+				
+									  </div>
+									</div>
+									<div id="wrapper-deployment-fragment" th:insert="~{microservice/fragments/deployment-modal}"></div>
+									<div id="wrapper-openshift-deployment-fragment" th:insert="~{microservice/fragments/deployment-openshift-modal}"></div>
+									<div id="wrapper-upgrade-fragment" th:insert="~{microservice/fragments/upgrade-modal}"></div>
 								</div><!-- // REPORT LIST -->
 							</div><!-- // BODY CONTENT -->
 						</div><!-- // PORTLET BASIC LIGHT -->							
@@ -264,7 +339,7 @@
 	</div><!-- // MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	
 	
@@ -295,7 +370,7 @@
 	<script th:src="@{/static/vendor/jquery-format-datetime/jquery.formatDateTime.js}"></script>
 	<script th:src="@{/static/vendor/jquery-filedownload/jquery.fileDownload.js}" th:inline="javascript"></script>
 	<script th:src="@{/static/vendor/json/mountable.min.js}" type="text/javascript"></script>
-	
+	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
 	
 	<script type="text/javascript" th:inline="javascript">	
 	
@@ -343,9 +418,17 @@
 		genDelete: [[#{gen.deleteBtn}]],
 		genUpdate:  [[#{gen.edit}]],
 		genView:  [[#{gen.view}]],
-		genUrl:  [[#{gen.url}]]
+		genUrl:  [[#{gen.url}]],
+		ide: [[#{microservice.ide}]]
 		
-	};	
+	};
+	
+	
+	
+	$(window).on('pageshow', function(event) {
+ 		 $('#column_toggler').find("input[type='checkbox']").prop('checked', true);
+	});	
+	
 	
 	$(document).ready(function() {
 		
@@ -376,13 +459,13 @@
 		});
 		
 	
-		$('#column_toggler').find("input[type='checkbox']").prop('checked', true);
+		//$('#column_toggler').find("input[type='checkbox']").prop('checked', true);
 		var oTable = $('#microservices').DataTable({
 	      "bAutoWidth": false
 	      });
 		oTable.page.len(10);
 		// HIDE COLUMNS		
-		$.each([ 0 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
+		//$.each([ 0 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
 		
 		$('#microservices').on('draw.dt', function () {
 			Microservice.List.initCompleteCallback();
@@ -421,9 +504,138 @@
 		filters.addClass('input-small font-sm');
 		filtersResets.addClass('hide');				
 		
-		$("#contenedor-tabla-outside").removeClass("hidden");			
+		$("#contenedor-tabla-outside").removeClass("hidden");	
+		
+		$.each([ 0 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
+		
+		loadGlobalConfig();
 		
 	});
+	
+	var globalConfig = [[${globalConfig}]]
+	
+	var loadGlobalConfig = () => {
+		if(globalConfig.git !== null){
+			$('#gitlab-site').val(globalConfig.git.site);
+			$('#gitlab-private-token').val(globalConfig.git.privateToken)
+		}
+		if(globalConfig.jenkins !== null){
+			$('#jenkins-site').val(globalConfig.jenkins.jenkinsUrl)
+			$('#jenkins-username').val(globalConfig.jenkins.username)
+			$('#jenkins-credentials').val(globalConfig.jenkins.token)
+		}
+		if(globalConfig.caas !== null){
+			$('#caas-select').val(globalConfig.caas.type).change()
+			$('#caas-site').val(globalConfig.caas.url)
+			$('#caas-user').val(globalConfig.caas.user)
+			$('#caas-secret').val(globalConfig.caas.secret)
+		}
+		
+	}
+	
+	var resetConfigFields = () =>{
+		
+		$('#gitlab-site').val('');
+		$('#gitlab-private-token').val('')
+	
+		$('#jenkins-site').val('')
+		$('#jenkins-username').val('')
+		$('#jenkins-credentials').val('')
+	
+		$('#caas-select').val('').change()
+		$('#caas-site').val('')
+		$('#caas-user').val('')
+		$('#caas-secret').val('')
+
+	}
+	
+	var submitConfig = () =>{
+		if(globalConfig.git === null){
+			globalConfig.git = {}
+		}
+		if(globalConfig.jenkins === null){
+			globalConfig.jenkins = {}
+		}
+		if(globalConfig.caas === null){
+			globalConfig.caas = {}
+		}
+		globalConfig.git.site = $('#gitlab-site').val();
+		globalConfig.git.privateToken = $('#gitlab-private-token').val()
+		globalConfig.jenkins.jenkinsUrl = $('#jenkins-site').val()
+		globalConfig.jenkins.username = $('#jenkins-username').val()
+		globalConfig.jenkins.token = $('#jenkins-credentials').val()
+		globalConfig.caas.type = $('#caas-select').val()
+		globalConfig.caas.url = $('#caas-site').val()
+		globalConfig.caas.user = $('#caas-user').val()
+		globalConfig.caas.secret = $('#caas-secret').val()
+		
+		console.log(JSON.stringify(globalConfig));
+		saveConfig();
+
+	}
+	
+	var saveConfig = () =>{
+		fetch('/controlpanel/api/microservices/configuration',{
+			'method': 'POST',
+			'headers': {
+				'Content-Type' : 'application/json'
+			},
+			'body': JSON.stringify(globalConfig)
+		})
+		.then(r => {
+			toastr.info(messagesForms.operations.genOpSuccess,'')
+			$('#global-config-modal').modal('hide')
+		})
+		
+	}
+	
+var deleteConfigurationConfirmation = function() {
+		
+		var Close = headerReg.btnCancelar;
+		var Remove = headerReg.btnEliminar;
+		var Content = headerReg.configurationConfirm;
+		var Title = headerReg.configurationDelete;
+
+		// jquery-confirm DIALOG SYSTEM.
+		$.confirm({
+			title : Title,
+			theme : 'light',
+			columnClass : 'medium',
+			content : Content,
+			draggable : true,
+			dragWindowGap : 100,
+			backgroundDismiss : true,
+			buttons : {
+				close : {
+					text : Close,
+					btnClass : 'btn btn-outline blue dialog',
+					action : function() {
+					} // GENERIC CLOSE.
+				},
+				remove : {
+					text : Remove,
+					btnClass : 'btn btn-primary',
+					action : function() {
+						$.ajax({
+							url : '/controlpanel/api/microservices/configuration' ,
+							type : 'DELETE',
+							success : function(result) {
+								toastr.info(messagesForms.operations.genOpSuccess);
+								resetConfigFields()
+								$('#global-config-modal').modal('hide')
+							},
+						    error: function(result){
+						    	toastr.info(messagesForms.operations.genOpError,`${result}`);
+						    }
+						});
+					}
+				}
+				
+			}
+		});	
+	}
+	
+	
 	
 	
 	</script>

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,6 +16,7 @@ package com.minsait.onesait.platform.config.repository;
 
 import java.util.List;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,7 +28,7 @@ import com.minsait.onesait.platform.config.model.User;
 
 public interface OntologyVirtualRepository extends JpaRepository<OntologyVirtual, String> {
 
-	@Query("SELECT ov.datasourceId FROM OntologyVirtual AS ov, OntologyVirtualDatasource AS ovd WHERE ov.ontologyId.identification=:ontologyId")
+	@Query("SELECT ov.datasourceId FROM OntologyVirtual AS ov WHERE ov.ontologyId.identification=:ontologyId")
 	OntologyVirtualDatasource findOntologyVirtualDatasourceByOntologyIdentification(
 			@Param("ontologyId") String ontologyId);
 
@@ -47,6 +48,10 @@ public interface OntologyVirtualRepository extends JpaRepository<OntologyVirtual
 
 	@Override
 	List<OntologyVirtual> findAll();
+
+	@CacheEvict(cacheNames = { "IsOntologyVirtualByIdentification",
+			"OntologyRepositoryByIdentification" }, allEntries = true, beforeInvocation = true)
+	void deleteByOntologyId(Ontology ontology);
 
 	@Query("SELECT ov FROM OntologyVirtual AS ov WHERE ov.ontologyId.user=:user")
 	List<OntologyVirtual> findByUser(@Param("user") User user);

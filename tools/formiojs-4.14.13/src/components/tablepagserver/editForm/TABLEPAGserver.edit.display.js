@@ -165,14 +165,49 @@ export default [
       },
       {
         label: 'Condition',
-        tooltip: 'The value can be a constant or the value of a form or context element, indicating it as {{data.apikey}} where apikey is the api key of another form element',
+        tooltip: 'The value can be a constant or the value of a form or context element, writing the api key of another form component between double square brackets',
         key: 'value',
         input: true,
         type: 'textfield'
       }
     ],
     defaultValue: []
-  },{
+  },
+  {
+    type: 'editgrid',
+    input: true,
+    key: 'dsParameters',
+    label: 'Datasources Parameters',
+    weight: 72,
+    tooltip: 'Parameters can be included in the datasource to, for example, replace a value or the required part within a subquery. The parameter in the datasource will be defined with the notation {$param}. Form field values ​​can be used as the parameter value, taking them from the context between double square brackets',
+    description: 'You can assign values ​​to parameters for the datasource by adding them here',
+    templates: {
+      header: '<div class="row">\n  <div class="col-sm-6">Parameter</div><div class="col-sm-6">Value</div>\n</div>',
+     row: '<div class="row">\n <div class="col-sm-3">\n {{ flattenedComponents.param.getView(row.param) }}\n </div>\n <div class="col-sm-3">\n {{ flattenedComponents.value.getView(row.value) }}\n </div>\n {% if (!instance.disabled)    { %}\n <div class="col-sm-3">\n <div class="btn-group pull-right">\n <button class="btn btn-default btn-light btn-sm editRow"><i class="{{ iconClass("edit") }}"></i></button>\n {%            if (!instance.hasRemoveButtons || instance.hasRemoveButtons()) { %}\n <button                class="btn btn-danger btn-sm removeRow"><i class="{{ iconClass("trash") }}"></i></button>\n {% } %}\n        </div>\n </div>\n {% } %}\n </div>'
+    },
+    conditional: {
+      json: { '===': [{ var: 'data.typedatasource' }, 'datasource'] },
+    },
+    components: [
+      {
+        label: 'Parameter',
+        tooltip: 'The parameter in the datasource will be defined with the notation {$param}, so to identify it here you should write the parameter identifier "param"',
+        key: 'param',
+        input: true,
+        type: 'textfield',
+        placeholder: 'param identifier',
+      },
+      {
+        label: 'Value',
+        tooltip: 'The value can be a constant or the value of a form or context element, writing the api key of another form component between double square brackets',
+        key: 'value',
+        input: true,
+        type: 'textfield'
+      }
+    ],
+    defaultValue: []
+  },
+  {
     weight: 69,
     label: 'Load Fields',
     action: 'event',
@@ -254,11 +289,21 @@ export default [
         type: 'textfield'
       },
       {
-        label: 'FormCode',
-        key: 'formCodeButton',
-        tooltip: 'Enter the code of the form to which you will be redirected after after executing the action.',
+        type: 'select',
         input: true,
-        type: 'textfield'
+        dataSrc: 'url',
+        data: {
+          url: '../api/forms/minimumDatalist'
+        },
+        searchEnabled: false,
+        template: '<span>{{ item.code }}</span>',
+        widget: 'choicesjs',
+        tooltip: 'Enter the code of the form to which you will be redirected after submission',
+        disableLimit: true,
+        valueProperty: 'code',
+        label: 'Form Code',
+        key: 'formCodeButton',
+        lazyLoad: false
       },
       {
         type: 'textfield',
@@ -276,11 +321,11 @@ export default [
         tooltip: 'If it is checked, you must have selected an entity for the form, and indicate the path id of the entity in this button',
         key: 'isdelete',
         input: true,
-        conditional: {
+        /* conditional: {
           eq: 'true',
           when: 'isclone',
           show: 'false'
-        }
+        } */
       },
       {
         type: 'textfield',
@@ -296,7 +341,7 @@ export default [
           show: 'true'
         }
       },
-      {
+      /*{
         type: 'checkbox',
         weight: 16,
         label: 'It is a clone Button',
@@ -336,7 +381,7 @@ export default [
           when: 'isclone',
           show: 'true'
         }
-      },
+      }, */
       {
         type: 'textarea',
         editor: 'ace',

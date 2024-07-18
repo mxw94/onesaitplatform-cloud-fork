@@ -616,6 +616,11 @@ Version: 0.0.6
 
 /** General **/
 
+:root {
+    --button-color: #298BA8; 
+    --active-color: #007aff;
+}
+
 .jdragging {
     opacity:0.2;
     filter: alpha(opacity=20);
@@ -626,32 +631,12 @@ Version: 0.0.6
     background-repeat: no-repeat;
     background-size: 100px;
     background-position: center;
-    background-color: rgb(230, 230, 230, 0.1);
+    background-color: rgba(230, 230, 230, 0.1);
     border: 1px dotted #eee;
     cursor: pointer;
     box-sizing: border-box;
     width:100%;
     min-height:180px;
-}
-
-.jbackdrop {
-    position:fixed;
-    top:0px;
-    left:0px;
-    min-width:100%;
-    min-height:100%;
-    background-color:rgba(0,0,0,0.5);
-    border:0px;
-    padding:0px;
-    z-index:8000;
-    
-  -webkit-touch-callout: none; /* iOS Safari */
-    -webkit-user-select: none; /* Safari */
-     -khtml-user-select: none; /* Konqueror HTML */
-       -moz-user-select: none; /* Firefox */
-        -ms-user-select: none; /* Internet Explorer/Edge */
-            user-select: none; /* Non-prefixed version, currently
-                                  supported by Chrome and Opera */
 }
 
 .jremove {
@@ -662,52 +647,42 @@ Version: 0.0.6
 /** Animations **/
 .fade-in {
     animation: fade-in 2s forwards;
-    -webkit-animation: fade-in 2s forwards;
 }
 
 .fade-out {
     animation: fade-out 1s forwards;
-    -webkit-animation: fade-out 1s forwards;
 }
 
 .slide-left-in {
     animation: slide-left-in 0.4s forwards;
-    -webkit-animation: slide-left-in 0.4s forwards;
 }
 
 .slide-left-out {
     animation: slide-left-out 0.4s forwards;
-    -webkit-animation: slide-left-out 0.4s forwards;
 }
 
 .slide-right-in {
     animation: slide-right-in 0.4s forwards;
-    -webkit-animation: slide-right-in 0.4s forwards;
 }
 
 .slide-right-out {
     animation: slide-right-out 0.4s forwards;
-    -webkit-animation: slide-right-out 0.4s forwards;
 }
 
 .slide-top-in {
     animation: slide-top-in 0.4s forwards;
-    -webkit-animation: slide-top-in 0.4s forwards;
 }
 
 .slide-top-out {
     animation: slide-top-out 0.2s forwards;
-    -webkit-animation: slide-top-out 0.2s forwards;
 }
 
 .slide-bottom-in {
     animation: slide-bottom-in 0.4s forwards;
-    -webkit-animation: slide-bottom-in 0.4s forwards;
 }
 
 .slide-bottom-out {
     animation: slide-bottom-out 0.1s forwards;
-    -webkit-animation: slide-bottom-out 0.1s forwards;
 }
 
 /** Fadein and Fadeout **/
@@ -850,6 +825,48 @@ Version: 0.0.6
     user-select: none;
 }
 
+.jbutton {
+    padding:4px;
+    padding-left:10px;
+    padding-right:20px;
+    border:1px solid #ddd;
+    display:inline-flex;
+    border-radius:4px;
+    cursor:pointer;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+}
+
+.jbutton.blue {
+    border:1px solid transparent;
+    color:#fff;
+    background-color:#1a73e8;
+}
+
+.jbutton::before {
+    content: attr(data-icon);
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+    line-height: 24px;
+    font-family: 'Material icons';
+    color: #999;
+    margin-right:2px;
+}
+
+.jbutton.blue::before {
+    color: #fff;
+}
+
+.jbutton:hover {
+    background-color: #eee;
+}
+
+.jbutton.blue:hover {
+    background-color: #1a73e8;
+    opacity: 0.8;
+}
+
 /**
  * Date & Datetime picker v1.0.1
  * Author: paul.hodel@gmail.com
@@ -903,19 +920,19 @@ Version: 0.0.6
     background-color:#fff;
 }
 
-.jcalendar-content > table {
+.jcalendar-table > table {
     width:100%;
     background-color:#fff;
 }
 
-.jcalendar-content > table > tbody td {
+.jcalendar-table > table > tbody td {
     box-sizing:border-box;
     cursor:pointer;
     padding:9px;
     font-size:0.9em;
 }
 
-.jcalendar-content > table > thead {
+.jcalendar-table > table > thead {
     cursor:pointer;
 }
 
@@ -925,7 +942,7 @@ Version: 0.0.6
 
 .jcalendar-header span {
     margin-right:4px;
-    font-size:1.2em;
+    font-size:1.1em;
     font-weight:bold;
 }
 
@@ -944,9 +961,9 @@ Version: 0.0.6
 }
 
 .jcalendar-weekday {
-    font-weight:550;
-    background-color:#fcfcfc;
-    padding:14px;
+    font-weight: 600;
+    background-color: #fcfcfc;
+    padding: 14px;
 }
 
 .jcalendar thead td {
@@ -1054,23 +1071,24 @@ Version: 0.0.6
     display:block;
 }
 
-
-/**
- * Color Picker v1.0.1
- * Author: paul.hodel@gmail.com
- * https://github.com/paulhodel/jtools
- */
+.jcalendar-sunday {
+    color: red;
+}
+.jcalendar-disabled {
+    color: #ccc;
+}
 
 .jcolor {
-    position:relative;
-    display:none;
-    outline:none;
+    position: absolute;
+    display: none;
+    outline: none;
 }
 
 .jcolor-content {
-    position:absolute;
-    z-index:9000;
-    user-select:none;
+    position: absolute;
+    left: 0px;
+    z-index: 9000;
+    user-select: none;
     -webkit-font-smoothing: antialiased;
     font-size: .875rem;
     letter-spacing: .2px;
@@ -1078,12 +1096,22 @@ Version: 0.0.6
     border-radius: 4px;
     -webkit-box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.2);
     box-shadow: 0 8px 10px 1px rgba(0,0,0,0.14), 0 3px 14px 2px rgba(0,0,0,0.12), 0 5px 5px -3px rgba(0,0,0,0.2);
-    padding:10px;
     background-color:#fff;
+    box-sizing: border-box;
+}
+
+.jcolor-content table {
+    padding: 7px;
+    box-sizing: border-box;
 }
 
 .jcolor-focus {
     display:block;
+}
+
+.jcolor table {
+    width:100%;
+    height:100%;
 }
 
 .jcolor td {
@@ -1098,6 +1126,55 @@ Version: 0.0.6
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z' fill='white'/%3E%3C/svg%3E");
 }
 
+.jcolor-fullscreen {
+    position: fixed;
+    bottom: 0px;
+    width:100%;
+    max-height:250px;
+    border-radius: 0px;
+    box-sizing: border-box;
+}
+
+.jcolor-close {
+    display: none;
+    font-size: 1em;
+    color: var(--active-color);
+    text-transform: uppercase;
+    text-align: right;
+    padding: 15px;
+    font-weight: bold;
+    -webkit-box-shadow: 1px 0px 1px 0px rgba(0,0,0,0.39);
+    -moz-box-shadow: 1px 0px 1px 0px rgba(0,0,0,0.39);
+    box-shadow: 1px 0px 1px 0px rgba(0,0,0,0.39);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.jcolor-fullscreen .jcolor-close {
+    display: block;
+}
+
+.jcolor-backdrop {
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    min-width: 100%;
+    min-height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    border: 0px;
+    padding: 0px;
+    z-index: 8000;
+    display: none;
+    
+  -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+     -khtml-user-select: none; /* Konqueror HTML */
+       -moz-user-select: none; /* Firefox */
+        -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none; /* Non-prefixed version, currently
+                                  supported by Chrome and Opera */
+}
+
 /**
  * Contextmenu v1.0.1
  * Author: paul.hodel@gmail.com
@@ -1109,7 +1186,6 @@ Version: 0.0.6
     z-index:10000;
     background:#fff;
     color: #555;
-    font-family: sans-serif;
     font-size: 11px;
     -webkit-user-select: none;
     -moz-user-select: none;
@@ -1130,21 +1206,23 @@ Version: 0.0.6
     display:inline-block;
 }
 
-.jcontextmenu li {
+.jcontextmenu > div {
     box-sizing: border-box;
     display: block;
-    padding: 8px 8px 8px 30px;
+    padding: 8px 8px 8px 28px;
     width: 250px;
     position: relative;
     cursor: default;
+    font-size: 11px;
+    font-family:sans-serif;
 }
 
-.jcontextmenu li a {
+.jcontextmenu > div a {
     color: #555;
     text-decoration: none;
 }
 
-.jcontextmenu li span {
+.jcontextmenu > div span {
     float: right;
     margin-right:10px;
 }
@@ -1153,11 +1231,11 @@ Version: 0.0.6
     color: #a1a192;
 }
 
-.jcontextmenu li:not(.contextmenu-line):hover {
+.jcontextmenu > div:not(.contextmenu-line):hover {
     background: #ebebeb;
 }
 
-.jcontextmenu li.contextmenu-line {
+.jcontextmenu > div.contextmenu-line {
     border-top: 1px solid #e9e9e9;
     margin-top:5px;
     padding:2px;
@@ -1226,17 +1304,17 @@ Version: 0.0.6
 
 .jdialog .jdialog-header .jdialog-message
 {
-    padding:4px;
+    padding: 4px;
 }
 
 .jdialog .jdialog-footer
 {
-    border-top:1px solid #ccc;
+    border-top: 1px solid #ccc;
     display: flex;
-    flex-wrap:row wrap;
+    flex-wrap: wrap;
     align-content: stretch;
-    align-items:center;
-    text-align:center;
+    align-items: center;
+    text-align: center;
 }
 
 .jdialog .jdialog-footer > div
@@ -1253,12 +1331,12 @@ Version: 0.0.6
 
 .jdialog .jdialog-footer input
 {
-    border:0px;
-    margin:0px;
-    background-color:transparent;
-    color:var(--active-color);
-    width:100%;
-    outline:none;
+    border: 0px;
+    margin: 0px;
+    background-color: transparent;
+    color: var(--active-color);
+    width: 100%;
+    outline: none;
 }
 
 /**
@@ -1281,6 +1359,7 @@ Version: 0.0.6
     box-sizing: border-box;
     background:#fff;
     -webkit-tap-highlight-color: transparent;
+    display: inline-block;
 }
 
 .jdropdown-header::placeholder
@@ -1309,7 +1388,7 @@ Version: 0.0.6
 
 .jdropdown-focus .jdropdown-container
 {
-    display:block;
+    transform: translate3d(0,0,0);
 }
 
 .jdropdown-focus .jdropdown-header
@@ -1336,6 +1415,7 @@ Version: 0.0.6
     box-sizing: border-box;
     -webkit-appearance: none;
     -moz-appearance: none;
+    padding-right:24px;
 }
 
 .jdropdown-insert-button
@@ -1350,7 +1430,10 @@ Version: 0.0.6
 
 .jdropdown-container
 {
-    display:none;
+    min-width: inherit;
+    transform: translate3d(-10000px,0,0);
+    position:absolute;
+    z-index:9001;
 }
 
 .jdropdown-close
@@ -1360,8 +1443,7 @@ Version: 0.0.6
     color: var(--active-color);
     text-transform:uppercase;
     text-align:right;
-    padding:10px;
-    padding-right:15px;
+    padding:15px;
     font-weight:bold;
 }
 
@@ -1379,19 +1461,19 @@ Version: 0.0.6
 .jdropdown-item
 {
     white-space: nowrap;
-    text-align:left;
+    text-align: left;
     text-overflow: ellipsis;
-    overflow-x:hidden;
-    color:#000;
-    display:flex;
-    align-items:center;
+    overflow-x: hidden;
+    color: #000;
+    display: flex;
+    align-items: center;
 }
 
 .jdropdown-image
 {
     margin-right:10px;
-    width:40px;
-    height:40px;
+    width: 32px;
+    height: 32px;
     border-radius:20px;
 }
 
@@ -1403,11 +1485,10 @@ Version: 0.0.6
 
 .jdropdown-title
 {
-    font-size:0.7em;
-    color:#aaa;
+    font-size: 0.7em;
     text-overflow: ellipsis;
-    overflow-x:hidden;
-    display:block;
+    overflow-x: hidden;
+    display: block;
 }
 
 /** Default visual **/
@@ -1422,8 +1503,6 @@ Version: 0.0.6
 
 .jdropdown-default .jdropdown-container
 {
-    position:absolute;
-    z-index:9001;
     background-color:#fff;
 }
 
@@ -1494,30 +1573,12 @@ Version: 0.0.6
 
 /** Default render for mobile **/
 
-.jdropdown-picker
-{
-    width:100% !important;
-    border-top:1px solid #e6e6e8;
-    border-bottom:1px solid #e6e6e8;
-    padding-top:10px;
-    padding-bottom:10px;
-    box-sizing: border-box;
+.jdropdown-picker.jdropdown-focus .jdropdown-header {
+    outline: none;
 }
 
-.jdropdown-picker.jdropdown-focus .jdropdown-backdrop
-{
+.jdropdown-picker.jdropdown-focus .jdropdown-backdrop {
     display:block;
-}
-
-.jdropdown-picker .jdropdown-header
-{
-    border:0px;
-    padding:0px;
-    margin:0px;
-    outline:none;
-    text-transform:uppercase;
-    font-size:1em;
-    padding-right:24px;
 }
 
 .jdropdown-picker .jdropdown-container
@@ -1529,7 +1590,6 @@ Version: 0.0.6
     width:100%;
     background-color:#fff;
     box-sizing: border-box;
-    z-index:9000;
 }
 
 .jdropdown-picker .jdropdown-close
@@ -1569,7 +1629,6 @@ Version: 0.0.6
     text-transform: uppercase;
     padding-top:10px;
     padding-bottom:10px;
-    display: block;
     border-bottom: 1px solid #e6e6e8;
     padding-left:20px;
     padding-right:20px;
@@ -1592,25 +1651,17 @@ Version: 0.0.6
 
 /** Default render for mobile searchbar **/
 
-.jdropdown-searchbar
-{
-    width:100%;
-    border-top:1px solid #e6e6e8;
-    border-bottom:1px solid #e6e6e8;
-    padding-top:10px;
-    padding-bottom:10px;
-}
-
 .jdropdown-searchbar.jdropdown-focus
 {
-    position:absolute;
+    position:fixed;
     top:0px;
     left:0px;
-    min-height:100%;
+    width:100%;
+    height:100%;
     background-color:#fafafa;
     padding:0px;
-    padding-top:40px !important;
     z-index:9001;
+    overflow-y:scroll;
 }
 
 .jdropdown-searchbar.jdropdown-focus .jdropdown-container-header
@@ -1618,20 +1669,18 @@ Version: 0.0.6
     padding:10px;
     background-color:#fff;
     box-shadow: 0 1px 2px rgba(0,0,0,.1);
-    position:fixed;
-    top:0px;
-    left:0px;
-    width:100%;
 }
 
 .jdropdown-searchbar.jdropdown-focus .jdropdown-header
 {
+    border: 0px;
     background-repeat: no-repeat;
     background-position-x: 0%;
     background-position-y: 40%;
     background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTUuNSAxNGgtLjc5bC0uMjgtLjI3QzE1LjQxIDEyLjU5IDE2IDExLjExIDE2IDkuNSAxNiA1LjkxIDEzLjA5IDMgOS41IDNTMyA1LjkxIDMgOS41IDUuOTEgMTYgOS41IDE2YzEuNjEgMCAzLjA5LS41OSA0LjIzLTEuNTdsLjI3LjI4di43OWw1IDQuOTlMMjAuNDkgMTlsLTQuOTktNXptLTYgMEM3LjAxIDE0IDUgMTEuOTkgNSA5LjVTNy4wMSA1IDkuNSA1IDE0IDcuMDEgMTQgOS41IDExLjk5IDE0IDkuNSAxNHoiIGZpbGw9IiNlNmU2ZTgiLz48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PC9zdmc+);
-    padding-left:30px !important;
-    padding-right:60px !important;
+    padding-left: 30px !important;
+    padding-right: 60px !important;
+    outline: none;
 }
 
 .jdropdown-searchbar.jdropdown-focus .jdropdown-close
@@ -1639,15 +1688,9 @@ Version: 0.0.6
     display:block;
 }
 
-.jdropdown-searchbar .jdropdown-header
+.jdropdown-searchbar .jdropdown-container
 {
-    border:0px;
-    padding:0px;
-    margin:0px;
-    outline:none;
-    text-transform:uppercase;
-    font-size:1em;
-    padding-right:30px;
+    width:100%;
 }
 
 .jdropdown-searchbar .jdropdown-close
@@ -1710,7 +1753,7 @@ Version: 0.0.6
 .jdropdown-searchbar .jdropdown-description {
     text-overflow: ellipsis;
     overflow: hidden;
-    max-width:calc(100%-20px);
+    max-width: calc(100% - 20px);
 }
 
 .jdropdown-searchbar .jdropdown-content > .jdropdown-item:first-child
@@ -1802,6 +1845,10 @@ Version: 0.0.6
     border:1px solid #ccc;
 }
 
+.jeditor-dragging {
+     border:1px dashed #000;
+}
+
 .jeditor-container.jeditor-padding {
     padding:10px;
 }
@@ -1851,6 +1898,13 @@ Version: 0.0.6
     padding-right:20px;
 }
 
+.jeditor-toolbar div {
+    -webkit-user-select: none;  /* Chrome all / Safari all */
+    -moz-user-select: none;     /* Firefox all */
+    -ms-user-select: none;      /* IE 10+ */
+    user-select: none;          /* Likely future */   
+}
+
 .jeditor-toolbar div i {
     display:block;
     font-size:20px;
@@ -1858,11 +1912,6 @@ Version: 0.0.6
     height:20px;
     line-height:20px;
     color:#777;
-    
-    -webkit-user-select: none;  /* Chrome all / Safari all */
-    -moz-user-select: none;     /* Firefox all */
-    -ms-user-select: none;      /* IE 10+ */
-    user-select: none;          /* Likely future */   
 }
 
 .jeditor-toolbar select {
@@ -1879,11 +1928,11 @@ Version: 0.0.6
 }
 
 .jeditor-toolbar .jtoolbar-divisor {
-    width:2px;
-    heigh:28px;
-    padding:0px;
-    margin:4px;
-    background-color:#f2f2f2;
+    width: 2px;
+    height: 28px;
+    padding: 0px;
+    margin: 4px;
+    background-color: #f2f2f2;
 }
 
 .jeditor-toolbar select option {
@@ -2034,7 +2083,6 @@ Version: 0.0.6
     -khtml-user-drag: none;
     -moz-user-drag: none;
     -o-user-drag: none;
-    user-drag: none;
 }
 
 .jeditor img {
@@ -2151,8 +2199,8 @@ Version: 0.0.6
 
 .jlogin input[type='button'] {
     padding:10px;
-    background-color: #2c8ba9;
-    border: 1px solid #2c8ba9;
+    background-color: var(--button-color);
+    border: 1px solid var(--button-color);
     color: #fff;
     cursor:pointer;
     -webkit-appearance: none;
@@ -2188,8 +2236,8 @@ Version: 0.0.6
 .jlogin .facebookButton
 {
     padding:10px;
-    background-color: #2c8ba9;
-    border: 1px solid #2c8ba9;
+    background-color: var(--button-color);
+    border: 1px solid var(--button-color);
     color: #fff;
     text-align:center;
     background-repeat:no-repeat;
@@ -2217,14 +2265,15 @@ Version: 0.0.6
 }
 
 .jlogin-loading:before {
-  display: block;
-  position: absolute;
-  content: "";
-  left: -200px;
-  width: 200px;
-  height: 4px;
-  background-color: #2c8ba9;
-  animation: loading 2s linear infinite;
+    content: "";
+    display: block;
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    width: 200px;
+    height: 4px;
+    background-color: var(--button-color);
+    animation: loading 2s linear infinite;
 }
 
 @keyframes loading {
@@ -2236,22 +2285,18 @@ Version: 0.0.6
     to { left: 100%; }
 }
 
-:root {
-    --active-color:#007aff;
-}
-
 @media only screen and (max-device-width : 800px)
 {
-    * {
+    .jsuites * {
         -webkit-tap-highlight-color: transparent;
         -webkit-touch-callout: none;
     }
 
-    html {
+    html.jsuites {
         height:100%;
     }
 
-    body {
+    .jsuites body {
         margin:0px;
         padding:0px;
         width:100%;
@@ -2262,12 +2307,12 @@ Version: 0.0.6
         background-color:#fff;
     }
 
-    input, select, textarea, div {
+    .jsuites input, .jsuites select, .jsuites textarea, .jsuites div {
         font-family:-apple-system,SF UI Text,Helvetica Neue,Helvetica,Arial,sans-serif !important;
     }
 }
 
-.app
+.japp
 {
     height:100%;
     box-sizing: border-box;
@@ -2275,7 +2320,7 @@ Version: 0.0.6
     background-color:#fafafa;
 }
 
-.warning::before {
+.jwarning::before {
     content:'No internet connection';
     background-color:red;
     color:#fff;
@@ -2290,29 +2335,29 @@ Version: 0.0.6
 }
 
 /*
-.app .activeHighLight
+.japp .activeHighLight
 {
     color:var(--active-color);
 }
 
-.app .active a, .app .active span, .app .active i
+.japp .active a, .japp .active span, .japp .active i
 {
     color:var(--active-color);
 }
 
-.app .no-padding
+.japp .no-padding
 {
     padding:0px;
 }
 
-.app .action
+.japp .action
 {
     color:var(--active-color);
     cursor:pointer;
 }
 
 
-.app i.action
+.japp i.action
 {
     position:absolute;
     right:0px;
@@ -2321,43 +2366,38 @@ Version: 0.0.6
 }
 */
 
-.app button
-{
-    border-radius:4px;
-    width:100%;
-    border-color:1px solid var(--active-color);
-    color:var(--active-color);
-    background-color:transparent;
-    padding:4px;
-    outline:none;
+.japp button {
+    border-radius: 4px;
+    width: 100%;
+    border: 1px solid var(--active-color);
+    color: var(--active-color);
+    background-color: transparent;
+    padding: 4px;
+    outline: none;
 }
 
-.app button:active
-{
-    border-color:1px solid #000;
-    color:#000;
+.japp button:active {
+    border: 1px solid #000;
+    color: #000;
 }
 
-.app .red
-{
-    color:red;
-    border-color:1px solid red;
+.japp .red {
+    color: red;
+    border-color: 1px solid red;
 }
 
-.app .link
-{
-    color:var(--active-color);
-    cursor:pointer;
+.japp .link {
+    color: var(--active-color);
+    cursor: pointer;
 }
 
-.app .uppercase
-{
-    text-transform:uppercase;
+.japp .uppercase {
+    text-transform: uppercase;
 }
 
 /** Navbar **/
 
-.app .navbar {
+.japp .navbar {
     position:fixed;
     top: 0;
     width: 100%;
@@ -2374,11 +2414,11 @@ Version: 0.0.6
     box-shadow: 0 1px 2px rgba(0,0,0,.1);
 }
 
-.warning .navbar {
+.jwarning .navbar {
     top:16px;
 }
 
-.app .navbar-container {
+.japp .navbar-container {
     padding: 0 8px;
     position: absolute;
     left: 0;
@@ -2396,55 +2436,55 @@ Version: 0.0.6
     align-items:center;
 }
 
-.app .navbar-container div {
+.japp .navbar-container div {
     text-align:center;
 }
 
-.app .navbar-container div.title {
+.japp .navbar-container div.title {
     display: flex;
 }
 
-.app .navbar-container div.title div
+.japp .navbar-container div.title div
 {
     line-height:24px;
 }
 
-.app .navbar-container div.icon {
+.japp .navbar-container div.icon {
     width:24px;
 }
 
-.app .navbar-container div i {
+.japp .navbar-container div i {
     display:block;
 }
 
-.app .navbar-container div img {
+.japp .navbar-container div img {
     height:28px;
     display:block;
 }
 
-.app .navbar-container div.title div img {
+.japp .navbar-container div.title div img {
     border-radius:12px;
     width:24px;
     height:24px;
     margin-right:6px;
 }
 
-.app .navbar .icon {
+.japp .navbar .icon {
     color:var(--active-color);
 }
 
-.app .title {
+.japp .title {
     font-size:1.2em;
 }
 
-.app .block {
+.japp .block {
     padding:15px;
     color: #6d6d72;
     font-size:0.9em;
     box-sizing: border-box;
 }
 
-.app .block-title {
+.japp .block-title {
     text-transform: uppercase;
     color: #6d6d72;
     margin: 25px 15px 10px;
@@ -2457,29 +2497,29 @@ Version: 0.0.6
     font-size:0.9em;
 }
 
-.app .block-strong {
+.japp .block-strong {
     background-color:#fff;
     color: #000;
 }
 
-.app .block-border {
+.japp .block-border {
     border-top:1px solid #ddd;
     border-bottom:1px solid #ddd; 
 }
 
-.app .block-footer {
+.japp .block-footer {
 	text-transform: uppercase;
     padding:15px;
     color: #6d6d72;
     font-size:0.7em;
 }
 
-.app .block-collapse {
+.japp .block-collapse {
     max-height:100px;
     overflow-y:hidden;
 }
 
-.app .block-instruction {
+.japp .block-instruction {
     text-transform: uppercase;
     padding:15px;
     color: #6d6d72;
@@ -2487,18 +2527,18 @@ Version: 0.0.6
     text-align:center;
 }
 
-.app .pages {
+.japp .pages {
     display: flex;
     flex-wrap: nowrap;
     align-items: flex-start;
     height: 100%;
 }
 
-.app .page {
+.japp .page {
     padding-top: 45px;
     padding-bottom: 45px;
     min-height: 100%;
-    min-width: 100vw;
+    min-width: 100%;
     box-sizing: border-box;
     overflow-y: auto;
     /*will-change: scroll-position;
@@ -2512,33 +2552,33 @@ Version: 0.0.6
     padding-top: 60px;
 }
 
-.app .progressbar-container {
+.japp .progressbar-container {
     margin: 15px;
     margin-left: 0px;
     margin-right: 0px;
     margin-top: 5px;
 }
 
-.app .progressbar {
+.japp .progressbar {
     width:100%;
     border:1px solid var(--active-color);
     border-radius:1px;
 }
 
-.app .progressbar-title {
+.japp .progressbar-title {
     margin-bottom:2px;
     text-transform:uppercase;
     display:flex;
     justify-content:space-between;
 }
 
-.app .progressbar div {
+.japp .progressbar div {
     background-color:var(--active-color);
     height:4px;
     width:0%;
 }
 
-.app .panel {
+.japp .panel {
     position:fixed;
     top: 0;
     left: 0;
@@ -2554,18 +2594,18 @@ Version: 0.0.6
     padding:4px;
 }
 
-.app .panel-left {
+.japp .panel-left {
     -webkit-box-shadow: 0px 2px 15px -5px rgba(0, 0, 0, 0.7);
     box-shadow: 0px 2px 15px -5px rgba(0, 0, 0, 0.7);
 }
 
-.app .panel a {
+.japp .panel a {
     color:var(--active-color);
 }
 
 /** Toolbar **/
 
-.app .jtoolbar
+.japp .jtoolbar
 {
     position:fixed;
     bottom: 0;
@@ -2580,7 +2620,7 @@ Version: 0.0.6
     padding:4px;
 }
 
-.app .jtoolbar > div
+.japp .jtoolbar > div
 {
     -webkit-box-sizing: border-box;
     box-sizing: border-box;
@@ -2599,34 +2639,34 @@ Version: 0.0.6
     cursor:pointer;
 }
 
-.app .jtoolbar > div > div
+.japp .jtoolbar > div > div
 {
     text-align:center;
     flex:1;
     margin:auto;
 }
 
-.app .jtoolbar a
+.japp .jtoolbar a
 {
     text-decoration:none;
     display:inline-block;
 }
 
-.app .jtoolbar i
+.japp .jtoolbar i
 {
     color:#929292;
 }
 
-.app .jtoolbar span
+.japp .jtoolbar span
 {
     font-size:0.7em;
     display:block;
     color:#929292;
 }
 
-.app .jtoolbar .selected a,
-.app .jtoolbar .selected i,
-.app .jtoolbar .selected span
+.japp .jtoolbar .selected a,
+.japp .jtoolbar .selected i,
+.japp .jtoolbar .selected span
 {
     color:var(--active-color);
 }
@@ -2634,7 +2674,7 @@ Version: 0.0.6
 
 /** Options **/
 
-.app .options
+.japp .options
 {
     background-color:#fff;
     border-top:1px solid #e6e6e8;
@@ -2643,12 +2683,12 @@ Version: 0.0.6
     margin-top:10px;
 }
 
-.app .options:empty
+.japp .options:empty
 {
     display:none;
 }
 
-.app .options .option
+.japp .options .option
 {
     padding-top:10px;
     padding-bottom:10px;
@@ -2673,17 +2713,17 @@ Version: 0.0.6
     flex-wrap:nowrap;
 }
 
-.app .options .option:last-child
+.japp .options .option:last-child
 {
     border-bottom:0px;
 }
 
-.app .options label
+.japp .options label
 {
     width:100%;
 }
 
-.app .options input[type='text'], .app .options textarea
+.japp .options input[type='text'], .japp .options textarea
 {
     outline:none;
     border:1px solid transparent;
@@ -2694,17 +2734,17 @@ Version: 0.0.6
     box-sizing:border-box;
 }
 
-.app .options textarea
+.japp .options textarea
 {
     height:100px;
 }
 
-.app .options input[type='checkbox'], .app .options input[type='radio']
+.japp .options input[type='checkbox'], .japp .options input[type='radio']
 {
     visibility: hidden;
 }
 
-.app .options input[type='checkbox'] ~ i, .app .options input[type='radio'] ~ i
+.japp .options input[type='checkbox'] ~ i, .japp .options input[type='radio'] ~ i
 {
     background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMCAwaDI0djI0SDB6IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTkgMTYuMTdMNC44MyAxMmwtMS40MiAxLjQxTDkgMTkgMjEgN2wtMS40MS0xLjQxeiIgZmlsbD0iIzAwN2FmZiIvPjwvc3ZnPg==');
     background-repeat: no-repeat;
@@ -2716,20 +2756,32 @@ Version: 0.0.6
     height:24px;
 }
 
-.app .options input[type='checkbox']:checked ~ i, .app .options input[type='radio']:checked  ~ i
+.japp .options input[type='checkbox']:checked ~ i, .japp .options input[type='radio']:checked  ~ i
 {
     visibility: visible;
 }
 
-.app .options .option .jdropdown
-{
-     border-top: 0px solid #e6e6e8;
-    border-bottom: 0px solid #e6e6e8;
-    padding-top: 0px;
-    padding-bottom: 0px;
+.japp .options .jdropdown {
+    display: block;
 }
 
-.app .options .icon {
+.japp .options .jdropdown .jdropdown-header {
+    border: 0px;
+    border-bottom: 1px solid #e6e6e8;
+    padding: 15px;
+    text-transform: uppercase;
+}
+
+.japp .options .jdropdown:last-child .jdropdown-header {
+    border-bottom: 0px;
+}
+
+.japp .options .jdropdown-searchbar.jdropdown-focus .jdropdown-header {
+    border:0px;
+    padding: 5px;
+} 
+
+.japp .options .icon {
     float:left;
     margin-right:10px;
     max-width:40px;
@@ -2738,17 +2790,17 @@ Version: 0.0.6
     color:#929292;
 }
 
-.app .options .option .option-actions {
+.japp .options .option .option-actions {
     display:flex;
     transform: translateX(100%);
     width:0px;
 }
 
-.app .options .option .option-actions > div {
+.japp .options .option .option-actions > div {
     padding-right:5px;
 }
 
-.app .options .option .option-actions > div > i {
+.japp .options .option .option-actions > div > i {
     width:40px;
     height:40px;
     color:#fff;
@@ -2759,7 +2811,7 @@ Version: 0.0.6
     background-color:red;
 }
 
-.app .options .option .option-actions.small > div > i
+.japp .options .option .option-actions.small > div > i
 {
     color:#000;
     width:24px;
@@ -2770,7 +2822,7 @@ Version: 0.0.6
     background-color:transparent;
 }
 
-.app .options .option-title {
+.japp .options .option-title {
     display:block;
     padding-top:10px;
     padding-bottom:10px;
@@ -2779,7 +2831,7 @@ Version: 0.0.6
     vertical-align:center;
 }
 
-.app .options .option-title::after {
+.japp .options .option-title::after {
     content:'\e313';
     font-family: 'material icons';
     font-size:24px;
@@ -2790,22 +2842,22 @@ Version: 0.0.6
     line-height:24px;
 }
 
-.app .options .option-title.selected::after
+.japp .options .option-title.selected::after
 {
     content:'\e316';
 }
 
-.app .options .option-title.selected ~ div {
+.japp .options .option-title.selected ~ div {
     display:block;
 }
 
-.app .options .option-group {
+.japp .options .option-group {
     border-top:1px solid #e6e6e8;
     background-color:#fff;
     display:none;
 }
 
-.app .options .option-link:after {
+.japp .options .option-link:after {
     content:'\e315';
     font-family: 'material icons';
     color:var(--active-color);
@@ -2818,7 +2870,7 @@ Version: 0.0.6
     display:block;
 }
 
-.app .options .option-header {
+.japp .options .option-header {
     padding-left:10px;
     padding-right:10px;
     flex-grow:10;
@@ -2827,14 +2879,14 @@ Version: 0.0.6
     text-overflow: ellipsis;
 }
 
-.app .options .option .option-name {
+.japp .options .option .option-name {
     font-size:1em;
     text-overflow: ellipsis;
     width: 100%;
     overflow: hidden;
 }
 
-.app .options .option .option-small {
+.japp .options .option .option-small {
     font-size:0.7em;
     color: #6d6d72;
     text-overflow: ellipsis;
@@ -2843,21 +2895,21 @@ Version: 0.0.6
     display:block;
 }
 
-.app .options .option .option-image img {
+.japp .options .option .option-image img {
     width:40px;
     height:40px;
     border-radius:20px;
     display:block;
 }
 
-.app .options .option .option-image-small img {
+.japp .options .option .option-image-small img {
     width:24px;
     height:auto;
     border-radius:50px;
     display:block;
 }
 
-.app .options .option .option-image .option-badge {
+.japp .options .option .option-image .option-badge {
     position: absolute;
     background-color: red;
     color: #fff;
@@ -2870,7 +2922,7 @@ Version: 0.0.6
     margin: 28px;
 }
 
-.app .options .option .option-image-small .option-badge {
+.japp .options .option .option-image-small .option-badge {
     position: absolute;
     background-color: red;
     color: #fff;
@@ -2883,21 +2935,21 @@ Version: 0.0.6
     margin: 12px;
 }
 
-.app .options .option .option-badge.solid {
+.japp .options .option .option-badge.solid {
     background-color: red;
     color: red;
 }
 
-.app .options .option .option-badge.solid-green {
+.japp .options .option .option-badge.solid-green {
     background-color: green;
     color: green;
 }
 
-.app .options .option .option-badge:empty {
+.japp .options .option .option-badge:empty {
     display:none;
 }
 
-.app .options .option .option-date {
+.japp .options .option .option-date {
     float:right;
     font-size:0.6em;
     color:#888;
@@ -2905,11 +2957,11 @@ Version: 0.0.6
     white-space: nowrap;
 }
 
-.app .options .option .option-right {
+.japp .options .option .option-right {
     margin-right:15px;
 }
 
-.app .options .option .option-badget {
+.japp .options .option .option-badget {
     background-color:red;
     border-radius:12px;
     width:24px;
@@ -2920,13 +2972,13 @@ Version: 0.0.6
     text-align:center;
 }
 
-.app .options .option .option-badget:empty {
+.japp .options .option .option-badget:empty {
     display:none;
 }
 
 /** Badge **/
 
-.app .jbadge
+.japp .jbadge
 {
     position:relative;
     display:inline-block;
@@ -2934,7 +2986,7 @@ Version: 0.0.6
     left:-12px;
 }
 
-.app .jbadge > div
+.japp .jbadge > div
 {
     background-color:red;
     color:#fff;
@@ -2947,14 +2999,14 @@ Version: 0.0.6
     position:absolute;
 }
 
-.app .jbadge > div:empty
+.japp .jbadge > div:empty
 {
     display:none;
 }
 
 /** Picker **/
 
-.app .picker 
+.japp .picker 
 {
     background-color:#fff;
     border-top:1px solid #e6e6e8;
@@ -2967,7 +3019,7 @@ Version: 0.0.6
     z-index:700;
 }
 
-.app .picker .picker-options
+.japp .picker .picker-options
 {
     -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,.2)), linear-gradient(to top, rgba(0,0,0,1), rgba(0,0,0,.2));
     -webkit-mask-size: 100% 50%;
@@ -2978,33 +3030,33 @@ Version: 0.0.6
     padding-bottom:100px;
 }
 
-.app .picker label
+.japp .picker label
 {
     display: block;
     padding-top: 10px;
     padding-bottom: 10px;
 }
 
-.app .picker .picker-selected
+.japp .picker .picker-selected
 {
     border-top:1px solid #e6e6e8;
     border-bottom:1px solid #e6e6e8;
 }
 
-.app .picker input
+.japp .picker input
 {
     display:none;
 }
 
 /** Topsearch **/
 
-.app .top-search {
+.japp .top-search {
     margin:0px;
     padding:10px;
     border-bottom:1px solid #ddd; 
 }
 
-.app .top-search input {
+.japp .top-search input {
     background-color: #e6e6e6;
     border: 0px;
     border-radius: 4px;
@@ -3016,7 +3068,7 @@ Version: 0.0.6
     width: 100%;
 }
 
-.app .searchbar-container i {
+.japp .searchbar-container i {
     position:absolute;
     margin-top:5px;
     margin-left:8px;
@@ -3025,29 +3077,29 @@ Version: 0.0.6
 
 /** Range **/
 
-.app .range
+.japp .range
 {
   -webkit-appearance: none;
   margin: 18px 0;
   width: 100%;
 }
 
-.app .range:focus
+.japp .range:focus
 {
   outline: none;
 }
 
-.app .range::-webkit-slider-runnable-track
+.japp .range::-webkit-slider-runnable-track
 {
     width: 100%;
     height: 4px;
     cursor: pointer;
-    animate: 0.2s;
+    animation: 0.2s;
     background: #ccc;
     border-radius: 1.3px;
 }
 
-.app .range::-webkit-slider-thumb
+.japp .range::-webkit-slider-thumb
 {
     -webkit-appearance:none;
     appearance:none;
@@ -3061,16 +3113,16 @@ Version: 0.0.6
     box-shadow:0px 1px 3px 1px #bbb;
 }
 
-.app .range::-moz-range-track
+.japp .range::-moz-range-track
 {
     width:100%;
     cursor:pointer;
-    animate:0.2s;
+    animation:0.2s;
     background:#ccc;
     border-radius:1.3px;
 }
 
-.app .range::-moz-range-thumb
+.japp .range::-moz-range-thumb
 {
     width:24px;
     height:24px;
@@ -3081,11 +3133,11 @@ Version: 0.0.6
     box-shadow:0px 1px 3px 1px #bbb;
 }
 
-.app .range::-ms-track
+.japp .range::-ms-track
 {
     width: 100%;
     cursor: pointer;
-    animate: 0.2s;
+    animation: 0.2s;
     background: transparent;
     border-color: transparent;
     border-width: 16px 0;
@@ -3093,19 +3145,19 @@ Version: 0.0.6
     border-radius:1.3px;
 }
 
-.app .range::-ms-fill-lower
+.japp .range::-ms-fill-lower
 {
     background:#ccc;
     height:5px;
 }
 
-.app .range::-ms-fill-upper
+.japp .range::-ms-fill-upper
 {
     background:#ccc;
     height:5px;
 }
 
-.app .range::-ms-thumb {
+.japp .range::-ms-thumb {
     width:24px;
     height:24px;
     background:#fff;
@@ -3115,12 +3167,12 @@ Version: 0.0.6
     box-shadow:0px 1px 3px 1px #bbb;
 }
 
-.app .range:focus::-ms-fill-lower
+.japp .range:focus::-ms-fill-lower
 {
   background: #ccc;
 }
 
-.app .range:focus::-ms-fill-upper
+.japp .range:focus::-ms-fill-upper
 {
   background: #ccc;
 }
@@ -3277,24 +3329,24 @@ Version: 0.0.6
 
 /** Placeholders **/
 
-.app .options input::-webkit-input-placeholder
+.japp .options input::-webkit-input-placeholder
 {
-    text-tranform:uppercase;
+    text-transform:uppercase;
 }
 
-.app .options input::-moz-placeholder
+.japp .options input::-moz-placeholder
 {
-    text-tranform:uppercase;
+    text-transform:uppercase;
 }
 
-.app .options input:-ms-input-placeholder
+.japp .options input:-ms-input-placeholder
 {
-    text-tranform:uppercase;
+    text-transform:uppercase;
 }
 
-.app .options input:-moz-placeholder
+.japp .options input:-moz-placeholder
 {
-    text-tranform:uppercase;
+    text-transform:uppercase;
 }
 
 ::placeholder
@@ -3319,14 +3371,6 @@ Version: 0.0.6
 }
 
 
-/**
- * (c) jTools Modal page
- * https://github.com/paulhodel/jtools
- *
- * @author: Paul Hodel <paul.hodel@gmail.com>
- * @description: Modal page
- */
-
 .jmodal {
     position:fixed;
     top:50%;
@@ -3341,7 +3385,6 @@ Version: 0.0.6
     box-sizing: border-box;
     padding-top:50px;
     z-index:9002;
-    display:none;
     border-radius:5px;
 }
 
@@ -3360,7 +3403,7 @@ Version: 0.0.6
     font-size:1.2em;
 }
 
-.jmodal > div {
+.jmodal_content {
     padding:20px;
     overflow-y:auto;
     max-height:100%;
@@ -3387,9 +3430,41 @@ Version: 0.0.6
     text-shadow: 0px 0px 5px #fff;
 }
 
+.jmodal_fullscreen {
+    width: 100% !important;
+    height: 100% !important;
+    top: 0px;
+    left: 0px;
+    transform: none;
+    border-radius: 0px;
+}
+
+
+.jmodal_backdrop {
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    min-width: 100%;
+    min-height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    border: 0px;
+    padding: 0px;
+    z-index: 8000;
+    display: none;
+
+  -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+     -khtml-user-select: none; /* Konqueror HTML */
+       -moz-user-select: none; /* Firefox */
+        -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none; /* Non-prefixed version, currently
+                                  supported by Chrome and Opera */
+}
+
+
 .jnotification {
     position: fixed;
-    z-index:10000;
+    z-index: 10000;
     -webkit-box-sizing: border-box;
     box-sizing: border-box;
     padding: 10px;
@@ -3398,30 +3473,30 @@ Version: 0.0.6
 .jnotification-container {
     -webkit-box-shadow: 0px 2px 15px -5px rgba(0, 0, 0, 0.7);
     box-shadow: 0px 2px 15px -5px rgba(0, 0, 0, 0.7);
-    padding:12px;
-    border-radius: 12px;
+    padding: 12px;
+    border-radius: 8px;
 }
 
 .jnotification-close {
-    content:'';
+    content: '';
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='gray'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
-    font-size:20px;
-    width:20px;
-    height:20px;
-    cursor:pointer;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
 }
 
 .jnotification-title {
-    font-weight:bold;
+    font-weight: bold;
 }
 
 .jnotification-header {
-    display:flex;
-    padding-bottom:5px;
+    display: flex;
+    padding-bottom: 5px;
 }
 
 .jnotification-header:empty {
-    display:none;
+    display: none;
 }
 
 .jnotification-image {
@@ -3429,17 +3504,18 @@ Version: 0.0.6
 }
 
 .jnotification-image:empty {
-    display:none;
+    display: none;
 }
 
 .jnotification-image img {
-    width:24px;
+    width: 24px;
 }
 
 .jnotification-name {
     text-transform: uppercase;
-    font-size:0.9em;
-    flex:1;
+    font-size: 0.9em;
+    flex: 1;
+    letter-spacing: 0.1em;
 }
 
 @media (min-width: 320px) and (max-width: 800px) {
@@ -3448,7 +3524,7 @@ Version: 0.0.6
         width: 100%;
     }
     .jnotification-container {
-        background: rgb(255,255,255,0.95);
+        background: rgba(255,255,255,0.95);
         border: 1px solid #eee;
     }
 }
@@ -3458,8 +3534,8 @@ Version: 0.0.6
         bottom: 0px;
     }
     .jnotification-container {
-        backgroun-color: #000;
-        background: rgb(92,92,92);
+        background-color: #000;
+        background: rgba(92,92,92,1);
         background: linear-gradient(0deg, rgba(92,92,92,1) 0%, rgba(77,77,77,1) 100%);
         color: #fff;
         width: 320px;
@@ -3494,7 +3570,8 @@ Version: 0.0.6
 }
 
 .jrating .jrating-over {
-    background-image: url("data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='gray'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
+    opacity: 0.7;
 }
 
 .jrating .jrating-selected {
@@ -3526,24 +3603,29 @@ Version: 0.0.6
 }
 
 .jslider-left::before {
+    position: fixed;
+    left: 10px;
     content:'arrow_back_ios';
-    color:#fff;
-    position:absolute;
-    left:15px;
-    font-family:'Material Icons';
-    font-size:30px;
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    font-family: 'Material Icons';
+    font-size: 30px;
     text-shadow: 0px 0px 0px #000;
+    text-align: center;
 }
 
 .jslider-right::after {
-    content:'arrow_forward_ios';
-    color:#fff;
-    position:absolute;
-    right:10px;
-    font-family:'Material Icons';
-    font-size:30px;
+    position: fixed;
+    right: 5px;
+    content: 'arrow_forward_ios';
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    font-family: 'Material Icons';
+    font-size: 30px;
     text-shadow: 0px 0px 0px #000;
-    text-align:center;
+    text-align: center;
 }
 
 .jslider-close {
@@ -3591,51 +3673,176 @@ Version: 0.0.6
 
 
 .jtabs {
-    position:relative;
     max-width: calc(100vw - 24px);
+    position: relative;
 }
 .jtabs > .jtabs-headers {
-    display:flex;
-    padding:6px;
-    overflow-x:auto;
-    width:100%;
+    display: flex;
+    overflow-x: auto;
 }
 
 .jtabs > .jtabs-headers > div {
-    padding:10px;
-    padding-left:20px;
-    padding-right:20px;
-    margin-right:5px;
-    margin-bottom:5px;
-    background-color:#f4f4f4;
-    cursor:pointer;
+    padding: 6px;
+    padding-left: 20px;
+    padding-right: 20px;
+    margin-left: 1px;
+    margin-right: 1px;
+    margin-bottom: 1px;
+    background-color: #f1f1f1;
+    cursor: pointer;
 }
 
 .jtabs > .jtabs-headers > div.jtabs-selected {
-    background-color:#eee;
-    border-bottom:2px solid black;
+    background-color: #e8e8e8;
+    color: #000;
 }
 
 .jtabs > .jtabs-content > div {
-    display:none;
-    padding:10px;
+    display: none;
 }
 
 .jtabs > .jtabs-content > div.jtabs-selected {
-    display:block;
+    display: block;
+}
+
+.jtabs > .jtabs-border {
+    position: absolute;
+    height: 2px;
+    background-color: #888;
+    transform-origin: left;
+    transition: all .2s cubic-bezier(0.4,0,0.2,1);
+    transition-property: color,left,transform;
+}
+
+.jtabs .jtabs-add {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='24' viewBox='0 0 24 24' width='24'%3E%3Cpath d='M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z' fill='%23bbbbbb'/%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3C/svg%3E");
+    cursor: pointer;
+    background-position: center;
+    background-repeat: no-repeat;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    margin: 3px;
+    margin-left: 10px;
+}
+
+.jtags {
+    display: flex;
+    flex-wrap: wrap;
+    -ms-flex-direction: row;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -ms-flex-pack: flex-start;
+    -webkit-justify-content: space-between;
+    justify-content: flex-start;
+    padding: 2px;
+    border: 1px solid #ccc;
+} 
+
+.jtags > div {
+    padding: 3px;
+    padding-left: 10px;
+    padding-right: 22px;
+    position: relative;
+    border-radius: 1px;
+    margin: 2px;
+    display: block;
+    outline: none;
+}
+
+.jtags > div::after {
+    content: 'x';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 12px;
+    height: 12px;
+    cursor: pointer;
+    font-size: 11px;
+    display: none;
+}
+
+.jtags_label {
+    background-color: #eeeeee !important;
+}
+
+.jtags_label::after {
+    display: inline-block !important;
+}
+
+.jtags_error::after {
+    color: #fff  !important;
+}
+
+.jtags_error {
+    background-color: #d93025 !important;
+    color: #fff;
+}
+
+
+.jtags_search {
+    position: absolute;
+    display: none;
+    box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302), 0 2px 6px 2px rgba(60,64,67,0.149);
+    border: none;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+    width: 280px;
+    padding: 8px 0;
+
+    -webkit-box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    -webkit-transition: opacity .218s;
+    transition: opacity .218s;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,.2);
+    cursor: pointer;
+    margin: 0;
+    min-width: 300px;
+    outline: none;
+    width: auto;
+    user-select: none;
+}
+
+.jtags_search > div {
+    color: #333;
+    cursor: pointer;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    padding: 5px 10px;
+    user-select: none;
+    -webkit-align-items: center;
+    align-items: center;
+}
+
+.jtags_search > div:hover {
+    background-color: #e8eaed;
+}
+
+.jtags_search > div > img {
+    width: 32px;
+    height: 32px;
+    user-select: none;
+    border-radius: 16px;
+    margin-right: 2px;
+}
+
+.jtags_search > div > div {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-left: 2px;
+    max-width: 300px;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.jtags_search .selected {
+    background-color: #e8eaed;
 }
 
 
 
-/**
- * (c) jExcel v3.5.0
- * 
- * Author: Paul Hodel <paul.hodel@gmail.com>
- * Website: https://bossanova.uk/jexcel/
- * Description: Create amazing web based spreadsheets.
- * 
- * This software is distribute under MIT License
- */
 :root {
     --jexcel-border-color:#000;
 }
@@ -3653,7 +3860,7 @@ Version: 0.0.6
     left:0px;
     width:100%;
     height:100%;
-    z-index:2001;
+    z-index:21;
 }
 
 .jexcel_container.fullscreen .jexcel_content {
@@ -3670,8 +3877,28 @@ Version: 0.0.6
 .jexcel_content {
     display:inline-block;
     box-sizing: border-box;
-    padding-right:2px;
+    padding-right:3px;
+    padding-bottom:3px;
     position:relative;
+    scrollbar-width: thin;
+    scrollbar-color: #666 transparent;
+}
+
+@supports (-moz-appearance:none) {
+    .jexcel_content { padding-right:10px; } 
+}
+
+.jexcel_content::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+.jexcel_content::-webkit-scrollbar-track {
+    background: #eee;
+}
+ 
+.jexcel_content::-webkit-scrollbar-thumb {
+  background: #666; 
 }
 
 .jexcel {
@@ -3700,9 +3927,10 @@ Version: 0.0.6
     cursor:pointer;
     box-sizing: border-box;
     overflow: hidden;
+    position: -webkit-sticky;
     position: sticky;
     top: 0;
-    z-index:2000;
+    z-index:20;
 }
 
 .with-toolbar .jexcel > thead > tr > td
@@ -3874,7 +4102,7 @@ Version: 0.0.6
     background-image: url(data:image/svg+xml;base64,PHN2ZyBmaWxsPSdibGFjaycgaGVpZ2h0PScyNCcgdmlld0JveD0nMCAwIDI0IDI0JyB3aWR0aD0nMjQnIHhtbG5zPSdodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2Zyc+PHBhdGggZD0nTTcgMTBsNSA1IDUtNXonLz48cGF0aCBkPSdNMCAwaDI0djI0SDB6JyBmaWxsPSdub25lJy8+PC9zdmc+);
 }
 
-.jexcel > tbody > tr > td.dropdown
+.jexcel > tbody > tr > td.jexcel_dropdown
 {
     background-repeat: no-repeat;
     background-position:top 50% right 5px;
@@ -3883,7 +4111,7 @@ Version: 0.0.6
     overflow-x:hidden;
 }
 
-.jexcel > tbody > tr > td.dropdown.jexcel_comments
+.jexcel > tbody > tr > td.jexcel_dropdown.jexcel_comments
 {
     background:url("data:image/svg+xml,%0A%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='none' d='M0 0h24v24H0V0z'/%3E%3Cpath d='M7 10l5 5 5-5H7z' fill='lightgray'/%3E%3C/svg%3E") top 50% right 5px no-repeat, url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAACXBIWXMAAAsTAAALEwEAmpwYAAAFuGlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDUgNzkuMTYzNDk5LCAyMDE4LzA4LzEzLTE2OjQwOjIyICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdEV2dD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlRXZlbnQjIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHhtcDpNb2RpZnlEYXRlPSIyMDE5LTAxLTMxVDE4OjU1OjA4WiIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDphMTlhZDJmOC1kMDI2LTI1NDItODhjOS1iZTRkYjkyMmQ0MmQiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDpkOGI5NDUyMS00ZjEwLWQ5NDktYjUwNC0wZmU1N2I3Nzk1MDEiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIGRjOmZvcm1hdD0iaW1hZ2UvcG5nIiBwaG90b3Nob3A6Q29sb3JNb2RlPSIzIj4gPHhtcE1NOkhpc3Rvcnk+IDxyZGY6U2VxPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0iY3JlYXRlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDplMzdjYmE1ZS1hYTMwLWNkNDUtYTAyNS1lOWYxZjk2MzUzOGUiIHN0RXZ0OndoZW49IjIwMTktMDEtMzFUMTg6NTU6MDhaIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgQ0MgMjAxOSAoV2luZG93cykiLz4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmExOWFkMmY4LWQwMjYtMjU0Mi04OGM5LWJlNGRiOTIyZDQyZCIgc3RFdnQ6d2hlbj0iMjAxOS0wMS0zMVQxODo1NTowOFoiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCBDQyAyMDE5IChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8L3JkZjpTZXE+IDwveG1wTU06SGlzdG9yeT4gPC9yZGY6RGVzY3JpcHRpb24+IDwvcmRmOlJERj4gPC94OnhtcG1ldGE+IDw/eHBhY2tldCBlbmQ9InIiPz4En6MDAAAAX0lEQVQYlX3KOw6AIBBAwS32RpJADXfx0pTET+ERZJ8F8RODFtONsG0QAoh0CSDM82dqodaBdQXnfoLZQM7gPai+wjNNE8R4pTuAYNZSKZASqL7CMy0LxNgJp30fKYUDi3+vIqb/+rUAAAAASUVORK5CYII=') top right no-repeat;
 }
@@ -3893,6 +4121,15 @@ Version: 0.0.6
     width:90%;
     height:10px;
     margin:auto;
+}
+
+.jexcel > tbody > tr > td > a {
+    text-decoration: underline;
+}
+
+.jexcel > tbody > tr > td.highlight > a {
+    color: blue;
+    cursor: pointer;
 }
 
 .jexcel .highlight {
@@ -3958,7 +4195,7 @@ Version: 0.0.6
     left:-2000px;
     cursor:crosshair;
     box-sizing: initial;
-    z-index:7000;
+    z-index:30;
     padding: 2px;
 }
 
@@ -3982,7 +4219,7 @@ Version: 0.0.6
 {
     position:fixed;
     top:100%;
-    z-index:8000;
+    z-index:40;
     user-select:none;
     -webkit-font-smoothing: antialiased;
     font-size: .875rem;
@@ -4136,13 +4373,21 @@ Version: 0.0.6
     outline:none;
 }
 
-.jexcel_about
-{
-    text-transform:uppercase;
-    display:none;
-    float:right;
-    font-size:0.7em;
-    padding:2px;
+.jexcel_about {
+    float: right;
+    font-size: 0.7em;
+    padding: 2px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: none;
+}
+.jexcel_about a {
+    color: #ccc;
+    text-decoration: none;
+}
+
+.jexcel_about img {
+    display: none;
 }
 
 .jexcel_filter
@@ -4189,6 +4434,11 @@ Version: 0.0.6
     cursor:pointer;
 }
 
+.jexcel_page
+{
+    font-size:0.8em;
+}
+
 .jexcel_page_selected
 {
     font-weight:bold;
@@ -4204,7 +4454,7 @@ Version: 0.0.6
     margin:0px 2px 4px 1px;
     position:sticky;
     top:0px;
-    z-index:8001;
+    z-index:21;
 }
 
 .jexcel_toolbar:empty
@@ -4272,7 +4522,9 @@ Version: 0.0.6
     background-color:#ddd;
 }
 
-.jexcel_hidden_index tr > td:first-child, .jexcel_hidden_index colgroup > col:first-child
+.jexcel_hidden_index > tbody > tr > td:first-child,
+.jexcel_hidden_index > thead > tr > td:first-child, 
+.jexcel_hidden_index > colgroup > col:first-child
 {
     display:none;
 }

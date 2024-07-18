@@ -6,6 +6,7 @@ grep -rl '${SERVERNAME}' /opt/nodeRed/Flow-Engine-Manager/node_modules/@node-red
 grep -rl '${FLOWENGINESERVICE}' /opt/nodeRed/Flow-Engine-Manager/node_modules/@node-red/editor-client/public/config/onesait-platform-config.js | xargs sed -i 's/${FLOWENGINESERVICE}/'"$FLOWENGINESERVICE"'/g'
 grep -rl '${SOCKETTIMEOUT}' /opt/nodeRed/Flow-Engine-Manager/child.js | xargs sed -i 's/${SOCKETTIMEOUT}/'"$SOCKETTIMEOUT"'/g'
 grep -rl '${HTTPREQUESTTIMEOUT}' /opt/nodeRed/Flow-Engine-Manager/child.js | xargs sed -i 's/${HTTPREQUESTTIMEOUT}/'"$HTTPREQUESTTIMEOUT"'/g'
+grep -rl '${ONESAITPLATFORMQUERYTIMEOUT}' /opt/nodeRed/Flow-Engine-Manager/node_modules/@node-red/editor-client/public/config/onesait-platform-config.js | xargs sed -i 's/${ONESAITPLATFORMQUERYTIMEOUT}/'"$ONESAITPLATFORMQUERYTIMEOUT"'/g'
 # NOT in use
 #grep -rl '${PROTOCOL}' /opt/nodeRed/Flow-Engine-Manager | xargs sed -i 's/${PROTOCOL}/'"$PROTOCOL"'/g'
 

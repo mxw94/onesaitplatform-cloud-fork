@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,6 +15,7 @@
 package com.minsait.onesait.platform.config.services.gadget;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 
@@ -82,5 +83,11 @@ public interface GadgetService {
 			String oauthtoken);
 
 	public String cloneGadget(Gadget gadget, String identification, User user);
+
+	public Optional<Gadget> findById(String next);
+
+	public List<Gadget> findByType(String id);
+
+	public List<GadgetMeasure> findByDatasource(GadgetDatasource datasource);
 
 }

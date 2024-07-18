@@ -10,11 +10,9 @@
 	</parent>
 	<artifactId>onesaitplatform-persistence-elasticsearch</artifactId>
 	<packaging>jar</packaging>
-
 	<properties>
 		<license.dir>${project.parent.basedir}</license.dir>
 	</properties>
-
 	<dependencies>
 		<!-- To overwrite MySQL version-->
 		<dependency>
@@ -32,102 +30,93 @@
 			<artifactId>onesaitplatform-config-resources</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-
 		<dependency>
 			<groupId>junit</groupId>
 			<artifactId>junit</artifactId>
 			<scope>test</scope>
-		</dependency>	
-
-    <!-- Apache HTTP client dependencies -->
-		<dependency>
-			<groupId>org.apache.httpcomponents</groupId>
-			<artifactId>httpclient</artifactId>
-			<version>${httpclient.version}</version>
 		</dependency>
-    <!-- Apache HTTP client dependencies -->
-
 		<!-- JSON -->
 		<dependency>
 			<groupId>org.json</groupId>
 			<artifactId>json</artifactId>
 		</dependency>
-
 		<dependency>
 			<groupId>com.google.code.gson</groupId>
 			<artifactId>gson</artifactId>
 			<version>${gson.version}</version>
 		</dependency>
-
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<optional>true</optional>
 		</dependency>
-
 		<dependency>
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
 			<version>29.0-jre</version>
 		</dependency>
-
+		<!-- We still use Elastic 7.X with has better compatibility with this client and it's also compatible with Elastic 8-->
+		<!-- https://www.elastic.co/guide/en/elasticsearch/client/java-api-client/7.17/migrate-hlrc.html-->
+		<!--dependency>
+			<groupId>co.elastic.clients</groupId>
+			<artifactId>elasticsearch-java</artifactId>
+			<version>7.17.17</version>
+		</dependency-->
 		<dependency>
-	      <groupId>org.elasticsearch.client</groupId>
-	      <artifactId>elasticsearch-rest-high-level-client</artifactId>
-	    </dependency>
-	    
-		<dependency>
-		    <groupId>org.opensearch.client</groupId>
-		    <artifactId>opensearch-rest-high-level-client</artifactId>
-		    <version>1.2.2</version>
+			<groupId>org.elasticsearch.client</groupId>
+			<artifactId>elasticsearch-rest-high-level-client</artifactId>
+			<version>7.17.12</version>
 		</dependency>
-		
+		<!--<dependency>
+			<groupId>org.opensearch.client</groupId>
+			<artifactId>opensearch-rest-high-level-client</artifactId>
+			<version>1.2.2</version>
+			<exclusions>
+				<exclusion>
+					<groupId>commons-logging</groupId>
+					<artifactId>commons-logging</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>-->
 		<dependency>
-		  <groupId>org.opensearch.client</groupId>
-		  <artifactId>opensearch-java</artifactId>
-		  <version>2.4.0</version>
+			<groupId>org.opensearch.client</groupId>
+			<artifactId>opensearch-java</artifactId>
+			<version>2.4.0</version>
 		</dependency>
-		
-		 <!-- https://mvnrepository.com/artifact/jakarta.json/jakarta.json-api -->
-		 <dependency>
-	      <groupId>jakarta.json.bind</groupId>
-	      <artifactId>jakarta.json.bind-api</artifactId>
-	      <version>3.0.0</version>
-	    </dependency>
+		<!-- https://mvnrepository.com/artifact/jakarta.json/jakarta.json-api -->
 		<dependency>
-		    <groupId>jakarta.json</groupId>
-		    <artifactId>jakarta.json-api</artifactId>
-		    <version>2.1.0</version>
+			<groupId>jakarta.json.bind</groupId>
+			<artifactId>jakarta.json.bind-api</artifactId>
+			<version>3.0.0</version>
 		</dependency>
-
-		
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-core</artifactId>
-      <version>${mockito.version}</version> <!-- To use MockitoJUnitRunner -->
-      <scope>test</scope>
-    </dependency>
-
+		<dependency>
+			<groupId>jakarta.json</groupId>
+			<artifactId>jakarta.json-api</artifactId>
+			<version>2.1.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<version>${mockito.version}</version> <!-- To use MockitoJUnitRunner -->
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
-
 	<build>
 		<plugins>
-		  <!-- skip deployment -->
-		  <plugin>
-		    <groupId>org.apache.maven.plugins</groupId>
-		    <artifactId>maven-deploy-plugin</artifactId>
-		    <version>2.7</version>
-		    <configuration>
-		        <skip>true</skip>
-		    </configuration>
-		  </plugin>
+			<!-- skip deployment -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-deploy-plugin</artifactId>
+				<version>2.7</version>
+				<configuration>
+					<skip>true</skip>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
-
 </project>

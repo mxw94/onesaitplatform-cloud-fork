@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,14 +17,14 @@ package com.minsait.onesait.platform.config.converters;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.persistence.AttributeConverter;
-
 import com.minsait.onesait.platform.commons.exception.GenericRuntimeOPException;
 import com.minsait.onesait.platform.commons.security.PasswordEncoder;
 
+import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 import lombok.extern.slf4j.Slf4j;
 
-//@Converter
+@Converter
 @Slf4j
 public class JPAHAS256ConverterCustom implements AttributeConverter<String, String> {
 

@@ -11,19 +11,17 @@
 	</parent>
 	<artifactId>onesaitplatform-config-model</artifactId>
 	<packaging>jar</packaging>
-
 	<name>onesaitplatform-config-model</name>
 	<description>Config Model of the Platform</description>
-
 	<properties>
 		<license.dir>${project.parent.basedir}</license.dir>
 	</properties>
-
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.vault</groupId>
 			<artifactId>spring-vault-core</artifactId>
-			<version>2.3.2</version>
+			<version>3.1.1</version>
+			
 		</dependency>
 		<!--por defecto usará Tomcat-pool -->
 		<dependency>
@@ -45,21 +43,29 @@
 			</exclusions>
 			<version>${project.version}</version>
 		</dependency>
-
 		<dependency>
-			<groupId>javax.validation</groupId>
-			<artifactId>validation-api</artifactId>
+			<groupId>jakarta.validation</groupId>
+			<artifactId>jakarta.validation-api</artifactId>
 		</dependency>
-
 		<dependency>
 			<groupId>junit</groupId>
 			<artifactId>junit</artifactId>
 			<scope>test</scope>
 		</dependency>
-
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.hibernate.orm</groupId>
+					<artifactId>hibernate-core</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/org.eclipse.persistence/org.eclipse.persistence.jpa -->
+		<dependency>
+			<groupId>org.eclipse.persistence</groupId>
+			<artifactId>org.eclipse.persistence.jpa</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -84,7 +90,6 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
@@ -109,8 +114,11 @@
 			<artifactId>commons-io</artifactId>
 			<version>2.7</version>
 		</dependency>
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+		</dependency>
 	</dependencies>
-
 	<build>
 		<plugins>
 			<plugin>
@@ -130,7 +138,6 @@
 				</configuration>
 			</plugin>
 		</plugins>
-
 		<resources>
 			<resource>
 				<directory>src/test/resources</directory>
@@ -148,6 +155,4 @@
 			</resource>
 		</resources>
 	</build>
-
-
 </project>

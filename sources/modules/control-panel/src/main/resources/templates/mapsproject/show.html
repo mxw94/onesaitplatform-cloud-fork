@@ -14,60 +14,53 @@
     limitations under the License.
 
 -->
-<html xmlns:th="http://www.thymeleaf.org"
-	th:with="lang=${#locale.language}" th:lang="${lang}">
+<html xmlns:th="http://www.thymeleaf.org" th:with="lang=${#locale.language}" th:lang="${lang}">
 
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
-<meta name="viewport"
-	content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-<meta http-equiv="Content-Language" th:content="${lang}" />
-<title th:text="#{name.app}" />
-<meta name="description" content="Map Project create update" />
-<meta name="keywords" content="sofia2,smart,cities,platform,Indra" />
-<meta name="author" content="Indra Sistemas, S.A." />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<meta http-equiv="Content-Language" th:content="${lang}" />
+	<title th:text="#{name.app}" />
+	<meta name="description" content="Map Project create update" />
+	<meta name="keywords" content="sofia2,smart,cities,platform,Indra" />
+	<meta name="author" content="Indra Sistemas, S.A." />
 
-<input id="oauthtoken" type="hidden" th:value="${session.oauthToken}" />
+	<input id="oauthtoken" type="hidden" th:value="${session.oauthToken}" />
 
 
-<!-- STYLE SHEETS -->
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/css/bootstrap.min.css}" />
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/css/components.css}" />
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/css/plugins.css}" />
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/css/layout.css}" />
+	<!-- STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
 
-<!-- THEME -->
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+	<!-- THEME -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
 
-<!-- PLUGINS STYLE SHEETS -->
-<!-- PLUGINS STYLE SHEETS: BOOSTRAP-SELECT AND VS  -->
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}" />
-<link rel="stylesheet" data-name="vs/editor/editor.main"
-	th:href="@{/static/vendor/vs/editor/editor.main.css}" />
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.css}" />
+	<!-- PLUGINS STYLE SHEETS -->
+	<!-- PLUGINS STYLE SHEETS: BOOSTRAP-SELECT AND VS  -->
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}" />
+	<link rel="stylesheet" data-name="vs/editor/editor.main" th:href="@{/static/vendor/vs/editor/editor.main.css}" />
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.css}" />
 </head>
 
 <!-- page-sidebar-closed to start page with collapsed menu -->
+
 <body class="page-header-fixed  page-content-white page-sidebar-closed">
 	<style>
-.help-block.help-block-error {
-	display: none;
-}
-</style>
+		.help-block.help-block-error {
+			display: none;
+		}
+	</style>
 
 	<!-- MAIN PAGE WRAPPER -->
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"
+		<div th:insert="~{fragments/header::#headerFragment}"
 			class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
@@ -75,7 +68,7 @@
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment"
+		<div th:insert="~{fragments/menu::#menuFragment}"
 			class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
@@ -88,14 +81,12 @@
 				<!-- BEGIN PAGE HEADER-->
 
 				<!-- BEGIN PAGE BAR AND BREADCRUM -->
-					<div class="page-bar margin-bottom-20">
+				<div class="page-bar margin-bottom-20">
 					<ul class="page-breadcrumb">
-						<li><a th:href="@{/mapsproject/list}"> <span
-								th:text="#{mapsproject.my}">My Map Project</span></a><i
-							class="fa fa-angle-right"></i></li>
-						<li><span th:if="${element.id} != null"
-							th:text="#{gen.showBtn}">Show</span> <span
-							th:if="${element.id} == null" th:text="#{mapsproject.create.my}">New
+						<li><a th:href="@{/mapsproject/list}"> <span th:text="#{mapsproject.my}">My Map
+									Project</span></a><i class="fa fa-angle-right"></i></li>
+						<li><span th:if="${element.id} != null" th:text="#{gen.showBtn}">Show</span> <span
+								th:if="${element.id} == null" th:text="#{mapsproject.create.my}">New
 								Map Project</span></li>
 					</ul>
 				</div>
@@ -111,92 +102,85 @@
 				<!-- END PAGE TITLE-->
 
 				<!-- use an auxiliary form -->
-				<form role="form" id="aux_form" th:object="${element}" method="post"
-					class="form" enctype="multipart/form-data">
+				<form role="form" id="aux_form" th:object="${element}" method="post" class="form"
+					enctype="multipart/form-data">
 					<!-- FORM ACTIONS FOR INSERT-->
 					<input th:if="${element.id} == null" type="hidden" name="action"
 						th:value="@{/mapsproject/create}" />
-					 
+
 					<!-- FORM ACTIONS FOR UPDATE -->
 					<input th:if="${element.id} != null" type="hidden" name="action"
-						th:value="@{/mapsproject/update}" /> <input
-						th:if="${element.id} != null" type="hidden" name="_method"
-						value="PUT" /> <input id="identification_aux" type="hidden"
-						name="identification" th:field="*{identification}" /> <input
-						id="description_aux" type="hidden" name="description"
-						th:field="*{description}" /> <input id="config_aux" type="hidden"
-						name="config" th:field="*{config}" />
-						<input id="public_aux" type="hidden"
-						name="public" th:field="*{public}" />
-						 <input type="hidden"
-						th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+						th:value="@{/mapsproject/update}" /> <input th:if="${element.id} != null" type="hidden"
+						name="_method" value="PUT" /> <input id="identification_aux" type="hidden" name="identification"
+						th:field="*{identification}" /> <input id="description_aux" type="hidden" name="description"
+						th:field="*{description}" /> <input id="config_aux" type="hidden" name="config"
+						th:field="*{config}" />
+					<input id="public_aux" type="hidden" name="public" th:field="*{public}" />
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 				</form>
 
 				<!-- END auxiliary form -->
 				<form id="delete_mapsproject_form" class="delete-gadget hide"
 					th:action="@{'/mapsproject/'+${element.id}}" method="post">
-					<input type="hidden" name="_method" value="DELETE" /> <input
-						type="hidden" name="id" th:value="${element.id}" /> <input
-						type="hidden" th:name="${_csrf.parameterName}"
+					<input type="hidden" name="_method" value="DELETE" /> <input type="hidden" name="id"
+						th:value="${element.id}" /> <input type="hidden" th:name="${_csrf.parameterName}"
 						th:value="${_csrf.token}" />
 				</form>
 
-				<form role="form" id="element_form" th:object="${element}"
-					method="post" class="form">
-					<input type="hidden" th:name="${_csrf.parameterName}"
-						th:value="${_csrf.token}" />
+				<form role="form" id="element_form" th:object="${element}" method="post" class="form">
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 					<!-- FORM ACTIONS FOR INSERT-->
 					<input th:if="${element.id} == null" type="hidden" name="action"
 						th:value="@{/mapsproject/create}" />
 					<!-- FORM ACTIONS FOR UPDATE -->
 					<input th:if="${element.id} != null" type="hidden" name="action"
-						th:value="@{/mapsproject/update}" /> <input
-						th:if="${element.id} != null" type="hidden" name="_method"
-						value="POST" />
+						th:value="@{/mapsproject/update}" /> <input th:if="${element.id} != null" type="hidden"
+						name="_method" value="POST" />
 					<!-- VERSIONING -->
-					<th:block th:include="versioning/fragments/form-commit"></th:block>
+					<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 					<input type="hidden" id="id" th:field="*{id}" />
 
 					<div id="header">
 						<div class="row pageCreateHeader">
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="margin-top-4">
-									<span th:if="${element.id} == null"	th:text="#{mapsproject.create.my}"> Create map project </span>
-									<span th:if="${element.id} != null"	th:text="${element.identification}"> Update map project	</span>
+									<span th:if="${element.id} == null" th:text="#{mapsproject.create.my}"> Create map
+										project </span>
+									<span th:if="${element.id} != null" th:text="${element.identification}"> Update map
+										project </span>
 								</div>
 							</div>
 
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
-								
+
 									<!-- DELETE -->
-									<button th:if="${element.id} != null" id="deleteBtn"
-										type="button" class="btn btn-primary btn-primary-delete "
-										name="delete" th:value="#{gen.deleteBtn}"
-										onclick="showConfirmDeleteDialog()">
+									<button th:if="${element.id} != null" id="deleteBtn" type="button"
+										class="btn btn-primary btn-primary-delete " name="delete"
+										th:value="#{gen.deleteBtn}" onclick="showConfirmDeleteDialog()">
 										<i class="icon-delete"></i><span th:text="#{gen.deleteBtn}"
 											class="delete-btn-text"> Delete </span>
 									</button>
-								
-									<span th:if="${element.id} != null" class="sep" ></span>
+
+									<span th:if="${element.id} != null" class="sep"></span>
 
 									<!-- CANCEL -->
-									<button id="cancelBtn" type="button"
-										class="btn btn-primary-cancel" name="cancel"
+									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"
 										th:value="#{gen.cancelBtn}" value="cancel"
 										th:attr="onclick='javascript:MapsProjectController.go(\'' + ${element.id} + '\',\'' + @{/mapsproject/list} + '\');'">
 										<span th:text="#{gen.cancelBtn}"> Cancel </span>
 									</button>
 
 									<!-- UPDATE -->
-									<button th:if="(${#authentication.name} == ${element.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" 
+									<button
+										th:if="(${#authentication.name} == ${element.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')"
 										sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')"
-										id="updateBtn" type="button" 
-										class="btn btn-primary btn-primary-save" name="update" 
+										id="updateBtn" type="button" class="btn btn-primary btn-primary-save"
+										name="update"
 										th:attr="onclick='javascript:MapsProjectController.navigateUrl(\'' + '/controlpanel/mapsproject/update/' + @{${element.id}(form)}+ '=' + '\');'">
 										<span th:text="#{gen.editBtn}"> Edit</span>
 									</button>
-									
+
 								</div>
 							</div>
 						</div>
@@ -206,105 +190,90 @@
 						<div class="tabContainer flex-tabs-left">
 							<div id="tab-datos" class="option active">
 								<a href="#tab_1" data-toggle="tab" aria-expanded="false"> <!-- FORM TITLE -->
-									<span class="caption-subject "
-									th:text="#{gen.generalInformation}"> General Information</span>
+									<span class="caption-subject " th:text="#{gen.generalInformation}"> General
+										Information</span>
 								</a>
 							</div>
 							<div id="tab-properties" class="option">
-								<a href="#tab_mainmapoptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject ">
+								<a href="#tab_mainmapoptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject ">
 										Main Map Options</span>
 								</a>
 							</div>
-							<div id="tab-toolsoptions" style="padding-left:9px; cursor:default;" >
-								<a    style=" cursor:default;"
-									aria-expanded="true"> <span class="caption-subject ">
+							<div id="tab-toolsoptions" style="padding-left:9px; cursor:default;">
+								<a style=" cursor:default;" aria-expanded="true"> <span class="caption-subject ">
 										Tools Options</span>
 								</a>
 							</div>
 
 							<div id="tab-bufferToolOptions" class="option">
-								<a href="#tab_bufferToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Buffer</span>
+								<a href="#tab_bufferToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Buffer</span>
 								</a>
 							</div>
 							<div id="tab-editionOptions" class="option">
-								<a href="#tab_editionOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Edition</span>
+								<a href="#tab_editionOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Edition</span>
 								</a>
 							</div>
 							<div id="tab-geocoderToolOptions" class="option">
-								<a href="#tab_geocoderToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Geocoder</span>
+								<a href="#tab_geocoderToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Geocoder</span>
 								</a>
 							</div>
 							<div id="tab-gotoToolOptions" class="option">
-								<a href="#tab_gotoToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Go to</span>
+								<a href="#tab_gotoToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Go to</span>
 								</a>
 							</div>
 							<div id="tab-historyExtentOptions" class="option">
-								<a href="#tab_historyExtentOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> History Extent</span>
+								<a href="#tab_historyExtentOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> History Extent</span>
 								</a>
 							</div>
 							<div id="tab-infoToolOptions" class="option">
-								<a href="#tab_infoToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Information</span>
+								<a href="#tab_infoToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Information</span>
 								</a>
 							</div>
 							<div id="tab-intersectToolOptions" class="option">
-								<a href="#tab_intersectToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Intersect</span>
+								<a href="#tab_intersectToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Intersect</span>
 								</a>
 							</div>
 							<div id="tab-bookmarkToolOptions" class="option">
-								<a href="#tab_bookmarkToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;">Map Bookmarks</span>
+								<a href="#tab_bookmarkToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;">Map Bookmarks</span>
 								</a>
 							</div>
 							<div id="tab-mesaureToolOptions" class="option">
-								<a href="#tab_mesaureToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Measure</span>
+								<a href="#tab_mesaureToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Measure</span>
 								</a>
 							</div>
 							<div id="tab-proximityToolOptions" class="option">
-								<a href="#tab_proximityToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Proximity</span>
+								<a href="#tab_proximityToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Proximity</span>
 								</a>
 							</div>
 							<div id="tab-routingToolOptions" class="option">
-								<a href="#tab_routingToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Routing</span>
+								<a href="#tab_routingToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Routing</span>
 								</a>
 							</div>
 							<div id="tab-selectByAttrToolOptions" class="option">
-								<a href="#tab_selectByAttrToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Select by Attributes</span>
+								<a href="#tab_selectByAttrToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Select by Attributes</span>
 								</a>
 							</div>
 							<div id="tab-selectByGeomToolOptions" class="option">
-								<a href="#tab_selectByGeomToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Select by Geometry</span>
+								<a href="#tab_selectByGeomToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Select by Geometry</span>
 								</a>
 							</div>
 							<div id="tab-showCoordToolOptions" class="option">
-								<a href="#tab_showCoordToolOptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject "
-									style="margin-left: 15px;"> Show Coordinates</span>
+								<a href="#tab_showCoordToolOptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject " style="margin-left: 15px;"> Show Coordinates</span>
 								</a>
 							</div>
 							<div id="tab-text" class="option">
@@ -313,8 +282,8 @@
 								</a>
 							</div>
 							<div id="tab-image" class="option">
-								<a href="#tab_exportconfigoptions" data-toggle="tab"
-									aria-expanded="true"> <span class="caption-subject ">
+								<a href="#tab_exportconfigoptions" data-toggle="tab" aria-expanded="true"> <span
+										class="caption-subject ">
 										Export Config Options</span>
 								</a>
 							</div>
@@ -342,31 +311,35 @@
 								<div class="row main">
 									<div class="col-md-4 col-sm-12">
 										<div class="form-group">
-											<label class="control-label" th:text="#{gen.identification}">Identification</label><span
-												class="required"> *</span> <input id="identification"
-												type="text" name="identification" maxlength="100"
-												th:field="*{identification}" class="form-control "
-												th:readonly="*{id}" th:placeholder="#{gen.identification}" />
+											<label class="control-label"
+												th:text="#{gen.identification}">Identification</label><span
+												class="required"> *</span> <input id="identification" type="text"
+												name="identification" maxlength="100" th:field="*{identification}"
+												class="form-control " th:readonly="*{id}"
+												th:placeholder="#{gen.identification}" />
 										</div>
 									</div>
 									<div class="col-md-8 col-sm-12">
 										<div class="form-group">
-											<label class="control-label" th:text="#{gen.description}">Description</label><span
-												class="required"> *</span> <input id="description" th:readonly="*{id}"
-												type="text" name="description" maxlength="100"
-												th:field="*{description}" class="form-control "
-												th:placeholder="#{gen.description}" />
+											<label class="control-label"
+												th:text="#{gen.description}">Description</label><span class="required">
+												*</span> <input id="description" th:readonly="*{id}" type="text"
+												name="description" maxlength="100" th:field="*{description}"
+												class="form-control " th:placeholder="#{gen.description}" />
 										</div>
 									</div>
-									
-									
-									
+
+
+
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm control-label" data-trigger="hover" data-placement="top" data-container="body"
-												th:attr=" data-title=#{dashboards.public}"> <div class="inline font-xs" th:text="#{dashboards.public}">Public</div>
-												<input  id="checkboxPublic" class="form-control" disabled name="checkboxPublic" type="checkbox" th:field="*{public}"  />
-													<span></span>
+											<label class="mt-checkbox popovers font-sm control-label"
+												data-trigger="hover" data-placement="top" data-container="body"
+												th:attr=" data-title=#{dashboards.public}">
+												<div class="inline font-xs" th:text="#{dashboards.public}">Public</div>
+												<input id="checkboxPublic" class="form-control" disabled
+													name="checkboxPublic" type="checkbox" th:field="*{public}" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -387,54 +360,52 @@
 									<div class="col-md-3 col-sm-3">
 										<div class="form-group">
 											<label class="control-label">Number of Maps to show</label> <input disabled
-												id="maxNumberMaps" type="range" name="maxNumberMaps" min="1"
-												max="4" value="1"
-												onchange="maxNumberMapsValue.innerText = this.value">
+												id="maxNumberMaps" type="range" name="maxNumberMaps" min="1" max="4"
+												value="1" onchange="maxNumberMapsValue.innerText = this.value">
 											<p id="maxNumberMapsValue">1</p>
 										</div>
 									</div>
 
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="displayGrid"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body" data-content="displayGrid"
 												data-title="displayGrid">
 												<div class="inline font-xs">Show the Maps as Grid </div> <input disabled
-												id="displayGrid" class="form-control" name="displayGrid"
-												type="checkbox" /> <span></span>
+													id="displayGrid" class="form-control" name="displayGrid"
+													type="checkbox" /> <span></span>
 											</label>
 										</div>
 									</div>
-									 
+
 								</div>
-								
-									<div class="row main">
+
+								<div class="row main">
 									<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
 										<span>Projections</span>
 									</div>
 
 								</div>
-								<div
-									class="row main pageCreateHeader no-margin-left padding-left-10">
-									<label class="no-padding-bottom"  ></label> <label
-										class="no-padding-bottom" style="font-weight: bold;">Projections</label>
-									 
+								<div class="row main pageCreateHeader no-margin-left padding-left-10">
+									<label class="no-padding-bottom"></label> <label class="no-padding-bottom"
+										style="font-weight: bold;">Projections</label>
+
 								</div>
 								<div class="row main borderPanel no-margin-left">
-								 
-									<div
-										class="col-md-12 col-sm-12 col-xs-12 padding-bottom-10 no-padding-both"
+
+									<div class="col-md-12 col-sm-12 col-xs-12 padding-bottom-10 no-padding-both"
 										style="margin-top: -3px; min-height: calc(20vh); max-height: calc(40vh); overflow: auto">
 										<div class="form-group" style="margin-bottom: 0px">
-											<div   class="margin-bottom-20 ">
+											<div class="margin-bottom-20 ">
 												<table class="table no-margin-bottom" id="table_projections"
 													data-loaded="false">
 													<thead class="table-header-background">
 														<tr class="cabecera-tabla" role="row">
 															<th class="titulo-columnas">prj Name</th>
-															<th class="titulo-columnas">prjData  <span  style="font-weight: bold" >name</span></th>
-															<th class="titulo-columnas">prjData  <span  style="font-weight: bold" >prjData</span></th>
+															<th class="titulo-columnas">prjData <span
+																	style="font-weight: bold">name</span></th>
+															<th class="titulo-columnas">prjData <span
+																	style="font-weight: bold">prjData</span></th>
 															<th class="titulo-columnas" style="width: 50px"></th>
 														</tr>
 													</thead>
@@ -446,7 +417,7 @@
 											</div>
 										</div>
 									</div>
-								</div>	
+								</div>
 							</div>
 
 							<div class="tab-pane " id="tab_toolsoptions">
@@ -463,32 +434,29 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="enable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body" data-content="enable"
 												data-title="enable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionshistoryExtentOptionsenable" class="form-control" name="enable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionshistoryExtentOptionsenable" class="form-control"
+													name="enable" type="checkbox" /> <span></span>
 											</label>
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">History Length</label> <input disabled
-												id="toolsOptionshistoryExtentOptionsmaxOperations"
-												class="form-control" type="number"
-												name="toolsOptionshistoryExtentOptionsmaxOperations">
+												id="toolsOptionshistoryExtentOptionsmaxOperations" class="form-control"
+												type="number" name="toolsOptionshistoryExtentOptionsmaxOperations">
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionshistoryExtentOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionshistoryExtentOptionszoomDuration">
+												id="toolsOptionshistoryExtentOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionshistoryExtentOptionszoomDuration">
 										</div>
 									</div>
 								</div>
@@ -500,15 +468,16 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsmesaureToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsmesaureToolOptionsenable"
 												data-title="toolsOptionsmesaureToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsmesaureToolOptionsenable" class="form-control" name="toolsOptionsmesaureToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsmesaureToolOptionsenable" class="form-control"
+													name="toolsOptionsmesaureToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -517,16 +486,15 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsmesaureToolOptionsstyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsmesaureToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6 "
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsmesaureToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
@@ -537,15 +505,13 @@
 
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsmesaureToolOptionsinline"
 												data-title="toolsOptionsmesaureToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsmesaureToolOptionsinline"
-												class="form-control"
-												name="toolsOptionsmesaureToolOptionsinline" type="checkbox" />
+													id="toolsOptionsmesaureToolOptionsinline" class="form-control"
+													name="toolsOptionsmesaureToolOptionsinline" type="checkbox" />
 												<span></span>
 											</label>
 										</div>
@@ -553,9 +519,8 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionsmesaureToolOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionsmesaureToolOptionszoomDuration">
+												id="toolsOptionsmesaureToolOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionsmesaureToolOptionszoomDuration">
 										</div>
 									</div>
 								</div>
@@ -567,15 +532,16 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsselectByGeomToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsselectByGeomToolOptionsenable"
 												data-title="toolsOptionsmesaureToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsselectByGeomToolOptionsenable" class="form-control" name="toolsOptionsselectByGeomToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsselectByGeomToolOptionsenable" class="form-control"
+													name="toolsOptionsselectByGeomToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -584,19 +550,18 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsselectByGeomToolOptionsstyle">  
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsselectByGeomToolOptionsstyle">
 											</div>
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-												 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsselectByGeomToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-												 
+
 												</div>
 											</div>
 										</div>
@@ -604,16 +569,14 @@
 
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsselectByGeomToolOptionsinline"
 												data-title="toolsOptionsselectByGeomToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsselectByGeomToolOptionsinline"
-												class="form-control"
-												name="toolsOptionsselectByGeomToolOptionsinline"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsselectByGeomToolOptionsinline" class="form-control"
+													name="toolsOptionsselectByGeomToolOptionsinline" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -634,15 +597,16 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsshowCoordToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsshowCoordToolOptionsenable"
 												data-title="toolsOptionsshowCoordToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsshowCoordToolOptionsenable" class="form-control" name="toolsOptionsshowCoordToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsshowCoordToolOptionsenable" class="form-control"
+													name="toolsOptionsshowCoordToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -651,20 +615,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-													id="toolsOptionsshowCoordToolOptionsstyle">  
-											
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsshowCoordToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-												 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsshowCoordToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -672,16 +635,14 @@
 
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsshowCoordToolOptionsinline"
 												data-title="toolsOptionsshowCoordToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsshowCoordToolOptionsinline"
-												class="form-control"
-												name="toolsOptionsshowCoordToolOptionsinline"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsshowCoordToolOptionsinline" class="form-control"
+													name="toolsOptionsshowCoordToolOptionsinline" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -695,15 +656,16 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsinfoToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsinfoToolOptionsenable"
 												data-title="toolsOptionsinfoToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsinfoToolOptionsenable" class="form-control" name="toolsOptionsinfoToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsinfoToolOptionsenable" class="form-control"
+													name="toolsOptionsinfoToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -712,20 +674,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsinfoToolOptionsstyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsinfoToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-												 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsinfoToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -733,14 +694,13 @@
 
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsinfoToolOptionsinline"
 												data-title="toolsOptionsinfoToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsinfoToolOptionsinline" class="form-control"
-												name="toolsOptionsinfoToolOptionsinline" type="checkbox" />
+													id="toolsOptionsinfoToolOptionsinline" class="form-control"
+													name="toolsOptionsinfoToolOptionsinline" type="checkbox" />
 												<span></span>
 											</label>
 										</div>
@@ -748,17 +708,15 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionsinfoToolOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionsinfoToolOptionszoomDuration">
+												id="toolsOptionsinfoToolOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionsinfoToolOptionszoomDuration">
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Tolerance</label> <input disabled
-												id="toolsOptionsinfoToolOptionstolerance"
-												class="form-control" type="number"
-												name="toolsOptionsinfoToolOptionstolerance">
+												id="toolsOptionsinfoToolOptionstolerance" class="form-control"
+												type="number" name="toolsOptionsinfoToolOptionstolerance">
 										</div>
 									</div>
 								</div>
@@ -771,15 +729,16 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsgeocoderToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsgeocoderToolOptionsenable"
 												data-title="toolsOptionsgeocoderToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsgeocoderToolOptionsenable" class="form-control" name="toolsOptionsgeocoderToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsgeocoderToolOptionsenable" class="form-control"
+													name="toolsOptionsgeocoderToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -788,20 +747,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsgeocoderToolOptionsstyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsgeocoderToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsgeocoderToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-												 
+
 												</div>
 											</div>
 										</div>
@@ -811,50 +769,46 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsgeocoderToolOptionsstyleSelect">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsgeocoderToolOptionsstyleSelect">
+
 											</div>
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsgeocoderToolOptionsstyleSelect ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsgeocoderToolOptionsinline"
 												data-title="toolsOptionsgeocoderToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsgeocoderToolOptionsinline"
-												class="form-control"
-												name="toolsOptionsgeocoderToolOptionsinline" type="checkbox" />
+													id="toolsOptionsgeocoderToolOptionsinline" class="form-control"
+													name="toolsOptionsgeocoderToolOptionsinline" type="checkbox" />
 												<span></span>
 											</label>
 										</div>
 									</div>
-									
+
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionsgeocoderToolOptionszoomDuration">
+												id="toolsOptionsgeocoderToolOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionsgeocoderToolOptionszoomDuration">
 										</div>
 									</div>
-									 </div>
-									<div class="row main">
+								</div>
+								<div class="row main">
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Provider</label> <select disabled
@@ -869,8 +823,8 @@
 											</select>
 										</div>
 									</div>
-								
-								
+
+
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Auth Mode</label> <select disabled
@@ -882,8 +836,8 @@
 											</select>
 										</div>
 									</div>
-									</div>
-								 
+								</div>
+
 								<div class="row main">
 									<div class="col-md-12 col-sm-12 col-xs-12 panelHeader">
 										<span>Options</span>
@@ -920,11 +874,10 @@
 									</div>
 									<div class="col-md-6 col-xs-12">
 										<div class="form-group">
-											<label class="control-label" data-trigger="hover"
-												data-placement="top" data-container="body">
+											<label class="control-label" data-trigger="hover" data-placement="top"
+												data-container="body">
 												Categories</label> <input data-msg="Please fill this field" disabled
-												th:tabindex="2"
-												id="toolsOptionsgeocoderToolOptionsoptionscategories"
+												th:tabindex="2" id="toolsOptionsgeocoderToolOptionsoptionscategories"
 												name="toolsOptionsgeocoderToolOptionsoptionscategories"
 												data-role="tagsinput" class="form-control tagsinput"
 												type="text"></input>
@@ -935,11 +888,10 @@
 								<div class="row main">
 									<div class="col-md-8 col-xs-8">
 										<div class="form-group">
-											<label class="control-label" data-trigger="hover"
-												data-placement="top" data-container="body">
+											<label class="control-label" data-trigger="hover" data-placement="top"
+												data-container="body">
 												CountryCode</label> <input data-msg="Please fill this field" disabled
-												th:tabindex="2"
-												id="toolsOptionsgeocoderToolOptionsoptionscountryCode"
+												th:tabindex="2" id="toolsOptionsgeocoderToolOptionsoptionscountryCode"
 												name="toolsOptionsgeocoderToolOptionsoptionscountryCode"
 												data-role="tagsinput" class="form-control tagsinput"
 												type="text"></input>
@@ -949,8 +901,7 @@
 									<div class="col-md-4 col-sm-4">
 										<div class="form-group">
 											<label class="control-label">Lang Code</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionsoptionslangCode"
-												type="text"
+												id="toolsOptionsgeocoderToolOptionsoptionslangCode" type="text"
 												name="toolsOptionsgeocoderToolOptionsoptionslangCode"
 												class="form-control " />
 										</div>
@@ -959,21 +910,20 @@
 								<div class="row main">
 									<div class="col-md-8 col-xs-8">
 										<div class="form-group">
-											<label class="control-label" data-trigger="hover"
-												data-placement="top" data-container="body"> Location</label>
+											<label class="control-label" data-trigger="hover" data-placement="top"
+												data-container="body"> Location</label>
 											<input data-msg="Please fill this field" th:tabindex="2" disabled
 												id="toolsOptionsgeocoderToolOptionsoptionslocation"
 												name="toolsOptionsgeocoderToolOptionsoptionslocation"
-												data-role="tagsinput"
-												class="form-control tagsinput tagsnumber" type="text"></input>
+												data-role="tagsinput" class="form-control tagsinput tagsnumber"
+												type="text"></input>
 
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Location Type</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionsoptionslocationType"
-												type="text"
+												id="toolsOptionsgeocoderToolOptionsoptionslocationType" type="text"
 												name="toolsOptionsgeocoderToolOptionsoptionslocationType"
 												class="form-control " />
 										</div>
@@ -992,30 +942,27 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Score Limit</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionsoptionsscoreLimit"
-												type="number"
+												id="toolsOptionsgeocoderToolOptionsoptionsscoreLimit" type="number"
 												name="toolsOptionsgeocoderToolOptionsoptionsscoreLimit"
 												class="form-control " />
 										</div>
 									</div>
 									<div class="col-md-8 col-xs-8">
 										<div class="form-group">
-											<label class="control-label" data-trigger="hover"
-												data-placement="top" data-container="body">
+											<label class="control-label" data-trigger="hover" data-placement="top"
+												data-container="body">
 												Search Extent</label> <input data-msg="Please fill this field" disabled
-												th:tabindex="2"
-												id="toolsOptionsgeocoderToolOptionsoptionssearchExtent"
+												th:tabindex="2" id="toolsOptionsgeocoderToolOptionsoptionssearchExtent"
 												name="toolsOptionsgeocoderToolOptionsoptionssearchExtent"
-												data-role="tagsinput"
-												class="form-control tagsinput tagsnumber" type="text"></input>
+												data-role="tagsinput" class="form-control tagsinput tagsnumber"
+												type="text"></input>
 
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Search Zoom</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionsoptionssearchZoom"
-												type="number"
+												id="toolsOptionsgeocoderToolOptionsoptionssearchZoom" type="number"
 												name="toolsOptionsgeocoderToolOptionsoptionssearchZoom"
 												class="form-control " />
 										</div>
@@ -1031,8 +978,7 @@
 									<div class="col-md-3 col-sm-3">
 										<div class="form-group">
 											<label class="control-label">address</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionssearchaddress"
-												type="text"
+												id="toolsOptionsgeocoderToolOptionssearchaddress" type="text"
 												name="toolsOptionsgeocoderToolOptionssearchaddress"
 												class="form-control " />
 										</div>
@@ -1040,8 +986,7 @@
 									<div class="col-md-3 col-sm-3">
 										<div class="form-group">
 											<label class="control-label">address 2</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionssearchaddress2"
-												type="text"
+												id="toolsOptionsgeocoderToolOptionssearchaddress2" type="text"
 												name="toolsOptionsgeocoderToolOptionssearchaddress2"
 												class="form-control " />
 										</div>
@@ -1049,16 +994,15 @@
 									<div class="col-md-3 col-sm-3">
 										<div class="form-group">
 											<label class="control-label">address 3</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionssearchaddress3"
-												type="text"
+												id="toolsOptionsgeocoderToolOptionssearchaddress3" type="text"
 												name="toolsOptionsgeocoderToolOptionssearchaddress3"
 												class="form-control " />
 										</div>
 									</div>
-									
+
 								</div>
 								<div class="row main">
-								<div class="col-md-3 col-sm-3">
+									<div class="col-md-3 col-sm-3">
 										<div class="form-group">
 											<label class="control-label">City</label> <input disabled
 												id="toolsOptionsgeocoderToolOptionssearchcity" type="text"
@@ -1076,8 +1020,8 @@
 									</div>
 									<div class="col-md-3 col-xs-3">
 										<div class="form-group">
-											<label class="control-label" data-trigger="hover"
-												data-placement="top" data-container="body">Country</label>
+											<label class="control-label" data-trigger="hover" data-placement="top"
+												data-container="body">Country</label>
 											<input data-msg="Please fill this field" th:tabindex="2" disabled
 												id="toolsOptionsgeocoderToolOptionssearchcountry"
 												name="toolsOptionsgeocoderToolOptionssearchcountry"
@@ -1089,8 +1033,7 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Neighborhood</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionssearchneighborhood"
-												type="text"
+												id="toolsOptionsgeocoderToolOptionssearchneighborhood" type="text"
 												name="toolsOptionsgeocoderToolOptionssearchneighborhood"
 												class="form-control " />
 										</div>
@@ -1099,8 +1042,7 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Postal Code</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionssearchpostalCode"
-												type="number"
+												id="toolsOptionsgeocoderToolOptionssearchpostalCode" type="number"
 												name="toolsOptionsgeocoderToolOptionssearchpostalCode"
 												class="form-control " />
 										</div>
@@ -1110,8 +1052,7 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Postal Ext</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionssearchpostalExt"
-												type="number"
+												id="toolsOptionsgeocoderToolOptionssearchpostalExt" type="number"
 												name="toolsOptionsgeocoderToolOptionssearchpostalExt"
 												class="form-control " />
 										</div>
@@ -1135,8 +1076,7 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Subregion</label> <input disabled
-												id="toolsOptionsgeocoderToolOptionssearchsubregion"
-												type="text"
+												id="toolsOptionsgeocoderToolOptionssearchsubregion" type="text"
 												name="toolsOptionsgeocoderToolOptionssearchsubregion"
 												class="form-control " />
 										</div>
@@ -1145,22 +1085,21 @@
 										<div class="form-group">
 											<label class="control-label">srs</label> <input disabled
 												id="toolsOptionsgeocoderToolOptionssearchsrs" type="text"
-												name="toolsOptionsgeocoderToolOptionssearchsrs"
-												class="form-control " />
+												name="toolsOptionsgeocoderToolOptionssearchsrs" class="form-control " />
 										</div>
 									</div>
 								</div>
 								<div class="row main" style="display:none">
 									<div class="col-md-6 col-xs-12">
 										<div class="form-group">
-											<label class="control-label" data-trigger="hover"
-												data-placement="top" data-container="body"> Reverse 
+											<label class="control-label" data-trigger="hover" data-placement="top"
+												data-container="body"> Reverse
 												Coordinates</label> <input data-msg="Please fill this field" disabled
 												th:tabindex="2"
 												id="toolsOptionsgeocoderToolOptionssearchreverseCoordinates"
 												name="toolsOptionsgeocoderToolOptionssearchreverseCoordinates"
-												data-role="tagsinput"
-												class="form-control tagsinput tagsnumber" type="text"></input>
+												data-role="tagsinput" class="form-control tagsinput tagsnumber"
+												type="text"></input>
 
 										</div>
 									</div>
@@ -1173,15 +1112,16 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsroutingToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsroutingToolOptionsenable"
 												data-title="toolsOptionsroutingToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsroutingToolOptionsenable" class="form-control" name="toolsOptionsroutingToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsroutingToolOptionsenable" class="form-control"
+													name="toolsOptionsroutingToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -1198,15 +1138,13 @@
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsroutingToolOptionsinline"
 												data-title="toolsOptionsroutingToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsroutingToolOptionsinline"
-												class="form-control"
-												name="toolsOptionsroutingToolOptionsinline" type="checkbox" />
+													id="toolsOptionsroutingToolOptionsinline" class="form-control"
+													name="toolsOptionsroutingToolOptionsinline" type="checkbox" />
 												<span></span>
 											</label>
 										</div>
@@ -1216,36 +1154,35 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsroutingToolOptionsstyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsroutingToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-												 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsroutingToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
-											<label class="control-label">Language</label> 
-											
-												<select id="toolsOptionsroutingToolOptionslanguage" disabled
-													class="selectpicker form-control" data-live-search="true"
-													data-width="100%">
-													 
-												</select>
-												
-												
-												
+											<label class="control-label">Language</label>
+
+											<select id="toolsOptionsroutingToolOptionslanguage" disabled
+												class="selectpicker form-control" data-live-search="true"
+												data-width="100%">
+
+											</select>
+
+
+
 										</div>
 									</div>
 								</div>
@@ -1254,8 +1191,7 @@
 										<div class="form-group">
 											<label class="control-label">Token</label> <input disabled
 												id="toolsOptionsroutingToolOptionstoken" type="text"
-												name="toolsOptionsroutingToolOptionstoken"
-												class="form-control " />
+												name="toolsOptionsroutingToolOptionstoken" class="form-control " />
 										</div>
 									</div>
 
@@ -1264,20 +1200,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsroutingToolOptionsstopStyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsroutingToolOptionsstopStyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsroutingToolOptionsstopStyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -1288,20 +1223,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsroutingToolOptionsblockStyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsroutingToolOptionsblockStyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsroutingToolOptionsblockStyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-												 
+
 												</div>
 											</div>
 										</div>
@@ -1312,20 +1246,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsroutingToolOptionsrouteStyle">  
-											 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsroutingToolOptionsrouteStyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsroutingToolOptionsrouteStyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -1345,30 +1278,29 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsselectByAttrToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsselectByAttrToolOptionsenable"
 												data-title="toolsOptionsselectByAttrToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsselectByAttrToolOptionsenable" class="form-control" name="toolsOptionsselectByAttrToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsselectByAttrToolOptionsenable" class="form-control"
+													name="toolsOptionsselectByAttrToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsselectByAttrToolOptionsinline"
 												data-title="toolsOptionsselectByAttrToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsselectByAttrToolOptionsinline"
-												class="form-control"
-												name="toolsOptionsselectByAttrToolOptionsinline"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsselectByAttrToolOptionsinline" class="form-control"
+													name="toolsOptionsselectByAttrToolOptionsinline" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -1377,20 +1309,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsselectByAttrToolOptionsstyle">  
-												
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsselectByAttrToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsselectByAttrToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -1415,29 +1346,28 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsbufferToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsbufferToolOptionsenable"
 												data-title="toolsOptionsbufferToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsbufferToolOptionsenable" class="form-control" name="toolsOptionsbufferToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsbufferToolOptionsenable" class="form-control"
+													name="toolsOptionsbufferToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsbufferToolOptionsinline"
 												data-title="toolsOptionsbufferToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsbufferToolOptionsinline"
-												class="form-control"
-												name="toolsOptionsbufferToolOptionsinline" type="checkbox" />
+													id="toolsOptionsbufferToolOptionsinline" class="form-control"
+													name="toolsOptionsbufferToolOptionsinline" type="checkbox" />
 												<span></span>
 											</label>
 										</div>
@@ -1447,20 +1377,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsbufferToolOptionsstyle">  
-											 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsbufferToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-												 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsbufferToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-												 
+
 												</div>
 											</div>
 										</div>
@@ -1468,16 +1397,14 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionsbufferToolOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionsbufferToolOptionszoomDuration">
+												id="toolsOptionsbufferToolOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionsbufferToolOptionszoomDuration">
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Process Limit Time (ms)</label>
-											<input disabled
-												id="toolsOptionsbufferToolOptionsprocessLimitMiliSeconds"
+											<input disabled id="toolsOptionsbufferToolOptionsprocessLimitMiliSeconds"
 												class="form-control" type="number"
 												name="toolsOptionsbufferToolOptionsprocessLimitMiliSeconds">
 										</div>
@@ -1493,30 +1420,29 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsintersectToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsintersectToolOptionsenable"
 												data-title="toolsOptionsintersectToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsintersectToolOptionsenable" class="form-control" name="toolsOptionsintersectToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsintersectToolOptionsenable" class="form-control"
+													name="toolsOptionsintersectToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsintersectToolOptionsinline"
 												data-title="toolsOptionsintersectToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsintersectToolOptionsinline"
-												class="form-control"
-												name="toolsOptionsintersectToolOptionsinline"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsintersectToolOptionsinline" class="form-control"
+													name="toolsOptionsintersectToolOptionsinline" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -1525,20 +1451,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsintersectToolOptionsstyle">  
-												
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsintersectToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsintersectToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -1546,16 +1471,14 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionsintersectToolOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionsintersectToolOptionszoomDuration">
+												id="toolsOptionsintersectToolOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionsintersectToolOptionszoomDuration">
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Process Limit Time (ms)</label>
-											<input disabled
-												id="toolsOptionsintersectToolOptionsprocessLimitMiliSeconds"
+											<input disabled id="toolsOptionsintersectToolOptionsprocessLimitMiliSeconds"
 												class="form-control" type="number"
 												name="toolsOptionsintersectToolOptionsprocessLimitMiliSeconds">
 										</div>
@@ -1571,30 +1494,29 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsproximityToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsproximityToolOptionsenable"
 												data-title="toolsOptionsproximityToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsproximityToolOptionsenable" class="form-control" name="toolsOptionsproximityToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsproximityToolOptionsenable" class="form-control"
+													name="toolsOptionsproximityToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsproximityToolOptionsinline"
 												data-title="toolsOptionsproximityToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsproximityToolOptionsinline"
-												class="form-control"
-												name="toolsOptionsproximityToolOptionsinline"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsproximityToolOptionsinline" class="form-control"
+													name="toolsOptionsproximityToolOptionsinline" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -1603,20 +1525,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsproximityToolOptionsstyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsproximityToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-												 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsproximityToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -1624,16 +1545,14 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionsproximityToolOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionsproximityToolOptionszoomDuration">
+												id="toolsOptionsproximityToolOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionsproximityToolOptionszoomDuration">
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Process Limit Time (ms)</label>
-											<input disabled
-												id="toolsOptionsproximityToolOptionsprocessLimitMiliSeconds"
+											<input disabled id="toolsOptionsproximityToolOptionsprocessLimitMiliSeconds"
 												class="form-control" type="number"
 												name="toolsOptionsproximityToolOptionsprocessLimitMiliSeconds">
 										</div>
@@ -1649,28 +1568,28 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsgotoToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsgotoToolOptionsenable"
 												data-title="toolsOptionsgotoToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsgotoToolOptionsenable" class="form-control" name="toolsOptionsgotoToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsgotoToolOptionsenable" class="form-control"
+													name="toolsOptionsgotoToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsgotoToolOptionsinline"
 												data-title="toolsOptionsgotoToolOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionsgotoToolOptionsinline" class="form-control"
-												name="toolsOptionsgotoToolOptionsinline" type="checkbox" />
+													id="toolsOptionsgotoToolOptionsinline" class="form-control"
+													name="toolsOptionsgotoToolOptionsinline" type="checkbox" />
 												<span></span>
 											</label>
 										</div>
@@ -1680,20 +1599,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsgotoToolOptionsstyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsgotoToolOptionsstyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-												 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsgotoToolOptionsstyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -1701,9 +1619,8 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionsgotoToolOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionsgotoToolOptionszoomDuration">
+												id="toolsOptionsgotoToolOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionsgotoToolOptionszoomDuration">
 										</div>
 									</div>
 									<div class="col-md-3 col-sm-3 col-xs-12">
@@ -1711,20 +1628,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionsgotoToolOptionsstyleSelect">  
-											 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionsgotoToolOptionsstyleSelect">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionsgotoToolOptionsstyleSelect ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -1744,28 +1660,28 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionseditionOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionseditionOptionsenable"
 												data-title="toolsOptionseditionOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionseditionOptionsenable" class="form-control" name="toolsOptionseditionOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionseditionOptionsenable" class="form-control"
+													name="toolsOptionseditionOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionseditionOptionsinline"
 												data-title="toolsOptionseditionOptionsinline">
 												<div class="inline font-xs">In Line Mode</div> <input disabled
-												id="toolsOptionseditionOptionsinline" class="form-control"
-												name="toolsOptionseditionOptionsinline" type="checkbox" />
+													id="toolsOptionseditionOptionsinline" class="form-control"
+													name="toolsOptionseditionOptionsinline" type="checkbox" />
 												<span></span>
 											</label>
 										</div>
@@ -1775,20 +1691,19 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-												 <input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionseditionOptionsmodifyStyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionseditionOptionsmodifyStyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-												 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionseditionOptionsmodifyStyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
@@ -1798,25 +1713,24 @@
 										<div class="form-group">
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
-													<input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionseditionOptionsaddStyle">  
-												 
+												<input disabled="disabled" class="form-control" type="text"
+													id="toolsOptionseditionOptionsaddStyle">
+
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionseditionOptionsaddStyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
 									</div>
-									</div>
+								</div>
 								<div class="row main">
 									<div class="col-md-3 col-sm-3 col-xs-12">
 										<label class="control-label">Delete Entity Style</label>
@@ -1824,37 +1738,34 @@
 											<div class="col-md-6 col-sm-6  "
 												style="padding-left: 0px; padding-right: 0px;">
 												<input disabled="disabled" class="form-control" type="text"
-											id="toolsOptionseditionOptionsdeleteStyle">  
+													id="toolsOptionseditionOptionsdeleteStyle">
 											</div>
 											<div class="col-md-6 col-sm-6"
 												style="padding-left: 0px; padding-right: 0px;">
 												<div class="btn-group btn-group-xs" role="group">
-													 
-													<button type="button"
-														class="btn btn-primary button-plus-create"
+
+													<button type="button" class="btn btn-primary button-plus-create"
 														onclick="navigateWindow('/controlpanel/mapsstyle/show/'+$('#toolsOptionseditionOptionsdeleteStyle ').val())">
 														<a><i class="la la-eye font-hg" style="color: white;"></i></a>
 													</button>
-													 
+
 												</div>
 											</div>
 										</div>
 									</div>
-								
+
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionseditionOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionseditionOptionszoomDuration">
+												id="toolsOptionseditionOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionseditionOptionszoomDuration">
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Tolerance</label> <input disabled
-												id="toolsOptionseditionOptionstolerance"
-												class="form-control" type="number"
-												name="toolsOptionseditionOptionstolerance">
+												id="toolsOptionseditionOptionstolerance" class="form-control"
+												type="number" name="toolsOptionseditionOptionstolerance">
 										</div>
 									</div>
 								</div>
@@ -1867,15 +1778,16 @@
 									</div>
 								</div>
 								<div class="row main">
-								<div class="col-md-2 col-sm-2">
+									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body" data-content="toolsOptionsbookmarkToolOptionsenable"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
+												data-content="toolsOptionsbookmarkToolOptionsenable"
 												data-title="toolsOptionsbookmarkToolOptionsenable">
 												<div class="inline font-xs">Enabled</div> <input disabled
-												id="toolsOptionsbookmarkToolOptionsenable" class="form-control" name="toolsOptionsbookmarkToolOptionsenable"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsbookmarkToolOptionsenable" class="form-control"
+													name="toolsOptionsbookmarkToolOptionsenable" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -1889,16 +1801,15 @@
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="toolsOptionsbookmarkToolOptionsonlyActiveMap"
 												data-title="toolsOptionsbookmarkToolOptionsonlyActiveMap">
 												<div class="inline font-xs">Only on Active Map?</div> <input disabled
-												id="toolsOptionsbookmarkToolOptionsonlyActiveMap"
-												class="form-control"
-												name="toolsOptionsbookmarkToolOptionsonlyActiveMap"
-												type="checkbox" /> <span></span>
+													id="toolsOptionsbookmarkToolOptionsonlyActiveMap"
+													class="form-control"
+													name="toolsOptionsbookmarkToolOptionsonlyActiveMap"
+													type="checkbox" /> <span></span>
 											</label>
 										</div>
 									</div>
@@ -1906,9 +1817,8 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Zoom Duration</label> <input disabled
-												id="toolsOptionsbookmarkToolOptionszoomDuration"
-												class="form-control" type="number"
-												name="toolsOptionsbookmarkToolOptionszoomDuration">
+												id="toolsOptionsbookmarkToolOptionszoomDuration" class="form-control"
+												type="number" name="toolsOptionsbookmarkToolOptionszoomDuration">
 										</div>
 									</div>
 								</div>
@@ -1920,18 +1830,16 @@
 										<span>Map Options</span>
 									</div>
 
-								</div> 
-								<div
-									class="row main pageCreateHeader no-margin-left padding-left-10">
+								</div>
+								<div class="row main pageCreateHeader no-margin-left padding-left-10">
 									<label class="no-padding-bottom" th:text=="'+'"></label> <label
-										class="no-padding-bottom" style="font-weight: bold;"> 
+										class="no-padding-bottom" style="font-weight: bold;">
 										Maps</label>
-									 
+
 								</div>
 								<div class="row main borderPanel no-margin-left">
-								 
-									<div
-										class="col-md-12 col-sm-12 col-xs-12 padding-bottom-10 no-padding-both"
+
+									<div class="col-md-12 col-sm-12 col-xs-12 padding-bottom-10 no-padding-both"
 										style="margin-top: -3px; min-height: calc(20vh); max-height: calc(40vh); overflow: auto">
 										<div class="form-group" style="margin-bottom: 0px">
 											<div id="template_schema" class="margin-bottom-20 ">
@@ -2002,26 +1910,22 @@
 									<div class="col-md-3 col-sm-3">
 										<label class="control-label">Image Margin</label><br>
 										<div class="col-md-6 col-sm-6" style="padding-left: 0px;">
-											<input disabled
-												id="exportConfigOptionspdfExportOptionspageimageMargin0"
+											<input disabled id="exportConfigOptionspdfExportOptionspageimageMargin0"
 												type="number" class="form-control"
 												name="exportConfigOptionspdfExportOptionspageimageMargin0">
 										</div>
-										<div class="col-md-6 col-sm-6"> 
-											<input disabled
-												id="exportConfigOptionspdfExportOptionspageimageMargin1"
+										<div class="col-md-6 col-sm-6">
+											<input disabled id="exportConfigOptionspdfExportOptionspageimageMargin1"
 												type="number" class="form-control"
 												name="exportConfigOptionspdfExportOptionspageimageMargin1">
 										</div>
 										<div class="col-md-6 col-sm-6" style="padding-left: 0px;">
-											<input disabled
-												id="exportConfigOptionspdfExportOptionspageimageMargin2"
+											<input disabled id="exportConfigOptionspdfExportOptionspageimageMargin2"
 												type="number" class="form-control"
 												name="exportConfigOptionspdfExportOptionspageimageMargin2">
 										</div>
 										<div class="col-md-6 col-sm-6">
-											<input disabled
-												id="exportConfigOptionspdfExportOptionspageimageMargin3"
+											<input disabled id="exportConfigOptionspdfExportOptionspageimageMargin3"
 												type="number" class="form-control"
 												name="exportConfigOptionspdfExportOptionspageimageMargin3">
 										</div>
@@ -2040,8 +1944,8 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Logo Url</label> <input disabled
-												id="exportConfigOptionspdfExportOptionspagelogoUrl"
-												type="text" class="form-control"
+												id="exportConfigOptionspdfExportOptionspagelogoUrl" type="text"
+												class="form-control"
 												name="exportConfigOptionspdfExportOptionspagelogoUrl">
 										</div>
 									</div>
@@ -2050,30 +1954,28 @@
 									<div class="col-md-3 col-sm-3">
 										<label class="control-label">Logo Position</label><br>
 										<div class="col-md-6 col-sm-6" style="padding-left: 0px;">
-											<input disabled
-												id="exportConfigOptionspdfExportOptionspagelogoXPosition"
+											<input disabled id="exportConfigOptionspdfExportOptionspagelogoXPosition"
 												type="number" class="form-control"
 												name="exportConfigOptionspdfExportOptionspagelogoXPosition">
 										</div>
 										<div class="col-md-6 col-sm-6">
-											<input disabled
-												id="exportConfigOptionspdfExportOptionspagelogoYPosition"
+											<input disabled id="exportConfigOptionspdfExportOptionspagelogoYPosition"
 												type="number" class="form-control"
 												name="exportConfigOptionspdfExportOptionspagelogoYPosition">
 										</div>
 									</div>
 									<div class="col-md-3 col-sm-3">
 										<label class="control-label">Logo Width</label><br> <input disabled
-											id="exportConfigOptionspdfExportOptionspagelogoWidth"
-											type="number" class="form-control"
+											id="exportConfigOptionspdfExportOptionspagelogoWidth" type="number"
+											class="form-control"
 											name="exportConfigOptionspdfExportOptionspagelogoWidth">
 
 
 									</div>
 									<div class="col-md-3 col-sm-3">
-										<label class="control-label" >Logo Height</label><br> <input disabled
-											id="exportConfigOptionspdfExportOptionspagelogoHeight"
-											type="number" class="form-control"
+										<label class="control-label">Logo Height</label><br> <input disabled
+											id="exportConfigOptionspdfExportOptionspagelogoHeight" type="number"
+											class="form-control"
 											name="exportConfigOptionspdfExportOptionspagelogoHeight">
 
 
@@ -2092,26 +1994,24 @@
 								</div>
 								<div class="row main">
 
-								 
+
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Title Font Size</label> <input disabled
-												id="exportConfigOptionspdfExportOptionspagetitleFontSize"
-												type="number" class="form-control"
+												id="exportConfigOptionspdfExportOptionspagetitleFontSize" type="number"
+												class="form-control"
 												name="exportConfigOptionspdfExportOptionspagetitleFontSize">
 										</div>
 									</div>
 									<div class="col-md-3 col-sm-3">
 										<label class="control-label">Title Position</label><br>
 										<div class="col-md-6 col-sm-6" style="padding-left: 0px;">
-											<input disabled
-												id="exportConfigOptionspdfExportOptionspagetitleXPosition"
+											<input disabled id="exportConfigOptionspdfExportOptionspagetitleXPosition"
 												type="number" class="form-control"
 												name="exportConfigOptionspdfExportOptionspagetitleXPosition">
 										</div>
 										<div class="col-md-6 col-sm-6">
-											<input disabled
-												id="exportConfigOptionspdfExportOptionspagetitleYPosition"
+											<input disabled id="exportConfigOptionspdfExportOptionspagetitleYPosition"
 												type="number" class="form-control"
 												name="exportConfigOptionspdfExportOptionspagetitleYPosition">
 										</div>
@@ -2119,46 +2019,44 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">title</label> <input disabled
-												id="exportConfigOptionspdfExportOptionspagetitle"
-												type="text" class="form-control"
+												id="exportConfigOptionspdfExportOptionspagetitle" type="text"
+												class="form-control"
 												name="exportConfigOptionspdfExportOptionspagetitle">
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Max Title Length</label> <input disabled
-												id="exportConfigOptionspdfExportOptionspagemaxTitleLength"
-												type="number" class="form-control"
+												id="exportConfigOptionspdfExportOptionspagemaxTitleLength" type="number"
+												class="form-control"
 												name="exportConfigOptionspdfExportOptionspagemaxTitleLength">
 										</div>
 									</div>
 								</div>
 								<div class="row main">
-								 
+
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Footer Font Size</label> <input disabled
-												id="exportConfigOptionspdfExportOptionspagefooterFontSize"
-												type="number" class="form-control"
-												name="exportConfigOptionspdfExportOptionspagefooterFontSize"
-												min="0">
+												id="exportConfigOptionspdfExportOptionspagefooterFontSize" type="number"
+												class="form-control"
+												name="exportConfigOptionspdfExportOptionspagefooterFontSize" min="0">
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Footer</label> <input disabled
-												id="exportConfigOptionspdfExportOptionspagefooter"
-												type="text" class="form-control"
+												id="exportConfigOptionspdfExportOptionspagefooter" type="text"
+												class="form-control"
 												name="exportConfigOptionspdfExportOptionspagefooter" min="0">
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Output Name</label> <input disabled
-												id="exportConfigOptionspdfExportOptionspageoutputName"
-												type="text" class="form-control"
-												name="exportConfigOptionspdfExportOptionspageoutputName"
-												min="0">
+												id="exportConfigOptionspdfExportOptionspageoutputName" type="text"
+												class="form-control"
+												name="exportConfigOptionspdfExportOptionspageoutputName" min="0">
 										</div>
 									</div>
 
@@ -2212,10 +2110,9 @@
 									<div class="col-md-2 col-sm-2">
 										<div class="form-group">
 											<label class="control-label">Output Name</label> <input disabled
-												id="exportConfigOptionsimageExportOptionsoutputName"
-												type="text" class="form-control"
-												name="exportConfigOptionsimageExportOptionsoutputName"
-												min="0">
+												id="exportConfigOptionsimageExportOptionsoutputName" type="text"
+												class="form-control"
+												name="exportConfigOptionsimageExportOptionsoutputName" min="0">
 										</div>
 									</div>
 								</div>
@@ -2254,14 +2151,14 @@
 									</div>
 									<div class="col-md-2 col-sm-2">
 										<div class="mt-checkbox-list margin-top-20">
-											<label class="mt-checkbox popovers font-sm"
-												data-trigger="hover" data-placement="top"
-												data-container="body"
+											<label class="mt-checkbox popovers font-sm" data-trigger="hover"
+												data-placement="top" data-container="body"
 												data-content="loggerOptionspublishedDefault"
 												data-title="loggerOptionspublishedDefault">
-												<div class="inline font-xs">is it published by Default?</div> <input disabled
-												id="loggerOptionspublishedDefault" class="form-control"
-												name="loggerOptionspublishedDefault" type="checkbox" /> <span></span>
+												<div class="inline font-xs">is it published by Default?</div> <input
+													disabled id="loggerOptionspublishedDefault" class="form-control"
+													name="loggerOptionspublishedDefault" type="checkbox" />
+												<span></span>
 											</label>
 										</div>
 									</div>
@@ -2285,280 +2182,291 @@
 <!-- END MAIN PAGE WRAPPER -->
 
 <!-- FOOTER-INCLUDE -->
-<footer th:include="fragments/footer::#footerFragment"
+<footer th:insert="~{fragments/footer::#footerFragment}"
 	class="page-footer"> </footer>
 
-	<!-- CORE CONTROLLERS -->
-	<script th:src="@{/static/js/app.js}"></script>
-	<script th:src="@{/static/js/layout.js}"></script>
+<!-- CORE CONTROLLERS -->
+<script th:src="@{/static/js/app.js}"></script>
+<script th:src="@{/static/js/layout.js}"></script>
 
 
 <!-- TEMPLATE CONTROLLER  -->
 <script th:src="@{/static/js/utils/languages.js}"></script>
 <script th:src="@{/static/js/pages/mapsProjectCreate.js}"></script>
 
-<script	th:src="@{/static/vendor/jquery-validation/jquery.validate.min.js}"	type="text/javascript"></script>
-<script	th:src="@{/static/vendor/jquery-validation/additional-methods.min.js}" type="text/javascript"></script>
-<script th:if="${lang} == 'es'"	th:src="@{/static/vendor/jquery-validation/localization/messages_es.min.js}" type="text/javascript"></script>
+<script th:src="@{/static/vendor/jquery-validation/jquery.validate.min.js}" type="text/javascript"></script>
+<script th:src="@{/static/vendor/jquery-validation/additional-methods.min.js}" type="text/javascript"></script>
+<script th:if="${lang} == 'es'" th:src="@{/static/vendor/jquery-validation/localization/messages_es.min.js}"
+	type="text/javascript"></script>
 
 <!-- PLUGINS -->
-<script	th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
-<script	th:src="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.min.js}" type="text/javascript"></script>
+<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
+<script th:src="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.min.js}" type="text/javascript"></script>
 
 <!-- INPUTMASK -->
-<script	th:src="@{/static/vendor/jquery-inputmask/dist/min/jquery.inputmask.bundle.min.js}"></script>
+<script th:src="@{/static/vendor/jquery-inputmask/dist/min/jquery.inputmask.bundle.min.js}"></script>
 <script th:inline="javascript">
-	
-			// <![CDATA[
-		
-	var csrfParameter = [[${_csrf.parameterName}]];
-	var csrfValue = [[${_csrf.token}]];	
-			var mapsmaps = /*[[${mapsmaps}]]*/ [] ;
 
-	  function navigateWindow(url){ window.open(url,'_blank');	} 
+	// <![CDATA[
+
+	var csrfParameter = [[${_csrf.parameterName}]];
+	var csrfValue = [[${_csrf.token}]];
+	var mapsmaps = /*[[${mapsmaps}]]*/[];
+
+	function navigateWindow(url) {window.open(url, '_blank');}
 	// INPUT MASK FOR ontology identification allow only letters, numbers and -_
-	$("#identification").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
-	
-	var elementID = /*[[${element?.id}]]*/ "";  
-	var conf = /*[[${element.config}]]*/ "{}"  ;
-	var c = JSON.parse(conf);	
-	var cr = JSON.parse(conf);	
+	$("#identification").inputmask({regex: "[a-zA-Z0-9_-]*", greedy: false});
+
+	var elementID = /*[[${element?.id}]]*/ "";
+	var conf = /*[[${element.config}]]*/ "{}";
+	var c = JSON.parse(conf);
+	var cr = JSON.parse(conf);
 	var elementJson = {
-			"language" : currentLanguage};
-		
-	var mapsList=[];
-	var projectionList = [];	
-     
-	 var addMapRow = function(elem) {
-	 
-		var selectedMap = elem !=null ? elem : $("#selectMap").val();
-		  
-		if (selectedMap === "" || typeof selectMap =='undefined' || selectedMap ==null ) {			
+		"language": currentLanguage
+	};
+
+	var mapsList = [];
+	var projectionList = [];
+
+	var addMapRow = function (elem) {
+
+		var selectedMap = elem != null ? elem : $("#selectMap").val();
+
+		if (selectedMap === "" || typeof selectMap == 'undefined' || selectedMap == null) {
 			return false;
 		}
 		//relation map with project {id:'',zIndex:0}
-		var exist = mapsList.filter(function( obj ) {
-  					return obj.id === selectedMap;})
-		if (exist.length==0) {
-			var max = Math.max.apply(Math, mapsList.map(function(o) { return o.zIndex; }))
-			if(typeof max == 'undefined' || max == null  || max < 0 ){
+		var exist = mapsList.filter(function (obj) {
+			return obj.id === selectedMap;
+		})
+		if (exist.length == 0) {
+			var max = Math.max.apply(Math, mapsList.map(function (o) {return o.zIndex;}))
+			if (typeof max == 'undefined' || max == null || max < 0) {
 				max = 0;
-			}else{
+			} else {
 				max++;
 			}
-			 var nameObj = mapsmaps.find(function(a){return a.identification === selectedMap});
-			 var name = selectedMap;
-			 if(nameObj){
-			 	name = nameObj.name +' ( '+nameObj.identification+' )';
-			 }
-	 
-		 
-			$('#table_maps > tbody')
-					.append(
-							'<tr class="tagRow"><td>'
-									+ name
-									+ '</td><td>'
-									+ '<input type="number" onchange="updateZIndex(this)" value="'+max+'" >'
-									+ '</td><td class="text-center" style="display: flex;"><button type="button"	class="btn btn-light button-plus-create" style="background: white;" onclick="editMap(\''+selectedMap+'\')">	<a><i class="la la-eye font-hgt" ></i></a>	</button></td></tr>');
-			$('#selectMap').val( '' );
-			$('#selectMap').selectpicker('deselectAll').selectpicker('refresh');
-		 
-			
-		} else {
-			
-			return false;
-		}
-	}
-	
-	 var loadMapRow = function(elem) {
-			
-	 
-	 var nameObj = mapsmaps.find(function(a){return a.identification === elem.id});
-	 var name = elem.id;
-	 if(nameObj){
-	 	name = nameObj.name +' ( '+nameObj.identification+' )';
-	 }
-	 
-		 
-			$('#table_maps > tbody')
-					.append(
-							'<tr class="tagRow"><td>'
-									+ name
-									+ '</td><td><input type="number" onchange="updateZIndex(this)" value="'+elem.zIndex+'" >'
-									+ '</td><td class="text-center" style="display: flex;"><button type="button"	class="btn btn-light button-plus-create" style="background: white;" onclick="editMap(\''+elem.id+'\')">	<a><i class="la la-eye font-hg"  ></i></a>	</button></td></tr>');
-		}
-	 
-	 
-	 
-	 var editMap = function(id){	
-	 navigateWindow('/controlpanel/mapsmap/show/'+ id); 
-					 
-	 }
-	 
-	 
-	  
-	 var addProjectionRow = function(elem) { 
-	
-		var projection = {'prjName':$('#prjName').val(), 'prjData':{'name':$('#prjDataname').val(),'prjData':$('#prjDataprjData').val()}};
-		if(elem!=null){
-		 projection = elem;
-		}  
-		if (projection.prjName === "" || typeof projection.prjName =='undefined' || projection.prjName == null ) {			
-			return false;
-		}
-		if (projection.prjData.name === "" || typeof projection.prjData.name =='undefined' || projection.prjData.name == null ) {			
-			return false;
-		}
-		if (projection.prjData.prjData === "" || typeof projection.prjData.prjData =='undefined' || projection.prjData.prjData == null ) {			
-			return false;
-		}
-		if (!projectionList.find(element=> element.prjName === projection.prjName)) {
-			projectionList.push(projection);
-			
-			
-			$('#table_projections > tbody')
-					.append(
-							'<tr class="tagProjectionsRow"><td>'
-									+ projection.prjName
-									+ '</td><td>'+projection.prjData.name+'</td><td>'+projection.prjData.prjData+'</td><td class="text-center"><button type="button" data-property="" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" onclick="removeprojectionRow(this)"><i class="icon-delete"></i></button></td></tr>');
-			  
-		} else {
-			
-			return false;
-		}
-	}
-	 
-	
+			var nameObj = mapsmaps.find(function (a) {return a.identification === selectedMap});
+			var name = selectedMap;
+			if (nameObj) {
+				name = nameObj.name + ' ( ' + nameObj.identification + ' )';
+			}
 
-     var removeRow = function(row) {
-     
-		var tagSelected = row.parentElement.parentElement.firstElementChild.innerHTML;
-		
-		//Search for signal dependencies if .pushSignalDependency = tagSelected
-		var dependencies = $('td:contains("'+tagSelected+'").pushSignalDependency');
-		dependencies.each(
-				function(index, element){
-					var dependentSignalName = element.parentElement.firstElementChild.innerHTML;
-					element.parentElement.remove();
-					var index = mapsList.indexOf(dependentSignalName);
-					mapsList.splice(index,1);
-				}
-		);
-		//remove signal from push list		 
-		row.parentElement.parentElement.remove();
-		var index = mapsList.findIndex(function(a){return a.id === tagSelected})
-		mapsList.splice(index,1);
+
+			$('#table_maps > tbody')
+				.append(
+					'<tr class="tagRow"><td>'
+					+ name
+					+ '</td><td>'
+					+ '<input type="number" onchange="updateZIndex(this)" value="' + max + '" >'
+					+ '</td><td class="text-center" style="display: flex;"><button type="button"	class="btn btn-light button-plus-create" style="background: white;" onclick="editMap(\'' + selectedMap + '\')">	<a><i class="la la-eye font-hgt" ></i></a>	</button></td></tr>');
+			$('#selectMap').val('');
+			$('#selectMap').selectpicker('deselectAll').selectpicker('refresh');
+
+
+		} else {
+
+			return false;
+		}
 	}
-	
-	
-	var updateZIndex =  function(row) {	       
-			var tagSelected = row.parentElement.parentElement.firstElementChild.innerHTML;			
-			var index = mapsList.findIndex(function(a){return a.id === tagSelected})
-			var zIndex = row.parentElement.parentElement.children[1].children[0].valueAsNumber;
-			if(isNaN(zIndex)){
-				zIndex = 0;
-				row.parentElement.parentElement.children[1].children[0].valueAsNumber=0;
+
+	var loadMapRow = function (elem) {
+
+
+		var nameObj = mapsmaps.find(function (a) {return a.identification === elem.id});
+		var name = elem.id;
+		if (nameObj) {
+			name = nameObj.name + ' ( ' + nameObj.identification + ' )';
+		}
+
+
+		$('#table_maps > tbody')
+			.append(
+				'<tr class="tagRow"><td>'
+				+ name
+				+ '</td><td><input type="number" onchange="updateZIndex(this)" value="' + elem.zIndex + '" >'
+				+ '</td><td class="text-center" style="display: flex;"><button type="button"	class="btn btn-light button-plus-create" style="background: white;" onclick="editMap(\'' + elem.id + '\')">	<a><i class="la la-eye font-hg"  ></i></a>	</button></td></tr>');
+	}
+
+
+
+	var editMap = function (id) {
+		navigateWindow('/controlpanel/mapsmap/show/' + id);
+
+	}
+
+
+
+	var addProjectionRow = function (elem) {
+
+		var projection = {'prjName': $('#prjName').val(), 'prjData': {'name': $('#prjDataname').val(), 'prjData': $('#prjDataprjData').val()}};
+		if (elem != null) {
+			projection = elem;
+		}
+		if (projection.prjName === "" || typeof projection.prjName == 'undefined' || projection.prjName == null) {
+			return false;
+		}
+		if (projection.prjData.name === "" || typeof projection.prjData.name == 'undefined' || projection.prjData.name == null) {
+			return false;
+		}
+		if (projection.prjData.prjData === "" || typeof projection.prjData.prjData == 'undefined' || projection.prjData.prjData == null) {
+			return false;
+		}
+		if (!projectionList.find(element => element.prjName === projection.prjName)) {
+			projectionList.push(projection);
+
+
+			$('#table_projections > tbody')
+				.append(
+					'<tr class="tagProjectionsRow"><td>'
+					+ projection.prjName
+					+ '</td><td>' + projection.prjData.name + '</td><td>' + projection.prjData.prjData + '</td><td class="text-center"><button type="button" data-property="" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" onclick="removeprojectionRow(this)"><i class="icon-delete"></i></button></td></tr>');
+
+		} else {
+
+			return false;
+		}
+	}
+
+
+
+	var removeRow = function (row) {
+
+		var tagSelected = row.parentElement.parentElement.firstElementChild.innerHTML;
+
+		//Search for signal dependencies if .pushSignalDependency = tagSelected
+		var dependencies = $('td:contains("' + tagSelected + '").pushSignalDependency');
+		dependencies.each(
+			function (index, element) {
+				var dependentSignalName = element.parentElement.firstElementChild.innerHTML;
+				element.parentElement.remove();
+				var index = mapsList.indexOf(dependentSignalName);
+				mapsList.splice(index, 1);
 			}
-			mapsList[index] = {'id':tagSelected,'zIndex':zIndex} ;			
-	}
-	
-	
-	
-	 var removeprojectionRow = function(row) {
-		var tagSelected = row.parentElement.parentElement.firstElementChild.innerHTML;
-		
-		//Search for signal dependencies if .pushSignalDependency = tagSelected
-		var dependencies = $('td:contains("'+tagSelected+'").pushSignalDependency');
-		dependencies.each(
-				function(index, element){
-					var dependentSignalName = element.parentElement.firstElementChild.innerHTML;
-					element.parentElement.remove();
-					var index = projectionList.indexOf(dependentSignalName);
-					projectionList.splice(index,1);
-				}
 		);
 		//remove signal from push list		 
 		row.parentElement.parentElement.remove();
-		projectionList = projectionList.filter(function( obj ) {
-			  return obj.prjName !== tagSelected;
-			});
-		
+		var index = mapsList.findIndex(function (a) {return a.id === tagSelected})
+		mapsList.splice(index, 1);
 	}
-	
-	
-	var updateMapList = function(){
+
+
+	var updateZIndex = function (row) {
+		var tagSelected = row.parentElement.parentElement.firstElementChild.innerHTML;
+		var index = mapsList.findIndex(function (a) {return a.id === tagSelected})
+		var zIndex = row.parentElement.parentElement.children[1].children[0].valueAsNumber;
+		if (isNaN(zIndex)) {
+			zIndex = 0;
+			row.parentElement.parentElement.children[1].children[0].valueAsNumber = 0;
+		}
+		mapsList[index] = {'id': tagSelected, 'zIndex': zIndex};
+	}
+
+
+
+	var removeprojectionRow = function (row) {
+		var tagSelected = row.parentElement.parentElement.firstElementChild.innerHTML;
+
+		//Search for signal dependencies if .pushSignalDependency = tagSelected
+		var dependencies = $('td:contains("' + tagSelected + '").pushSignalDependency');
+		dependencies.each(
+			function (index, element) {
+				var dependentSignalName = element.parentElement.firstElementChild.innerHTML;
+				element.parentElement.remove();
+				var index = projectionList.indexOf(dependentSignalName);
+				projectionList.splice(index, 1);
+			}
+		);
+		//remove signal from push list		 
+		row.parentElement.parentElement.remove();
+		projectionList = projectionList.filter(function (obj) {
+			return obj.prjName !== tagSelected;
+		});
+
+	}
+
+
+	var updateMapList = function () {
 		$.get("/controlpanel/mapsmap/getMapsList/").done(
-						function(data){					
-							if(data && data.length>0 ){
-								$('#selectMap').empty();
-								for(var i=0;i<data.length;i++){
-									$('#selectMap').append( '<option  value="'+data[i].identification+'" id="'+data[i].id+'">'+data[i].identification+'</option> ');
-								}
-								$('#selectMap').selectpicker('refresh');
-								$('#selectMap').selectpicker('render');		
-							}			
-						}
-		)	
-	}
-	
-	var updateStyleList = function(idElement){	
-		var temp = $('#'+idElement).val();
-		$.get("/controlpanel/mapsstyle/getStyleList/").done(
-						function(data){					
-							if(data && data.length>0 ){							
-								$('#'+idElement).empty();								 
-								for(var i=0;i<data.length;i++){
-									if(data[i].identification==null){
-										$('#'+idElement).append('<option  value="" id=""></option>');
-									}else{
-										$('#'+idElement).append('<option  value="'+data[i].identification+'" id="'+data[i].id+'">'+data[i].identification+'</option>');
-									}
-								}
-								$('#'+idElement).val(temp);		
-								$('#'+idElement).selectpicker('refresh');
-								$('#'+idElement).selectpicker('render');
-								
-							}			
-						}
-		)	
-	}
-	
-	
-	function editMap (id){
-			if(id!=null && typeof id !== 'undefined'){
-				navigateWindow('/controlpanel/mapsmap/update/'+id);
+			function (data) {
+				if (data && data.length > 0) {
+					$('#selectMap').empty();
+					for (var i = 0; i < data.length; i++) {
+						$('#selectMap').append('<option  value="' + data[i].identification + '" id="' + data[i].id + '">' + data[i].identification + '</option> ');
+					}
+					$('#selectMap').selectpicker('refresh');
+					$('#selectMap').selectpicker('render');
+				}
 			}
-	}	
-	
-	var deleteUrl =  [[@{/mapsproject}]];
-	
-	
-	var showConfirmDeleteDialog = function(){	
+		)
+	}
+
+	var updateStyleList = function (idElement) {
+		var temp = $('#' + idElement).val();
+		$.get("/controlpanel/mapsstyle/getStyleList/").done(
+			function (data) {
+				if (data && data.length > 0) {
+					$('#' + idElement).empty();
+					for (var i = 0; i < data.length; i++) {
+						if (data[i].identification == null) {
+							$('#' + idElement).append('<option  value="" id=""></option>');
+						} else {
+							$('#' + idElement).append('<option  value="' + data[i].identification + '" id="' + data[i].id + '">' + data[i].identification + '</option>');
+						}
+					}
+					$('#' + idElement).val(temp);
+					$('#' + idElement).selectpicker('refresh');
+					$('#' + idElement).selectpicker('render');
+
+				}
+			}
+		)
+	}
+
+
+	function editMap(id) {
+		if (id != null && typeof id !== 'undefined') {
+			navigateWindow('/controlpanel/mapsmap/update/' + id);
+		}
+	}
+
+	var deleteUrl = [[@{/ mapsproject}]];
+
+
+	var showConfirmDeleteDialog = function () {
 		$('#delete_mapsproject_form').attr('action', deleteUrl + '/' + elementID);
 		$('#delete-id').val(elementID);
-		HeaderController.showConfirmDialogMapsProject('delete_mapsproject_form',deleteUrl,elementID);	
-	} 
-		 
-	$( document ).ready(function() {
+		HeaderController.showConfirmDialogMapsProject('delete_mapsproject_form', deleteUrl, elementID);
+	}
+
+	$(document).ready(function () {
 		handleTabsChange();
-	 
+
 		$('input[type=text]').prop("disabled", true);
 		$('input[type=number]').prop("disabled", true);
 		$('input[type=checkbox]').prop("disabled", true);
-		$('select' ).prop("disabled", true);
+		$('select').prop("disabled", true);
 		// tags type number validation
-		$('.tagsnumber').on('beforeItemAdd', function(event) {
-			 
-			 if(isNaN(event.item)){
-			 	event.cancel=true;
-			 }
-			 			  
+		$('.tagsnumber').on('beforeItemAdd', function (event) {
+
+			if (isNaN(event.item)) {
+				event.cancel = true;
+			}
+
 		});
-		
-		});
+
+	});
 	// ]]>
-	
-	
-	
-	</script>
+	$(window).on("load", function () {
+
+		$('.tabContainer > .option').click(function () {
+			const target = $(this).find('a')
+			$(target).tab('show');
+		});
+
+	});
+
+
+</script>
+
 </html>

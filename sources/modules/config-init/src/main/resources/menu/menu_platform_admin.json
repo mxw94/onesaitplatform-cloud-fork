@@ -12,29 +12,35 @@
 			},
 			"icon": "icon-configuration",
 			"url": "",
+			"active" : true,
+			"id": "multitenancy-administration",
 			"submenu": [
-				{
+				{	
+					"id": "verticals",
 					"title": {
 						"EN": "Platform Verticals",
 						"ES": "Verticales de Plataforma",
 						"FR": "Plateformes Verticales"
 					},
 					"icon": "",
-					"url": "/controlpanel/multitenancy/verticals"
+					"url": "/controlpanel/multitenancy/verticals",
+					"active" : true
+					
 				},
-				{
+				{	"id": "multitenant",
 					"title": {
 						"EN": "Multitenant Configurations",
 						"ES": "Configuraciones Multitenant",
 						"FR": "Paramètres multi-locataires"
 					},
 					"icon": "",
-					"url": "/controlpanel/multitenancy/configuration"
+					"url": "/controlpanel/multitenancy/configuration",
+					"active" : true
 				}
-			]
+			]	
 		},
 
-		{
+		{	
 			"title": {
 				"EN": "MARKET PLACE",
 				"ES": "MARKET PLACE",
@@ -42,15 +48,20 @@
 			},
 			"icon": "icon-money",
 			"url": "",
+			"active" : true,
+			"id": "place",
+			
 			"submenu": [
-				{
+				{	
+					"id": "market-assets",
 					"title": {
 						"EN": "Assets Market",
 						"ES": "Market de Assets",
 						"FR": "Marché des Actifs"
 					},
 					"icon": "",
-					"url": "/controlpanel/bundlerepository/list"
+					"url": "/controlpanel/bundlerepository/list",
+					"active" : true
 				}
 			]
 		}

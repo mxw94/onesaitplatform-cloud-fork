@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,7 +16,6 @@ package com.minsait.onesait.platform.config.services.tag;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -52,8 +51,8 @@ public class TagServiceImpl implements TagService {
 
 	@Override
 	public List<Tag> createTags(List<TagCreate> tags) throws TagServiceException {
-		List<Tag> res = new ArrayList<Tag>();
-		for(TagCreate t : tags) {
+		final List<Tag> res = new ArrayList<Tag>();
+		for (final TagCreate t : tags) {
 			final boolean exists = tagExists(t.getName());
 			final OPResource r = opResourceRepository.findById(t.getResourceId()).orElse(null);
 			if (r == null) {
@@ -67,14 +66,14 @@ public class TagServiceImpl implements TagService {
 					final Tag tag = tagRepository.findByName(t.getName()).iterator().next();
 					tag.getResources().add(vo);
 					res.add(tagRepository.save(tag));
-					} else {
-						final Tag tag = new Tag();
-						tag.setName(t.getName());
-						tag.getResources().add(vo);
-						res.add(tagRepository.save(tag));
-					}
+				} else {
+					final Tag tag = new Tag();
+					tag.setName(t.getName());
+					tag.getResources().add(vo);
+					res.add(tagRepository.save(tag));
 				}
 			}
+		}
 		return res;
 	}
 
@@ -90,14 +89,14 @@ public class TagServiceImpl implements TagService {
 
 	@Override
 	public void deleteByResourceIds(List<String> ids) {
-		tagRepository.deleteByResourceId(ids);
+		tagRepository.deleteByResourceId(String.join(",", ids));
 	}
-	
+
 	@Override
 	public void deleteByResourceIdsAndTag(String name, List asList) {
-		List<Tag> tags = tagRepository.findByName(name);
-		if (tags.size()>0){
-			tagRepository.deleteByResourcesIdsAndTagId(tags.get(0).getId(), asList);
+		final List<Tag> tags = tagRepository.findByName(name);
+		if (tags.size() > 0) {
+			tagRepository.deleteByResourcesIdsAndTagId(tags.get(0).getId(), String.join(",", asList));
 		}
 	}
 
@@ -108,34 +107,34 @@ public class TagServiceImpl implements TagService {
 			final boolean exists = tagExists(tn);
 			if (exists) {
 				throw new TagServiceException("El tag ya existe");
-			}else {
+			} else {
 				final Tag t = new Tag();
 				t.setName(tn);
-				tagRepository.save(t);	
+				tagRepository.save(t);
 			}
 		}
 	}
-	
+
 	@Override
-	public void deleteResourceByResourceIdAndTagId(String resourceId, String tagId){
-		tagRepository.deleteResourceByResourceIdAndTagId(tagId, List.of(resourceId));
+	public void deleteResourceByResourceIdAndTagId(String resourceId, String tagId) {
+		tagRepository.deleteResourceByResourceIdAndTagId(tagId, resourceId);
 	}
-	
+
 	@Override
-	public void deleteResourcesByTagId(String tagId){
+	public void deleteResourcesByTagId(String tagId) {
 		tagRepository.deleteResourcesByTagId(tagId);
 	}
-	
+
 	@Override
 	public List<Tag> findResourceTagsByNameLike(String name) {
-		List<Tag> taglist = tagRepository.findTagsLike(name);
-		return 	taglist;
+		final List<Tag> taglist = tagRepository.findTagsLike(name);
+		return taglist;
 	}
-	
+
 	@Override
 	public Tag findResourceTagsByName(String name) {
-		Tag tag = tagRepository.findTag(name);
-		return 	tag;
+		final Tag tag = tagRepository.findTag(name);
+		return tag;
 	}
-	
+
 }

@@ -1306,9 +1306,12 @@ export default class Webform extends NestedDataComponent {
       submission.data=_.cloneDeep(_.pick(submission.data, Object.values(_.mapValues(window.submissionfieldslist,'key'))));
       delete window.submissionfieldslist;
     }
+    //const submitDone =`submitDone${window.buttonclicked?window.buttonclicked:''}`;
+    if (submission.metadata) {
+      submission.metadata.buttonclicked = window.buttonclicked?window.buttonclicked:'';
+    }
     this.emit('submit', submission, saved);
-    const submitDone =`submitDone${window.buttonclicked?window.buttonclicked:''}`;
-    this.emit(submitDone, submission);
+    // this.emit(submitDone, submission);
     return submission;
   }
 

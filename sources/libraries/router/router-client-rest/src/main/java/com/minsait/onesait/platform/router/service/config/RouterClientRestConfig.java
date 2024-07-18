@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,14 +22,9 @@ import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLContext;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.conn.ConnectionKeepAliveStrategy;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.conn.ssl.TrustStrategy;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.ConnectionKeepAliveStrategy;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.core5.util.TimeValue;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,6 +34,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.client.RestTemplate;
 
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
+import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -67,55 +63,28 @@ public class RouterClientRestConfig {
 	@Value("${onesaitplatform.router.client.rest.close-idle-connection-wait-time-secs:30}")
 	private int closeIdleConnectionWaitTimeSecs;
 
-	@Bean
-	PoolingHttpClientConnectionManager connectionManager() {
-		final PoolingHttpClientConnectionManager cm = new PoolingHttpClientConnectionManager();
-		cm.setMaxTotal(maxTotalConnections);
-		cm.setDefaultMaxPerRoute(maxTotalConnections);
-		return cm;
-	}
-
+	
 	@Bean
 	public ConnectionKeepAliveStrategy connectionKeepAliveStrategy() {
-		return (response, context) -> defaultKeepAliveTimeMillis;
+		return (response, context) -> TimeValue.ofMilliseconds(defaultKeepAliveTimeMillis);
 	}
 
-	HttpClient httpClient() throws GenericOPException {
-		final TrustStrategy acceptingTrustStrategy = (X509Certificate[] chain, String authType) -> true;
-
-		SSLContext sslContext;
-
-		try {
-			sslContext = org.apache.http.ssl.SSLContexts.custom().loadTrustMaterial(null, acceptingTrustStrategy)
-					.build();
-		} catch (KeyManagementException | NoSuchAlgorithmException | KeyStoreException e) {
-			throw new GenericOPException("Problem configuring SSL verification", e);
-		}
-
-		final SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext,
-				NoopHostnameVerifier.INSTANCE);
-
-		final RequestConfig requestConfig = RequestConfig.custom().setConnectionRequestTimeout(requestTimeout)
-				.setConnectTimeout(connectTimeout).setSocketTimeout(socketTimeout).build();
-
-		return HttpClients.custom().setDefaultRequestConfig(requestConfig).setConnectionManager(connectionManager())
-				.setSSLSocketFactory(csf).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE).build();
-	}
-
-	public HttpComponentsClientHttpRequestFactory requestFactory() throws GenericOPException {
-		final HttpComponentsClientHttpRequestFactory httpRequestFactory = new HttpComponentsClientHttpRequestFactory();
-		httpRequestFactory.setHttpClient(httpClient());
-		return httpRequestFactory;
-	}
-
+	
 	@Bean("routerClientRest")
 	public RestTemplate restTemplate() throws GenericOPException {
-		RestTemplate restTemplate = new RestTemplate(requestFactory());		
+		RestTemplate restTemplate;
+		try {
+			restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactory(true, maxTotalConnections, maxTotalConnections));
+		} catch (KeyManagementException | KeyStoreException | NoSuchAlgorithmException e) {
+			log.error("Error Generating RestTemplate", e);
+			throw new GenericOPException("Error Generating RestTemplate", e);
+		}		
 		return restTemplate;
 	}
 
 	@Bean
 	public Runnable idleConnectionMonitor(PoolingHttpClientConnectionManager connectionManager) {
+		
 		return new Runnable() {
 			@Override
 			@Scheduled(fixedDelay = 10000)
@@ -123,8 +92,8 @@ public class RouterClientRestConfig {
 				try {
 					if (connectionManager != null) {
 						log.trace("run IdleConnectionMonitor - Closing expired and idle connections...");
-						connectionManager.closeExpiredConnections();
-						connectionManager.closeIdleConnections(closeIdleConnectionWaitTimeSecs, TimeUnit.SECONDS);
+						connectionManager.closeExpired();
+						connectionManager.closeIdle(TimeValue.ofSeconds(closeIdleConnectionWaitTimeSecs));
 					} else {
 						log.trace("run IdleConnectionMonitor - Http Client Connection manager is not initialised");
 					}

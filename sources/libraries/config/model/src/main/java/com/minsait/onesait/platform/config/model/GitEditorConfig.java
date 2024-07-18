@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,39 +14,43 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Table;
-
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "GIT_EDITOR_CONFIG")
-public class GitEditorConfig extends AuditableEntityWithUUID  {
-	
+public class GitEditorConfig extends AuditableEntityWithUUID {
+
 	private static final long serialVersionUID = 1L;
-	
+
 	@Column(name = "GIT_URL", length = 100, nullable = false)
 	@Getter
 	@Setter
 	private String gitUrl;
-	
+
 	@Column(name = "GIT_TOKEN", length = 100, nullable = false)
 	@Getter
 	@Setter
 	private String gitToken;
-	
+
 	@Column(name = "RESOURCE_ID", length = 100, nullable = false)
 	@Getter
 	@Setter
 	private String resourceId;
-	
+
 	@Column(name = "TYPE", length = 100, nullable = false)
 	@Getter
 	@Setter

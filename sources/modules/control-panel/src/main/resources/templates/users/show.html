@@ -40,14 +40,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -86,9 +86,9 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="${user.userId} != null" sec:authorize="!hasAuthority('ROLE_PARTNER')" id="hardDeleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="hardDelete"  value="HardDelete" th:attr="onclick='hardDeleteUser(\'' + ${user.userId} + '\');'" ><i class="icon-delete"></i> <span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
+									<button th:if="${user.userId} != null" id="hardDeleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="hardDelete"  value="HardDelete" th:attr="onclick='hardDeleteUser(\'' + ${user.userId} + '\');'" ><i class="icon-delete"></i> <span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
 									<!-- DEACTIVATE -->
-									<button th:if="${user.active} == true" sec:authorize="!hasAuthority('ROLE_PARTNER')" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteUserConfirmation(\'' + ${user.userId} + '\');'" > <span th:text="#{user.deactivateBtn}" class="delete-btn-text"> Delete </span></button>
+									<button th:if="${user.active} == true"id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteUserConfirmation(\'' + ${user.userId} + '\');'" > <span th:text="#{user.deactivateBtn}" class="delete-btn-text"> Delete </span></button>
 
 									<span class="sep"></span>
 
@@ -99,10 +99,8 @@
 									<span class="sep no-border"></span>
 
 									<!-- UPDATE -->
-									<button sec:authorize="!hasAuthority('ROLE_PARTNER')" th:if="${#authentication.name} != ${user.userId}" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/users/update/${user.userId}/false|} + '\');'"> <span th:text="#{gen.editBtn}"> Edit </span></button>
-									<button sec:authorize="!hasAuthority('ROLE_PARTNER')" th:if="${#authentication.name} == ${user.userId}" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/users/update/${user.userId}/false|} + '\');'" > <span th:text="#{gen.editBtn}"> Edit </span></button>
-									<button sec:authorize=" hasAuthority('ROLE_PARTNER')" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{/users/} + ${userId} + '?form=' + '\');'" > <span th:text="#{gen.editBtn}"> Edit </span></button>
-
+									<button th:if="${#authentication.name} != ${user.userId}" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/users/update/${user.userId}/false|} + '\');'"> <span th:text="#{gen.editBtn}"> Edit </span></button>
+									<button th:if="${#authentication.name} == ${user.userId}" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/users/update/${user.userId}/false|} + '\');'" > <span th:text="#{gen.editBtn}"> Edit </span></button>
 								</div>
 							</div>
 						</div>
@@ -137,13 +135,13 @@
 						</div>
 						<!-- Role, created-at, removed-at -->
 						<div class="row main">
-							<div class="col-md-3 col-sm-6 col-xs-12" sec:authorize="!hasAuthority('ROLE_PARTNER')">
+							<div class="col-md-3 col-sm-6 col-xs-12" >
 								<div class="form-group">
 									<label class="control-label" th:text="#{user.rolTypeName}">Role</label>
 									<p class="form-control-static-block " th:text="*{role.name}"> User Role </p>
 								</div>
 							</div>
-							<div class="col-md-3 col-sm-6 col-xs-12" sec:authorize="!hasAuthority('ROLE_PARTNER')">
+							<div class="col-md-3 col-sm-6 col-xs-12" >
 								<div class="form-group">
 									<label class="control-label"><span th:text="#{user.dateCreated}">Created At</span></label>
 									<p class="form-control-static-block " th:text="${#dates.format(user.createdAt, 'dd/MM/yyyy')}" > User creation date </p>
@@ -155,7 +153,7 @@
 									<p class="form-control-static-block " th:text="${#dates.format(user.dateDeleted, 'dd/MM/yyyy')}" ><span th:if="*{dateDeleted}" th:text="*{dateDeleted}"> User deleting date </span></p>
 								</div>
 							</div>
-							<div class="col-md-4 col-sm-6 col-xs-12" sec:authorize="!hasAuthority('ROLE_PARTNER')">
+							<div class="col-md-4 col-sm-6 col-xs-12" >
 								<div class="form-group">
 									<label class="control-label" th:text="#{user.active}">Active</label>
 									<p class="form-control-static-block form-control-static-no-border static-blank">
@@ -181,7 +179,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

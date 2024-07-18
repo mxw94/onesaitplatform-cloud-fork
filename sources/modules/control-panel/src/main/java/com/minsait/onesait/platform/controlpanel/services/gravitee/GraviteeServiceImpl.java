@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,16 +25,21 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
-
+import org.elasticsearch.client.indexlifecycle.DeleteAction;
+import org.elasticsearch.client.indexlifecycle.LifecycleAction;
+import org.elasticsearch.client.indexlifecycle.Phase;
+import org.elasticsearch.core.TimeValue;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -75,6 +80,7 @@ import com.minsait.onesait.platform.controlpanel.gravitee.dto.Application;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.CorsApi;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.FlowPath;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.FlowPath.PathOperator;
+import com.minsait.onesait.platform.controlpanel.gravitee.dto.FlowPolicy;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.GraviteeApi;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.GraviteeException;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.GroovyPolicy;
@@ -85,6 +91,7 @@ import com.minsait.onesait.platform.controlpanel.gravitee.dto.ImportSwaggerDescr
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.PathPolicy;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.TransformHeadersPolicy;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.persistence.elasticsearch.api.ESBaseApi;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
@@ -96,12 +103,17 @@ import io.swagger.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @ConditionalOnProperty(value = "gravitee.enable", havingValue = "true")
 @Slf4j
 public class GraviteeServiceImpl implements GraviteeService {
+
+	private static final String DELETE_PHASE = "delete";
+
+	private static final String GRAVITEE_ANALYTICS_ILM = "gravitee_analytics";
 
 	private static final String ONESAITPLATFORM = "onesaitplatform";
 
@@ -153,6 +165,8 @@ public class GraviteeServiceImpl implements GraviteeService {
 	private String graviteeVersion;
 	@Value("${gravitee.migrate-apis:false}")
 	private boolean migrateApis;
+	@Value("${gravitee.ilm.age:15d}")
+	private String minAge;
 
 	@Autowired
 	private AppWebUtils utils;
@@ -164,10 +178,12 @@ public class GraviteeServiceImpl implements GraviteeService {
 	private APIBusinessService apiBusinessService;
 	@Autowired
 	private AppService appService;
+	@Autowired(required = false)
+	private ESBaseApi esBaseApi;
 
 	@PostConstruct
 	void initRestTemplate() {
-		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntimeBeta(true));
 		restTemplate.getMessageConverters().add(0, new MappingJackson2HttpMessageConverter());
 		try {
 			recreateIdentityProvider();
@@ -180,6 +196,14 @@ public class GraviteeServiceImpl implements GraviteeService {
 			} catch (final Exception e) {
 				log.error("Could not migrate apis", e);
 			}
+		}
+		if (esBaseApi != null && graviteeVersion.startsWith("3")) {
+			final Map<String, Phase> phases = new HashMap<>();
+			final Map<String, LifecycleAction> lca = new HashMap<>();
+			lca.put(DELETE_PHASE, new DeleteAction());
+			final Phase p = new Phase(DELETE_PHASE, getTimeValue(), lca);
+			phases.put(DELETE_PHASE, p);
+			esBaseApi.createILM(GRAVITEE_ANALYTICS_ILM, phases, true);
 		}
 	}
 
@@ -205,13 +229,145 @@ public class GraviteeServiceImpl implements GraviteeService {
 				new HttpEntity<>(adminHttpHeaders()), new ParameterizedTypeReference<List<ApiUpdate>>() {
 				}).getBody();
 		apis.forEach(a -> {
-			migrateAPI(a, a.getId());
 			try {
+				final ApiUpdate apiV1 = getApiByAdmin(a.getId());
+				ApiUpdate updatedAPI = migrateAPI(apiV1, a.getId());
+				// check non-migrated policies
+				if (updatedAPI != null) {
+					final boolean shouldUpdate = checkMigratedPolicies(apiV1, updatedAPI);
+					if (shouldUpdate) {
+						updatedAPI = updatePolicySyntax(updatedAPI);
+						doUpdateApi(updatedAPI);
+					}
+				}
 				deployApi(a.getId());
-			} catch (final GenericOPException e) {
-				log.error("Could not deploy api {}", a.getId());
+			} catch (final Exception e) {
+				log.error("Could not migrate api {}", a.getId(), e);
 			}
 		});
+	}
+
+	public boolean checkMigratedPolicies(ApiUpdate v1, ApiUpdate v2) {
+		final AtomicBoolean shouldUpdate = new AtomicBoolean(false);
+		if (v1.getPaths() != null) {
+			v1.getPaths().fieldNames().forEachRemaining(p -> {
+				final ArrayNode n = (ArrayNode) v1.getPaths().get(p);
+				n.forEach(policy -> {
+					policy.fieldNames().forEachRemaining(name -> {
+						if (!policy.get(name).isArray() && policy.get(name).isObject()) {
+							final boolean found = matchInFlow(p, name, v2, policy);
+							if (!found) {
+								shouldUpdate.set(true);
+							}
+						}
+					});
+				});
+			});
+		}
+		final boolean shouldUpdateByPlan = checkMigratedPoliciesPlans(v1, v2);
+		return shouldUpdate.get() || shouldUpdateByPlan;
+	}
+
+	public boolean checkMigratedPoliciesPlans(ApiUpdate v1, ApiUpdate v2) {
+		final AtomicBoolean shouldUpdate = new AtomicBoolean(false);
+		if (v1.getPlans() != null) {
+			v1.getPlans().forEach(plan -> {
+				if (!plan.path("paths").isMissingNode() && !plan.path("paths").path("/").isMissingNode()) {
+					final String planId = plan.get("id").asText();
+					final ArrayNode policies = (ArrayNode) plan.get("paths").get("/");
+					policies.forEach(policy -> {
+						policy.fieldNames().forEachRemaining(name -> {
+							if (!policy.get(name).isArray() && policy.get(name).isObject()) {
+								final boolean found = matchInPlan("/", planId, name, v2, policy);
+								if (!found) {
+									shouldUpdate.set(true);
+								}
+							}
+						});
+					});
+
+				}
+			});
+		}
+		return shouldUpdate.get();
+	}
+
+	private boolean matchInPlan(String path, String planId, String policyName, ApiUpdate v2, JsonNode pol) {
+		final AtomicBoolean found = new AtomicBoolean(false);
+		v2.getPlans().forEach(plan -> {
+			if (plan.get("id").asText().equals(planId) && !plan.get("flows").isEmpty()) {
+				final ArrayNode pre = (ArrayNode) plan.get("flows").get(0).get("pre"); // vacio
+				if (!pre.isEmpty()) {
+					found.set(true);
+				}
+			}
+
+		});
+		if (!found.get()) {
+			log.info("Policy in Plan {} not found adding:  {} , {}", planId, path, policyName);
+			final FlowPolicy fp = toFlowPolicy(policyName, pol);
+			v2.getPlans().forEach(plan -> {
+				if (plan.get("id").asText().equals(planId) && !plan.get("flows").isEmpty()) {
+					final ArrayNode flows = (ArrayNode) plan.get("flows").get(0).get("pre");
+					flows.add(mapper.convertValue(fp, JsonNode.class));
+				}
+
+			});
+
+		}
+
+		return found.get();
+	}
+
+	private boolean matchInFlow(String path, String policyName, ApiUpdate v2, JsonNode pol) {
+		final AtomicBoolean found = new AtomicBoolean(false);
+		final boolean isPost = isPost(pol, policyName);
+		v2.getFlows().forEach(flow -> {
+			if (flow.getPathOperator().getPath().equals(path)) {
+				if (!isPost) {
+					flow.getPre().forEach(policy -> {
+						final String name = policy.getPolicy();
+						if (name.equals(policyName)) {
+							found.set(true);
+						}
+					});
+				} else {
+					flow.getPost().forEach(policy -> {
+						final String name = policy.getPolicy();
+						if (name.equals(policyName)) {
+							found.set(true);
+						}
+					});
+				}
+			}
+		});
+		if (!found.get()) {
+			log.info("Policy not found adding:  {} , {}", path, policyName);
+			final FlowPolicy fp = toFlowPolicy(policyName, pol);
+			v2.getFlows().forEach(flow -> {
+				if (flow.getPathOperator().getPath().equals(path)) {
+					if (!isPost) {
+						flow.getPre().add(fp);
+					} else {
+						flow.getPost().add(fp);
+					}
+				}
+			});
+		}
+		return found.get();
+	}
+
+	private boolean isPost(JsonNode policy, String policyName) {
+		if (!policy.path(policyName).isMissingNode() && !policy.path(policyName).path("scope").isMissingNode()) {
+			return "response".equals(policy.get(policyName).get("scope").asText().toLowerCase());
+		}
+		return false;
+	}
+
+	private FlowPolicy toFlowPolicy(String policyName, JsonNode policy) {
+		final FlowPolicy p = FlowPolicy.builder().configuration(policy.get(policyName)).name(policyName)
+				.description(policyName).enabled(policy.get("enabled").asBoolean()).policy(policyName).build();
+		return p;
 	}
 
 	@Override
@@ -299,16 +455,18 @@ public class GraviteeServiceImpl implements GraviteeService {
 
 	}
 
-	private void migrateAPI(ApiUpdate apiUpdate, String apiId) {
+	private ApiUpdate migrateAPI(ApiUpdate apiUpdate, String apiId) {
 		if (graviteeVersion.startsWith("3")) {
 			try {
-				executeRequest(resourcesService.getUrl(Module.GRAVITEE, ServiceUrl.MANAGEMENT) + getAPIEndpoint() + "/"
-						+ apiId + "/_migrate", HttpMethod.POST, this.getRequestEntity(apiUpdate), ApiUpdate.class)
-						.getBody();
+				return executeRequest(
+						resourcesService.getUrl(Module.GRAVITEE, ServiceUrl.MANAGEMENT) + getAPIEndpoint() + "/" + apiId
+								+ "/_migrate",
+						HttpMethod.POST, new HttpEntity<>(apiUpdate, adminHttpHeaders()), ApiUpdate.class).getBody();
 			} catch (final Exception e) {
-				log.warn("Could not migrate api {}", apiId);
+				log.warn("Could not migrate api {}", apiId, e);
 			}
 		}
+		return null;
 	}
 
 	@Override
@@ -332,6 +490,41 @@ public class GraviteeServiceImpl implements GraviteeService {
 				resourcesService.getUrl(Module.GRAVITEE, ServiceUrl.MANAGEMENT) + getAPIEndpoint() + "/" + apiId,
 				HttpMethod.PUT, this.getRequestEntity(api), ApiUpdate.class).getBody();
 
+	}
+
+	private ApiUpdate doUpdateApi(ApiUpdate api) throws GenericOPException {
+		return this.executeRequest(
+				resourcesService.getUrl(Module.GRAVITEE, ServiceUrl.MANAGEMENT) + getAPIEndpoint() + "/" + api.getId(),
+				HttpMethod.PUT, new HttpEntity<>(api, adminHttpHeaders()), ApiUpdate.class).getBody();
+
+	}
+
+	private ApiUpdate updatePolicySyntax(ApiUpdate api) {
+		try {
+			final String apiString = mapper.writeValueAsString(api);
+			final Pattern padd = Pattern
+					.compile("(request.getHeaders\\(\\)\\.add\\((['A-Za-z\\d\\-_ ]+),([ 'A-Za-z\\d\\.\\-_=]+)\\))");
+			final Matcher matchadd = padd.matcher(apiString);
+			final StringBuilder sb = new StringBuilder();
+			while (matchadd.find()) {
+				final String arg1 = matchadd.group(2);
+				final String arg2 = matchadd.group(3);
+				matchadd.appendReplacement(sb, "request.headers." + arg1 + "=" + arg2);
+			}
+			matchadd.appendTail(sb);
+			final Pattern premove = Pattern.compile("(request.getHeaders\\(\\)\\.remove\\((['A-Za-z\\d]+)\\))");
+			final Matcher matchremove = premove.matcher(sb.toString());
+			final StringBuilder finalSb = new StringBuilder();
+			while (matchremove.find()) {
+				final String arg1 = matchremove.group(2);
+				matchremove.appendReplacement(finalSb, "request.headers.remove " + arg1);
+			}
+			matchremove.appendTail(finalSb);
+			return mapper.readValue(finalSb.toString(), ApiUpdate.class);
+		} catch (final Exception e) {
+			log.error("Error while changing api syntax", e);
+			return api;
+		}
 	}
 
 	@Override
@@ -379,7 +572,7 @@ public class GraviteeServiceImpl implements GraviteeService {
 	public void deployApi(String apiId) throws GenericOPException {
 
 		this.executeRequest(resourcesService.getUrl(Module.GRAVITEE, ServiceUrl.MANAGEMENT) + getAPIEndpoint() + "/"
-				+ apiId + DEPLOY_ENDPOINT, HttpMethod.POST, this.getRequestEntity(null), JsonNode.class);
+				+ apiId + DEPLOY_ENDPOINT, HttpMethod.POST, new HttpEntity<>(adminHttpHeaders()), JsonNode.class);
 	}
 
 	@Override
@@ -387,6 +580,13 @@ public class GraviteeServiceImpl implements GraviteeService {
 		final String url = resourcesService.getUrl(Module.GRAVITEE, ServiceUrl.MANAGEMENT) + getAPIEndpoint() + "/"
 				+ apiId;
 		return this.executeRequest(url, HttpMethod.GET, this.getRequestEntity(null), ApiUpdate.class).getBody();
+	}
+
+	public ApiUpdate getApiByAdmin(String apiId) throws GenericOPException {
+		final String url = resourcesService.getUrl(Module.GRAVITEE, ServiceUrl.MANAGEMENT) + getAPIEndpoint() + "/"
+				+ apiId;
+		return this.executeRequest(url, HttpMethod.GET, new HttpEntity<>(adminHttpHeaders()), ApiUpdate.class)
+				.getBody();
 	}
 
 	@Override
@@ -514,6 +714,7 @@ public class GraviteeServiceImpl implements GraviteeService {
 						resourcesService.getUrl(Module.GRAVITEE, ServiceUrl.MANAGEMENT) + getOauthExchangeEndpoint())
 				.queryParam(TOKEN_PARAM, token);
 
+		log.info("URIString {}", uriBuilder.toUriString());
 		final ResponseEntity<JsonNode> response = this.executeRequest(uriBuilder.toUriString(), HttpMethod.POST, null,
 				JsonNode.class);
 		return response.getBody().get(TOKEN_PARAM).asText();
@@ -987,7 +1188,7 @@ public class GraviteeServiceImpl implements GraviteeService {
 		final JsonNode subscriptions = getSubscriptions(apiId);
 		final List<String> apps = new ArrayList<>();
 		for (final JsonNode s : subscriptions.get("data")) {
-			if (!s.get("client_id").isMissingNode()) {
+			if (!s.path("client_id").isMissingNode()) {
 				apps.add(s.get("client_id").asText());
 			}
 		}
@@ -1030,7 +1231,7 @@ public class GraviteeServiceImpl implements GraviteeService {
 	public void unsubscribeToAPI(String apiId, String application) {
 		final JsonNode subs = getSubscriptions(apiId);
 		for (final JsonNode s : subs.get("data")) {
-			if (!s.get("client_id").isMissingNode() && s.get("client_id").asText().equals(application)) {
+			if (!s.path("client_id").isMissingNode() && s.get("client_id").asText().equals(application)) {
 				this.executeRequest(
 						resourcesService.getUrl(Module.GRAVITEE, ServiceUrl.MANAGEMENT) + getApplicationsEndpoint()
 								+ "/" + s.get("application").asText() + SUBCRIPTIONS_ENDPOINT + "/"
@@ -1076,4 +1277,8 @@ public class GraviteeServiceImpl implements GraviteeService {
 				+ apiId + "/state", HttpMethod.GET, getRequestEntity(null), ApiStateSync.class).getBody().isSync();
 	}
 
+	private TimeValue getTimeValue() {
+		return TimeValue.parseTimeValue(minAge, "parse");
+
+	}
 }

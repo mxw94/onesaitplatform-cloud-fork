@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,6 +20,7 @@ import java.text.SimpleDateFormat;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.minsait.onesait.platform.config.services.user.dto.UsersAdditionalInfoDTO;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -38,7 +39,35 @@ public class MasterUserAmplified extends UserAmplified {
 	String lastPswdUpdate;
 	@JsonInclude(Include.NON_NULL)
 	String resetPass;
-
+	
+	public MasterUserAmplified(UsersAdditionalInfoDTO user) {
+		final DateFormat dateFormat = new SimpleDateFormat("dd/MM/YYYY");
+		setUsername(user.getUserId());
+		setMail(user.getEmail());
+		setFullName(user.getFullName());
+		setRole(user.getRoleId());
+		if(user.getCreatedAt() != null){
+		setCreated(dateFormat.format(user.getCreatedAt()));	
+		}
+		if(user.getUpdatedAt() != null){
+		setUpdated(dateFormat.format(user.getUpdatedAt()));
+		}
+		if(user.getDateDelete() != null){
+		setDeleted(dateFormat.format(user.getDateDelete()));
+		}
+		setActive(user.getActive());
+		setExtraFields(user.getExtraFields());
+		setAvatar(user.getAvatar());
+		setTenant(user.getTenant());
+		failedAtemps = user.getFailedAtemps();
+		if (user.getLastLogin() != null && user.getLastLogin().toString().length() > 0)
+			lastLogin = dateFormat.format(user.getLastLogin());
+		if (user.getLastPswdUpdate() != null && user.getLastPswdUpdate().toString().length() > 0)
+			lastPswdUpdate = dateFormat.format(user.getLastPswdUpdate());
+		if (user.getResetPass() != null && user.getResetPass().toString().length() > 0)
+			resetPass = dateFormat.format(user.getResetPass());
+	}
+	
 	public MasterUserAmplified(com.minsait.onesait.platform.multitenant.config.model.MasterUser user) {
 		final DateFormat dateFormat = new SimpleDateFormat("dd/MM/YYYY");
 		setUsername(user.getUserId());

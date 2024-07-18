@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,13 +15,10 @@
 package com.minsait.onesait.platform.controlpanel.controller.apimanager;
 
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -39,6 +36,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -50,13 +48,15 @@ import com.minsait.onesait.platform.config.model.ApiOperation;
 import com.minsait.onesait.platform.config.model.ApiOperation.Type;
 import com.minsait.onesait.platform.config.model.ApiQueryParameter;
 import com.minsait.onesait.platform.config.model.ApiQueryParameter.HeaderType;
-import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.AppList;
+import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserApi;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
+import com.minsait.onesait.platform.config.services.apimanager.dto.ApisTablePaginationDTO;
 import com.minsait.onesait.platform.config.services.app.AppService;
-import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
+import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.ApiPage;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.ApiPageResponse;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.GraviteeApi;
@@ -70,6 +70,9 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -82,6 +85,8 @@ public class ApiManagerController {
 	@Autowired
 	private ApiManagerHelper apiManagerHelper;
 	@Autowired
+	private UserTokenService userTokenService;
+	@Autowired
 	private AppWebUtils utils;
 	@Autowired(required = false)
 	private GraviteeService graviteeService;
@@ -93,6 +98,8 @@ public class ApiManagerController {
 	private HttpSession httpSession;
 	@Autowired
 	private AppService appService;
+	@Autowired
+	private UserService userService;
 
 	private static final String ERROR_403 = "error/403";
 	private static final String ERROR_404 = "error/404";
@@ -101,6 +108,8 @@ public class ApiManagerController {
 	private static final String GRAVITEE_APIS = "/apis";
 	private static final String APP_ID = "appId";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 	
 
 	@GetMapping(value = "/create", produces = "text/html")
@@ -111,6 +120,7 @@ public class ApiManagerController {
 		final Type[] crud = ApiOperation.Type.values();
 		final HeaderType[] paramTypes = ApiQueryParameter.HeaderType.values();
 		model.addAttribute("httpMethods", crud);
+		model.addAttribute("users", new ArrayList<>());
 		model.addAttribute("paramTypes", paramTypes);
 		model.addAttribute("applications",
 				appService.getAllAppsList().stream().map(AppList::getIdentification).toList());
@@ -118,6 +128,10 @@ public class ApiManagerController {
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
 
 		return "apimanager/create";
@@ -179,7 +193,14 @@ public class ApiManagerController {
 
 			// CLEANING APP_ID FROM SESSION
 			httpSession.removeAttribute(APP_ID);
-
+			httpSession.removeAttribute(APP_WIZARD_ID);
+			
+			final String userRole = utils.getRoleOrParent();
+			model.addAttribute("userRole", userRole);
+			final String userId = utils.getUserId();
+			model.addAttribute("userlogin", userId);
+			final User userlogged = userService.getUserByIdentification(userId) ;
+			model.addAttribute("userToken_X_Op_Aapikey", userTokenService.getToken(userlogged).getToken());
 			apiManagerHelper.populateApiManagerListForm(model);
 			final List<ApiForList> apis = apiManagerService.loadAPISByFilterForList(apiId, state, user,
 					utils.getUserId());
@@ -191,12 +212,63 @@ public class ApiManagerController {
 				model.addAttribute("graviteeOn", true);
 				addGraviteeUrls(model);
 			}
-
 		} catch (final Exception e) {
 			log.error("Error at /controlpanel/apimanager/list {}", e);
 		}
 
 		return "apimanager/list";
+	}
+	
+	@PostMapping(value = "/paginated/listApis")
+	public @ResponseBody ApisTablePaginationDTO listApisPageable (HttpServletRequest request, Model model)  {
+		
+		Integer page = Integer.valueOf( request.getParameter("start"));
+		Integer	limit = Integer.valueOf( request.getParameter("length"));
+		Integer	draw = Integer.valueOf( request.getParameter("draw"));
+		String filter = request.getParameter("search[value]");
+		
+		
+		String columnIndex = request.getParameter("order[0][column]");
+		String columName = request.getParameter("columns[" + columnIndex + "][name]");
+		String order = request.getParameter("order[0][dir]");
+		String apiId = request.getParameter("apiIdFilter");
+		String owner = request.getParameter("ownerFilter");
+		String state = request.getParameter("stateFilter");
+		
+		
+		// CLEANING APP_ID FROM SESSION
+		if(columName == null) {
+			columName = "id";
+		}
+		if(order == null) {
+			order = "ASC";
+		}
+		
+		if (filter == null || filter.equals("")) {
+			filter = "%%";
+		} else if (filter != "") {
+			filter = "%" + filter + "%";
+		}
+		
+		httpSession.removeAttribute(APP_ID);
+		List<ApiForList>  apisList = null ;
+		Integer countApiList = 0;
+		apisList = apiManagerService.loadAPISByFilterForListPageable(apiId, state, owner, utils.getUserId(), filter, columName, order, page, limit);
+		apisList.stream().filter(a -> a.getGraviteeId() != null).forEach(a -> {
+			a.setSync(graviteeService.isApiSync(a.getGraviteeId()));
+		});
+		
+		countApiList = apiManagerService.getCountloadAPISByFilterForListPageable(apiId, state, owner, utils.getUserId(), filter);
+		
+		ApisTablePaginationDTO apisTable = new ApisTablePaginationDTO();
+		
+		apisTable.setITotalRecords(countApiList);		
+		apisTable.setITotalDisplayRecords(countApiList);
+		apisTable.setDraw(draw);
+		apisTable.setAaData(apisList);
+		return apisTable;
+
+	
 	}
 
 	@PostMapping(value = "/create")
@@ -233,6 +305,16 @@ public class ApiManagerController {
 				httpSession.removeAttribute(APP_ID);
 				return REDIRECT_PROJECT_SHOW + projectId.toString();
 			}
+			
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				Api createdApi = apiManagerService.getById(apiId);
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", createdApi.getIdentification().concat(" - V" + createdApi.getNumversion()));
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				return REDIRECT_PROJECT_WIZARD;
+			}
 
 			return "redirect:/apimanager/list/";
 		} catch (final Exception e) {
@@ -242,7 +324,7 @@ public class ApiManagerController {
 		}
 	}
 
-	@PostMapping(value = "/update/{id}", produces = "text/html")
+	@RequestMapping(value = "/update/{id}", produces = "text/html", method = { RequestMethod.POST, RequestMethod.PUT })
 	public String update(@PathVariable("id") String id, ApiMultipart api, BindingResult bindingResult,
 			@RequestParam(required = false) String operationsObject,
 			@RequestParam(required = false) String authenticationObject,

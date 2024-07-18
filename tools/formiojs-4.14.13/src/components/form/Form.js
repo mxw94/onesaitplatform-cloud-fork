@@ -767,6 +767,7 @@ export default class FormComponent extends Component {
       case 'nosubmit':
       case 'updateComponent':
       case 'submitDone':
+      case 'submitOK':
       case 'submissionDeleted':
       case 'requestDone':
       case 'nextPage':

@@ -7,6 +7,8 @@
 			<!-- Avoid AspectJ core dump files 'ajcore.*.txt' for ´Spring Boot 2.5.6 -->
 			<exclude
 				within="org.springframework.boot.jdbc.DataSourceBuilder.OraclePoolDataSourceProperties" />
+			<exclude
+			within="org.springframework.boot.jdbc.DataSourceBuilder.ComboPooledDataSourceProperties" />
 
 			<!-- Avoid AspectJ core dump files 'ajcore.*.txt' for ´Spring Boot 2.3.3 -->
 			<exclude

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -32,9 +32,13 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 
+import org.codehaus.jettison.json.JSONException;
+import org.json.JSONObject;
+import org.json.simple.JSONArray;
+import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.DataModelDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
@@ -43,6 +47,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -51,16 +56,22 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.hazelcast.internal.json.Json;
+import com.minsait.onesait.platform.business.services.ontology.ColumnDefinitionBusiness;
+import com.minsait.onesait.platform.business.services.ontology.CreateStatementBusiness;
+import com.minsait.onesait.platform.business.services.ontology.HistoricalOptionsBusiness;
 import com.minsait.onesait.platform.business.services.ontology.OntologyBusinessService;
 import com.minsait.onesait.platform.business.services.ontology.OntologyBusinessServiceException;
 import com.minsait.onesait.platform.business.services.ontology.graph.NebulaGraphBusinessService;
@@ -70,9 +81,11 @@ import com.minsait.onesait.platform.business.services.ontology.timeseries.TimeSe
 import com.minsait.onesait.platform.business.services.ontology.timeseries.TimeSeriesOntologyBusinessService;
 import com.minsait.onesait.platform.business.services.virtual.datasources.VirtualDatasourceService;
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
+import com.minsait.onesait.platform.config.model.VirtualBucket;
 import com.minsait.onesait.platform.config.model.DataModel;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
+import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource.VirtualDatasourceType;
 import com.minsait.onesait.platform.config.model.OntologyElastic;
 import com.minsait.onesait.platform.config.model.OntologyKPI;
 import com.minsait.onesait.platform.config.model.OntologyRest;
@@ -81,6 +94,7 @@ import com.minsait.onesait.platform.config.model.OntologyUserAccess;
 import com.minsait.onesait.platform.config.model.OntologyVirtual;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
 import com.minsait.onesait.platform.config.model.User;
+
 import com.minsait.onesait.platform.config.services.datamodel.DataModelService;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
 import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
@@ -90,6 +104,7 @@ import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyServiceImpl;
 import com.minsait.onesait.platform.config.services.ontology.OntologyTimeSeriesService;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyKPIDTO;
+
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyTimeSeriesServiceDTO;
 import com.minsait.onesait.platform.config.services.ontologydata.DataSchemaValidationException;
 import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataJsonProblemException;
@@ -97,9 +112,12 @@ import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataSer
 import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataUnauthorizedException;
 import com.minsait.onesait.platform.config.services.ontologyrest.OntologyRestService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.virtual.bucket.VirtualBucketService;
 import com.minsait.onesait.platform.controlpanel.controller.jsontool.JsonToolUtils;
 import com.minsait.onesait.platform.controlpanel.controller.ontology.OntologyStatisticsDTO;
 import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.KpiDTO;
+import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.OntologyExternalS3DTO;
+import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.OntologyExternalS3PropertyDTO;
 import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.OntologyCreateDTO;
 import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.OntologyDTO;
 import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.OntologyElasticDTO;
@@ -114,6 +132,7 @@ import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.
 import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.OntologyVirtualDTO;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
+import com.minsait.onesait.platform.persistence.external.generator.model.common.ColumnRelational;
 import com.minsait.onesait.platform.persistence.services.BasicOpsPersistenceServiceFacade;
 import com.minsait.onesait.platform.persistence.services.QueryToolService;
 import com.minsait.onesait.platform.quartz.services.ontologyKPI.OntologyKPIService;
@@ -127,6 +146,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import net.sf.jsqlparser.statement.create.table.ColDataType;
 import tech.tablesaw.aggregate.AggregateFunctions;
 import tech.tablesaw.api.ColumnType;
 import tech.tablesaw.api.NumericColumn;
@@ -199,6 +219,8 @@ public class OntologyManagementController {
 	private NebulaGraphBusinessService nebulaGraphBusinessService;
 	@Autowired
 	private TimeSeriesOntologyBusinessService timeseriesBusinessService;
+	@Autowired
+	private VirtualBucketService virtualBucketService;
 
 	@Operation(summary = "Get ontology by identification")
 	@GetMapping("/identification/{identification}")
@@ -342,10 +364,39 @@ public class OntologyManagementController {
 		}
 	}
 
+	
+	
+	@Operation(summary = "List Ontologies Pageable")
+	@PostMapping("/paginated/list-ontologies")
+		public ResponseEntity<?> listOntologiesPageable(@RequestParam("page") Integer page, @RequestParam("limit") Integer limit,
+				@Parameter(description = " Show Owned", required = true) @RequestParam(value="showOwned" ,required = true) Boolean showOwned,
+				@Parameter(description = " View Audit", required = true) @RequestParam(value="showAudit" ,required = true) Boolean showAudit,
+				@Parameter(description = " View log", required = true) @RequestParam(value="showLog" ,required = true) Boolean showLog,
+				@Parameter(description = "Ontology Identification", required = false) @RequestParam(value="identification" ,required = false) String identification ,
+				@Parameter(description = "Ontology description ", required = false) @RequestParam(value="description" ,required = false) String description)throws IOException {
+			
+		page = (page - 1)  * limit;
+		String columName = "identification";
+		String order = "ASC";
+		String filter = "%%";
+	
+		final List<com.minsait.onesait.platform.config.services.ontology.dto.OntologyDTO> ontologies = ontologyConfigService.getOntologiesForListPageable(utils.getUserId(),
+				identification, description, showOwned, showAudit, showLog, filter, columName, order, page, limit);
+				
+		return new ResponseEntity<>(ontologies, HttpStatus.OK);
+	}
+
+	
+	
+	
+	
+	
+	
 	@Operation(summary = "Create new ontology")
 	@PostMapping
 	public ResponseEntity<?> create(
-			@Parameter(description = "OntologyCreate", required = true) @Valid @RequestBody OntologyCreateDTO ontologyCreate) {
+			@Parameter(description = "OntologyCreate", required = true) @Valid @RequestBody OntologyCreateDTO ontologyCreate)
+			throws JsonProcessingException {
 		final User user = userService.getUser(utils.getUserId());
 
 		if (!userService.isUserAdministrator(user) && !userService.isUserDeveloper(user)) {
@@ -369,6 +420,8 @@ public class OntologyManagementController {
 			ontologyConfig.setPatternFunction(ontologyCreate.getPatternFunction());
 			ontologyConfig.setSubstringStart(String.valueOf(ontologyCreate.getSubstringStart()));
 			ontologyConfig.setSubstringEnd(String.valueOf(ontologyCreate.getSubstringEnd()));
+			ontologyConfig
+					.setBpmNotifications(new ObjectMapper().writeValueAsString(ontologyCreate.getBpmNotifications()));
 		}
 		try {
 			ontologyBusinessService.createOntology(ontology, utils.getUserId(), ontologyConfig);
@@ -478,6 +531,113 @@ public class OntologyManagementController {
 
 		return new ResponseEntity<>(MSG_ONTOLOGY_CREATED_SUCCESS, HttpStatus.OK);
 	}
+	
+	@Operation(summary = "Create new historical ontology", description = "If you want to create a minio ontology just let the property 'BuccketId' at null.")
+	@PostMapping(value = { "/historical" })
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
+	public ResponseEntity<?> createExternalS3Ontology(
+			@Parameter(description = "OntologyCreate", required = true) @Valid @RequestBody OntologyExternalS3DTO ontologyDTO,
+			HttpServletRequest request) {
+
+		final User user = userService.getUser(utils.getUserId());
+		
+		
+		
+		if (ontologyDTO.getFormat().name().equals("CSV")) {
+			if ((ontologyDTO.getEscapeCharacter().length() == 1) && (ontologyDTO.getQuoteCharacter().length() == 1) && (ontologyDTO.getSeparatorCharacter().length() == 1)) {
+				return new ResponseEntity<>(MSG_ONTOLOGY_CREATED_SUCCESS, HttpStatus.OK);
+			}else{
+				return new ResponseEntity<>("EscapeCharacter, QuoteCharacter and SeparatorCharacter only allow one character", HttpStatus.BAD_REQUEST);
+			}
+		}
+
+		try {
+			String sql = formatSQL(ontologyDTO);//comprobar si bucketId esta a null
+			DataModelDTO dataModel = new DataModelDTO();
+			dataModel.setUser(user.getUserId());
+			dataModel.setName("EmptyBase");
+			dataModel.setType("GENERAL");
+			ontologyDTO.setDataModel(dataModel);
+
+			
+			final Ontology ontology = ontologyDTOConverter.ontologyDTOToOntology(ontologyDTO, user);
+		
+			ontology.setDataModel(dataModelService.getDataModelById("MASTER-DataModel-5"));
+			ontology.setOntologyKPI(null);
+			final OntologyConfiguration config = new OntologyConfiguration(request);
+			config.setDatasourceTableName(ontologyDTO.getIdentification());
+			config.setDatasourceDatabase("");
+			config.setDatasourceSchema("default");
+			config.setSqlStatement(sql);
+			config.setBucket(ontologyDTO.getBucketId());
+			config.setAllowsCreateTable(true);
+			
+			if (ontologyDTO.getBucketId() != null) {
+				config.setDatasourceCatalog("externals3");
+			}else {
+				config.setDatasourceCatalog("minio");
+			}
+			//ontologyConfigService.getOntologyById(config.getDatasourceTableName(), utils.getUserId());
+			
+			ontologyBusinessService.createOntology(ontology, utils.getUserId(), config);
+		} catch (final OntologyDataJsonProblemException jsonException) {
+			return new ResponseEntity<>(jsonException.getMessage(), HttpStatus.BAD_REQUEST);
+		} catch (final OntologyServiceException exception) {
+			return new ResponseEntity<>(exception.getMessage(), HttpStatus.BAD_REQUEST);
+		} catch (final OntologyBusinessServiceException exception) {
+			return new ResponseEntity<>(exception.getMessage(), HttpStatus.BAD_REQUEST);
+		}
+
+		return new ResponseEntity<>(MSG_ONTOLOGY_CREATED_SUCCESS, HttpStatus.OK);
+	}
+	
+	private String formatSQL(OntologyExternalS3DTO ontologyDTO) throws OntologyBusinessServiceException {
+		
+		Gson gson = new Gson();
+		
+		JsonObject jsonObject = gson.fromJson(ontologyDTO.getJsonSchema(), JsonObject.class);
+		JsonObject obAux = jsonObject.getAsJsonObject("properties");
+		CreateStatementBusiness statement = new CreateStatementBusiness();
+		List<ColumnDefinitionBusiness> listColumns = new ArrayList<>();
+		
+		for (Entry<String, JsonElement> e : obAux.entrySet()){
+			
+			JsonObject aux = (JsonObject) e.getValue();
+			ColumnDefinitionBusiness column = new ColumnDefinitionBusiness();
+			column.setAutoIncrement(false);
+			column.setColComment(null);
+			column.setDefautlValue(null);
+			column.setNotNull(false);
+			column.setType(e.getKey());
+			String name = aux.get("id").toString();
+			column.setName(name.substring(2, (name.length()-1)));			
+			
+			listColumns.add(column);
+		}
+		
+		statement.setColumnsRelational(listColumns);
+		HistoricalOptionsBusiness options = new HistoricalOptionsBusiness();
+		
+		options.setEscapeCharacter(ontologyDTO.getEscapeCharacter());
+		options.setFileFormat(ontologyDTO.getFormat().toString());
+		options.setQuoteCharacter(ontologyDTO.getQuoteCharacter());
+		options.setSeparatorCharacter(ontologyDTO.getSeparatorCharacter());
+		options.setPartitions(ontologyDTO.getPartitions());
+		
+		String externalLocation = "";
+		
+		if (ontologyDTO.getBucketId() != null) {
+			VirtualBucket bucket = virtualBucketService.getByIdentification(ontologyDTO.getBucketId());
+			externalLocation = "s3a://" + bucket.getBucket_name() + "/" + bucket.getBucket_path() + "/" + ontologyDTO.getIdentification().toLowerCase();
+		}else {
+			externalLocation = "s3a://analyticsbucket/datalake" + ontologyDTO.getIdentification().toLowerCase();
+		};
+		
+		options.setExternalLocation(externalLocation);		
+		statement.setHistoricalOptions(options);
+		
+		return ontologyBusinessService.getSQLCreateTable(statement, VirtualDatasourceType.PRESTO);
+	}
 
 	@Operation(summary = "Create new timeseries ontology")
 	@PostMapping(value = { "/timeseries" })
@@ -497,6 +657,10 @@ public class OntologyManagementController {
 			// final Ontology ontology =
 			// ontologyTimeSeriesService.createOntologyTimeSeries(ontologyServiceDTO,
 			// config, false, false);
+			final Ontology existOntology = ontologyService.getOntologyByIdentification(ontologyTimeSeriesDTO.getIdentification());
+			if (existOntology != null) {
+				return new ResponseEntity<>("Ontology already exist", HttpStatus.CONFLICT);
+			}
 			final Ontology ontology = timeseriesBusinessService.createOntology(ontologyServiceDTO, config, false,
 					false);
 
@@ -694,6 +858,9 @@ public class OntologyManagementController {
 			if (ontologyUpdate.getContextDataEnabled() != null) {
 				ontology.setContextDataEnabled(ontologyUpdate.getContextDataEnabled());
 			}
+			if (ontologyUpdate.getAllowsNotificationBpm() != null) {
+				ontology.setAllowsNotificationBpm(ontologyUpdate.getAllowsNotificationBpm());
+			}
 
 			final OntologyConfiguration ontologyConfig = new OntologyConfiguration();
 			try {
@@ -741,7 +908,7 @@ public class OntologyManagementController {
 		} catch (final OntologyBusinessServiceException e) {
 			log.error("Error cloning ontology", e);
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-		}catch (final Exception e) {
+		} catch (final Exception e) {
 			log.error("Error cloning ontology", e);
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
@@ -971,10 +1138,9 @@ public class OntologyManagementController {
 		final OntologyConfiguration ontologyConfig = ontologyDTOConverter
 				.ontologyTimeSeriesDTOToOntologyConfiguration(ontologyDTO);
 
-		final OntologyTimeSeries ontologyTS = ontologyTimeSeriesService.getOntologyByOntology(ontologyDb);
 		final OntologyTimeSeriesServiceDTO ontologyTSDTO = ontologyDTOConverter
 				.ontologyTimeSeriesDTOToOntologyTimeSeriesServiceDTO(ontologyDTO, user);
-		ontologyTSDTO.setId(ontologyTS.getId());
+		ontologyTSDTO.setId(ontologyDb.getId());
 		try {
 			ontologyTimeSeriesService.updateOntologyTimeSeries(ontologyTSDTO, utils.getUserId(), ontologyConfig, false,
 					false);
@@ -1027,7 +1193,8 @@ public class OntologyManagementController {
 			return new ResponseEntity<>(USER_IS_NOT_AUTH, HttpStatus.UNAUTHORIZED);
 		}
 
-		final Ontology ontologyDb = ontologyService.getOntologyByIdentification(ontologyDTO.getIdentification(), utils.getUserId());
+		final Ontology ontologyDb = ontologyService.getOntologyByIdentification(ontologyDTO.getIdentification(),
+				utils.getUserId());
 		if (ontologyDb == null) {
 			return new ResponseEntity<>("Ontology not found", HttpStatus.BAD_REQUEST);
 		}
@@ -1218,7 +1385,8 @@ public class OntologyManagementController {
 		return ontology;
 	}
 
-	private Ontology importFromOntologyTimeSeriesDTO(OntologyTimeSeriesDTO ontologyDTO) throws TimeSerieOntologyBusinessServiceException, JsonProcessingException {
+	private Ontology importFromOntologyTimeSeriesDTO(OntologyTimeSeriesDTO ontologyDTO)
+			throws TimeSerieOntologyBusinessServiceException, JsonProcessingException {
 		final User user = getImportingUser(ontologyDTO);
 		ontologyDTO.setUserId(user.getUserId());
 		final OntologyTimeSeriesServiceDTO ontologyServiceDTO = ontologyDTOConverter
@@ -1632,9 +1800,9 @@ public class OntologyManagementController {
 			try {
 				final Ontology ontology = ontologyService.getOntologyByIdentification(identification);
 				ontology.setJsonSchema(jsonToolUtils.completeSchema(schema, identification, identification).toString());
-				final boolean hasDocuments = ontologyBusinessService.hasDocuments(ontology);;
-				ontologyService.updateOntology(ontology, utils.getUserId(), new OntologyConfiguration(),
-						hasDocuments);
+				final boolean hasDocuments = ontologyBusinessService.hasDocuments(ontology);
+				;
+				ontologyService.updateOntology(ontology, utils.getUserId(), new OntologyConfiguration(), hasDocuments);
 			} catch (final Exception e) {
 				log.error("Could not update ontology from JSON schema", e);
 				return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);

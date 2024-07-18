@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,8 +19,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurerAdapter;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.minsait.onesait.platform.business.services.interceptor.MultitenancyInterceptor;
 
@@ -29,7 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 @SpringBootApplication
 @ComponentScan("com.minsait.onesait")
 @Slf4j
-public class ReportEngineApplication extends WebMvcConfigurerAdapter {
+public class ReportEngineApplication implements WebMvcConfigurer {
 
 	public static void main(String[] args) throws Exception {
 		try {
@@ -54,9 +56,19 @@ public class ReportEngineApplication extends WebMvcConfigurerAdapter {
 	@Autowired
 	private MultitenancyInterceptor multitenancyInterceptor;
 
-
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
 		registry.addInterceptor(multitenancyInterceptor);
+	}
+
+	@Override
+	public void configurePathMatch(PathMatchConfigurer configurer) {
+		configurer.setUseSuffixPatternMatch(false);
+		configurer.setUseTrailingSlashMatch(true);
+	}
+
+	@Override
+	public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
+		configurer.favorPathExtension(false);
 	}
 }

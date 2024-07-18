@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,9 +14,10 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -52,7 +53,11 @@ public interface MicroserviceRepository extends JpaRepository<Microservice, Stri
 
 	@Query("SELECT m.identification FROM Microservice AS m WHERE m.user=:user ORDER BY m.identification ASC")
 	List<String> findAllIdentificationsByUser(@Param("user") User user);
-	
+
 	@Query("SELECT m FROM Microservice AS m WHERE m.identification=:identification OR m.id=:identification")
 	Microservice findByIdentificationOrId(@Param("identification") String identification);
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
 }

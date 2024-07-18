@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,6 +25,7 @@ import org.springframework.stereotype.Component;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.App;
 import com.minsait.onesait.platform.config.model.BinaryFile;
+import com.minsait.onesait.platform.config.model.BpmDiagram;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
 import com.minsait.onesait.platform.config.model.ClientPlatformInstanceSimulation;
 import com.minsait.onesait.platform.config.model.Configuration;
@@ -32,34 +33,43 @@ import com.minsait.onesait.platform.config.model.Dashboard;
 import com.minsait.onesait.platform.config.model.DashboardConf;
 import com.minsait.onesait.platform.config.model.DataModel;
 import com.minsait.onesait.platform.config.model.DataflowInstance;
+import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
 import com.minsait.onesait.platform.config.model.DroolsRule;
 import com.minsait.onesait.platform.config.model.FlowDomain;
+import com.minsait.onesait.platform.config.model.Form;
 import com.minsait.onesait.platform.config.model.Gadget;
 import com.minsait.onesait.platform.config.model.GadgetDatasource;
 import com.minsait.onesait.platform.config.model.GadgetFavorite;
 import com.minsait.onesait.platform.config.model.GadgetMeasure;
 import com.minsait.onesait.platform.config.model.GadgetTemplate;
 import com.minsait.onesait.platform.config.model.GadgetTemplateType;
+import com.minsait.onesait.platform.config.model.I18nResources;
+import com.minsait.onesait.platform.config.model.Internationalization;
 import com.minsait.onesait.platform.config.model.Layer;
 import com.minsait.onesait.platform.config.model.MapsLayer;
 import com.minsait.onesait.platform.config.model.MapsMap;
 import com.minsait.onesait.platform.config.model.MapsProject;
 import com.minsait.onesait.platform.config.model.MapsStyle;
+import com.minsait.onesait.platform.config.model.Microservice;
+import com.minsait.onesait.platform.config.model.MicroserviceTemplate;
 import com.minsait.onesait.platform.config.model.Notebook;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyAI;
 import com.minsait.onesait.platform.config.model.OntologyKPI;
 import com.minsait.onesait.platform.config.model.OntologyTimeSeries;
+import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.Report;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.Viewer;
+import com.minsait.onesait.platform.config.model.VirtualBucket;
 import com.minsait.onesait.platform.config.model.WebProject;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.repository.ApiRepository;
 import com.minsait.onesait.platform.config.repository.AppRepository;
 import com.minsait.onesait.platform.config.repository.BinaryFileRepository;
+import com.minsait.onesait.platform.config.repository.BpmDiagramRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformInstanceSimulationRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformRepository;
 import com.minsait.onesait.platform.config.repository.ConfigurationRepository;
@@ -67,29 +77,37 @@ import com.minsait.onesait.platform.config.repository.DashboardConfRepository;
 import com.minsait.onesait.platform.config.repository.DashboardRepository;
 import com.minsait.onesait.platform.config.repository.DataModelRepository;
 import com.minsait.onesait.platform.config.repository.DataflowInstanceRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinDeviceRepository;
 import com.minsait.onesait.platform.config.repository.DroolsRuleRepository;
 import com.minsait.onesait.platform.config.repository.FlowDomainRepository;
+import com.minsait.onesait.platform.config.repository.FormRepository;
 import com.minsait.onesait.platform.config.repository.GadgetDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.GadgetFavoriteRepository;
 import com.minsait.onesait.platform.config.repository.GadgetMeasureRepository;
 import com.minsait.onesait.platform.config.repository.GadgetRepository;
 import com.minsait.onesait.platform.config.repository.GadgetTemplateRepository;
 import com.minsait.onesait.platform.config.repository.GadgetTemplateTypeRepository;
+import com.minsait.onesait.platform.config.repository.I18nResourcesRepository;
+import com.minsait.onesait.platform.config.repository.InternationalizationRepository;
 import com.minsait.onesait.platform.config.repository.LayerRepository;
 import com.minsait.onesait.platform.config.repository.MapsLayerRepository;
 import com.minsait.onesait.platform.config.repository.MapsMapRepository;
 import com.minsait.onesait.platform.config.repository.MapsProjectRepository;
 import com.minsait.onesait.platform.config.repository.MapsStyleRepository;
+import com.minsait.onesait.platform.config.repository.MicroserviceRepository;
+import com.minsait.onesait.platform.config.repository.MicroserviceTemplateRepository;
 import com.minsait.onesait.platform.config.repository.NotebookRepository;
 import com.minsait.onesait.platform.config.repository.OntologyAIRepository;
 import com.minsait.onesait.platform.config.repository.OntologyKPIRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.config.repository.OntologyTimeSeriesRepository;
+import com.minsait.onesait.platform.config.repository.OntologyVirtualDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.PipelineRepository;
 import com.minsait.onesait.platform.config.repository.ProjectRepository;
 import com.minsait.onesait.platform.config.repository.ReportRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.repository.ViewerRepository;
+import com.minsait.onesait.platform.config.repository.VirtualBucketRepository;
 import com.minsait.onesait.platform.config.repository.WebProjectRepository;
 
 @Component
@@ -163,6 +181,24 @@ public class VersioningRepositoryFacade {
 	private MapsStyleRepository mapsStyleRepository;
 	@Autowired
 	private MapsProjectRepository mapsProjectRepository;
+	@Autowired
+	private MicroserviceRepository microserviceRepository;
+	@Autowired
+	private OntologyVirtualDatasourceRepository ontologyVirtualDatasourceRepository;
+	@Autowired
+	private MicroserviceTemplateRepository microserviceTemplateRepository;
+	@Autowired
+	private InternationalizationRepository internationalizationRepository;
+	@Autowired
+	private I18nResourcesRepository i18nResourcesRepository;
+	@Autowired
+	private FormRepository formRepository;
+	@Autowired
+	private BpmDiagramRepository bpmDiagramRepository;
+	@Autowired
+	private VirtualBucketRepository virtualBucketRepository;
+	@Autowired
+	private DigitalTwinDeviceRepository digitalTwinDeviceRepository;
 
 	private static final String USER = "User";
 	private static final String DASHBOARD = "Dashboard";
@@ -174,6 +210,7 @@ public class VersioningRepositoryFacade {
 	private static final String GADGET_TEMPLATE = "GadgetTemplate";
 	private static final String GADGET_TEMPLATE_TYPE = "GadgetTemplateType";
 	private static final String ONTOLOGY = "Ontology";
+	private static final String ONTOLOGY_VIRTUAL_DATASOURCE = "OntologyVirtualDatasource";
 	private static final String ONTOLOGY_KPI = "OntologyKPI";
 	private static final String ONTOLOGY_TIMESERIES = "OntologyTimeSeries";
 	private static final String API = "Api";
@@ -198,6 +235,14 @@ public class VersioningRepositoryFacade {
 	private static final String MAPS_PROJECT = "MapsProject";
 	private static final String MAPS_LAYER = "MapsLayer";
 	private static final String MAPS_STYLE = "MapsStyle";
+	private static final String MICROSERVICE = "Microservice";
+	private static final String MICROSERVICE_TEMPLATE = "MicroserviceTemplate";
+	private static final String INTERNATIONALIZATION = "Internationalization";
+	private static final String I18N_RESOURCES = "I18nResources";
+	private static final String FORM = "Form";
+	private static final String BPM_DIAGRAM = "BpmDiagram";
+	private static final String VIRTUAL_BUCKET = "VirtualBucket";
+	private static final String DIGITAL_TWIN_DEVICE = "DigitalTwinDevice";
 
 	public static final List<String> PRIORITY_PROCESSING;
 	static {
@@ -205,6 +250,7 @@ public class VersioningRepositoryFacade {
 		list.add(USER);
 		list.add(DATA_MODEL);
 		list.add(ONTOLOGY);
+		list.add(ONTOLOGY_VIRTUAL_DATASOURCE);
 		list.add(DATAFLOW_INSTANCE);
 		list.add(GADGET_TEMPLATE);
 		list.add(GADGET_DATASOURCE);
@@ -215,6 +261,8 @@ public class VersioningRepositoryFacade {
 		list.add(APP);
 		list.add(BINARY_FILE);
 		list.add(LAYER);
+		list.add(INTERNATIONALIZATION);
+		list.add(I18N_RESOURCES);
 		PRIORITY_PROCESSING = Collections.unmodifiableList(list);
 	}
 
@@ -289,6 +337,24 @@ public class VersioningRepositoryFacade {
 			return (R) mapsStyleRepository;
 		case MAPS_PROJECT:
 			return (R) mapsProjectRepository;
+		case MICROSERVICE:
+			return (R) microserviceRepository;
+		case ONTOLOGY_VIRTUAL_DATASOURCE:
+			return (R) ontologyVirtualDatasourceRepository;
+		case MICROSERVICE_TEMPLATE:
+			return (R) microserviceTemplateRepository;
+		case INTERNATIONALIZATION:
+			return (R) internationalizationRepository;
+		case I18N_RESOURCES:
+			return (R) i18nResourcesRepository;
+		case FORM:
+			return (R) formRepository;
+		case BPM_DIAGRAM:
+			return (R) bpmDiagramRepository;
+		case VIRTUAL_BUCKET:
+			return (R) virtualBucketRepository;
+		case DIGITAL_TWIN_DEVICE:
+			return (R) digitalTwinDeviceRepository;
 		default:
 			throw new VersioningException(
 					"Entity of type " + versionable.getClass().getSimpleName() + " not configured");
@@ -367,6 +433,24 @@ public class VersioningRepositoryFacade {
 			return (S) mapsStyleRepository.save((MapsStyle) versionable);
 		case MAPS_PROJECT:
 			return (S) mapsProjectRepository.save((MapsProject) versionable);
+		case MICROSERVICE:
+			return (S) microserviceRepository.save((Microservice) versionable);
+		case ONTOLOGY_VIRTUAL_DATASOURCE:
+			return (S) ontologyVirtualDatasourceRepository.save((OntologyVirtualDatasource) versionable);
+		case MICROSERVICE_TEMPLATE:
+			return (S) microserviceTemplateRepository.save((MicroserviceTemplate) versionable);
+		case INTERNATIONALIZATION:
+			return (S) internationalizationRepository.save((Internationalization) versionable);
+		case I18N_RESOURCES:
+			return (S) i18nResourcesRepository.save((I18nResources) versionable);
+		case FORM:
+			return (S) formRepository.save((Form) versionable);
+		case BPM_DIAGRAM:
+			return (S) bpmDiagramRepository.save((BpmDiagram) versionable);
+		case VIRTUAL_BUCKET:
+			return (S) virtualBucketRepository.save((VirtualBucket) versionable);
+		case DIGITAL_TWIN_DEVICE:
+			return (S) digitalTwinDeviceRepository.save((DigitalTwinDevice) versionable);
 		default:
 			throw new VersioningException(
 					"Entity of type " + versionable.getClass().getSimpleName() + " not configured");

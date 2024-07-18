@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -26,7 +26,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -43,8 +42,6 @@ import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.web.filter.CharacterEncodingFilter;
-import org.springframework.web.multipart.commons.CommonsMultipartResolver;
-import org.springframework.web.multipart.support.MultipartFilter;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -54,8 +51,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
-import com.github.dandelion.core.web.DandelionFilter;
-import com.github.dandelion.core.web.DandelionServlet;
 import com.minsait.onesait.platform.commons.exception.GenericRuntimeOPException;
 import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.controlpanel.converter.YamlHttpMessageConverter;
@@ -72,7 +67,8 @@ import lombok.extern.slf4j.Slf4j;
 @SpringBootApplication
 @EnableAsync
 @EnableJpaRepositories(basePackages = "com.minsait.onesait.platform.config.repository")
-@ComponentScan(basePackages = { "com.ibm.javametrics.spring", "com.minsait.onesait.platform" }, lazyInit = true)
+@ComponentScan(basePackages = { "com.ibm.javametrics.spring", "com.minsait.onesait.platform",
+		"com.minsait.onesait.platform.controlpanel.security" }, lazyInit = true)
 // @EnableAutoConfiguration(exclude = { MetricsDropwizardAutoConfiguration.class
 // })
 public class ControlPanelWebApplication implements WebMvcConfigurer {
@@ -93,10 +89,9 @@ public class ControlPanelWebApplication implements WebMvcConfigurer {
 
 	@Value("${onesaitplatform.analytics.dataflow.version:3.10.0}")
 	private String streamsetsVersion;
-	
+
 	@Value("${onesaitplatform.web.staticresurces.cache.minutes:0}")
 	private int timeCacheStaticResources;
-
 
 	@Autowired
 	private CheckSecurityFilter securityCheckInterceptor;
@@ -149,20 +144,20 @@ public class ControlPanelWebApplication implements WebMvcConfigurer {
 
 	@Override
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
-		if(timeCacheStaticResources > 0) {
-			registry.addResourceHandler("/static/**").addResourceLocations("classpath:/static/").setCacheControl(CacheControl.maxAge(timeCacheStaticResources, TimeUnit.MINUTES));
-		}else {
+		if (timeCacheStaticResources > 0) {
+			registry.addResourceHandler("/static/**").addResourceLocations("classpath:/static/")
+					.setCacheControl(CacheControl.maxAge(timeCacheStaticResources, TimeUnit.MINUTES));
+		} else {
 			registry.addResourceHandler("/static/**").addResourceLocations("classpath:/static/");
 		}
 		registry.addResourceHandler("/notebooks/app/**").addResourceLocations("classpath:/static/notebooks/");
 		registry.addResourceHandler("/dataflow/{instance}/app/**")
-		.addResourceLocations("classpath:/static/dataflow/" + streamsetsVersion + "/")
-		.resourceChain(true)
-		.addResolver(new DataflowAdminPathResourceResolver());
+				.addResourceLocations("classpath:/static/dataflow/" + streamsetsVersion + "/").resourceChain(true)
+				.addResolver(new DataflowAdminPathResourceResolver());
 		registry.addResourceHandler("/dataflow/app/**")
-		.addResourceLocations("classpath:/static/dataflow/" + streamsetsVersion + "/");
+				.addResourceLocations("classpath:/static/dataflow/" + streamsetsVersion + "/");
 		registry.addResourceHandler("/gitlab/**").addResourceLocations("classpath:/static/gitlab/");
-		
+
 	}
 
 	/**
@@ -175,20 +170,6 @@ public class ControlPanelWebApplication implements WebMvcConfigurer {
 	// metricsEndpointMetricReader(MetricsEndpoint metricsEndpoint) {
 	// return new MetricsEndpointMetricReader(metricsEndpoint);
 	// }
-
-	/**
-	 * Dandelion Config Beans
-	 */
-
-	@Bean
-	public DandelionFilter dandelionFilter() {
-		return new DandelionFilter();
-	}
-
-	@Bean
-	public ServletRegistrationBean<DandelionServlet> dandelionServletRegistrationBean() {
-		return new ServletRegistrationBean<>(new DandelionServlet(), "/dandelion-assets/*");
-	}
 
 	/**
 	 * Locale Context Beans
@@ -231,13 +212,6 @@ public class ControlPanelWebApplication implements WebMvcConfigurer {
 		return "OK";
 	}
 
-	@Bean(name = MultipartFilter.DEFAULT_MULTIPART_RESOLVER_BEAN_NAME)
-	public CommonsMultipartResolver filterMultipartResolver() {
-		final CommonsMultipartResolver multipartResolver = new CommonsMultipartResolver();
-		multipartResolver.setMaxUploadSize(-1);
-		return multipartResolver;
-	}
-
 	@Bean
 	public FilterRegistrationBean<CharacterEncodingFilter> filterRegistrationBean() {
 		final FilterRegistrationBean<CharacterEncodingFilter> registrationBean = new FilterRegistrationBean<>();
@@ -257,6 +231,7 @@ public class ControlPanelWebApplication implements WebMvcConfigurer {
 	@Override
 	public void configurePathMatch(PathMatchConfigurer configurer) {
 		configurer.setUseSuffixPatternMatch(false);
+		configurer.setUseTrailingSlashMatch(true);
 	}
 
 	@Override

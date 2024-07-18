@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,19 +16,19 @@ package com.minsait.onesait.platform.interceptor;
 
 import java.util.UUID;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.util.StringUtils;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import org.springframework.web.servlet.HandlerInterceptor;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Deprecated
 @Slf4j
-public class CorrelationInterceptor extends HandlerInterceptorAdapter {
+public class CorrelationInterceptor implements HandlerInterceptor {
 	public static final String CORRELATION_ID_HEADER_NAME = "X-Correlation-Id";
 	public static final String CORRELATION_ID_LOG_VAR_NAME = "correlationId";
 
