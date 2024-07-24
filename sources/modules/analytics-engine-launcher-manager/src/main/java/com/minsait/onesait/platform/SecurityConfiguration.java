@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,27 +14,27 @@
  */
 package com.minsait.onesait.platform;
 
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)
-public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
+@EnableMethodSecurity(prePostEnabled = true, securedEnabled = true)
+public class SecurityConfiguration {
 
-	@Override
-	protected void configure(HttpSecurity httpSecurity) throws Exception {
-
+	@Bean
+	public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
 		httpSecurity
-		// by default uses a Bean by the name of corsConfigurationSource
-		.cors().and()
-		// we don't need CSRF because our token is invulnerable
-		.csrf().disable().authorizeRequests()
-		// allow anonymous resource requests
-		.anyRequest().permitAll();
+				// by default uses a Bean by the name of corsConfigurationSource
+				.cors().and()
+				// we don't need CSRF because our token is invulnerable
+				.csrf().disable().authorizeRequests()
+				// allow anonymous resource requests
+				.anyRequest().permitAll();
 
 		// Custom JWT based security filter
 
@@ -42,5 +42,7 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
 		httpSecurity.headers().cacheControl();
 
 		httpSecurity.headers().frameOptions().disable();
+		return httpSecurity.build();
 	}
+
 }

@@ -7,17 +7,13 @@
 
 
 server:
-   max-http-header-size: 10000000
+   max-http-request-header-size: 10000000
    port: 18000
    jetty.max-http-form-post-size: 20000000
    tomcat.max-http-form-post-size: 20000000
    forward-headers-strategy: native
    servlet:
       contextPath: /controlpanel
-
-monitoring:
-   credentials: "placeholder"
-
 
 logbook:
   exclude:
@@ -90,6 +86,8 @@ onesaitplatform: #Config onesait Platform specific
    encryption:
       key: ENC(VYVseIUh5xiRd8ws0prbEAg6bGq7vmbfi3gkM65HECy+YPbjz4f49w==)
       iteration-count: 5
+   document.generate.files:
+      path: /tmp
    resourcesinuse:
       cache:
          resourcesInUseTime: 5
@@ -163,6 +161,7 @@ onesaitplatform: #Config onesait Platform specific
          url: http://localhost:18000/controlpanel
          realms:
              max.users.app.assign.table: 100
+         authorizations:
              max.users.combo: 50
    ontologies:
          schema:
@@ -194,7 +193,10 @@ onesaitplatform: #Config onesait Platform specific
            id: 120
            name: onesait Platform
            path: onesait-platform
-
+   kubernetes:
+         init: true
+         platform.path: /var/log/platform-logs
+         log.lines: 40
    locale.default: en
    encription.key: sofia2
    devices:
@@ -298,7 +300,7 @@ onesaitplatform: #Config onesait Platform specific
       zeppelinGlobalTimeout: 120000
       zeppelinProtocol: http
       zeppelinHostname: localhost
-      zeppelinPort: 8080
+      zeppelinPort: 8180
       zeppelinPathname:
       shiroAdminUsername: admin
       shiroAdminPass: password1
@@ -382,37 +384,22 @@ spring: ## General Config
       username: root
       password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
       driver-class-name: com.mysql.cj.jdbc.Driver
-      connection-timeout: 10000
 #      jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_config
 #      username: postgres
 #      password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
 #      driver-class-name: org.postgresql.Driver
+      connection-timeout: 10000
       minimum-idle: 2
       maximum-pool-size: 30
 
 
    jpa:
       open-in-view: false
-      # The SQL dialect makes Hibernate generate better SQL for the chosen database
-      properties.hibernate.dialect: org.hibernate.dialect.MySQL5InnoDBDialect
-#      properties.hibernate.dialect: org.hibernate.dialect.PostgreSQL95Dialect
-      # Hibernate ddl auto (create, create-drop, validate, update
-      hibernate.ddl-auto: update
       properties:
-        hibernate:
-          format_sql: false
+        eclipselink:
+          format_sql: true
           show_sql: false
-         # region.factory_class: com.hazelcast.hibernate.HazelcastCacheRegionFactory
-          #cache:
-          #  use_second_level_cache: true
-          #  use_query_cache: true
-          #  region.factory_class: com.hazelcast.hibernate.HazelcastCacheRegionFactory
-           # hazelcast:
-           #   configuration_file_path: hazelcast.xml
-            #  use_native_client: false
-            #  native_client_address: localhost:5701
-            #  native_client_group: onesaitplatform
-            #  native_client_password: onesaitplatform
+          ddl-auto: none
 
    boot.admin: #Spring Boot Admin Config
       client.url: http://localhost:18100/monitoring
@@ -422,7 +409,7 @@ spring: ## General Config
       client.instance.metadata.user.password: ${spring.boot.admin.client.password}
    servlet:
       multipart:
-         enabled: false
+         enabled: true
          max-file-size: 200MB
          max-request-size: 200MB
 
@@ -435,12 +422,12 @@ management.health.elasticsearch.enabled: false
 quartz:
    datasource:
      hikari:
-        jdbc-url: "@onesaitplatform.quartzURL@"
-#        jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_scheduler
+        jdbc-url: jdbc:mysql://localhost:3306/onesaitplatform_scheduler?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true&nullDatabaseMeansCurrent=true
         username: root
-#        username: postgres
         password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
         driver-class-name: com.mysql.cj.jdbc.Driver
+#        jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_scheduler
+#        username: postgres        
 #        driver-class-name: org.postgresql.Driver
         connection-timeout: 10000
         pool-name: quartz-hikari-pool
@@ -503,7 +490,8 @@ cloud-gateway:
 
 gravitee:
   version: 3.3
-  migrate-apis: true
+  ilm.age: 15d
+  migrate-apis: false
   enable: true
   clientId: admin
   clientSecret: admin
@@ -523,7 +511,7 @@ dynamic-load-balancer:
   url: http://localhost:8000/nginx
 
 csrf:
-  enable: true
+  enable: false
 
 jasypt.encryptor.password: onesait
 
@@ -541,3 +529,4 @@ spring.sleuth.otel.config.trace-id-ratio-based: 1.0
 #spring.sleuth.otel.exporter.otlp.endpoint: http://collector:4317
 spring.sleuth.otel.exporter.otlp.endpoint: http://localhost:4317
 #open-telemetry
+

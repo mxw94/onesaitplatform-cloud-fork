@@ -10,13 +10,14 @@
 	</parent>
 	<artifactId>onesaitplatform-bpm-engine</artifactId>
 	<name>onesaitplatform-bpm-engine</name>
-	<description>BPM Engine Service		</description>
+	<description>BPM</description>
 	<properties>
-		<camunda.version>7.17.0</camunda.version>
-		<camunda.version.boot>7.17.0</camunda.version.boot>
+		<camunda.version>7.21.0</camunda.version>
+		<camunda.version.boot>7.21.0</camunda.version.boot>
 		<version.connect>1.5.3</version.connect>
 		<license.dir>${project.parent.basedir}</license.dir>
 		<lombok.version>1.16.18</lombok.version>
+		<camunda-connector.version>1.0.1</camunda-connector.version>
 	</properties>
 	<dependencies>
 		<!-- mysql dependency -->
@@ -111,6 +112,16 @@
 			<groupId>io.micrometer</groupId>
 			<artifactId>micrometer-registry-prometheus</artifactId>
 			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-properties-migrator</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.minsait.onesait.platform</groupId>
+			<artifactId>camunda-platform-connector</artifactId>
+			<version>${camunda-connector.version}</version>
 		</dependency>
 	</dependencies>
 	<dependencyManagement>

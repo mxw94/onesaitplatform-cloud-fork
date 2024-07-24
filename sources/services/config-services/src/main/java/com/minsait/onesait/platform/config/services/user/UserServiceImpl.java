@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,7 +15,6 @@
 package com.minsait.onesait.platform.config.services.user;
 
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -24,9 +23,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 
 import com.minsait.onesait.platform.commons.metrics.MetricsManager;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
@@ -75,7 +76,6 @@ public class UserServiceImpl implements UserService {
 	private MultitenancyService multitenancyService;
 	@Autowired
 	private UserRepositoryPageable userRepositoryPageable;
-
 
 	@Value("${onesaitplatform.multitenancy.enabled:false}")
 	private boolean isMultitenancyEnabled;
@@ -138,7 +138,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public UserToken getUserToken(String user, String token) {
-		return userTokenRepository.findByUserAndToken(user, token);
+		return userTokenRepository.findByUserAndToken(userRepository.findByUserId(user), token);
 	}
 
 	@Override
@@ -186,6 +186,35 @@ public class UserServiceImpl implements UserService {
 		}
 		return users;
 	}
+	
+	@Override
+	public List<UserAmplified> getAllUsersListPageable(String filter, String columName, String order, String user,  int page, int limit) {
+		
+		
+		int offset = page;
+		if(page != 0) {
+			offset = (page / limit);
+		}
+
+		final List<UserAmplified> users = userRepositoryPageable.listUsersPageable(filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName))).stream().map(UserAmplified::new)
+				.collect(Collectors.toList());
+		if (isMultitenancyEnabled) {
+			addTenantInfo(users, getMasterUsersForCurrentVertical());
+
+		}
+		return  users;
+	}
+
+	@Override
+	public Integer getCountAllUsersListPageable(String userId) {
+		
+		
+		Integer numUsers = 0;
+
+		 numUsers = userRepositoryPageable.listCountUsersPageable(userId);
+		
+		return numUsers;
+	}
 
 	@Override
 	public List<User> getAllUsers() {
@@ -212,7 +241,8 @@ public class UserServiceImpl implements UserService {
 			users = userRepositoryPageable.findAll(PageRequest.of(page, size)).getContent().stream()
 					.map(UserAmplified::new).collect(Collectors.toList());
 		} else {
-			users = userRepositoryPageable.findByUserIdContainingOrFullNameContaining(filter, filter, PageRequest.of(page, size)).stream()
+			users = userRepositoryPageable
+					.findByUserIdContainingOrFullNameContaining(filter, filter, PageRequest.of(page, size)).stream()
 					.map(UserAmplified::new).collect(Collectors.toList());
 		}
 
@@ -222,7 +252,6 @@ public class UserServiceImpl implements UserService {
 
 		return users;
 	}
-
 
 	@Override
 	public List<User> getAllActiveUsers() {
@@ -265,6 +294,41 @@ public class UserServiceImpl implements UserService {
 		return usersDTO;
 
 	}
+	
+	
+	public List<UserAmplified>  getAllUsersByCriteriaListPageable(String filter, String userId, String fullName, String email, String roleType,
+			Boolean active, String columName, String order, String user, Integer page, Integer limit) {
+
+
+		int offset = page;
+		if(page != 0) {
+			offset = (page / limit);
+		}
+		final List<UserAmplified> usersDTO = getAllUsersByCriteriaPageable(filter, userId, fullName, email, roleType, active, columName, order, user, page, limit).stream()
+				.map(UserAmplified::new).collect(Collectors.toList());
+
+		if (active == null) {
+			active = true;
+		}
+		addTenantInfo(usersDTO, getActiveMasterUsersForCurrentVertical(active));
+		return usersDTO;
+
+	}
+	
+	public Integer getCountUsersByCriteriaListPageable(String filter, String userId, String fullName, String email, String roleType,
+			Boolean active) {
+
+		Integer users;
+		
+		if (active != null) {
+			users = userRepositoryPageable.countByUserIdAndFullNameAndEmailAndRoleTypeAndActive(filter, userId, fullName, email, roleType,
+					active);
+		} else {
+			users = userRepositoryPageable.countByUserIdAndFullNameAndEmailAndRoleType( filter, userId, fullName, email, roleType);
+		}
+		return users;
+
+	}
 
 	@Override
 	public List<UserAmplified> getAllUsersActiveByUsernameLike(String usernameLike) {
@@ -276,7 +340,7 @@ public class UserServiceImpl implements UserService {
 		return usersDTO;
 
 	}
-	
+
 	@Override
 	public List<UserAmplified> getAllUsersActiveByFullNameLike(String fullNameLike) {
 
@@ -348,12 +412,11 @@ public class UserServiceImpl implements UserService {
 
 	}
 
-
 	@Override
 	public boolean userExists(User user) {
 		final MasterUser mUser = multitenancyService.findUser(user.getUserId()).orElse(null);
 		final User u = userRepository.findByUserId(user.getUserId());
-		return mUser != null || u!=null;
+		return mUser != null || u != null;
 	}
 
 	@Override
@@ -374,16 +437,16 @@ public class UserServiceImpl implements UserService {
 		if (userExists(user)) {
 			log.info("User exists in configdb");
 			final User userDb = userRepository.findByUserId(user.getUserId());
-			
-			List<String> findAllEmailsNotUser = userRepository.findAllEmailsNotUser(user.getUserId());
-			
-			for(String emails : findAllEmailsNotUser){
-				if(emails.equals(user.getEmail())) {
+
+			final List<String> findAllEmailsNotUser = userRepository.findAllEmailsNotUser(user.getUserId());
+
+			for (final String emails : findAllEmailsNotUser) {
+				if (emails.equals(user.getEmail())) {
 					throw new UserServiceException("The user cannot be updated because the email exists");
 				}
 			}
 			userDb.setEmail(user.getEmail());
-			
+
 			if (user.getRole() != null) {
 				final Role role = roleRepository.findByName(user.getRole().getName());
 				userDb.setRole(role);
@@ -405,11 +468,11 @@ public class UserServiceImpl implements UserService {
 		}
 		if (userDb.isActive() && !user.isActive()) {
 			userDb.setDateDeleted(new Date());
-			deactivateClientPlatformsTokens(user);	
+			deactivateClientPlatformsTokens(user);
 		}
 
 		userDb.setActive(user.isActive());
-		
+
 		if (user.getDateDeleted() != null) {
 			userDb.setDateDeleted(user.getDateDeleted());
 		}
@@ -423,11 +486,12 @@ public class UserServiceImpl implements UserService {
 		}
 	}
 
+	@Override
 	public void deactivateClientPlatformsTokens(User user) {
-		List<Token> tokenList = tokenRepository.findByUser(user); 
-		
-		for (Iterator iterator = tokenList.iterator(); iterator.hasNext();) {
-			Token token = (Token) iterator.next();
+		final List<Token> tokenList = tokenRepository.findByUser(user);
+
+		for (final Object element : tokenList) {
+			final Token token = (Token) element;
 			token.setActive(false);
 			tokenRepository.save(token);
 		}
@@ -440,7 +504,7 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public void deleteUser(String userId) {
-	    deactivateClientPlatformsTokens(userRepository.findByUserId(userId));
+		deactivateClientPlatformsTokens(userRepository.findByUserId(userId));
 		entityDeletionService.deactivateUser(userId);
 	}
 
@@ -550,7 +614,26 @@ public class UserServiceImpl implements UserService {
 		}
 		return users;
 	}
+	
+	@Override
+	public List<User> getAllUsersByCriteriaPageable(String filter, String userId, String fullName, String email, String roleType,
+			Boolean active, String columName, String order, String user, int page, int limit) {
+		List<User> users;
 
+		int offset = page;
+		if(page != 0) {
+			offset = (page / limit);
+		}
+		if (active != null) {
+			users = userRepositoryPageable.findByUserIdAndFullNameAndEmailAndRoleTypeAndActive( filter, userId, fullName, email, roleType,
+					active, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+		} else {
+			users = userRepositoryPageable.findByUserIdAndFullNameAndEmailAndRoleType( filter, userId, fullName, email, roleType, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+		}
+		return users;
+	}
+	
+	
 	@Override
 	public User getUserNoCache(String userId) {
 		return userRepository.findByUserNoCache(userId);
@@ -560,5 +643,14 @@ public class UserServiceImpl implements UserService {
 	public long countUsers() {
 		return userRepository.count();
 	}
+
+	
+
+	
+	
+	
+	
+
+	
 
 }

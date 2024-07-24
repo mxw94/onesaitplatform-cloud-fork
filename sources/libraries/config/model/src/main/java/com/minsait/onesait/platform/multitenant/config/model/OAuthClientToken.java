@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,12 +14,10 @@
  */
 package com.minsait.onesait.platform.multitenant.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
-
-import org.hibernate.annotations.Type;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "oauth_client_token")
@@ -31,7 +29,7 @@ public class OAuthClientToken {
 
 //	@Lob
 	@Column(name = "token", length = 16777217)
-	@Type(type = "org.hibernate.type.BinaryType")
+//	@JdbcTypeCode(SqlTypes.BINARY)
 	private byte[] token;
 
 	@Column(name = "authentication_id")
@@ -85,23 +83,31 @@ public class OAuthClientToken {
 
 	@Override
 	public boolean equals(Object o) {
-		if (this == o)
+		if (this == o) {
 			return true;
-		if (!(o instanceof OAuthClientToken))
+		}
+		if (!(o instanceof OAuthClientToken)) {
 			return false;
+		}
 
-		OAuthClientToken that = (OAuthClientToken) o;
+		final OAuthClientToken that = (OAuthClientToken) o;
 		boolean result = true;
-		if (authenticationId != null ? !authenticationId.equals(that.authenticationId) : that.authenticationId != null)
+		if (authenticationId != null ? !authenticationId.equals(that.authenticationId)
+				: that.authenticationId != null) {
 			result = false;
-		if (clientId != null ? !clientId.equals(that.clientId) : that.clientId != null)
+		}
+		if (clientId != null ? !clientId.equals(that.clientId) : that.clientId != null) {
 			result = false;
-		if (token != null ? !token.equals(that.token) : that.token != null)
+		}
+		if (token != null ? !token.equals(that.token) : that.token != null) {
 			result = false;
-		if (tokenId != null ? !tokenId.equals(that.tokenId) : that.tokenId != null)
+		}
+		if (tokenId != null ? !tokenId.equals(that.tokenId) : that.tokenId != null) {
 			result = false;
-		if (userName != null ? !userName.equals(that.userName) : that.userName != null)
+		}
+		if (userName != null ? !userName.equals(that.userName) : that.userName != null) {
 			result = false;
+		}
 
 		return result;
 	}

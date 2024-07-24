@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.systemconfig.init;
 import java.util.List;
 import java.util.Optional;
 
-import javax.annotation.PostConstruct;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -29,7 +27,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.stereotype.Component;
 import org.springframework.test.context.junit4.SpringRunner;
 
-import com.minsait.onesait.platform.config.ConfigDBTenantConfig;
+import com.minsait.onesait.platform.config.ConfigDBMasterConfig;
 import com.minsait.onesait.platform.config.converters.MasterUserConverter;
 import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
 import com.minsait.onesait.platform.config.model.Token;
@@ -51,7 +49,7 @@ import com.minsait.onesait.platform.multitenant.config.repository.MasterUserToke
 import com.minsait.onesait.platform.multitenant.config.repository.TenantRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.VerticalRepository;
 
-
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -86,7 +84,7 @@ public class InitConfigAMultitenantUpdate {
 
 	@Before
 	public void setDBTenant() {
-		Optional.ofNullable(System.getenv().get(ConfigDBTenantConfig.CONFIGDB_TENANT_ENVVAR)).ifPresent(s -> {
+		Optional.ofNullable(System.getenv().get(ConfigDBMasterConfig.CONFIGDB_TENANT_ENVVAR)).ifPresent(s -> {
 			MultitenancyContextHolder.setVerticalSchema(s);
 			MultitenancyContextHolder.setTenantName(
 					Tenant2SchemaMapper.defaultTenantName(Tenant2SchemaMapper.extractVerticalNameFromSchema(s)));
@@ -150,8 +148,7 @@ public class InitConfigAMultitenantUpdate {
 					try {
 						masterUserTokenRepository.save(mt);
 					} catch (final Exception e) {
-						log.warn("Update mode activated for multitenant, user token {}  exist.",
-								mt.getToken());
+						log.warn("Update mode activated for multitenant, user token {}  exist.", mt.getToken());
 					}
 				});
 	}
@@ -167,8 +164,7 @@ public class InitConfigAMultitenantUpdate {
 					try {
 						masterDeviceTokenRepository.save(mt);
 					} catch (final Exception e) {
-						log.warn("Update mode activated for multitenant, token {} exist.",
-								mt.getTokenName());
+						log.warn("Update mode activated for multitenant, token {} exist.", mt.getTokenName());
 					}
 				});
 	}

@@ -1,0 +1,369 @@
+{
+	"info": {
+		"_postman_id": "fb7c5eee-efd8-470c-aa04-b0bc24a13cc9",
+		"name": "Tags",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/List of Tags",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/tags",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"tags"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/List of Tags Names",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/tags/names",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"tags",
+						"names"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Tag",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/tags/tagnamepostman",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"tags",
+						"tagnamepostman"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new API for Assignment",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(responseBody);\r",
+							"pm.collectionVariables.set(\"apiId\", jsonData.id);\r",
+							"pm.collectionVariables.set(\"apiIdentification\", jsonData.identification);\r",
+							"pm.collectionVariables.set(\"apiVersion\", jsonData.version);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "\t{\r\n\t\t\"identification\": \"TEST-API-Automatizacion-POSTMAN-TAGS\",\r\n\t\t\"version\": 1,\r\n\t\t\"type\": \"INTERNAL_ONTOLOGY\",\r\n\t\t\"isPublic\": false,\r\n\t\t\"category\": \"ALL\",\r\n\t\t\"externalApi\": false,\r\n\t\t\"ontologyId\": \"HelsinkiPopulation\",\r\n\t\t\"apiLimit\": null,\r\n\t\t\"apiCacheTimeout\": null,\r\n\t\t\"endpoint\": \"http://{{ENVIRONMENT}}/api-manager/server/api/v1/TEST-API-Automatizacion\",\r\n\t\t\"endpointExt\": \"\",\r\n\t\t\"description\": \"API generada para pruebas automáticas\",\r\n\t\t\"metainf\": \"HelsinkiPopulation,TESTING\",\r\n\t\t\"imageType\": null,\r\n\t\t\"creationDate\": \"2023-02-23 16:19:24.411\",\r\n\t\t\"userId\": \"administrator\",\r\n\t\t\"swaggerJson\": null,\r\n\t\t\"operations\": [\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_DELETEID\",\r\n\t\t\t\t\"description\": \"Eliminación de un elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"DELETE\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_GET\",\r\n\t\t\t\t\"description\": \"Obtiene el elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"GET\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_GETAll\",\r\n\t\t\t\t\"description\": \"Obtiene todos los elementos\",\r\n\t\t\t\t\"operation\": \"GET\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/\",\r\n\t\t\t\t\"queryParams\": [],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_POST\",\r\n\t\t\t\t\"description\": \"Inserción de un elemento\",\r\n\t\t\t\t\"operation\": \"POST\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"body\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"BODY\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_PUT\",\r\n\t\t\t\t\"description\": \"Actualización de un elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"PUT\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"body\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"BODY\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t},\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t}\r\n\t\t],\r\n\t\t\"authentications\": [],\r\n\t\t\"publishInGravitee\": false,\r\n\t\t\"graviteeId\": null\r\n\t}"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Tag Resources",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n  {\r\n    \"name\": \"tagnamepostman\",\r\n    \"resourceId\": \"{{apiId}}\"\r\n  }\r\n]\r\n\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/tags/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"tags",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Tag Resource",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/tags/{{tagname}}/resources/{{resourceid}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"tags",
+						"{{tagname}}",
+						"resources",
+						"{{resourceid}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Resources by Tag name",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/tags/tagnamepostman/resources",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"tags",
+						"tagnamepostman",
+						"resources"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Resources by Tag name like",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/tags/like/namepost",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"tags",
+						"like",
+						"namepost"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Tag by name",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/tags/tagnamepostman",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"tags",
+						"tagnamepostman"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete by API Identification and Version Assigned",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiIdentification}}?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiIdentification}}"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "https://ultimate.onesaitplatform.com/",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		},
+		{
+			"key": "apiId",
+			"value": ""
+		},
+		{
+			"key": "apiIdentification",
+			"value": ""
+		},
+		{
+			"key": "apiVersion",
+			"value": ""
+		}
+	]
+}

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,13 +17,12 @@ package com.minsait.onesait.platform.config.repository;
 import java.util.Collection;
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.FlowDomain;
 import com.minsait.onesait.platform.config.model.User;
@@ -33,11 +32,8 @@ public interface FlowDomainRepository extends JpaRepository<FlowDomain, String> 
 	FlowDomain findByIdentification(String identification);
 
 	FlowDomain findByUserUserId(String userId);
-	
-	@Query("SELECT d "
-			+ "FROM FlowDomain AS d " + "WHERE (d.user=:user OR "
-			+ "d.id IN (SELECT pra.resource.id " + "FROM ProjectResourceAccess AS pra " + "WHERE pra.user=:user) OR "
-			+ "d.id IN (SELECT prar.resource.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user ))")
+
+	@Query("SELECT d " + "FROM FlowDomain AS d " + "WHERE d.user=:user ")
 	List<FlowDomain> findByUserAndPermissions(@Param("user") User user);
 
 	@Query("SELECT d.port FROM FlowDomain as d")
@@ -63,7 +59,7 @@ public interface FlowDomainRepository extends JpaRepository<FlowDomain, String> 
 	@Modifying
 	@Transactional
 	void deleteByIdNotIn(Collection<String> ids);
-	
+
 	@Override
 	@CacheEvict(cacheNames = "FlowNodeRepositoryByOntologyAndMessageType", allEntries = true)
 	<S extends FlowDomain> S save(S FlowDomain);

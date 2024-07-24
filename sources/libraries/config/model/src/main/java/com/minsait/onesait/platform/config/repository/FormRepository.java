@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,10 +14,14 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.Form;
 import com.minsait.onesait.platform.config.model.User;
@@ -27,4 +31,8 @@ public interface FormRepository extends JpaRepository<Form, String> {
 	List<Form> findByUser(User user);
 
 	Optional<Form> findByCode(String code);
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
 }

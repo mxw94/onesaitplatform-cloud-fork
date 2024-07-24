@@ -38,9 +38,9 @@
     <body class="page-header-fixed  page-content-white page-sidebar-closed">
 	<!-- MAIN PAGE WRAPPER -->
 	<div class="page-wrapper">
-		<div th:include="fragments/header::#headerFragment"	class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}"	class="page-header navbar navbar-fixed-top"></div>
 		<div class="clearfix"></div>
-		<div th:include="fragments/menu::#menuFragment"	class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}"	class="page-sidebar-wrapper"></div>
 		<div class="page-content-wrapper">
 			<!-- BEGIN CONTENT BODY -->
 			<div class="page-content">
@@ -139,7 +139,7 @@
 	</div>
 </div>
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 	<!-- Modal error -->
 	<div id="modal-error" class="modal fade" role="dialog">
 		<div class="modal-dialog modal-sm">

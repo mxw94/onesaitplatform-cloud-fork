@@ -1,0 +1,574 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8" />
+
+	<style>
+		.loading-center {
+			height: calc(100vh - 406px);
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+
+		#search-on-title-bpm {
+			display: inline-block;
+			padding-top: 13px;
+			margin-left: 15px;
+		}
+	</style>
+</head>
+
+<div>
+	<div style="padding:0" class="portlet light">
+		<div class="portlet-title">
+			<div class="caption">
+				<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"
+					class="caption-subject" th:text="#{bpm.editor.manage}">
+					Manage bpms diagrams
+				</span>
+				<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"
+					class="caption-subject" th:text="#{bpm.editor.my}">
+					My Bpm diagram
+				</span>
+			</div>
+
+			<div class="caption" id="search-bpm" style="padding: 22px 8px 8px 10px">
+				<a onclick="toggleSearch('search-bpm', 'search-on-title-bpm');" class="search-icon-bpm"
+					style="margin-left: 18px"><i class="icon-search"></i></a>
+			</div>
+			<div id="search-on-title-bpm" class="hide input-icon search-icon-bpm">
+				<a onclick="toggleSearch('search-bpm', 'search-on-title-bpm');" class="input-icon"><i
+						class="icon-search"></i></a>
+			</div>
+			<div class="tools hide">
+				<a href="" class="collapse" data-original-title="" title=""> </a>
+				<a href="" class="fullscreen" data-original-title="" title=""> </a>
+			</div>
+			<div class="pull-right btn-group btn-title-group" id="divcreate">
+				<button id="create-btn" type="button" class="btn btn-outline btn-circle btn-primary"
+					th:attr="onclick='javascript:navigateUrl(\'' + @{|/bpm/bpm-diagram/create|} + '\');'">
+					<a><i class="icon-new" style="color: white"></i></a>
+				</button>
+			</div>
+		</div>
+		<div id="loadingIndicator" class="loading-center" style="display: none">
+			<div class="loading-indicator text-center">
+				<div id="pulse-custom" class="col-md-12">
+					<div class="pulsating-circle"></div>
+				</div>
+			</div>
+		</div>
+		<div id="bpm-table" class="portlet-body" style="display: block; height: auto">
+			<div class="row main">
+				<!-- WEB PROJECT LIST -->
+				<div class="col-md-12">
+					<div id="contenedor-tabla-outside-diagramas" class="contiene hidden">
+						<div>
+							<!-- DATATABLE DANDELION CONF. -->
+							<table id="bpm-diagrams" class="table table-hover table-striped" dt:table="true"
+								dt:paginationtype="full">
+								<thead>
+									<tr class="cabecera-tabla">
+										<th class="titulo-columnas" th:text="#{cache.identification}">
+											Identification
+										</th>
+										<th class="titulo-columnas">
+											<span th:text="#{cache.userId}">Owner</span>
+										</th>
+
+										<th class="titulo-columnas text-left">
+											<span th:text="#{cache.createdAt}"> Created At </span>
+										</th>
+										<th class="titulo-columnas text-left">
+											<span th:text="#{cache.updatedAt}"> Updated At </span>
+										</th>
+										<th style="width: 20px" class="titulo-columnas text-center">
+											<span th:text="#{process.status}"> isActive </span>
+										</th>
+										<th style="width: 20px" class="titulo-columnas">
+											<span th:text="#{mlflow.version}"> version </span>
+										</th>
+										<th class="titulo-columnas text-center" dt:sortable="false"
+											style="width: 160px">
+											<span> </span>
+										</th>
+									</tr>
+								</thead>
+								<tbody th:remove="all-but-first">
+									<tr pages:paginate="10">
+										<!-- IDENTIFICATION/NAME -->
+										<td class="text-left no-wrap"></td>
+										<!-- USER -->
+										<td class="text-left no-wrap"></td>
+										<!-- OPTIONS -->
+										<td class="text-left no-wrap"></td>
+										<td class="text-left no-wrap"></td>
+										<td class="text-center no-wrap"></td>
+										<td class="no-wrap"></td>
+										<td class="text-right no-wrap"></td>
+									</tr>
+								</tbody>
+							</table>
+							<!-- TABLE COLUMNS CONTAINER SHOW/HIDE -->
+							<div id="dataTable-vis-toggle" class="btn-group margin-right-10 hide">
+								<a class="dropdown-togglebtn btn-primary button-dropdown-table-columns"
+									data-toggle="dropdown" aria-expanded="false">
+									<i class="icon-show-columns"></i></a>
+								<div id="column_toggler" data-container="body"
+									class="dropdown-menu hold-on-click pull-right">
+									<span class="checkbox-column">
+										<input class="toggle-vis" type="checkbox" data-column="0" checked />
+										<label th:text="#{cache.identification}">
+											Identification
+										</label>
+									</span>
+									<span class="checkbox-column">
+										<input class="toggle-vis" type="checkbox" data-column="1" checked />
+										<label th:text="#{cache.userId}"> Owner </label>
+									</span>
+
+									<span class="checkbox-column">
+										<input class="toggle-vis" type="checkbox" data-column="3" checked />
+										<label th:text="#{cache.createdAt}"> Created at</label>
+									</span>
+									<span class="checkbox-column">
+										<input class="toggle-vis" type="checkbox" data-column="4" checked />
+										<label th:text="#{cache.updatedAt}"> Updated at</label>
+									</span>
+									<span class="checkbox-column">
+										<input class="toggle-vis" type="checkbox" data-column="4" checked />
+										<label th:text="#{process.status}"> Active</label>
+									</span>
+									<span class="checkbox-column">
+										<input class="toggle-vis" type="checkbox" data-column="4" checked />
+										<label th:text="#{mlflow.version}"> version</label>
+									</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- END PORTLET BASIC LIGHT -->
+	<!-- Modal UPLOAD-->
+
+</div>
+
+<script th:inline="javascript">
+
+	// TEMPLATE SEARCH FORM.
+	var search = new Array();
+	var search = [[${param.identification}]] || [];
+	var deleteTitle = [[#{bpm.editor.delete.title}]] || 'Delete bpm';
+	var deleteDeployedText = [[#{bpm.editor.delete.deployedText}]] || 'Delete bpm';
+	var deleteText = [[#{bpm.editor.delete.text}]] || '';
+	var deleteError = [[#{bpm.editor.delete.error}]] || 'Error!';
+	var cancelBtn = [[#{gen.cancelBtn}]] || 'Cancel';
+	var confirmBtn = [[#{gen.confirmBtn}]] || 'Confirm';
+	var editBtn = [[#{gen.edit}]] || 'Confirm';
+	var uploadBtn = [[#{gen.uploadBtn}]] || 'Confirm';
+	var deleteBtn = [[#{gen.delete}]] || 'Confirm';
+	var verBtn = [[#{gen.view}]] || 'view';
+	search[0] ? $('#identification').val(search[0]) : search[0] = '';
+	console.log('SEARCHING ... [ Identification: ' + search[0] + ']');
+	const modalTitles = {
+
+		modalTitleDmn: /*[[#{bpm.editor.newDeploy.dmn}]]*/"",
+		nameTitleDmn:/*[[#{bpm.editor.dmn}]]*/"",
+		deployNameDmn:/*[[#{bpm.editor.deployName.dmn}]]*/"",
+		modalTitleBpm: /*[[#{bpm.editor.newDeploy}]]*/"",
+		nameTitleBpm:/*[[#{bpm.editor.bpm}]]*/"",
+		deployNameBpm:/*[[#{bpm.editor.deployName}]]*/"",
+	}
+	if ((search[0] != '')) {$('#search-toggle').trigger('click');}
+
+	// DATATABLES LANGUAJE FROM PROPERTIES.
+	datatable_lang = [[#{datatables_lang}]];
+</script>
+
+<script th:inline="javascript">
+	//<![CDATA[
+	function navigateUrl(url, newTab) {
+		if (newTab) {
+			window.open(url, '_blank');
+		} else {
+			window.location.href = url;
+		}
+	}
+
+	var copyURL = function (url) {
+		var $temp = $("<input />");
+		$("body").append($temp);
+		$temp.val(url).select();
+		document.execCommand("copy");
+		$temp.remove();
+	};
+
+	$(window).on("pageshow", function (event) {
+		$("#column_toggler")
+			.find("input[type='checkbox']")
+			.prop("checked", true);
+		$.each([0], function (ind, value) {
+			$("input.toggle-vis[data-column='0']").trigger("change");
+		});
+		$.each([0], function (ind, value) {
+			$("input.toggle-vis[data-column='0']").trigger("change");
+		});
+	});
+
+	function editBpm(id) {
+		navigateUrl("/controlpanel/bpm/bpm-diagram/update/" + id);
+	}
+
+	function showBpmDeployed(data) {
+		const parsedData = JSON.parse(unescape(data));
+
+		navigateUrl(parsedData.url.camundaEndpoint + "/camunda/app/cockpit/default/#/process-definition/" + parsedData.data.processElement.id + "/", true);
+	}
+	function openUploadModal(data, modalType) {
+		const parsedData = JSON.parse(unescape(data));
+		$("#diagramId").val(parsedData.id);
+		$("#diagramName").val(parsedData.identification);
+		$("#diagram-content").val(parsedData.xmlSchema);
+
+		const modalTitle = modalType === 'bpm' ? modalTitles.modalTitleBpm : modalTitles.modalTitleDmn;
+		const diagramNameLabel = modalType === 'bpm' ? modalTitles.nameTitleBpm : modalTitles.nameTitleDmn;
+		const submitButtonText = modalType === 'bpm' ? modalTitles.modalTitleBpm : modalTitles.modalTitleDmn;
+
+		$("#modalTitle").text(modalTitle);
+
+		$("#diagram-name-label").text(diagramNameLabel);
+
+		$("#submitProcess").text(submitButtonText);
+
+		$("#diagramUploadModal").modal("show");
+	}
+	function deleteBpm(data) {
+		var csrf = {};
+		const parsedData = JSON.parse(unescape(data));
+		csrf[headerJson.csrfHeaderName] = headerJson.csrfToken;
+		const content = !parsedData.active ? deleteText : deleteDeployedText
+		$.confirm({
+			title: deleteTitle,
+			theme: "light",
+			columnClass: "medium",
+			content: content,
+			draggable: true,
+			dragWindowGap: 100,
+			backgroundDismiss: true,
+			buttons: {
+				close: {
+					text: cancelBtn,
+					btnClass: "btn btn-circle btn-outline blue",
+					action: function () { },
+				},
+				remove: {
+					text: confirmBtn,
+					isHidden: parsedData?.active,
+					btnClass: "btn btn-primary",
+					action: function () {
+						$.ajax({
+							url: "/controlpanel/api/bpm-diagram/delete/" + parsedData.id,
+							type: "DELETE",
+							headers: csrf,
+							success: function (response) {
+								location.reload();
+							},
+							error: function (dataError) {
+								$.alert({
+									title: "ERROR!",
+									type: "red",
+									theme: "light",
+									content: deleteError,
+								});
+							},
+						});
+					},
+
+				},
+			},
+		});
+	}
+
+
+	function submitForm() {
+		const name = document.getElementById("processName").value;
+		const diagramName = document.getElementById("diagramName").value;
+		const tenantId = document.getElementById("tenantsSelect").value;
+		const diagramId = document.getElementById("diagramId").value;
+		const formData = new FormData();
+
+		formData.append("name", name);
+		formData.append("tenantId", tenantId);
+		formData.append("diagramId", diagramId);
+		const fileInput = $("#diagram-content").val();
+		const fileBlob = new Blob([fileInput], {type: "application/xml"});
+		const file = new File([fileBlob], diagramName + ".bpmn");
+
+		formData.append("data", file);
+
+		$.ajax({
+			type: "POST",
+			url: "/controlpanel/bpm/upload",
+			data: formData,
+			contentType: false,
+			processData: false,
+			success: function (response) {
+				console.log("Respuesta de la solicitud AJAX (upload): ", response);
+				toastr.success([[#{bpm.editor.upload.success}]]);
+
+				$("#diagramUploadModal").modal("hide");
+				$("#diagramName").val("");
+				$("#tenantsSelect").val("");
+				$("#processName").val("");
+				updateTable()
+
+			},
+			error: function (xhr, status, error) {
+				if (xhr.responseText) {
+					var responseJSON;
+					try {
+						responseJSON = JSON.parse(xhr.responseText)
+					} catch {
+						console.warn("No JSON answer")
+					}
+
+					if (typeof responseJSON === 'object' && responseJSON !== null && responseJSON.message && responseJSON.type) {
+						toastr.error([[#{bpm.editor.upload.error}]], responseJSON.type + ": " + responseJSON.message);
+					} else {
+						toastr.error([[#{bpm.editor.upload.error}]], xhr.responseText);
+					}
+				} else {
+					toastr.error([[#{bpm.editor.upload.error}]]);
+				}
+				console.error("Error en la solicitud AJAX de upload: ", error);
+			}
+		})
+	}
+	const getTenants = () => {
+
+		const dataService = $.ajax({
+			url: "/controlpanel/bpm/listRest",
+			type: "GET",
+			success: function (data) {
+				var tenantsSelect = $("#tenantsSelect");
+				tenantsSelect.empty();
+
+
+				for (var i = 0; i < data.tenants?.length; i++) {
+					tenantsSelect.append(
+						'<option value="' +
+						data.tenants[i] +
+						'">' +
+						data.tenants[i] +
+						"</option>"
+					);
+				}
+				tenantsSelect.selectpicker('refresh');
+				return data
+			},
+			error: function () {
+				console.error("Error al obtener datos de tenants");
+			},
+		});
+		document.getElementById("processName").addEventListener("input", function () {
+			const submitButton = document.getElementById("submitProcess");
+			submitButton.disabled =
+				this.value.trim() === "" ||
+				document.getElementById("tenantsSelect").value.trim() === "";
+		});
+
+		document
+			.getElementById("tenantsSelect")
+			.addEventListener("change", function () {
+
+				const submitButton = document.getElementById("submitProcess");
+				submitButton.disabled =
+					this.value.trim() === "" ||
+					document.getElementById("processName").value.trim() === "";
+			});
+		return dataService
+	}
+
+
+
+	async function updateTable() {
+		$("#bpm-table").hide();
+		$("#create-btn").prop("disabled", true);
+
+		$("#loadingIndicator").show();
+		$.ajax({
+			url: "/controlpanel/api/bpm-diagram/getDiagrams/bpm",
+			type: "GET",
+			dataType: "json",
+			success: async function (data) {
+				const url = await getTenants();
+
+				setTimeout(() => {
+					$("#loadingIndicator").hide();
+					$("#bpm-table").show();
+					$("#create-btn").prop("disabled", false);
+
+
+				}, 1000)
+
+
+				$("#bpm-diagrams").DataTable({
+					data: data,
+					bAutoWidth: false,
+
+					lengthChange: false,
+					ordering: true,
+					pageLength: 10,
+					paging: true,
+					bDestroy: true,
+					searching: true,
+					columns: [
+						{data: "identification"},
+						{data: "userId"},
+						{data: "dateCreated"},
+						{data: "dateUpdated"},
+						{
+							data: "active",
+
+							render: function (data, type, row) {
+								var div = '<div class="grupo-iconos text-center" style="padding-right: 17px;">';
+								if (data) {
+									div += '<td style="text-align-last: center;" class="text-center" th:if="${api.public}"><span th:text="1" style="display:none" ></span><i class="badge badge-empty-success"></i><span style="color: #2E6B33;"></span></td>'; // Punto verde si isActive es true
+								} else {
+									div += '	<td class="text-center" th:if="${!api.public}"><span th:text="0" style="display:none" ></span><i class="badge badge-empty-error"></i><span style="color: #A73535;"></span></td>'; // Punto rojo si isActive es false
+								}
+								div += "</div>";
+								return div;
+							}
+						},
+						{
+							render: function (data, type, row) {
+								var div = '<div class="grupo-iconos text-center" style="padding-right: 17px;">';
+								if (row.processElement) {
+									div += row.processElement.version;
+								} else {
+									div += '';
+								}
+
+								div += "</div>";
+								return div;
+							}
+						},
+						{
+							orderable: false,
+							render: function (data, type, row) {
+								var buttons = '<div class="grupo-iconos text-right">';
+								buttons += '<span class="btn upload-btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body" data-placement="bottom" title="' + verBtn + '" ';
+								if (!row.processElement) {
+									buttons += 'disabled ';
+								}
+								buttons += 'onclick="showBpmDeployed(' + "'" + escape(JSON.stringify({data: row, url: url})) + "'" + ')"><i class="la la-eye font-hg" style="font-size: 20px;"></i></span>';
+								buttons +=
+									'<span class="btn upload-btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body" data-placement="bottom" title="' + uploadBtn + '" onclick="openUploadModal(' +
+									"'" +
+									escape(JSON.stringify(row)) +
+									"', 'bpm'" +
+									')"><i class="icon-upload"></i></span>';
+								buttons +=
+									'<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="' + editBtn + '" onclick="editBpm(\'' +
+									row.id +
+									'\')"><i class="icon-edit"></i></span>';
+								buttons +=
+									'<span class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" data-placement="bottom" title="' + deleteBtn + '" onclick="deleteBpm(' +
+									"'" +
+									escape(JSON.stringify(row)) +
+									"'" +
+									')"><i class="icon-delete"></i></span>';
+								buttons += "</div>";
+								return buttons;
+							},
+
+						},
+					],
+				});
+
+	         $("#divcreate").prepend($("#dataTable-vis-toggle"));
+            $(".dataTables_filter").append($("#dataTable-vis-toggle"));
+            $("#dataTable-vis-toggle").removeClass("hide");
+
+            $(".dataTables_info").addClass("col-md-6 col-sm-6");
+
+            $("#bpm-diagrams_wrapper > div:nth-child(3)").addClass(
+                "table-scrollable table-scrollable-borderless"
+            );
+
+            $("#bpm-diagrams_wrapper > div:nth-child(1)").hide();
+            $(".dataTables_paginate").attr("style", "float:right !important");
+
+            const searchInput = $('#search-on-title-bpm > input');
+            if (searchInput.length > 0) {
+                searchInput.val('');
+            } else {
+                $('#search-on-title-bpm').append($(' #bpm-diagrams_wrapper  div.dataTables_filter > label > input'));
+                $('#search-on-title-bpm > input').removeClass('input-xsmall');
+            }
+
+            $("#contenedor-tabla-outside-diagramas").removeClass("hidden");
+			},
+
+			error: function (xhr, status, error) {
+
+				$("#bpm-table").show();
+
+				console.error("Error al obtener datos: " + error);
+			},
+		});
+	}
+
+	// MAIN WHEN READY
+	$(document).ready(function () {
+		var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+		$("input.toggle-vis").on("change", function (e) {
+			e.preventDefault();
+
+			var column = $("#bpm-diagrams")
+				.DataTable()
+				.column($(this).attr("data-column"));
+			column.visible(!column.visible());
+		});
+
+		var oTable = $("#bpm-diagrams").DataTable({
+			bAutoWidth: false,
+			searching: true,
+		});
+
+
+
+		updateTable();
+
+
+	});
+
+
+         //]]>
+</script>
+
+</html>

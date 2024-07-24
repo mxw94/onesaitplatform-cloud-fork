@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.persistence.external.virtual;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.annotation.PostConstruct;
-
 import org.apache.commons.dbcp.BasicDataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -33,6 +31,8 @@ import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
 import com.minsait.onesait.platform.encryptor.config.JasyptConfig;
 import com.minsait.onesait.platform.persistence.external.exception.SGDBNotSupportedException;
 import com.minsait.onesait.platform.persistence.external.generator.helper.SQLHelper;
+
+import jakarta.annotation.PostConstruct;
 
 @Component("VirtualDatasourcesManagerImpl")
 public class VirtualDatasourcesManagerImpl implements VirtualDatasourcesManager {
@@ -171,8 +171,8 @@ public class VirtualDatasourcesManagerImpl implements VirtualDatasourcesManager 
 			return org.postgresql.Driver.class.getName();
 		case SQLSERVER:
 			return com.microsoft.sqlserver.jdbc.SQLServerDriver.class.getName();
-		case OP_QUERYDATAHUB:
-			return org.apache.calcite.avatica.remote.Driver.class.getName();
+//		case OP_QUERYDATAHUB:
+//			return org.apache.calcite.avatica.remote.Driver.class.getName();
 		default:
 			throw new SGDBNotSupportedException("Not supported SGDB: " + type.name());
 		}

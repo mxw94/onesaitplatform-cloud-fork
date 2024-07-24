@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -263,7 +263,7 @@ public class OntologyTimeSeriesServiceDTO {
 			otsproperty.setPropertyPushSignal(pushSignal);
 			this.timeSeriesProperties.add(otsproperty);
 		}
-		if (this.optionalFieldNames != null && this.rtdbDatasource.equals(RtdbDatasource.TIMESCALE.toString())) {
+		if (this.optionalFieldNames != null && this.rtdbDatasource.equals(RtdbDatasource.MONGO.toString())) {
 			for (int i = 0; i < this.optionalFieldNames.length; i++) {
 				name = this.optionalFieldNames[i];
 				datatype = this.optionalFieldTypes[i];

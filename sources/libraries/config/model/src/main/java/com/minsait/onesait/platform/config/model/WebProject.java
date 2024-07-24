@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,25 +19,29 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
 import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 import com.minsait.onesait.platform.config.versioning.VersioningUtils;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "WEB_PROJECT", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
 public class WebProject extends OPResource implements Versionable<WebProject> {
 
@@ -53,18 +57,18 @@ public class WebProject extends OPResource implements Versionable<WebProject> {
 	@Getter
 	@Setter
 	private String mainFile;
-	
+
 	@Column(name = "NPM", length = 100, nullable = true)
 	@Getter
 	@Setter
 	private Boolean npm;
-	
-	@Column(name = "runCommand", length = 100, nullable = true)
+
+	@Column(name = "run_command", length = 100, nullable = true)
 	@Getter
 	@Setter
 	private String runCommand;
-	
-	@Column(name = "targetDirectory", length = 100, nullable = true)
+
+	@Column(name = "target_directory", length = 100, nullable = true)
 	@Getter
 	@Setter
 	private String targetDirectory;

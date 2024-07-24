@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,8 +14,8 @@
  */
 package com.minsait.onesait.platform.config.dto;
 
-import javax.persistence.Column;
-import javax.persistence.Embeddable;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,11 +25,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class OPResourceVO {
 
-	@Column(name = "NAME", length = 255, nullable = false)
+	@Column(name = "name", length = 255, nullable = false)
 	private String name;
-	@Column(name = "RESOURCE_ID", length = 255, nullable = false)
+	@Column(name = "resource_id", length = 255, nullable = false)
 	private String id;
-	@Column(name = "RESOURCE_TYPE", length = 255, nullable = false)
+	@Column(name = "resource_type", length = 255, nullable = false)
 	private String type;
 
 	public OPResourceVO(String name, String id) {

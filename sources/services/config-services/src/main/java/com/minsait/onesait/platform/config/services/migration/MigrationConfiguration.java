@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.google.common.collect.Sets;
 import com.minsait.onesait.platform.config.model.AppChildExport;
 import com.minsait.onesait.platform.config.model.AppExport;
 import com.minsait.onesait.platform.config.model.AppRoleChildExport;
@@ -36,7 +37,6 @@ import com.minsait.onesait.platform.config.model.UserExport;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
 
-import com.google.common.collect.Sets;
 import lombok.Getter;
 
 public class MigrationConfiguration {
@@ -51,7 +51,7 @@ public class MigrationConfiguration {
 	@Getter
 	private Set<String> blackProjectlist;
 	private final static String[] users = { "administrator", "developer", "demo_developer", "user", "demo_user",
-			"analytics", "partner", "sysadmin", "operations", "dataviewer" };
+			"analytics", "sysadmin" };
 	private final static Set<String> masterUsers = Collections.unmodifiableSet(Sets.newHashSet(users));
 	private List<Instance> dataList = new LinkedList<Instance>();
 

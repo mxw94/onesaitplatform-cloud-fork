@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -45,11 +45,20 @@ public class IotBrokerAuditableAspect extends BaseAspect {
 	@Autowired
 	private IotBrokerAuditProcessor auditProcessor;
 
-	@Around(value = "@annotation(auditable) && args(message, info,..)")
-	public Object processTx(ProceedingJoinPoint joinPoint, IotBrokerAuditable auditable,
-			SSAPMessage<? extends SSAPBodyMessage> message, GatewayInfo info) throws java.lang.Throwable {
+	@Around(value = "@annotation(auditable)")
+	public Object processTx(ProceedingJoinPoint joinPoint, IotBrokerAuditable auditable) throws java.lang.Throwable {
 		log.debug("execute iotbroker aspect method process");
+		SSAPMessage<? extends SSAPBodyMessage> message = null;
+		GatewayInfo info = null;
 		try {
+			for (final Object arg : joinPoint.getArgs()) {
+				if (arg instanceof SSAPMessage) {
+					message = (SSAPMessage<? extends SSAPBodyMessage>) arg;
+				}
+				if (arg instanceof GatewayInfo) {
+					info = (GatewayInfo) arg;
+				}
+			}
 			IotBrokerAuditEvent event = auditProcessor.getEvent(message, info);
 			@SuppressWarnings("unchecked")
 			final SSAPMessage<SSAPBodyReturnMessage> returnVal = (SSAPMessage<SSAPBodyReturnMessage>) joinPoint
@@ -64,11 +73,20 @@ public class IotBrokerAuditableAspect extends BaseAspect {
 
 	}
 
-	@AfterThrowing(pointcut = "@annotation(auditable) && args(message, info,..)", throwing = "ex")
-	public void doRecoveryActions(JoinPoint joinPoint, Exception ex, IotBrokerAuditable auditable,
-			SSAPMessage<? extends SSAPBodyMessage> message, GatewayInfo info) {
+	@AfterThrowing(pointcut = "@annotation(auditable)", throwing = "ex")
+	public void doRecoveryActions(JoinPoint joinPoint, Exception ex, IotBrokerAuditable auditable) {
 		log.debug("execute aspect iotborkerauditable method doRecoveryActions");
+		SSAPMessage<? extends SSAPBodyMessage> message = null;
+		GatewayInfo info = null;
 		try {
+			for (final Object arg : joinPoint.getArgs()) {
+				if (arg instanceof SSAPMessage) {
+					message = (SSAPMessage<? extends SSAPBodyMessage>) arg;
+				}
+				if (arg instanceof GatewayInfo) {
+					info = (GatewayInfo) arg;
+				}
+			}
 			final OPAuditError event = auditProcessor.getErrorEvent(message, info, ex);
 			eventProducer.publish(event);
 		} catch (final Exception e) {

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -21,12 +21,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import javax.servlet.http.HttpServletRequest;
-
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,9 +44,12 @@ import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbCleanLapse;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbToHdbStorage;
+import com.minsait.onesait.platform.config.model.OntologyPresto;
 import com.minsait.onesait.platform.config.model.OntologyVirtual;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource.VirtualDatasourceType;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.repository.OntologyPrestoRepository;
+import com.minsait.onesait.platform.config.services.bpm.notification.BPMNotificationService;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
 import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
 import com.minsait.onesait.platform.config.services.kafka.KafkaAuthorizationServiceImpl;
@@ -58,19 +60,20 @@ import com.minsait.onesait.platform.config.services.ontology.dto.VirtualDatasour
 import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataJsonProblemException;
 import com.minsait.onesait.platform.config.services.ontologymqtttopic.OntologyMqttTopicService;
 import com.minsait.onesait.platform.config.services.user.UserService;
-import com.minsait.onesait.platform.persistence.cosmosdb.CosmosDBBasicOpsDBRepository;
-import com.minsait.onesait.platform.persistence.cosmosdb.CosmosDBManageDBRepository;
 import com.minsait.onesait.platform.persistence.external.virtual.VirtualOntologyOpsDBRepository;
 import com.minsait.onesait.platform.persistence.external.virtual.constraints.TableKeysHolder;
-import com.minsait.onesait.platform.persistence.historical.minio.HistoricalMinioException;
-import com.minsait.onesait.platform.persistence.historical.minio.HistoricalMinioService;
 import com.minsait.onesait.platform.persistence.nebula.model.NebulaSpace;
 import com.minsait.onesait.platform.persistence.presto.PrestoManageDBRepository;
 import com.minsait.onesait.platform.persistence.presto.PrestoOntologyBasicOpsDBRepository;
+import com.minsait.onesait.platform.persistence.presto.object.storage.PrestoObjectStorageException;
+import com.minsait.onesait.platform.persistence.presto.object.storage.PrestoObjectStorageService;
 import com.minsait.onesait.platform.persistence.services.BasicOpsPersistenceServiceFacade;
 import com.minsait.onesait.platform.persistence.services.util.OntologyLogicService;
 import com.minsait.onesait.platform.persistence.services.util.OntologyLogicServiceException;
+import com.minsait.onesait.platform.config.model.OntologyPresto;
+import com.minsait.onesait.platform.config.repository.OntologyPrestoRepository;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -101,14 +104,17 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 	@Autowired
 	private EntityDeletionService entityDeleteionService;
 
-	@Autowired
-	private CosmosDBManageDBRepository cosmosManageRepository;
-
-	@Autowired
-	private CosmosDBBasicOpsDBRepository cosmosBasicOpsRepository;
+//	@Autowired
+//	private CosmosDBManageDBRepository cosmosManageRepository;
+//
+//	@Autowired
+//	private CosmosDBBasicOpsDBRepository cosmosBasicOpsRepository;
 
 	@Autowired
 	private OntologyTimeSeriesService ontologyTimeSeriesService;
+	
+	@Autowired
+	private OntologyPrestoRepository ontologyPrestoRepository;
 
 	@Autowired
 	private PrestoOntologyBasicOpsDBRepository prestoDBBasicOpsDBRepository;
@@ -117,8 +123,9 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 	private PrestoManageDBRepository prestoManageDBRepository;
 
 	@Autowired
-	private HistoricalMinioService historicalMinioService;
-	
+	@Qualifier("HistoricalMinioService")
+	private PrestoObjectStorageService historicalMinioService;
+
 	@Autowired
 	private BasicOpsPersistenceServiceFacade basicOpsRepository;
 
@@ -130,6 +137,10 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 
 	@Autowired
 	private OntologyMqttTopicService mqttTopicService;
+
+	@Autowired
+	private BPMNotificationService bpmNotificationService;
+	ObjectMapper mapper = new ObjectMapper();
 
 	@Override
 	public void createOntology(Ontology ontology, String userId, OntologyConfiguration config)
@@ -160,6 +171,22 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 
 		invokeCreateOntology(ontology, config);
 		invokeCreateOntologyLogic(ontology, config);
+		createBpmNotifications(ontology, config);
+
+	}
+
+	private void createBpmNotifications(Ontology ontology, OntologyConfiguration config)
+			throws OntologyBusinessServiceException {
+		if (ontology.isAllowsNotificationBpm()) {
+			try {
+				JsonNode bpmNotifications = mapper.readTree(config.getBpmNotifications());
+				bpmNotificationService.createNotification(ontology, bpmNotifications);
+			} catch (JsonProcessingException e) {
+				throw new OntologyBusinessServiceException(OntologyBusinessServiceException.Error.CONFIG_CREATION_ERROR,
+						"The BPM notifications cannot be created", e);
+			}
+
+		}
 	}
 
 	private void prepareOntologyRtdbToHdb(Ontology ontology) {
@@ -298,6 +325,24 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		clone.setContextDataEnabled(ontology.isContextDataEnabled());
 		clone.setEnableDataClass(ontology.isEnableDataClass());
 		clone.setAllowsCreateMqttTopic(ontology.isAllowsCreateMqttTopic());
+		
+		if(ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
+			
+			OntologyPresto ontologyPresto = ontologyPrestoRepository.findOntologyPrestoByOntologyIdentification(ontology.getIdentification());
+			config.setDatasourceTableName(ontologyPresto.getDatasourceTableName());
+			config.setDatasourceCatalog(ontologyPresto.getDatasourceCatalog());
+			config.setDatasourceSchema(ontologyPresto.getDatasourceSchema());
+			if(null != ontologyPresto.getBucket()) {
+				config.setBucket(ontologyPresto.getBucket().getIdentification());
+			}
+		}
+
+		try {
+			this.invokeCreateOntologyLogic(clone, config);
+		} catch (OntologyBusinessServiceException e) {
+			log.error("Error", e);
+		}
+		
 		ontologyService.createOntology(clone, config);
 
 		// if its Nebula clone to Nebula
@@ -349,7 +394,6 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		} else {
 			ontologyTimeSeriesService.cloneOntologyTimeSeries(identification, ontology, user, config);
 		}
-
 	}
 
 	@Override
@@ -541,6 +585,9 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		if (!StringUtils.isEmpty(config.getMqttTopicName())) {
 			cmap.put("mqttTopicName", config.getMqttTopicName());
 		}
+		if (!StringUtils.isEmpty(config.getBucket())) {
+			cmap.put("bucket", config.getBucket());
+		}
 
 		return cmap;
 	}
@@ -583,10 +630,10 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		final Ontology o = ontologyService.getOntologyByIdForDelete(id, userId);
 		final String identification = o.getIdentification();
 		// IF IT'S A COSMOSDB COLLECTION AND NO RECORDS REMOVE IT
-		if (RtdbDatasource.COSMOS_DB.equals(o.getRtdbDatasource())
-				&& cosmosBasicOpsRepository.count(identification) == 0) {
-			cosmosManageRepository.removeTable4Ontology(identification);
-		}
+//		if (RtdbDatasource.COSMOS_DB.equals(o.getRtdbDatasource())
+//				&& cosmosBasicOpsRepository.count(identification) == 0) {
+//			cosmosManageRepository.removeTable4Ontology(identification);
+//		}
 		if (RtdbDatasource.PRESTO.equals(o.getRtdbDatasource())) {
 			final String catalog = ontologyService.getOntologyPrestoByOntologyId(o).getDatasourceCatalog();
 			if (catalog != null && prestoDatasourceConfigurationService.isHistoricalCatalog(catalog)) {
@@ -603,7 +650,7 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 	public void uploadHistoricalFile(MultipartFile file, String ontology) throws OntologyBusinessServiceException {
 		try {
 			historicalMinioService.uploadMultipartFileForOntology(file, ontology);
-		} catch (final HistoricalMinioException e) {
+		} catch (final PrestoObjectStorageException e) {
 			throw new OntologyBusinessServiceException(
 					OntologyBusinessServiceException.Error.PERSISTENCE_CREATION_ERROR,
 					"Unable to upload file: " + e.getMessage());
@@ -622,7 +669,16 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		}
 		final String catalog = ontologyService.getOntologyPrestoByOntologyId(o).getDatasourceCatalog();
 		if (catalog != null && prestoDatasourceConfigurationService.isHistoricalCatalog(catalog)) {
-			prestoManageDBRepository.removeTable4Ontology(identification, deleteData);
+			try {
+				prestoManageDBRepository.removeTable4Ontology(identification, deleteData);
+			}catch(Exception e) {
+				log.error("Error", e);
+			}
+			OntologyPresto ontologyPresto = ontologyPrestoRepository.findOntologyPrestoByOntologyIdentification(identification);
+			if( null!= ontologyPresto) {
+				ontologyPrestoRepository.delete(ontologyPresto);
+			}
+
 		}
 		entityDeleteionService.deleteOntology(id, userId, false);
 	}
@@ -693,6 +749,7 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		return failedOntologiesArray;
 	}
 
+	@Override
 	public boolean hasDocuments(Ontology ontology) {
 		long count = 0;
 		if (ontology.getRtdbDatasource() != RtdbDatasource.API_REST) {
@@ -700,5 +757,5 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		}
 		return count > 0;
 	}
-	
+
 }

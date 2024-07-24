@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,11 +14,14 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.MicroserviceTemplate;
 import com.minsait.onesait.platform.config.model.User;
@@ -52,4 +55,7 @@ public interface MicroserviceTemplateRepository extends JpaRepository<Microservi
 	public List<MicroserviceTemplate> findByUserAndIdentificationContainingOrderByIdentificationAsc(
 			@Param("user") User user, @Param("identification") String identification);
 
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
 }

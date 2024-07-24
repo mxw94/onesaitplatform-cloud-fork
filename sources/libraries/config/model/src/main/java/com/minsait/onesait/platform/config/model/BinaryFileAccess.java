@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,25 +14,30 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Enumerated;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "BINARY_FILE_ACCESS")
 @Configurable
 public class BinaryFileAccess extends AuditableEntityWithUUID {
@@ -59,7 +64,7 @@ public class BinaryFileAccess extends AuditableEntityWithUUID {
 	@Column(name = "ACCESS_TYPE", nullable = false)
 	@Getter
 	@Setter
-	@Enumerated
+	@Enumerated(EnumType.STRING)
 	private Type accessType;
 
 	@JsonSetter("user")
@@ -70,6 +75,7 @@ public class BinaryFileAccess extends AuditableEntityWithUUID {
 			user = u;
 		}
 	}
+
 	@JsonGetter("user")
 	public String getUserJson() {
 		return user == null ? null : user.getUserId();

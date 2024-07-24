@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -34,6 +34,7 @@ import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepository;
 
+import edu.emory.mathcs.backport.java.util.Collections;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -62,6 +63,7 @@ public class FlowEngineDataflowService {
 		for (final Pipeline pipeline : pipelines) {
 			pipelinesByUser.add(pipeline.getIdentification());
 		}
+		Collections.sort(pipelinesByUser);
 		return pipelinesByUser;
 	}
 

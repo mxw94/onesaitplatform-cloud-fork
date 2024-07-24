@@ -51,14 +51,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -109,24 +109,22 @@
 							<div class="col-md-12 col-sm-12 col-xs-12 panelHeader">
 								<span th:text="#{gen.generalInformation}">General Information</span>
 							</div>
-						</div>					
-			 			<div class="row main">											
-							<div class="col-md-4 col-sm-12">
+						</div>
+						
+						<div class="row main">
+							<div class="col-md-4 col-sm-12 col-xs-12" >
 								<div class="form-group">
-									 <label class="control-label"  th:text="#{gen.identification}">Identification</label>
-									<div class="input-icon ">
-										<i class="fa fa-credit-card"></i>
-										<input id="identification" type="text" name="identification"  th:required="true"   maxlength="50" th:field="*{identification}" class="form-control " th:readonly="*{identification}" th:placeholder="#{gen.identification}" />
-									</div>
+									<label class="control-label"  th:text="#{gen.identification}">Identification</label>
+									<p class="form-control-static-block " th:text="*{identification}"> Identification </p>
 								</div>
-							</div>	
-							<div class="col-md-8 col-sm-12">														
+							</div>
+							<div class="col-md-8 col-sm-12 col-xs-12" >
 								<div class="form-group">
 									<label class="control-label"  th:text="#{gen.description}">Description</label>
-									<input id="description" type="text" name="description"  th:required="true"   maxlength="50" th:field="*{description}" th:readonly="*{description}" class="form-control " th:placeholder="#{gen.description}" />
+									<p class="form-control-static-block " th:text="*{description}"> Description </p>
 								</div>
-							</div>		
-						</div>											
+							</div>
+						</div>
 						<!-- Json-->
 						<div class="row main">
 							<div class="col-md-6 col-sm-6 col-xs-6">
@@ -157,7 +155,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	<!-- CORE CONTROLLERS -->
 	

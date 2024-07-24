@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -21,9 +21,9 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -92,6 +92,7 @@ public class DefaultController {
 	private static final String LOGIN_LOCALE = "login_locale";
 	private static final String PASSWORD_PATTERN = "password-pattern";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@Autowired(required = false)
 	private TwoFactorAuthService twoFactorAuthService;
@@ -101,19 +102,17 @@ public class DefaultController {
 
 	@Autowired
 	private IntegrationResourcesService resourcesService;
-	
-	@Autowired 
+
+	@Autowired
 	private HttpSession httpSession;
 
 	@GetMapping("/")
 	public String base() {
-		//CLEANING APP_ID FROM SESSION
+		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
-		
+		httpSession.removeAttribute(APP_WIZARD_ID);
+
 		if (utils.isAuthenticated()) {
-			if (utils.isDataViewer()) {
-				return "redirect:/dashboards/viewerlist";
-			}
 			return "redirect:/main";
 		}
 		return "redirect:/";

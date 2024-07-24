@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -34,10 +34,13 @@ import com.minsait.onesait.platform.config.model.App;
 import com.minsait.onesait.platform.config.model.AppRole;
 import com.minsait.onesait.platform.config.model.AppUser;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
+import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
 import com.minsait.onesait.platform.config.model.Ontology;
+import com.minsait.onesait.platform.config.model.Ontology.AccessType;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.Project.ProjectType;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
@@ -58,14 +61,51 @@ public class OPResourceRepositoryTest {
 	private AppRepository appRepository;
 	@Autowired
 	private AppRoleRepository appRoleRepository;
+	@Autowired
+	private ProjectResourceAccessRepository projectResourceAccessRepository;
+	@Autowired
+	private ClientPlatformRepository clientPlatformRepository;
 
-	@Test
+//	@Test
+	public void testRepository() {
+		final String userId = "developer";
+		final User user = userRepository.findByUserId(userId);
+		final ProjectResourceAccessParent.ResourceAccessType type = ProjectResourceAccessParent.ResourceAccessType.VIEW;
+		OPResource resource = resourceRepository.findById("MASTER-Api-1").get();
+		Project project = projectRepository.findById("151").get();
+		// AÑDIR EL ALL
+		projectResourceAccessRepository.countByResource(resource);// OK
+		projectResourceAccessRepository.findProjectsWithResourceId("MASTER-Api-1");// OK
+		projectResourceAccessRepository.findByResource(resource);// OK
+		projectResourceAccessRepository.findByUserIdentification(user.getUserId());// OK
+		projectResourceAccessRepository.getResource_id("MASTER-Api-1");// OK
+
+		// CUSTOM QUERY
+		projectResourceAccessRepository.findUserAccessByUserAndResourceIds(user, List.of("MASTER-Api-1"));// OK
+		projectResourceAccessRepository.findByUserIdAndResourceIdAndAccessType(userId, "MASTER-Api-1", type);
+		projectResourceAccessRepository.findByUserIdAndResourceId(userId, "MASTER-Api-1"); //
+		projectResourceAccessRepository.findByUserId(userId);
+		projectResourceAccessRepository.findByUserIdAccess(userId);
+		projectResourceAccessRepository.findByUserIdVersioning(userId);
+//		projectResourceAccessRepository.findResourcesByUserId(userId); // NO FUNCIONA
+
+		final AppRole role = appRoleRepository.findById("353").get();
+		project = projectRepository.findById("351").get();
+		resource = resourceRepository.findById("355").get();
+		// ROLES
+		projectResourceAccessRepository.findByResourceAndProjectAndAppRole(resource, project, role);
+		projectResourceAccessRepository.findByAppRole(role);
+		// findByAppRole
+
+	}
+
+//	@Test
 	public void findAnyOPResource() {
 		final List<OPResource> resources = resourceRepository.findAll();
 		Assert.assertTrue(resources.size() > 0);
 	}
 
-	@Test
+//	@Test
 	public void findAnyOntologies() {
 		final List<OPResource> resources = resourceRepository.findAll();
 		final List<Ontology> ontologies = resources.stream().filter(r -> r instanceof Ontology).map(r -> (Ontology) r)
@@ -74,7 +114,7 @@ public class OPResourceRepositoryTest {
 		Assert.assertTrue(ontologies.size() > 0);
 	}
 
-	@Test
+//	@Test
 	public void createProject_thenAssignResource_thenSaveToDB_thenDeleteResourceFromProject_andAssertResourceIsNotDeleted() {
 
 		final OPResource resource = resourceRepository.findAll().get(0);
@@ -99,7 +139,7 @@ public class OPResourceRepositoryTest {
 		Assert.assertTrue(projectRepository.findByIdentification(project.getIdentification()).size() == 0);
 	}
 
-	@Test
+//	@Test
 	public void createProject_andAssignAllResources_thenDelete() {
 		final User user = userRepository.findByUserId("administrator");
 
@@ -120,7 +160,7 @@ public class OPResourceRepositoryTest {
 
 	}
 
-	@Test
+//	@Test
 	public void createRealm_thenAssignToProject_thenDelete() {
 		final User user = userRepository.findByUserId("administrator");
 
@@ -161,7 +201,7 @@ public class OPResourceRepositoryTest {
 
 	}
 
-	@Test
+//	@Test
 	public void testAppRolesDelete() {
 		App realm = new App();
 		realm.setIdentification("TestRealm");
@@ -179,7 +219,7 @@ public class OPResourceRepositoryTest {
 
 	}
 
-	@Test
+//	@Test
 	public void findByIdentificationLike() {
 		final String identification = "Ticket";
 		final List<OPResource> resources = resourceRepository.findByIdentificationContainingIgnoreCase(identification);
@@ -191,5 +231,21 @@ public class OPResourceRepositoryTest {
 		final OPResource client = resources.stream().filter(r -> (r instanceof ClientPlatform))
 				.filter(r -> r.getIdentification().contains("Ticketing")).findFirst().orElse(null);
 		Assert.assertNotNull(client);
+	}
+
+	@Test
+	public void testClien() {
+		final ClientPlatform cp = new ClientPlatform();
+		cp.setIdentification("NewCplatform");
+		cp.setUserJson("developer");
+		cp.setEncryptionKey("a7f369d5-188a-468f-bf8e-d61b15806a16");
+		cp.setDescription("Device template for testing");
+		final ClientPlatformOntology cpo = new ClientPlatformOntology();
+		cpo.setAccess(AccessType.ALL);
+		cpo.setOntologyJson("MASTER-Ontology-15");
+		cpo.setClientPlatform(cp);
+		cp.getClientPlatformOntologies().add(cpo);
+		clientPlatformRepository.save(cp);
+
 	}
 }

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,8 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-
-import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -64,11 +62,11 @@ import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.token.TokenService;
 import com.minsait.onesait.platform.config.services.user.UserService;
-import com.minsait.onesait.platform.controlpanel.controller.client.ClientPlatformController;
 import com.minsait.onesait.platform.controlpanel.rest.management.client.model.ClientPlatformCreate;
 import com.minsait.onesait.platform.controlpanel.rest.management.model.ErrorValidationResponse;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.config.model.MasterDeviceToken;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.persistence.services.ManageDBPersistenceServiceFacade;
 
@@ -79,8 +77,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-
 
 @Slf4j
 @RestController
@@ -88,7 +86,8 @@ import lombok.extern.slf4j.Slf4j;
 @CrossOrigin(origins = "*")
 @Tag(name = "Client Platform Management")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
-	@ApiResponse(responseCode = "500", description = "Internal server error"), @ApiResponse(responseCode = "403", description = "Forbidden") })
+		@ApiResponse(responseCode = "500", description = "Internal server error"),
+		@ApiResponse(responseCode = "403", description = "Forbidden") })
 public class ClientPlatformManagementController {
 
 	private static final String NOT_VALID_STR = "NOT_VALID";
@@ -115,18 +114,16 @@ public class ClientPlatformManagementController {
 	private OntologyService ontologyService;
 	@Autowired
 	private OntologyBusinessService ontologyBusinessService;
-	
-	
-	private static final String LOG_ONTOLOGY_PREFIX = "LOG_";
-	
-	
 
-	@Operation(summary="Get all clientplatforms")
+	private static final String LOG_ONTOLOGY_PREFIX = "LOG_";
+
+	@Operation(summary = "Get all clientplatforms")
 	@GetMapping
-	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK", content=@Content(schema=@Schema(implementation=ClientPlatformDTO[].class))))
+	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = ClientPlatformDTO[].class))))
 	public ResponseEntity<Object> getAllClientplatforms() {
 
-		final List<ClientPlatform> list = clientPlatformService.getAllClientPlatformByCriteria(utils.getUserId(), null, null);
+		final List<ClientPlatform> list = clientPlatformService.getAllClientPlatformByCriteria(utils.getUserId(), null,
+				null);
 
 		final List<ClientPlatformDTO> returnlist = new ArrayList<>();
 		for (final ClientPlatform clientPlatform : list) {
@@ -136,12 +133,13 @@ public class ClientPlatformManagementController {
 		return ResponseEntity.ok(returnlist);
 	}
 
-	@Operation(summary="Get clientplatform by id")
+	@Operation(summary = "Get clientplatform by id")
 	@GetMapping("/{identification}")
-	@ApiResponses({ @ApiResponse(responseCode = "200", description = "OK", content=@Content(schema=@Schema(implementation=ClientPlatformDTO.class))),
-		@ApiResponse(responseCode = "404", description = "Not found") })
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = ClientPlatformDTO.class))),
+			@ApiResponse(responseCode = "404", description = "Not found") })
 	public ResponseEntity<Object> getClientplatformByID(
-			@Parameter(description= "identification  ", required = true) @PathVariable("identification") String identification) {
+			@Parameter(description = "identification  ", required = true) @PathVariable("identification") String identification) {
 		final ClientPlatform clientPlatform = clientPlatformService.getByIdentification(identification);
 		if (clientPlatform == null) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
@@ -154,9 +152,9 @@ public class ClientPlatformManagementController {
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
 	}
 
-	@Operation(summary="Create new clientplatform")
+	@Operation(summary = "Create new clientplatform")
 	@PostMapping
-	@ApiResponses(@ApiResponse(responseCode = "201", description = "Default token", content=@Content(schema=@Schema(implementation=String.class))))
+	@ApiResponses(@ApiResponse(responseCode = "201", description = "Default token", content = @Content(schema = @Schema(implementation = String.class))))
 	public ResponseEntity<?> createNewClientplatform(@Valid @RequestBody ClientPlatformCreate clientPlatformCreate,
 			Errors errors) {
 		if (errors.hasErrors()) {
@@ -212,16 +210,17 @@ public class ClientPlatformManagementController {
 			final Ontology ontoLog = clientPlatformService.createDeviceLogOntology(clientPlatform);
 			ontologyBusinessService.createOntology(ontoLog, utils.getUserId(), null);
 			clientPlatformService.createOntologyRelation(ontoLog, clientPlatform);
-		} catch (OntologyBusinessServiceException e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Coulnd't create log ontology for digital client");
+		} catch (final OntologyBusinessServiceException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body("Coulnd't create log ontology for digital client");
 		}
 
 		return ResponseEntity.status(HttpStatus.CREATED).body(token.getTokenName());
 	}
 
-	@Operation(summary="Update clientplatform")
+	@Operation(summary = "Update clientplatform")
 	@PutMapping
-	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK", content=@Content(schema=@Schema(implementation=String.class))))
+	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = String.class))))
 	public ResponseEntity<?> updateClientplatform(@Valid @RequestBody ClientPlatformCreate clientPlatform,
 			Errors errors) {
 		final ObjectMapper mapper = new ObjectMapper();
@@ -297,8 +296,8 @@ public class ClientPlatformManagementController {
 	@Operation(summary = "validate Clientplatform id with token")
 	@GetMapping(value = "/validate/clientplatform/{identification}/token/{token}")
 	public ResponseEntity<?> validate(
-			@Parameter(description= "identification  ", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "Token", required = true) @PathVariable(name = "token") String token) {
+			@Parameter(description = "identification  ", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Token", required = true) @PathVariable(name = "token") String token) {
 
 		try {
 			final ClientPlatform cp = clientPlatformService.getByIdentification(identification);
@@ -339,10 +338,11 @@ public class ClientPlatformManagementController {
 		} else {
 			final List<Token> tokens = tokenService.getTokens(clientPlatform);
 			if (tokens != null && !tokens.isEmpty()) {
-				return ResponseEntity.ok().body(tokens.stream()
-						.map(t -> TokenDTO.builder().id(t.getId()).token(t.getTokenName()).active(t.isActive())
-								.tenant(multitenancyService.getMasterDeviceToken(t.getTokenName()).getTenant()).build())
-						.collect(Collectors.toList()));
+				return ResponseEntity.ok().body(tokens.stream().map(t -> {
+					final MasterDeviceToken mToken = multitenancyService.getMasterDeviceToken(t.getTokenName());
+					return TokenDTO.builder().id(t.getId()).token(t.getTokenName()).active(t.isActive())
+							.tenant(mToken != null ? mToken.getTenant() : null).build();
+				}).collect(Collectors.toList()));
 			}
 			return ResponseEntity.ok().build();
 		}
@@ -370,13 +370,13 @@ public class ClientPlatformManagementController {
 		}
 		return ResponseEntity.ok().body(response);
 	}
-	
-	
+
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Operation(summary = "Delete ClientPlatform in the digital client by id")
 	@DeleteMapping(value = "/deleteClientPlatform/{id}")
-	public ResponseEntity<?> deleteClientPlatform(Model model, @PathVariable("id") String id, RedirectAttributes redirect) {
-		
+	public ResponseEntity<?> deleteClientPlatform(Model model, @PathVariable("id") String id,
+			RedirectAttributes redirect) {
+
 		final ClientPlatform ClientPlatformId = clientPlatformService.getIdByIdentification(id);
 		try {
 			final ClientPlatform device = clientPlatformService.getById(ClientPlatformId.getId());
@@ -396,16 +396,17 @@ public class ClientPlatformManagementController {
 					HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 
-		return new ResponseEntity<>("Digital client " + ClientPlatformId.getIdentification() + " removed successfully", HttpStatus.OK);
+		return new ResponseEntity<>("Digital client " + ClientPlatformId.getIdentification() + " removed successfully",
+				HttpStatus.OK);
 	}
-	
+
 	private void removeTable(String identification) {
 		try {
 			manageDBPersistenceServiceFacade.removeTable4Ontology(LOG_ONTOLOGY_PREFIX + identification);
 		} catch (final Exception e) {
 			if (log.isDebugEnabled()) {
 				log.debug("Sth went wrong while removing table 4 ontology: {}", e);
-			}			
+			}
 		}
 	}
 
@@ -444,13 +445,13 @@ public class ClientPlatformManagementController {
 		if (!check && tokenService
 				.generateTokenForClient(clientPlatformService.getByIdentification(identification)) != null) {
 			response.setOk(true);
-			Token token = tokenService.generateTokenForClient(clientPlatformService.getByIdentification(identification));
+			final Token token = tokenService
+					.generateTokenForClient(clientPlatformService.getByIdentification(identification));
 			return ResponseEntity.ok().body("Token: " + token.getTokenName());
 		} else {
 			return ResponseEntity.ok().body(response);
 		}
-		
-		
+
 	}
 
 }

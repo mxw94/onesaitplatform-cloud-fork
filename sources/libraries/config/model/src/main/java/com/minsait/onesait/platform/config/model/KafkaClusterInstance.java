@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,32 +16,36 @@ package com.minsait.onesait.platform.config.model;
 
 import java.io.Serializable;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.GenericGenerator;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "kafka_cluster_instances", uniqueConstraints = @UniqueConstraint(name = "kafka_instance_ident_UQ", columnNames = {
-"IDENTIFICATION" }))
+		"IDENTIFICATION" }))
 public class KafkaClusterInstance implements Serializable {
-
 
 	private static final long serialVersionUID = 1L;
 	@Id
-	@GeneratedValue(generator = "uuid")
-	@GenericGenerator(name = "uuid", strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
+	@GeneratedValue(generator = "uuid", strategy = GenerationType.UUID)
+//	@GenericGenerator(name = "uuid", strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
 	@Column(name = "ID", length = 50)
 	@Getter
 	@Setter
@@ -59,7 +63,7 @@ public class KafkaClusterInstance implements Serializable {
 	private String description;
 
 	@Column(name = "KAFKA_CONFIG", nullable = false)
-	@org.hibernate.annotations.Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@NotNull
 	@Lob
 	@Getter

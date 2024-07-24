@@ -13,7 +13,7 @@ server:
    tomcat.max-http-post-size: 20000000
    servlet:
       contextPath: /controlpanel
-
+spring.main.allow-bean-definition-overriding: true
       
 ldap:
   url: ldap://localhost:10389/

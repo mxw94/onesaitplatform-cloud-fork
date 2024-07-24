@@ -55,7 +55,7 @@ var getdatasource = function(datasourcename, triggers, type) {
 					'accept': '*/*',					 
 					'Content-Type': 'application/json'
 				}
-			if(window.authorization && window.authorization.token_type == 'bearer' ){
+			if(window.authorization  && window.authorization.token_type && window.authorization.token_type.toUpperCase() == 'BEARER' ){
 		    		headers['Authorization'] = 'Bearer '+window.authorization.access_token
 			}
 			let service = type=='datasource'?'/datasource/':'/entitydata/';

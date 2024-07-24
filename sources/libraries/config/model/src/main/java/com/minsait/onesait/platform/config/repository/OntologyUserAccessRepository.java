@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,12 +16,11 @@ package com.minsait.onesait.platform.config.repository;
 
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyUserAccess;
@@ -51,7 +50,7 @@ public interface OntologyUserAccessRepository extends JpaRepository<OntologyUser
 
 	// select id from ontology_user_access where ontology_id=
 	// '1a02b3ab-44f4-4600-861d-6307e7b64fe8' and user_id = 'demo_developer';
-	@Query("SELECT a.id FROM OntologyUserAccess as a WHERE a.user.id= :userId and a.ontology.id = :getOntologyId ")
+	@Query("SELECT a.id FROM OntologyUserAccess as a WHERE a.user.userId= :userId and a.ontology.id = :getOntologyId ")
 	String getPermision(@Param("userId") String userId, @Param("getOntologyId") String getOntologyId);
 
 }

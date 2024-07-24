@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.Properties;
 
+import org.eclipse.angus.mail.util.MailSSLSocketFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -30,7 +31,6 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import com.minsait.onesait.platform.config.components.MailConfiguration;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
-import com.sun.mail.util.MailSSLSocketFactory;
 
 import lombok.extern.slf4j.Slf4j;
 

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,9 +18,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
+import org.json.JSONArray;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.minsait.onesait.platform.config.model.App;
@@ -31,7 +32,6 @@ import com.minsait.onesait.platform.config.model.ProjectList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
-import com.minsait.onesait.platform.config.services.dashboard.dto.DashboardDTO;
 
 public interface ProjectService {
 
@@ -112,5 +112,11 @@ public interface ProjectService {
 			MultipartFile image);
 
 	public List<Project> findWebprojectProjects(String id);
+
+	public JSONArray resourceAccessestoJson(Set<ProjectResourceAccess> userAccesses, Project project);
+
+	public JSONArray projectUserstoJson(Project project);
+
+	public List<ProjectResourceAccess> getResourcesAccessesForUserAdminOrOwner(String projectId, String userId);
 
 }

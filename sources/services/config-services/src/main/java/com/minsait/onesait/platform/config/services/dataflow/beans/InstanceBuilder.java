@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.config.services.dataflow.beans;
 import com.minsait.onesait.platform.config.model.DataflowInstance;
 import lombok.Setter;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 public class InstanceBuilder {
 	@NotNull

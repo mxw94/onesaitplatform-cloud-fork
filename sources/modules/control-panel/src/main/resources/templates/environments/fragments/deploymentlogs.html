@@ -1,0 +1,105 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<style>
+.menu {
+  display:none
+}
+</style>
+<div th:if="${envPods}!=null">
+	<div id="pulsepanel" style="position: absolute;top: 50%;left: 50%;transform: translate(-50%, -50%);">
+		<div class="hide" id="pulse">
+			<div class="pulsating-circle"></div>
+		</div>
+	</div>
+	<div class="row main pageCreateHeader no-margin-left padding-left-10 no-margin-right ">
+		<label class="no-padding-bottom" style="font-weight: bold;" th:text="#{environment.logs.module.pods}"></label>
+	</div>
+	<div class="borderPanel">
+		<table id="podsTable" class="table table-hover table-striped " dt:table="true" 	dt:paginationtype="full">
+			<thead>													
+				<tr class="cabecera-tabla">
+					<th class="titulo-columnas text-left"><span th:text="#{environment.deploymentName}">Module Name</span></th>
+					<th class="titulo-columnas text-left"> <span th:text="#{environment.pod}">Pod Name</span></th>
+					<th class="titulo-columnas text-left"><span th:text="#{environment.logs.path}">Path</span></th>
+					<th class="titulo-columnas text-left"><span th:text="#{gen.options}">Options</span></th>
+				</tr>
+			</thead>
+			<tbody th:remove="all-but-first">
+				<tr th:each="pod: ${envPods}" pages:paginate="5">
+					<!-- ID -->
+					<td class="text-left no-wrap" th:text="${pod.moduleName}"></td>
+					<!-- IDENTIFICATION -->
+					<td class="text-left no-wrap" th:text="${pod.name}"></td>
+						<!-- USER -->
+					<td class="text-left no-wrap" th:text="${pod.storage}"></td>
+					<!-- OPTIONS -->
+					<td class="icon" style="white-space: nowrap">
+						<div class="grupo-iconos">
+							<!-- TAIL PLATFORM LOG-->
+							<span th:title="#{environment.logs.module.platformlogs.display}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{environment.logs.module.platformlogs.display}" th:attr="onclick='EnvironmentController.tailPlatformStandardLog(\'' + ${pod.name} + '\');'"><i class="icon-file margin-bottom-5 margin-top-4" style="font-size: 15px;" ></i></span>
+							<!-- SEARCH LOG FILE -->
+						    <span th:title="#{environment.logs.module.platformlogs.conf}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-moduleName="${pod.moduleName}" th:data-podName="${pod.name}" th:data-podstorage="${pod.storage}" th:data-original-title="#{environment.logs.module.platformlogs.conf}" th:attr="onclick='EnvironmentController.showFilesLogPanel(this)'"> <i class="icon-multiple margin-bottom-5 margin-top-4" style="font-size: 15px;" ></i></span>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<div id="pathconfigurationpanel" class="margin-top-20" style="display: none;">
+		<div class="row main pageCreateHeader no-margin-left padding-left-10 no-margin-right ">
+			<label class="no-padding-bottom" style="font-weight: bold;" th:text="#{environment.logs.path.configuration}"></label>
+		</div>
+		<div class="row main borderPanel no-margin-left no-margin-right">
+			<div class="col-md-6 col-sm-6 col-xs-6">
+				<div class="form-group">
+					<label class="control-label" th:text="#{environment.logs.path}">Path</label>
+					<input id="podstoragepath" type="text" name="podstoragepath" class="form-control " />
+					<a id="linkurl" th:href="@{/}"></a>
+				</div>
+			</div>
+			<div class="col-md-2 col-sm-2 col-xs-2">
+					<td class="icon" style="white-space: nowrap">
+						<div class="grupo-iconos margin-top-24">
+							<!-- TAIL PLATFORM LOG-->
+							<span id="tailplatformlog" th:title="#{environment.logs.path.platformlogs.display}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="#{environment.logs.path.platformlogs.display}" onclick="EnvironmentController.tailPlatformLog()"><i class="icon-file margin-bottom-5 margin-top-4" style="font-size: 15px;" ></i></span>
+							<!-- DOWNLOAD PLATFORM LOG -->
+							<span id="downloadplatformlog" th:title="#{environment.logs.path.platformlogs.download}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="#{environment.logs.path.platformlogs.download}" onclick="EnvironmentController.downloadPlatformLog()"><i class="icon-download margin-bottom-5 margin-top-4" style="font-size: 15px; margin-right: 4px;"></i></span>
+							<!-- SEARCH LOG FILE -->
+						    <span th:title="#{environment.logs.path.platformlogs.reload}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{environment.logs.path.platformlogs.reload}" onclick="EnvironmentController.loadFileLogs()" > <i class="icon-reload margin-bottom-5 margin-top-4" style="font-size: 15px;" ></i></span>
+						</div>
+					</td>
+			</div>
+		</div>
+	</div>
+	<div id="logfilespanel" class="margin-top-20" style="display: none;">
+		<div class="row main pageCreateHeader no-margin-left padding-left-10 no-margin-right ">
+			<label class="no-padding-bottom" style="font-weight: bold;" th:text="#{environment.logs.files.title}"></label>
+		</div>
+		<div class="row main borderPanel no-margin-left no-margin-right" style="height: 200px; overflow-y: scroll;">
+			<table class="table table-hover" id="logfilestable" data-loaded="false">
+				<thead>
+					<tr class="cabecera-tabla" role="row">
+						<th class="titulo-columnas" th:text="#{environment.logs.files.file}">Log Files</th>
+						<th class="titulo-columnas" th:text="#{gen.options}">Options</th>
+					</tr>
+				</thead>
+				<tbody style="border-bottom: 1px solid #ddd;" th:remove="all-but-first">
+				</tbody>																
+			</table>
+		</div>
+	</div>
+</div>

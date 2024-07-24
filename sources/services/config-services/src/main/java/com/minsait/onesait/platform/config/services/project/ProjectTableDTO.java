@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -30,8 +30,11 @@ public class ProjectTableDTO {
 	private ProjectType type;
 	private String identification;
 	private String description;
+	private Object webProject;
+	private String realm;
 	private User user;
 	private Date createdAt;
 	private Date updatedAt;
 	private byte[] image;
+	private Object resources;
 }

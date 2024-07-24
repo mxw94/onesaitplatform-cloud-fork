@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,20 +14,25 @@
  */
 package com.minsait.onesait.platform.config.dto;
 
-
+import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 
 import lombok.Data;
 
 @Data
 public class ProjectUserAccess {
-	
+
 	private String entity_id;
 	private ResourceAccessType accessType;
-	
+
 	public ProjectUserAccess(String entity_id, ResourceAccessType accessType) {
 		this.entity_id = entity_id;
 		this.accessType = accessType;
+	}
+
+	public ProjectUserAccess(ProjectResourceAccess pra) {
+		this.entity_id = pra.getResource().getId();
+		this.accessType = pra.getAccess();
 	}
 
 }

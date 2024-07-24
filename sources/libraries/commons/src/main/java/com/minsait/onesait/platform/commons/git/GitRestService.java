@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -31,7 +31,7 @@ public abstract class GitRestService {
 	protected static final String GIT_CURRENT_USER = "/user";
 	protected static final String EMAIL_STR = "email";
 	protected static final RestTemplate restTemplate = new RestTemplate(
-			SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+			SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	public abstract ResponseEntity<JsonNode> sendHttp(String url, HttpMethod httpMethod, String body, String token)
 			throws URISyntaxException;

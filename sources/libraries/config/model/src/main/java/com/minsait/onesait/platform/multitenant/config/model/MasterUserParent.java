@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,23 +16,21 @@ package com.minsait.onesait.platform.multitenant.config.model;
 
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Convert;
-import javax.persistence.Id;
-import javax.persistence.Lob;
-import javax.persistence.MappedSuperclass;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import com.minsait.onesait.platform.config.converters.JPAHAS256ConverterCustom;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -73,7 +71,7 @@ public class MasterUserParent extends AuditableEntity {
 
 	@Column(name = "EMAIL", length = 255, nullable = false)
 	@NotNull
-	@javax.validation.constraints.Pattern(regexp = "^[-A-Za-z0-9~!$%^&*\\._=+}{\\'?]+(\\.[-a-z0-9~!$%^&*_=+}{\\'?]+)*@([a-z0-9_][-a-z0-9_]*(\\.[-a-z0-9_]+)*\\.([a-z]+)|([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}))(:[0-9]{1,5})?$", message = "user.create.empty.email")
+	@jakarta.validation.constraints.Pattern(regexp = "^[-A-Za-z0-9~!$%^&*\\._=+}{\\'?]+(\\.[-a-z0-9~!$%^&*_=+}{\\'?]+)*@([a-z0-9_][-a-z0-9_]*(\\.[-a-z0-9_]+)*\\.([a-z]+)|([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}))(:[0-9]{1,5})?$", message = "user.create.empty.email")
 	@Getter
 	@Setter
 	private String email;
@@ -87,13 +85,13 @@ public class MasterUserParent extends AuditableEntity {
 
 	@Column(name = "EXTRA_FIELDS", nullable = true)
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String extraFields;
 
-	@Column(name = "ACTIVE", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ACTIVE", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@NotNull
 	@Getter
 	@Setter

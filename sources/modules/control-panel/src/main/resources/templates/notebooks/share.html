@@ -35,6 +35,9 @@
 		
 		<!-- PLUGINS STYLE SHEETS -->
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}"/>
+		<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}" />
+		<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css}" />
+		
 		
 		<!-- Funciones AJAX -->
 		<script th:inline="javascript">
@@ -101,6 +104,41 @@
 					window.location.href = url;
 				}
 			}
+			function addListenerToUsersSearch(){
+				$('#users').closest('div').find('input').off().on('keydown',function(event){
+					if (event.keyCode === 13) {
+						searchUsers(event.target.value);
+					}
+				})
+				
+			}
+	
+			function searchUsers(value) {
+			     var apiFilterURL = '/controlpanel/users/custom/filter/username/';
+				 var userIdNotebook = [[${notebookUser}]];
+			    $.ajax({
+			        url: apiFilterURL,
+			        type: 'POST',
+			        data: {
+			            type: "NOTEBOOK",
+			            id: "",
+			            filter: value,
+			            userId: userIdNotebook
+			        },
+			        dataType: 'json',
+			        success: function(r) {
+		            $('#users').empty();
+		            $.each(r, function(index, u) {
+		                $('#users').append(`<option value="${u.userId}">${u.fullName}(${u.userId})</option>`);
+		            });
+		            $('#users').selectpicker('refresh');
+		            addListenerToUsersSearch();
+		        },
+			        error: function(jqXHR, textStatus, errorThrown) {
+			            console.error('Error:', textStatus, errorThrown);
+			        }
+			    });
+			}
 
 			function fileImportChange(jsonFile){
 				var reader = new FileReader();
@@ -144,14 +182,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -244,13 +282,15 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
 	<script th:src="@{/static/js/layout.js}"></script>
 	
 	<!-- PLUGINS -->
+	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}" ></script>
+	<script th:src="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker.min.js}" ></script>
 	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
 	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>	
 	<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}"></script>
@@ -277,8 +317,13 @@
 		
 	});
 	 
+	 var users = [[${users}]];
+	
 	// MAIN WHEN LOAD
 	$(window).on("load",function(){  
+		if(users.length == 0){
+		addListenerToUsersSearch();	
+		}
 		
 		// SHOW/HIDE DATATABLES COLUMN INIT 		
 		$('.dataTables_filter').append($('#dataTable-vis-toggle'));		

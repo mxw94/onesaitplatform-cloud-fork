@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,14 +16,14 @@ package com.minsait.onesait.platform.api.config;
 
 import java.util.Arrays;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
@@ -32,9 +32,10 @@ import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
 @Configuration
 @ConditionalOnBean(PlugableOauthAuthenticator.class)
-public class WebSecurityConfiguration extends WebSecurityConfigurerAdapter {
+public class WebSecurityConfiguration {
 	@Bean
-	public FilterRegistrationBean corsFilter(@Value("${onesaitplatform.secure.cors:*}") String allowedURLs) {
+	public FilterRegistrationBean<CorsFilter> corsFilterWeb(
+			@Value("${onesaitplatform.secure.cors:*}") String allowedURLs) {
 		final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 		final CorsConfiguration config = new CorsConfiguration();
 		config.setAllowCredentials(true);
@@ -42,15 +43,27 @@ public class WebSecurityConfiguration extends WebSecurityConfigurerAdapter {
 		config.addAllowedHeader("*");
 		config.addAllowedMethod("*");
 		source.registerCorsConfiguration("/**", config);
-		final FilterRegistrationBean bean = new FilterRegistrationBean(new CorsFilter(source));
+		final FilterRegistrationBean<CorsFilter> bean = new FilterRegistrationBean<>(new CorsFilter(source));
 		bean.setOrder(Ordered.HIGHEST_PRECEDENCE);
 		return bean;
 	}
 
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
-		http.cors().disable().authorizeRequests().anyRequest().permitAll();
-		http.headers().frameOptions().disable();
-		http.csrf().disable();
+	@Bean
+	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		http.headers(h -> {
+			h.frameOptions(f -> {
+				f.disable();
+			});
+		});
+		http.cors(c -> {
+			c.disable();
+		});
+		http.authorizeHttpRequests(a -> {
+			a.anyRequest().permitAll();
+		});
+		http.csrf(c -> {
+			c.disable();
+		});
+		return http.build();
 	}
 }

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,23 +19,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.Basic;
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.Lob;
-import javax.persistence.ManyToMany;
-import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
-
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -45,11 +30,27 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Basic;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "PROJECT")
 @Configurable
 public class Project extends ProjectParent implements Versionable<Project> {
@@ -60,22 +61,22 @@ public class Project extends ProjectParent implements Versionable<Project> {
 		ENGINE, THINGS, INTELLIGENCE
 	}
 
-	@Fetch(FetchMode.JOIN)
+//	@Fetch(FetchMode.JOIN)
 	@ManyToMany(mappedBy = "projects", fetch = FetchType.EAGER)
 	@Getter
 	@Setter
 	private Set<User> users = new HashSet<>();
 
-	@Column(name = "TYPE")
+	@Column(name = "TYPE", columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
 	@Getter
 	@Setter
 	private ProjectType type;
-	
+
 	@Basic(fetch = FetchType.EAGER)
-	@Column(name = "IMAGE", length = 100000)
+	@Column(name = "IMAGE", length = 255)
 	@Lob
-	@Type(type = "org.hibernate.type.BinaryType")
+//	@JdbcTypeCode(SqlTypes.BINARY)
 	@Getter
 	@Setter
 	private byte[] image;

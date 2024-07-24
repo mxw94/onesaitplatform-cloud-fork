@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.config.repository;
 import java.util.Collection;
 import java.util.List;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -50,11 +50,11 @@ public interface NotebookRepository extends JpaRepository<Notebook, String> {
 	Notebook findByIdzep(String idzep);
 
 	@Query("SELECT new com.minsait.onesait.platform.config.dto.NotebookForList(o.id, o.identification, o.idzep, o.user, o.isPublic, 'null') "
-			+ "FROM Notebook AS o ")
+			+ "FROM Notebook AS o ORDER BY o.identification ASC")
 	List<NotebookForList> findAllNotebookList();
 	
 	@Query("SELECT new com.minsait.onesait.platform.config.dto.NotebookForListExt(o.id, o.identification, o.idzep, o.user, o.isPublic, 'null', o.createdAt, o.updatedAt) "
-			+ "FROM Notebook AS o ")
+			+ "FROM Notebook AS o ORDER BY o.identification ASC")
 	List<NotebookForListExt> findAllNotebookListExt();
 	
 	@Query("SELECT new com.minsait.onesait.platform.config.dto.NotebookForListExt(o.id, o.identification, o.idzep, o.user, o.isPublic, 'null', o.createdAt, o.updatedAt) "

@@ -110,14 +110,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 
@@ -206,60 +206,17 @@
 								<span class="separator"></span>
 								<div class="pull-right btn-group" id="divcreate" style="margin-left:30px;">
 									<button
-										sec:authorize="!@securityService.hasAnyRole('ROLE_USER') and  !@securityService.hasAnyRole('ROLE_PARTNER') and  !@securityService.hasAnyRole('ROLE_OPERATIONS') and  !@securityService.hasAnyRole('ROLE_DATAVIEWER') "
+										sec:authorize="!@securityService.hasAnyRole('ROLE_USER')"
 										type="button" class="btn btn-primary button-plus-create"
 										id="btn-report-create"><a><i class="icon-new"
 												style="color:white;"></i></a></button>
 								</div>
 							</div>
-							<!--<div class="actions margin-right-20">
-									<div class="btn-group">										
-										<button sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" id="search-toggle" type="button" class="btn btn-circle btn-outline blue" onclick="$('#searchFilter').toggleClass('hide')"><span th:text="#{gen.search}"> Search </span></button>																												
-										<button sec:authorize="!@securityService.hasAnyRole('ROLE_USER') and  !@securityService.hasAnyRole('ROLE_PARTNER') and  !@securityService.hasAnyRole('ROLE_OPERATIONS') and  !@securityService.hasAnyRole('ROLE_DATAVIEWER') " type="button" class="btn btn-circle btn-outline btn-primary" id="btn-report-create"><span th:text="#{gen.create}">New </span></button>
-									</div>										
-								</div>-->
 						</div><!-- // TITTLE CONTENT -->
 
 						<!-- BODY CONTENT -->
 						<div class="portlet-body" style="display: block; height: auto;">
 							<div class="row main">
-								<!-- SEARCH -->
-								<!--<div id="searchFilter"  class="col-md-12 hide">
-										<form id="form_dashboard" class="" role="form" method="get">								
-											<div class="form-body " style="border-bottom: 1px solid #eef1f5;">
-												<div class="row">
-													<div class="col-md-4 col-xs-12">
-														<div class="form-group">															
-															<div class="input-group">
-																<span class="input-group-addon">
-																	<i class="fa fa-tag font-grey-mint"></i>
-																</span>															
-																<input id="identification" th:placeholder="#{gen.name}" name="name" class="form-control" type="text" maxlength="50" value=""/>
-															</div>
-														</div>
-													</div>
-													
-													<div sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" class="col-md-4 col-xs-12">
-														<div class="form-group">															
-															<div class="input-group">
-																<select style="width: 180%; " id="search-list-reports-owner" class="selectpicker form-control" data-size="50" data-live-search="true" data-width="100%">
-																	<option value="" text="Select owner" > Select owner...</option>
-																	<option th:each="owner :${owners}" th:value="${owner}" th:text="${owner}" ></option>
-																</select>
-															</div>
-														</div>
-													</div>
-													 
-													<div class="col-md-4 col-xs-12">
-														<div class="btn-group">
-															<button type="button" id="btn-report-search" name="btn-report-search" th:title="#{gen.search}" th:value="#{dashboard_search_button_form}" value="Search" class="btn btn-sm btn-circle btn-outline blue" th:text="#{gen.search}">Search </button>
-															<button type="button" id="btn-report-refresh" name="btn-report-refresh" value="Reset" class="btn btn-sm btn-circle btn-outline blue" title="Reset"><i class="la la-refresh"></i>&nbsp;</button>													
-														</div>
-													</div>
-												</div>
-											</div>												
-										<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" /></form>								
-									</div>-->
 								<!-- // SEARCH -->
 
 								<!-- REPORT LIST -->
@@ -271,14 +228,6 @@
 											<table id="reports" class="table table-hover table-striped" dt:table="true"
 												dt:paginationtype="full" dt:filterClearSelector="#filterClearButton">
 												<thead>
-													<!--<tr class="cabecera-tabla">
-															<th class="titulo-columnas" > <span id="namefilter" > </span></th>
-															<th class="titulo-columnas" >  </th>
-															<th class="titulo-columnas" > <span id="ownerfilter" > </span>  </th>
-															<th class="titulo-columnas" >  </th>
-															<th class="titulo-columnas" >  </th>	
-															<th class="titulo-columnas" >  </th>
-														</tr>-->
 													<tr class="cabecera-tabla">
 														<th class="titulo-columnas" th:text="#{gen.name}">Name</th>
 														<th class="titulo-columnas" th:text="#{gen.description}">
@@ -569,7 +518,7 @@
 	</div><!-- // MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 	<style>
 		.modal-xl {
 			width: 100% !important;

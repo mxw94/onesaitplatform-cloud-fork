@@ -1,0 +1,1756 @@
+{
+	"info": {
+		"_postman_id": "5176769c-c600-4d5f-a380-cf00a2fc1321",
+		"name": "Internationalizations",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/List of Internationalizations",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/List of Internationalizations Names",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/names/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"names",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Internationalization",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"internationalizationId\", responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"identification\": \"i18nPostman\",\r\n  \"description\": \"i18nPostman\",\r\n  \"jsoni18n\": \"{\\\"languages\\\":{\\\"AN\\\":{\\\"_comment\\\":\\\"Example JSON\\\",\\\"_internationalizationTitle\\\":\\\"Temperatura\\\",\\\"_gadgetTitle\\\":\\\"Máximas\\\"}},\\\"default\\\":\\\"AN\\\"}\",\r\n  \"public\": true\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Internationalization Private",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.collectionVariables.set(\"internationalizationIdPrivate\", responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"identification\": \"i18nPostmanPrivate\",\r\n  \"description\": \"i18nPostmanPrivate\",\r\n  \"jsoni18n\": \"{\\\"languages\\\":{\\\"AN\\\":{\\\"_comment\\\":\\\"Example JSON\\\",\\\"_internationalizationTitle\\\":\\\"Temperatura\\\",\\\"_gadgetTitle\\\":\\\"Máximas\\\"}},\\\"default\\\":\\\"AN\\\"}\",\r\n  \"public\": false\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Internationalization - Duplicate Error (409)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"identification\": \"i18nPostman\",\r\n  \"description\": \"i18nPostman\",\r\n  \"jsoni18n\": \"{\\\"languages\\\":{\\\"AN\\\":{\\\"_comment\\\":\\\"Example JSON\\\",\\\"_internationalizationTitle\\\":\\\"Temperatura\\\",\\\"_gadgetTitle\\\":\\\"Máximas\\\"}},\\\"default\\\":\\\"AN\\\"}\",\r\n  \"public\": true\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Internationalization - Format Error (400)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"identification\": \"i18nPostmanTest\",\r\n  \"description\": \"i18nPostman\",\r\n  \"jsoni18n\": \"{\\\"languages\\\":{\\\"AN\\\":{\\\"_comment\\\":\\\"Example JSON\\\",\\\"_internationalizationTitle\\\":\\\"Temperatura\\\",\\\"_gadgetTitle\\\":\\\"Máximas\\\"},\\\"default\\\":\\\"AN\\\"}\",\r\n  \"public\": true\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Internationalization by identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostman/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostman",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Internationalization by identification - Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanTest/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanTest",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Internationalization by identification - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanPrivate/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanPrivate",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Internationalization by id",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/{{internationalizationId}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"{{internationalizationId}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Internationalization by id - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/{{internationalizationIdPrivate}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"{{internationalizationIdPrivate}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Clone Internationalization by Identification",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/clone?id=i18nPostman&newName=i18nPostmanClone",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"clone"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "i18nPostman"
+						},
+						{
+							"key": "newName",
+							"value": "i18nPostmanClone"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Clone Internationalization by Identification - Duplicate Error (409)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/clone?id=i18nPostman&newName=i18nPostmanClone",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"clone"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "i18nPostman"
+						},
+						{
+							"key": "newName",
+							"value": "i18nPostmanClone"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Clone Internationalization by Identification - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/clone?id=i18nPostmanNotFound&newName=i18nPostmanCloneNew",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"clone"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "i18nPostmanNotFound"
+						},
+						{
+							"key": "newName",
+							"value": "i18nPostmanCloneNew"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Clone Internationalization by Identification - Not Auth Error (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/clone?id=i18nPostmanPrivate&newName=i18nPostmanCloneNewPrivate",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"clone"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "i18nPostmanPrivate"
+						},
+						{
+							"key": "newName",
+							"value": "i18nPostmanCloneNewPrivate"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Clone Internationalization by Id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/clone?id={{internationalizationId}}&newName=i18nPostmanCloneId",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"clone"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "{{internationalizationId}}"
+						},
+						{
+							"key": "newName",
+							"value": "i18nPostmanCloneId"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Clone Internationalization by Id - Duplicate Error (409)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/clone?id={{internationalizationId}}&newName=i18nPostmanCloneId",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"clone"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "{{internationalizationId}}"
+						},
+						{
+							"key": "newName",
+							"value": "i18nPostmanCloneId"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Clone Internationalization by Id - Not Auth Error (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/clone?id={{internationalizationIdPrivate}}&newName=i18nPostmanCloneIdPrivate",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"clone"
+					],
+					"query": [
+						{
+							"key": "id",
+							"value": "{{internationalizationIdPrivate}}"
+						},
+						{
+							"key": "newName",
+							"value": "i18nPostmanCloneIdPrivate"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/List of Langs in an Internationalization",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostman/lang/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostman",
+						"lang",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/List of Langs in an Internationalization - Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanNotFound/lang/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanNotFound",
+						"lang",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/List of Langs in an Internationalization - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanPrivate/lang/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanPrivate",
+						"lang",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization by Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/jsoni18n/i18nPostman/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"jsoni18n",
+						"i18nPostman",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization by Identification - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/jsoni18n/i18nPostmanPrivate/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"jsoni18n",
+						"i18nPostmanPrivate",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization by Id",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/jsoni18n/{{internationalizationId}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"jsoni18n",
+						"{{internationalizationId}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization by Id - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/jsoni18n/{{internationalizationIdPrivate}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"jsoni18n",
+						"{{internationalizationIdPrivate}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization - Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/jsoni18n/i18nPostmanNOTFOUND/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"jsoni18n",
+						"i18nPostmanNOTFOUND",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization Forms Format by Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/forms/i18nPostman/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"forms",
+						"i18nPostman",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization Forms Format by Identification - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/forms/i18nPostmanPrivate/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"forms",
+						"i18nPostmanPrivate",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization Forms Format by Id",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/forms/{{internationalizationId}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"forms",
+						"{{internationalizationId}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization Forms Format by Id - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/forms/{{internationalizationIdPrivate}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"forms",
+						"{{internationalizationIdPrivate}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n from Internationalization by Identification Forms Format - Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/jsoni18n/i18nPostmanNOTFOUND/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"jsoni18n",
+						"i18nPostmanNOTFOUND",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n Keys Values",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostman/{keys}?keys=_comment&keys=_internationalizationTitle&keys=_gadgetTitle",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostman",
+						"{keys}"
+					],
+					"query": [
+						{
+							"key": "keys",
+							"value": "_comment"
+						},
+						{
+							"key": "keys",
+							"value": "_internationalizationTitle"
+						},
+						{
+							"key": "keys",
+							"value": "_gadgetTitle"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n Keys Values - Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanNOTFOUND/{keys}?keys=_comment&keys=_internationalizationTitle&keys=_gadgetTitle",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanNOTFOUND",
+						"{keys}"
+					],
+					"query": [
+						{
+							"key": "keys",
+							"value": "_comment"
+						},
+						{
+							"key": "keys",
+							"value": "_internationalizationTitle"
+						},
+						{
+							"key": "keys",
+							"value": "_gadgetTitle"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n Keys Values - Key Not Found",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostman/{keys}?keys=_commentNOTFOUND&keys=_internationalizationTitle&keys=_gadgetTitle",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostman",
+						"{keys}"
+					],
+					"query": [
+						{
+							"key": "keys",
+							"value": "_commentNOTFOUND"
+						},
+						{
+							"key": "keys",
+							"value": "_internationalizationTitle"
+						},
+						{
+							"key": "keys",
+							"value": "_gadgetTitle"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GEt i18n Keys Values - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanPrivate/{keys}?keys=_comment&keys=_internationalizationTitle&keys=_gadgetTitle",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanPrivate",
+						"{keys}"
+					],
+					"query": [
+						{
+							"key": "keys",
+							"value": "_comment"
+						},
+						{
+							"key": "keys",
+							"value": "_internationalizationTitle"
+						},
+						{
+							"key": "keys",
+							"value": "_gadgetTitle"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Update Internationalization i18n JSON by Identification",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"languages\":{\"AN\":{\"_comment\":\"Example JSON\",\"_internationalizationTitle\":\"Temperatura\",\"_gadgetTitle\":\"Máximas\",\"_newKey\":\"Nuevo valor\"}},\"default\":\"AN\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostman/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostman",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Update Internationalization i18n JSON by Id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"languages\":{\"AN\":{\"_comment\":\"Example JSON\",\"_internationalizationTitle\":\"Temperatura\",\"_gadgetTitle\":\"Máximas\",\"_newKey\":\"Nuevo valor\"}},\"default\":\"AN\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/{{internationalizationId}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"{{internationalizationId}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Internationalization by identification (Validate Update)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostman/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostman",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Update Internationalization i18n JSON - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"languages\":{\"AN\":{\"_comment\":\"Example JSON\",\"_internationalizationTitle\":\"Temperatura\",\"_gadgetTitle\":\"Máximas\"}},\"default\":\"AN\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanNOTFOUND/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanNOTFOUND",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Update Internationalization i18n JSON by Identification - Not Auth Error (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"languages\":{\"AN\":{\"_comment\":\"Example JSON\",\"_internationalizationTitle\":\"Temperatura\",\"_gadgetTitle\":\"Máximas\"}},\"default\":\"AN\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanPrivate/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanPrivate",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Update Internationalization i18n JSON by Id - Not Auth Error (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"languages\":{\"AN\":{\"_comment\":\"Example JSON\",\"_internationalizationTitle\":\"Temperatura\",\"_gadgetTitle\":\"Máximas\"}},\"default\":\"AN\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/{{internationalizationIdPrivate}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"{{internationalizationIdPrivate}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Delete Internationalization by identification",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanClone/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanClone",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Delete Internationalization by id",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/{{internationalizationId}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"{{internationalizationId}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Delete Internationalization by identification - Not Found Error (404)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanNotFound/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanNotFound",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Delete Internationalization by identification - Not Auth Error (403)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/i18nPostmanPrivate/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"i18nPostmanPrivate",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Delete Internationalization by id - Not Auth Error (403)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/{{internationalizationIdPrivate}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"{{internationalizationIdPrivate}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Delete Internationalization by id",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/internationalizations/{{internationalizationIdPrivate}}/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"internationalizations",
+						"{{internationalizationIdPrivate}}",
+						""
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "http://localhost:18000",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "5b1d8db08af14dceae4eacc4c6408a09",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "4a3ed41b1a154bc8845926aaf574c080",
+			"type": "string"
+		},
+		{
+			"key": "internationalizationId",
+			"value": ""
+		},
+		{
+			"key": "internationalizationIdPrivate",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

@@ -1,0 +1,461 @@
+{
+	"info": {
+		"_postman_id": "16625a32-040c-4fcf-98ad-f288a3791b70",
+		"name": "Dataflow",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/List of Pipelines",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/dataflows/pipelines?label=system%3AallPipelines&offset=0&limit=-1&orderBy=NAME&order=ASC&status=false",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"dataflows",
+						"pipelines"
+					],
+					"query": [
+						{
+							"key": "label",
+							"value": "system%3AallPipelines"
+						},
+						{
+							"key": "offset",
+							"value": "0"
+						},
+						{
+							"key": "limit",
+							"value": "-1"
+						},
+						{
+							"key": "orderBy",
+							"value": "NAME"
+						},
+						{
+							"key": "order",
+							"value": "ASC"
+						},
+						{
+							"key": "status",
+							"value": "false"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/List of Pipelines Status",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/dataflows/pipelines/status",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"dataflows",
+						"pipelines",
+						"status"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Client Platform For Dataflow",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(pm.request.body.raw);\r",
+							"pm.collectionVariables.set(\"digitalClientIdentification\", jsonData.identification);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"identification\": \"TEST-DClient-Dataflow-Postman\",\"description\": \"Cliente digital para pruebas Dataflow Postman\",\"ontologies\": {\"HelsinkiPopulation\": \"ALL\"},\"metadata\": \"pruebas postman\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/clientplatform",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"clientplatform"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Import Dataflow",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"pipelineConfig\" : {\r\n    \"schemaVersion\" : 6,\r\n    \"version\" : 19,\r\n    \"pipelineId\" : \"pipelinetc0134d8d-7f91-46ab-bcc5-9c59e5a5ff39\",\r\n    \"title\" : \"pipeline-test-api-postman\",\r\n    \"description\" : \"\",\r\n    \"uuid\" : \"dbca3a11-c950-4a17-b4b0-0525249beab8\",\r\n    \"configuration\" : [ {\r\n      \"name\" : \"executionMode\",\r\n      \"value\" : \"STANDALONE\"\r\n    }, {\r\n      \"name\" : \"edgeHttpUrl\",\r\n      \"value\" : \"http://localhost:18633\"\r\n    }, {\r\n      \"name\" : \"deliveryGuarantee\",\r\n      \"value\" : \"AT_LEAST_ONCE\"\r\n    }, {\r\n      \"name\" : \"testOriginStage\",\r\n      \"value\" : \"streamsets-datacollector-dev-lib::com_streamsets_pipeline_stage_devtest_rawdata_RawDataDSource::3\"\r\n    }, {\r\n      \"name\" : \"startEventStage\",\r\n      \"value\" : \"streamsets-datacollector-basic-lib::com_streamsets_pipeline_stage_destination_devnull_ToErrorNullDTarget::1\"\r\n    }, {\r\n      \"name\" : \"stopEventStage\",\r\n      \"value\" : \"streamsets-datacollector-basic-lib::com_streamsets_pipeline_stage_destination_devnull_ToErrorNullDTarget::1\"\r\n    }, {\r\n      \"name\" : \"shouldRetry\",\r\n      \"value\" : true\r\n    }, {\r\n      \"name\" : \"triggerInterval\",\r\n      \"value\" : 2000\r\n    }, {\r\n      \"name\" : \"retryAttempts\",\r\n      \"value\" : -1\r\n    }, {\r\n      \"name\" : \"ludicrousMode\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"ludicrousModeInputCount\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"advancedErrorHandling\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"notifyOnStates\",\r\n      \"value\" : [ \"RUN_ERROR\", \"STOPPED\", \"FINISHED\" ]\r\n    }, {\r\n      \"name\" : \"emailIDs\",\r\n      \"value\" : [ ]\r\n    }, {\r\n      \"name\" : \"constants\",\r\n      \"value\" : [ ]\r\n    }, {\r\n      \"name\" : \"badRecordsHandling\",\r\n      \"value\" : \"streamsets-datacollector-basic-lib::com_streamsets_pipeline_stage_destination_devnull_ToErrorNullDTarget::1\"\r\n    }, {\r\n      \"name\" : \"errorRecordPolicy\",\r\n      \"value\" : \"ORIGINAL_RECORD\"\r\n    }, {\r\n      \"name\" : \"statsAggregatorStage\",\r\n      \"value\" : \"streamsets-datacollector-basic-lib::com_streamsets_pipeline_stage_destination_devnull_StatsDpmDirectlyDTarget::1\"\r\n    }, {\r\n      \"name\" : \"workerCount\",\r\n      \"value\" : 0\r\n    }, {\r\n      \"name\" : \"clusterSlaveMemory\",\r\n      \"value\" : 2048\r\n    }, {\r\n      \"name\" : \"clusterSlaveJavaOpts\",\r\n      \"value\" : \"-XX:+UseConcMarkSweepGC -XX:+UseParNewGC -Dlog4j.debug\"\r\n    }, {\r\n      \"name\" : \"clusterLauncherEnv\",\r\n      \"value\" : [ ]\r\n    }, {\r\n      \"name\" : \"mesosDispatcherURL\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"logLevel\",\r\n      \"value\" : \"INFO\"\r\n    }, {\r\n      \"name\" : \"hdfsS3ConfDir\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"rateLimit\",\r\n      \"value\" : 0\r\n    }, {\r\n      \"name\" : \"maxRunners\",\r\n      \"value\" : 0\r\n    }, {\r\n      \"name\" : \"shouldCreateFailureSnapshot\",\r\n      \"value\" : true\r\n    }, {\r\n      \"name\" : \"runnerIdleTIme\",\r\n      \"value\" : 60\r\n    }, {\r\n      \"name\" : \"webhookConfigs\",\r\n      \"value\" : [ ]\r\n    }, {\r\n      \"name\" : \"sparkConfigs\",\r\n      \"value\" : [ ]\r\n    }, {\r\n      \"name\" : \"preprocessScript\",\r\n      \"value\" : \"/*\\nThe following script define a method\\nthat increments an integer by 1 \\nand registers it as a UDF with \\nthe SparkSession, which can be accessed\\nusing the variable named \\\"spark\\\":\\ndef inc(i: Integer): Integer = {\\n  i + 1\\n}\\nspark.udf.register (\\\"inc\\\", inc _)\\n\\n*/\"\r\n    }, {\r\n      \"name\" : \"clusterConfig.clusterType\",\r\n      \"value\" : \"LOCAL\"\r\n    }, {\r\n      \"name\" : \"clusterConfig.sparkMasterUrl\",\r\n      \"value\" : \"local[*]\"\r\n    }, {\r\n      \"name\" : \"clusterConfig.deployMode\",\r\n      \"value\" : \"CLIENT\"\r\n    }, {\r\n      \"name\" : \"clusterConfig.hadoopUserName\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"clusterConfig.sparkAppName\",\r\n      \"value\" : \"${pipeline:title()}\"\r\n    }, {\r\n      \"name\" : \"clusterConfig.stagingDir\",\r\n      \"value\" : \"/streamsets\"\r\n    }, {\r\n      \"name\" : \"clusterConfig.useYarnKerberosKeytab\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"clusterConfig.yarnKerberosKeytabSource\",\r\n      \"value\" : \"PROPERTIES_FILE\"\r\n    }, {\r\n      \"name\" : \"clusterConfig.yarnKerberosKeytab\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"clusterConfig.yarnKerberosKeytabBase64Bytes\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"clusterConfig.yarnKerberosPrincipal\",\r\n      \"value\" : \"name@DOMAIN\"\r\n    }, {\r\n      \"name\" : \"clusterConfig.callbackUrl\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"databricksConfig.baseUrl\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"databricksConfig.credentialType\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"databricksConfig.username\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"databricksConfig.password\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"databricksConfig.token\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"databricksConfig.provisionNewCluster\",\r\n      \"value\" : true\r\n    }, {\r\n      \"name\" : \"databricksConfig.clusterId\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"databricksConfig.clusterConfig\",\r\n      \"value\" : \"{\\n    \\\"num_workers\\\": 8,\\n    \\\"spark_version\\\": \\\"5.3.x-scala2.11\\\",\\n    \\\"node_type_id\\\": \\\"i3.xlarge\\\"\\n}\"\r\n    }, {\r\n      \"name\" : \"databricksConfig.terminateCluster\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"livyConfig.baseUrl\",\r\n      \"value\" : \"https://localhost:30443/gateway/default/livy/v1/\"\r\n    }, {\r\n      \"name\" : \"livyConfig.username\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"livyConfig.password\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.userRegion\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.userRegionCustom\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.accessKey\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.secretKey\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.s3StagingUri\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.provisionNewCluster\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.clusterId\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.clusterPrefix\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.terminateCluster\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.loggingEnabled\",\r\n      \"value\" : true\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.s3LogUri\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.enableEMRDebugging\",\r\n      \"value\" : true\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.serviceRole\",\r\n      \"value\" : \"EMR_DefaultRole\"\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.jobFlowRole\",\r\n      \"value\" : \"EMR_EC2_DefaultRole\"\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.visibleToAllUsers\",\r\n      \"value\" : true\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.ec2SubnetId\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.masterSecurityGroup\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.slaveSecurityGroup\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.instanceCount\",\r\n      \"value\" : 2\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.masterInstanceType\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.masterInstanceTypeCustom\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.slaveInstanceType\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"amazonEMRConfig.slaveInstanceTypeCustom\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.userRegion\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.userRegionCustom\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.useIAMRoles\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.accessKey\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.secretKey\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.s3StagingUri\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.provisionNewCluster\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.clusterId\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.emrVersion\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.clusterPrefix\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.terminateCluster\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.loggingEnabled\",\r\n      \"value\" : true\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.s3LogUri\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.serviceRole\",\r\n      \"value\" : \"EMR_DefaultRole\"\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.jobFlowRole\",\r\n      \"value\" : \"EMR_EC2_DefaultRole\"\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.visibleToAllUsers\",\r\n      \"value\" : true\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.ec2SubnetId\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.masterSecurityGroup\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.slaveSecurityGroup\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.serviceAccessSecurityGroup\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.instanceCount\",\r\n      \"value\" : 2\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.masterInstanceType\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.masterInstanceTypeCustom\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.slaveInstanceType\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"transformerEMRConfig.slaveInstanceTypeCustom\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudCredentialsConfig.projectId\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudCredentialsConfig.credentialsProvider\",\r\n      \"value\" : \"DEFAULT_PROVIDER\"\r\n    }, {\r\n      \"name\" : \"googleCloudCredentialsConfig.path\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudCredentialsConfig.credentialsFileContent\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.region\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.customRegion\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.gcsStagingUri\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.create\",\r\n      \"value\" : false\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.clusterPrefix\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.version\",\r\n      \"value\" : \"1.4-ubuntu18\"\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.masterType\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.workerType\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.networkType\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.network\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.subnet\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.tags\",\r\n      \"value\" : [ ]\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.workerCount\",\r\n      \"value\" : 2\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.clusterName\",\r\n      \"value\" : null\r\n    }, {\r\n      \"name\" : \"googleCloudConfig.terminate\",\r\n      \"value\" : null\r\n    } ],\r\n    \"uiInfo\" : {\r\n      \"displayMode\" : \"BASIC\",\r\n      \"previewConfig\" : {\r\n        \"previewSource\" : \"CONFIGURED_SOURCE\",\r\n        \"batchSize\" : 10,\r\n        \"timeout\" : 30000,\r\n        \"writeToDestinations\" : false,\r\n        \"executeLifecycleEvents\" : false,\r\n        \"showHeader\" : false,\r\n        \"showFieldType\" : true,\r\n        \"rememberMe\" : false\r\n      }\r\n    },\r\n    \"fragments\" : [ ],\r\n    \"stages\" : [ {\r\n      \"instanceName\" : \"OnesaitPlatformOrigin_01\",\r\n      \"library\" : \"onesaitplatform-streamsets\",\r\n      \"stageName\" : \"com_minsait_onesait_platform_streamsets_origin_OnesaitplatformDOrigin\",\r\n      \"stageVersion\" : \"2\",\r\n      \"configuration\" : [ {\r\n        \"name\" : \"stageDConfig.protocol\",\r\n        \"value\" : \"http\"\r\n      }, {\r\n        \"name\" : \"stageDConfig.host\",\r\n        \"value\" : \"iotbrokerservice\"\r\n      }, {\r\n        \"name\" : \"stageDConfig.port\",\r\n        \"value\" : 19000\r\n      }, {\r\n        \"name\" : \"stageDConfig.avoidSSL\",\r\n        \"value\" : false\r\n      }, {\r\n        \"name\" : \"stageDConfig.timeout\",\r\n        \"value\" : 5000\r\n      }, {\r\n        \"name\" : \"stageDConfig.token\",\r\n        \"value\" : \"dd54e2c14ed440f38b99d1d702e42c97\"\r\n      }, {\r\n        \"name\" : \"stageDConfig.device\",\r\n        \"value\" : \"TEST-DClient-Dataflow-Postman\"\r\n      }, {\r\n        \"name\" : \"stageDConfig.deviceId\",\r\n        \"value\" : \"TEST-DClient-Dataflow-Postman-ID\"\r\n      }, {\r\n        \"name\" : \"stageDConfig.ontology\",\r\n        \"value\" : \"HelsinkiPopulation\"\r\n      }, {\r\n        \"name\" : \"stageDConfig.proxyDConfig.useProxy\",\r\n        \"value\" : false\r\n      }, {\r\n        \"name\" : \"stageDConfig.proxyDConfig.proxyHost\",\r\n        \"value\" : null\r\n      }, {\r\n        \"name\" : \"stageDConfig.proxyDConfig.proxyPort\",\r\n        \"value\" : 80\r\n      }, {\r\n        \"name\" : \"stageDConfig.proxyDConfig.proxyUser\",\r\n        \"value\" : null\r\n      }, {\r\n        \"name\" : \"stageDConfig.proxyDConfig.proxyUserPassword\",\r\n        \"value\" : null\r\n      }, {\r\n        \"name\" : \"query\",\r\n        \"value\" : \"select * from HelsinkiPopulation offset ${offset} limit ${batch}\"\r\n      }, {\r\n        \"name\" : \"qTypeEnum\",\r\n        \"value\" : \"SQL\"\r\n      }, {\r\n        \"name\" : \"batch\",\r\n        \"value\" : 20\r\n      }, {\r\n        \"name\" : \"delay\",\r\n        \"value\" : 0\r\n      }, {\r\n        \"name\" : \"fTypeEnum\",\r\n        \"value\" : \"OFFSETNUMBER\"\r\n      }, {\r\n        \"name\" : \"startOffset\",\r\n        \"value\" : 0\r\n      }, {\r\n        \"name\" : \"offsetField\",\r\n        \"value\" : null\r\n      }, {\r\n        \"name\" : \"startOffsetField\",\r\n        \"value\" : null\r\n      }, {\r\n        \"name\" : \"stopOnComplete\",\r\n        \"value\" : false\r\n      }, {\r\n        \"name\" : \"delayOnNoResults\",\r\n        \"value\" : 10000\r\n      }, {\r\n        \"name\" : \"stageOnRecordError\",\r\n        \"value\" : \"TO_ERROR\"\r\n      } ],\r\n      \"uiInfo\" : {\r\n        \"yPos\" : 138,\r\n        \"stageType\" : \"SOURCE\",\r\n        \"icon\" : \"onesait_vector_from.png\",\r\n        \"description\" : \"\",\r\n        \"label\" : \"OnesaitPlatform Origin 1\",\r\n        \"xPos\" : 225,\r\n        \"displayMode\" : \"BASIC\"\r\n      },\r\n      \"inputLanes\" : [ ],\r\n      \"outputLanes\" : [ \"OnesaitPlatformOrigin_01OutputLane16994608805370\" ],\r\n      \"eventLanes\" : [ ],\r\n      \"services\" : [ ]\r\n    }, {\r\n      \"instanceName\" : \"Trash_01\",\r\n      \"library\" : \"streamsets-datacollector-basic-lib\",\r\n      \"stageName\" : \"com_streamsets_pipeline_stage_destination_devnull_NullDTarget\",\r\n      \"stageVersion\" : \"1\",\r\n      \"configuration\" : [ ],\r\n      \"uiInfo\" : {\r\n        \"yPos\" : 145,\r\n        \"stageType\" : \"TARGET\",\r\n        \"icon\" : \"trash.png\",\r\n        \"description\" : \"\",\r\n        \"label\" : \"Trash 1\",\r\n        \"xPos\" : 636\r\n      },\r\n      \"inputLanes\" : [ \"OnesaitPlatformOrigin_01OutputLane16994608805370\" ],\r\n      \"outputLanes\" : [ ],\r\n      \"eventLanes\" : [ ],\r\n      \"services\" : [ ]\r\n    } ],\r\n    \"errorStage\" : {\r\n      \"instanceName\" : \"errorStageStageInstance\",\r\n      \"library\" : \"streamsets-datacollector-basic-lib\",\r\n      \"stageName\" : \"com_streamsets_pipeline_stage_destination_devnull_ToErrorNullDTarget\",\r\n      \"stageVersion\" : \"1\",\r\n      \"configuration\" : [ ],\r\n      \"uiInfo\" : {\r\n        \"stageType\" : \"TARGET\",\r\n        \"label\" : \"Error -Discard\"\r\n      },\r\n      \"inputLanes\" : [ ],\r\n      \"outputLanes\" : [ ],\r\n      \"eventLanes\" : [ ],\r\n      \"services\" : [ ]\r\n    },\r\n    \"info\" : {\r\n      \"pipelineId\" : \"pipelinetc0134d8d-7f91-46ab-bcc5-9c59e5a5ff39\",\r\n      \"title\" : \"pipeline-test-api-postman\",\r\n      \"description\" : \"\",\r\n      \"created\" : 1699460816727,\r\n      \"lastModified\" : 1699461006340,\r\n      \"creator\" : \"admin\",\r\n      \"lastModifier\" : \"admin\",\r\n      \"lastRev\" : \"0\",\r\n      \"uuid\" : \"dbca3a11-c950-4a17-b4b0-0525249beab8\",\r\n      \"valid\" : true,\r\n      \"metadata\" : {\r\n        \"labels\" : [ ]\r\n      },\r\n      \"name\" : \"pipelinetc0134d8d-7f91-46ab-bcc5-9c59e5a5ff39\",\r\n      \"sdcVersion\" : \"3.18.1\",\r\n      \"sdcId\" : \"fdc9aa71-6be8-11ed-9905-955945e08eea\"\r\n    },\r\n    \"metadata\" : {\r\n      \"labels\" : [ ]\r\n    },\r\n    \"statsAggregatorStage\" : {\r\n      \"instanceName\" : \"statsAggregatorStageInstance\",\r\n      \"library\" : \"streamsets-datacollector-basic-lib\",\r\n      \"stageName\" : \"com_streamsets_pipeline_stage_destination_devnull_StatsDpmDirectlyDTarget\",\r\n      \"stageVersion\" : \"1\",\r\n      \"configuration\" : [ ],\r\n      \"uiInfo\" : {\r\n        \"stageType\" : \"TARGET\",\r\n        \"label\" : \"Stats Aggregator -Write Directly to Control Hub - statistics are not aggregated across Data Collectors\"\r\n      },\r\n      \"inputLanes\" : [ ],\r\n      \"outputLanes\" : [ ],\r\n      \"eventLanes\" : [ ],\r\n      \"services\" : [ ]\r\n    },\r\n    \"startEventStages\" : [ {\r\n      \"instanceName\" : \"Discard_StartEventStage\",\r\n      \"library\" : \"streamsets-datacollector-basic-lib\",\r\n      \"stageName\" : \"com_streamsets_pipeline_stage_destination_devnull_ToErrorNullDTarget\",\r\n      \"stageVersion\" : \"1\",\r\n      \"configuration\" : [ ],\r\n      \"uiInfo\" : {\r\n        \"yPos\" : 50,\r\n        \"stageType\" : \"TARGET\",\r\n        \"icon\" : \"\",\r\n        \"description\" : \"\",\r\n        \"label\" : \"Start Event - Discard\",\r\n        \"xPos\" : 443\r\n      },\r\n      \"inputLanes\" : [ ],\r\n      \"outputLanes\" : [ ],\r\n      \"eventLanes\" : [ ],\r\n      \"services\" : [ ]\r\n    } ],\r\n    \"stopEventStages\" : [ {\r\n      \"instanceName\" : \"Discard_StopEventStage\",\r\n      \"library\" : \"streamsets-datacollector-basic-lib\",\r\n      \"stageName\" : \"com_streamsets_pipeline_stage_destination_devnull_ToErrorNullDTarget\",\r\n      \"stageVersion\" : \"1\",\r\n      \"configuration\" : [ ],\r\n      \"uiInfo\" : {\r\n        \"yPos\" : 50,\r\n        \"stageType\" : \"TARGET\",\r\n        \"icon\" : \"\",\r\n        \"description\" : \"\",\r\n        \"label\" : \"Stop Event - Discard\",\r\n        \"xPos\" : 443\r\n      },\r\n      \"inputLanes\" : [ ],\r\n      \"outputLanes\" : [ ],\r\n      \"eventLanes\" : [ ],\r\n      \"services\" : [ ]\r\n    } ],\r\n    \"testOriginStage\" : {\r\n      \"instanceName\" : \"com_streamsets_pipeline_stage_devtest_rawdata_RawDataDSource_TestOriginStage\",\r\n      \"library\" : \"streamsets-datacollector-dev-lib\",\r\n      \"stageName\" : \"com_streamsets_pipeline_stage_devtest_rawdata_RawDataDSource\",\r\n      \"stageVersion\" : \"3\",\r\n      \"configuration\" : [ {\r\n        \"name\" : \"rawData\",\r\n        \"value\" : \"{\\n  \\\"f1\\\": \\\"abc\\\",\\n  \\\"f2\\\": \\\"xyz\\\",\\n  \\\"f3\\\": \\\"lmn\\\"\\n}\"\r\n      }, {\r\n        \"name\" : \"stopAfterFirstBatch\",\r\n        \"value\" : false\r\n      }, {\r\n        \"name\" : \"eventData\",\r\n        \"value\" : null\r\n      }, {\r\n        \"name\" : \"stageOnRecordError\",\r\n        \"value\" : \"TO_ERROR\"\r\n      } ],\r\n      \"uiInfo\" : {\r\n        \"stageType\" : \"SOURCE\",\r\n        \"label\" : \"Test Origin - Dev Raw Data Source\"\r\n      },\r\n      \"inputLanes\" : [ ],\r\n      \"outputLanes\" : [ \"com_streamsets_pipeline_stage_devtest_rawdata_RawDataDSource_TestOriginStageOutputLane1\" ],\r\n      \"eventLanes\" : [ ],\r\n      \"services\" : [ {\r\n        \"service\" : \"com.streamsets.pipeline.api.service.dataformats.DataFormatParserService\",\r\n        \"serviceVersion\" : 2,\r\n        \"configuration\" : [ {\r\n          \"name\" : \"displayFormats\",\r\n          \"value\" : \"DELIMITED,JSON,LOG,SDC_JSON,TEXT,XML\"\r\n        }, {\r\n          \"name\" : \"dataFormat\",\r\n          \"value\" : \"JSON\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.compression\",\r\n          \"value\" : \"NONE\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.filePatternInArchive\",\r\n          \"value\" : \"*\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.charset\",\r\n          \"value\" : \"UTF-8\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.removeCtrlChars\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.textMaxLineLen\",\r\n          \"value\" : 1024\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.useCustomDelimiter\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.customDelimiter\",\r\n          \"value\" : \"\\\\r\\\\n\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.includeCustomDelimiterInTheText\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.jsonContent\",\r\n          \"value\" : \"MULTIPLE_OBJECTS\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.jsonMaxObjectLen\",\r\n          \"value\" : 4096\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvFileFormat\",\r\n          \"value\" : \"CSV\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvHeader\",\r\n          \"value\" : \"NO_HEADER\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvAllowExtraColumns\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvExtraColumnPrefix\",\r\n          \"value\" : \"_extra_\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvMaxObjectLen\",\r\n          \"value\" : 1024\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvCustomDelimiter\",\r\n          \"value\" : \"|\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.multiCharacterFieldDelimiter\",\r\n          \"value\" : \"||\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.multiCharacterLineDelimiter\",\r\n          \"value\" : \"${str:unescapeJava('\\\\\\\\n')}\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvCustomEscape\",\r\n          \"value\" : \"\\\\\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvCustomQuote\",\r\n          \"value\" : \"\\\"\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvEnableComments\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvCommentMarker\",\r\n          \"value\" : \"#\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvIgnoreEmptyLines\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvRecordType\",\r\n          \"value\" : \"LIST_MAP\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.csvSkipStartLines\",\r\n          \"value\" : 0\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.parseNull\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.nullConstant\",\r\n          \"value\" : \"\\\\\\\\N\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.xmlRecordElement\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.preserveRootElement\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.includeFieldXpathAttributes\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.xPathNamespaceContext\",\r\n          \"value\" : [ ]\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.outputFieldAttributes\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.xmlMaxObjectLen\",\r\n          \"value\" : 4096\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.logMode\",\r\n          \"value\" : \"COMMON_LOG_FORMAT\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.logMaxObjectLen\",\r\n          \"value\" : 1024\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.retainOriginalLine\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.customLogFormat\",\r\n          \"value\" : \"%h %l %u %t \\\"%r\\\" %>s %b\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.regex\",\r\n          \"value\" : \"^(\\\\S+) (\\\\S+) (\\\\S+) \\\\[([\\\\w:/]+\\\\s[+\\\\-]\\\\d{4})\\\\] \\\"(\\\\S+) (\\\\S+) (\\\\S+)\\\" (\\\\d{3}) (\\\\d+)\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.fieldPathsToGroupName\",\r\n          \"value\" : [ {\r\n            \"fieldPath\" : \"/\",\r\n            \"group\" : 1\r\n          } ]\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.grokPatternDefinition\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.grokPattern\",\r\n          \"value\" : \"%{COMMONAPACHELOG}\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.onParseError\",\r\n          \"value\" : \"ERROR\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.maxStackTraceLines\",\r\n          \"value\" : 50\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.enableLog4jCustomLogFormat\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.log4jCustomLogFormat\",\r\n          \"value\" : \"%r [%t] %-5p %c %x - %m%n\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.avroSchemaSource\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.avroSchema\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.schemaRegistryUrls\",\r\n          \"value\" : [ ]\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.basicAuth\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.schemaLookupMode\",\r\n          \"value\" : \"SUBJECT\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.subject\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.schemaId\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.avroSkipUnionIndex\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.protoDescriptorFile\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.messageType\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.isDelimited\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.binaryMaxObjectLen\",\r\n          \"value\" : 1024\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.datagramMode\",\r\n          \"value\" : \"SYSLOG\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.typesDbPath\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.convertTime\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.excludeInterval\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.authFilePath\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.netflowOutputValuesMode\",\r\n          \"value\" : \"RAW_AND_INTERPRETED\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.maxTemplateCacheSize\",\r\n          \"value\" : -1\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.templateCacheTimeoutMs\",\r\n          \"value\" : -1\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.netflowOutputValuesModeDatagram\",\r\n          \"value\" : \"RAW_AND_INTERPRETED\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.maxTemplateCacheSizeDatagram\",\r\n          \"value\" : -1\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.templateCacheTimeoutMsDatagram\",\r\n          \"value\" : -1\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.wholeFileMaxObjectLen\",\r\n          \"value\" : 8192\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.rateLimit\",\r\n          \"value\" : \"-1\"\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.verifyChecksum\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.excelHeader\",\r\n          \"value\" : null\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.excelSkipCellsWithNoHeader\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.excelReadAllSheets\",\r\n          \"value\" : false\r\n        }, {\r\n          \"name\" : \"dataFormatConfig.excelSheetNames\",\r\n          \"value\" : [ ]\r\n        } ]\r\n      } ]\r\n    },\r\n    \"valid\" : true,\r\n    \"issues\" : {\r\n      \"pipelineIssues\" : [ ],\r\n      \"stageIssues\" : { },\r\n      \"issueCount\" : 0\r\n    },\r\n    \"previewable\" : true\r\n  },\r\n  \"pipelineRules\" : {\r\n    \"schemaVersion\" : 3,\r\n    \"version\" : 2,\r\n    \"metricsRuleDefinitions\" : [ {\r\n      \"id\" : \"badRecordsAlertID\",\r\n      \"alertText\" : \"High incidence of Error Records\",\r\n      \"metricId\" : \"pipeline.batchErrorRecords.counter\",\r\n      \"metricType\" : \"COUNTER\",\r\n      \"metricElement\" : \"COUNTER_COUNT\",\r\n      \"condition\" : \"${value() > 100}\",\r\n      \"sendEmail\" : false,\r\n      \"enabled\" : false,\r\n      \"timestamp\" : 1699460816732,\r\n      \"valid\" : true\r\n    }, {\r\n      \"id\" : \"stageErrorAlertID\",\r\n      \"alertText\" : \"High incidence of Stage Errors\",\r\n      \"metricId\" : \"pipeline.batchErrorMessages.counter\",\r\n      \"metricType\" : \"COUNTER\",\r\n      \"metricElement\" : \"COUNTER_COUNT\",\r\n      \"condition\" : \"${value() > 100}\",\r\n      \"sendEmail\" : false,\r\n      \"enabled\" : false,\r\n      \"timestamp\" : 1699460816732,\r\n      \"valid\" : true\r\n    }, {\r\n      \"id\" : \"idleGaugeID\",\r\n      \"alertText\" : \"Pipeline is Idle\",\r\n      \"metricId\" : \"RuntimeStatsGauge.gauge\",\r\n      \"metricType\" : \"GAUGE\",\r\n      \"metricElement\" : \"TIME_OF_LAST_RECEIVED_RECORD\",\r\n      \"condition\" : \"${time:now() - value() > 120000}\",\r\n      \"sendEmail\" : false,\r\n      \"enabled\" : false,\r\n      \"timestamp\" : 1699460816732,\r\n      \"valid\" : true\r\n    }, {\r\n      \"id\" : \"batchTimeAlertID\",\r\n      \"alertText\" : \"Batch taking more time to process\",\r\n      \"metricId\" : \"RuntimeStatsGauge.gauge\",\r\n      \"metricType\" : \"GAUGE\",\r\n      \"metricElement\" : \"CURRENT_BATCH_AGE\",\r\n      \"condition\" : \"${value() > 200}\",\r\n      \"sendEmail\" : false,\r\n      \"enabled\" : false,\r\n      \"timestamp\" : 1699460816732,\r\n      \"valid\" : true\r\n    } ],\r\n    \"dataRuleDefinitions\" : [ ],\r\n    \"driftRuleDefinitions\" : [ ],\r\n    \"uuid\" : \"e28f68c1-71ad-4738-87b3-f7902fbe986c\",\r\n    \"configuration\" : [ {\r\n      \"name\" : \"emailIDs\",\r\n      \"value\" : [ ]\r\n    }, {\r\n      \"name\" : \"webhookConfigs\",\r\n      \"value\" : [ ]\r\n    } ],\r\n    \"ruleIssues\" : [ ],\r\n    \"configIssues\" : [ ]\r\n  },\r\n  \"libraryDefinitions\" : null\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/dataflows/pipelines/pipeline-test-api-postman/import",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"dataflows",
+						"pipelines",
+						"pipeline-test-api-postman",
+						"import"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Pipeline by Identification",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(responseBody);\r",
+							"pm.collectionVariables.set(\"dataflowId\", jsonData.id);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Accept",
+						"value": "*/*",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/dataflows/pipelines/pipeline-test-api-postman",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"dataflows",
+						"pipelines",
+						"pipeline-test-api-postman"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Pipeline by Id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Accept",
+						"value": "*/*",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/dataflows/pipelines/{{dataflowId}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"dataflows",
+						"pipelines",
+						"{{dataflowId}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Pipeline Configuration by Identification",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Accept",
+						"value": "*/*",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/dataflows/pipelines/pipeline-test-api-postman/configuration",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"dataflows",
+						"pipelines",
+						"pipeline-test-api-postman",
+						"configuration"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Import Dataflow Data",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/dataflows/pipelines/pipeline-test-api-postman/importData",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"dataflows",
+						"pipelines",
+						"pipeline-test-api-postman",
+						"importData"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "https://ultimate.onesaitplatform.com/",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		}
+	]
+}

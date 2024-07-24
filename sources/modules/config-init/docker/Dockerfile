@@ -1,4 +1,4 @@
-FROM onesaitplatform/baseimage:latest-17
+FROM onesaitplatform/baseimage:latest-17-319
 
 # Metadata
 LABEL module.maintainer="onesaitplatform@indra.es" \
@@ -46,7 +46,6 @@ ENV JAVA_OPTS="$JAVA_OPTS -Xms1G -Xmx3G" \
     CONFIGDBUSER=root \
     CONFIGDBPASS=changeIt! \
 	CONFIGDB_DRIVER=com.mysql.cj.jdbc.Driver \
-	CONFIGDB_DIALECT=org.hibernate.dialect.MySQL5InnoDBDialect \
     JDBCPROTOCOL="jdbc:mysql:" \
     DBADDPROPS="" \
     ELASTICDBHOST=elasticdb \

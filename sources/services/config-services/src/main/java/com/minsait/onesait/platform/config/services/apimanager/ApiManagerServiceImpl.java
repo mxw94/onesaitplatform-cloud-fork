@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,20 +17,21 @@ package com.minsait.onesait.platform.config.services.apimanager;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import javax.transaction.Transactional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -50,6 +51,7 @@ import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserApi;
 import com.minsait.onesait.platform.config.repository.ApiOperationRepository;
 import com.minsait.onesait.platform.config.repository.ApiRepository;
+import com.minsait.onesait.platform.config.repository.ApiRepositoryPageable;
 import com.minsait.onesait.platform.config.repository.OntologyUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.UserApiRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
@@ -82,6 +84,8 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 	private UserTokenService userTokenService;
 	@Autowired
 	private UserService userService;
+	@Autowired
+	private ApiRepositoryPageable apiRepositoryPageable;
 	@Autowired
 	@Lazy
 	private OPResourceService resourceService;
@@ -166,6 +170,75 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 		return apis;
 	}
 
+	@Override
+	public List<ApiForList> loadAPISByFilterForListPageable(String apiId, String state, String owner, String loggeduser,
+			String filter, String columName, String order, Integer page, Integer limit) {
+		List<ApiForList> apis = null;
+		// Gets context User
+		final User user = userService.getUser(loggeduser);
+		int offset = page;
+		if (page != 0) {
+			offset = (page / limit);
+		}
+		// Clean the filter
+		if (apiId == null || apiId.equals("")) {
+			apiId = "%%";
+		} else if (apiId != "") {
+			apiId = "%" + apiId + "%";
+		}
+
+		if (owner == null || owner.equals("")) {
+			owner = "%%";
+		} else if (owner != "") {
+			owner = "%" + owner + "%";
+		}
+
+		if (state == null || state.equals("")) {
+			apis = apiRepositoryPageable
+					.findApisByIdentificationOrUserForAdminOrOwnerOrPublicOrPermissionForListPageable(user.getUserId(),
+							user.getRole().getId(), apiId, owner, filter, PageRequest.of(offset, limit,
+									Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+		} else {
+			apis = apiRepositoryPageable
+					.findApisByIdentificationOrStateOrUserForAdminOrOwnerOrPublicOrPermissionForListPageable(
+							user.getUserId(), user.getRole().getId(), apiId, Api.ApiStates.valueOf(state), owner,
+							filter, PageRequest.of(offset, limit,
+									Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+		}
+
+		return apis;
+	}
+
+	@Override
+	public Integer getCountloadAPISByFilterForListPageable(String apiId, String state, String owner, String loggeduser,
+			String filter) {
+
+		Integer apis;
+		final User user = userService.getUser(loggeduser);
+		if (apiId == null || apiId.equals("")) {
+			apiId = "%%";
+		} else if (apiId != "") {
+			apiId = "%" + apiId + "%";
+		}
+		if (owner == null || owner.equals("")) {
+			owner = "%%";
+		} else if (owner != "") {
+			owner = "%" + owner + "%";
+		}
+		if (state == null || state.equals("")) {
+			apis = apiRepositoryPageable
+					.countApisByIdentificationOrUserForAdminOrOwnerOrPublicOrPermissionForListPageable(user.getUserId(),
+							user.getRole().getId(), apiId, owner, filter);
+		} else {
+			apis = apiRepositoryPageable
+					.countApisByIdentificationOrStateOrUserForAdminOrOwnerOrPublicOrPermissionForListPageable(
+							user.getUserId(), user.getRole().getId(), apiId, Api.ApiStates.valueOf(state), owner,
+							filter);
+		}
+
+		return apis;
+	}
+
 	private Integer calculateNumVersionbyIdentification(String identification) {
 		List<Api> apis = null;
 		Integer version = 0;
@@ -182,7 +255,7 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 	public Integer calculateNumVersion(String numversionData) {
 		Integer version = 1;
 		String identification;
-		ApiType apiType;
+		final ApiType apiType;
 		Map<String, String> obj;
 		try {
 			obj = new ObjectMapper().readValue(numversionData, new TypeReference<Map<String, String>>() {
@@ -255,6 +328,19 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 
 	private void createOperations(Api api, List<OperationJson> operationsJson) {
 		for (final OperationJson operationJson : operationsJson) {
+			final String operationIdentification = operationJson.getIdentification();
+			final String operationPath = operationJson.getPath();
+			final ApiOperation.Type operationType = ApiOperation.Type.valueOf(operationJson.getOperation());
+
+			if (operationsJson.subList(operationsJson.indexOf(operationJson) + 1, operationsJson.size()).stream()
+					.anyMatch(opJson -> opJson.getPath().equals(operationPath)
+							&& ApiOperation.Type.valueOf(opJson.getOperation()) == operationType)) {
+				throw new ApiManagerServiceException(
+						"Error creating operation: There is already an operation with the same path and operation."
+								+ " Identification: " + operationIdentification + ", Path: " + operationPath
+								+ ", Operation: " + operationType);
+			}
+
 			final ApiOperation operation = new ApiOperation();
 			operation.setApi(api);
 			operation.setIdentification(operationJson.getIdentification());
@@ -277,14 +363,24 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 				params = createQueryStrings(operation, operationJson.getQuerystrings());
 			}
 			operation.getApiqueryparameters().addAll(params);
-			// apiOperationRepository.save(operation);
 			api.getApiOperations().add(operation);
 		}
 		// apiRepository.save(api);
 	}
 
 	private List<ApiQueryParameter> createQueryStrings(ApiOperation operation, List<QueryStringJson> querystrings) {
-		return querystrings.stream().map(qsj -> {
+		final List<ApiQueryParameter> apiQueryParameters = querystrings.stream().map(qsj -> {
+			final String paramName = qsj.getName();
+			final String paramHeaderType = qsj.getHeaderType();
+
+			if (querystrings.stream()
+					.anyMatch(paramString -> paramString != qsj && paramString.getName().equals(paramName)
+							&& paramString.getHeaderType().equals(paramHeaderType))) {
+				throw new ApiManagerServiceException(
+						"Error creating query param: There was a problem while attempting to create the query param."
+								+ " The param with name : " + paramName + ", already exists.");
+			}
+
 			final ApiQueryParameter apiQueryParameter = new ApiQueryParameter();
 			apiQueryParameter.setApiOperation(operation);
 			apiQueryParameter.setName(qsj.getName());
@@ -293,12 +389,12 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 			apiQueryParameter.setHeaderType(ApiQueryParameter.HeaderType.valueOf(qsj.getHeaderType()));
 			apiQueryParameter.setValue(qsj.getValue());
 			apiQueryParameter.setCondition(qsj.getCondition());
+
 			return apiQueryParameter;
 		}).collect(Collectors.toList());
-		// for (final QueryStringJson queryStringJson : querystrings) {
-		//
-		//// apiQueryParameterRepository.save(apiQueryParameter);
-		// }
+
+		operation.getApiqueryparameters().addAll(apiQueryParameters);
+		return apiQueryParameters;
 	}
 
 	@Override
@@ -351,7 +447,8 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 			List<OperationJson> operationsJson = null;
 
 			try {
-				if (apimemory.getApiType().equals(ApiType.INTERNAL_ONTOLOGY)) {
+				if (apimemory.getApiType().equals(ApiType.INTERNAL_ONTOLOGY)
+						|| (apimemory.getApiType().equals(ApiType.NODE_RED) && !operationsObject.equals(""))) {
 					operationsJson = objectMapper.readValue(reformat(operationsObject),
 							new TypeReference<List<OperationJson>>() {
 							});
@@ -527,11 +624,11 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 	@Modifying
 	public boolean permision(String apiId, String userId) {
 
-		String typeOntology = apiRepository.typeOntology(apiId);
+		final String typeOntology = apiRepository.typeOntology(apiId);
 
 		if (typeOntology == "INTERNAL_ONTOLOGY") {
-			String getOntologyId = apiRepository.getOntologyId(apiId);
-			String getPermision = ontologyUserAccessRepository.getPermision(userId, getOntologyId);
+			final String getOntologyId = apiRepository.getOntologyId(apiId);
+			final String getPermision = ontologyUserAccessRepository.getPermision(userId, getOntologyId);
 			if (getPermision == null) {
 				return true;
 			}
@@ -721,11 +818,8 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 
 	@Override
 	public boolean hasUserAccess(Api api, User user) {
-		return isUserOwnerOrAdmin(user, api)
-				|| (api.isPublic() || userApiRepository.findByApiIdAndUser(api.getId(), user.getUserId()) != null)
-						&& isApiStateValidForUserAccess(api)
-				|| resourceService.hasAccess(user.getUserId(), api.getId(), ResourceAccessType.VIEW)
-						&& isApiStateValidForUserAccess(api);
+		return (isUserOwnerOrAdmin(user, api) || resourceService.hasAccess(user.getUserId(), api.getId(), ResourceAccessType.MANAGE))
+				|| ((api.isPublic() || userApiRepository.findByApiIdAndUser(api.getId(), user.getUserId()) != null || resourceService.hasAccess(user.getUserId(), api.getId(), ResourceAccessType.VIEW)) && isApiStateValidForUserAccess(api));
 	}
 
 	@Override
@@ -865,8 +959,8 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 
 	@Override
 	public List<Api> getByIdentification(String identification) {
-		List<Api> apis = apiRepository.findByIdentification(identification);
-		if(apis.isEmpty()) {
+		final List<Api> apis = apiRepository.findByIdentification(identification);
+		if (apis.isEmpty()) {
 			return null;
 		} else {
 			return apis;
@@ -885,7 +979,7 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 		}
 		return api;
 	}
-	
+
 	@Override
 	public Api getApiByIdentificationAndVersion(String apiId, String version) {
 		Api api = null;
@@ -901,7 +995,7 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 		}
 		return api;
 	}
-	
+
 	@Override
 	public List<Api> getAllApis(User user) {
 		List<Api> apis = new ArrayList<>();
@@ -1172,7 +1266,7 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 				api.getApiOperations().add(operation);
 				// saveApiOperation(operation);
 			}
-			//apiRepository.save(api);
+			// apiRepository.save(api);
 		}
 	}
 
@@ -1327,7 +1421,7 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 		for (final ApiOperation operation : operationList) {
 			final ApiOperation newOperation = new ApiOperation();
 			newOperation.setApi(api);
-			newOperation.setIdentification(operation.getIdentification());
+			newOperation.setIdentification(replaceAPIIdentification(operation, api));
 			newOperation.setDescription(operation.getDescription());
 			newOperation.setOperation(operation.getOperation());
 			newOperation.setEndpoint(operation.getEndpoint());
@@ -1354,6 +1448,25 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 			newOperationList.add(newOperation);
 		}
 		return newOperationList;
+	}
+
+	private String replaceAPIIdentification(ApiOperation operation, Api api) {
+		String operationIdentification = operation.getIdentification();
+		String identification = operation.getApi().getIdentification();
+		int identificationEndPosition = identification.length();
+		if ((operationIdentification.indexOf(identification)==0) &&
+				(operationIdentification.indexOf("_GETAll") == identificationEndPosition ||
+				operationIdentification.indexOf("_GET") == identificationEndPosition ||
+				operationIdentification.indexOf("_POST") == identificationEndPosition ||
+				operationIdentification.indexOf("_POSTAI") == identificationEndPosition ||
+				operationIdentification.indexOf("_POSTNebula") == identificationEndPosition ||
+				operationIdentification.indexOf("_PUT") == identificationEndPosition ||
+				operationIdentification.indexOf("_DELETEID") == identificationEndPosition)
+			) {
+				operationIdentification = operationIdentification.replace(identification, api.getIdentification());
+			
+		}
+		return operationIdentification;
 	}
 
 	@Override
@@ -1397,9 +1510,9 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 	public void deleteUserApiForAUser(String userAccessId) {
 
 		final User userAccess = userService.getUser(userAccessId);
-		List<UserApi> opt = userApiRepository.findByUser(userAccess);
-		for (Iterator iterator = opt.iterator(); iterator.hasNext();) {
-			UserApi userApi = (UserApi) iterator.next();
+		final List<UserApi> opt = userApiRepository.findByUser(userAccess);
+		for (final Object element : opt) {
+			final UserApi userApi = (UserApi) element;
 
 			final Set<UserApi> accesses = userApi.getApi().getUserApiAccesses().stream()
 					.filter(a -> !a.getId().equals(userApi.getId())).collect(Collectors.toSet());

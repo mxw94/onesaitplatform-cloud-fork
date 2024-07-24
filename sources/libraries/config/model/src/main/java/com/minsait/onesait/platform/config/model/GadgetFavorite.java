@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,18 +17,9 @@ package com.minsait.onesait.platform.config.model;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.Type;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -38,12 +29,23 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "GADGET_FAVORITE", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
 public class GadgetFavorite extends OPResource implements Versionable<GadgetFavorite> {
 
@@ -56,28 +58,31 @@ public class GadgetFavorite extends OPResource implements Versionable<GadgetFavo
 
 	@ManyToOne(optional = true)
 	@JoinColumn(name = "GADGET_ID", referencedColumnName = "ID")
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private Gadget gadget;
 
 	@ManyToOne(optional = true)
 	@JoinColumn(name = "GADGET_TEMPLATE_ID", referencedColumnName = "ID")
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private GadgetTemplate gadgetTemplate;
 
 	@ManyToOne(optional = true)
 	@JoinColumn(name = "DATASOURCE_ID", referencedColumnName = "ID")
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private GadgetDatasource datasource;
 
 	@Column(name = "CONFIG")
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String config;

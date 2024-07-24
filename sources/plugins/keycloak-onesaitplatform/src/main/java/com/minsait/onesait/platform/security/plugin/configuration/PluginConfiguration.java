@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,30 +17,29 @@ package com.minsait.onesait.platform.security.plugin.configuration;
 import java.security.KeyManagementException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
-import java.security.cert.X509Certificate;
 
-import javax.net.ssl.SSLContext;
-
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.conn.ssl.TrustStrategy;
-import org.apache.http.impl.NoConnectionReuseStrategy;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactoryBuilder;
+import org.apache.hc.client5.http.ssl.TrustAllStrategy;
+import org.apache.hc.core5.ssl.SSLContexts;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.AuthoritiesExtractor;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.PrincipalExtractor;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.ResourceServerProperties;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.UserInfoTokenServices;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import org.springframework.security.oauth2.client.OAuth2RestTemplate;
-import org.springframework.security.oauth2.client.token.grant.code.AuthorizationCodeResourceDetails;
-import org.springframework.util.StringUtils;
+import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.registration.InMemoryClientRegistrationRepository;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.client.RestTemplate;
 
 import com.minsait.onesait.platform.security.plugin.condition.PluginLoadCondition;
@@ -56,49 +55,43 @@ public class PluginConfiguration {
 	private static final String API_KEY_HEADER = "X-OP-APIKey";
 	@Value("${api-key}")
 	private String apiKey;
-	@Value(value = "${security.oauth2.client.preEstablishedRedirectUri:}")
-	private String preEstablishedRedirectUri;
+
+	@Value("${oauth2.client.clientId}")
+	private String clientId;
+	@Value("${oauth2.client.clientSecret}")
+	private String clientSecret;
+	@Value("${oauth2.client.accessTokenUri}")
+	private String accessTokenUri;
+	@Value("${oauth2.client.userAuthorizationUri}")
+	private String userAuthorizationUri;
+	@Value("${oauth2.resource.userInfoUri}")
+	private String userInfoUri;
+	@Value("${oauth2.client.redirectUri}")
+	private String redirectUri;
 
 	@Bean
-	public PrincipalExtractor principalExtractor() {
-		return new KeycloakPrincipalExtractor();
+	public ClientRegistrationRepository clientRegistrationRepository() {
+		return new InMemoryClientRegistrationRepository(
+				ClientRegistration.withRegistrationId(clientId).clientId(clientId).clientSecret(clientSecret)
+						.clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+						.authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE).redirectUri(redirectUri)
+						.authorizationUri(userAuthorizationUri).tokenUri(accessTokenUri).userInfoUri(userInfoUri)
+						.userNameAttributeName(KeycloakPrincipalExtractor.USERNAME).clientName(clientId).build());
 	}
 
 	@Bean
-	public AuthoritiesExtractor authoritiesExtractor() {
+	public GrantedAuthoritiesMapper authoritiesMapper() {
 		return new KeycloakAuthoritiesExtractor();
 	}
 
 	@Bean
 	@Primary
-	public UserInfoTokenServices userInfoTokenServices()
+	public OAuth2UserService<OAuth2UserRequest, OAuth2User> userInfoTokenServices()
 			throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
-		final AuthorizationCodeResourceDetails oauthClient = oauthClient();
-		if (StringUtils.hasText(preEstablishedRedirectUri)) {
-			oauthClient.setPreEstablishedRedirectUri(preEstablishedRedirectUri);
-		}
-		final UserInfoServices tokenServices = new UserInfoServices(oauthResource().getUserInfoUri(),
-				oauthClient.getClientId());
-		tokenServices.setAuthoritiesExtractor(authoritiesExtractor());
-		tokenServices.setPrincipalExtractor(principalExtractor());
-		final OAuth2RestTemplate oauthTemplate = new OAuth2RestTemplate(oauthClient);
-		oauthTemplate.setRequestFactory(getIgnoreSSLRequestFactory());
-		tokenServices.setRestTemplate(oauthTemplate);
+
+		final UserInfoServices tokenServices = new UserInfoServices((KeycloakAuthoritiesExtractor) authoritiesMapper());
+
 		return tokenServices;
-	}
-
-	@Bean
-	@ConfigurationProperties("oauth2.client")
-	@Primary
-	public AuthorizationCodeResourceDetails oauthClient() {
-		return new AuthorizationCodeResourceDetails();
-	}
-
-	@Bean
-	@ConfigurationProperties("oauth2.resource")
-	@Primary
-	public ResourceServerProperties oauthResource() {
-		return new ResourceServerProperties();
 	}
 
 	@Bean("pluginRestTemplate")
@@ -114,20 +107,20 @@ public class PluginConfiguration {
 
 	private HttpComponentsClientHttpRequestFactory getIgnoreSSLRequestFactory()
 			throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
-		final TrustStrategy acceptingTrustStrategy = (X509Certificate[] chain, String authType) -> true;
-
-		final SSLContext sslContext = org.apache.http.ssl.SSLContexts.custom()
-				.loadTrustMaterial(null, acceptingTrustStrategy).build();
-
-		final SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext);
-
-		final CloseableHttpClient httpClient = HttpClients.custom()
-				.setConnectionReuseStrategy(NoConnectionReuseStrategy.INSTANCE).setSSLSocketFactory(csf).build();
 
 		final HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
 
-		requestFactory.setHttpClient(httpClient);
+		requestFactory.setHttpClient(getHttpClient());
 
 		return requestFactory;
+	}
+
+	private CloseableHttpClient getHttpClient()
+			throws KeyStoreException, NoSuchAlgorithmException, KeyManagementException {
+		return HttpClients.custom().setConnectionManager(PoolingHttpClientConnectionManagerBuilder.create()
+				.setSSLSocketFactory(SSLConnectionSocketFactoryBuilder.create()
+						.setSslContext(SSLContexts.custom().loadTrustMaterial(null, TrustAllStrategy.INSTANCE).build())
+						.setHostnameVerifier((s, sslSession) -> true).build())
+				.build()).build();
 	}
 }

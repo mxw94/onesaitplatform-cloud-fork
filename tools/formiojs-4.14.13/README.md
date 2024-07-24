@@ -6,6 +6,7 @@ src/components/button
 src/components/htmltable
 src/components/select
 src/components/TABLEPAG
+src/components/TABLEPAGServer
 
 
 after that add them to the builder.js and index.js files of the components folder

@@ -1,0 +1,183 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html xmlns:th="http://www.thymeleaf.org" th:with="lang=${#locale.language}" th:lang="${lang}">
+
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+	<meta http-equiv="Content-Language" th:content="${lang}" />
+	<title th:text="#{name.app}" />
+
+
+	<!-- STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
+	<!-- THEME -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+</head>
+
+<style>
+	.page-content {
+		display: flex;
+		place-content: center;
+		align-items: center;
+	}
+
+	a.disabled {
+		pointer-events: none;
+		background-color: #f0f0f0;
+		opacity: 0.7;
+	}
+</style>
+<!-- page-sidebar-closed para inicial página con menu cerrado -->
+
+<body class="page-header-fixed  page-content-white page-sidebar-closed">
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+
+		<!-- BEGIN HEADER INCLUDE -->
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
+		<!-- END HEADER -->
+
+		<!-- HEADER AND CONTENT DIVIDER -->
+		<div class="clearfix"></div>
+
+		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
+		<!-- END SIDEBAR -->
+
+		<!-- BEGIN CONTENT -->
+		<div class="page-content-wrapper">
+
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+
+				<!-- BEGIN PAGE HEADER-->
+
+				<!-- BEGIN PAGE BAR -->
+				<div class="page-bar margin-bottom-20">
+					<ul class="page-breadcrumb">
+						<li><a th:href="@{/documentation/my-documents}"> <span
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.myList.title}">My documents</span> <span
+									th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"
+									th:text="#{documentation.myList.title}">My documents</span>
+							</a>
+							<span>&nbsp</span>
+							<i class="fa fa-angle-right"></i>
+						</li>
+						<li><a th:href="@{/documentation/generate}"><span
+									th:text="#{documentation.generate.title}"></span></a></li>
+					</ul>
+				</div>
+				<!-- END PAGE BAR -->
+
+				<!-- BEGIN PAGE TITLE-->
+				<h1 class="page-title hide ">
+					<span th:text="#{documentation.generate.title}"></span>
+				</h1>
+				<!-- END PAGE TITLE-->
+
+				<!-- MAIN ROW -->
+				<div class="row main">
+					<div class="portlet light no-top-pad">
+						<div class="portlet-body" style="display: block; height: auto;">
+
+							<div class="row main">
+
+
+								<div class="col-md-12 col-sm-12 col-xs-12 ">
+									<div class="row">
+										<div class="col-md-4 col-sm-12 grid grid--effect-vega"
+											style='justify-content: center'>
+
+											<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')"
+												onclick="location.href='../documentation/generate/application-list'"
+												class="col-md-4 col-sm-6 col-xs-12 grid__item grid__item--c1"
+												style="text-decoration: none">
+												<div>
+													<div class="icon-cards">
+														<i class="icon-monitoring"></i>
+													</div>
+													<h3 class="grid__item-title" style="width: 90%"
+														th:text="#{documentation.generate.cardApp}"></h3>
+												</div>
+												<div class="col-md-12 column column--right">
+													<span class="column__text"
+														th:text="#{documentation.generate.cardConceptText}"></span>
+
+												</div>
+												<div>
+													<div class="icon-arrow-cards">
+														<i class="icon-go-to"></i>
+													</div>
+												</div>
+											</a> <a
+												sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')"
+												onclick="location.href='../documentation/generate/concept-list'"
+												class="col-md-4 col-sm-6 col-xs-12 grid__item grid__item--c1"
+												style="text-decoration: none">
+												<div>
+													<div class="icon-cards">
+														<i class="icon-tools"></i>
+													</div>
+													<h3 class="grid__item-title" style="width: 90%"
+														th:text="#{documentation.generate.cardConcept}"></h3>
+												</div>
+												<div class="col-md-12 column column--right">
+													<span class="column__text"
+														th:text="#{documentation.generate.cardAppText}"></span>
+												</div>
+												<div>
+													<div class="icon-arrow-cards">
+														<i class="icon-go-to"></i>
+													</div>
+												</div>
+											</a>
+										</div>
+									</div>
+								</div>
+								<!-- END CONTENEDORES -->
+							</div>
+						</div>
+					</div>
+					<!-- END PORTLET BASIC LIGHT -->
+				</div>
+				<!-- END MAIN ROW -->
+			</div>
+			<!-- END CONTENT BODY -->
+		</div>
+		<!-- END CONTENT page-content-wrapper -->
+	</div>
+	<!-- END MAIN PAGE WRAPPER -->
+
+	<!-- FOOTER INCLUDE -->
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
+
+	<!-- CORE JS CONTROLLERS -->
+	<script th:src="@{/static/js/app.js}"></script>
+	<script th:src="@{/static/js/layout.js}"></script>
+
+	<script type="text/javascript">
+
+	</script>
+
+</body>
+
+</html>

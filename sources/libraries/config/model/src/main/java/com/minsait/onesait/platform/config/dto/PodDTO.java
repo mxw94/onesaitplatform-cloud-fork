@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -34,8 +34,10 @@ public class PodDTO {
 	private Map<String,String> storage;
 	private List<ContainerDTO> containerList;
 	private String startTime;
+	private String name;
 
-	public PodDTO(Map<String, String> labels, Map<String, String> annotations, String dnsPolicy, String serviceName, String terminationGracePeriod, Map<String, String> storage) {
+	public PodDTO(String name, Map<String, String> labels, Map<String, String> annotations, String dnsPolicy, String serviceName, String terminationGracePeriod, Map<String, String> storage) {
+		this.name = name;
 		this.labels = labels;
 		this.annotations = annotations;
 		this.dnsPolicy = dnsPolicy;

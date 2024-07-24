@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,11 +22,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.script.ScriptException;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
-import org.apache.commons.fileupload.servlet.ServletFileUpload;
+import org.apache.commons.fileupload2.jakarta.JakartaServletFileUpload;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpEntity;
@@ -90,7 +90,7 @@ public class ExternalJsonApiProcessor implements ApiProcessor {
 	@Autowired
 	private OpenAPIUtils openAPIUtils;
 
-	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	@PostConstruct
 	private void setUp() {
@@ -161,7 +161,7 @@ public class ExternalJsonApiProcessor implements ApiProcessor {
 			final HttpHeaders headers = new HttpHeaders();
 			addHeaders(headers, request, api);
 			final HttpEntity<?> entity;
-			if (ServletFileUpload.isMultipartContent(request)) {
+			if (JakartaServletFileUpload.isMultipartContent(request)) {
 				entity = new HttpEntity<>(addParameters(request, data), headers);
 			} else {
 				entity = new HttpEntity<>(body, headers);
@@ -409,7 +409,7 @@ public class ExternalJsonApiProcessor implements ApiProcessor {
 	@SuppressWarnings("unchecked")
 	private void deleteTmpFiles(Map<String, Object> data) {
 		final HttpServletRequest request = (HttpServletRequest) data.get(ApiServiceInterface.REQUEST);
-		if (ServletFileUpload.isMultipartContent(request)) {
+		if (JakartaServletFileUpload.isMultipartContent(request)) {
 			((MultiValueMap<String, Object>) data.get(ApiServiceInterface.FORM_PARAMETER_MAP)).entrySet().forEach(e -> {
 				if (e.getValue() != null) {
 					final List<Object> params = e.getValue();

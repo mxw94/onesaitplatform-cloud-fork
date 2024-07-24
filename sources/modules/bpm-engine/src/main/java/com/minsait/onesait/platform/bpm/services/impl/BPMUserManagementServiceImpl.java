@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,8 +22,6 @@ import static org.camunda.bpm.engine.authorization.Resources.APPLICATION;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-
-import javax.annotation.PostConstruct;
 
 import org.camunda.bpm.engine.AuthorizationService;
 import org.camunda.bpm.engine.ProcessEngine;
@@ -52,6 +50,7 @@ import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
 import com.minsait.onesait.platform.multitenant.config.model.Vertical;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -76,7 +75,7 @@ public class BPMUserManagementServiceImpl implements BPMUserManagementService {
 	@Value("${onesaitplatform.camunda.admin-user:administrator}")
 	private String adminUser;
 
-	@Value("${security.oauth2.client.clientId}")
+	@Value("${onesaitplatform.clientId}")
 	private String clientId;
 
 	private IdentityServiceImpl identityService;
@@ -190,10 +189,8 @@ public class BPMUserManagementServiceImpl implements BPMUserManagementService {
 		case "ROLE_SYS_ADMIN":
 			return Groups.CAMUNDA_ADMIN.getValue();
 		case "ROLE_DEVELOPER":
-		case "ROLE_DEVOPS":
 			return Groups.CAMUNDA_DEVELOPER.getValue();
 		case "ROLE_DATASCIENTIST":
-		case "ROLE_DATAVIEWER":
 			return Groups.CAMUNDA_DATASCIENTIST.getValue();
 
 		default:

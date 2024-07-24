@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,14 +22,12 @@ import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.SSLContext;
 
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.conn.ConnectionKeepAliveStrategy;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.conn.ssl.TrustStrategy;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactoryBuilder;
+import org.apache.hc.client5.http.ssl.TrustAllStrategy;
+import org.apache.hc.core5.ssl.SSLContexts;
+import org.apache.hc.core5.util.TimeValue;
+
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -41,6 +39,12 @@ import org.springframework.web.client.RestTemplate;
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 
 import lombok.extern.slf4j.Slf4j;
+
+import org.apache.hc.client5.http.ConnectionKeepAliveStrategy;
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 
 @Configuration
 @Slf4j
@@ -68,38 +72,35 @@ public class ServicesClientRestConfig {
 	private int closeIdleConnectionWaitTimeSecs;
 
 	@Bean("servicesClientConnectionManager")
-	PoolingHttpClientConnectionManager connectionManager() {
-		final PoolingHttpClientConnectionManager cm = new PoolingHttpClientConnectionManager();
-		cm.setMaxTotal(maxTotalConnections);
-		cm.setDefaultMaxPerRoute(maxTotalConnections);
-		return cm;
+	PoolingHttpClientConnectionManager connectionManager() throws KeyManagementException, NoSuchAlgorithmException, KeyStoreException {
+		PoolingHttpClientConnectionManagerBuilder poolingHttpClientConnectionManagerBuilder=
+				PoolingHttpClientConnectionManagerBuilder.create().setMaxConnPerRoute(maxTotalConnections).setMaxConnTotal(maxTotalConnections);
+		
+		return poolingHttpClientConnectionManagerBuilder.setSSLSocketFactory(SSLConnectionSocketFactoryBuilder.create()
+                .setSslContext(
+                        SSLContexts.custom()
+                            .loadTrustMaterial(null, TrustAllStrategy.INSTANCE)
+                            .build())
+                    .setHostnameVerifier((s, sslSession) -> true)
+                    .build()).build();
 	}
 
 	@Bean("servicesClientConnectionKeepAlive")
 	public ConnectionKeepAliveStrategy connectionKeepAliveStrategy() {
-		return (response, context) -> defaultKeepAliveTimeMillis;
+		return (response, context) -> TimeValue.ofMilliseconds(defaultKeepAliveTimeMillis);
 	}
 
 	HttpClient httpClient() throws GenericOPException {
-		final TrustStrategy acceptingTrustStrategy = (X509Certificate[] chain, String authType) -> true;
-
-		SSLContext sslContext;
-
+		
+		HttpClientBuilder httpClientBuilder=HttpClients.custom().disableCookieManagement().setKeepAliveStrategy(connectionKeepAliveStrategy());
 		try {
-			sslContext = org.apache.http.ssl.SSLContexts.custom().loadTrustMaterial(null, acceptingTrustStrategy)
-					.build();
-		} catch (KeyManagementException | NoSuchAlgorithmException | KeyStoreException e) {
-			throw new GenericOPException("Problem configuring SSL verification", e);
+			httpClientBuilder.setConnectionManager(connectionManager());	
+		}catch(Exception e) {
+			log.error("Error creating HTTPClient", e);
+			throw new GenericOPException("Error creating HTTPClient", e);
 		}
-
-		final SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext,
-				NoopHostnameVerifier.INSTANCE);
-
-		final RequestConfig requestConfig = RequestConfig.custom().setConnectionRequestTimeout(requestTimeout)
-				.setConnectTimeout(connectTimeout).setSocketTimeout(socketTimeout).build();
-
-		return HttpClients.custom().setDefaultRequestConfig(requestConfig).setConnectionManager(connectionManager())
-				.setSSLSocketFactory(csf).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE).build();
+		
+		return httpClientBuilder.build();
 
 	}
 
@@ -126,8 +127,8 @@ public class ServicesClientRestConfig {
 				try {
 					if (connectionManager != null) {
 						log.trace("run IdleConnectionMonitor - Closing expired and idle connections...");
-						connectionManager.closeExpiredConnections();
-						connectionManager.closeIdleConnections(closeIdleConnectionWaitTimeSecs, TimeUnit.SECONDS);
+						connectionManager.closeExpired();
+						connectionManager.closeIdle(TimeValue.ofSeconds(closeIdleConnectionWaitTimeSecs));
 					} else {
 						log.trace("run IdleConnectionMonitor - Http Client Connection manager is not initialised");
 					}

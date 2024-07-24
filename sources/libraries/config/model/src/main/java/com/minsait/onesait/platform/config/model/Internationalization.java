@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,41 +14,47 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Lob;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import com.fasterxml.jackson.annotation.JsonRawValue;
+import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "INTERNATIONALIZATION")
-public class Internationalization extends OPResource {
+public class Internationalization extends OPResource implements Versionable<Internationalization> {
 
 	private static final long serialVersionUID = 1L;
 
 	@Column(name = "JSON18N", nullable = false)
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@NotNull
 	@Lob
-	@JsonRawValue
 	@Getter
 	@Setter
 	private String jsoni18n;
 
-	@Column(name = "PUBLIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	@Getter
 	@Setter
@@ -64,6 +70,24 @@ public class Internationalization extends OPResource {
 	@Setter
 	private String language;
 
+	@JsonGetter("jsoni18n")
+	public Object getModelJson() {
+		try {
+			return new ObjectMapper().readTree(jsoni18n);
+		} catch (final Exception e) {
+			return jsoni18n;
+		}
+	}
+
+	@JsonSetter("jsoni18n")
+	public void setModelJson(ObjectNode node) {
+		try {
+			jsoni18n = new ObjectMapper().writeValueAsString(node);
+		} catch (final JsonProcessingException e) {
+			jsoni18n = null;
+		}
+	}
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) {
@@ -72,13 +96,25 @@ public class Internationalization extends OPResource {
 		if (!(o instanceof Internationalization)) {
 			return false;
 		}
-		Internationalization that = (Internationalization) o;
+		final Internationalization that = (Internationalization) o;
 		return getIdentification() != null && getIdentification().equals(that.getIdentification());
 	}
 
 	@Override
 	public int hashCode() {
 		return java.util.Objects.hash(getIdentification());
+	}
+
+	@Override
+	public String fileName() {
+		return getIdentification() + ".yaml";
+	}
+
+	@Override
+	public void setOwnerUserId(String userId) {
+		final User u = new User();
+		u.setUserId(userId);
+		this.setUser(u);
 	}
 
 }

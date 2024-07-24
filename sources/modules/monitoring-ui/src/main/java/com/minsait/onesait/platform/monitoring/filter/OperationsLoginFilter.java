@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,35 +16,30 @@ package com.minsait.onesait.platform.monitoring.filter;
 
 import java.io.IOException;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.provider.token.RemoteTokenServices;
 
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class OperationsLoginFilter implements Filter {
 
-	private final RemoteTokenServices tokenServices;
 	private final PlugableOauthAuthenticator plugableOauthAuthenticator;
 
 	private static final String TOKEN_PARAM = "token";
 	private static final String PATH_PREFIX = "/login/operations";
 
-	public OperationsLoginFilter(RemoteTokenServices tokenServices,
-			PlugableOauthAuthenticator plugableOauthAuthenticator) {
-		this.tokenServices = tokenServices;
+	public OperationsLoginFilter(PlugableOauthAuthenticator plugableOauthAuthenticator) {
 		this.plugableOauthAuthenticator = plugableOauthAuthenticator;
 	}
 
@@ -81,7 +76,8 @@ public class OperationsLoginFilter implements Filter {
 		if (plugableOauthAuthenticator != null) {
 			return plugableOauthAuthenticator.loadOauthAuthentication(token);
 		} else {
-			return tokenServices.loadAuthentication(token);
+			// TO-DO oauth server
+			return null;
 		}
 	}
 

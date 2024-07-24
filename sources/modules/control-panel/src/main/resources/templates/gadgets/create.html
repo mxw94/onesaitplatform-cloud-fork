@@ -121,14 +121,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -213,10 +213,10 @@
 								 			<input type="hidden" id="config" th:field="*{config}"/>
 								 			<input type="hidden" id="type" th:field="*{type}"/>
 								 			<input type="hidden" id="description" th:field="*{description}"/>
-								 			<input type="hidden" id="id" th:field="*{id}"/>
+								 			<input th:if="${gadget.id} != null" type="hidden" id="id" th:field="*{id}"/>
 								 			<input type="hidden" id="jsonMeasures" name="jsonMeasures" />
 								 			<input type="hidden" id="datasourcesMeasures" name="datasourcesMeasures" />
-								 			<th:block th:include="versioning/fragments/form-commit"></th:block>
+								 			<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 								 		
 									 			<div class="row">
 													<div class="col-md-12"> 
@@ -603,11 +603,11 @@
 														<button th:if="${gadget.identification} == null and ${iframe}" id="createIframeBtn" type="button" onclick="createGadgetIframe();" class="btn btn-circle btn-outline btn-primary" style="display:none;" name="create"><span th:text="#{gen.createBtn}"> New</span></button>
 														
 														<!-- UPDATE FULL SCREEN -->
-														<button th:if="${gadget.id} != null AND !${iframe} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR ${app_user_access.name()} =='MANAGE')" id="updateBtn" type="button" onclick="createGadgetFull();" class="btn btn-circle btn-outline btn-primary" name="update"><span th:text="#{gen.changes}"> Save Changes</span></button>
+														<button th:if="${gadget.id} != null AND !${iframe} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="updateBtn" type="button" onclick="createGadgetFull();" class="btn btn-circle btn-outline btn-primary" name="update"><span th:text="#{gen.changes}"> Save Changes</span></button>
 														
 														
 														<!-- UPDATE IFRAME-->
-														<button th:if="${gadget.id} != null AND ${iframe} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR ${app_user_access.name()} =='MANAGE')" id="updateIframeBtn" type="button" onclick="updateGadgetIframe();" class="btn btn-circle btn-outline btn-primary" name="update"><span th:text="#{gen.editBtn}"> Edit</span></button>
+														<button th:if="${gadget.id} != null AND ${iframe} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="updateIframeBtn" type="button" onclick="updateGadgetIframe();" class="btn btn-circle btn-outline btn-primary" name="update"><span th:text="#{gen.editBtn}"> Edit</span></button>
 													</div>
 												</div>
 										
@@ -628,7 +628,7 @@
 			</div><!-- END CONTENT BODY -->
 		</div><!-- END CONTENT page-content-wrapper -->		
 		<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	  </div>
 
 	<!-- END MAIN PAGE WRAPPER -->
@@ -2953,19 +2953,23 @@
 						function(data){
 							console.log('freeResource() -> ok');
 							
-							if ([[${appId}]]==null){
-								GadgetsCreateController.go( [[@{/gadgets/list}]] );
-							} else {
+							if ([[${appId}]]!=null){
 								GadgetsCreateController.go( [[@{'/projects/update/'} + ${appId}]] );
+							} else if ([[${appWizardId}]]!=null){
+								GadgetsCreateController.go( [[@{'/projects/createwizard/'}]] );
+							} else {
+								GadgetsCreateController.go( [[@{/gadgets/list}]] );
 							}
 						}
 					).fail(
 						function(e){
 							console.error("Error freeResource", e);
-							if ([[${appId}]]==null){
-								GadgetsCreateController.go( [[@{/gadgets/list}]] );
-							} else {
+							if ([[${appId}]]!=null){
 								GadgetsCreateController.go( [[@{'/projects/update/'} + ${appId}]] );
+							} else if ([[${appWizardId}]]!=null){
+								GadgetsCreateController.go( [[@{'/projects/createwizard/'}]] );
+							} else {
+								GadgetsCreateController.go( [[@{/gadgets/list}]] );
 							}
 						}
 					)		

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -208,9 +208,73 @@ public class ExternalApiRestOpsDBRepository implements BasicOpsDBRepository {
 
 	@Override
 	public String findById(String ontology, String objectId) {
-		// Change implementation if default ID is added to this type of ontology
-		throw new DBPersistenceException(NOT_IMPLEMENTED, new NotImplementedException(NOT_SUPPORTED));
+	    try {
+	        // Get the REST ontology configuration
+	        final OntologyRest ontologyRest = ontologRestService.getOntologyRestByIdentification(ontology);
+	        if (ontologyRest == null) {
+	            log.error("Ontology Rest not found. Ontology = {}.", ontology);
+	            throw new DBPersistenceException(new NotSupportedOperationException(
+	                    "Ontology Rest not found. Ontology = " + ontology));
+	        }
+	        
+	        // Get headers and security
+	        final Map<String, String> headers = getHeadersAndSecurity(ontologyRest);
+	        
+	        // Build complete URL
+	        String completeUrl = ontologyRest.getBaseUrl();
+	        
+	        // Get the GET BY ID operation
+	        OntologyRestOperation getByIdOperation = getGetByIdOperation(ontologyRest);
+	        
+	        // Check if GET BY ID operation is available
+	        if (getByIdOperation != null) {
+	            // Get operation parameters
+	            final Map<String, String> pathParams = new HashMap<>();
+	            final Map<String, String> queryParams = new HashMap<>();
+	            final List<OntologyRestOperationParam> params = ontologyRestOperationService
+	                    .getOntologyRestOperationParams(getByIdOperation);
+	            
+	            // Build path and query parameters
+	            params.forEach(param -> {
+	                if (param.getType() == ParamOperationType.PATH) {
+	                    pathParams.put(param.getName(), objectId);
+	                }
+	                // You can add additional conditions to handle query parameters if needed
+	            });
+	            
+	            // Build complete URL with operation path
+	            completeUrl = ontologyRest.getBaseUrl() + getByIdOperation.getPath();
+	            
+	            // Make the REST API call to retrieve the document by ID
+	            final APIRestResponse response = apiRestClient.invokeGet(completeUrl, Optional.of(headers),
+	                    Optional.of(pathParams), Optional.of(queryParams));
+	            
+	            // Check the operation result
+	            if (response.getResponse() == 200) {
+	                return response.getBody(); // Return the response body
+	            } else {
+	                throw new DBPersistenceException(
+	                        new ErrorResult(ErrorResult.PersistenceType.API, response.getBody()),
+	                        "Unable to retrieve data from REST API Datasource. Error " + response.getResponse() + "."
+	                                + response.getBody());
+	            }
+	        } else {
+	            log.warn("No GET_BY_ID default operation was found for this Ontology. Ontology = {}.", ontology);
+	            return ""; // Return empty string as indication that the operation is not implemented
+	        }
+	    } catch (Exception e) {
+	        log.error("There was an error launching the method FIND BY ID. Ontology = {}.", ontology);
+	        throw new DBPersistenceException(new NotSupportedOperationException("There was an error launching the method FIND BY ID."));
+	    }
 	}
+
+	// Method to get the get by ID operation from the REST ontology configuration
+	private OntologyRestOperation getGetByIdOperation(OntologyRest ontologyRest) {
+	    return ontologyRestOperationService.getAllOperationsFromOntologyRest(ontologyRest).stream()
+	            .filter(operation -> operation.getDefaultOperationType() == DefaultOperationType.GET_BY_ID)
+	            .findFirst().orElse(null);
+	}
+
 
 	@Override
 	public String querySQLAsJson(String ontology, String query) {
@@ -479,7 +543,7 @@ public class ExternalApiRestOpsDBRepository implements BasicOpsDBRepository {
 		} else {
 			log.error("No Delete by id operation was found for this Ontology. Ontology = {}.", collection);
 			throw new DBPersistenceException(
-					new NotSupportedOperationException("No Delete by id operation was found for this Ontology."));
+					new NotSupportedOperationException("No Delete by id operation was found for this Ontology. Ontology = " + collection));
 		}
 	}
 
@@ -490,15 +554,159 @@ public class ExternalApiRestOpsDBRepository implements BasicOpsDBRepository {
 
 	@Override
 	public MultiDocumentOperationResult deleteNativeById(String ontologyName, String objectId) {
-		// Change implementation if default ID is added to this type of ontology
-		throw new DBPersistenceException(NOT_IMPLEMENTED, new NotImplementedException(NOT_SUPPORTED));
+		try {
+			final OntologyRest ontologyRest = ontologRestService.getOntologyRestByIdentification(ontologyName);
+			if (ontologyRest == null) {
+				log.error("Ontology Rest not found. Ontology = {}.", ontologyName);
+				throw new DBPersistenceException(
+						new DBPersistenceException("Ontology Rest not found. Ontology = " + ontologyName));
+			}
+			// Get headers and security
+			final Map<String, String> headers = getHeadersAndSecurity(ontologyRest);
+
+			// Build complete URL
+			String completeUrl = ontologyRest.getBaseUrl();
+
+			// Get the delete by ID operation
+			OntologyRestOperation deleteOperation = getDeleteByIdOperation(ontologyRest);
+
+			// Check if update by ID operation is available
+			if (deleteOperation != null) {
+				// Get operation parameters
+				final Map<String, String> pathParams = new HashMap<>();
+				final Map<String, String> queryParams = new HashMap<>();
+				final List<OntologyRestOperationParam> params = ontologyRestOperationService
+						.getOntologyRestOperationParams(deleteOperation);
+
+				// Build path and query parameters
+				params.forEach(param -> {
+					if (param.getType() == ParamOperationType.PATH) {
+						pathParams.put(param.getName(), objectId);
+					}
+					if (param.getType() == ParamOperationType.QUERY) {
+						queryParams.put(param.getName(), objectId);
+					}
+				});
+
+				// Build complete URL with operation path
+				completeUrl = ontologyRest.getBaseUrl() + deleteOperation.getPath();
+
+				// Make the REST API call to update the document
+				final APIRestResponse response = apiRestClient.invokeDelete(completeUrl, Optional.of(headers),
+						Optional.of(pathParams), Optional.of(queryParams));
+
+				// Check the operation result
+				if (response.getResponse() == 200) {
+					MultiDocumentOperationResult operationResult = new MultiDocumentOperationResult();
+					ArrayList<String> idsResponse = new ArrayList<>();
+					idsResponse.add(objectId);
+					operationResult.setCount(1);
+					operationResult.setIds(idsResponse);
+					return operationResult;
+				} else {
+					throw new DBPersistenceException(
+							new ErrorResult(ErrorResult.PersistenceType.API, response.getBody()),
+							"Unable to delete data in REST API Datasource. Error " + response.getResponse() + "."
+									+ response.getBody());
+				}
+			} else {
+				log.error("No Delete by id operation was found for this Ontology. Ontology = {}.", ontologyName);
+				throw new DBPersistenceException(new NotSupportedOperationException(
+						"No Delete by id operation was found for this Ontology. Ontology = " + ontologyName));
+			}
+		} catch (Exception e) {
+			log.error("There was an error launching the method DELTE BY ID. Ontology = {}. Meesage: {}.", ontologyName,
+					e.getMessage());
+			throw new DBPersistenceException(
+					new DBPersistenceException("There was an error launching the method DELTE BY ID."));
+		}
+	}
+
+	// Method to get the delete by ID operation from the REST ontology configuration
+	private OntologyRestOperation getDeleteByIdOperation(OntologyRest ontologyRest) {
+		return ontologyRestOperationService.getAllOperationsFromOntologyRest(ontologyRest).stream()
+				.filter(operation -> operation.getDefaultOperationType() == DefaultOperationType.DELETE_BY_ID)
+				.findFirst().orElse(null);
 	}
 
 	@Override
 	public MultiDocumentOperationResult updateNativeByObjectIdAndBodyData(String ontologyName, String objectId,
 			String body) {
-		// Change implementation if default ID is added to this type of ontology
-		throw new DBPersistenceException(NOT_IMPLEMENTED, new NotImplementedException(NOT_SUPPORTED));
+		try {
+			// Get the REST ontology configuration
+			final OntologyRest ontologyRest = ontologRestService.getOntologyRestByIdentification(ontologyName);
+			if (ontologyRest == null) {
+				log.error("Ontology Rest not found. Ontology = {}.", ontologyName);
+				throw new DBPersistenceException(
+						new DBPersistenceException("Ontology Rest not found. Ontology = " + ontologyName));
+			}
+
+			// Get headers and security
+			final Map<String, String> headers = getHeadersAndSecurity(ontologyRest);
+
+			// Build complete URL
+			String completeUrl = ontologyRest.getBaseUrl();
+
+			// Get the update by ID operation
+			OntologyRestOperation updateOperation = getUpdateByIdOperation(ontologyRest);
+
+			// Check if update by ID operation is available
+			if (updateOperation != null) {
+				// Get operation parameters
+				final Map<String, String> pathParams = new HashMap<>();
+				final Map<String, String> queryParams = new HashMap<>();
+				final List<OntologyRestOperationParam> params = ontologyRestOperationService
+						.getOntologyRestOperationParams(updateOperation);
+
+				// Build path and query parameters
+				params.forEach(param -> {
+					if (param.getType() == ParamOperationType.PATH) {
+						pathParams.put(param.getName(), objectId);
+					}
+					if (param.getType() == ParamOperationType.QUERY) {
+						queryParams.put(param.getName(), objectId);
+					}
+				});
+
+				// Build complete URL with operation path
+				completeUrl = ontologyRest.getBaseUrl() + updateOperation.getPath();
+
+				// Make the REST API call to update the document
+				final APIRestResponse response = apiRestClient.invokePut(completeUrl, body, Optional.of(headers),
+						Optional.of(pathParams), Optional.of(queryParams));
+
+				// Check the operation result
+				if (response.getResponse() == 200) {
+					MultiDocumentOperationResult operationResult = new MultiDocumentOperationResult();
+					ArrayList<String> idsResponse = new ArrayList<>();
+					idsResponse.add(objectId);
+					operationResult.setCount(1);
+					operationResult.setIds(idsResponse);
+					return operationResult;
+				} else {
+					throw new DBPersistenceException(
+							new ErrorResult(ErrorResult.PersistenceType.API, response.getBody()),
+							"Unable to update data in REST API Datasource. Error " + response.getResponse() + "."
+									+ response.getBody());
+				}
+			} else {
+				log.error("No Update by id operation was found for this Ontology. Ontology = {}.", ontologyName);
+				throw new DBPersistenceException(new NotSupportedOperationException(
+						"No Update by id operation was found for this Ontology. Ontology = " + ontologyName));
+			}
+		} catch (Exception e) {
+			log.error("There was an error launching the method UPDATE BY ID. Ontology = {}. Meesage: {}.", ontologyName,
+					e.getMessage());
+			throw new DBPersistenceException(
+					new DBPersistenceException("There was an error launching the method UPDATE BY ID."));
+		}
+	}
+
+	// Method to get the update by ID operation from the REST ontology configuration
+	private OntologyRestOperation getUpdateByIdOperation(OntologyRest ontologyRest) {
+		return ontologyRestOperationService.getAllOperationsFromOntologyRest(ontologyRest).stream()
+				.filter(operation -> operation.getDefaultOperationType() == DefaultOperationType.UPDATE_BY_ID)
+				.findFirst().orElse(null);
 	}
 
 	private Map<String, String> getHeadersAndSecurity(OntologyRest ontologyRest) {

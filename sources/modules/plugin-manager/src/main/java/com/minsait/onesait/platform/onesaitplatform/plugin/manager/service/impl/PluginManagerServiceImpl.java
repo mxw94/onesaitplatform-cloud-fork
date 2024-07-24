@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,7 +18,7 @@ import java.io.File;
 import java.util.List;
 import java.util.Optional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -82,7 +82,7 @@ public class PluginManagerServiceImpl implements PluginManagerService {
 		if (module == null) {
 			return getPlugins();
 		}
-		return pluginRepository.findByModule(module).stream()
+		return pluginRepository.findByModule(module, Module.ALL).stream()
 				.map(p -> new PlatformPlugin(p.getId(), p.getJarFile(), p.isLoaded(), p.getPublisher(), p.getModule()))
 				.toList();
 	}

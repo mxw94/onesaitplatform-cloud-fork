@@ -834,6 +834,8 @@ ed.showHideMoveToolBarButton = function () {
     function exitRedirect(){
       if(typeof __env.appID!='undefined' && __env.appID != null){
         $window.location.href=__env.endpointControlPanel+__env.endpointProjectsUpdate+__env.appID;
+	  }else if(typeof __env.appWizardID!='undefined' && __env.appWizardID != null){
+        $window.location.href=__env.endpointControlPanel+'/projects/createwizard/';
       }else{
         $window.location.href=__env.endpointControlPanel+'/dashboards/list';
       }

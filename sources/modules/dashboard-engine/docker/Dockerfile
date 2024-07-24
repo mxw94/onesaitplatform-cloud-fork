@@ -1,4 +1,4 @@
-FROM onesaitplatform/baseimage:latest-17
+FROM onesaitplatform/baseimage:latest-17-319
 
 # Metadata
 LABEL platform.image.name="dashboard"
@@ -52,7 +52,6 @@ ENV SERVER_NAME=localhost \
     CONFIGDB_MAX_IDLE=2 \
     SCHEDULERDBSERVERS=schedulerdb:3306 \
 	CONFIGDB_DRIVER=com.mysql.cj.jdbc.Driver \
-	CONFIGDB_DIALECT=org.hibernate.dialect.MySQL5InnoDBDialect \
     JDBCPROTOCOL="jdbc:mysql:" \
     DBADDPROPS="" \
     ELASTICDBHOST=elasticdb \
@@ -80,6 +79,7 @@ ENV SERVER_NAME=localhost \
     CONFIGDB_ACL_ENABLED=false \
     CONFIGDB_ACL_LIST=administrator,analytics,dataviewer,demo_developer,demo_user,developer,operations,partner,sysadmin,user \
     ELASTICSEARCH_ENABLED=false \
+    OPENSEARCH_ENABLED=false \
     WSINBOUNDCHANNELCOREPOOL=40 \
     WSINBOUNDCHANNELMAXPOOL=40 \
     WSINBOUNDCHANNELQUEUESIZE= \

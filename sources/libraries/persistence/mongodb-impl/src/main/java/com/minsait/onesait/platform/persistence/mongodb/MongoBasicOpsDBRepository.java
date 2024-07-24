@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,7 +20,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -147,7 +147,7 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 						util.prepareQuotes(instance));
 				return objectId.toString();
 			}
-		} catch (final javax.persistence.PersistenceException | JsonProcessingException e) {
+		} catch (final jakarta.persistence.PersistenceException | JsonProcessingException e) {
 			log.error("Error inserting Instance", e);
 			throw new DBPersistenceException(e);
 		}
@@ -176,7 +176,7 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 				result.setData(data);
 				result.setTotalWritten(data.size());
 			}
-		} catch (final javax.persistence.PersistenceException e) {
+		} catch (final jakarta.persistence.PersistenceException e) {
 			log.error("insertBulk", e);
 			throw new DBPersistenceException(e);
 		} catch (WindowNotSupportedException e) {
@@ -388,7 +388,7 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 
 			try {
 				return this.serializeMongoIterableOfBasicDBObject(queryNativeMongo(ontology, query, offset, limit));
-			} catch (final javax.persistence.PersistenceException e) {
+			} catch (final jakarta.persistence.PersistenceException e) {
 				log.error("find", e, query, ontology);
 				throw new DBPersistenceException(e);
 			}

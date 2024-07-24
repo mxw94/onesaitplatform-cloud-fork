@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -66,7 +66,7 @@ public class FlowEngineServiceImpl implements FlowEngineService {
 	public void init() {
 		
 		if (avoidSSLVerification) {
-			httpRequestFactory = SSLUtil.getHttpRequestFactoryAvoidingSSLVerification();
+			httpRequestFactory = SSLUtil.getHttpRequestFactoryRuntime(true);
 		} else {
 			httpRequestFactory = new HttpComponentsClientHttpRequestFactory();
 		}

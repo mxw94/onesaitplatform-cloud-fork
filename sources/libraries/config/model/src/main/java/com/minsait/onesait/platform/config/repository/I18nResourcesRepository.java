@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,13 +14,17 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.I18nResources;
+import com.minsait.onesait.platform.config.model.User;
 
 public interface I18nResourcesRepository extends JpaRepository<I18nResources, String> {
 
@@ -32,5 +36,12 @@ public interface I18nResourcesRepository extends JpaRepository<I18nResources, St
 
 	@Query("SELECT ir FROM I18nResources AS ir WHERE ir.opResource.id = :opResource AND ir.i18n.id = :i18n")
 	I18nResources findByInterAndOPResIds(@Param("i18n") String i18n, @Param("opResource") String opResource);
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
+
+	@Query("SELECT ir FROM I18nResources AS ir WHERE ir.i18n.user = :user")
+	List<I18nResources> findByUser(@Param("user") User opResource);
 
 }

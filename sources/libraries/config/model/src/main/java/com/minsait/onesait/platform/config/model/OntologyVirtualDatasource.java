@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,28 +14,33 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Table;
-import javax.persistence.Transient;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.OPResource;
 
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "ONTOLOGY_VIRTUAL_DATASOURCE")
-public class OntologyVirtualDatasource extends OPResource {
+public class OntologyVirtualDatasource extends OPResource implements Versionable<OntologyVirtualDatasource> {
 
 	/**
-	 * 
+	 *
 	 */
 	private static final long serialVersionUID = 1L;
 
@@ -85,10 +90,8 @@ public class OntologyVirtualDatasource extends OPResource {
 	@Getter
 	@Setter
 	private String poolSize;
-
-	@Column(name = "PUBLIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	
+	@Column(name = "PUBLIC",  nullable = false, columnDefinition = "boolean not null default false")
 	@NotNull
 	@Getter
 	@Setter
@@ -113,19 +116,32 @@ public class OntologyVirtualDatasource extends OPResource {
 	@Getter
 	@Setter
 	private Integer validationQueryTimeout;
-
-	@Column(name = "TEST_ON_BORROW")
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("true")
+	
+	@Column(name = "TEST_ON_BORROW", columnDefinition = "boolean default true")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("true")
 	@Getter
 	@Setter
 	private Boolean testOnBorrow;
 
-	@Column(name = "TEST_WHILE_IDLE")
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("true")
+	@Column(name = "TEST_WHILE_IDLE", columnDefinition = "boolean default true")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("true")
 	@Getter
 	@Setter
 	private Boolean testWhileIdle;
+
+	@Override
+	public String fileName() {
+		return getIdentification() + ".yaml";
+	}
+
+	@Override
+	public void setOwnerUserId(String userId) {
+		final User u = new User();
+		u.setUserId(userId);
+		this.setUser(u);
+
+	}
 
 }

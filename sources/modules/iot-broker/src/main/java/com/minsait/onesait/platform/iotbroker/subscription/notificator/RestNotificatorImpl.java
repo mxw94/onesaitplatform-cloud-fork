@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,11 +16,12 @@ package com.minsait.onesait.platform.iotbroker.subscription.notificator;
 
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.core5.util.Timeout;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -106,8 +107,10 @@ public class RestNotificatorImpl implements Notificator {
 	}
 
 	private ClientHttpRequestFactory getRestTemplateRequestFactory() {
-		final RequestConfig config = RequestConfig.custom().setSocketTimeout(TIMEOUT).setConnectTimeout(TIMEOUT)
-				.setConnectionRequestTimeout(TIMEOUT).build();
+		final RequestConfig config = RequestConfig.custom()
+				.setConnectionRequestTimeout(Timeout.ofMilliseconds(TIMEOUT))
+				.setResponseTimeout(Timeout.ofMilliseconds(TIMEOUT))
+				.build();
 
 		final CloseableHttpClient client = HttpClientBuilder.create().setDefaultRequestConfig(config).build();
 

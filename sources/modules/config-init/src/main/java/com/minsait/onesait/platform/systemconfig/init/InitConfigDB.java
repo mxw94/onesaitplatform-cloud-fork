@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -48,15 +48,15 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-import javax.annotation.PostConstruct;
-import javax.transaction.Transactional;
-
 import org.apache.commons.io.IOUtils;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -64,18 +64,22 @@ import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.stereotype.Component;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.minsait.onesait.platform.commons.OSDetector;
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.commons.exception.GenericRuntimeOPException;
-import com.minsait.onesait.platform.config.ConfigDBTenantConfig;
+import com.minsait.onesait.platform.config.ConfigDBMasterConfig;
 import com.minsait.onesait.platform.config.dto.OPResourceVO;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.Api.ApiCategories;
@@ -137,6 +141,7 @@ import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource.VirtualDatasourceType;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.Pipeline.PipelineStatus;
+import com.minsait.onesait.platform.config.model.Pipeline.PipelineType;
 import com.minsait.onesait.platform.config.model.PipelineUserAccessType;
 import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.Rollback;
@@ -201,7 +206,9 @@ import com.minsait.onesait.platform.config.repository.TokenRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.repository.UserTokenRepository;
 import com.minsait.onesait.platform.config.repository.ViewerRepository;
+import com.minsait.onesait.platform.config.repository.VirtualBucketRepository;
 import com.minsait.onesait.platform.config.repository.WebProjectRepository;
+import com.minsait.onesait.platform.config.services.dataflow.StreamsetsApiWrapper;
 import com.minsait.onesait.platform.config.services.dataflow.beans.DataflowCredential;
 import com.minsait.onesait.platform.config.services.exceptions.WebProjectServiceException;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
@@ -220,6 +227,7 @@ import freemarker.cache.ClassTemplateLoader;
 import freemarker.cache.TemplateLoader;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -411,6 +419,9 @@ public class InitConfigDB {
 	private GadgetTemplateTypeRepository gadgetTemplateTypeRepository;
 
 	@Autowired
+	private VirtualBucketRepository bucketRepository;
+
+	@Autowired
 	private GadgetTemplateRepository gadgetTemplateRepository;
 
 	@Autowired
@@ -505,7 +516,17 @@ public class InitConfigDB {
 	@Autowired
 	private MicroserviceTemplateRepository mstemplateRepository;
 
+	@Autowired
+	@Qualifier("serviceClientRest")
+	private RestTemplate rt;
+
 	private static final String DATAMODEL_EMPTY_BASE = "EmptyBase";
+
+	private static final String AUTHORIZATION = "Authorization";
+	private static final String PIPELINE_IDENTIFICATION = "PipelineDefault";
+	private static final String PIPELINE_ID = "pipelineId";
+
+	private static final String PIPELINE_AUTHORIZATION = "Basic YWRtaW46YWRtaW4=";
 
 	private static final String MASTER_GADGET_1 = "MASTER-Gadget-1";
 	private static final String MASTER_GADGET_2 = "MASTER-Gadget-2";
@@ -621,7 +642,7 @@ public class InitConfigDB {
 
 	@Before
 	public void setDBTenant() {
-		Optional.ofNullable(System.getenv().get(ConfigDBTenantConfig.CONFIGDB_TENANT_ENVVAR)).ifPresent(s -> {
+		Optional.ofNullable(System.getenv().get(ConfigDBMasterConfig.CONFIGDB_TENANT_ENVVAR)).ifPresent(s -> {
 			MultitenancyContextHolder.setVerticalSchema(s);
 			MultitenancyContextHolder.setTenantName(
 					Tenant2SchemaMapper.defaultTenantName(Tenant2SchemaMapper.extractVerticalNameFromSchema(s)));
@@ -635,11 +656,10 @@ public class InitConfigDB {
 
 	@PostConstruct
 	@Test
-	public void init() throws GenericOPException {
+	public void init() throws GenericOPException, JSONException {
 		setDBTenant();
 		if (!started) {
 			started = true;
-
 			log.info("Start initConfigDB...");
 			// first we need to create users
 			log.info("creating Default Vertical for multitenancy");
@@ -1923,6 +1943,18 @@ public class InitConfigDB {
 			config.setYmlConfig(loadFromResources("configurations/KubernetesManager.yml"));
 			configurationRepository.save(config);
 		}
+		config = configurationRepository.findById("MASTER-Configuration-36").orElse(null);
+		if (config == null) {
+			config = new Configuration();
+			config.setId("MASTER-Configuration-36");
+			config.setIdentification("BPMTemplates");
+			config.setType(Configuration.Type.BPM_TEMPLATES);
+			config.setUser(getUserAdministrator());
+			config.setEnvironment(DEFAULT);
+			config.setDescription("BPM Templates");
+			config.setYmlConfig(loadFromResources("configurations/BPMTemplates.json"));
+			configurationRepository.save(config);
+		}
 	}
 
 	public void initClientPlatformOntology() {
@@ -2027,7 +2059,7 @@ public class InitConfigDB {
 				log.error("Error adding menu for role ADMIN");
 			}
 		}
-		
+
 		if (!consoleMenuRepository.findById("MASTER-ConsoleMenu-2").isPresent()) {
 			try {
 				log.info("Adding menu for role DEVELOPER");
@@ -2041,7 +2073,7 @@ public class InitConfigDB {
 				log.error("Error adding menu for role DEVELOPER");
 			}
 		}
-		
+
 		if (!consoleMenuRepository.findById("MASTER-ConsoleMenu-3").isPresent()) {
 			try {
 				log.info("Adding menu for role USER");
@@ -2054,9 +2086,9 @@ public class InitConfigDB {
 				consoleMenuRepository.save(menu);
 			} catch (final Exception e) {
 				log.error("Error adding menu for role USER");
-			}			
+			}
 		}
-		
+
 		if (!consoleMenuRepository.findById("MASTER-ConsoleMenu-4").isPresent()) {
 			try {
 				log.info("Adding menu for role ANALYTIC");
@@ -2068,23 +2100,9 @@ public class InitConfigDB {
 				consoleMenuRepository.save(menu);
 			} catch (final Exception e) {
 				log.error("Error adding menu for role ANALYTIC");
-			}			
+			}
 		}
-		
-		if (!consoleMenuRepository.findById("MASTER-ConsoleMenu-5").isPresent()) {
-			try {
-				log.info("Adding menu for role DATAVIEWER");
 
-				final ConsoleMenu menu = new ConsoleMenu();
-				menu.setId("MASTER-ConsoleMenu-5");
-				menu.setJson(loadFromResources("menu/menu_dataviewer.json"));
-				menu.setRoleType(roleRepository.findById(Role.Type.ROLE_DATAVIEWER.toString()).orElse(null));
-				consoleMenuRepository.save(menu);
-			} catch (final Exception e) {
-				log.error("Error adding menu for role DATAVIEWER");
-			}			
-		}
-		
 		if (!consoleMenuRepository.findById("MASTER-ConsoleMenu-6").isPresent()) {
 			try {
 				log.info("Adding menu for role PLATFORM_ADMINISTRATOR");
@@ -2096,54 +2114,9 @@ public class InitConfigDB {
 				consoleMenuRepository.save(menu);
 			} catch (final Exception e) {
 				log.error("Error adding menu for role PLATFORM_ADMINISTRATOR");
-			}			
-		}
-		
-		if (!consoleMenuRepository.findById("MASTER-ConsoleMenu-7").isPresent()) {
-			try {
-				log.info("Adding menu for role DEVOPS");
-
-				final ConsoleMenu menu = new ConsoleMenu();
-				menu.setId("MASTER-ConsoleMenu-7");
-
-				menu.setJson(loadFromResources("menu/menu_devops.json"));
-				menu.setRoleType(roleRepository.findById(Role.Type.ROLE_DEVOPS.toString()).orElse(null));
-				consoleMenuRepository.save(menu);
-			} catch (final Exception e) {
-				log.error("Error adding menu for role DEVOPS");
-			}				
-		}
-		
-		if (!consoleMenuRepository.findById("MASTER-ConsoleMenu-8").isPresent()) {
-			try {
-				log.info("Adding menu for role PARTNER");
-
-				final ConsoleMenu menu = new ConsoleMenu();
-				menu.setId("MASTER-ConsoleMenu-8");
-
-				menu.setJson(loadFromResources("menu/menu_partner.json"));
-				menu.setRoleType(roleRepository.findById(Role.Type.ROLE_PARTNER.toString()).orElse(null));
-				consoleMenuRepository.save(menu);
-			} catch (final Exception e) {
-				log.error("Error adding menu for role PARTNER");
 			}
 		}
-		
-		if (!consoleMenuRepository.findById("MASTER-ConsoleMenu-9").isPresent()) {
-			try {
-				log.info("Adding menu for role OPERATIONS");
 
-				final ConsoleMenu menu = new ConsoleMenu();
-				menu.setId("MASTER-ConsoleMenu-9");
-
-				menu.setJson(loadFromResources("menu/menu_operations.json"));
-				menu.setRoleType(roleRepository.findById(Role.Type.ROLE_OPERATIONS.toString()).orElse(null));
-				consoleMenuRepository.save(menu);
-			} catch (final Exception e) {
-				log.error("Error adding menu for role OPERATIONS");
-			}			
-		}
-		
 		if (!consoleMenuRepository.findById("MASTER-ConsoleMenu-10").isPresent()) {
 			try {
 				log.info("Adding menu for role SYS_ADMIN");
@@ -2156,7 +2129,7 @@ public class InitConfigDB {
 				consoleMenuRepository.save(menu);
 			} catch (final Exception e) {
 				log.error("Error adding menu for role SYS_ADMIN");
-			}			
+			}
 		}
 	}
 
@@ -4822,6 +4795,7 @@ public class InitConfigDB {
 		final String ONTOLOGY_TWINPROPERTIESSENSEHAT = "TwinPropertiesSensehat";
 		final String ONTOLOGY_NATIVENOTIFKEYS = "NativeNotifKeys";
 		final String ONTOLOGY_NOTIFICATIONMESSAGE = "notificationMessage";
+		final String ONTOLOGY_PLATFORMDOCUMENTATION = "PlatformDocumentation";
 
 		log.info("init Ontology");
 		List<DataModel> dataModels;
@@ -5106,50 +5080,62 @@ public class InitConfigDB {
 				ontology.setDataModel(dataModels.get(0));
 				ontologyService.createOntology(ontology, null);
 			}
-		}
-		if (ontologyRepository.findByIdentification(SUPERMARKETS) == null && initSamples) {
-			ontology = new Ontology();
-			ontology.setId("MASTER-Ontology-27");
-			ontology.setJsonSchema(loadFromResources("examples/OntologySchema_supermarkets.json"));
-			ontology.setDescription("Ontology to store georeferenced data about supermarkets in Las Palmas");
-			ontology.setIdentification(SUPERMARKETS);
-			ontology.setMetainf("gis");
-			ontology.setActive(true);
-			ontology.setRtdbClean(false);
-			ontology.setRtdbToHdb(false);
-			ontology.setPublic(true);
-			ontology.setUser(getUserDeveloper());
-			ontology.setAllowsCypherFields(false);
-			ontology.setContextDataEnabled(true);
-			dataModels = dataModelRepository.findByIdentification(DATAMODEL_EMPTY_BASE);
 
-			if (!dataModels.isEmpty()) {
-				ontology.setDataModel(dataModels.get(0));
+			if (ontologyRepository.findByIdentification(SUPERMARKETS) == null && initSamples) {
+				ontology = new Ontology();
+				ontology.setId("MASTER-Ontology-27");
+				ontology.setJsonSchema(loadFromResources("examples/OntologySchema_supermarkets.json"));
+				ontology.setDescription("Ontology to store georeferenced data about supermarkets in Las Palmas");
+				ontology.setIdentification(SUPERMARKETS);
+				ontology.setMetainf("gis");
+				ontology.setActive(true);
+				ontology.setRtdbClean(false);
+				ontology.setRtdbToHdb(false);
+				ontology.setPublic(true);
+				ontology.setUser(getUserDeveloper());
+				ontology.setAllowsCypherFields(false);
+				ontology.setContextDataEnabled(true);
+				dataModels = dataModelRepository.findByIdentification(DATAMODEL_EMPTY_BASE);
+
+				if (!dataModels.isEmpty()) {
+					ontology.setDataModel(dataModels.get(0));
+					ontologyService.createOntology(ontology, null);
+				}
+			}
+			if (ontologyRepository.findByIdentification(ONTOLOGY_PLATFORMDOCUMENTATION) == null && initSamples) {
+				ontology = new Ontology();
+				ontology.setId(ONTOLOGY_PLATFORMDOCUMENTATION);
+				ontology.setIdentification(ONTOLOGY_PLATFORMDOCUMENTATION);
+				ontology.setJsonSchema(loadFromResources("examples/OntologySchema_Documentation.json"));
+				ontology.setDescription("Ontology used to store the saved documentation results");
+				ontology.setActive(true);
+				ontology.setPublic(true);
+				ontology.setUser(getUserAdministrator());
 				ontologyService.createOntology(ontology, null);
 			}
-		}
 
-		if (ontologyRepository.findByIdentification("MetricsApi") == null) {
+			if (ontologyRepository.findByIdentification("MetricsApi") == null) {
 
-			// Crea la ontologia
-			ontology = new Ontology();
-			ontology.setId("MASTER-Ontology-30");
-			ontology.setJsonSchema(loadFromResources("metrics/OntologySchema_metricsApi.json"));
-			ontology.setDescription("Ontology to store Metrics for API Manager");
-			ontology.setIdentification("MetricsApi");
-			ontology.setMetainf(METRICS_STR);
-			ontology.setActive(true);
-			ontology.setRtdbClean(false);
-			ontology.setRtdbToHdb(false);
-			ontology.setPublic(false);
-			ontology.setUser(getUserAdministrator());
-			ontology.setAllowsCypherFields(false);
-			ontology.setRtdbDatasource(Ontology.RtdbDatasource.MONGO);
-			ontology.setContextDataEnabled(true);
-			dataModels = dataModelRepository.findByIdentification(TIMESERIE_STR);
-			if (!dataModels.isEmpty()) {
-				ontology.setDataModel(dataModels.get(0));
-				ontologyService.createOntology(ontology, null);
+				// Crea la ontologia
+				ontology = new Ontology();
+				ontology.setId("MASTER-Ontology-30");
+				ontology.setJsonSchema(loadFromResources("metrics/OntologySchema_metricsApi.json"));
+				ontology.setDescription("Ontology to store Metrics for API Manager");
+				ontology.setIdentification("MetricsApi");
+				ontology.setMetainf(METRICS_STR);
+				ontology.setActive(true);
+				ontology.setRtdbClean(false);
+				ontology.setRtdbToHdb(false);
+				ontology.setPublic(false);
+				ontology.setUser(getUserAdministrator());
+				ontology.setAllowsCypherFields(false);
+				ontology.setRtdbDatasource(Ontology.RtdbDatasource.MONGO);
+				ontology.setContextDataEnabled(true);
+				dataModels = dataModelRepository.findByIdentification(TIMESERIE_STR);
+				if (!dataModels.isEmpty()) {
+					ontology.setDataModel(dataModels.get(0));
+					ontologyService.createOntology(ontology, null);
+				}
 			}
 
 			// La especializa como TimeSeries
@@ -5450,7 +5436,7 @@ public class InitConfigDB {
 
 		}
 		if (ontologyRepository.findByIdentification(QUERY_METRICS) == null) {
-			ontology.setId("MASTER-Ontology-35");
+			ontology.setId("MASTER-Ontology-37");
 			ontology.setDataModel(dataModelRepository.findByIdentification(DATAMODEL_EMPTY_BASE).get(0));
 			ontology.setJsonSchema(loadFromResources("examples/QueryMetrics.json"));
 			ontology.setIdentification(QUERY_METRICS);
@@ -6052,72 +6038,10 @@ public class InitConfigDB {
 				roleRepository.save(type);
 				//
 				type = new Role();
-				type.setIdEnum(Role.Type.ROLE_PARTNER);
-				type.setName("Partner");
-				type.setDescription("Partner in the Platform");
-				roleRepository.save(type);
-				//
-				type = new Role();
 				type.setIdEnum(Role.Type.ROLE_SYS_ADMIN);
 				type.setName("SysAdmin");
 				type.setDescription("System Administradot of the Platform");
 				roleRepository.save(type);
-				//
-				type = new Role();
-				type.setIdEnum(Role.Type.ROLE_OPERATIONS);
-				type.setName("Operations");
-				type.setDescription("Operations for the Platform");
-				roleRepository.save(type);
-				//
-				type = new Role();
-				type.setIdEnum(Role.Type.ROLE_DEVOPS);
-				type.setName("DevOps");
-				type.setDescription("DevOps for the Platform");
-				roleRepository.save(type);
-				//
-				type = new Role();
-				type.setIdEnum(Role.Type.ROLE_EDGE_USER);
-				type.setName("Edge User");
-				type.setDescription("User of the Platform for Edge");
-				type = roleRepository.save(type);
-				//
-				// UPDATE of the ROLE_EDGE_USER
-
-				typeSon = type;
-				if (roleRepository.findById(Role.Type.ROLE_USER.toString()).isPresent()) {
-					typeParent = roleRepository.findById(Role.Type.ROLE_USER.toString()).orElse(null);
-				}
-				typeSon.setRoleParent(typeParent);
-				roleRepository.save(typeSon);
-
-				//
-				type = new Role();
-				type.setIdEnum(Role.Type.ROLE_EDGE_DEVELOPER);
-				type.setName("Edge Developer");
-				type.setDescription("Developer of the Platform for Edge");
-				type = roleRepository.save(type);
-				//
-				// UPDATE of the ROLE_EDGE_USER
-				typeSon = type;
-				if (roleRepository.findById(Role.Type.ROLE_DEVELOPER.toString()).isPresent()) {
-					typeParent = roleRepository.findById(Role.Type.ROLE_DEVELOPER.toString()).orElse(null);
-					typeSon.setRoleParent(typeParent);
-					roleRepository.save(typeSon);
-				}
-				//
-				type = new Role();
-				type.setIdEnum(Role.Type.ROLE_EDGE_ADMINISTRATOR);
-				type.setName("Edge Administrator");
-				type.setDescription("Administrator of the Platform for Edge");
-				type = roleRepository.save(type);
-				//
-				// UPDATE of the ROLE_EDGE_USER
-				typeSon = type;
-				if (roleRepository.findById(Role.Type.ROLE_ADMINISTRATOR.toString()).isPresent()) {
-					typeParent = roleRepository.findById(Role.Type.ROLE_ADMINISTRATOR.toString()).orElse(null);
-					typeSon.setRoleParent(typeParent);
-					roleRepository.save(typeSon);
-				}
 				//
 				// UPDATE of the ROLE_ANALYTICS
 				if (roleRepository.findById(Role.Type.ROLE_DATASCIENTIST.toString()).isPresent()
@@ -6130,12 +6054,6 @@ public class InitConfigDB {
 					typeSon.setRoleParent(typeParent);
 					roleRepository.save(typeSon);
 				}
-
-				type = new Role();
-				type.setIdEnum(Role.Type.ROLE_DATAVIEWER);
-				type.setName("DataViewer");
-				type.setDescription("DataViewer User of the Platform");
-				roleRepository.save(type);
 
 			} catch (final Exception e) {
 				log.error("Error initRoleType:" + e.getMessage());
@@ -6314,15 +6232,6 @@ public class InitConfigDB {
 				userCDBRepository.save(type);
 				//
 				type = new User();
-				type.setUserId("partner");
-				type.setPassword(SHA_STR);
-				type.setFullName("Generic Partner of the Platform");
-				type.setEmail("partner@onesaitplatform.com");
-				type.setActive(true);
-				type.setRole(roleRepository.findById(Role.Type.ROLE_PARTNER.toString()).orElse(null));
-				userCDBRepository.save(type);
-				//
-				type = new User();
 				type.setUserId("sysadmin");
 				type.setPassword(SHA_STR);
 				type.setFullName("Generic SysAdmin of the Platform");
@@ -6331,23 +6240,6 @@ public class InitConfigDB {
 				type.setRole(roleRepository.findById(Role.Type.ROLE_SYS_ADMIN.toString()).orElse(null));
 				userCDBRepository.save(type);
 				//
-				type = new User();
-				type.setUserId("operations");
-				type.setPassword("SHA256(DCxLLN6X4qrlIoI0vvuyEApc5xZWZgXgTfYkqyuhUTQ=)");
-				type.setFullName("Operations of the Platform");
-				type.setEmail("operations@onesaitplatform.com");
-				type.setActive(true);
-				type.setRole(roleRepository.findById(Role.Type.ROLE_OPERATIONS.toString()).orElse(null));
-				userCDBRepository.save(type);
-				//
-				type = new User();
-				type.setUserId("dataviewer");
-				type.setPassword(SHA_STR);
-				type.setFullName("DataViewer User of the Platform");
-				type.setEmail("dataviewer@onesaitplatform.com");
-				type.setActive(true);
-				type.setRole(roleRepository.findById(Role.Type.ROLE_DATAVIEWER.toString()).orElse(null));
-				userCDBRepository.save(type);
 
 				type = new User();
 				type.setUserId("anonymous");
@@ -6467,18 +6359,30 @@ public class InitConfigDB {
 		}
 	}
 
-	private void initPipeline() {
+	private void initPipeline() throws JSONException {
 		if (pipelineRepository.findAll().isEmpty()) {
 			final Pipeline pipe = new Pipeline();
-			pipe.setIdentification("PipelineDefault");
+			pipe.setIdentification(PIPELINE_IDENTIFICATION);
 			pipe.setInstance(dataflowInstanceRepository.findByDefaultInstance(true));
 			pipe.setUser(getUserAnalytics());
 			pipe.setId("MASTER-Pipeline-1");
 			pipe.setPublic(false);
 			pipe.setStatus(PipelineStatus.STOPPED);
-			pipe.setIdstreamsets("PipelineDefault2e4803d3-d5e1-4e21-ae7d-26ea0e747d9d");
-			pipelineRepository.save(pipe);
+			pipe.setType(PipelineType.DATA_COLLECTOR);
 
+			final HttpHeaders httpHeaders = new HttpHeaders();
+			httpHeaders.add(AUTHORIZATION, PIPELINE_AUTHORIZATION);
+			try {
+				final ResponseEntity<String> response = StreamsetsApiWrapper.pipelineCreate(rt, httpHeaders,
+						"http://localhost:18630", PIPELINE_IDENTIFICATION, pipe.getType());
+				final JSONObject streamsetsId = new JSONObject(response.getBody());
+
+				pipe.setIdstreamsets(streamsetsId.getString(PIPELINE_ID));
+			} catch (final Exception e) {
+				pipe.setIdstreamsets("1");
+			}
+
+			pipelineRepository.save(pipe);
 		}
 	}
 
@@ -9320,6 +9224,7 @@ public class InitConfigDB {
 				+ "   },\n" + "   i18n: window.i18n\n" + "\n" + "}\n" + "//Init Vue app\n"
 				+ "vm.vueapp = new Vue(vm.vueconfig);\n" + "");
 		gadgetTemplate.setConfig(
+
 				"{\"metainf\":{\"category\":\"Predefined\",\"order\":12},\"gform\":[{\"id\":1,\"type\":\"input-text\",\"name\":\"initialEntity\",\"default\":\"\",\"title\":\"initialEntity\"},{\"id\":3,\"type\":\"selector\",\"name\":\"typeGadget\",\"options\":[{\"value\":\"withWizard\",\"text\":\"withWizard\"},{\"value\":\"noWizard\",\"text\":\"noWizard\"},{\"value\":\"searchOnly\",\"text\":\"searchOnly\"}],\"title\":\"typeGadget\",\"default\":\"withWizard\"},{\"id\":4,\"type\":\"checkbox\",\"name\":\"hideIdColumn\",\"default\":false,\"title\":\"hideIdColumn\"}]}");
 		gadgetTemplate.setUser(getUserAdministrator());
 		gadgetTemplateRepository.save(gadgetTemplate);
@@ -9509,7 +9414,7 @@ public class InitConfigDB {
 				+ "        <div slot=\"tip\" class=\"ods-upload__tip\" style=\"font-size: 11px;line-height: 16px;color: #A7AEB2;\">{{ $t(\"form.info.max\") }}</div>\n"
 				+ "      </ods-upload>\n" + "    \n" + "    </div>\n" + "    <footer style=\"margin-top: 10px;\">\n"
 				+ "      <div slot=\"tip\" style=\"text-align: right;\">\n"
-				+ "        <ods-button class=\"textButtonColor\"  style=\"margin-left: 10px; background: #F0F1F2; border: none;text-align: center;\"  size=\"small\" plain @click=\"clearFiles\">Cancel</ods-button>\n"
+				+ "        <ods-button class=\"textButtonColor\"  style=\"margin-left: 10px; border: none; text-align: center;\"  size=\"small\" plain @click=\"clearFiles\">Cancel</ods-button>\n"
 				+ "        <ods-button style=\"margin-left: 10px; background: #1168A6; border-radius: 2px;text-align: center;\" ref=\"importbutton\" size=\"small\" \n"
 				+ "          :disabled=\"importdisabled\" type=\"primary\" @click=\"submitUpload\">{{ $t(\"button.import\") }} <i class=\"el-icon-upload2\"></i></ods-button>\n"
 				+ "      </div>\n" + "    </footer>\n"
@@ -10065,8 +9970,8 @@ public class InitConfigDB {
 		if (mstemplateRepository.findMicroserviceTemplateById("MSTEMPLATE_IOT_CLIENT_ARCHETYPE") == null) {
 			final MicroserviceTemplate mstemplate = new MicroserviceTemplate();
 			mstemplate.setId("MSTEMPLATE_IOT_CLIENT_ARCHETYPE");
-			mstemplate.setDescription("IoT Client Archetype Microservice Template");
-			mstemplate.setIdentification("IoT-Client-Archetype");
+			mstemplate.setDescription("Base Platform Archetype Microservice Template");
+			mstemplate.setIdentification("Base-Platform-Archetype");
 			mstemplate.setDockerRelativePath("sources/docker");
 			mstemplate.setGitBranch("master");
 			mstemplate.setGitPassword("b1hhwxqke6ewvNZ1-RKs");

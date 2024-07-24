@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,7 +16,9 @@ package com.minsait.onesait.platform.config.services.main;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,10 +27,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserControlPanelConfig;
 import com.minsait.onesait.platform.config.model.adminpanel.AdminPanelConfiguration;
 import com.minsait.onesait.platform.config.model.adminpanel.ModuleService;
+import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
 import com.minsait.onesait.platform.config.repository.ApiRepository;
 import com.minsait.onesait.platform.config.repository.BinaryFileRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformRepository;
@@ -46,6 +50,7 @@ import com.minsait.onesait.platform.config.services.configuration.ConfigurationS
 import com.minsait.onesait.platform.config.services.main.dto.GroupModulesDTO;
 import com.minsait.onesait.platform.config.services.main.dto.GroupServicesDTO;
 import com.minsait.onesait.platform.config.services.main.dto.KpisDTO;
+import com.minsait.onesait.platform.config.services.project.MainPageResourceDTO;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -200,6 +205,39 @@ public class MainServiceImpl implements MainService {
 
         return kpisDTOList;
     }
+    
+    @Override
+    public MainPageResourceDTO createResourceFromProjectAccess(ProjectResourceAccess pra) {
+
+		String resource = pra.getAccess().name();
+		String id = pra.getResource().getId();
+
+		String resourceType = pra.getResource().getClass().getSimpleName().toUpperCase();
+
+		MainPageResourceDTO resourceObj = new MainPageResourceDTO(resource, id, resourceType);
+		return resourceObj;
+	}
+    
+    @Override
+	public Map<String, String> getUrlsMap() {
+		final Map<String, String> urls = new HashMap<>();
+		urls.put(Resources.API.name(), "apimanager");
+		urls.put(Resources.CLIENTPLATFORM.name(), "devices");
+		urls.put(Resources.BINARYFILE.name(), "files");
+		urls.put(Resources.DASHBOARD.name(), "dashboards");
+		urls.put(Resources.GADGET.name(), "gadgets");
+		urls.put(Resources.DIGITALTWINDEVICE.name(), "digitaltwindevices");
+		urls.put(Resources.FLOWDOMAIN.name(), "flows");
+		urls.put(Resources.NOTEBOOK.name(), "notebooks");
+		urls.put(Resources.ONTOLOGY.name(), "ontologies");
+		urls.put(Resources.DATAFLOW.name(), "dataflow");
+		urls.put(Resources.GADGETDATASOURCE.name(), "datasources");
+		urls.put(Resources.ONTOLOGYVIRTUALDATASOURCE.name(), "virtualdatasources");
+		urls.put(Resources.CONFIGURATION.name(), "configurations");
+		urls.put(Resources.GADGETTEMPLATE.name(), "gadgettemplates");
+		urls.put(Resources.REPORT.name(), "reports");
+		return urls;
+	}
 
     @Override
     public ArrayList<KpisDTO> createKPIsNew() {

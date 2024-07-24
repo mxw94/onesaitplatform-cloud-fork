@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,37 +14,45 @@
  */
 package com.minsait.onesait.platform.report.security;
 
-import javax.sql.DataSource;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-import org.springframework.security.oauth2.provider.token.TokenStore;
-import org.springframework.security.oauth2.provider.token.store.JdbcTokenStore;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
-public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
-
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
-		http.authorizeRequests()
-				.antMatchers("/actuator/**", "/actuator", "/v2/api-docs/", "/v2/api-docs/**", "/swagger-resources/",
-						"/swagger-resources/**", "/swagger-ui.html")
-				.permitAll().and().authorizeRequests().anyRequest().authenticated().and().csrf().disable()
-				.addFilterBefore(new XOpAPIKeyFilter(), AnonymousAuthenticationFilter.class)
-				.addFilterBefore(new BearerExtractorFilter(), AnonymousAuthenticationFilter.class);
-	}
+public class SpringSecurityConfig {
 
 	@Bean
-	public TokenStore tokenStore(DataSource ds) {
-		return new JdbcTokenStore(ds);
-	}
+	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		
+		http.csrf(csrf -> {
+			csrf.disable();
+		});
+	
+		http.authorizeHttpRequests(r -> {
+			r.requestMatchers(new AntPathRequestMatcher("/actuator/**"), new AntPathRequestMatcher("/actuator"),
+					new AntPathRequestMatcher("/v3/api-docs/"), new AntPathRequestMatcher("/v3/api-docs/**"),
+					new AntPathRequestMatcher("/swagger-ui/"), new AntPathRequestMatcher("/swagger-ui/**"))
+					.permitAll().anyRequest().authenticated();
+		});
+			
+		http.addFilterBefore(new XOpAPIKeyFilter(), AnonymousAuthenticationFilter.class)
+				.addFilterBefore(new BearerExtractorFilter(), AnonymousAuthenticationFilter.class);
 
-	@Override
-	public void configure(WebSecurity web) throws Exception {
-		web.ignoring().antMatchers("/resources/**", "/static/**", "/css/**", "/js/**", "/images/**", "/webjars/**");
+		return http.build();
+		
+
+	}
+	
+
+	@Bean
+	public WebSecurityCustomizer webSecurityCustomizer() {
+		return (web) -> web.ignoring().requestMatchers(new AntPathRequestMatcher("/resources/**"),
+				new AntPathRequestMatcher("/static/**"), new AntPathRequestMatcher("/css/**"),
+				new AntPathRequestMatcher("/js/**"), new AntPathRequestMatcher("/images/**"),
+				new AntPathRequestMatcher("/webjars/**"));
 	}
 }

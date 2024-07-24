@@ -1,0 +1,227 @@
+{
+	"info": {
+		"_postman_id": "b9010048-6295-435f-9a28-2f2e1def4175",
+		"name": "Audit",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/ Get All Administrator Audit Data",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/audit/?resultType=all&modulesname=all&operation=all&user=administrator",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"audit",
+						""
+					],
+					"query": [
+						{
+							"key": "resultType",
+							"value": "all"
+						},
+						{
+							"key": "modulesname",
+							"value": "all"
+						},
+						{
+							"key": "operation",
+							"value": "all"
+						},
+						{
+							"key": "user",
+							"value": "administrator"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/ Get Administrator Audit Data Filtered",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/audit/?resultType=ERROR&modulesname=CONTROLPANEL&operation=PROCESS_EXECUTION&nrecords=10&user=administrator",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"audit",
+						""
+					],
+					"query": [
+						{
+							"key": "resultType",
+							"value": "ERROR"
+						},
+						{
+							"key": "modulesname",
+							"value": "CONTROLPANEL"
+						},
+						{
+							"key": "operation",
+							"value": "PROCESS_EXECUTION"
+						},
+						{
+							"key": "nrecords",
+							"value": "10"
+						},
+						{
+							"key": "user",
+							"value": "administrator"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/ Get All User Audit Data",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/audit/?resultType=all&modulesname=all&operation=all&user=user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"audit",
+						""
+					],
+					"query": [
+						{
+							"key": "resultType",
+							"value": "all"
+						},
+						{
+							"key": "modulesname",
+							"value": "all"
+						},
+						{
+							"key": "operation",
+							"value": "all"
+						},
+						{
+							"key": "user",
+							"value": "user"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/ Get All User Audit Data Filtered",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/audit/?resultType=SUCCESS&modulesname=RTDBMAINTAINER&operation=DELETE&user=user",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"audit",
+						""
+					],
+					"query": [
+						{
+							"key": "resultType",
+							"value": "SUCCESS"
+						},
+						{
+							"key": "modulesname",
+							"value": "RTDBMAINTAINER"
+						},
+						{
+							"key": "operation",
+							"value": "DELETE"
+						},
+						{
+							"key": "user",
+							"value": "user"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "https://ultimate.onesaitplatform.com/",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		}
+	]
+}

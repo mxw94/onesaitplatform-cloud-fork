@@ -1,0 +1,95 @@
+Dataflow3231:
+ File: /devops/build-deploy/docker/dockerfiles/opdataflow3231/Dockerfile
+ Entry: FROM registry.onesaitplatform.com/onesaitplatform/dataflow:3.23.1
+
+Spring-Boot:
+ File: /sources/pom.xml
+ Entry: <spring-boot.version>3.2.2</spring-boot.version>
+
+Node.js:
+ File: /sources/modules/flow-engine/docker/Dockerfile
+ Entry: FROM node:16-alpine3.15 AS nodebase
+ 
+Node-Red:
+ File: /tools/Flow-Engine-Manager/Flow-Engine-Manager.zip >> package.json
+ Entry: "node-red": "^3.0.2"
+
+Gravitee:
+ File: /devops/build-deploy/docker/dockerfiles/gravitee/3.20/gateway/Dockerfile
+ Entry: FROM graviteeio/apim-gateway:3.20
+
+Camunda:
+ File: /sources/modules/bpm-engine/pom.xml
+ Entry: <camunda.version>7.21.0</camunda.version>
+
+Drools:
+ File: /sources/modules/rules-engine/pom.xml
+ Entry: <drools-version>8.32.0.Final</drools-version>
+
+Elastic:
+ File: /devops/build-deploy/docker/dockerfiles/elasticsearch/Dockerfile
+ Entry: FROM docker.elastic.co/elasticsearch/elasticsearch:7.9.3
+
+Graylog:
+ File: /devops/build-deploy/docker/dockerfiles/log-centralizer/Dockerfile
+ Entry: FROM graylog/graylog:5.1.1
+ 
+ConfigDB/MariaDB:
+ File: /devops/build-deploy/docker/dockerfiles/configdb/Dockerfile
+ Entry: FROM mariadb:10.6.15
+ 
+ConfigDB/PostgreSQL:
+ File: /devops/build-deploy/docker/dockerfiles/configdb/Dockerfile.postgres
+ Entry: FROM postgres:13-alpine
+ 
+Geoserver:
+ File: /devops/build-deploy/docker/dockerfiles/geoserver/Dockerfile
+ Entry: FROM kartoza/geoserver:2.22.0
+ 
+Kafka:
+ File: /devops/build-deploy/docker/dockerfiles/kafka-cluster/kafka/Dockerfile
+ Entry: FROM confluentinc/cp-kafka:7.4.0
+
+Zookeeper:
+ File: /devops/build-deploy/docker/dockerfiles/kafka-cluster/zookeeper/Dockerfile
+ Entry: FROM confluentinc/cp-zookeeper:7.4.0
+ 
+KafkaMonitoring:
+ File: /devops/build-deploy/docker/dockerfiles/kafka-cluster/burrow/Dockerfile
+ Entry: FROM golang:1.20.1-alpine as builder
+ 
+Loadbalancer/Nginx:
+ File: /devops/build-deploy/docker/dockerfiles/loadbalancer/Dockerfile
+ Entry: FROM bitnami/nginx:1.25.1
+ 
+NebulaGraph:
+ File: /devops/build-deploy/docker/dockerfiles/nebula-graph/Dockerfile-graphd
+ Entry: FROM vesoft/nebula-graphd:nightly
+ 
+ElasticSearch:
+ File: /devops/build-deploy/docker/dockerfiles/opensearch/Dockerfile
+ Entry: FROM opensearchproject/opensearch:2.5.0
+ 
+Presto:
+ File: /devops/build-deploy/docker/dockerfiles/presto/presto-server/Dockerfile
+ Entry: ARG PRESTO_VERSION=0.286
+ 
+Keycloak: 
+ File: /tools/keycloak/server/Dockerfile
+ Entry: FROM quay.io/keycloak/keycloak:21.1.1
+ 
+Mongo 6.0:
+ File: /devops/build-deploy/docker/dockerfiles/realtimedb60/Dockerfile
+ Entry: FROM mongo:6.0.13
+ 
+TimescaleDB:
+ File: /devops/build-deploy/docker/dockerfiles/timescaledb-pg14/Dockerfile
+ Entry: FROM timescale/timescaledb-ha:pg14.8-ts2.11.0
+ 
+Thymeleaf:
+ File: /sources/pom.xml
+ Entry: <thymeleaf-extras-springsecurity4.version>3.0.4.RELEASE</thymeleaf-extras-springsecurity4.version>
+ 
+Zeppelin: 
+ File: /devops/build-deploy/docker/dockerfiles/zeppelin-py3/Dockerfile
+ Entry: ENV Z_VERSION="0.10.1"

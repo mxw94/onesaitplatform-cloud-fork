@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -63,7 +63,11 @@ public class XSSWhiteList {
 		mWhiteList.put("/api/mail/mail", new HashSet<>(Arrays.asList("htmlMessage", "message", "attachment")));
 		mWhiteList.put("/themes/create", new HashSet<>(Arrays.asList("css", "js")));
 		mWhiteList.put("/themes/edit", new HashSet<>(Arrays.asList("css", "js")));
-
+		mWhiteList.put("/api/bpm-diagram/create", new HashSet<>(Arrays.asList("*")));
+		mWhiteList.put("/api/bpm-diagram/updateBpm", new HashSet<>(Arrays.asList("*")));
+		mWhiteList.put("/datalabeling/ui", new HashSet<>(Arrays.asList("*")));
+		mWhiteList.put("/datalabeling/list", new HashSet<>(Arrays.asList("*")));
+		mWhiteList.put("/dlabeling/", new HashSet<>(Arrays.asList("*")));
 	}
 
 	public static boolean isInWhiteList(String path, String field) {

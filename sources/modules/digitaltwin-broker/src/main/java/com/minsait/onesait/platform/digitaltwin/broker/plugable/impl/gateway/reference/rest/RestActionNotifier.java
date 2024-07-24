@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,11 +16,12 @@ package com.minsait.onesait.platform.digitaltwin.broker.plugable.impl.gateway.re
 
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.core5.util.Timeout;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
@@ -71,7 +72,9 @@ public class RestActionNotifier implements ActionNotifier {
 
 					final ActionMessage actionMessage = new ActionMessage();
 					actionMessage.setName(message.get("name").toString());
-					actionMessage.setData(message.get("data").toString());
+					
+					
+					actionMessage.setData(message.has("data") ? message.get("data").toString() : "");
 
 					final HttpEntity<ActionMessage> shadowEntity = new HttpEntity<>(actionMessage);
 
@@ -94,8 +97,7 @@ public class RestActionNotifier implements ActionNotifier {
 	}
 
 	private ClientHttpRequestFactory getRestTemplateRequestFactory() {
-		final RequestConfig config = RequestConfig.custom().setSocketTimeout(TIMEOUT).setConnectTimeout(TIMEOUT)
-				.setConnectionRequestTimeout(TIMEOUT).build();
+		final RequestConfig config = RequestConfig.custom().setConnectionRequestTimeout(Timeout.ofMilliseconds(TIMEOUT)).setResponseTimeout(Timeout.ofMilliseconds(TIMEOUT)).build();
 
 		final CloseableHttpClient client = HttpClientBuilder.create().setDefaultRequestConfig(config).build();
 

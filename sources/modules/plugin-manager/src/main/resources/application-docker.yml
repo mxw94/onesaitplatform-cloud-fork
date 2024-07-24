@@ -1,11 +1,9 @@
 spring:
    datasource:
-      url:  ${CONFIGDBMASTERURL}
+      jdbc-url:  ${CONFIGDBMASTERURL}
       username: ${CONFIGDBUSER}
       password: ${CONFIGDBPASS}
       driver-class-name: ${CONFIGDB_DRIVER}
-   jpa:
-      properties.hibernate.dialect: ${CONFIGDB_DIALECT}
    
    
 onesaitplatform:

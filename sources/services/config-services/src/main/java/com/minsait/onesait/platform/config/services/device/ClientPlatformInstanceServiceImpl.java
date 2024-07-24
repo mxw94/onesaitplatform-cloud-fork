@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -67,7 +67,6 @@ public class ClientPlatformInstanceServiceImpl implements ClientPlatformInstance
 	@Value("${spring.datasource.hikari.jdbc-url:mysql}")
 	private String datasource;
 
-
 	@Override
 	public List<ClientPlatformInstance> getAll() {
 		return cpiRepository.findAll();
@@ -83,44 +82,60 @@ public class ClientPlatformInstanceServiceImpl implements ClientPlatformInstance
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED)
 	@CachePut(cacheNames = ClientPlatformInstanceRepository.CLIENTPLATFORMINSTANCE_REPOSITORY, key = "#p1.concat('-').concat(#p0.identification)", unless = "#result == 0")
-	public int createOrUpdateClientPlatformInstance(ClientPlatformInstance clientPlatformInstance, String cpIdentification) {
-		Date date = new Date();
+	public int createOrUpdateClientPlatformInstance(ClientPlatformInstance clientPlatformInstance,
+			String cpIdentification) {
+		final Date date = new Date();
 		clientPlatformInstance.setUpdatedAt(date);
 		clientPlatformInstance.setCreatedAt(date);
 
-
-		ClientPlatform cp = clientPlatformInstance.getClientPlatform();
+		final ClientPlatform cp = clientPlatformInstance.getClientPlatform();
 		ClientPlatformSimplifiedDTO cpDTO;
-		if ( cp == null) {
+		if (cp == null) {
 			cpDTO = cpRepository.findClientPlatformIdByIdentification(cpIdentification);
 		} else {
 			cpDTO = new ClientPlatformSimplifiedDTO(cp.getId(), cp.getIdentification());
 		}
 		int inserted = 0;
-		int	 updated = 0;
+		int updated = 0;
 		clientPlatformInstance.setId(UUID.randomUUID().toString());
-		int getClientPlatformInstance = cpiRepository.getClientPlatformInstance(clientPlatformInstance, cpDTO.getClientPlatformId());
-		
-		if(getClientPlatformInstance == 0) {
+		final int getClientPlatformInstance = cpiRepository.getClientPlatformInstance(cpDTO.getClientPlatformId(), clientPlatformInstance.getIdentification());
 
-			inserted = cpiRepository.createClientPlatformInstance(clientPlatformInstance, cpDTO.getClientPlatformId());
-				
-		} else {
+		if (getClientPlatformInstance == 0) {
 			
-			updated = cpiRepository.updateClientPlatformInstance(clientPlatformInstance, cpDTO.getClientPlatformId());
+			inserted = cpiRepository.createClientPlatformInstance(clientPlatformInstance.getId(), 
+					clientPlatformInstance.getCreatedAt(), 
+					clientPlatformInstance.getUpdatedAt(), 
+					clientPlatformInstance.isConnected(), 
+					clientPlatformInstance.isDisabled(), 
+					clientPlatformInstance.getIdentification(), 
+					clientPlatformInstance.getJsonActions() == null ? "" :clientPlatformInstance.getJsonActions(), 
+					clientPlatformInstance.getProtocol(), 
+					clientPlatformInstance.getStatus(), 
+					clientPlatformInstance.getTags(), 
+					cpDTO.getClientPlatformId());
+
+		} else {
+			 
+			updated = cpiRepository.updateClientPlatformInstance(clientPlatformInstance.getUpdatedAt(), 
+					clientPlatformInstance.isConnected(), 
+					clientPlatformInstance.isDisabled(), 
+					clientPlatformInstance.getJsonActions() == null ? "" :clientPlatformInstance.getJsonActions(), 
+					clientPlatformInstance.getProtocol(), 
+					clientPlatformInstance.getStatus(), 
+					clientPlatformInstance.getTags(),
+					cpDTO.getClientPlatformId(),
+					clientPlatformInstance.getIdentification());
 		}
-		
+
 		if (inserted > 0 || updated > 0) {
 			if (log.isDebugEnabled()) {
 				log.debug("Created or modified device. Identification: {}, clientPlatformId: {}",
-						clientPlatformInstance.getIdentification(),
-						cpDTO.getClientPlatformId());
+						clientPlatformInstance.getIdentification(), cpDTO.getClientPlatformId());
 			}
 		} else {
 			if (log.isWarnEnabled()) {
 				log.warn("Fail creating or updating ClientPlatformInstance. Identification: {}, clientPlatformId: {}",
-						clientPlatformInstance.getIdentification(),
-						cpDTO.getClientPlatformId());
+						clientPlatformInstance.getIdentification(), cpDTO.getClientPlatformId());
 			}
 		}
 
@@ -128,7 +143,8 @@ public class ClientPlatformInstanceServiceImpl implements ClientPlatformInstance
 	}
 
 	@Override
-	public ClientPlatformInstance updateClientPlatformInstance(ClientPlatformInstance clientPlatformInstance, String cpIdentification) {
+	public ClientPlatformInstance updateClientPlatformInstance(ClientPlatformInstance clientPlatformInstance,
+			String cpIdentification) {
 		return deviceScheuduledUpdater.saveDevice(clientPlatformInstance, cpIdentification);
 	}
 
@@ -146,7 +162,8 @@ public class ClientPlatformInstanceServiceImpl implements ClientPlatformInstance
 	}
 
 	@Override
-	public ClientPlatformInstance getByClientPlatformIdAndIdentification(String clienttPlatformIdentification, String identification) {
+	public ClientPlatformInstance getByClientPlatformIdAndIdentification(String clienttPlatformIdentification,
+			String identification) {
 		return cpiRepository.findByClientPlatformAndIdentification(clienttPlatformIdentification, identification);
 	}
 
@@ -157,7 +174,7 @@ public class ClientPlatformInstanceServiceImpl implements ClientPlatformInstance
 
 	@Override
 	public void patchClientPlatformInstance(String deviceId, String tags) {
-        cpiRepository.findById(deviceId).ifPresent(device -> {
+		cpiRepository.findById(deviceId).ifPresent(device -> {
 			device.setTags(tags);
 			cpiRepository.save(device);
 		});
@@ -212,7 +229,7 @@ public class ClientPlatformInstanceServiceImpl implements ClientPlatformInstance
 
 	@Override
 	public void deleteClientPlatformInstance(ClientPlatformInstance clientPlatformInstance) {
-		cpiRepository.deleteById(clientPlatformInstance);
+		cpiRepository.deleteById(clientPlatformInstance.getId());
 	}
 
 	@Override

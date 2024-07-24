@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -26,15 +26,15 @@ import java.util.Enumeration;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.net.ssl.SSLContext;
 
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.ssl.TrustStrategy;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
+import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactoryBuilder;
+import org.apache.hc.client5.http.ssl.TrustAllStrategy;
+import org.apache.hc.core5.ssl.SSLContexts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -102,29 +102,26 @@ public class EventRestManager implements EventManager {
 	private HttpHeaders headers;
 
 	@PostConstruct
-	public void init() {
-		TrustStrategy acceptingTrustStrategy = (X509Certificate[] chain, String authType) -> true;
+	public void init() throws KeyManagementException, NoSuchAlgorithmException, KeyStoreException {
 
-		SSLContext sslContext;
+		PoolingHttpClientConnectionManagerBuilder poolingHttpClientConnectionManagerBuilder = PoolingHttpClientConnectionManagerBuilder
+				.create().setMaxConnPerRoute(100).setMaxConnTotal(100);
 
 		try {
-			sslContext = org.apache.http.ssl.SSLContexts.custom().loadTrustMaterial(null, acceptingTrustStrategy)
-					.build();
+			poolingHttpClientConnectionManagerBuilder.setSSLSocketFactory(SSLConnectionSocketFactoryBuilder.create()
+					.setSslContext(SSLContexts.custom().loadTrustMaterial(null, TrustAllStrategy.INSTANCE).build())
+					.setHostnameVerifier((s, sslSession) -> true).build());
 		} catch (KeyManagementException | NoSuchAlgorithmException | KeyStoreException e) {
-			log.error("Error configuring SSL verification", e);
-			throw new DigitaltwinRuntimeException("Problem configuring SSL verification", e);
+			log.error("Error", e);
+			throw e;
 		}
 
-		SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext, NoopHostnameVerifier.INSTANCE);
+		HttpClientBuilder httpClientBuilder = HttpClients.custom().disableCookieManagement().useSystemProperties();
 
-		RequestConfig config = RequestConfig.custom().setSocketTimeout(timeOut).setConnectTimeout(timeOut)
-				.setConnectionRequestTimeout(timeOut).build();
-
-		CloseableHttpClient httpClient = HttpClients.custom().setSSLSocketFactory(csf)
-				.setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE).setDefaultRequestConfig(config).build();
+		httpClientBuilder.setConnectionManager(poolingHttpClientConnectionManagerBuilder.build());
 
 		HttpComponentsClientHttpRequestFactory httpRequestFactory = new HttpComponentsClientHttpRequestFactory();
-		httpRequestFactory.setHttpClient(httpClient);
+		httpRequestFactory.setHttpClient(httpClientBuilder.build());
 
 		this.restTemplate = new RestTemplate(httpRequestFactory);
 		this.headers = new HttpHeaders();

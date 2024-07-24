@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,11 +23,11 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.script.ScriptException;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
-import org.apache.commons.fileupload.servlet.ServletFileUpload;
+import org.apache.commons.fileupload2.jakarta.JakartaServletFileUpload;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -77,7 +77,7 @@ public class FlowEngineApiProcessor implements ApiProcessor {
 	@Autowired
 	private FlowDomainService domainService;
 
-	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	@Autowired
 	private ScriptProcessorFactory scriptEngine;
@@ -168,7 +168,7 @@ public class FlowEngineApiProcessor implements ApiProcessor {
 
 		final HttpEntity<?> entity;
 
-		if (ServletFileUpload.isMultipartContent(request)) {
+		if (JakartaServletFileUpload.isMultipartContent(request)) {
 
 			entity = new HttpEntity<>(addParameters(request, data), headers);
 		} else {

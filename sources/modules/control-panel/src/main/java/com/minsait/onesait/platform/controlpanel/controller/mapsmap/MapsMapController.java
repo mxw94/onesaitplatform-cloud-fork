@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,11 +14,7 @@
  */
 package com.minsait.onesait.platform.controlpanel.controller.mapsmap;
 
-import java.util.Iterator;
 import java.util.List;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +28,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -48,6 +45,8 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @RequestMapping("/mapsmap")
@@ -90,9 +89,9 @@ public class MapsMapController {
 
 	private List<MapsMapDTO> findNameMap(List<MapsMapDTO> mapsForUser) {
 		if (mapsForUser.size() > 0) {
-			for (Iterator iterator = mapsForUser.iterator(); iterator.hasNext();) {
-				MapsMapDTO mapsmapDTO = (MapsMapDTO) iterator.next();
-				JSONObject objexp = new JSONObject(mapsmapDTO.getConfig());
+			for (final Object element2 : mapsForUser) {
+				final MapsMapDTO mapsmapDTO = (MapsMapDTO) element2;
+				final JSONObject objexp = new JSONObject(mapsmapDTO.getConfig());
 				mapsmapDTO.setName(objexp.getString("name"));
 
 			}
@@ -102,7 +101,7 @@ public class MapsMapController {
 
 	@GetMapping(value = "/create")
 	public String create(Model model) {
-		MapsMap maps = new MapsMap();
+		final MapsMap maps = new MapsMap();
 		model.addAttribute(ELEMENT, maps);
 		model.addAttribute(MAPSLAYERS, this.findNameLayer(mapsLayerService.getLayersForUser(utils.getUserId(), null)));
 		return MAP_CREATE;
@@ -110,10 +109,10 @@ public class MapsMapController {
 
 	private List<MapsLayerDTO> findNameLayer(List<MapsLayerDTO> layersForUser) {
 		if (layersForUser.size() > 0) {
-			for (Iterator iterator = layersForUser.iterator(); iterator.hasNext();) {
-				MapsLayerDTO mapsLayerDTO = (MapsLayerDTO) iterator.next();
+			for (final Object element2 : layersForUser) {
+				final MapsLayerDTO mapsLayerDTO = (MapsLayerDTO) element2;
 
-				JSONObject objexp = new JSONObject(mapsLayerDTO.getConfig());
+				final JSONObject objexp = new JSONObject(mapsLayerDTO.getConfig());
 				mapsLayerDTO.setName(objexp.getString("layerName"));
 				mapsLayerDTO.setType(objexp.getString("layerType"));
 			}
@@ -123,7 +122,7 @@ public class MapsMapController {
 
 	@GetMapping(value = "/update/{id}", produces = "text/html")
 	public String update(Model model, @PathVariable("id") String id) {
-		MapsMap mapsMap = this.mapsMapService.getById(id);
+		final MapsMap mapsMap = this.mapsMapService.getById(id);
 		if (mapsMap != null) {
 			if (!mapsMapService.hasUserEditPermission(id, this.utils.getUserId())) {
 				return ERROR_403;
@@ -150,7 +149,7 @@ public class MapsMapController {
 			return MAP_CREATE;
 		}
 		// Error identification exist
-		List<MapsMap> list = this.mapsMapService.getByIdentifier(mapsMap.getIdentification());
+		final List<MapsMap> list = this.mapsMapService.getByIdentifier(mapsMap.getIdentification());
 		if (list.size() > 0) {
 			mapsMap.setId(null);
 			model.addAttribute(MESSAGE, utils.getMessage("gen.identifier.exist", ""));
@@ -175,7 +174,7 @@ public class MapsMapController {
 		}
 	}
 
-	@PostMapping(value = "/update/{id}", produces = "text/html")
+	@RequestMapping(value = "/update/{id}", produces = "text/html", method = { RequestMethod.POST, RequestMethod.PUT })
 	public String update(Model model, @PathVariable("id") String id, @Valid MapsMap mapsMap,
 			BindingResult bindingResult, RedirectAttributes redirect) {
 
@@ -184,12 +183,13 @@ public class MapsMapController {
 			utils.addRedirectMessage("gen.update.error", redirect);
 			return "redirect:/mapsmap/update/" + id;
 		}
-		if (!mapsMapService.hasUserEditPermission(id, this.utils.getUserId()))
+		if (!mapsMapService.hasUserEditPermission(id, this.utils.getUserId())) {
 			return ERROR_403;
+		}
 		try {
 
 			this.mapsMapService.update(mapsMap);
-		} catch (MapsMapServiceException e) {
+		} catch (final MapsMapServiceException e) {
 			log.error("Cannot update MapsMap. {}", e.getMessage());
 			utils.addRedirectException(e, redirect);
 			return "redirect:/mapsmap/update/" + id;
@@ -240,7 +240,7 @@ public class MapsMapController {
 	public String show(Model model, @PathVariable("id") String id) {
 		MapsMap mapsMap = this.mapsMapService.getById(id);
 		if (mapsMap == null) {
-			List<MapsMap> mapsSt = this.mapsMapService.getByIdentifier(id);
+			final List<MapsMap> mapsSt = this.mapsMapService.getByIdentifier(id);
 			if (mapsSt.size() > 0) {
 				mapsMap = mapsSt.get(0);
 			}

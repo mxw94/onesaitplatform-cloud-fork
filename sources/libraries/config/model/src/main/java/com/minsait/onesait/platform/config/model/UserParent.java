@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,21 +17,7 @@ package com.minsait.onesait.platform.config.model;
 import java.util.Base64;
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Convert;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.MappedSuperclass;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.Type;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.util.StringUtils;
 
@@ -43,6 +29,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.converters.JPAHAS256ConverterCustom;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -64,13 +61,14 @@ public class UserParent extends AuditableEntity {
 
 	@Column(name = "EMAIL", length = 255, nullable = false)
 	@NotNull
-	@javax.validation.constraints.Pattern(regexp = "^[-A-Za-z0-9~!$%^&*\\._=+}{\\'?]+(\\.[-a-z0-9~!$%^&*_=+}{\\'?]+)*@([a-z0-9_][-a-z0-9_]*(\\.[-a-z0-9_]+)*\\.([a-z]+)|([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}))(:[0-9]{1,5})?$", message = "user.create.empty.email")
+	@jakarta.validation.constraints.Pattern(regexp = "^[-A-Za-z0-9~!$%^&*\\._=+}{\\'?]+(\\.[-a-z0-9~!$%^&*_=+}{\\'?]+)*@([a-z0-9_][-a-z0-9_]*(\\.[-a-z0-9_]+)*\\.([a-z]+)|([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}))(:[0-9]{1,5})?$", message = "user.create.empty.email")
 	@Getter
 	@Setter
 	private String email;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
+	@CascadeOnDelete
 	@JoinColumn(name = "ROLE_ID", referencedColumnName = "ID", nullable = false)
 	@Getter
 	@Setter
@@ -90,14 +88,15 @@ public class UserParent extends AuditableEntity {
 		}
 
 	}
+
 	@JsonGetter("password")
 	public String getRawPassword() {
 		return password;
 
 	}
 
-	@Column(name = "ACTIVE", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ACTIVE", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@NotNull
 	@Getter
 	@Setter
@@ -120,12 +119,12 @@ public class UserParent extends AuditableEntity {
 	@Lob
 	@Getter
 	@Setter
-	@Type(type = "org.hibernate.type.ImageType")
+//	@JdbcTypeCode(SqlTypes.LONGVARBINARY)
 	private byte[] avatar;
 
 	@Column(name = "EXTRA_FIELDS", nullable = true)
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String extraFields;
@@ -138,6 +137,7 @@ public class UserParent extends AuditableEntity {
 			return extraFields;
 		}
 	}
+
 	@JsonSetter("extraFields")
 	public void setextraFieldsJson(Object node) {
 		try {

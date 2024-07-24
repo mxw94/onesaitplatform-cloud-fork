@@ -1,0 +1,289 @@
+{
+	"info": {
+		"_postman_id": "f8357616-b0db-40ec-9535-7335dcf1dbf6",
+		"name": "Gadgets",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/Get All User Gadgets",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/gadgets/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"gadgets",
+						""
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new Gadget",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"identification\": \"gadget-api-postman\",\r\n  \"description\": \"Test Gadget APi\",\r\n  \"datasource\": {\r\n    \"identification\": \"gadget-api-postman_1700664787793\",\r\n    \"query\": \"select * from HelsinkiPopulation\",\r\n    \"refresh\": 0,\r\n    \"maxValues\": 100,\r\n    \"description\": \"\"\r\n  },\r\n  \"config\": \"{\\\"legend\\\":{\\\"display\\\":true,\\\"fullWidth\\\":false,\\\"position\\\":\\\"top\\\",\\\"labels\\\":{\\\"padding\\\":10,\\\"fontSize\\\":11,\\\"usePointStyle\\\":false,\\\"boxWidth\\\":2}},\\\"scales\\\":{\\\"yAxes\\\":[{\\\"id\\\":\\\"#0\\\",\\\"display\\\":true,\\\"type\\\":\\\"linear\\\",\\\"position\\\":\\\"left\\\",\\\"scaleLabel\\\":{\\\"labelString\\\":\\\"\\\",\\\"display\\\":true,\\\"fontFamily\\\":\\\"Soho\\\",\\\"padding\\\":4},\\\"stacked\\\":false,\\\"sort\\\":true,\\\"ticks\\\":{\\\"suggestedMin\\\":\\\"0\\\",\\\"suggestedMax\\\":\\\"1000\\\",\\\"maxTicksLimit\\\":\\\"10\\\"},\\\"gridLines\\\":{\\\"display\\\":false}}],\\\"xAxes\\\":[{\\\"stacked\\\":false,\\\"sort\\\":true,\\\"ticks\\\":{\\\"fontFamily\\\":\\\"Soho\\\"},\\\"scaleLabel\\\":{\\\"display\\\":true,\\\"labelString\\\":\\\"Year\\\",\\\"fontFamily\\\":\\\"Soho\\\",\\\"padding\\\":4},\\\"hideLabel\\\":\\\"1\\\",\\\"gridLines\\\":{\\\"display\\\":true,\\\"borderDash\\\":[2,4],\\\"color\\\":\\\"#CCC\\\",\\\"zeroLineBorderDash\\\":[2,4],\\\"zeroLineColor\\\":\\\"transparent\\\"}}]}}\",\r\n  \"gadgetMeasures\": [\r\n    \"{\\\"fields\\\":[\\\"Helsinki.year\\\",\\\"Helsinki.population\\\"],\\\"name\\\":\\\"Population\\\",\\\"config\\\":{\\\"backgroundColor\\\":\\\"rgba(0,108,168,0.62)\\\",\\\"borderColor\\\":\\\"rgba(0,108,168,0.62)\\\",\\\"pointBackgroundColor\\\":\\\"rgba(0,108,168,0.62)\\\",\\\"yAxisID\\\":\\\"#0\\\"}}\",\r\n    \"{\\\"fields\\\":[\\\"Helsinki.year\\\",\\\"Helsinki.population_women\\\"],\\\"name\\\":\\\"Women\\\",\\\"config\\\":{\\\"backgroundColor\\\":\\\"rgba(168,0,23,0.62)\\\",\\\"borderColor\\\":\\\"rgba(168,0,23,0.62)\\\",\\\"pointBackgroundColor\\\":\\\"rgba(168,0,23,0.62)\\\",\\\"yAxisID\\\":\\\"#0\\\"}}\",\r\n    \"{\\\"fields\\\":[\\\"Helsinki.year\\\",\\\"Helsinki.population_men\\\"],\\\"name\\\":\\\"Men\\\",\\\"config\\\":{\\\"backgroundColor\\\":\\\"rgba(147,168,0,0.62)\\\",\\\"borderColor\\\":\\\"rgba(147,168,0,0.62)\\\",\\\"pointBackgroundColor\\\":\\\"rgba(147,168,0,0.62)\\\",\\\"yAxisID\\\":\\\"#0\\\"}}\"\r\n  ],\r\n  \"type\": \"bar\",\r\n  \"template\": {\r\n    \"identification\": \"bar\",\r\n    \"description\": \"Legacy bar gadget (this gadget always create a Prebuild Gadget with popup form)\",\r\n    \"html\": \"\",\r\n    \"js\": \"\",\r\n    \"user\": \"administrator\",\r\n    \"type\": \"base\",\r\n    \"category\": null,\r\n    \"subcategory\": null,\r\n    \"createdAt\": \"2022-03-28 13:37:08.522\",\r\n    \"updatedAt\": \"2023-10-17 07:50:40.215\",\r\n    \"config\": null,\r\n    \"headerlibs\": null,\r\n    \"public\": true\r\n  },\r\n  \"user\": \"administrator\",\r\n  \"instance\": false,\r\n  \"createdAt\": \"2023-11-22 14:55:21.261\",\r\n  \"updatedAt\": \"2023-11-22 14:55:21.261\",\r\n  \"category\": null,\r\n  \"subcategory\": null\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/gadgets/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"gadgets",
+						""
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Gadget by Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/gadgets/gadget-api-postman",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"gadgets",
+						"gadget-api-postman"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Generate PDF from Gadget by Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/gadgets/gadgets/generatePDF/gadget-api-postman?waittime=10000&height=100&width=100",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"gadgets",
+						"gadgets",
+						"generatePDF",
+						"gadget-api-postman"
+					],
+					"query": [
+						{
+							"key": "waittime",
+							"value": "10000"
+						},
+						{
+							"key": "height",
+							"value": "100"
+						},
+						{
+							"key": "width",
+							"value": "100"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Generate Image from Gadget by Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/gadgets/gadgets/generateImage/gadget-api-postman?waittime=10000&height=100&width=100",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"gadgets",
+						"gadgets",
+						"generateImage",
+						"gadget-api-postman"
+					],
+					"query": [
+						{
+							"key": "waittime",
+							"value": "10000"
+						},
+						{
+							"key": "height",
+							"value": "100"
+						},
+						{
+							"key": "width",
+							"value": "100"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Update Gadget",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"identification\": \"gadget-api-postman\",\r\n    \"description\": \"Test Gadget APi\",\r\n    \"datasource\": {\r\n        \"identification\": \"gadget-api-postman_1700664787793\",\r\n        \"query\": \"select * from HelsinkiPopulation\",\r\n        \"refresh\": 0,\r\n        \"maxValues\": 100,\r\n        \"description\": \"\"\r\n    },\r\n    \"config\": \"{\\\"legend\\\":{\\\"display\\\":true,\\\"fullWidth\\\":false,\\\"position\\\":\\\"top\\\",\\\"labels\\\":{\\\"padding\\\":10,\\\"fontSize\\\":11,\\\"usePointStyle\\\":false,\\\"boxWidth\\\":2}},\\\"scales\\\":{\\\"yAxes\\\":[{\\\"id\\\":\\\"#0\\\",\\\"display\\\":true,\\\"type\\\":\\\"linear\\\",\\\"position\\\":\\\"left\\\",\\\"scaleLabel\\\":{\\\"labelString\\\":\\\"\\\",\\\"display\\\":true,\\\"fontFamily\\\":\\\"Soho\\\",\\\"padding\\\":4},\\\"stacked\\\":false,\\\"sort\\\":true,\\\"ticks\\\":{\\\"suggestedMin\\\":\\\"0\\\",\\\"suggestedMax\\\":\\\"1000\\\",\\\"maxTicksLimit\\\":\\\"10\\\"},\\\"gridLines\\\":{\\\"display\\\":false}}],\\\"xAxes\\\":[{\\\"stacked\\\":false,\\\"sort\\\":true,\\\"ticks\\\":{\\\"fontFamily\\\":\\\"Soho\\\"},\\\"scaleLabel\\\":{\\\"display\\\":true,\\\"labelString\\\":\\\"Year\\\",\\\"fontFamily\\\":\\\"Soho\\\",\\\"padding\\\":4},\\\"hideLabel\\\":\\\"1\\\",\\\"gridLines\\\":{\\\"display\\\":true,\\\"borderDash\\\":[2,4],\\\"color\\\":\\\"#CCC\\\",\\\"zeroLineBorderDash\\\":[2,4],\\\"zeroLineColor\\\":\\\"transparent\\\"}}]}}\",\r\n    \"gadgetMeasures\": [\r\n        \"{\\\"fields\\\":[\\\"Helsinki.year\\\",\\\"Helsinki.population\\\"],\\\"name\\\":\\\"Population\\\",\\\"config\\\":{\\\"backgroundColor\\\":\\\"rgba(0,108,168,0.62)\\\",\\\"borderColor\\\":\\\"rgba(0,108,168,0.62)\\\",\\\"pointBackgroundColor\\\":\\\"rgba(0,108,168,0.62)\\\",\\\"yAxisID\\\":\\\"#0\\\"}}\",\r\n        \"{\\\"fields\\\":[\\\"Helsinki.year\\\",\\\"Helsinki.population_women\\\"],\\\"name\\\":\\\"Women\\\",\\\"config\\\":{\\\"backgroundColor\\\":\\\"rgba(31,0,168,0.39)\\\",\\\"borderColor\\\":\\\"rgba(31,0,168,0.39)\\\",\\\"pointBackgroundColor\\\":\\\"rgba(31,0,168,0.39)\\\",\\\"yAxisID\\\":\\\"#0\\\"}}\",\r\n        \"{\\\"fields\\\":[\\\"Helsinki.year\\\",\\\"Helsinki.population_men\\\"],\\\"name\\\":\\\"Men\\\",\\\"config\\\":{\\\"backgroundColor\\\":\\\"rgba(13,15,1,0.62)\\\",\\\"borderColor\\\":\\\"rgba(13,15,1,0.62)\\\",\\\"pointBackgroundColor\\\":\\\"rgba(13,15,1,0.62)\\\",\\\"yAxisID\\\":\\\"#0\\\"}}\"\r\n    ],\r\n    \"type\": \"bar\",\r\n    \"template\": {\r\n        \"identification\": \"bar\",\r\n        \"description\": \"Legacy bar gadget (this gadget always create a Prebuild Gadget with popup form)\",\r\n        \"html\": \"\",\r\n        \"js\": \"\",\r\n        \"user\": \"administrator\",\r\n        \"type\": \"base\",\r\n        \"category\": null,\r\n        \"subcategory\": null,\r\n        \"createdAt\": \"2022-03-28 13:37:08.522\",\r\n        \"updatedAt\": \"2023-10-17 07:50:40.215\",\r\n        \"config\": null,\r\n        \"headerlibs\": null,\r\n        \"public\": true\r\n    },\r\n    \"user\": \"administrator\",\r\n    \"instance\": false,\r\n    \"createdAt\": \"2023-11-22 15:05:43.305\",\r\n    \"updatedAt\": \"2023-11-22 15:57:28.583\",\r\n    \"category\": null,\r\n    \"subcategory\": null\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/gadgets/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"gadgets",
+						""
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Gadget by Identification",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/gadgets/gadget-api-postman",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"gadgets",
+						"gadget-api-postman"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "https://ultimate.onesaitplatform.com/",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		}
+	]
+}

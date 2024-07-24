@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,6 +14,8 @@
  */
 package com.minsait.onesait.platform.config.versioning;
 
+import java.util.Set;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -24,6 +26,7 @@ public class VersionableVO {
 	private String id;
 	private String className;
 	private String userId;
+	private Set<String> resources;
 
 	public VersionableVO(String name, String id) {
 		this.name = name;

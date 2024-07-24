@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,7 +76,7 @@ public class JenkinsServiceImpl implements JenkinsService {
 	@Value("classpath:static/microservices/templates/jenkins/view.xml")
 	private Resource viewXML;
 
-	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	@PostConstruct
 	private void setUp() {
@@ -150,7 +150,7 @@ public class JenkinsServiceImpl implements JenkinsService {
 	}
 
 	private <T> ResponseEntity<T> requestJenkins(String url, String username, String token, Class<T> responseType) {
-		final RestTemplate rt = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		final RestTemplate rt = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 		final HttpHeaders headers = new HttpHeaders();
 		headers.add("Authorization",

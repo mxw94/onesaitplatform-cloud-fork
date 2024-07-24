@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONArray;
@@ -109,6 +110,11 @@ public class GadgetServiceImpl implements GadgetService {
 	public List<Gadget> findAllGadgets() {
 		return gadgetRepository.findAll();
 	}
+	
+	@Override
+	public List<GadgetMeasure> findByDatasource(GadgetDatasource datasource) {
+		return gadgetMeasureRepository.findByDatasource(datasource.getId());
+	}
 
 	@Value("${onesaitplatform.dashboard.export.url:http://dashboardexport:26000}")
 	private String dashboardexporturl;
@@ -119,6 +125,13 @@ public class GadgetServiceImpl implements GadgetService {
 	private static final String TO_IMG = "%s/imgfromurl";
 	private static final String TO_PDF = "%s/pdffromurl";
 
+	@Override
+	public List<Gadget> findByType(String id) {
+		
+		List<Gadget> gadgetsList = gadgetRepository.findByType(id);
+		return gadgetsList;
+	}
+	
 	@Override
 	public List<Gadget> findGadgetWithIdentificationAndType(String identification, String type, String userId) {
 		List<Gadget> gadgets;
@@ -187,6 +200,11 @@ public class GadgetServiceImpl implements GadgetService {
 	@Override
 	public Gadget getGadgetById(String userID, String gadgetId) {
 		return gadgetRepository.findById(gadgetId).orElse(null);
+	}
+	
+	public Optional<Gadget> findById(String it) {
+		
+		return gadgetRepository.findById(it);
 	}
 
 	@Override

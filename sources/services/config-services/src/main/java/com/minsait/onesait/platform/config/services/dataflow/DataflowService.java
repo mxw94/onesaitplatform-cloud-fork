@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,18 +16,22 @@ package com.minsait.onesait.platform.config.services.dataflow;
 
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
 import com.minsait.onesait.platform.config.model.DataflowInstance;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.PipelineUserAccess;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.dataflow.beans.InstanceBuilder;
+import com.minsait.onesait.platform.config.services.dataflow.dto.DuplicatePipelineResponseDTO;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 public interface DataflowService {
 
@@ -62,10 +66,10 @@ public interface DataflowService {
 	boolean hasUserEditPermission(Pipeline pipeline, String userId);
 
 	List<Pipeline> getPipelines(String userId);
-
+	
 	void deletePipeline(String pipelineId, String userId);
 
-	Pipeline renamePipeline(String pipelineId, String userId, String newIdentification);
+	Pipeline renamePipeline(String pipelineId, String userId, String newIdentification) throws JsonMappingException, JsonProcessingException;
 
 	ResponseEntity<String> startPipeline(String userId, String pipelineIdentification, String parameters);
 
@@ -140,7 +144,16 @@ public interface DataflowService {
 
 	ResponseEntity<String> getPipelineCommittedOffsets(String userId, String pipelineIdentification);
 
+	ResponseEntity<String> exportPipelineNoCheck(String userId, String pipelineIdentification);
+
+	HttpHeaders getAuthorizationHeadersForPipelineAndUser(Pipeline pipeline, User user);
+
 	void deletePipeUserAccessForAUser(String userAccessId);
 
 	ResponseEntity<Object> getPipelineByIdentificationOrId(String identification, String userId);
+
+	ResponseEntity<List<DuplicatePipelineResponseDTO>> importPipelinesToInstances(String userId, List<String> pipelines,
+			List<String> instances);
+
+	List<Pipeline> getPipelinesByInstance(DataflowInstance dataflowInstance);
 }

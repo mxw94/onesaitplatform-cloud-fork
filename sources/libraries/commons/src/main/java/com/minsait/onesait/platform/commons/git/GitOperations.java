@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -85,4 +85,6 @@ public interface GitOperations {
 
 	public void cloneRepository(String directory, String url, String user, String token, String branch,
 			boolean cloneToSpecificDir, String cloneDir);
+
+	public void resetHard(String directory);
 }

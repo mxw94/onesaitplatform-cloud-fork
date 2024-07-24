@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -48,20 +48,14 @@ import com.minsait.onesait.platform.controlpanel.services.rules.BusinessRuleServ
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.annotations.ApiOperation;
-
-
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
+@Tag(name = "Rules Management")
 @RequestMapping("api/rules")
-@Tag(name = "Rules")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
 		@ApiResponse(responseCode = "500", description = "Internal server error"), @ApiResponse(responseCode = "403", description = "Forbidden") })
 @Slf4j

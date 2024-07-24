@@ -1,96 +1,109 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>bpmn-js properties panel demo</title>
 
-<head>
-	<meta charset="utf-8">
-	<title>bpmn-js properties panel demo</title>
+    <link
+      rel="stylesheet"
+      type="text/css"
+      media="all"
+      th:href="@{/static/bmpnio/public/vendor/bpmn-js/assets/diagram-js.css}"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      media="all"
+      th:href="@{/static/bmpnio/public/vendor/bpmn-js/assets/bpmn-font/css/bpmn-embedded.css}"
+    />
+    <link
+      rel="stylesheet"
+      th:href="@{/static/bmpnio/public/vendor/bpmn-js/assets/bpmn-js.css}"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      media="all"
+      th:href="@{/static/bmpnio/public/vendor/bpmn-js-properties-panel/assets/properties-panel.css}"
+    />
 
-	<link rel="stylesheet" type="text/css" media="all"
-		th:href="@{/static/bmpnio/public/vendor/bpmn-js/assets/diagram-js.css}" />
-	<link rel="stylesheet" type="text/css" media="all"
-		th:href="@{/static/bmpnio/public/vendor/bpmn-js/assets/bpmn-font/css/bpmn-embedded.css}" />
-	<link rel="stylesheet" th:href="@{/static/bmpnio/public/vendor/bpmn-js/assets/bpmn-js.css}" />
-	<link rel="stylesheet" type="text/css" media="all"
-		th:href="@{/static/bmpnio/public/vendor/bpmn-js-properties-panel/assets/properties-panel.css}" />
+    <link rel="stylesheet" th:href="@{/static/bmpnio/public/app.css}" />
+    <style>
+      .buttons {
+        position: unset;
+      }
+      .bio-properties-panel-header {
+        border-top: 1px solid hsl(225, 10%, 75%);
+        border-right: 1px solid hsl(225, 10%, 75%);
+      }
+      .bio-properties-panel-scroll-container {
+        border-right: 1px solid hsl(225, 10%, 75%);
+        border-bottom: 1px solid hsl(225, 10%, 75%);
+      }
+    </style>
+  </head>
 
-	<link rel="stylesheet" th:href="@{/static/bmpnio/public/app.css}" />
-	<style>
-		.buttons {
-			position: unset;
-		}
-		.bio-properties-panel-header{
-			border-top: 1px solid hsl(225, 10%, 75%);
-			border-right: 1px solid hsl(225, 10%, 75%);
-		}
-		.bio-properties-panel-scroll-container{
-			border-right: 1px solid hsl(225, 10%, 75%);
-			border-bottom: 1px solid hsl(225, 10%, 75%);
-		}
-	</style>
-</head>
+  <body>
+    <div>
+      <div
+        style="max-height: calc(100rem - 250px)"
+        class="content with-diagram"
+        id="js-drop-zone"
+      >
+        <div class="message intro">
+          <div class="note">
+            Drop BPMN diagram from your desktop or
+            <a id="js-create-diagram" href>create a new diagram</a> to get
+            started.
+          </div>
+        </div>
 
-<body>
-	<div>
-		<div style="max-height:calc(100rem - 250px)" class="content with-diagram" id="js-drop-zone">
+        <div class="message error">
+          <div class="note">
+            <p>Ooops, we could not display the BPMN 2.0 diagram.</p>
 
-			<div class="message intro">
-				<div class="note">
-					Drop BPMN diagram from your desktop or <a id="js-create-diagram" href>create a new diagram</a> to
-					get started.
-				</div>
-			</div>
+            <div class="details">
+              <span>Import Error Details</span>
+              <pre></pre>
+            </div>
+          </div>
+        </div>
 
-			<div class="message error">
-				<div class="note">
-					<p>Ooops, we could not display the BPMN 2.0 diagram.</p>
+        <div class="canvas" id="js-canvas"></div>
+        <div class="properties-panel-parent" id="js-properties-panel"></div>
+      </div>
 
-					<div class="details">
-						<span>Import Error Details</span>
-						<pre></pre>
-					</div>
-				</div>
-			</div>
+      <ul class="buttons">
+        <li>
+          <a id="js-download-diagram" href title="download BPMN diagram">
+            BPMN diagram
+          </a>
+        </li>
+        <li>
+          <a id="js-download-svg" href title="download as SVG image">
+            SVG image
+          </a>
+        </li>
+        <button id="zoom-in-button">Zoom In</button>
+        <button id="zoom-out-button">Zoom Out</button>
+        <button id="zoom-reset-button">Zoom Reset</button>
+      </ul>
+    </div>
+  </body>
+  <script th:src="@{/static/bmpnio/public/app.js}"></script>
+  <script>
+    var container = $("#js-drop-zone");
+    // Selecciona los elementos de botón
+    const zoomInButton = document.getElementById("zoom-in-button");
+    const zoomOutButton = document.getElementById("zoom-out-button");
+    const zoomResetButton = document.getElementById("zoom-reset-button");
 
-			<div class="canvas" id="js-canvas"></div>
-			<div class="properties-panel-parent" id="js-properties-panel"></div>
-		</div>
-
-		<ul class="buttons">
-
-			<li>
-				<a id="js-download-diagram" href title="download BPMN diagram">
-					BPMN diagram
-				</a>
-			</li>
-			<li>
-				<a id="js-download-svg" href title="download as SVG image">
-					SVG image
-				</a>
-			</li>
-			<button id="zoom-in-button">Zoom In</button>
-			<button id="zoom-out-button">Zoom Out</button>
-			<button id="zoom-reset-button">Zoom Reset</button>
-
-		</ul>
-	</div>
-</body>
-<script th:src="@{/static/bmpnio/public/app.js}">
-
-
-</script>
-<script>
-	var container = $("#js-drop-zone");
-	// Selecciona los elementos de botón
-	const zoomInButton = document.getElementById('zoom-in-button');
-	const zoomOutButton = document.getElementById('zoom-out-button');
-	const zoomResetButton = document.getElementById('zoom-reset-button');
-
-	// Agrega los controladores de evento para los botones de zoom
-	zoomInButton.addEventListener('click', zoomIn);
-	zoomOutButton.addEventListener('click', zoomOut);
-	zoomResetButton.addEventListener('click', zoomReset);
-	var canvas = $("#js-canvas");
-	const xmlData = `<?xml version="1.0" encoding="UTF-8"?>
+    // Agrega los controladores de evento para los botones de zoom
+    zoomInButton.addEventListener("click", zoomIn);
+    zoomOutButton.addEventListener("click", zoomOut);
+    zoomResetButton.addEventListener("click", zoomReset);
+    var canvas = $("#js-canvas");
+    const xmlData = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn2:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" id="sample-diagram" targetNamespace="http://bpmn.io/schema/bpmn" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
   <bpmn2:process id="Process_1" isExecutable="false">
     <bpmn2:startEvent id="StartEvent_1" />
@@ -127,74 +140,71 @@
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn2:definitions>
-`
-	if (!xmlData)
-		openDiagram(xmlData);
+`;
+    if (!xmlData) openDiagram(xmlData);
 
-	document.getElementById('data-getter').addEventListener('click', function () {
-		// Verifica si la instancia de bpmnModeler está disponible
-		if (window.bpmnModeler) {
-			getData()
+    document
+      .getElementById("data-getter")
+      .addEventListener("click", function () {
+        // Verifica si la instancia de bpmnModeler está disponible
+        if (window.bpmnModeler) {
+          getData();
+        } else {
+          console.error("La instancia de bpmnModeler no está disponible");
+        }
+      });
+    document
+      .getElementById("data-input")
+      .addEventListener("click", function () {
+        if (window.bpmnModeler) {
+          openDiagram(xmlData);
+          console.log(xmlData, window.bpmnModeler);
+        } else {
+          console.error("La instancia de bpmnModeler no está disponible");
+        }
+      });
 
-		} else {
-			console.error('La instancia de bpmnModeler no está disponible');
-		}
-	});
-	document.getElementById('data-input').addEventListener('click', function () {
+    async function openDiagram(xml) {
+      console.log(window.bpmnModeler);
+      try {
+        await bpmnModeler.importXML(xml);
+        container.removeClass("with-error").addClass("with-diagram");
+      } catch (err) {
+        container.removeClass("with-diagram").addClass("with-error");
 
-		if (window.bpmnModeler) {
-			openDiagram(xmlData)
-			console.log(xmlData, window.bpmnModeler);
-		} else {
-			console.error('La instancia de bpmnModeler no está disponible');
-		}
-	});
+        container.find(".error pre").text(err.message);
 
-	async function openDiagram(xml) {
-		console.log(window.bpmnModeler)
-		try {
-			await bpmnModeler.importXML(xml);
-			container.removeClass("with-error").addClass("with-diagram");
+        console.error(err);
+      }
+    }
+    async function getData() {
+      try {
+        const { xml } = await bpmnModeler.saveXML({ format: true });
+        console.log(xml);
+      } catch (err) {
+        console.log("Error happened saving XML: ", err);
+      }
+    }
 
-		} catch (err) {
-			container.removeClass("with-diagram").addClass("with-error");
+    function zoomIn() {
+      const canvas = bpmnModeler.get("canvas");
+      const zoomLevel = canvas.zoom() * 1.1; // Incrementa el zoom en un 10%
 
-			container.find(".error pre").text(err.message);
+      canvas.zoom(zoomLevel);
+    }
 
-			console.error(err);
-		}
-	}
-	async function getData() {
-		try {
-			const {xml} = await bpmnModeler.saveXML({format: true});
-			console.log(xml)
+    // Zoom out
+    function zoomOut() {
+      const canvas = bpmnModeler.get("canvas");
+      const zoomLevel = canvas.zoom() * 0.9; // Disminuye el zoom en un 10%
 
-		} catch (err) {
-			console.log("Error happened saving XML: ", err);
-		}
-	}
+      canvas.zoom(zoomLevel);
+    }
 
-	function zoomIn() {
-		const canvas = bpmnModeler.get('canvas');
-		const zoomLevel = canvas.zoom() * 1.1; // Incrementa el zoom en un 10%
-
-		canvas.zoom(zoomLevel);
-	}
-
-	// Zoom out
-	function zoomOut() {
-		const canvas = bpmnModeler.get('canvas');
-		const zoomLevel = canvas.zoom() * 0.9; // Disminuye el zoom en un 10%
-
-		canvas.zoom(zoomLevel);
-	}
-
-	// Zoom reset (100%)
-	function zoomReset() {
-		const canvas = bpmnModeler.get('canvas');
-		canvas.zoom('fit-viewport');
-	}
-
-</script>
-
+    // Zoom reset (100%)
+    function zoomReset() {
+      const canvas = bpmnModeler.get("canvas");
+      canvas.zoom("fit-viewport");
+    }
+  </script>
 </html>

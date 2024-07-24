@@ -54,13 +54,22 @@ export default [
     tooltip: 'Path to the data id.'
   },
   {
-    type: 'textfield',
-    key: 'formCode',
-    label: 'Form Code',
+    type: 'select',
     input: true,
-    placeholder: 'Enter form code',
-    tooltip: 'Enter the code of the form to which you will be redirected with show buttons',
+    dataSrc: 'url',
+    data: {
+      url: '../api/forms/minimumDatalist'
+    },
+    searchEnabled: false,
+    template: '<span>{{ item.code }}</span>',
+    widget: 'choicesjs',
+    tooltip: 'Enter the code of the form to which you will be redirected after submission',
+    disableLimit: true,
+    label: 'Form Code',
+    valueProperty: 'code',
+    key: 'formCode',
     weight: 13,
+    lazyLoad: false
   },
   {
     type: 'datagrid',

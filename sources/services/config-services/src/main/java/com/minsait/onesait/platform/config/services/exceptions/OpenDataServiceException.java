@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -13,9 +13,6 @@
  * limitations under the License.
  */
 package com.minsait.onesait.platform.config.services.exceptions;
-
-
-import lombok.Getter;
 
 public class OpenDataServiceException extends RuntimeException {
 

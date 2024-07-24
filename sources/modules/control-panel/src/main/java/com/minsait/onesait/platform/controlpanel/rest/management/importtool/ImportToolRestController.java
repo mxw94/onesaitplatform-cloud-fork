@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -51,10 +51,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 
-
+@Tag(name = "Import Tool Management")
 @RestController
 @RequestMapping("api/importtool")
-@Tag(name = "Import tool")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
 	@ApiResponse(responseCode = "500", description = "Internal server error"), @ApiResponse(responseCode = "403", description = "Forbidden") })
 public class ImportToolRestController {

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,13 +16,10 @@ package com.minsait.onesait.platform.multitenant.config.model;
 
 import java.io.Serializable;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
-
-import org.hibernate.annotations.Type;
-
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -38,9 +35,9 @@ public class OAuthAccessToken implements Serializable {
 	@Column(name = "token_id", unique = true, nullable = false)
 	private String tokenId;
 
-	//	@Lob
+	// @Lob
 	@Column(name = "token", length = 167772170)
-	@Type(type = "org.hibernate.type.BinaryType")
+//	@JdbcTypeCode(SqlTypes.BINARY)
 	private byte[] token;
 
 	@Column(name = "authentication_id", unique = true)
@@ -52,14 +49,13 @@ public class OAuthAccessToken implements Serializable {
 	@Column(name = "client_id")
 	private String clientId;
 
-	//	@Lob
+	// @Lob
 	@Column(name = "authentication", length = 167772170)
-	@Type(type = "org.hibernate.type.BinaryType")
+//	@JdbcTypeCode(SqlTypes.BINARY)
 	private byte[] authentication;
 
 	@Column(name = "refresh_token")
 	private String refreshToken;
-
 
 	@Override
 	public int hashCode() {

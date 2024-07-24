@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,16 +19,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import javax.transaction.Transactional;
-import javax.validation.Valid;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -38,13 +32,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -53,8 +50,10 @@ import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
+import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
+import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
 import com.minsait.onesait.platform.config.services.app.AppService;
 import com.minsait.onesait.platform.config.services.dashboard.DashboardService;
 import com.minsait.onesait.platform.config.services.exceptions.AppServiceException;
@@ -70,8 +69,12 @@ import com.minsait.onesait.platform.config.services.project.ProjectService;
 import com.minsait.onesait.platform.config.services.project.ProjectUserDTO;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.webproject.WebProjectService;
+import com.minsait.onesait.platform.controlpanel.services.gateway.CloudGatewayService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -99,6 +102,10 @@ public class ProjectController {
 	private GadgetDatasourceService datasourceService;
 	@Autowired
 	private OntologyService ontologyService;
+	@Autowired
+	private ApiManagerService apiService;
+	@Autowired
+	private CloudGatewayService cloudGatewayService;
 	/*
 	 * @Autowired private ResourcesInUseService resourcesInUseService;
 	 */
@@ -113,15 +120,26 @@ public class ProjectController {
 	private static final String PROJ_FRAG_RESTAB = "project/fragments/resources-tab";
 	private static final String ACCESSES = "accesses";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@Value("${onesaitplatform.webproject.baseurl:https://localhost:18000/web/}")
 	private String rootWWW;
+	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
+	private int MAX_USERS_COMBO_BOX;
 
 	@GetMapping("list")
-
 	public String list(Model model) {
 		model.addAttribute("projects", projectService.getProjectsForUser(utils.getUserId()));
+		httpSession.removeAttribute("resourceAppWizardId");
+		httpSession.removeAttribute(APP_WIZARD_ID);
+		httpSession.removeAttribute(APP_ID);
 		return "project/list";
+	}
+
+	@GetMapping("selectcreate")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_DEVELOPER')")
+	public String selectcreate(Model model) {
+		return "project/select-create";
 	}
 
 	@GetMapping("create")
@@ -129,7 +147,82 @@ public class ProjectController {
 	public String create(Model model) {
 		model.addAttribute(PROJECT_OBJ_STR, new Project());
 		model.addAttribute("projectTypes", Project.ProjectType.values());
+		model.addAttribute("users", new ArrayList<>());
 		return "project/create";
+	}
+
+	@GetMapping("createwizard")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_DEVELOPER')")
+	public String createwizard(Model model) {
+		model.addAttribute(PROJECT_OBJ_STR, new Project());
+		model.addAttribute("projectTypes", Project.ProjectType.values());
+		model.addAttribute("users", userService.getAllActiveUsers());
+		// se ha cancelado la creación de un recurso
+		if (httpSession.getAttribute(APP_WIZARD_ID) != null) {
+			final Project project = projectService.getById(httpSession.getAttribute(APP_WIZARD_ID).toString());
+			final List<JSONObject> authorizations = getProjectAuthorizations(project);
+			model.addAttribute("appWizardCreated", project);
+			model.addAttribute("appWizardResources", authorizations.toString());
+		}
+
+		// se ha creado un recurso
+		final Object appWizardId = httpSession.getAttribute("resourceAppWizardId");
+		if (appWizardId != null) {
+			httpSession.setAttribute(APP_WIZARD_ID, appWizardId.toString());
+			final Project project = projectService.getById(appWizardId.toString());
+			final List<JSONObject> authorizations = getProjectAuthorizations(project);
+			if (httpSession.getAttribute("resourceTypeAdded") != null) {
+				String newResourcetype = httpSession.getAttribute("resourceTypeAdded").toString();
+				if (newResourcetype.equals("ONTOLOGY")) {
+					newResourcetype = "ENTITY";
+				} else if (newResourcetype.equals("DATAFLOWINSTANCE")) {
+					newResourcetype = "DATAFLOW";
+				} else if (newResourcetype.equals("ONTOLOGYVIRTUALDATASOURCE")) {
+					newResourcetype = "EXTERNAL DATABASE CONNECTION";
+				}
+
+				model.addAttribute("resourceTypeAdded", newResourcetype);
+			}
+			model.addAttribute("appWizardCreated", project);
+			model.addAttribute("appWizardResources", authorizations.toString());
+			model.addAttribute("resourceIdentificationAdded", httpSession.getAttribute("resourceIdentificationAdded"));
+		}
+		httpSession.removeAttribute("resourceTypeAdded");
+		httpSession.removeAttribute("resourceIdentificationAdded");
+		httpSession.removeAttribute("resourceAppWizardId");
+
+		return "project/createwizard";
+	}
+
+	private List<JSONObject> getProjectAuthorizations(Project project) {
+		final List<JSONObject> authorizations = new ArrayList<JSONObject>();
+		for (final ProjectResourceAccess resource : project.getProjectResourceAccesses()) {
+			String resourceType = resource.getResource().getClass().getName()
+					.substring(resource.getResource().getClass().getName().lastIndexOf('.') + 1).toUpperCase();
+			if (resourceType.equals("ONTOLOGY")) {
+				resourceType = "ENTITY";
+			} else if (resourceType.equals("DATAFLOWINSTANCE")) {
+				resourceType = "DATAFLOW";
+			} else if (resourceType.equals("ONTOLOGYVIRTUALDATASOURCE")) {
+				resourceType = "EXTERNAL DATABASE CONNECTION";
+			}
+			final JSONObject authorization = new JSONObject();
+			if (resource.getAppRole() == null && resource.getAccess_all()) {
+				authorization.put("role", "ALL");
+			} else {
+				authorization.put("role", resource.getAppRole().getName());
+			}
+			authorization.put("accessType", resource.getAccess());
+			authorization.put("resourceType", resourceType);
+			authorization.put("realm", resource.getProject().getApp().getIdentification());
+			authorization.put("resource", resource.getResource().getIdentification());
+			if (resourceType.equals("API")) {
+				final Api api = apiService.getById(resource.getResource().getId());
+				authorization.put("version", api.getNumversion());
+			}
+			authorizations.add(authorization);
+		}
+		return authorizations;
 	}
 
 	@GetMapping("show/{id}")
@@ -144,26 +237,10 @@ public class ProjectController {
 		model.addAttribute(PROJECT_OBJ_STR, projectService.getById(projectId));
 		model.addAttribute("userRole", utils.getRole());
 		model.addAttribute("rootWWW", rootWWW);
+		model.addAttribute("gatewayUrl", cloudGatewayService.getGatewayUrl());
 		if (utils.getRole().equals("ROLE_ADMINISTRATOR") || isCreator) {
-			final Set<ProjectResourceAccess> pr = projectService.getById(projectId).getProjectResourceAccesses();
-			final Collection<List<ProjectResourceAccess>> prfil = pr.stream()
-					.collect(Collectors.groupingBy(ProjectResourceAccess::getResource)).values();
-			final List<ProjectResourceAccess> pra = new ArrayList<>();
-			for (final List<ProjectResourceAccess> elem : prfil) {
-				Boolean found = false;
-				if (elem.size()>1) {
-					for (ProjectResourceAccess praelem : elem) {
-						if (praelem.getUser().getUserId().equals(utils.getUserId())) {
-							pra.add(praelem);
-							found = true;
-						}
-					}
-				}
-				if (!found) {
-					pra.add(elem.get(0));
-				}
-			}
-			model.addAttribute("objResources", pra);
+			model.addAttribute("objResources",
+					projectService.getResourcesAccessesForUserAdminOrOwner(projectId, utils.getUserId()));
 		} else {
 			model.addAttribute("objResources",
 					projectService.getResourcesAccessesForUser(projectId, utils.getUserId()));
@@ -171,23 +248,24 @@ public class ProjectController {
 		return "project/show";
 	}
 
-	@PostMapping("create")
+	@PostMapping(value = { "/create", "/createwizard" })
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_DEVELOPER')")
-	public String createProject(Model model, @Valid ProjectDTO project, RedirectAttributes redirect) {
-		project.setUser(userService.getUser(utils.getUserId()));
+	public String createProject(Model model, @Valid @ModelAttribute ProjectDTO projectObj,
+			RedirectAttributes redirect) {
+		projectObj.setUser(userService.getUser(utils.getUserId()));
 		try {
-			projectService.createProject(project);
-			final Project projectDb = projectService.getByName(project.getIdentification());
+			projectService.createProject(projectObj);
+			final Project projectDb = projectService.getByName(projectObj.getIdentification());
 			projectService.addUserToProject(projectDb.getUser().getUserId(), projectDb.getId());
 			populateUsertabData(model, projectDb.getId());
 		} catch (final ProjectServiceException e) {
 			log.debug("Cannot create project");
 			utils.addRedirectException(e, redirect);
-			return "redirect:/projects/create";
+			return "redirect:/projects/selectcreate";
 		}
 		return REDIRECT_PROJ_LIST;
 	}
-	
+
 	@RequestMapping(value = "/{id}/getImage")
 	public void showImg(@PathVariable("id") String id, HttpServletResponse response) {
 		final byte[] buffer = projectService.getImgBytes(id);
@@ -240,7 +318,7 @@ public class ProjectController {
 		return "project/share";
 	}
 
-	@PostMapping("update/{id}")
+	@RequestMapping(value = "update/{id}", method = { RequestMethod.POST, RequestMethod.PUT })
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	public String updateProject(Model model, @Valid ProjectDTO project, @PathVariable("id") String id) {
 		if (!projectService.isUserAuthorized(id, utils.getUserId())) {
@@ -250,7 +328,6 @@ public class ProjectController {
 		projectService.updateWithParameters(project);
 		return REDIRECT_PROJ_LIST;
 	}
-	
 
 	@PostMapping("setrealm")
 	public String setRealm(Model model, @RequestParam("realm") String realmId,
@@ -385,10 +462,13 @@ public class ProjectController {
 		model.addAttribute(PROJECT_OBJ_STR, projectService.getById(projectId));
 		return PROJ_FRAG_RESTAB;
 	}
-	
+
 	@PostMapping("authorizations/ALL")
-	public ResponseEntity<?> getAutorizationALL(Model model, @RequestBody @Valid ProjectResourceAccessDTO authorization) {
-		return new ResponseEntity<>(resourceService.getAutorizationALL(authorization.getResource(), authorization.getProject()), HttpStatus.OK);
+	public ResponseEntity<?> getAutorizationALL(Model model,
+			@RequestBody @Valid ProjectResourceAccessDTO authorization) {
+		return new ResponseEntity<>(
+				resourceService.getAutorizationALL(authorization.getResource(), authorization.getProject()),
+				HttpStatus.OK);
 	}
 
 	@PostMapping("authorizations")
@@ -404,7 +484,7 @@ public class ProjectController {
 					authorization.getProject());
 		}
 		final Project project = projectService.getById(authorization.getProject());
-		
+
 		resourceService.insertAuthorization(project, authorization);
 
 		model.addAttribute(PROJECT_OBJ_STR, projectService.getById(authorization.getProject()));
@@ -413,15 +493,15 @@ public class ProjectController {
 
 	@PostMapping("authorizationsAssociated")
 	@Transactional
-	public String insertAuthorizationAssociated(Model model, @RequestBody @Valid List<ProjectResourceAccessDTO> authorizations) {
-		if (authorizations.size()>0) {
+	public String insertAuthorizationAssociated(Model model,
+			@RequestBody @Valid List<ProjectResourceAccessDTO> authorizations) {
+		if (authorizations.size() > 0) {
 			final Project project = projectService.getById(authorizations.iterator().next().getProject());
 			for (final ProjectResourceAccessDTO authorization : authorizations) {
-				if (!projectService.isUserAuthorized(authorization.getProject(), utils.getUserId())
-						&& !resourceService.isUserAuthorized(utils.getUserId(), authorization.getResource())) {
-					return ERROR_403;
+				if (projectService.isUserAuthorized(authorization.getProject(), utils.getUserId())
+						|| resourceService.isUserAuthorized(utils.getUserId(), authorization.getResource())) {
+					resourceService.insertAuthorization(project, authorization);
 				}
-				resourceService.insertAuthorization(project, authorization);
 			}
 			model.addAttribute(PROJECT_OBJ_STR, projectService.getById(project.getId()));
 		}
@@ -477,8 +557,14 @@ public class ProjectController {
 		model.addAttribute("members", members);
 		model.addAttribute("realms", projectService.getAvailableRealmsForUser(utils.getUserId()));
 		model.addAttribute(ACCESSES, ResourceAccessType.values());
-		model.addAttribute("users",
-				userService.getAllActiveUsers().stream().filter(u -> !u.isAdmin()).collect(Collectors.toList()));
+		List<User> users;
+		if (userService.getAllActiveUsers().stream().filter(u -> !u.isAdmin()).collect(Collectors.toList())
+				.size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+			users = userService.getAllActiveUsers().stream().filter(u -> !u.isAdmin()).collect(Collectors.toList());
+		} else {
+			users = new ArrayList<>();
+		}
+		model.addAttribute("users", users);
 		model.addAttribute("webprojects",
 				webprojectService.getWebProjectsWithDescriptionAndIdentification(utils.getUserId(), "", ""));
 		model.addAttribute(PROJECT_OBJ_STR, project);
@@ -583,6 +669,9 @@ public class ProjectController {
 		urls.put(Resources.GADGETTEMPLATE.name(), "gadgettemplates");
 		urls.put(Resources.REPORT.name(), "reports");
 		urls.put(Resources.FORM.name(), "forms");
+		urls.put(Resources.VIRTUALBUCKET.name(), "virtualbuckets");
+		urls.put(Resources.MICROSERVICE.name(), "microservices");
+		urls.put(Resources.BPMDIAGRAM.name(), "bpm/bpm-diagram");
 		return urls;
 	}
 }

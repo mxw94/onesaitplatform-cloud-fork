@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,6 +19,8 @@ import java.util.List;
 import com.minsait.onesait.platform.config.dto.GadgetDatasourceForList;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
 import com.minsait.onesait.platform.config.model.GadgetDatasource;
+import com.minsait.onesait.platform.config.model.Ontology;
+import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.gadget.dto.GadgetDatasourceDTOForList;
 
 import net.sf.jsqlparser.JSQLParserException;
@@ -75,5 +77,9 @@ public interface GadgetDatasourceService {
 	List<String> getAllIdentificationsByUser(String userId);
 
 	public List<OPResourceDTO> getDtoByUserAndPermissions(String userId, String identification, String description);
+
+	public List<GadgetDatasource> findByOntology(Ontology ontology);
+
+	public List<GadgetDatasource> findByUserAndOntology(User user, Ontology ontology);
 
 }

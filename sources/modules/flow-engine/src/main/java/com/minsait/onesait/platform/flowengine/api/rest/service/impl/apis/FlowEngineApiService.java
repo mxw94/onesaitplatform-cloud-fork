@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -64,6 +64,7 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 
+import edu.emory.mathcs.backport.java.util.Collections;
 import io.swagger.models.HttpMethod;
 import io.swagger.models.Operation;
 import io.swagger.models.Path;
@@ -303,6 +304,7 @@ public class FlowEngineApiService {
 			apiDTO.setVersion(api.getNumversion());
 			apiNames.add(apiDTO);
 		}
+		apiNames.sort((o1, o2) -> o1.getName().compareTo(o2.getName()));
 		return apiNames;
 	}
 
@@ -350,6 +352,8 @@ public class FlowEngineApiService {
 				}
 			}
 		}
+		operationNames.sort((o1, o2) -> o1.getName().compareTo(o2.getName()));
+
 		return operationNames;
 	}
 

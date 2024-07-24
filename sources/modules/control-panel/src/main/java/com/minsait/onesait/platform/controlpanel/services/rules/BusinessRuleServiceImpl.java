@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,7 +27,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
@@ -107,7 +107,7 @@ public class BusinessRuleServiceImpl implements BusinessRuleService {
 
 	@PostConstruct
 	void setup() {
-		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 		restTemplate.getInterceptors().add(new ClientHttpRequestInterceptor() {
 			@Override

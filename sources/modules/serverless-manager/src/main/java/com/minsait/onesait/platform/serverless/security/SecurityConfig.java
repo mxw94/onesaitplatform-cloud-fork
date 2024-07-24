@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,27 +15,44 @@
 package com.minsait.onesait.platform.serverless.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
-import com.minsait.onesait.platform.serverless.security.oauth.OauthAuthenticator;
+import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Configuration
-@EnableGlobalMethodSecurity(securedEnabled = true, prePostEnabled = true)
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
+@Slf4j
+@EnableWebSecurity
+public class SecurityConfig {
 
 	@Autowired
-	private OauthAuthenticator oauthAuthenticator;
+	private PlugableOauthAuthenticator oauthAuthenticator;
 
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
-		http.csrf().disable();
-		http.authorizeRequests().antMatchers("/api/**").authenticated().and().authorizeRequests().anyRequest()
-		.permitAll();
+	@Bean
+	protected SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		http.csrf(c -> {
+			c.disable();
+		});
+
+		http.authorizeHttpRequests(r -> {
+			try {
+				r.requestMatchers(new AntPathRequestMatcher("/api/**")).authenticated().anyRequest().permitAll();
+			} catch (final Exception e) {
+				log.error("Error", e);
+			}
+
+		});
+
 		http.addFilterBefore(new BearerExtractorFilter(oauthAuthenticator), BasicAuthenticationFilter.class);
+
+		return http.build();
 
 	}
 }

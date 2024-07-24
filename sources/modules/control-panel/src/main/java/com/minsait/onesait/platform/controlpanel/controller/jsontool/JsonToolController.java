@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,7 +16,7 @@ package com.minsait.onesait.platform.controlpanel.controller.jsontool;
 
 import java.io.IOException;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -75,6 +75,7 @@ public class JsonToolController {
 	private final ObjectMapper mapper = new ObjectMapper();
 
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String PATH_PROPERTIES = "properties";
 
 	@GetMapping("tools")
@@ -87,6 +88,12 @@ public class JsonToolController {
 		if (projectId!=null) {
 			model.addAttribute(APP_ID, projectId.toString());
 			httpSession.removeAttribute(APP_ID);
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
 		}
 		
 		return "json2ontologytool/import";

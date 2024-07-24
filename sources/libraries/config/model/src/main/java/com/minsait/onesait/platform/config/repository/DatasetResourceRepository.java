@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,7 +27,7 @@ public interface DatasetResourceRepository extends JpaRepository<DatasetResource
 	
 	@Query("SELECT o  "
 			+ "FROM DatasetResource AS o "
-			+ "WHERE o.id IN (:ids) ")
+			+ "WHERE o.id IN :ids ")
 	List<DatasetResource> findResourcesByIdsList(@Param("ids") List<String> ids);
 	
 	@Query("SELECT  o  " 

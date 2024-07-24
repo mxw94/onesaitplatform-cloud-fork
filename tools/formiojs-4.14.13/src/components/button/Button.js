@@ -10,13 +10,14 @@ export default class ButtonComponent extends Field {
       type: 'button',
       label: 'Submit',
       key: 'submit',
-      input:'false',
+      input: true,
       size: 'md',
       leftIcon: '',
       rightIcon: '',
       block: false,
       action: 'submit',
-      persistent: false,
+      persistent: 'client-only',
+      defaultValue: false,
       disableOnInvalid: false,
       theme: 'primary',
       dataGridLabel: true,
@@ -151,22 +152,27 @@ export default class ButtonComponent extends Field {
       this.on('cancelSubmit', () => {
         this.disabled = false;
       }, true);
-      this.on(`submitDone${this.component.key?this.component.key:''}`, (message) => {
+      this.on('submitDone', (submission) => {
+       const submitOK =`submitOK${window.buttonclicked?window.buttonclicked:''}`;
+       this.emit(submitOK, submission);
+      }, true);
+      this.on(`submitOK${this.component.key?this.component.key:''}`, (message) => {
         const resultMessage = _.isString(message) ? message : this.t('complete');
         this.loading = false;
         this.disabled = false;
-        // this.addClass(this.refs.button, 'btn-success submit-success');
-        // this.removeClass(this.refs.button, 'btn-danger submit-fail');
-        // this.addClass(this.refs.buttonMessageContainer, 'has-success');
-        // this.removeClass(this.refs.buttonMessageContainer, 'has-error');
         this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-error');
-        this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-hide');
+        this.cleanMessage();
         this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-done');
+        this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-success-color');
+        this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-success-alert');
+        this.refs.buttonMessageContainer.children[0].children[1].innerHTML=this.t('Success');
         this.setContent(this.refs.buttonMessage, resultMessage);
+        this.removeClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-error-alert');
         this.timeout = setTimeout(() => {
           this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-done');
           this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-hide');
           this.setContent(this.refs.buttonMessage, '');
+          this.refs.buttonMessageContainer.children[0].children[1].innerHTML='';
         }, 10000);
         if (this.component.formCode && this.component.formCode.trim().length > 0 ) {
           if (window.redirectBy && window.redirectBy === 'events') {
@@ -220,14 +226,12 @@ export default class ButtonComponent extends Field {
         this.loading = false;
         this.disabled = false;
         this.hasError = true;
-        // this.removeClass(this.refs.button, 'btn-success submit-success');
-        // this.addClass(this.refs.button, 'btn-danger submit-fail');
-        // this.removeClass(this.refs.buttonMessageContainer, 'has-success');
-        // this.addClass(this.refs.buttonMessageContainer, 'has-error');
         this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-done');
-        this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-hide');
+        this.cleanMessage();
         this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-error');
         this.setContent(this.refs.buttonMessage, resultMessage);
+        this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-error-color');
+        this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-error-alert');
         this.timeout = setTimeout(() => {
           this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-error');
           this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-hide');
@@ -251,34 +255,27 @@ export default class ButtonComponent extends Field {
       }, true);
 
       onChange = (value, isValid) => {
-       /* if (value.changed) {
-          this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-error');
-          this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-done');
-        } */
-        // this.removeClass(this.refs.button, 'btn-success submit-success');
         if (isValid) {
-          // this.removeClass(this.refs.button, 'btn-danger submit-fail');
           if (this.hasError) {
             this.hasError = false;
-            /* this.setContent(this.refs.buttonMessage, '');
-            this.removeClass(this.refs.buttonMessageContainer, 'has-success');
-            this.removeClass(this.refs.buttonMessageContainer, 'has-error'); */
           }
         }
       };
       onError = () => {
         this.hasError = true;
-        // this.removeClass(this.refs.button, 'btn-success submit-success');
-        // this.addClass(this.refs.button, 'btn-danger submit-fail');
         this.removeClass(this.refs.buttonMessageContainer, 'has-success');
         this.addClass(this.refs.buttonMessageContainer, 'has-error');
         this.setContent(this.refs.buttonMessage, this.t(this.errorMessage('submitError')));
         this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-done');
-        this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-hide');
+        this.cleanMessage();
         this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-error');
+        this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-error-color');
+        this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-error-alert');
+        this.refs.buttonMessageContainer.children[0].children[1].innerHTML=this.t('Error');
         this.timeout = setTimeout(() => {
           this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-error');
           this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-hide');
+          this.refs.buttonMessageContainer.children[0].children[1].innerHTML='';
           this.setContent(this.refs.buttonMessage, '');
         }, 10000);
       };
@@ -389,17 +386,31 @@ export default class ButtonComponent extends Field {
     }
   }
 
+  makeSubmit() {
+  if (this.disabled || this.options.attachMode === 'builder') {
+        return;
+      }
+      window.buttonclicked = this.component.key;
+      window.buttonJustCreate = this.component.justCreate;
+      this.loading = true;
+      this.emit('submitButton', {
+        state: this.component.state || 'submitted',
+        component: this.component,
+        instance: this
+      });
+  }
+
   onClick(event) {
     this.triggerReCaptcha();
     // Don't click if disabled or in builder mode.
     if (this.disabled || this.options.attachMode === 'builder') {
       return;
     }
-    this.dataValue = true;
     if (this.component.action !== 'submit' && this.component.showValidations) {
       this.emit('checkValidity', this.data);
     }
     window.buttonclicked = this.component.key;
+    window.buttonJustCreate = this.component.justCreate;
     this.filterDataFields();
     switch (this.component.action) {
       case 'saveState':
@@ -407,6 +418,22 @@ export default class ButtonComponent extends Field {
         event.preventDefault();
         event.stopPropagation();
         this.loading = true;
+        if (this.component.custom && this.component.custom.trim().length>0) {
+          const form = this.getRoot();
+          const flattened = {};
+          const components = {};
+          eachComponent(form.components, (componentWrapper, path) => {
+            const component = componentWrapper.component || componentWrapper;
+            flattened[path] = component;
+            components[component.key] = component;
+          }, true);
+          this.evaluate(this.component.custom, {
+            form,
+            flattened,
+            components
+          });
+          this.triggerChange();
+        }
         this.emit('submitButton', {
           state: this.component.state || 'submitted',
           component: this.component,
@@ -534,6 +561,75 @@ export default class ButtonComponent extends Field {
     }
   }
 
+  cleanMessage() {
+    this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-hide');
+    this.removeClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-error-alert');
+    this.removeClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-success-alert');
+    this.removeClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-info-alert');
+    this.removeClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-error-color');
+    this.removeClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-success-color');
+    this.removeClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-warning-color');
+    this.removeClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-info-color');
+    this.refs.buttonMessageContainer.children[0].children[1].innerHTML='';
+  }
+
+  showMessage(message) {
+    this.showMessageByType(message,'default');
+  }
+  showMessageSuccess(message) {
+    this.showMessageByType(message,'success');
+  }
+  showMessageInfo(message) {
+    this.showMessageByType(message,'info');
+  }
+  showMessageWarning(message) {
+    this.showMessageByType(message,'warning');
+  }
+
+  showMessageByType(message,type) {
+    const resultMessage = _.isString(message) ? this.t(message) : this.t('complete');
+    this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-error');
+    this.cleanMessage();
+    this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-done');
+    if (type==='success') {
+      this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-success-color');
+      this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-success-alert');
+      this.refs.buttonMessageContainer.children[0].children[1].innerHTML=this.t('Success');
+    }
+    else if (type==='info') {
+      this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-info-color');
+      this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-info-alert');
+      this.refs.buttonMessageContainer.children[0].children[1].innerHTML=this.t('Info');
+    }
+    else if (type==='warning') {
+      this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-warning-color');
+      this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-info-alert');
+      this.refs.buttonMessageContainer.children[0].children[1].innerHTML=this.t('Warning');
+    }
+    this.setContent(this.refs.buttonMessage, resultMessage);
+    this.timeout = setTimeout(() => {
+      this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-done');
+      this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-hide');
+      this.setContent(this.refs.buttonMessage, '');
+      this.refs.buttonMessageContainer.children[0].children[1].innerHTML='';
+    }, 10000);
+  }
+  showMessageError(message) {
+      const resultMessage = _.isString(message) ? this.t(message) : this.t(this.errorMessage('submitError'));
+      this.hasError = true;
+      this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-done');
+      this.cleanMessage();
+      this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'message-icon-error-color');
+      this.addClass(this.refs.buttonMessageContainer.children[0].children[0], 'op-icon-error-alert');
+      this.refs.buttonMessageContainer.children[0].children[1].innerHTML=this.t('Error');
+      this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-error');
+      this.setContent(this.refs.buttonMessage, resultMessage);
+      this.timeout = setTimeout(() => {
+        this.removeClass(this.refs.buttonMessageContainer, 'formio-button-message-container-show-error');
+        this.addClass(this.refs.buttonMessageContainer, 'formio-button-message-container-hide');
+        this.setContent(this.refs.buttonMessage, '');
+      }, 10000);
+  }
   openOauth(settings) {
     if (!this.root.formio) {
       console.warn('You must attach a Form API url to your form in order to use OAuth buttons.');

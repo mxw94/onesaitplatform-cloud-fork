@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,11 +19,12 @@ import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.core5.util.Timeout;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -160,12 +161,17 @@ public class APIRestClientImpl implements APIRestClient {
 	}
 
 	private ClientHttpRequestFactory getRestTemplateRequestFactory() {
-		RequestConfig config = RequestConfig.custom().setSocketTimeout(timeout).setConnectTimeout(timeout)
-				.setConnectionRequestTimeout(timeout).build();
+		RequestConfig config = RequestConfig.custom()
+				.setConnectionRequestTimeout(Timeout.ofMilliseconds(timeout))
+				.setResponseTimeout(Timeout.ofMilliseconds(timeout))
+				.build();
 
 		CloseableHttpClient client = HttpClientBuilder.create().setDefaultRequestConfig(config).build();
-
+		
+		
 		return new HttpComponentsClientHttpRequestFactory(client);
+		
+		
 	}
 
 	private HttpHeaders getHeaders(Optional<Map<String, String>> operationHeaders) {

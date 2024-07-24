@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -36,11 +36,13 @@ public interface VersioningManager {
 
 	public <T> void serialize(Versionable<T> versionable, String directory);
 
-	public <T> void serialize(Versionable<T> versionable, String userId, String message, EventType eventType);
+	public <T> void serialize(Versionable<T> versionable, String userId, String message, EventType eventType,
+			String verticalShema, String tenantName);
 
 	public <T> void removeSerialization(Versionable<T> versionable);
 
-	public <T> void removeSerialization(Versionable<T> versionable, String userId, String message, EventType eventType);
+	public <T> void removeSerialization(Versionable<T> versionable, String userId, String message, EventType eventType,
+			String verticalShema, String tenantName);
 
 	public <T> void restoreSerialization(Versionable<T> versionable, String commitId);
 

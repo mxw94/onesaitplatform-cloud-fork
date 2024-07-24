@@ -55,14 +55,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"></div>
 			
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -96,7 +96,7 @@
 					<input th:if="${simulation.id} != null" type="hidden" name="_method" value="PUT"/>			
 					
 					<!-- VERSIONING -->
-					<th:block th:include="versioning/fragments/form-commit"></th:block>								
+					<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>								
 											
 				
 				<div id="header">
@@ -111,7 +111,7 @@
 						<div class="col-md-6 col-sm-6 col-xs-12">
 							<div class="pull-right">
 								<!-- DELETE -->
-								<button sec:authorize="!hasAuthority('ROLE_PARTNER')" th:if="${simulation.id} != null" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteSimulation(\''+ ${simulation.id}+'\');'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>																																								
+								<button th:if="${simulation.id} != null" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteSimulation(\''+ ${simulation.id}+'\');'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>																																								
 																							
 								<span class="sep" th:if="(${simulation.id} != null)"></span>
 								
@@ -440,7 +440,7 @@
 
 	<!-- END AUXILIAR DIVS -->
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 	
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

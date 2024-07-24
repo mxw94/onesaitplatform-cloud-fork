@@ -16,378 +16,1186 @@
 -->
 <!-- BEGIN DASHBOARD COMPONENT -->
 <div th:fragment="projectViewFragment" id="projectViewFragment">
-<!-- STYLE SHEETS -->
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/css/bootstrap.min.css}" />
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/css/components.css}" />
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/css/plugins.css}" />
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/css/layout.css}" />
-<!-- THEME -->
-<link rel="stylesheet" type="text/css" media="all"
-	th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+	<!-- STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
+	<!-- THEME -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}" />
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/vendor/datatable/features/filtering/jquery.dataTables.yadcf.css}" />
+	<style>
+		.grid-container {
+			padding: 3rem;
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(545px, 1fr));
+			grid-gap: 10px;
+		}
+
+		.grid-item {
+			border: 1px solid #d7dadc;
+			width: 100%;
+			padding: 20px;
+			text-align: center;
+		}
+
+		.panel {
+			margin-bottom: 0px;
+		}
+
+		.card-body {
+
+			padding: 1rem;
+
+
+			text-align: left;
+		}
+
+		.card-image {}
+
+		.card-actions {}
+
+		.card-bottom {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.card-right-hand {
+			padding-top: 5px;
+			display: grid;
+			flex-direction: column;
+		}
+
+		.card-right-hand-name {
+			align-self: flex-start;
+			text-align: right;
+		}
+
+		.card-right-hand-date {
+			align-self: flex-end;
+		}
+
+		.loading-center {
+			height: calc(100vh - 406px);
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+
+		.card-main-text {
+			line-height: 24px;
+			display: flex;
+			border-bottom: 1px solid #E6E6E6;
+			padding-bottom: 1rem;
+			justify-content: space-between;
+
+		}
+
+		@media (max-width: 576px) {
+			.card-main-text {
+				height: auto;
+				/* Revertir la altura a la altura predeterminada */
+			}
+		}
+
+		.project-container {
+			max-height: 250px;
+			width: 100%;
+			transition: all 0.3s ease;
+		}
+
+		.project-container:hover {
+			transform: scale(1.01);
+			box-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+			cursor: pointer;
+		}
+
+		.modal-dialog-centered {
+			display: -ms-flexbox;
+			display: flex !important;
+			-ms-flex-align: center;
+			align-items: center;
+
+			place-content: center;
+			min-height: calc(100% - 1rem);
+		}
+
+		.panelInformation {
+			margin-top: 0;
+		}
+
+		#main {
+			margin: 50px 0;
+		}
+
+		#main #faq .card {
+			margin-bottom: 30px;
+			border: 0;
+		}
+
+		#main #faq .card .card-header {
+			border: 0;
+			-webkit-box-shadow: 0 0 20px 0 rgba(213, 213, 213, 0.5);
+			box-shadow: 0 0 20px 0 rgba(213, 213, 213, 0.5);
+			border-radius: 2px;
+			padding: 0;
+		}
+
+		#main #faq .card .card-header .btn-header-link {
+			color: #fff;
+			display: block;
+			text-align: left;
+			background: #ffe472;
+			color: #222;
+			padding: 20px;
+		}
+
+		#main #faq .card .card-header .btn-header-link:after {
+			content: "\f107";
+			font-family: "Font Awesome 5 Free";
+			font-weight: 900;
+			float: right;
+		}
+
+		#main #faq .card .card-header .btn-header-link.collapsed {
+			background: #a541bb;
+			color: #fff;
+		}
+
+		#main #faq .card .card-header .btn-header-link.collapsed:after {
+			content: "\f106";
+		}
+
+		#main #faq .card .collapsing {
+			background: #ffe472;
+			line-height: 30px;
+		}
+
+		#main #faq .card .collapse {
+			border: 0;
+		}
+
+		#main #faq .card .collapse.show {
+			background: #ffe472;
+			line-height: 30px;
+			color: #222;
+		}
+
+		[id^="contenedor-tabla--app-outside"]>div>div>div.row.table-scrollable.table-scrollable-borderless {
+			background: #f7f8f8;
+			border-top: 1px solid #d7dadc;
+		}
+
+		[id^="contenedor-tabla--app-outside"]>div>div>div>div.col-md-5.col-sm-5 {
+			padding-left: 0px;
+			padding-top: 0px;
+			padding-bottom: 0px;
+		}
+
+		[id^="contenedor-tabla--app-outside"]>div>div>div>div.col-md-7.col-sm-7 {
+			padding-left: 0px;
+			padding-top: 0px;
+			padding-bottom: 0px;
+		}
+
+		[id^="contenedor-tabla--app-outside"]>div>div>div.row.table-scrollable.table-scrollable-borderless {
+			background: #f7f8f8;
+			border-top: 1px solid #d7dadc;
+		}
+
+		[id^="contenedor-tabla--app-outside"]>div>div>div>div.col-md-5.col-sm-5 {
+			padding-left: 0px;
+			padding-top: 0px;
+			padding-bottom: 0px;
+		}
+
+		[id^="contenedor-tabla--app-outside"]>div>div>div>div.col-md-7.col-sm-7 {
+			padding-left: 0px;
+			padding-top: 0px;
+			padding-bottom: 0px;
+		}
+
+		.resouces-title {
+			font-size: 17px;
+
+			line-height: 24px;
+			font-family: "Soho";
+			color: #060e14;
+			letter-spacing: normal;
+			font-stretch: normal;
+			margin-top: 10px;
+		}
+
+		.grey-box {
+			background-color: #f7f8f8;
+			padding: 10px;
+			margin-bottom: 10px;
+		}
+
+		.modal-title {
+			width: 100%;
+		}
+
+		.custom-link-card {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+
+		.modal-header {
+			display: flex;
+			justify-content: space-between;
+		}
+
+		.btn-group-footer {
+			display: flex;
+			place-items: center;
+			justify-content: end;
+			width: 100%;
+		}
+
+		.modal-content {
+			box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2) !important;
+		}
+
+		.items-container {
+			display: flex;
+
+			flex-wrap: wrap;
+			padding-top: 1rem;
+			justify-content: space-between;
+		}
+
+		.badge-resources {
+
+			display: inline-block;
+			width: 26px;
+			height: 26px;
+
+			border-radius: 50%;
+			border: 1px solid #E6E6E6;
+			text-align: center;
+			line-height: 22px;
+		}
+
+		.item {
+			width: calc(33.33% - 10px);
+
+			box-sizing: border-box;
+		}
+
+
+
+		.card-title {
+			display: flex;
+			justify-content: space-between;
+			background-color: #F9F9F9;
+			padding: 1rem;
+			place-items: center;
+		}
+
+		.modal-footer-resources {
+			display: flex;
+			justify-content: space-between;
+		}
+	</style>
 	<!-- BEGIN DASHBOARD INNER -->
-	<div id="div_Card_projects" class="portlet-body" >
-
-					<div class="row" style="margin-top: 0px;">
-					<div class="portlet light" style="padding: 0px 32px 0px 40px;"> 
-						<div class="portlet-title">
-							<div class="caption">
-
-								<span class="caption-subject" th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:text="#{projects.management}"> Projects Management </span>
-								<span class="caption-subject" th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:text="#{projects.my}"> My Projects </span>
-
-							</div>
-							<div class="caption" style="padding: 22px 8px 8px 10px">
-								<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon" style="margin-left: 18px;"><i class="icon-search"></i></a>
-							</div>
-							<div id="search-on-title" class="hide input-icon search-icon">
-								<a class ="input-icon" onclick="$('.search-icon').toggleClass('hide')"><i class="icon-search"></i></a>
-							</div>
-							<div class="tools hide">
-								<a href="" class="collapse" data-original-title="" title="">
-								</a> <a href="" class="fullscreen" data-original-title="" title="">
-								</a>
-							</div>
-							<div class="pull-right btn-group btn-title-group" id="divcreate" >
-								<button sec:authorize="@securityService.hasAnyRole('ROLE_DEVELOPER') OR @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-primary button-plus-create" style="margin-right: 20px;" onclick="location.href='./projects/create'" ><a><i class="icon-new" style="color:white;"></i></a></button>		
-							</div>
-						</div>
-						<div class="portlet-body" style="display: block; height: auto;">
-							<div class="row main">
-								<div class="col-md-12 hide">
-									<div id="contenedor-tabla-outside"
-										class="contiene hidden">
-										<div>
-											<table id="projects" class="table table-hover table-striped"
-												dt:table="true" dt:paginationtype="full">
-												<thead>
-													<tr class="cabecera-tabla">
-														<th class="titulo-columnas text-left"><span th:text="#{gen.id}"> ID </span></th>
-														<th dt:sortInitDirection="asc" dt:sortInitOrder="0" class="titulo-columnas" th:text="#{gen.name}">Name</th>
-														<th class="titulo-columnas text-left" th:text="#{gen.owner}">Owner</th>
-														<th dt:sortInitDirection="dsc" dt:sortInitOrder="1" class="titulo-columnas text-left" th:text="#{gen.type}">Type</th>
-														<th class="titulo-columnas text-left"><span th:text="#{gen.description}"> Description </span></th>
-														<th class="titulo-columnas text-left"><span th:text="#{app.realm}"> Realm </span></th>
-														<th class="titulo-columnas text-left"><span	th:text="#{gen.webproject}">Webproject </span></th>
-														<th class="titulo-columnas text-left"><span	th:text="#{gen.created}"> Created At </span></th>
-														<th class="titulo-columnas text-left"><span th:text="#{gen.updated}"> Updated At </span></th>
-														<th class="titulo-columnas text-center" style="width:85px;"></th>
-													</tr>
-												</thead>
-											</table>
-										</div>
-									</div>
+	<div id="div_Card_projects" class="portlet-body">
+		<div class="row" style="margin-top: 0px">
+			<div class="portlet light" style="padding: 0px 32px 0px 40px">
+				<div class="portlet-title">
+					<div class="caption">
+						<span class="caption-subject"
+							th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"
+							th:text="#{projects.management}">
+							Projects Management
+						</span>
+						<span class="caption-subject"
+							th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"
+							th:text="#{projects.my}">
+							My Projects
+						</span>
+					</div>
+					<div class="caption" style="padding: 22px 8px 8px 10px">
+						<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon"
+							style="margin-left: 18px"><i class="icon-search"></i></a>
+					</div>
+					<div id="search-on-title" class="hide input-icon search-icon">
+						<a class="input-icon" onclick="$('.search-icon').toggleClass('hide')"><i
+								class="icon-search"></i></a>
+					</div>
+					<div class="tools hide">
+						<a href="" class="collapse" data-original-title="" title=""> </a>
+						<a href="" class="fullscreen" data-original-title="" title=""> </a>
+					</div>
+					<div class="pull-right btn-group btn-title-group" id="divcreate">
+						<button
+							sec:authorize="@securityService.hasAnyRole('ROLE_DEVELOPER') OR @securityService.hasAnyRole('ROLE_DATASCIENTIST')"
+							type="button" class="btn btn-primary button-plus-create"
+							onclick="location.href='./projects/create'">
+							<a><i class="icon-new" style="color: white"></i></a>
+						</button>
+					</div>
+				</div>
+				<div class="portlet-body" style="display: block; height: auto">
+					<div class="row main">
+						<div class="col-md-12 hide">
+							<div id="contenedor-tabla-outside" class="contiene hidden">
+								<div>
+									<table id="projects" class="table table-hover table-striped" dt:table="true"
+										dt:paginationtype="full">
+										<thead>
+											<tr class="cabecera-tabla">
+												<th class="titulo-columnas text-left">
+													<span th:text="#{gen.id}"> ID </span>
+												</th>
+												<th dt:sortInitDirection="asc" dt:sortInitOrder="0"
+													class="titulo-columnas" th:text="#{gen.name}">
+													Name
+												</th>
+												<th class="titulo-columnas text-left" th:text="#{gen.owner}">
+													Owner
+												</th>
+												<th dt:sortInitDirection="dsc" dt:sortInitOrder="1"
+													class="titulo-columnas text-left" th:text="#{gen.type}">
+													Type
+												</th>
+												<th class="titulo-columnas text-left">
+													<span th:text="#{gen.description}">
+														Description
+													</span>
+												</th>
+												<th class="titulo-columnas text-left">
+													<span th:text="#{app.realm}"> Realm </span>
+												</th>
+												<th class="titulo-columnas text-left">
+													<span th:text="#{gen.webproject}">Webproject </span>
+												</th>
+												<th class="titulo-columnas text-left">
+													<span th:text="#{gen.created}"> Created At </span>
+												</th>
+												<th class="titulo-columnas text-left">
+													<span th:text="#{gen.updated}"> Updated At </span>
+												</th>
+												<th class="titulo-columnas text-center" style="width: 85px"></th>
+											</tr>
+										</thead>
+									</table>
 								</div>
 							</div>
 						</div>
 					</div>
-				
-					<div class="row " style="padding-left: 50px; margin-right: 0px; margin-top: 0px;">
-					<div class="col-md-12" style="padding: 4px;">
-							<div class="portlet-body" style="display: block; height: auto;">
-								<div>									
-									<div class="clearfix"></div>															
-									<div id="projectCardPanel" class="col-md-24 proyect-list" >
-									</div>
-									<div class="load-projects text-center clearfix">
-									  <button class="op_button" style=" top:100%; right: 50%;  position: absolute;" id="load-projects">Load More</button>
-									</div>
-									
-								</div>
+				</div>
+			</div>
+
+			<div id="loadingIndicator" class="loading-center" style="display: none">
+				<div class="loading-indicator text-center">
+					<div id="pulse-custom" class="col-md-12">
+						<div class="pulsating-circle"></div>
+					</div>
+				</div>
+			</div>
+
+			<div id="drawerModal" class="modal fade" role="dialog" tabindex="-1" aria-labelledby="drawerModalLabel"
+				aria-hidden="true">
+				<!-- Modal content-->
+				<div class="modal-dialog modal-sm">
+					<div class="modal-content">
+						<div class="modal-body" style="height: calc(100vh - 300px); overflow-y: auto"></div>
+
+						<div class="modal-footer">
+							<button type="button" class="btn btn-outline btn-circle btn-primary" data-dismiss="modal">
+								Close
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div>
+				<div class="col-md-12" style="padding: 4px">
+					<div class="portlet-body" style="display: block; height: auto">
+						<div id="main-box">
+							<div class="clearfix"></div>
+							<div id="projectCardPanel" class="col-md-24 proyect-list grid-container"></div>
+							<div class="load-projects text-center">
+								<button class="btn btn-sm btn-circle btn-outline blue" id="load-projects">
+									Load More
+								</button>
 							</div>
-												
-					</div>						
-				</div>		
-				</div><!-- END MAIN ROW -->
-			
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- END MAIN ROW -->
 
-	<!-- END MAIN PAGE WRAPPER -->
+		<!-- END MAIN PAGE WRAPPER -->
 
-	<!-- PLUGINS -->
-	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}" ></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.18.1/moment.min.js"></script>
-	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}" ></script>
-	<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}" ></script>
-		
-	<script th:inline="javascript">		
-	
-	// DATATABLES LANGUAJE FROM PROPERTIES.
-	datatable_lang = [[#{datatables_lang}]];	
-	var languageJson = JSON.parse(datatable_lang);
-	if ( languageJson ){
-		$.extend( true, $.fn.dataTable.defaults, { language: languageJson }); 
-	}
+		<!-- PLUGINS -->
+		<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
+		<script th:src="@{/static/vendor/datatable/dataTables.buttons.js}"></script>
+		<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
 
-	</script>
-	<script type="text/javascript" th:inline="javascript">	
-	
-	
-	//<![CDATA[
-	function navigateUrl(url){  window.location.href = url;	}
-	function navigateUrlBlank(url){ window.open(url, '_blank');};
-	var  deleteConfirmation = function (id){
-		
-		showConfirmDeleteDialog(id);	
-	} 
-	
-	
-	var showConfirmDeleteDialog = function(id){	
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.18.1/moment.min.js"></script>
+		<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
+		<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}"></script>
 
-		//i18 labels
-		var Close = headerReg.btnCancelar;
-		var Remove = headerReg.btnEliminar;
-		var Content = [[#{project.del.confirm}]];
-		var Title = [[#{project.delete.confirm.title}]];
+		<script th:inline="javascript">
+			// DATATABLES LANGUAJE FROM PROPERTIES.
+			datatable_lang = [[#{datatables_lang}]];
+			var languageJson = JSON.parse(datatable_lang);
+			const auth =
+        /*[[${#strings.arrayJoin(#authentication.authorities,'')}]]*/ "";
+			const urlsMap = /*[[${urlsMap}]]*/ "";
+			console.log(urlsMap);
+			const name = /*[[${#authentication.name}]]*/ "";
+			const authentication = {
+				authorities: auth,
+				name: name,
+			};
 
-		// jquery-confirm DIALOG SYSTEM.
-		$.confirm({
-			title: Title,
-			theme: 'light',
-			columnClass: 'medium',
-			content: Content,
-			draggable: true,
-			dragWindowGap: 100,
-			backgroundDismiss: true,
-			buttons: {
-				close: {
-					text: Close,
-					btnClass: 'btn btn-outline blue dialog',
-					action: function (){} //GENERIC CLOSE.		
-				},
-				remove: {
-					text: Remove,
-					btnClass: 'btn btn-primary',
-					action: function(){ 
-						console.log(id);
-						var csrf_value = $("meta[name='_csrf']").attr("content");
-						var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
-						
-						$.ajax({
-						    url: '/controlpanel/projects/'+id,
-						    headers: {
-								[csrf_header]: csrf_value
-						    },
-						    type: 'DELETE',						  
-						    success: function(result) {
-						    	
-						    	
-						    	navigateUrl('/controlpanel/main');
-						    }
-						});
-					}											
-				}				
+			console.log(authentication);
+			if (languageJson) {
+				$.extend(true, $.fn.dataTable.defaults, {language: languageJson});
 			}
-		});
-	}	
-	
-	// MAIN WHEN READY
-	$( document ).ready(function() {
-			
-	
+		</script>
+		<script type="text/javascript" th:inline="javascript">
 
-		// SEARCH FORM RESET
-		$('#reset_project').on('click',function(){
-			$('#form_project')[0].reset();
-			$('#form_project')[0].submit();
-		});
 
-		// SEARCH FORM
-		$('#search_project').on('click',function(){
-			$('#projects').DataTable().column(1).search($('#project-name').val()).draw();
-			
-		});
+			//<![CDATA[
+			function navigateUrl(url) {window.location.href = url;}
+			function navigateUrlBlank(url) {window.open('/controlpanel' + url, '_blank');};
+			var deleteConfirmation = function (id) {
 
-		//$('#column_toggler').find("input[type='checkbox']").prop('checked', true);
+				showConfirmDeleteDialog(id);
+			}
 
-		var oTable = $('#projects').dataTable({
-	      "bAutoWidth": false
-	      });  
-		// HIDE COLUMNS (DeESCRIPTION,  CREATEDAT)		
-		//$.each([ 0, 3 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
-		
-		// SHOW/HIDE DATATABLES COLUMN INIT 
-		$('#divcreate').prepend($('#dataTable-vis-toggle'));		
-		//$('.dataTables_filter').append($('#dataTable-vis-toggle'));		
-		$('#dataTable-vis-toggle').removeClass('hide');
-		
-		$('.dataTables_info').addClass('col-md-6 col-sm-6');
-		$('.dataTables_length').addClass('col-md-6 col-sm-6');
-		$('#projects_wrapper > div:nth-child(3)').addClass('table-scrollable table-scrollable-borderless');
-		$('#projects_wrapper > div:nth-child(3) > div.col-md-5.col-sm-5').append($('.dataTables_length'));
 
-		$('#search-on-title').append($('.dataTables_filter > label > input'));
-		$('#search-on-title > input').removeClass('input-xsmall')
-		$('#projects_wrapper > div:nth-child(1)').hide();
+			var showConfirmDeleteDialog = function (id) {
 
-		$('.dataTables_paginate').attr('style', 'float:right !important');
-		
-		$("#contenedor-tabla-outside").removeClass("hidden");
-	
-		    
-	  //FILTER PROJECT CARDS  
-  
-		var searchTimer;
-		
-		$("input[type=search][aria-controls=projects]").on('input', function() {
-		    clearTimeout(searchTimer);  
-		    searchTimer = setTimeout(filterProjectsCards, 300);  
-		});
-		
-		function filterProjectsCards() {
-		    $('.project-container-projects').remove();
-		    var searchProjects = $("input[type=search][aria-controls=projects]").val();
-		    numpagProject = 0;
-		    PaginateProjectCards(searchProjects);
-		}
+				//i18 labels
+				var Close = headerReg.btnCancelar;
+				var Remove = headerReg.btnEliminar;
+				var Content = [[#{project.del.confirm}]];
+				var Title = [[#{project.delete.confirm.title}]];
 
-		   
-	   //DASHBOARDS CARDS
-	   
-		var searchProjects;
-		var numpagProject = 0;
-		var limitProject = 12;
-		var dataCardsProjects = document.getElementsByClassName("project-container-projects");
-	
-	 
- 		$("#load-projects").on('click', function (e) {
-		numpagProject = numpagProject + 1;    
-   		});
-	
+				// jquery-confirm DIALOG SYSTEM.
+				$.confirm({
+					title: Title,
+					theme: 'light',
+					columnClass: 'medium',
+					content: Content,
+					draggable: true,
+					dragWindowGap: 100,
+					backgroundDismiss: true,
+					buttons: {
+						close: {
+							text: Close,
+							btnClass: 'btn btn-outline blue dialog',
+							action: function () { } //GENERIC CLOSE.
+						},
+						remove: {
+							text: Remove,
+							btnClass: 'btn btn-primary',
+							action: function () {
+								var csrf_value = $("meta[name='_csrf']").attr("content");
+								var csrf_header = $("meta[name='_csrf_header']").attr("content");
 
-	function PaginateProjectCards(searchProjects){
-			var  Rute = [[@{/projects/}]];
-			var image = [[@{/img/wireframe.svg}]];
-			var imageNoData =[[@{/images/emptyTemplate.svg}]]
-			var userRole = [[${userRole}]];
-			var userlogin = [[${userlogin}]];
-			var View = [[#{gen.view}]];
-			var textNoData = [[#{project.no.element.data}]];
-			var Edit = [[#{gen.edit}]];
-			var Delete = [[#{gen.deleteBtn}]];
-			var LastUpdate = [[#{gen.lastupdate}]];
-			var Share = [[#{binaryfiles.share}]];
-			
-			var csrf_value = $("meta[name='_csrf']").attr("content");
-			var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
-		
-		$.ajax({
-			  url : "/controlpanel/main/listprojectspageable",
-			  type: "POST",
-			  headers: {
-					[csrf_header]: csrf_value
-			  },
-			  data: ({ "start": numpagProject * limitProject , 'length': limitProject, 'draw': 1, 'search[value]': searchProjects})
-			
-			  }).done(function(data) {
-			  
-			   if((dataCardsProjects.length + 12) >= data.itotalDisplayRecords){ 
-				  $(".load-projects").addClass('hide');
-					  
-			   } else {
-				   $(".load-projects").removeClass('hide');
-			   }
-			   
-			   
-			   var panelCardsViewProject = $("#projectCardPanel");
-			   
-			    for(i=0; i<data.aaData.length; i++){ 
-					
-					var cardPanel = "";
-					cardPanel = '<div class="container">';
-						cardPanel = cardPanel +'<div class="row">';
-  
-					cardPanel='<div class="project-container project-container-projects  col-sm-6 no-padding-all" style="  width: 30%; border: 1px solid #D7DADC; box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px; margin: 20px;  ">'+
-											'<div class="panel panel-white ">'+
-												'<div class="panel panel-white card" style=" margin-bottom: -20px">'+
-													 '<div class="row" style="margin: 0px;">'+
-              											'<div class="col-md-4 col-sm-5 col-xs-12" style="padding: 0;">';
-													
-					if(data.aaData[i].image != null && data.aaData[i].image.length > 10 ){
-						cardPanel= cardPanel + '<img src="'+Rute+ data.aaData[i].id+'/getImage" class="img-responsive " data-trigger="hover" data-placement="bottom" data-container="body" style=" width: 100%; height: 100px;  border-right:1px solid #D7DADC; object-fit: contain; display: block; margin: auto; "/>';
-					} else if(data.aaData[i].image != null && data.aaData[i].image.length < 10) {
-						cardPanel= cardPanel + '<img  src="'+image+'"  class="img-responsive " style="  height: 100px; width: 100%; padding: 30px;  background-color: #ecf4fa  ; border-right: 1px solid #D7DADC;"/>';
-					}else {
-						cardPanel= cardPanel + '<img src="'+image+'" class="img-responsive " style=" height: 100px;  width: 100%; padding: 30px;  background-color:  #ecf4fa  ; border-right: 1px solid #D7DADC;"/>';
-					}					
-					cardPanel= cardPanel +'</div>'+  '<div class="col-md-8 col-sm-9 col-xs-12" style="padding: 5px 5px 0px 10px;">';
-					cardPanel = cardPanel + '<span class="dropdown" style="float: right;">';
-					
-					//<!-- VIEW -->	
-					cardPanel = cardPanel + ' <a syle="min-width: 0px" class="btn btn-xs btn-no-border btn-outline tooltips" title="'+View+'" href="/controlpanel/projects/show/'+data.aaData[i].id+' "><i class="la la-eye font-lg" style="padding-top: 4px;"></i></a>';					
-						
-						//<!-- EDIT -->				
-					if((userRole == "ROLE_ADMINISTRATOR") || (data.aaData[i].user.userId == userlogin)){	
-						//<!-- Full EDIT --> sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" th:if="${dashboard.userAccessType=='EDIT'}"
-						cardPanel = cardPanel + ' <a  syle="min-width: 0px"  class="btn btn-xs btn-no-border color-blue  tooltips" data-placement="bottom" title="'+Edit+'" href="/controlpanel/projects/update/'+data.aaData[i].id+'?form="><i class="icon-edit"></i></a> ';					
-							
-					} else {
-						//<!-- Full EDIT -->sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" th:if="!${dashboard.userAccessType=='EDIT'}"
-						cardPanel = cardPanel + ' <a  syle="min-width: 0px"  disabled="true" class="btn btn-xs btn-no-border color-blue  tooltips" data-placement="bottom" title="'+Edit+'"><i class="icon-edit"></i></a> ';
+								$.ajax({
+									url: '/controlpanel/projects/' + id,
+									headers: {
+										[csrf_header]: csrf_value
+									},
+									type: 'DELETE',
+									success: function (result) {
+
+
+										navigateUrl('/controlpanel/main');
+									}
+								});
+							}
+						}
 					}
+				});
+			}
+
+			// MAIN WHEN READY
+			$(document).ready(function () {
+
+
+				// SEARCH FORM RESET
+				$('#reset_project').on('click', function () {
+					$('#form_project')[0].reset();
+					$('#form_project')[0].submit();
+				});
+
+				// SEARCH FORM
+				$('#search_project').on('click', function () {
+					$('#projects').DataTable().column(1).search($('#project-name').val()).draw();
+
+				});
+
+				//$('#column_toggler').find("input[type='checkbox']").prop('checked', true);
+
+				var oTable = $('#projects').dataTable({
+					lengthChange: false,
+					"bAutoWidth": false
+				});
+				// HIDE COLUMNS (DeESCRIPTION,  CREATEDAT)
+				//$.each([ 0, 3 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
+
+				// SHOW/HIDE DATATABLES COLUMN INIT
+				$('#divcreate').prepend($('#dataTable-vis-toggle'));
+				//$('.dataTables_filter').append($('#dataTable-vis-toggle'));
+				$('#dataTable-vis-toggle').removeClass('hide');
+
+				$('.dataTables_info').addClass('col-md-6 col-sm-6');
+				$('.dataTables_length').addClass('col-md-6 col-sm-6');
+				$('#projects_wrapper > div:nth-child(3)').addClass('table-scrollable table-scrollable-borderless');
+				$('#projects_wrapper > div:nth-child(3) > div.col-md-5.col-sm-5').append($('.dataTables_length'));
+
+				$('#search-on-title').append($('.dataTables_filter > label > input'));
+				$('#search-on-title > input').removeClass('input-xsmall')
+				$('#projects_wrapper > div:nth-child(1)').hide();
+
+				$('.dataTables_paginate').attr('style', 'float:right !important');
+
+				$("#contenedor-tabla-outside").removeClass("hidden");
+
+
+				//FILTER PROJECT CARDS
+
+				var searchTimer;
+
+				$("input[type=search][aria-controls=projects]").on('input', function () {
+					clearTimeout(searchTimer);
+					searchTimer = setTimeout(filterProjectsCards, 300);
+				});
+
+				function filterProjectsCards() {
+					$('.project-container-projects').remove();
+					var searchProjects = $("input[type=search][aria-controls=projects]").val();
+					numpagProject = 0;
+					$("#loadingIndicator").show();
+					PaginateProjectCards(searchProjects);
+					setTimeout(function() {
+    					$("#loadingIndicator").hide();
+					}, 1000);
 					
-					if((userRole != "ROLE_ADMINISTRATOR") && (data.aaData[i].user.userId != userlogin)){	
-					//<!-- SHARE -->	
-						cardPanel = cardPanel + ' <a  syle="min-width: 0px"  class="btn btn-xs btn-no-border  btn-outline tooltips" title="'+Share+'" href="/controlpanel/projects/share/'+data.aaData[i].id+' "><i class="icon-share" style="padding-top: 4px;"></i></a>';					
-					}
-					if((userRole == "ROLE_ADMINISTRATOR") || (data.aaData[i].user.userId == userlogin)){
-					//<!-- DELETE -->	
-					cardPanel = cardPanel + ' <a  class="btn btn-xs btn-no-border btn-outline tooltips" title="'+Delete+'" onclick="deleteConfirmation(\''+data.aaData[i].id+'\');"><i class="icon-delete" style="padding-top: 3px;"></i></a>';					
-					}																	
-																												
-					cardPanel = cardPanel +   '</span>';
-													 
-					cardPanel = cardPanel + '<div class="card-body project-title">' +
-					    '<div style="padding-top: 5px;" class="uppercase no-wrap text-truncate-md panelSubHeader btn-circle btn-outline tooltips" title="' + data.aaData[i].identification + '"><a text="' + data.aaData[i].identification + '" style="color:rgb(0, 0, 0);" href="/controlpanel/projects/show/' + data.aaData[i].id + '">' + data.aaData[i].identification + '</a></div>' +
-					    '<div class="card-text text-truncate-md panelSubHeader btn-outline tooltips" title="' + data.aaData[i].description + '" style="color: #505D66;" text="' + data.aaData[i].description + '">' + data.aaData[i].description + '</div>' +
-					    '<div class="card-text  panelInformation" style="padding-top: 1px;" th:text="' + LastUpdate + '">' + LastUpdate + ' ' + moment(data.aaData[i].updatedAt).format('DD/MM/YYYY') +
-					    '<span style="float: right; font-size: 14px;">';  
-					
-					if (data.aaData[i].user.userId != null) {
-					    cardPanel = cardPanel + '<span class="user-style" style="margin-right: 5px" text="' + data.aaData[i].user.userId + '">' + data.aaData[i].user.userId + '</span>'
-					}
-					
-					cardPanel= cardPanel +  '</div>'+ '</div>'+ '</div>'+ '</div>'+ '</div>'+ '</div>'+'</div>'+ '</div>'
-					panelCardsViewProject.append(cardPanel);
 				}
-				
-				if(data.aaData.length === 0 && searchProjects === undefined){
-					cardPanel = '<div id="imageNoElementData">' ;
-					cardPanel = cardPanel + '<img id="headerImg" alt="logo" style=" height:50px; display: block;   margin-top:120px;  margin-left: auto; margin-right:auto;"  src="'+ imageNoData + '">';
-					cardPanel = cardPanel + '<label style=" display: block;   margin: 0 auto; font-style: italic;font-weight: normal;font-size: 14px;line-height: 24px;text-align: center;color:#505D66;" > '+ textNoData +'</label>';
-					cardPanel= cardPanel +  '</div>';
-					panelCardsViewProject.append(cardPanel);
-				}
-			
-				
-			 }).fail(function(data) {
-			    alert( "error Cards" );
-			  });
 
-   }
-   PaginateProjectCards();
- 	$("#load-projects").on('click', function (e) {
-		e.preventDefault();  
-		var searchProjects = $( "input[type=search][aria-controls=projects]" ).val();
-		PaginateProjectCards(searchProjects);
-		setTimeout(function() {
-			 window.scrollTo({
-				 top: document.documentElement.scrollHeight,
-				 behavior: 'smooth'
+
+				//DASHBOARDS CARDS
+
+				var searchProjects;
+				var numpagProject = 0;
+				var limitProject = 12;
+				var dataCardsProjects = document.getElementsByClassName("project-container-projects");
+
+
+				$("#load-projects").on('click', function (e) {
+					
+					numpagProject = numpagProject + 1;
+				});
+				function getResourceUserOrRole(resourceType, users) {
+					let usersWithAccess = [];
+					for (let i = 0; i < users.length; i++) {
+						usersWithAccess.push(users[i].userId);
+					}
+					return usersWithAccess.join(', ');
+				}
+				function getResourceIcon(resourceType) {
+					resourceType = resourceType.toLowerCase();
+
+					switch (resourceType) {
+						case 'form':
+							return '<i class="fa la-wpforms font-lg"></i>';
+						case 'ontology':
+							return '<i class="fa flaticon-network font-lg"></i>';
+						case 'api':
+							return '<i class="fa flaticon-multimedia font-lg"></i>';
+						case 'digitaltwindevice':
+							return '<i class="fa flaticon-medical font-lg"></i>';
+						case 'clientplatform':
+							return '<i class="fa flaticon-truck font-lg"></i>';
+						case 'notebook':
+							return '<i class="fa flaticon-interface-5 font-lg"></i>';
+						case 'flowdomain':
+							return '<i class="fa flaticon-analytics font-lg"></i>';
+						case 'gadget':
+							return '<i class="fa flaticon-app font-lg"></i>';
+						case 'dashboard':
+							return '<i class="fa flaticon-graph font-lg"></i>';
+						case 'pipeline':
+							return '<i class="fa flaticon-technology font-lg"></i>';
+						case 'gadgetdatasource':
+							return '<i class="la la-database font-lg"></i>';
+						case 'ontologyvirtualdatasource':
+							return '<i class="la la-database font-lg"></i>';
+						case 'configuration':
+							return '<i class="fa flaticon-technology font-lg"></i>';
+						case 'report':
+							return '<i class="la la-folder-open font-lg"></i>';
+						case 'binaryfile':
+							return '<i class="la la-file font-lg"></i>';
+						case 'gadgettemplate':
+							return '<i class="fa flaticon-app font-lg"></i>';
+						default:
+							return '';
+					}
+				}
+
+				function getFormInfo(id, mode, projectId) {
+					const resources = [[${objResources}]];
+
+
+					const formIds = extractFormIds(id);
+					const csrf_value = $("meta[name='_csrf']").attr("content");
+					const csrf_header = $("meta[name='_csrf_header']").attr("content");
+					$.ajax({
+						url: '/controlpanel/api/forms/getFormById/' + id,
+						method: 'GET',
+						headers: {
+							[csrf_header]: csrf_value
+						},
+
+						success: function (data) {
+
+							let changedUrl = ''
+
+							changedUrl = '/controlpanel/forms/' + mode + '/' + data.code;
+
+
+							window.open(changedUrl, '_blank');
+						},
+						error: function (error) {
+							console.error('Error al realizar la llamada:', error);
+						}
+					});
+				}
+
+				function getResourceActions(resourceType, access, projectId) {
+					let actionsHTML = '';
+					switch (resourceType.toLowerCase()) {
+						case 'digitaltwindevice':
+							actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="View" onclick="javascript:navigateUrlBlank(\'/' + 'digitaltwindevices/view/' + access.id + '\');"><i class="la la-eye font-hg"></i></span>';
+
+							if (access.accessType == 'MANAGE' || authentication.authorities.includes('ROLE_ADMINISTRATOR') || authentication.name == access.user.userId) {
+								actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Edit" onclick="javascript:navigateUrlBlank(\'/' + 'digitaltwindevices/update/' + access.id + '\');"><i class="la la-edit font-hg"></i></span>';
+							}
+							break;
+						case 'clientplatform':
+							actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="View" onclick="javascript:navigateUrlBlank(\'/' + resourceType.toUpperCase() + '/view/' + access.id + '\');"><i class="la la-eye font-hg"></i></span>';
+
+							if ((authentication.authorities.includes('ROLE_ADMINISTRATOR') || authentication.name == access.user.userId) && resourceType != 'form' && resourceType != 'report' && resourceType != 'binaryfile' && resourceType != 'flowdomain' && resourceType != 'notebook' && resourceType != 'pipeline') {
+								actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Edit" onclick="javascript:navigateUrlBlank(\'/' + resourceType.toUpperCase() + '/update/' + access.id + '\');"><i class="la la-edit font-hg"></i></span>';
+							}
+							break;
+
+						case 'gadget' || 'gadgetdatasource':
+							actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="View" onclick="javascript:navigateUrlBlank(\'/' + "gadgets" + '/view/' + access.id + '\');"><i class="la la-eye font-hg"></i></span>';
+
+							if ((authentication.authorities.includes('ROLE_ADMINISTRATOR') || authentication.name == access.user.userId) && resourceType != 'Form' && resourceType != 'Report' && resourceType != 'binaryfile' && resourceType != 'flowdomain' && resourceType != 'notebook' && resourceType != 'pipeline') {
+								actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Edit" onclick="javascript:navigateUrlBlank(\'/' + "gadgets" + '/update/' + access.id + '\');"><i class="la la-edit font-hg"></i></span>';
+							}
+							break;
+						case 'ontology':
+							actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="CRUD" onclick="javascript:navigateUrlBlank(\'/crud/admin/' + access.id + '\');"><i class="la la-database font-hg"></i></span>';
+							break;
+
+						case 'api':
+							// SWAGGER UI
+							actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="SWAGGER" onclick="javascript:navigateUrlBlank(\'/apimanager/invoke/' + access.id + '/\');"><i class="la la-code font-hg"></i></span>';
+
+							// if (( authentication.authorities.includes('ROLE_ADMINISTRATOR') || authentication.name == access.user.userId) && access.state.name() == 'CREATED') {
+							// 	// Development
+							// 	actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="DEVELOPMENT" onclick="javascript:navigateUrlBlank(\'/apimanager/updateState/' + access.id + '/DEVELOPMENT\');"><i class="la la-laptop font-hg"></i></span>';
+							// }
+
+							// if ((access.accessType == 'MANAGE' || authentication.authorities.includes('ROLE_ADMINISTRATOR') || authentication.name == access.user.userId) && (access.state.name() == 'CREATED' || access.state.name() == 'DEVELOPMENT')) {
+							// 	// Publish
+							// 	actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="PUBLISH" onclick="javascript:navigateUrlBlank(\'/apimanager/updateState/' + access.id + '/PUBLISHED\');"><i class="la la-upload font-hg"></i></span>';
+							// }
+
+							// if ((access.accessType == 'MANAGE' || authentication.authorities.includes('ROLE_ADMINISTRATOR') || authentication.name == access.user.userId) && access.state.name() == 'PUBLISHED') {
+							// 	// Deprecate
+							// 	actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="DEPRECATE" onclick="javascript:navigateUrlBlank(\'/apimanager/updateState/' + access.id + '/DEPRECATED\');"><span>DEPRECATED</span></span>';
+							// }
+
+							// if ((access.accessType == 'MANAGE' || authentication.authorities.includes('ROLE_ADMINISTRATOR') || authentication.name == access.user.userId) && access.state.name() == 'DEPRECATED') {
+							// 	// Delete
+							// 	actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="DELETE" onclick="javascript:navigateUrlBlank(\'/apimanager/updateState/' + access.id + '/DELETED\');"><i class="la la-trash font-hg"></i></span>';
+							// }
+							break;
+						case 'flowdomain':
+							// View
+							actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="View" onclick="javascript:navigateUrlBlank(\'/' + 'flows' + '/show/' + access.id + '/\');"><i class="la la-eye font-hg"></i></span>';
+
+							// if (access.accessType == 'MANAGE' && access.state == 'STOP') {
+							// 	// Start
+							// 	actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Start" onclick="javascript:startStopDomain(\'' + access.id + '\', this);"><i class="la la-play-circle font-hg"></i></span>';
+							// }
+
+							// if (access.accessType == 'MANAGE' && access.state == 'START') {
+							// 	// Stop
+							// 	actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Stop" onclick="javascript:startStopDomain(\'' + access.id + '\', this);"><i class="la la-stop font-hg"></i></span>';
+							// }
+							break;
+						case 'notebook':
+							// View
+							actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="View" onclick="javascript:navigateUrlBlank(\'notebooks/list' + '/\');"><i class="la la-eye font-hg"></i></span>';
+
+							// if (access.accessType == 'MANAGE') {
+							// 	// Edit
+							// 	actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Edit" onclick="javascript:navigateUrlBlank(\'/notebooks/app/#/notebook/' + access.idzep + '/\');"><i class="la la-pencil font-hg"></i></span>';
+							// }
+
+							// // Clone
+							// actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Clone" onclick="javascript:showCloneNotebookDialog(\'' + access.idzep + '\');"><i class="la la-clone font-hg"></i></span>';
+
+							// // Download
+							// actionsHTML += '<a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Download" href="/controlpanel/notebooks/exportNotebook/' + access.idzep + '" target="_blank"><i class="la la-download font-hg"></i></a>';
+							break;
+						case 'form':
+							// View
+							actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="View" onclick="getFormInfo(\'' + access.id + '\', \'show\'' + projectId + ');"><i class="la la-eye font-hg"></i></span>';
+
+							if (access.accessType == 'MANAGE') {
+								// Edit
+								actionsHTML += '<a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Edit" onclick="getFormInfo(\'' + access.id + '\', \'update\');"><i class="la la-edit font-hg"></i></a>';
+							}
+							break;
+						case 'dashboard':
+							if (access.accessType == 'MANAGE') {
+								// Configuration
+								actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Configuration" onclick="javascript:navigateUrlBlank(\'/' + 'dashboards/dashboardconf/' + access.id + '/\');"><i class="la la-cog font-hg"></i></span>';
+							}
+							// URL
+							actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="URL Dashboard" onclick="javascript:navigateUrlBlank(\'/dashboards/view/' + access.id + '\');"><i class="la la-link font-hg"></i></span>';
+							break;
+						case 'pipeline':
+							if (access.accessType == 'VIEW') {
+								// View
+								actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="View" onclick="javascript:navigateUrlBlank(\'/dataflow/app/collector/pipeline/' + access.idstreamsets + '/\');"><i class="la la-eye font-hg"></i></span>';
+							}
+
+							if (access.accessType == 'MANAGE') {
+								// Edit
+								actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Edit" onclick="javascript:navigateUrlBlank(\'/dataflow/app/collector/pipeline/' + access.idstreamsets + '/\');"><i class="la la-edit font-hg"></i></span>';
+							}
+							break;
+						case 'report':
+							if (access.accessType == 'MANAGE') {
+								// Edit
+								actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Edit" onclick="javascript:navigateUrlBlank(\'/reports/edit/' + access.id + '/\');"><i class="la la-edit font-hg"></i></span>';
+							}
+
+							// // Download
+							// actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Download" onclick="javascript:navigateUrlBlank(\'/reports/download/report-design/' + access.id + '/\');"><i class="la la-download font-hg"></i></span>';
+
+							// // Play
+							// actionsHTML += '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="Download" onclick="javascript:getParameters(\'' + access.id + '\');"><i class="la la-play font-hg"></i></span>';
+							break;
+
+					}
+
+					return actionsHTML;
+				}
+				$("#loadingIndicator").show();
+				function PaginateProjectCards(searchProjects) {
+
+					var Share = /*[[#{binaryfiles.share}]]*/'';
+					var Rute = /*[[@{/projects/}]]*/''
+					var image = /*[[@{/img/wireframe.svg}]]*/''
+					var imageNoData = /*[[@{/images/emptyTemplate.svg}]]*/''
+					var userRole = /*[[${userRole}]]*/''
+					var userlogin = /*[[${userlogin}]]*/''
+					var View = /*[[#{gen.view}]]*/''
+					var textNoData = /*[[#{project.no.element.data}]]*/''
+					var Edit = /*[[#{gen.edit}]]*/''
+					var Delete = /*[[#{gen.deleteBtn}]]*/''
+					var LastUpdate = /*[[#{gen.lastupdate}]]*/''
+
+					var csrf_value = $("meta[name='_csrf']").attr("content");
+					var csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+					var csrf_value = $("meta[name='_csrf']").attr("content");
+					var csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+					
+					$(".load-projects").addClass('hide')
+					$.ajax({
+						url: "/controlpanel/main/listprojectspageable",
+						type: "POST",
+						headers: {
+							[csrf_header]: csrf_value
+						},
+						data: ({"start": numpagProject * limitProject, 'length': limitProject, 'draw': 1, 'search[value]': searchProjects})
+
+					}).done(function (data) {
+
+						if (!dataCardsProjects) {
+							$(".load-projects").addClass('hide');
+						} else {
+
+							if ((dataCardsProjects.length + 12) >= data.itotalDisplayRecords) {
+								$(".load-projects").addClass('hide');
+
+							} else {
+								$(".load-projects").removeClass('hide');
+							}
+
+						}
+						var panelCardsViewProject = $("#projectCardPanel");
+
+						for (i = 0; i < data.aaData.length; i++) {
+
+							var projectId = data.aaData[i].identification;
+							var cardPanel = "";
+							cardPanel = '<div class="container">';
+							cardPanel = cardPanel + '<div class="row">';
+
+							var cardPanel = '<div data-identification="' + data.aaData[i].id + '" id="' + data.aaData[i].id + '" class="project-container project-container-projects col-sm-6 no-padding-all grid-item">' +
+								'<div class=" ">' +
+								'<div class=" card" style=" margin-bottom: -20px">' +
+								'<div class="row" style="margin: 0px;">' +
+								'<div class="col-md-4 col-sm-4 col-xs-4" style="padding: 0;">';
+
+							if (data.aaData[i].image != null && data.aaData[i].image.length > 10) {
+								cardPanel = cardPanel + '<img src="' + Rute + data.aaData[i].id + '/getImage" class="img-responsive " data-trigger="hover" data-placement="bottom" data-container="body" style=" width: 100%;    height: 100%;  border-right:1px solid #D7DADC; object-fit: contain; display: block; margin: auto; "/>';
+							} else if (data.aaData[i].image != null && data.aaData[i].image.length < 10) {
+								cardPanel = cardPanel + '<img  src="' + image + '"  class="img-responsive " style=" height: 100%; width: 100%; padding: 30px;  background-color: #ecf4fa  ; border-right: 1px solid #D7DADC;"/>';
+							} else {
+								cardPanel = cardPanel + '<img src="' + image + '" class="img-responsive " style=" height: 100%;  width: 100%; padding: 30px;  background-color:  #ecf4fa  ; border-right: 1px solid #D7DADC;"/>';
+							}
+							cardPanel = cardPanel + '</div>' + '<div class="col-md-8 col-sm-8 col-xs-8" style="padding: 0">';
+							cardPanel = cardPanel + '<div >';
+
+
+							cardPanel += '<div class="card-title">' +
+								'<div class="uppercase no-wrap text-truncate-md panelSubHeader tooltips" title="' + data.aaData[i].identification + '">' +
+								'<a text="' + data.aaData[i].identification + '" style="color:rgb(0, 0, 0);" href="/controlpanel/projects/show/' + data.aaData[i].id + '">' + data.aaData[i].identification + '</a>' +
+								'</div>'
+							cardPanel += '<div>'
+							cardPanel += '<a class="btn-action btn btn-xs btn-no-border btn-outline tooltips" title="' + View + '" href="/controlpanel/projects/show/' + data.aaData[i].id + '" data-action="view"><i class="la la-eye font-lg" style="padding-top: 4px;"></i></a>';
+
+							if ((userRole == "ROLE_ADMINISTRATOR") || (data.aaData[i].user.userId == userlogin)) {
+								cardPanel += '<a class="btn-action btn btn-xs btn-no-border color-blue tooltips" data-placement="bottom" title="' + Edit + '" href="/controlpanel/projects/update/' + data.aaData[i].id + '" data-action="edit"><i class="icon-edit"></i></a>';
+							} else {
+								cardPanel += '<a disabled="true" class="btn-action btn btn-xs btn-no-border color-blue tooltips" data-placement="bottom" title="' + Edit + '" data-action="edit"><i class="icon-edit"></i></a>';
+							}
+
+							if ((userRole != "ROLE_ADMINISTRATOR") && (data.aaData[i].user.userId != userlogin)) {
+								cardPanel += '<a class="btn-action btn btn-xs btn-no-border btn-outline tooltips" title="' + Share + '" href="/controlpanel/projects/share/' + data.aaData[i].id + '" data-action="share"><i class="icon-share" style="padding-top: 4px;"></i></a>';
+							}
+
+							if ((userRole == "ROLE_ADMINISTRATOR") || (data.aaData[i].user.userId == userlogin)) {
+								cardPanel += '<a class="btn-action btn btn-xs btn-no-border btn-outline color-red tooltips" title="' + Delete + '" data-id="' + data.aaData[i].id + '" data-action="delete"><i class="icon-delete" style="padding-top: 3px;"></i></a>';
+							}
+							cardPanel = cardPanel + '</div>';
+
+							cardPanel = cardPanel + '</div>';
+
+							cardPanel = cardPanel + '</div>';
+							cardPanel = cardPanel + '<div class="card-body project-title">' +
+								'<div class="card-main-text">' + '<div style="width:70%">' +
+
+								'<div class="card-text text-truncate-md  btn-outline tooltips" title="' + data.aaData[i].description + '" style="color: #505D66;" text="description: ' + data.aaData[i].description + '">Description: ' + data.aaData[i].description + '</div>';
+
+							if (data.aaData[i].webProject) {
+								cardPanel += '<div class="card-text control-label ">Web Project: ' + data.aaData[i].webProject.identification + '</div>';
+							} else {
+								cardPanel += '<div  class="card-text control-label "style="display:flex;align-items: center; gap:5px"">Web Project:<i style="padding-top: 2px" class="icon-error text-danger"></i></div>';
+							}
+							if (data.aaData[i].realm) {
+								cardPanel += '<div class="card-text control-label">Realm: ' + data.aaData[i].realm + '</div>';
+							} else {
+								cardPanel += '<div class="card-text control-label " style="display:flex;align-items: center; gap:5px">Realm:<i style="padding-top: 2px" class="icon-error text-danger"></i></div>';
+							}
+							cardPanel += '</div>'
+							cardPanel += '<div class="card-right-hand">'
+							if (data.aaData[i].user.userId != null && authentication.authorities.includes('ROLE_ADMINISTRATOR')) {
+								cardPanel = cardPanel + '<div class="card-right-hand-name"><span href="/controlpanel/users/show/' + data.aaData[i].user.userId + '"  data-user="' + data.aaData[i].user.userId + '" data-action="user" class="btn-action btn custom-link-card  btn-circle btn-outline blue" style="" text="' + data.aaData[i].user.userId + '">' + data.aaData[i].user.userId + '<i class="la la-link font-hg"></i> </span></div>'
+							}
+							cardPanel += '<div class="card-text  card-right-hand-date  panelInformation card-bottom"  th:text="' + LastUpdate + '">' + LastUpdate + ' ' + moment(data.aaData[i].updatedAt).format('DD/MM/YYYY') +
+								'<span style="">';
+
+							cardPanel += '</div>'
+							cardPanel += '</div>'
+							cardPanel += '</div>'
+
+
+							var itemsArray = [
+								{name: "Api", count: 0, type: "API"},
+								{name: "Forms", count: 0, type: "FORM"},
+								{name: "Notebooks", count: 0, type: "NOTEBOOK"},
+								{name: "Dataflows", count: 0, type: "DATAFLOW"},
+								{name: "Dashboards", count: 0, type: "DASHBOARD"},
+								{name: "Entities", count: 0, type: "ONTOLOGY"},
+								{name: "Microservices", count: 0, type: "MICROSERVICE"},
+								{name: "Reports", count: 0, type: "REPORT"},
+								{name: "Binaryfiles", count: 0, type: "BINARYFILE"}
+							];
+							data.aaData[i].resources.forEach(function (resource) {
+								var resourceName = resource.resourceType.toUpperCase();
+
+								var index = itemsArray.findIndex(function (item) {
+									return item.type === resourceName;
+								});
+								if (index !== -1) {
+									itemsArray[index].count++;
+
+
+								}
+							});
+
+							let cardBottomContent = '<div class="card-bottom items-container" title="Total App Resources">';
+
+							itemsArray.forEach(function (item) {
+								cardBottomContent += '<div class="item">';
+								cardBottomContent += '<div id="div_' + item.name + '">';
+								cardBottomContent += '<span id="count_' + item.name + '" class=" badge-resources">' + item.count + '</span>';
+								cardBottomContent += '<label class="control-label margin-left-5 small">' + item.name + '</label>';
+								cardBottomContent += '</div>';
+								cardBottomContent += '</div>';
+							});
+
+
+							cardBottomContent += '</div>';
+
+
+							cardPanel += cardBottomContent;
+							$("#projectCardPanel").show();
+							$("#loadingIndicator").hide();
+
+
+							cardPanel = cardPanel + '</div>' + '</div>' + '</div>' + '</div>' + '</div>' + '</div>' + '</div>'
+							panelCardsViewProject.append(cardPanel);
+
+						}
+
+
+						document.querySelectorAll('.btn-action').forEach(function (btn) {
+							btn.addEventListener('click', function (event) {
+								event.stopPropagation();
+								const action = this.getAttribute('data-action');
+								const id = this.getAttribute('data-id');
+								if (action === "resources") {
+									showResources()
+									return
+								}
+								if (action !== 'delete') {
+									const href = this.getAttribute('href');
+
+									window.location.href = href;
+								} else {
+
+									deleteConfirmation(id);
+								}
+							});
+						});
+						$(document).on('click', '.project-container', function () {
+							var projectId = $(this).data('identification');
+							window.location.href = "/controlpanel/projects/show/" + projectId;
+						});
+						if (data.aaData.length === 0 && searchProjects === undefined) {
+							$("#loadingIndicator").hide();
+
+							let noElements = ''
+							noElements = '<div id="imageNoElementData">';
+							noElements = noElements + '<img id="headerImg" alt="logo" style=" height:50px; display: block;   margin-top:120px;  margin-left: auto; margin-right:auto;"  src="' + imageNoData + '">';
+							noElements = noElements + '<label style=" display: block;   margin: 0 auto; font-style: italic;font-weight: normal;font-size: 14px;line-height: 24px;text-align: center;color:#505D66;" > ' + textNoData + '</label>';
+							noElements = noElements + '</div>';
+							const mainBox = $('#main-box')
+
+							mainBox.prepend(noElements);
+							mainBox.find('#projectCardPanel').remove();
+						}
+						var resourcesbutton = document.getElementById('resourcesButton');
+
+						const showResources = function () {
+							var projectId = resourcesbutton.getAttribute('data-identification');
+							var userId = resourcesbutton.getAttribute('data-user');
+							var readlId = resourcesbutton.getAttribute('data-realid');
+
+							var loadingIndicatorHTML = '<div id="dialogLoadingIndicator" class="loading-center" style="display: none">';
+							loadingIndicatorHTML += '<div class="loading-indicator text-center">';
+							loadingIndicatorHTML += '<div id="pulse-custom" class="col-md-12">';
+							loadingIndicatorHTML += '<div class="pulsating-circle"></div>';
+							loadingIndicatorHTML += '</div></div></div>';
+							$("#drawerModal .modal-content").html(loadingIndicatorHTML);
+
+							$('#drawerModal').modal('show');
+							$("#dialogLoadingIndicator").show();
+
+							$.ajax({
+								url: '/controlpanel/api/projects/' + projectId,
+								method: 'GET',
+								success: function (response) {
+									const responseData = JSON.parse(response)[0];
+
+									var modalContent = '<div class="modal-header">';
+									modalContent += '<h4 class="modal-title">' + responseData.name + '</h4>';
+
+									modalContent += '</div>';
+									modalContent += '<div class="modal-body">';
+									modalContent += '<div class="grey-box"><p>Description: ' + responseData.description + '</p>';
+									if (responseData.realm) {
+										modalContent += '<p>Realm: ' + responseData.realm + '</p>';
+									} else {
+										modalContent += '<div style="display:flex;align-items: center; gap:5px; class="card-text">Realm:<i style="padding-top: 2px" class="icon-error text-danger"></i></div> </div>';
+									}
+
+									modalContent += '<span class="mt-4 mb-2 resouces-title">Resources</span>';
+
+
+									if (responseData.resources.length === 0) {
+										modalContent += '<div id="imageNoRoleRulesOnTable">';
+										modalContent += '<img id="headerImg" alt="logo" style="width: 72px; height:113px; display: block; margin-top:27px; margin-left: auto; margin-right:auto;" src="/controlpanel/static/images/authorizationTableEmpty.svg">';
+										modalContent += '<label style="display: block; margin: 0 auto; font-style: italic; font-weight: normal; font-size: 17px; line-height: 24px; text-align: center; color:#505D66;">No resources available</label>';
+										modalContent += '</div>';
+									} else {
+										modalContent += '<div style="margin-top: 10px;" id="contenedor-tabla--app-outside" class="mt-2 table-responsive contiene hidden">';
+										modalContent += '<div>';
+										modalContent += '<table dt:table="true" dt:paginationtype="full" id="resource-access-list" class="table" data-loaded="false">';
+
+										modalContent += '<thead class="table-header-background">';
+										modalContent += '<tr class="cabecera-tabla" role="row">';
+
+										modalContent += '<th class="titulo-columnas" onclick="ProjectCreateController.sortHTML(\'#resource-access-list\', \'.table-model\',\'td:nth-child(2)\')" style="cursor:pointer; width: 200px;">Type</th>';
+										modalContent += '<th class="titulo-columnas text-left sorting" onclick="ProjectCreateController.sortHTML(\'#resource-access-list\', \'.table-model\',\'td:nth-child(2)\',\'title\')" style="cursor:pointer; width: 30%;">Identification</th>';
+										modalContent += '<th width="100px" class="titulo-columnas text-left">Access Type</th>';
+										modalContent += '<th width="30%" class="titulo-columnas text-left">Users</th>';
+										modalContent += '<th width="40px" class="titulo-columnas text-left"></th>';
+										modalContent += '</tr>';
+										modalContent += '</thead>';
+
+
+										modalContent += '<tbody style="border-bottom: 1px solid #ddd;">';
+
+										responseData.resources.forEach(function (access) {
+											console.log(access)
+											modalContent += '<tr class="table-model resource-row">';
+
+											modalContent += '<td> <div style="display:flex">';
+											modalContent += getResourceIcon(access.resourceType) + '<div style="margin-left:5px">' + access.resourceType + '</div> </div>';
+											modalContent += '</td>';
+											modalContent += '<td>';
+											modalContent += '<input type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border" value="' + access.resource + '" title="' + access.resource + '"/>';
+											modalContent += '<input type="hidden" name="ids[]" value="' + access.id + '"/>';
+											modalContent += '</td>';
+											modalContent += '<td>' + access.resource + '</td>';
+											modalContent += '<td>';
+											modalContent += getResourceUserOrRole(access.resourceType, responseData.users);
+											modalContent += '</td>';
+											modalContent += '<td class="no-wrap text-right">';
+											//modalContent += getResourceActions(access.resourceType, access, projectId)
+											//modalContent += '<button type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" onclick="ProjectCreateController.removeAuthorization(\'' + access.id + '\')"><i class="icon-delete"></i></button>';
+											modalContent += '</td>';
+											modalContent += '</tr>';
+										});
+										modalContent += '</tbody>';
+										modalContent += '</table>';
+										modalContent += '</div>';
+									}
+									modalContent += '</div>';
+									modalContent += '</div>';
+
+									modalContent += '<div class="modal-footer modal-footer-resources"> ';
+									if ((userRole == "ROLE_ADMINISTRATOR") || (userId == userlogin)) {
+										modalContent += '<a class="btn btn-sm btn-circle btn-outline color-red tooltips" title="' + Delete + '" onclick="deleteConfirmation(\'' + readlId + '\');">' + Delete + '</a>';
+									}
+									modalContent += '<div class="btn-group-footer">';
+									/*
+																	modalContent += '<a class="btn btn-sm btn-circle btn-outline blue" title="' + View + '" href="/controlpanel/projects/show/' + readlId + ' ">' + View + '</a>';
+	
+																	/*if ((userRole == "ROLE_ADMINISTRATOR") || (userId == userlogin)) {
+																		modalContent += '<a class="btn btn-sm btn-circle btn-outline blue" data-placement="bottom" title="' + Edit + '" href="/controlpanel/projects/update/' + readlId + '">' + Edit + '</a>';
+																	} else {
+																		modalContent += '<a disabled="true" class="btn btn-xs btn-no-border color-blue tooltips" data-placement="bottom" title="' + Edit + '">' + Edit + '</a>';
+																	}
+	
+																	if ((userRole != "ROLE_ADMINISTRATOR") && (userId != userlogin)) {
+																		modalContent += '<a class="btn btn-xs btn-no-border btn-outline tooltips" title="' + Share + '" href="/controlpanel/projects/share/' + readlId + ' "> ' + Share + '</a>';
+																	}*/
+
+
+									modalContent += '<button type="button" class="btn btn-outline btn-circle btn-primary" data-dismiss="modal"> Close </button></div>'
+									modalContent += '</div>';
+									$('#drawerModal .modal-content').html(modalContent);
+									$('#resource-access-list').DataTable({
+										paging: true,
+										lengthChange: false,
+										searching: false,
+										ordering: true,
+										info: true
+									});
+									$('#divcreate').prepend($('#dataTable-vis-toggle'));
+									$('#dataTable-vis-toggle').removeClass('hide');
+									$('.dataTables_info').addClass('col-md-6 col-sm-6');
+									$('.dataTables_length').addClass('col-md-6 col-sm-6');
+									$('#resource-access-list_wrapper > div:nth-child(3)').addClass('table-scrollable table-scrollable-borderless');
+									$('#resource-access-list_wrapper > div:nth-child(3) > div.col-md-5.col-sm-5').append($('.dataTables_length'));
+
+									$('#search-on-title').append($('.dataTables_filter > label > input'));
+									$('#search-on-title > input').removeClass('input-xsmall')
+									$('#resource-access-list_wrapper > div:nth-child(1)').hide();
+									$("#dataTable-vis-toggle").removeClass("hide");
+
+									$(".dataTables_info").addClass("col-md-6 col-sm-6");
+
+									$("#resource-access-list_wrapper > div:nth-child(3)").addClass(
+										"table-scrollable table-scrollable-borderless"
+									);
+
+
+									$("#resource-access-list_wrapper > div:nth-child(1)").hide();
+									$("#contenedor-tabla--app-outside").removeClass("hidden");
+									$(".dataTables_paginate").attr("style", "float:right !important");
+									$("#dialogLoadingIndicator").hide();
+
+								},
+								error: function (xhr, status, error) {
+									console.error(error);
+									$('#drawerModal').modal('hide');
+
+								}
+							});
+						};
+
+					}).fail(function (data) {
+						$("#projectCardPanel").show();
+						$('#drawerModal').modal('hide');
+						$("#loadingIndicator").hide();
+						$("#dialogLoadingIndicator").hide();
+						alert("error Cards");
+					});
+
+				}
+				PaginateProjectCards();
+
+				$("#load-projects").on('click', function (e) {
+					e.preventDefault();
+					var searchProjects = $("input[type=search][aria-controls=projects]").val();
+					PaginateProjectCards(searchProjects);
+					setTimeout(function () {
+						window.scrollTo({
+							top: document.documentElement.scrollHeight,
+							behavior: 'smooth'
+						});
+					}, 200);
+
+				});
+
 			});
-		}, 200);
-  		
-   	});
-   		
-	});
-	
-	
-	
-	
-	
-	//]]>
-	</script>
+
+
+
+                     //]]>
+		</script>
+	</div>
+	<!-- END DASHBOARD -->
 </div>
-<!-- END DASHBOARD -->

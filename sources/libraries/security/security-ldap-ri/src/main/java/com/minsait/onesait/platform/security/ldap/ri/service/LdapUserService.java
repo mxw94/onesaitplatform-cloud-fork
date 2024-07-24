@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -92,8 +92,6 @@ public class LdapUserService {
 	private String administratorDn;
 	@Value("${ldap.platformRolesGroup.datascientist:null}")
 	private String datascientistDn;
-	@Value("${ldap.platformRolesGroup.dataviewer:null}")
-	private String dataviewerDn;
 	@Value("${ldap.platformRolesGroup.developer:null}")
 	private String developerDn;
 	@Value("${ldap.platformRolesGroup.devops:null}")
@@ -291,16 +289,8 @@ public class LdapUserService {
 			return roleRepository.findById("ROLE_ADMINISTRATOR").orElse(null);
 		} else if (null != datascientistDn && groups.contains(datascientistDn)) {
 			return roleRepository.findById("ROLE_DATASCIENTIST").orElse(null);
-		} else if (null != dataviewerDn && groups.contains(dataviewerDn)) {
-			return roleRepository.findById("ROLE_DATAVIEWER").orElse(null);
 		} else if (null != developerDn && groups.contains(developerDn)) {
 			return roleRepository.findById("ROLE_DEVELOPER").orElse(null);
-		} else if (null != devopsDn && groups.contains(devopsDn)) {
-			return roleRepository.findById("ROLE_DEVOPS").orElse(null);
-		} else if (null != operationsDn && groups.contains(operationsDn)) {
-			return roleRepository.findById("ROLE_OPERATIONS").orElse(null);
-		} else if (null != partnerDn && groups.contains(partnerDn)) {
-			return roleRepository.findById("ROLE_PARTNER").orElse(null);
 		} else if (null != platformAdminDn && groups.contains(platformAdminDn)) {
 			return roleRepository.findById("ROLE_PLATFORM_ADMIN").orElse(null);
 		} else if (null != sysAdminDn && groups.contains(sysAdminDn)) {

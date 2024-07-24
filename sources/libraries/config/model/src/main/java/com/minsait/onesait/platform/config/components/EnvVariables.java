@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,4 +27,5 @@ public class EnvVariables {
 	private AuditConfiguration audit;
 	private Map<String, Object> controlpanel;
 	private Map<String, Object> report;
+	private Map<String, Object> externals3;
 }

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,9 +19,6 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
-
-import com.minsait.onesait.platform.config.services.templates.MatchResult;
-import com.minsait.onesait.platform.config.services.templates.SqlComparator;
 
 import net.sf.jsqlparser.JSQLParserException;
 

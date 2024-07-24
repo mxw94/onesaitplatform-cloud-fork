@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,26 +16,29 @@ package com.minsait.onesait.platform.config.model;
 
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "REST_PLANNER")
 @Configurable
 public class RestPlanner extends AuditableEntityWithUUID {
@@ -94,8 +97,8 @@ public class RestPlanner extends AuditableEntityWithUUID {
 	@Setter
 	private String jobName;
 
-	@Column(name = "ACTIVE")
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ACTIVE", columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@Getter
 	@Setter
 	@NotNull
@@ -104,7 +107,7 @@ public class RestPlanner extends AuditableEntityWithUUID {
 	@Column(name = "BODY")
 	@NotNull
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String body;
@@ -112,7 +115,7 @@ public class RestPlanner extends AuditableEntityWithUUID {
 	@Column(name = "HEADERS")
 	@NotNull
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String headers;

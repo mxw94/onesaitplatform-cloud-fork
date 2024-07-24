@@ -4,7 +4,7 @@
 	"noSession": "/console/login",
 	"navigation": [
 
-		{
+		{	
 			"title": {
 				"EN": "TOOLS",
 				"ES": "HERRAMIENTAS",
@@ -12,42 +12,51 @@
 			},
 			"icon": "icon-tools",
 			"url": "",
+			"active" : true,
+			"id": "tools",
 			"submenu": [
 				{
+					"id": "audit",
 					"title": {
 						"EN": "System Audit",
 						"ES": "Auditoría del Sistema",
 						"FR": "Audit du système"
 					},
 					"icon": "",
-					"url": "/controlpanel/audit/show"
+					"url": "/controlpanel/audit/show",
+					"active" : true
 				},
 				{
+					"id": "monitoring",
 					"title": {
 						"EN": "Monitoring UI",
 						"ES": "Consola Monitorización",
 						"FR": "Interface Utilisateur de Surveillance"
 					},
 					"icon": "",
-					"url": "/controlpanel/monitoringui"
+					"url": "/controlpanel/monitoringui",
+					"active" : true
 				},
 				{
+					"id": "kafka",
 					"title": {
 						"EN": "Kafka Monitoring",
 						"ES": "Monitorización de Kafka",
 						"FR": "Surveillance Kafka"
 					},
 					"icon": "",
-					"url": "/controlpanel/kafka/monitoring/list"
+					"url": "/controlpanel/kafka/monitoring/list",
+					"active" : true
 				},
-				{
+				{	"id": "files",
                     "title": {
                         "EN": "Files Management",
                         "ES": "Gestión de Fichero",
                         "FR": "Gestion des fichiers"
                     },
                     "icon": "",
-                    "url": "/controlpanel/objectstore/list"
+                    "url": "/controlpanel/objectstore/list",
+					"active" : true
                 }
 				
 				

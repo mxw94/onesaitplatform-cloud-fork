@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -42,6 +42,7 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -65,9 +66,13 @@ public class FormsController {
 	@Autowired
 	private GadgetDatasourceService gadgetDatasourceService;
 	@Autowired
+	private HttpSession httpSession;
+	@Autowired
 	private OPResourceService resourceService;
-
+	
 	private static final String DATASOURCES = "datasources";
+	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String APP_USER_ACCESS = "app_user_access";
 
 	@GetMapping("form")
@@ -101,6 +106,8 @@ public class FormsController {
 			model.addAttribute("form", form);
 			final String path = "/forms/form-show?id=" + form.getCode();
 			model.addAttribute("formpath", path);
+			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),form.getId());
+			model.addAttribute(APP_USER_ACCESS, resourceAccess);
 			return "forms/show";
 		} else {
 			log.warn("User {} does not have access to form {}", utils.getUserId(), id);
@@ -143,6 +150,9 @@ public class FormsController {
 	@GetMapping("list")
 	public String list(Model model) {
 		model.addAttribute("forms", formService.getForms(utils.getUserId()));
+		// CLEANING APP_ID FROM SESSION
+		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		return "forms/list";
 	}
 
@@ -157,6 +167,16 @@ public class FormsController {
 		model.addAttribute(I18NS, internationalizationService.getByUserIdOrPublic(utils.getUserId()));
 		model.addAttribute("iframe", "");
 		model.addAttribute(DATASOURCES, gadgetDatasourceService.getAllIdentificationsByUser(utils.getUserId()));
+		
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
+		
 		return "forms/create";
 	}
 

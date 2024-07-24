@@ -73,8 +73,6 @@ spring:
       host: ${REALTIMEDBSERVERS}
    elasticsearch.jest:
       uris: http://${ELASTICDBHOST}:${ELASTICDBPORT}
-   jpa:
-      properties.hibernate.dialect: ${CONFIGDB_DIALECT}
 quartz:
     datasource:
       url: ${SCHEDULERDBBURL}${DBADDPROPS}

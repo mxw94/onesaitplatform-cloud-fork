@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -29,9 +29,9 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import javax.ws.rs.ClientErrorException;
 
 import org.json.JSONObject;
@@ -178,7 +178,7 @@ public class MigrationController {
 	@Autowired
 	private BinaryFileService binaryFileService;
 
-	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	private static final String IMPORT_DATA_STR = "importData";
 	private static final String OTHER_SCHEMA_STR = "otherSchema";
@@ -771,7 +771,7 @@ public class MigrationController {
 					obj.put(DOMAIN_DATA, mapper.readValue(result.getBody(), JsonNode.class));
 				} else {
 					log.error("Error exporting domain data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 					obj.put(DOMAIN_DATA, mapper.readValue("[]", JsonNode.class));
 				}
 			} catch (NoderedAuthException e) {
@@ -811,7 +811,7 @@ public class MigrationController {
 							obj.get(IDENTIFICATION).toString(), obj.get("user").toString());
 				} else {
 					log.error("Error importing domain data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 				}
 			} catch (NoderedAuthException e) {
 				log.warn("Domain {} are not started, data are not imported. {}", obj.get(IDENTIFICATION).toString(),
@@ -848,7 +848,7 @@ public class MigrationController {
 
 				} else {
 					log.error("Error exporting notebook data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 					obj.put(NOTEBOOK_DATA, mapper.readValue("[]", JsonNode.class));
 				}
 
@@ -886,7 +886,7 @@ public class MigrationController {
 							MigrationError.ErrorType.INFO, "Entity Persisted"));
 				} else {
 					log.error("Error importing Notebook data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 					errors.addError(new MigrationError(
 							new Instance(Notebook.class, id, obj.get(IDENTIFICATION).toString(), null), null,
 							MigrationError.ErrorType.ERROR, "There was an error importing an entity"));
@@ -924,7 +924,7 @@ public class MigrationController {
 				obj.put(DATAFLOW_DATA, BasicDBObject.parse(result.getBody().toString()));
 			} else {
 				log.error("Error exporting dataflow data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-						result.getStatusCode().name());
+						result.getStatusCode());
 				obj.put(DATAFLOW_DATA, BasicDBObject.parse("[]"));
 			}
 
@@ -951,7 +951,7 @@ public class MigrationController {
 							MigrationError.ErrorType.INFO, "Entity Persisted"));
 				} else {
 					log.error("Error importing Dataflow data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 					errors.addError(new MigrationError(
 							new Instance(Pipeline.class, id, obj.get(IDENTIFICATION).toString(), null), null,
 							MigrationError.ErrorType.ERROR, "There was an error importing an entity"));

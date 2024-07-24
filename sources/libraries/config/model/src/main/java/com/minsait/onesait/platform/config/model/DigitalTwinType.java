@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,28 +17,30 @@ package com.minsait.onesait.platform.config.model;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.Lob;
-import javax.persistence.OneToMany;
-import javax.persistence.PostLoad;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.Type;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Lob;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "DIGITAL_TWIN_TYPE")
 public class DigitalTwinType extends OPResource {
 
@@ -49,25 +51,29 @@ public class DigitalTwinType extends OPResource {
 	}
 
 	@OneToMany(mappedBy = "typeId", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private Set<PropertyDigitalTwinType> propertyDigitalTwinTypes = new HashSet<>();
 
 	@OneToMany(mappedBy = "typeId", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private Set<ActionsDigitalTwinType> actionDigitalTwinTypes = new HashSet<>();
 
 	@OneToMany(mappedBy = "typeId", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private Set<EventsDigitalTwinType> eventDigitalTwinTypes = new HashSet<>();
 
 	@OneToMany(mappedBy = "typeId", cascade = CascadeType.REMOVE, fetch = FetchType.EAGER, orphanRemoval = true)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private Set<DigitalTwinDevice> digitalTwinDevices = new HashSet<>();
@@ -86,7 +92,7 @@ public class DigitalTwinType extends OPResource {
 	@Column(name = "JSON", nullable = false)
 	@NotNull
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String json;
@@ -94,7 +100,7 @@ public class DigitalTwinType extends OPResource {
 	@Column(name = "LOGIC", nullable = false)
 	@NotNull
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String logic;
@@ -112,10 +118,12 @@ public class DigitalTwinType extends OPResource {
 
 	@Override
 	public boolean equals(Object o) {
-		if (this == o)
+		if (this == o) {
 			return true;
-		if (!(o instanceof DigitalTwinType))
+		}
+		if (!(o instanceof DigitalTwinType)) {
 			return false;
+		}
 		return getIdentification() != null && getIdentification().equals(((DigitalTwinType) o).getId());
 	}
 

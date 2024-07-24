@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,28 +14,30 @@
  */
 package com.minsait.onesait.platform.rulesengine.security;
 
-import javax.sql.DataSource;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-import org.springframework.security.oauth2.provider.token.TokenStore;
-import org.springframework.security.oauth2.provider.token.store.JdbcTokenStore;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
-public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
-
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
-		http.authorizeRequests().antMatchers("/advice**", "/health", "/info", "/actuator/**").permitAll().and()
-				.authorizeRequests().anyRequest().authenticated().and().csrf().disable()
-				.addFilterBefore(new BearerExtractorFilter(), AnonymousAuthenticationFilter.class);
-	}
+public class SpringSecurityConfig {
 
 	@Bean
-	public TokenStore tokenStore(DataSource ds) {
-		return new JdbcTokenStore(ds);
+	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+		http.authorizeHttpRequests(a -> {
+			a.requestMatchers(new AntPathRequestMatcher("/advice**"), new AntPathRequestMatcher("/health"),
+					new AntPathRequestMatcher("/info"), new AntPathRequestMatcher("/actuator/**")).permitAll()
+					.anyRequest().authenticated();
+		});
+
+		http.csrf(csrf -> csrf.disable());
+
+		http.addFilterBefore(new BearerExtractorFilter(), AnonymousAuthenticationFilter.class);
+
+		return http.build();
 	}
+
 }

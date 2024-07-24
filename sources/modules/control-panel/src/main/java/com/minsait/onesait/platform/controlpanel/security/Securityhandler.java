@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,24 +14,17 @@
  */
 package com.minsait.onesait.platform.controlpanel.security;
 
-import static com.minsait.onesait.platform.controlpanel.security.SpringSecurityConfig.BLOCK_PRIOR_LOGIN;
-import static com.minsait.onesait.platform.controlpanel.security.SpringSecurityConfig.BLOCK_PRIOR_LOGIN_PARAMS;
-import static com.minsait.onesait.platform.controlpanel.security.SpringSecurityConfig.INVALIDATE_SESSION_FORCED;
-import static com.minsait.onesait.platform.controlpanel.security.SpringSecurityConfig.ROLE_ANONYMOUS;
+import static com.minsait.onesait.platform.controlpanel.SpringSecurityConfig.BLOCK_PRIOR_LOGIN;
+import static com.minsait.onesait.platform.controlpanel.SpringSecurityConfig.BLOCK_PRIOR_LOGIN_PARAMS;
+import static com.minsait.onesait.platform.controlpanel.SpringSecurityConfig.INVALIDATE_SESSION_FORCED;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-
-import org.apache.http.client.utils.URLEncodedUtils;
-import org.apache.http.message.BasicNameValuePair;
+import org.apache.hc.core5.http.message.BasicNameValuePair;
+import org.apache.hc.core5.net.URLEncodedUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -57,6 +50,11 @@ import com.minsait.onesait.platform.multitenant.config.services.MultitenancyServ
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -69,6 +67,7 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 	private static final String URI_VERIFY = "/verify";
 	private static final String URI_TENANT_PROMOTE = "/promote";
 	private static final String URI_COMPLETE_IMPORT = "/user-import";
+	private static final Object ROLE_ANONYMOUS = "ROLE_ANONYMOUS";
 
 	@Autowired(required = false)
 	private LoginManagementController controller;
@@ -132,12 +131,13 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 				} else {
 					final String redirectUrl = (String) session.getAttribute(BLOCK_PRIOR_LOGIN);
 
-					if (redirectUrl != null && !"/error".equalsIgnoreCase(redirectUrl)) {
+					if (redirectUrl != null && !"/error".equalsIgnoreCase(redirectUrl)
+							&& !redirectUrl.contains("/login")) {
 						// we do not forget to clean this attribute from session
 						session.removeAttribute(BLOCK_PRIOR_LOGIN);
 						// then we redirect
 						response.sendRedirect(request.getContextPath() + redirectUrl.replace(URI_CONTROLPANEL, "")
-						.concat(getEncodedParametersFromPreviousRequest(session)));
+								.concat(getEncodedParametersFromPreviousRequest(session)));
 
 					} else {
 						response.sendRedirect(request.getContextPath() + URI_MAIN);
@@ -158,8 +158,9 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 			oauthRequest.setPassword(password);
 			oauthRequest.setUsername(username.trim());
 			try {
-				request.getSession().setAttribute(OAUTH_TOKEN,
-						controller.postLoginOauth2(oauthRequest).getBody().getValue());
+				// TO-DO MIGRATE SB 3.X
+//				request.getSession().setAttribute(OAUTH_TOKEN,
+//						controller.postLoginOauth2(oauthRequest).getBody().getValue());
 			} catch (final Exception e) {
 
 				log.error(e.getMessage(), e);
@@ -168,8 +169,8 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 			if (plugableOauthAuthenticator != null) {
 				// NO-OP
 			} else if (controller != null) {
-				request.getSession().setAttribute(OAUTH_TOKEN,
-						controller.postLoginOauthNopass(authentication).getValue());
+//				request.getSession().setAttribute(OAUTH_TOKEN,
+//						controller.postLoginOauthNopass(authentication).getValue());
 			}
 		}
 	}
@@ -177,7 +178,7 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 	private void loadMenuAndUrlsToSession(HttpServletRequest request) {
 		final String jsonMenu = menuService.loadMenuByRole(userService.getUser(utils.getUserId()));
 		// Remove PrettyPrinted
-		final String menu = utils.validateAndReturnJson(jsonMenu);
+		final String menu = utils.validateAndReturnJson(jsonMenu, null);
 		utils.setSessionAttribute(request, "menu", menu);
 		if (request.getSession().getAttribute("apis") == null) {
 			utils.setSessionAttribute(request, "apis", integrationResourcesService.getSwaggerUrls());
@@ -239,7 +240,7 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 						.equals(Role.Type.ROLE_PREVERIFIED_TENANT_USER.name())) {
 					if (log.isDebugEnabled()) {
 						log.debug("preverifiedTenantUsersFilter: true, auth: {}, {}", auth);
-					}					
+					}
 					response.sendRedirect(request.getContextPath() + URI_TENANT_PROMOTE);
 				} else {
 					filterChain.doFilter(request, response);
@@ -274,7 +275,7 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 						.equals(Role.Type.ROLE_COMPLETE_IMPORT.name())) {
 					if (log.isDebugEnabled()) {
 						log.debug("completeLdapImportFilter: true, auth: {}, {}", auth);
-					}					
+					}
 					response.sendRedirect(request.getContextPath() + URI_COMPLETE_IMPORT);
 				} else {
 					filterChain.doFilter(request, response);
@@ -312,7 +313,7 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 					StandardCharsets.UTF_8);
 			if (log.isDebugEnabled()) {
 				log.debug("Retrieved parameters from request to session: {}", serializedParams);
-			}			
+			}
 			return serializedParams;
 		} catch (final Exception e) {
 			log.debug("Could not retrieve params from session");

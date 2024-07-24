@@ -45,7 +45,7 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"
+		<div th:insert="~{fragments/header::#headerFragment}"
 			class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
@@ -53,7 +53,7 @@
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment"	class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}"	class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -98,10 +98,10 @@
 									<!-- CANCEL -->											
 									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/devices/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
-									<span th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${device.userId} OR ${app_user_access.name()} =='MANAGE')" class="sep">&nbsp;</span>
+									<span th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${device.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" class="sep">&nbsp;</span>
 		
 									<!-- EDIT -->
-									<button  th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${device.userId} OR ${app_user_access.name()} =='MANAGE')" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/devices/update/${device.id}/|} + '\');'"><span th:text="#{gen.edit}"> Edit</span></button>
+									<button  th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${device.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/devices/update/${device.id}/|} + '\');'"><span th:text="#{gen.edit}"> Edit</span></button>
 								</div>
 							</div>
 						</div>
@@ -198,7 +198,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}" ></script>

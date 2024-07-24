@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,7 +20,7 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Optional;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -91,6 +91,7 @@ public class RestPlannerServiceImpl implements RestPlannerService {
 	public RestPlanner createRestPlannerService(RestPlanner restPlanner, User user) {
 		restPlanner.setUser(user);
 		restPlanner.setActive(false);
+		restPlanner.getHeaders();
 		restPlannerRepository.save(restPlanner);
 		return restPlanner;
 	}
@@ -145,7 +146,7 @@ public class RestPlannerServiceImpl implements RestPlannerService {
 			restTemplate = new RestTemplate(new HttpComponentsClientHttpRequestFactory());
 
 		} else {
-			restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+			restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 		}
 
 		final HttpHeaders headers = toHttpHeaders(headersStr);
@@ -162,7 +163,7 @@ public class RestPlannerServiceImpl implements RestPlannerService {
 			response = restTemplate.exchange(new URI(url), httpMethod, request, String.class);
 		} catch (final Exception e) {
 			if (log.isDebugEnabled()) {
-				log.debug(e.getMessage());
+				log.error("Error calling service", e);
 			}
 			statusCode = getStatusCode(e.getMessage());
 			return new ResponseEntity<>(e.getMessage(), new HttpHeaders(), HttpStatus.valueOf(statusCode));
@@ -187,13 +188,15 @@ public class RestPlannerServiceImpl implements RestPlannerService {
 
 	private HttpHeaders toHttpHeaders(String headersStr) {
 		final HttpHeaders httpHeaders = new HttpHeaders();
-		final String[] heads = headersStr.split("\n");
-		String headerName = "";
-		String headerValue = "";
-		for (final String head : heads) {
-			headerName = head.split(":")[0];
-			headerValue = head.substring(head.indexOf(':') + 1).trim();
-			httpHeaders.add(headerName, headerValue);
+		if(headersStr.trim().length()>0) {
+			final String[] heads = headersStr.split("\n");
+			String headerName = "";
+			String headerValue = "";
+			for (final String head : heads) {
+				headerName = head.split(":")[0];
+				headerValue = head.substring(head.indexOf(':') + 1).trim();
+				httpHeaders.add(headerName, headerValue);
+			}
 		}
 		return httpHeaders;
 	}

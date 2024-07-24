@@ -65,6 +65,8 @@ onesaitplatform:
           ttlPriority: 10
       prestodb-historical-catalog: minio
       prestodb-historical-schema: default
+      prestodb-externals3-catalog: externals3
+      prestodb-externals3-schema: default      
       prestodb-realtimedb-catalog: realtimedb
       prestodb-catalog-path: /usr/local/presto/catalog/
     files:
@@ -87,3 +89,7 @@ onesaitplatform:
       password-pattern: (?=^.{10,255}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z])(?=.*[-@#!;_?¿$%^&+=.]).*$
     report:
       resource-storage: MONGO_GRIDFS #MONGO_GRIDFS, MINIO_S3, GCP
+    externals3:
+      s3-endpoint: 
+      access-key: 
+      secret-key: 

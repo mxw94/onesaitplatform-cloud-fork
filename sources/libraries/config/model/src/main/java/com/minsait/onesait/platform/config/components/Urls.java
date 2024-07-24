@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -73,8 +73,6 @@ public class Urls {
 	private LogCentralizer logCentralizer;
 
 	private KeycloakManager keycloakManager;
-
-	private Edge edge;
 
 	private Prometheus prometheus;
 

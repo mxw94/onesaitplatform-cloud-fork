@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,44 +14,44 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
-@Table(name = "DATASET_RESOURCE", uniqueConstraints = @UniqueConstraint(name = "UK_ID", columnNames = {
-		"ID" }))
-public class DatasetResource extends OPResource{
-	
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
+@Table(name = "DATASET_RESOURCE", uniqueConstraints = @UniqueConstraint(name = "UK_ID", columnNames = { "ID" }))
+public class DatasetResource extends OPResource {
+
 	@Column(name = "ID", nullable = false)
 	@Getter
 	@Setter
 	private String id;
 
 	@Column(name = "QUERY", nullable = false)
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Lob
 	@Getter
 	@Setter
 	private String query;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "ONTOLOGY_ID", referencedColumnName = "ID", nullable = false)
 	@Getter
 	@Setter

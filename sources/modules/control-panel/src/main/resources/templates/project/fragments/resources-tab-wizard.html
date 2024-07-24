@@ -1,0 +1,40 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<div class="col-md-12 col-xs-12 no-padding-both" >	
+	<div class="form-group" style="overflow-y: scroll; height: 90%">
+		<table id="resource-access-list-wizard" class="table" data-loaded="false">
+			<thead class="table-header-background">
+				<tr class="cabecera-tabla" role="row" >
+					<th class="titulo-columnas" onclick="ProjectCreateWizardController.sortHTML('#resource-access-list', '.table-model','td:nth-child(2)')" th:text="#{project.resource.type}" style="cursor:pointer; width: 200px;">Type</th>
+					<th class="titulo-columnas text-left sorting" th:text="#{project.resource.identification}" onclick="ProjectCreateWizardController.sortHTML('#resource-access-list', '.table-model','td:nth-child(2)','title')" style="cursor:pointer; width: 200px;">Identification</th>
+					<th width="200px" class="titulo-columnas text-left" th:text="#{project.resource.accesstype}">Access Type</th>
+					<th width="200px" class="titulo-columnas text-left" th:text="#{project.resource.roles}">Roles</th>
+					<th width="50px" class="titulo-columnas text-center"></th>
+				</tr>
+			</thead>
+			<tbody style="border-bottom: 1px solid #ddd;">
+			</tbody>														
+		</table>
+	</div>
+	<script>
+	$( document ).ready(function() {
+		ProjectCreateWizardController.sortHTML('#resource-access-list-wizard', '.table-model','td:nth-child(2)');
+		
+	});
+			
+	</script>
+</div>

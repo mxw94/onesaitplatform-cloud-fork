@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,22 +16,22 @@ package com.minsait.onesait.platform.controlpanel.security;
 
 import java.io.IOException;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import org.springframework.web.servlet.HandlerInterceptor;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Component
 @Slf4j
 @Order(Ordered.HIGHEST_PRECEDENCE)
-public class CheckSecurityFilter extends HandlerInterceptorAdapter {
+public class CheckSecurityFilter implements HandlerInterceptor {
 
 	private static final String PREFIX = "/api/";
 	private static final String PREFIX_EXCEPTION = "/api/login";
@@ -54,7 +54,7 @@ public class CheckSecurityFilter extends HandlerInterceptorAdapter {
 						.getAuthentication() instanceof AnonymousAuthenticationToken)) {
 			return unauthorized(response);
 		}
-		return super.preHandle(request, response, handler);
+		return true;
 	}
 
 	private boolean unauthorized(HttpServletResponse response) throws IOException {

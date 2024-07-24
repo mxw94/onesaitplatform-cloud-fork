@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.business.services.virtual.datasources;
 import static com.minsait.onesait.platform.encryptor.config.JasyptConfig.JASYPT_BEAN;
 
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;

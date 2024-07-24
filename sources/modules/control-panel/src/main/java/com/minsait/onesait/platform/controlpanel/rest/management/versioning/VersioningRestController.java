@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -46,6 +46,7 @@ import com.minsait.onesait.platform.config.model.interfaces.Versionable.SpecialV
 import com.minsait.onesait.platform.config.versioning.RestorePlatformDTO;
 import com.minsait.onesait.platform.config.versioning.RestoreReport;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -53,9 +54,11 @@ import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
+@Tag(name = "Versioning Management")
 @RequestMapping("api/versioning")
 @Api(value = "Platform versioning REST API", tags = { "Platform versioning REST API" })
 @Slf4j
@@ -221,12 +224,15 @@ public class VersioningRestController {
 		} else {
 			final RestoreReport report = new RestoreReport();
 			if (exclusions != null) {
-				if(!StringUtils.hasText(tagName)) {
+				if (!StringUtils.hasText(tagName)) {
 					return ResponseEntity.badRequest().body("Please send tag-name parameter");
 				}
 				report.setExcludeResources(exclusions);
 			}
 			report.setExecutionId(UUID.randomUUID().toString());
+			// MULTITENANT SET
+			report.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
+			report.setTenantName(MultitenancyContextHolder.getTenantName());
 			versioningBusinessService.generateSnapShot(tagName, report);
 			return ResponseEntity.ok(report.getExecutionId());
 		}
@@ -237,7 +243,7 @@ public class VersioningRestController {
 	@Operation(summary = "Result of the async process by execution ID")
 	@ApiOperation(value = "Result of the async process by execution ID")
 	@ApiResponses({ @ApiResponse(code = 200, message = "Execution results", response = RestoreReport.class),
-		@ApiResponse(code = 204, message = "Execution did not finish or doesn't exist") })
+			@ApiResponse(code = 204, message = "Execution did not finish or doesn't exist") })
 	public ResponseEntity<?> getExecutionReport(@PathVariable String executionId) {
 		if (!versioningBusinessService.isActive()) {
 			return new ResponseEntity<>(RESOURCE_VERSIONING_IS_NOT_ENABLED, HttpStatus.BAD_REQUEST);
@@ -261,6 +267,9 @@ public class VersioningRestController {
 		} else {
 			final RestoreReport report = new RestoreReport();
 			report.setExecutionId(UUID.randomUUID().toString());
+			// MULTITENANT SET
+			report.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
+			report.setTenantName(MultitenancyContextHolder.getTenantName());
 			versioningBusinessService.restorePlatform(restoreDTO, report);
 			return ResponseEntity.ok(report.getExecutionId());
 		}
@@ -296,7 +305,7 @@ public class VersioningRestController {
 	@Operation(summary = "Check if GIT tag is valid")
 	@ApiOperation(value = "Check if GIT tag is valid")
 	@ApiResponses({ @ApiResponse(code = 200, message = "Valid Tag"),
-		@ApiResponse(code = 400, message = "Invalid Tag") })
+			@ApiResponse(code = 400, message = "Invalid Tag") })
 	public ResponseEntity<String> isTagValid(@RequestBody String tagName) {
 		final boolean isValid = versioningBusinessService.isTagValid(tagName);
 		if (isValid) {

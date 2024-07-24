@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,6 +15,7 @@
 package com.minsait.onesait.platform.config.services.ontology;
 
 import java.io.IOException;
+//import java.security.acl.Permission;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -28,12 +29,10 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
 import javax.script.Invocable;
 import javax.script.ScriptEngine;
 import javax.script.ScriptEngineManager;
 import javax.script.ScriptException;
-import javax.transaction.Transactional;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.json.JSONArray;
@@ -42,8 +41,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -92,8 +95,10 @@ import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource.VirtualDatasourceType;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.model.VirtualBucket;
 import com.minsait.onesait.platform.config.repository.ApiRepository;
 import com.minsait.onesait.platform.config.repository.AppRepository;
+import com.minsait.onesait.platform.config.repository.BpmNotificationRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformOntologyRepository;
 import com.minsait.onesait.platform.config.repository.DataModelRepository;
 import com.minsait.onesait.platform.config.repository.DatasetResourceRepository;
@@ -105,6 +110,7 @@ import com.minsait.onesait.platform.config.repository.OntologyKPIRepository;
 import com.minsait.onesait.platform.config.repository.OntologyPrestoDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.OntologyPrestoRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
+import com.minsait.onesait.platform.config.repository.OntologyRepositoryPageable;
 import com.minsait.onesait.platform.config.repository.OntologyRestHeadersRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRestOperationParamRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRestOperationRepository;
@@ -117,6 +123,8 @@ import com.minsait.onesait.platform.config.repository.OntologyUserAccessTypeRepo
 import com.minsait.onesait.platform.config.repository.OntologyVirtualDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
 import com.minsait.onesait.platform.config.repository.SubscriptionRepository;
+import com.minsait.onesait.platform.config.repository.VirtualBucketRepository;
+import com.minsait.onesait.platform.config.services.bpm.notification.BPMNotificationService;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.datamodel.dto.DataModelDTO;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
@@ -140,6 +148,7 @@ import com.minsait.onesait.platform.router.service.app.model.OperationModel.Quer
 import com.minsait.onesait.platform.router.service.app.model.OperationResultModel;
 import com.minsait.onesait.platform.router.service.app.service.RouterService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -193,6 +202,8 @@ public class OntologyServiceImpl implements OntologyService {
 	@Autowired
 	private OntologyKPIRepository ontologyKpiRepository;
 	@Autowired
+	private OntologyRepositoryPageable ontologyRepositoryPageable;
+	@Autowired
 	private OntologyTimeSeriesRepository ontologyTimeSeriesRepository;
 	@Autowired
 	private QueryTemplateService queryTemplateService;
@@ -205,7 +216,8 @@ public class OntologyServiceImpl implements OntologyService {
 	private OntologyElasticRepository elasticOntologyRepository;
 	@Autowired
 	private OntologyTimeseriesTimescaleAggregatesRepository OntologyTimeSeriesTimescaleAggregatesRepository;
-
+	@Autowired
+	private BpmNotificationRepository bpmNotificationRepository;
 	@Autowired
 	ApiRepository apiRepository;
 
@@ -226,7 +238,12 @@ public class OntologyServiceImpl implements OntologyService {
 
 	@Autowired
 	OntologyPrestoDatasourceRepository ontologyPrestoDatasourceRepository;
-	
+	@Autowired
+	private BPMNotificationService bpmNotificationService;
+
+	@Autowired
+	VirtualBucketRepository bucketRepository;
+
 	@Autowired(required = false)
 	@Qualifier("routerServiceImpl")
 	private RouterService routerService;
@@ -365,6 +382,59 @@ public class OntologyServiceImpl implements OntologyService {
 	}
 
 	@Override
+	public List<OntologyDTO> getOntologiesForListPageable(String userId, String identification, String description,
+			Boolean showOwned, Boolean showAudit, Boolean showLog, String filter, String columName, String order,
+			Integer page, Integer limit) {
+		String filterAudit = "";
+		String filterLog = "";
+		if (!showAudit) {
+			filterAudit = "Audit\\_%";
+		}
+		if (!showLog) {
+			filterLog = "LOG\\_%";
+		}
+		if (filter == null || filter.equals("")) {
+			filter = "%%";
+		} else if (filter != "") {
+			filter = "%" + filter + "%";
+		}
+
+		if (showOwned) {
+			return (getOntologiesForListByUserPropietaryPageable(userId, identification, description, filterAudit,
+					filterLog, filter, columName, order, page, limit));
+		} else {
+			return (getAllOntologiesForListPageable(userId, identification, description, filterAudit, filterLog, filter,
+					columName, order, page, limit));
+		}
+	}
+
+	@Override
+	public Integer countOntologiesForListPageable(String userId, String identification, String description,
+			Boolean showOwned, Boolean showAudit, Boolean showLog, String filter) {
+		String filterAudit = "";
+		String filterLog = "";
+		if (!showAudit) {
+			filterAudit = "Audit\\_%";
+		}
+		if (!showLog) {
+			filterLog = "LOG\\_%";
+		}
+		if (filter == null || filter.equals("")) {
+			filter = "%%";
+		} else if (filter != "") {
+			filter = "%" + filter + "%";
+		}
+
+		if (showOwned) {
+			return (countOntologiesForListByUserPropietaryPageable(userId, identification, description, filterAudit,
+					filterLog, filter));
+		} else {
+			return (countAllOntologiesForListPageable(userId, identification, description, filterAudit, filterLog,
+					filter));
+		}
+	}
+
+	@Override
 	public List<OntologyDTO> getAllOntologiesForList(String sessionUserId, String identification, String description,
 			String filterAudit, String filterLog) {
 
@@ -419,9 +489,9 @@ public class OntologyServiceImpl implements OntologyService {
 		final List<OntologyTimeSeries> timeseriesOntologies = ontologyTimeSeriesRepository.findAll();
 		final Map<String, OntologyTimeSeries> mapTimeseries = new HashMap<>();
 		for (final OntologyTimeSeries ot : timeseriesOntologies) {
-			mapTimeseries.put(ot.getOntology().getId(), ot);			
+			mapTimeseries.put(ot.getOntology().getId(), ot);
 		}
-		
+
 		final List<OntologyDTO> dtos = new ArrayList<>();
 		for (final OntologyForList temp : ontologiesForList) {
 			if (temp.getAccessType() != null) {
@@ -468,20 +538,173 @@ public class OntologyServiceImpl implements OntologyService {
 					}
 				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.TIMESCALE)) {
 					obj.setType(TIMESERIES);
-				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL) && mapVirtual.get(obj.getId()) != null) {
+				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
+						&& mapVirtual.get(obj.getId()) != null) {
 					obj.setRtdbDatasourceType(mapVirtual.get(obj.getId()).getDatasourceId().getSgdb().toString());
 					obj.setConnection(mapVirtual.get(obj.getId()).getDatasourceId().getIdentification());
 				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.PRESTO)
 						&& mapPresto.get(obj.getId()) != null) {
 					final String catalog = mapPresto.get(obj.getId()).getDatasourceCatalog();
-					obj.setRtdbDatasourceType(ontologyPrestoDatasourceRepository.findByIdentification(catalog).getType().toString());
-					obj.setConnection(catalog);					
+					obj.setRtdbDatasourceType(
+							ontologyPrestoDatasourceRepository.findByIdentification(catalog).getType().toString());
+					obj.setConnection(catalog);
 				}
 				dtos.add(obj);
 			}
 		}
 
 		return dtos;
+	}
+
+	@Override
+	public List<OntologyDTO> getAllOntologiesForListPageable(String sessionUserId, String identification,
+			String description, String filterAudit, String filterLog, String filter, String columName, String order,
+			Integer page, Integer limit) {
+
+		final User sessionUser = userService.getUser(sessionUserId);
+		List<OntologyForList> ontologiesForList = new ArrayList<>();
+		List<OntologyUserAccess> access = new ArrayList<>();
+		final Map<String, OntologyKPI> mapKpis = new HashMap<>();
+		List<OntologyKPI> kpis = new ArrayList<>();
+		final Map<String, List<OntologyUserAccess>> mapAccess = new HashMap<>();
+
+		description = description == null ? "" : description;
+		identification = identification == null ? "" : identification;
+
+		int offset = page;
+		if (page != 0) {
+			offset = (page / limit);
+		}
+		if (sessionUser.isAdmin()) {
+			ontologiesForList = ontologyRepositoryPageable
+					.findOntologiesForListByIdentificationLikeAndDescriptionLikePageable(identification, description,
+							filterAudit, filterLog, filter, PageRequest.of(offset, limit,
+									Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			kpis = ontologyKpiRepository.findAll();
+		} else {
+			ontologiesForList = ontologyRepositoryPageable
+					.findOntologiesForListByUserAndPermissionsANDIdentificationAndDescriptionPageable(sessionUser,
+							identification, description, filterAudit, filterLog, filter, PageRequest.of(offset, limit,
+									Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			securityService.setSecurityToInputList(ontologiesForList, sessionUser, "Ontology");
+			kpis = ontologyKpiRepository.findByUser(sessionUser);
+		}
+
+		for (final OntologyKPI kpi : kpis) {
+			mapKpis.put(kpi.getOntology().getId(), kpi);
+		}
+
+		access = ontologyUserAccessRepository.findAll();
+		for (final OntologyUserAccess a : access) {
+			if (mapAccess.containsKey(a.getOntology().getId())) {
+				mapAccess.get(a.getOntology().getId()).add(a);
+			} else {
+				final List<OntologyUserAccess> accessList = new ArrayList<>();
+				accessList.add(a);
+				mapAccess.put(a.getOntology().getId(), accessList);
+			}
+		}
+
+		final List<OntologyVirtual> virtualOntologies = ontologyvirtualRepository.findAll();
+		final Map<String, OntologyVirtual> mapVirtual = new HashMap<>();
+		for (final OntologyVirtual ov : virtualOntologies) {
+			mapVirtual.put(ov.getOntologyId().getId(), ov);
+		}
+		final List<OntologyPresto> prestoOntologies = ontologyPrestoRepository.findAll();
+		final Map<String, OntologyPresto> mapPresto = new HashMap<>();
+		for (final OntologyPresto op : prestoOntologies) {
+			mapPresto.put(op.getOntologyId().getId(), op);
+		}
+
+		final List<OntologyTimeSeries> timeseriesOntologies = ontologyTimeSeriesRepository.findAll();
+		final Map<String, OntologyTimeSeries> mapTimeseries = new HashMap<>();
+		for (final OntologyTimeSeries ot : timeseriesOntologies) {
+			mapTimeseries.put(ot.getOntology().getId(), ot);
+		}
+
+		final List<OntologyDTO> dtos = new ArrayList<>();
+		for (final OntologyForList temp : ontologiesForList) {
+			if (temp.getAccessType() != null) {
+				final OntologyDTO obj = new OntologyDTO();
+				obj.setActive(temp.isActive());
+				obj.setCreatedAt(temp.getCreated_at());
+				obj.setDescription(temp.getDescription());
+				obj.setId(temp.getId());
+				obj.setIdentification(temp.getIdentification());
+				obj.setPublic(temp.isPublic());
+				obj.setUpdatedAt(temp.getUpdated_at());
+				obj.setAuthorizations(mapAccess.containsKey(obj.getId()));
+
+				if (userService.isUserAdministrator(sessionUser)
+						|| sessionUser.getId().equals(temp.getUser().getId())) {
+					obj.setIsAuthorizationsPermissions("ALL");
+				} else {
+					if (temp.isPublic()) {
+						obj.setIsAuthorizationsPermissions("QUERY");
+					}
+
+					for (final OntologyUserAccess permission : access) {
+						if (permission.getUser().getId().equals(sessionUser.getId())
+								&& permission.getOntology().getId().equalsIgnoreCase(temp.getId())) {
+							obj.setIsAuthorizationsPermissions(
+									permission.getOntologyUserAccessType().getName().toUpperCase());
+						}
+					}
+				}
+
+				obj.setUser(temp.getUser());
+				obj.setDataModel(temp.getDataModel());
+				obj.setRtdbDatasource(temp.getRtdbDatasource());
+				obj.setOntologyKPI(mapKpis.get(obj.getId()));
+				obj.setOntologyUserAccesses(mapAccess.containsKey(obj.getId()) ? mapAccess.get(obj.getId())
+						: new ArrayList<OntologyUserAccess>());
+				if (obj.getRtdbDatasource().equals(RtdbDatasource.MONGO)) {
+					if (obj.getOntologyKPI() != null) {
+						obj.setType(KPI);
+					} else if (mapTimeseries.get(obj.getId()) != null) {
+						obj.setType(TIMESERIES);
+					} else {
+						obj.setType(GENERAL);
+					}
+				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.TIMESCALE)) {
+					obj.setType(TIMESERIES);
+				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
+						&& mapVirtual.get(obj.getId()) != null) {
+					obj.setRtdbDatasourceType(mapVirtual.get(obj.getId()).getDatasourceId().getSgdb().toString());
+					obj.setConnection(mapVirtual.get(obj.getId()).getDatasourceId().getIdentification());
+				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.PRESTO)
+						&& mapPresto.get(obj.getId()) != null) {
+					final String catalog = mapPresto.get(obj.getId()).getDatasourceCatalog();
+					obj.setRtdbDatasourceType(
+							ontologyPrestoDatasourceRepository.findByIdentification(catalog).getType().toString());
+					obj.setConnection(catalog);
+				}
+				dtos.add(obj);
+			}
+		}
+
+		return dtos;
+	}
+
+	@Override
+	public Integer countAllOntologiesForListPageable(String sessionUserId, String identification, String description,
+			String filterAudit, String filterLog, String filter) {
+
+		final User sessionUser = userService.getUser(sessionUserId);
+		description = description == null ? "" : description;
+		identification = identification == null ? "" : identification;
+
+		Integer countOntologies;
+		if (sessionUser.isAdmin()) {
+			countOntologies = ontologyRepositoryPageable
+					.countOntologiesForListByIdentificationLikeAndDescriptionLikePageable(identification, description,
+							filterAudit, filterLog, filter);
+		} else {
+			countOntologies = ontologyRepositoryPageable
+					.countOntologiesForListByUserAndPermissionsANDIdentificationAndDescriptionPageable(sessionUser,
+							identification, description, filterAudit, filterLog, filter);
+		}
+		return countOntologies;
 	}
 
 	@Override
@@ -515,11 +738,11 @@ public class OntologyServiceImpl implements OntologyService {
 		for (final OntologyPresto op : prestoOntologies) {
 			mapPresto.put(op.getOntologyId().getId(), op);
 		}
-		
+
 		final List<OntologyTimeSeries> timeseriesOntologies = ontologyTimeSeriesRepository.findByUser(sessionUser);
 		final Map<String, OntologyTimeSeries> mapTimeseries = new HashMap<>();
 		for (final OntologyTimeSeries ot : timeseriesOntologies) {
-			mapTimeseries.put(ot.getOntology().getId(), ot);			
+			mapTimeseries.put(ot.getOntology().getId(), ot);
 		}
 
 		access = ontologyUserAccessRepository.findAll();
@@ -564,20 +787,141 @@ public class OntologyServiceImpl implements OntologyService {
 					}
 				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.TIMESCALE)) {
 					obj.setType(TIMESERIES);
-				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL) && mapVirtual.get(obj.getId()) != null) {
+				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
+						&& mapVirtual.get(obj.getId()) != null) {
 					obj.setRtdbDatasourceType(mapVirtual.get(obj.getId()).getDatasourceId().getSgdb().toString());
 					obj.setConnection(mapVirtual.get(obj.getId()).getDatasourceId().getIdentification());
 				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.PRESTO)
 						&& mapPresto.get(obj.getId()) != null) {
 					final String catalog = mapPresto.get(obj.getId()).getDatasourceCatalog();
-					obj.setRtdbDatasourceType(ontologyPrestoDatasourceRepository.findByIdentification(catalog).getType().toString());
-					obj.setConnection(catalog);	
+					obj.setRtdbDatasourceType(
+							ontologyPrestoDatasourceRepository.findByIdentification(catalog).getType().toString());
+					obj.setConnection(catalog);
 				}
 				dtos.add(obj);
 			}
 		}
 
 		return dtos;
+	}
+
+	public List<OntologyDTO> getOntologiesForListByUserPropietaryPageable(String sessionUserId, String identification,
+			String description, String filterAudit, String filterLog, String filter, String columName, String order,
+			Integer page, Integer limit) {
+
+		final User sessionUser = userService.getUser(sessionUserId);
+		List<OntologyForList> ontologiesForList = new ArrayList<>();
+		List<OntologyUserAccess> access = new ArrayList<>();
+		final Map<String, List<OntologyUserAccess>> mapAccess = new HashMap<>();
+		description = description == null ? "" : description;
+		identification = identification == null ? "" : identification;
+
+		int offset = page;
+		if (page != 0) {
+			offset = (page / limit);
+		}
+		ontologiesForList = ontologyRepositoryPageable
+				.findOntologiesForListByUserAndIdentificationLikeAndDescriptionLikePageable(sessionUser, identification,
+						description, filterAudit, filterLog, filter,
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+
+		securityService.setSecurityToInputList(ontologiesForList, sessionUser, "Ontology");
+		final List<OntologyKPI> kpis = ontologyKpiRepository.findByUser(sessionUser);
+		final Map<String, OntologyKPI> ids = new HashMap<>();
+		for (final OntologyKPI kpi : kpis) {
+			ids.put(kpi.getOntology().getId(), kpi);
+		}
+
+		final List<OntologyVirtual> virtualOntologies = ontologyvirtualRepository.findByUser(sessionUser);
+		final Map<String, OntologyVirtual> mapVirtual = new HashMap<>();
+		for (final OntologyVirtual ov : virtualOntologies) {
+			mapVirtual.put(ov.getOntologyId().getId(), ov);
+		}
+		final List<OntologyPresto> prestoOntologies = ontologyPrestoRepository.findByUser(sessionUser);
+		final Map<String, OntologyPresto> mapPresto = new HashMap<>();
+		for (final OntologyPresto op : prestoOntologies) {
+			mapPresto.put(op.getOntologyId().getId(), op);
+		}
+
+		final List<OntologyTimeSeries> timeseriesOntologies = ontologyTimeSeriesRepository.findByUser(sessionUser);
+		final Map<String, OntologyTimeSeries> mapTimeseries = new HashMap<>();
+		for (final OntologyTimeSeries ot : timeseriesOntologies) {
+			mapTimeseries.put(ot.getOntology().getId(), ot);
+		}
+
+		access = ontologyUserAccessRepository.findAll();
+		for (final OntologyUserAccess a : access) {
+			if (mapAccess.containsKey(a.getOntology().getId())) {
+				mapAccess.get(a.getOntology().getId()).add(a);
+			} else {
+				final List<OntologyUserAccess> accessList = new ArrayList<>();
+				accessList.add(a);
+				mapAccess.put(a.getOntology().getId(), accessList);
+			}
+		}
+		final List<OntologyDTO> dtos = new ArrayList<>();
+		for (final OntologyForList temp : ontologiesForList) {
+			if (temp.getAccessType() != null) {
+
+				final OntologyDTO obj = new OntologyDTO();
+				obj.setActive(temp.isActive());
+				obj.setCreatedAt(temp.getCreated_at());
+				obj.setDescription(temp.getDescription());
+				obj.setId(temp.getId());
+				obj.setIdentification(temp.getIdentification());
+				obj.setPublic(temp.isPublic());
+				obj.setUpdatedAt(temp.getUpdated_at());
+				obj.setAuthorizations(mapAccess.containsKey(temp.getId()));
+
+				obj.setIsAuthorizationsPermissions("ALL");
+
+				obj.setUser(temp.getUser());
+				obj.setDataModel(temp.getDataModel());
+				obj.setRtdbDatasource(temp.getRtdbDatasource());
+				obj.setOntologyKPI(ids.get(obj.getId()));
+				obj.setOntologyUserAccesses(mapAccess.containsKey(obj.getId()) ? mapAccess.get(obj.getId())
+						: new ArrayList<OntologyUserAccess>());
+				if (obj.getRtdbDatasource().equals(RtdbDatasource.MONGO)) {
+					if (obj.getOntologyKPI() != null) {
+						obj.setType(KPI);
+					} else if (mapTimeseries.get(obj.getId()) != null) {
+						obj.setType(TIMESERIES);
+					} else {
+						obj.setType(GENERAL);
+					}
+				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.TIMESCALE)) {
+					obj.setType(TIMESERIES);
+				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
+						&& mapVirtual.get(obj.getId()) != null) {
+					obj.setRtdbDatasourceType(mapVirtual.get(obj.getId()).getDatasourceId().getSgdb().toString());
+					obj.setConnection(mapVirtual.get(obj.getId()).getDatasourceId().getIdentification());
+				} else if (obj.getRtdbDatasource().equals(RtdbDatasource.PRESTO)
+						&& mapPresto.get(obj.getId()) != null) {
+					final String catalog = mapPresto.get(obj.getId()).getDatasourceCatalog();
+					obj.setRtdbDatasourceType(
+							ontologyPrestoDatasourceRepository.findByIdentification(catalog).getType().toString());
+					obj.setConnection(catalog);
+				}
+				dtos.add(obj);
+			}
+		}
+
+		return dtos;
+	}
+
+	public Integer countOntologiesForListByUserPropietaryPageable(String sessionUserId, String identification,
+			String description, String filterAudit, String filterLog, String filter) {
+
+		final User sessionUser = userService.getUser(sessionUserId);
+		description = description == null ? "" : description;
+		identification = identification == null ? "" : identification;
+
+		Integer countOntologies;
+		countOntologies = ontologyRepositoryPageable
+				.countOntologiesForListByUserAndIdentificationLikeAndDescriptionLikePageable(sessionUser,
+						identification, description, filterAudit, filterLog, filter);
+
+		return countOntologies;
 	}
 
 	@Override
@@ -599,10 +943,10 @@ public class OntologyServiceImpl implements OntologyService {
 		String rootElementName = null;
 		final JSONObject obj = new JSONObject(ontology.getJsonSchema());
 		if (obj.has("datos")) {
-		
-			JSONObject jsonRaiz = obj.getJSONObject("properties");
-			if(jsonRaiz != null) {
-				  rootElementName = jsonRaiz.keys().next();
+
+			final JSONObject jsonRaiz = obj.getJSONObject("properties");
+			if (jsonRaiz != null) {
+				rootElementName = jsonRaiz.keys().next();
 			}
 			jsonDatos = obj.getJSONObject("datos").getJSONObject("properties");
 		} else {
@@ -642,8 +986,8 @@ public class OntologyServiceImpl implements OntologyService {
 				type = jsonDatos.getJSONObject(key).getJSONArray("type").get(0).toString();
 			}
 			final OntologyPropertiesIndexConfDTO property = new OntologyPropertiesIndexConfDTO();
-			if(rootElementName != null) {
-				property.setProperty(rootElementName +"."+ key);
+			if (rootElementName != null) {
+				property.setProperty(rootElementName + "." + key);
 			} else {
 				property.setProperty(key);
 			}
@@ -948,6 +1292,16 @@ public class OntologyServiceImpl implements OntologyService {
 	}
 
 	@Override
+	public Ontology findByIdNoCache(String id) {
+		return ontologyRepository.findByIdNoCache(id);
+	}
+
+	@Override
+	public List<ClientPlatformOntology> findByOntologyIdNoCache(Ontology ontology) {
+		return clientPlatformOntologyRepository.findByOntologyIdNoCacheable(ontology);
+	}
+
+	@Override
 	public Ontology getOntologyByIdOrIdentification(String ontologyId, String sessionUserId) {
 		final Ontology ontology = ontologyRepository.findByIdentificationOrId(ontologyId, ontologyId);
 		final User sessionUser = userService.getUser(sessionUserId);
@@ -965,7 +1319,10 @@ public class OntologyServiceImpl implements OntologyService {
 
 	@Override
 	public Ontology getOntologyByIdInsert(String ontologyId, String sessionUserId) {
-		final Ontology ontology = ontologyRepository.findById(ontologyId).orElse(null);
+		Ontology ontology = ontologyRepository.findById(ontologyId).orElse(null);
+		if (ontology == null) {
+			ontology = ontologyRepository.findByIdentification(ontologyId);
+		}
 		final User sessionUser = userService.getUser(sessionUserId);
 		if (ontology != null) {
 			if (hasUserPermissionForInsert(sessionUser, ontology)) {
@@ -974,7 +1331,7 @@ public class OntologyServiceImpl implements OntologyService {
 				throw new OntologyServiceException(USER_UNAUTH_STR);
 			}
 		} else {
-			return null;
+			throw new OntologyServiceException(USER_UNAUTH_STR);
 		}
 
 	}
@@ -987,7 +1344,7 @@ public class OntologyServiceImpl implements OntologyService {
 			if (hasUserPermissionForInsert(sessionUser, ontology)) {
 				return ontology;
 			} else {
-				throw new OntologyServiceException(USER_UNAUTH_STR);
+				return null;
 			}
 		} else {
 			return null;
@@ -1028,8 +1385,10 @@ public class OntologyServiceImpl implements OntologyService {
 	@Override
 	public Ontology getOntologyByIdentification(String identification, String sessionUserId) {
 		final User sessionUser = userService.getUser(sessionUserId);
-		final Ontology ontology = ontologyRepository.findByIdentification(identification);
-
+		Ontology ontology = ontologyRepository.findByIdentification(identification);
+		if (ontology == null) {
+			ontology = ontologyRepository.findById(identification).orElse(null);
+		}
 		if (ontology != null) {
 			if (hasUserPermissionForQuery(sessionUser, ontology)) {
 				return ontology;
@@ -1135,6 +1494,8 @@ public class OntologyServiceImpl implements OntologyService {
 		if (userService.isUserAdministrator(user)) {
 			return true;
 		} else if (ontology.getUser().getUserId().equals(user.getUserId())) {
+			return true;
+		} else if (ontology.isPublic()) {
 			return true;
 		} else {
 			final OntologyUserAccess userAuthorization = ontologyUserAccessRepository.findByOntologyAndUser(ontology,
@@ -1729,6 +2090,20 @@ public class OntologyServiceImpl implements OntologyService {
 					}
 
 					ontology.setIdentification(ontologyDb.getIdentification());
+
+					if (config == null || config.getBpmNotifications() == null
+							|| config.getBpmNotifications().equals("[]")) {
+						bpmNotificationService.deleteNotificationsByOntology(ontology);
+					} else {
+						try {
+							bpmNotificationService.deleteNotificationsByOntology(ontology);
+							final JsonNode bpmNotifications = mapper.readTree(config.getBpmNotifications());
+							bpmNotificationService.createNotification(ontology, bpmNotifications);
+						} catch (final JsonProcessingException e) {
+							throw new OntologyServiceException("The BPM notifications cannot be created", e);
+						}
+					}
+
 					ontologyRepository.saveAndFlush(ontology);
 					if (ontology.getRtdbDatasource().equals(RtdbDatasource.API_REST)) {
 						createRestOntology(ontologyDb, config);
@@ -1790,7 +2165,7 @@ public class OntologyServiceImpl implements OntologyService {
 				} else if (ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
 					createPrestoOntology(ontology, VirtualDatasourceType.PRESTO.toString(),
 							config.getDatasourceTableName(), config.getDatasourceCatalog(),
-							config.getDatasourceSchema());
+							config.getDatasourceSchema(), config.getBucket());
 				}
 			} else {
 				throw new OntologyServiceException("Invalid user");
@@ -1906,12 +2281,14 @@ public class OntologyServiceImpl implements OntologyService {
 	}
 
 	private void createPrestoOntology(Ontology ontology, String datasourceName, String datasourceTableName,
-			String datasourceCatalog, String datasourceSchema) {
+			String datasourceCatalog, String datasourceSchema, String bucketIdentification) {
 		final OntologyPresto ontologyPresto = new OntologyPresto();
 		ontologyPresto.setDatasourceTableName(datasourceTableName.toLowerCase());
 		ontologyPresto.setDatasourceCatalog(datasourceCatalog);
 		ontologyPresto.setDatasourceSchema(datasourceSchema);
 		ontologyPresto.setOntologyId(ontology);
+		final VirtualBucket bucket = bucketRepository.findByIdentification(bucketIdentification);
+		ontologyPresto.setBucket(bucket);
 		ontologyPrestoRepository.save(ontologyPresto);
 	}
 
@@ -2078,12 +2455,12 @@ public class OntologyServiceImpl implements OntologyService {
 				ontology.setJsonSchema(ontologyRest.getJsonSchema());
 				ontologyRepository.save(ontology);
 			}
-			ontologyRestRepo.save(ontologyRest);
 
 			if (isUpdate) {
 
 				for (final OntologyRestOperation op : operationsOld) {
 					if (!operationsList.contains(op)) {
+						ontologyRest.getOperations().remove(op);
 						ontologyRestOperationRepo.delete(op);
 					}
 				}
@@ -2092,6 +2469,8 @@ public class OntologyServiceImpl implements OntologyService {
 			ontologyRestOperationRepo.saveAll(operationsList);
 
 			ontologyRestOperationParamRepo.saveAll(paramsRestOperations);
+
+			ontologyRestRepo.save(ontologyRest);
 
 		} catch (final Exception e) {
 			throw new OntologyServiceException("Problems creating the external rest ontology", e);
@@ -2309,9 +2688,10 @@ public class OntologyServiceImpl implements OntologyService {
 					userAuthorization.getOntologyUserAccessType().getName()) == OntologyUserAccessType.Type.ALL) {
 				return true;
 			}
-			
-			ResourceAccessType resourceAccess = resourceService.getResourceAccess(user.getUserId(),ontology.getId());
-			return (resourceAccess.equals(ResourceAccessType.MANAGE));
+
+			final ResourceAccessType resourceAccess = resourceService.getResourceAccess(user.getUserId(),
+					ontology.getId());
+			return (resourceAccess != null && resourceAccess.equals(ResourceAccessType.MANAGE));
 		}
 
 	}

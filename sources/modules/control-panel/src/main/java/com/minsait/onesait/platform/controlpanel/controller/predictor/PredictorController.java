@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.controlpanel.controller.predictor;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import javax.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
@@ -43,9 +41,9 @@ import com.minsait.onesait.platform.commons.mindsdb.PredictorDTO;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyDTO;
-import com.minsait.onesait.platform.config.services.predictor.PredictorService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -54,23 +52,23 @@ import lombok.extern.slf4j.Slf4j;
 public class PredictorController {
 
 	@Autowired
-	private PredictorService predictorService;
-	@Autowired
 	private PredictorBusinessService predictorBusinessService;
 	@Autowired
 	private OntologyService ontologyService;
 	@Autowired
 	private AppWebUtils utils;
-	@Autowired 
+	@Autowired
 	private HttpSession httpSession;
-	
+
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@GetMapping("list")
 	public String predictors(Model model) {
-		//CLEANING APP_ID FROM SESSION
+		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
-		
+		httpSession.removeAttribute(APP_WIZARD_ID);
+	
 		model.addAttribute("predictors", predictorBusinessService.predictors(utils.getUserId()));
 		return "predictors/list";
 	}
@@ -85,7 +83,8 @@ public class PredictorController {
 	public String create(Model model, RedirectAttributes ra) {
 		final List<OntologyDTO> ontologies = ontologyService
 				.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
-		model.addAttribute("ontologies", ontologies.stream().filter(o -> !o.getRtdbDatasource().equals(RtdbDatasource.AI_MINDS_DB)).collect(Collectors.toList()));
+		model.addAttribute("ontologies", ontologies.stream()
+				.filter(o -> !o.getRtdbDatasource().equals(RtdbDatasource.AI_MINDS_DB)).collect(Collectors.toList()));
 		model.addAttribute("predictor", new PredictorDTO());
 		if (model.asMap().get("error") != null) {
 			model.addAttribute("message", model.asMap().get("error"));
@@ -99,6 +98,7 @@ public class PredictorController {
 			predictor.setUser(utils.getUserId());
 			predictorBusinessService.create(predictor);
 		} catch (final Exception e) {
+			log.error("Error on create predictor", e);
 			ra.addFlashAttribute("error", e.getMessage());
 			return "redirect:/predictors/create";
 		}
@@ -106,11 +106,12 @@ public class PredictorController {
 	}
 
 	@DeleteMapping("{predictor}")
-	public ResponseEntity<String> delete(@PathVariable("predictor") String predictor, @RequestParam("connName") String connName){
+	public ResponseEntity<String> delete(@PathVariable("predictor") String predictor,
+			@RequestParam("connName") String connName) {
 		try {
 			predictorBusinessService.deletePredictor(predictor, connName);
 			return ResponseEntity.ok().build();
-		}catch (final Exception e) {
+		} catch (final Exception e) {
 			return ResponseEntity.internalServerError().body(e.getMessage());
 		}
 	}
@@ -126,8 +127,7 @@ public class PredictorController {
 		try {
 			final String code = predictorBusinessService.code(name);
 			if (code != null) {
-				final ByteArrayResource resource = new ByteArrayResource(
-						code.getBytes(StandardCharsets.UTF_8));
+				final ByteArrayResource resource = new ByteArrayResource(code.getBytes(StandardCharsets.UTF_8));
 				return ResponseEntity.ok()
 						.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + name + ".py")
 						.contentLength(resource.contentLength())

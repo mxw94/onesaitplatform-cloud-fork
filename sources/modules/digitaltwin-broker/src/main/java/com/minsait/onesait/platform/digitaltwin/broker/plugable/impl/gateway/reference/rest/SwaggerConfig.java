@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,7 +14,7 @@
  */
 package com.minsait.onesait.platform.digitaltwin.broker.plugable.impl.gateway.reference.rest;
 
-import org.springdoc.core.GroupedOpenApi;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,7 +28,6 @@ import io.swagger.v3.oas.models.info.License;
 @Configuration
 public class SwaggerConfig {
 
-
 	@Bean
 	public GroupedOpenApi api() {
 		return GroupedOpenApi.builder().group("Digital Twin Broker")
@@ -38,9 +37,9 @@ public class SwaggerConfig {
 
 	@Bean
 	public OpenAPI springShopOpenAPI() {
-		return new OpenAPI()
-				.info(new Info().contact(new Contact().email("support@onesaitplatform.com"))
-						.title("onesait Platform Digital Twin Rest Gateway").description("onesait Platform Digital Twin Rest Gateway").version("v1.0.0")
-						.license(new License().name("Apache License 2.0").url("https://github.com/onesaitplatform")));
+		return new OpenAPI().info(new Info().contact(new Contact().email("support@onesaitplatform.com"))
+				.title("onesait Platform Digital Twin Rest Gateway")
+				.description("onesait Platform Digital Twin Rest Gateway").version("v1.0.0")
+				.license(new License().name("Apache License 2.0").url("https://github.com/onesaitplatform")));
 	}
 }

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,12 +14,15 @@
  */
 package com.minsait.onesait.platform.controlpanel.service.kubernetes;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.minsait.onesait.platform.config.dto.DeploymentDTO;
 import com.minsait.onesait.platform.config.dto.NodeDTO;
+import com.minsait.onesait.platform.config.dto.PodDTO;
 
 public interface KubernetesManagerService {
 
@@ -33,10 +36,25 @@ public interface KubernetesManagerService {
 
 	boolean updateDeploymentImage(String deploymentName, String image) throws JsonMappingException, JsonProcessingException;
 
-	List<DeploymentDTO> getModulesByNamespace() throws IOException;
+	List<DeploymentDTO> getModulesByNamespace() throws IOException ;
 
 	List<NodeDTO> getNodeMetrics() throws JsonMappingException, JsonProcessingException;
 
 	DeploymentDTO getModuleInfoByNamespaceAndServiceName(String serviceName) throws IOException;
+
+	String getPodLogs(String pod) throws IOException, InterruptedException;
+
+	String tailLog(String pod, String desiredLog, String path) throws IOException, InterruptedException;
+
+	File downloadLog(String pod, String desiredLog, String path) throws IOException, InterruptedException;
+
+	File downloadPlatformLog(String pod) throws IOException, InterruptedException;
+
+	String tailPlatformLog(String pod) throws IOException, InterruptedException;
+
+	List<PodDTO> getPodsByDeployment(String deployment) throws IOException;
+
+	List<String> getLogList(String pod, String path) throws IOException, InterruptedException;
+
 
 }

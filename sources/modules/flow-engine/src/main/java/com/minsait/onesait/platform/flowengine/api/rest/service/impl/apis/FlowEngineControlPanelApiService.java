@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,12 +16,11 @@ package com.minsait.onesait.platform.flowengine.api.rest.service.impl.apis;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-
-import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,12 +43,15 @@ import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepository;
 
+import edu.emory.mathcs.backport.java.util.Collections;
 import io.swagger.parser.OpenAPIParser;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -62,7 +64,7 @@ public class FlowEngineControlPanelApiService {
 	private String controlpanelUrl;
 
 	// private final RestTemplate restTemplate = new
-	// RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	// RestTemplate(SSLUtil.getHttpRequestFactory(true));
 	private SwaggerParseResult swagger;
 	private static final String ERROR_DOMAIN = "{'error':'Domain ";
 
@@ -87,7 +89,7 @@ public class FlowEngineControlPanelApiService {
 		swagger = null;
 		// controlpanelUrl = resourcesService.getUrl(Module.CONTROLPANEL,
 		// ServiceUrl.BASE);
-		swaggerUrl = controlpanelUrl + "/v3/api-docs?group=All groups";
+		swaggerUrl = controlpanelUrl + "/v3/api-docs/All%20groups";
 		swagger = getControlpanelApiSwaggerJson();
 	}
 
@@ -121,8 +123,93 @@ public class FlowEngineControlPanelApiService {
 		}
 
 		List<io.swagger.v3.oas.models.tags.Tag> tags = swagger.getOpenAPI().getTags();
-		for (final io.swagger.v3.oas.models.tags.Tag tag : tags) {
-			result.add(tag.getName());
+		if (tags != null) {
+			for (final io.swagger.v3.oas.models.tags.Tag tag : tags) {
+				result.add(tag.getName());
+			}
+		} else {
+			final Paths paths = swagger.getOpenAPI().getPaths();
+			final Set<String> tagSet = new LinkedHashSet<>();
+
+			// We will obtain the tags from de "paths"
+			for (String key : paths.keySet()) {
+				// only take management API endpoints, not the contollers
+				// the only way is to test each verb one by one
+				// DELETE
+				if (paths.get(key).getDelete() != null) {
+					if (paths.get(key).getDelete().getTags() != null) {
+						for (String tag : paths.get(key).getDelete().getTags()) {
+							// add tag to result
+							tagSet.add(tag);
+						}
+					}
+				}
+				// GET
+				if (paths.get(key).getGet() != null) {
+					if (paths.get(key).getGet().getTags() != null) {
+						for (String tag : paths.get(key).getGet().getTags()) {
+							// add tag to result
+							tagSet.add(tag);
+						}
+					}
+				}
+				// HEAD
+				if (paths.get(key).getHead() != null) {
+					if (paths.get(key).getHead().getTags() != null) {
+						for (String tag : paths.get(key).getHead().getTags()) {
+							// add tag to result
+							tagSet.add(tag);
+						}
+					}
+				}
+				// POST
+				if (paths.get(key).getPost() != null) {
+					if (paths.get(key).getPost().getTags() != null) {
+						for (String tag : paths.get(key).getPost().getTags()) {
+							// add tag to result
+							tagSet.add(tag);
+						}
+					}
+				}
+				// PUT
+				if (paths.get(key).getPut() != null) {
+					if (paths.get(key).getPut().getTags() != null) {
+						for (String tag : paths.get(key).getPut().getTags()) {
+							// add tag to result
+							tagSet.add(tag);
+						}
+					}
+				}
+				// OPTIONS
+				if (paths.get(key).getOptions() != null) {
+					if (paths.get(key).getOptions().getTags() != null) {
+						for (String tag : paths.get(key).getOptions().getTags()) {
+							// add tag to result
+							tagSet.add(tag);
+						}
+					}
+				}
+				// TRACE
+				if (paths.get(key).getTrace() != null) {
+					if (paths.get(key).getTrace().getTags() != null) {
+						for (String tag : paths.get(key).getTrace().getTags()) {
+							// add tag to result
+							tagSet.add(tag);
+						}
+					}
+				}
+				// PATCH
+				if (paths.get(key).getPatch() != null) {
+					if (paths.get(key).getPatch().getTags() != null) {
+						for (String tag : paths.get(key).getPatch().getTags()) {
+							// add tag to result
+							tagSet.add(tag);
+						}
+					}
+				}
+			}
+			result.addAll(tagSet);
+			Collections.sort(result);
 		}
 		return result;
 	}
@@ -219,6 +306,7 @@ public class FlowEngineControlPanelApiService {
 				}
 			}
 		}
+		operationNames.sort((o1, o2) -> o1.getName().compareTo(o2.getName()));
 		return operationNames;
 	}
 

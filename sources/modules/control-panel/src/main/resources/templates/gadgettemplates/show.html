@@ -65,14 +65,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -108,9 +108,9 @@
 						<div class="col-md-6 col-sm-6 col-xs-12">
 							<div class="pull-right">
 								<!-- DELETE -->
-								<button th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${gadgetTemplate.user.userId}) AND ${gadgetTemplate.id} != null" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='GadgetsTemplateCreateController.deleteGadgetTemplate(\'' + ${gadgetTemplate.id} + '\');'" ><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
+								<button th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${gadgetTemplate.user}) AND ${gadgetTemplate.id} != null" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='GadgetsTemplateCreateController.deleteGadgetTemplate(\'' + ${gadgetTemplate.id} + '\');'" ><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
 								
-								<span class="sep" th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${gadgetTemplate.user.userId}) AND ${gadgetTemplate.id} != null"></span>
+								<span class="sep" th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${gadgetTemplate.user}) AND ${gadgetTemplate.id} != null"></span>
 								
 								<!-- CANCEL -->											
 								<button	id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:GadgetsTemplateCreateController.go(\'' + @{/gadgets/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
@@ -118,7 +118,7 @@
 								<span class="sep no-border"  ></span>
 									
 								<!-- UPDATE -->
-								<button th:if="${gadgetTemplate.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${gadgetTemplate.user.userId} OR ${app_user_access.name()} =='MANAGE')"  id="goEdit" type="button" class="btn btn-primary btn-primary-save" name="edit"  th:value="#{gen.editBtn}" th:attr="onclick='javascript:GadgetsTemplateCreateController.go(\'' + @{/gadgettemplates/update/} + ${gadgetTemplate.id} + '\');'" ><span th:text="#{gen.editBtn}"> Edit</span></button>								
+								<button th:if="${gadgetTemplate.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${gadgetTemplate.user} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))"  id="goEdit" type="button" class="btn btn-primary btn-primary-save" name="edit"  th:value="#{gen.editBtn}" th:attr="onclick='javascript:GadgetsTemplateCreateController.go(\'' + @{/gadgettemplates/update/} + ${gadgetTemplate.id} + '\');'" ><span th:text="#{gen.editBtn}"> Edit</span></button>								
 							</div>
 							
 						</div>
@@ -253,13 +253,14 @@
 											
 											<!-- VIEWER -->
 											<div style="height:400px;width:100%;border:none" id="icontent"></div>
-											
-										
-											
-											
 										</div>
 									</form>																					
-								 
+									<!-- AUXILIAR FORM TO DELETE DATASOURCE -->
+									<form id="delete_gadget_template_form" class="delete-gadget hide"  th:action="@{'/gadgettemplates/'+${gadgetTemplate.id}}"  method="post">
+										<input type="hidden" name="_method" value="DELETE"/>
+										<input type="hidden" name="id" th:value="${gadgetTemplate.id}"/>
+										<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+									</form>		 
 							</div>
 									
 			</div><!-- END MAIN ROW -->				
@@ -272,7 +273,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

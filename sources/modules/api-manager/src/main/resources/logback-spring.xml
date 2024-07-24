@@ -1,22 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-	<include resource="org/springframework/boot/logging/logback/defaults.xml" />
+	<include
+		resource="org/springframework/boot/logging/logback/defaults.xml" />
 	<property scope="context" resource="application.yml" />
 	<property resource="bootstrap.properties" />
 	<!--<property name="LOG_PATH" value="${LOG_PATH:-/var/log/platform-logs}" 
 		/> -->
-	<property name="LOG_PATH" value="${LOG_PATH:-${LOG_TEMP:-${java.io.tmpdir:-/tmp}}}" />
-	<property name="LOG_FILE" value="${LOG_FILE:-${spring.application.name}}" />
-	<springProperty scope="context" name="graylogEnabled" source="onesaitplatform.graylog.enabled"/>
-	<springProperty scope="context" name="graylogHost" source="onesaitplatform.graylog.host"/>
-	<springProperty scope="context" name="graylogPort" source="onesaitplatform.graylog.port"/>
+	<property name="LOG_PATH"
+		value="${LOG_PATH:-${LOG_TEMP:-${java.io.tmpdir:-/tmp}}}" />
+	<property name="LOG_FILE"
+		value="${LOG_FILE:-${spring.application.name}}" />
+	<springProperty scope="context" name="graylogEnabled"
+		source="onesaitplatform.graylog.enabled" />
+	<springProperty scope="context" name="graylogHost"
+		source="onesaitplatform.graylog.host" />
+	<springProperty scope="context" name="graylogPort"
+		source="onesaitplatform.graylog.port" />
 
 	<!-- <logger name="com.minsait.onesait.platform" level="DEBUG" /> -->
 
 	<appender name="stdoutAppender"
 		class="ch.qos.logback.core.ConsoleAppender">
 		<encoder>
-			<pattern>%boldGreen(${LOG_FILE}) %d{HH:mm:ss.SSS} [%thread] %yellow(%X{correlationId}) %highlight(%-5level) %cyan(%logger{50}) - %msg%n</pattern>
+			<pattern>%boldGreen(${LOG_FILE}) %d{HH:mm:ss.SSS} [%thread]	%yellow(%X{correlationId}) %highlight(%-5level) %cyan(%logger{50}) - %msg%n</pattern>
 		</encoder>
 		<target>System.out</target>
 	</appender>
@@ -72,27 +78,33 @@
 			</appender>
 		</then>
 	</if>
-
 	<springProfile name="dev,default">
 		<root level="INFO">
 			<appender-ref ref="stdoutAppender" />
-			<if condition='property("graylogEnabled").equals("true")'>
-				<then>
-					<appender-ref ref="ASYNC GELF" />
-				</then>
-			</if>
 		</root>
+		<if condition='property("graylogEnabled").equals("true")'>
+			<then>
+				<root level="INFO">
+					<appender-ref ref="ASYNC GELF" />
+				</root>
+			</then>
+		</if>
 	</springProfile>
+
 	<springProfile name="production,docker">
 		<root level="INFO">
 			<appender-ref ref="ASYNC" />
-			<if condition='property("graylogEnabled").equals("true")'>
-				<then>
-					<appender-ref ref="ASYNC GELF" />
-				</then>
-			</if>
 		</root>
+		<if condition='property("graylogEnabled").equals("true")'>
+			<then>
+				<root level="INFO">
+					<appender-ref ref="ASYNC GELF" />
+				</root>
+			</then>
+		</if>
 	</springProfile>
+
+
 
 </configuration>   
     

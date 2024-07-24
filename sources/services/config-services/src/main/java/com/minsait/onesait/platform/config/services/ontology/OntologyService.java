@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,6 +22,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
 import com.minsait.onesait.platform.config.dto.OntologyForList;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
+import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
 import com.minsait.onesait.platform.config.model.DataModel;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.AccessType;
@@ -242,4 +243,22 @@ public interface OntologyService {
 	boolean isTimescaleVirtualOntology(Ontology o);
 
 	Ontology getOntologyByIdOrIdentification(String ontologyId, String sessionUserId);
+
+	List<OntologyDTO> getOntologiesForListPageable(String userId, String identification, String description,
+			Boolean showOwned, Boolean showAudit, Boolean showLog, String filter, String columName, String order,
+			Integer page, Integer limit);
+
+	List<OntologyDTO> getAllOntologiesForListPageable(String sessionUserId, String identification, String description,
+			String filterAudit, String filterLog, String filter, String columName, String order, Integer page,
+			Integer limit);
+
+	Integer countOntologiesForListPageable(String userId, String identification, String description, Boolean showOwned,
+			Boolean showAudit, Boolean showLog, String filter);
+
+	Integer countAllOntologiesForListPageable(String sessionUserId, String identification, String description,
+			String filterAudit, String filterLog, String filter);
+
+	Ontology findByIdNoCache(String id);
+
+	List<ClientPlatformOntology> findByOntologyIdNoCache(Ontology ontology);
 }

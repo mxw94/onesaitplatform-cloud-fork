@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -54,14 +54,14 @@ public class FlowEngineNodeServicesController {
 	}
 
 	@GetMapping(value = "/api/rest/categories", produces = { "application/javascript", "application/json" })
-	public @ResponseBody String getApiRestCategories(@RequestParam String authentication,
+	public @ResponseBody String getApiRestCategories(@RequestParam("authentication") String authentication,
 			@RequestParam("callback") String callbackName) throws JsonProcessingException {
 		String response = mapper.writeValueAsString(flowEngineNodeService.getApiRestCategories(authentication));
 		return callbackName + "(" + response + ")";
 	}
 
 	@GetMapping(value = "/user/api/rest", produces = { "application/javascript", "application/json" })
-	public @ResponseBody String getApiRestByUser(@RequestParam String authentication,
+	public @ResponseBody String getApiRestByUser(@RequestParam("authentication") String authentication,
 			@RequestParam("callback") String callbackName) throws JsonProcessingException {
 		String response = mapper.writeValueAsString(flowEngineNodeService.getApiRestByUser(authentication));
 		return callbackName + "(" + response + ")";
@@ -69,7 +69,7 @@ public class FlowEngineNodeServicesController {
 
 	@GetMapping(value = "/user/api/rest/operations", produces = { "application/javascript", "application/json" })
 	public @ResponseBody String getApiRestOperationsByUser(@RequestParam("apiName") String apiName,
-			@RequestParam("version") Integer version, @RequestParam String authentication,
+			@RequestParam("version") Integer version, @RequestParam("authentication") String authentication,
 			@RequestParam("callback") String callbackName) throws JsonProcessingException {
 		String response = mapper
 				.writeValueAsString(flowEngineNodeService.getApiRestOperationsByUser(apiName, version, authentication));
@@ -77,14 +77,14 @@ public class FlowEngineNodeServicesController {
 	}
 
 	@GetMapping(value = "/user/ontologies", produces = { "application/javascript", "application/json" })
-	public @ResponseBody String getOntologiesByUser(@RequestParam String authentication,
+	public @ResponseBody String getOntologiesByUser(@RequestParam("authentication") String authentication,
 			@RequestParam("callback") String callbackName) throws JsonProcessingException {
 		String response = mapper.writeValueAsString(flowEngineNodeService.getOntologyByUser(authentication));
 		return callbackName + "(" + response + ")";
 	}
 
 	@GetMapping(value = "/user/client_platforms", produces = { "application/javascript", "application/json" })
-	public @ResponseBody String getClientPlatformsByUser(@RequestParam String authentication)
+	public @ResponseBody String getClientPlatformsByUser(@RequestParam("authentication") String authentication)
 			throws JsonProcessingException {
 		String response = mapper.writeValueAsString(flowEngineNodeService.getClientPlatformByUser(authentication));
 		return "kpUser(" + response + ")";
@@ -97,7 +97,7 @@ public class FlowEngineNodeServicesController {
 	}
 
 	@GetMapping(value = "/user/all_data", produces = { "application/javascript" })
-	public @ResponseBody String getOntologiesAndClientPlatformsByUser(@RequestParam String authentication)
+	public @ResponseBody String getOntologiesAndClientPlatformsByUser(@RequestParam("authentication") String authentication)
 			throws JsonProcessingException {
 		String ontologies = mapper.writeValueAsString(flowEngineNodeService.getOntologyByUser(authentication));
 		String clientPlatforms = mapper
@@ -129,7 +129,7 @@ public class FlowEngineNodeServicesController {
 	}
 
 	@GetMapping(value = "/user/digital_twin_ypes", produces = { "application/javascript", "application/json" })
-	public @ResponseBody String getdigitalTwinTypes(@RequestParam String authentication,
+	public @ResponseBody String getdigitalTwinTypes(@RequestParam("authentication") String authentication,
 			@RequestParam("callback") String callbackName) throws JsonProcessingException {
 		String response = mapper.writeValueAsString(flowEngineNodeService.getDigitalTwinTypes(authentication));
 		return callbackName + "(" + response + ")";
@@ -148,14 +148,14 @@ public class FlowEngineNodeServicesController {
 	}
 
 	@GetMapping(value = "/user/notebooks", produces = { "application/javascript", "application/json" })
-	public @ResponseBody String getNotebooksByUser(@RequestParam String authentication,
+	public @ResponseBody String getNotebooksByUser(@RequestParam("authentication") String authentication,
 			@RequestParam("callback") String callbackName) throws JsonProcessingException {
 		String response = mapper.writeValueAsString(flowEngineNodeService.getNotebooksByUser(authentication));
 		return callbackName + "(" + response + ")";
 	}
 
 	@GetMapping(value = "/user/notebooks/paragraphs", produces = { "application/javascript", "application/json" })
-	public @ResponseBody String getNotebookParagraphByUser(@RequestParam String authentication,
+	public @ResponseBody String getNotebookParagraphByUser(@RequestParam("authentication") String authentication,
 			@RequestParam String notebookZeId, @RequestParam("callback") String callbackName)
 			throws JsonProcessingException {
 		String response = mapper
@@ -169,7 +169,7 @@ public class FlowEngineNodeServicesController {
 	}
 
 	@GetMapping(value = "/user/dataflows", produces = { "application/javascript", "application/json" })
-	public @ResponseBody String getDataflowsByUser(@RequestParam String authentication,
+	public @ResponseBody String getDataflowsByUser(@RequestParam("authentication") String authentication,
 			@RequestParam("callback") String callbackName) throws JsonProcessingException {
 		String response = mapper.writeValueAsString(flowEngineNodeService.getPipelinesByUser(authentication));
 		return callbackName + "(" + response + ")";
@@ -191,7 +191,7 @@ public class FlowEngineNodeServicesController {
 	}
 
 	@GetMapping(value = "/user/management/api/rest", produces = { "application/javascript", "application/json" })
-	public @ResponseBody String getControlpanelApis(@RequestParam String authentication,
+	public @ResponseBody String getControlpanelApis(@RequestParam("authentication") String authentication,
 			@RequestParam("callback") String callbackName) throws JsonProcessingException {
 		String response = mapper.writeValueAsString(flowEngineNodeService.getControlpanelApis(authentication));
 		return callbackName + "(" + response + ")";
@@ -200,7 +200,7 @@ public class FlowEngineNodeServicesController {
 	@GetMapping(value = "/user/management/api/rest/operations", produces = { "application/javascript",
 			"application/json" })
 	public @ResponseBody String getControlpanelApiOperations(@RequestParam("apiName") String apiName,
-			@RequestParam String authentication, @RequestParam("callback") String callbackName)
+			@RequestParam("authentication") String authentication, @RequestParam("callback") String callbackName)
 			throws JsonProcessingException {
 		String response = mapper
 				.writeValueAsString(flowEngineNodeService.getControlpanelApiOperations(apiName, authentication));

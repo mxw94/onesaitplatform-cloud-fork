@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,49 +16,37 @@ package com.minsait.onesait.platform.controlpanel.interceptor;
 
 import java.io.IOException;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationEvent;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.client.filter.OAuth2AuthenticationFailureEvent;
-import org.springframework.security.oauth2.provider.authentication.TokenExtractor;
-import org.springframework.security.oauth2.provider.token.DefaultTokenServices;
-import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
+import org.springframework.util.StringUtils;
 
 import com.minsait.onesait.platform.business.services.interceptor.InterceptorCommon;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class BearerTokenFilter implements Filter {
 
-	private final TokenExtractor tokenExtractor = new BearerTokenExtractorPlatform();
-	private DefaultTokenServices tokenServices = null;
 	private PlugableOauthAuthenticator plugableOauthAuthenticator;
 
 	public BearerTokenFilter() {
 		try {
 			plugableOauthAuthenticator = BeanUtil.getBean(PlugableOauthAuthenticator.class);
-		} catch (final Exception e) {
-			// NO-OP
-		}
-
-		try {
-
-			tokenServices = BeanUtil.getBean(DefaultTokenServices.class);
 		} catch (final Exception e) {
 			// NO-OP
 		}
@@ -84,73 +72,73 @@ public class BearerTokenFilter implements Filter {
 			throws IOException, ServletException {
 		final HttpServletRequest req = (HttpServletRequest) request;
 		final HttpServletResponse resp = (HttpServletResponse) response;
-		final Authentication auth = tokenExtractor.extract(req);
+		final String header = req.getHeader(HttpHeaders.AUTHORIZATION);
+		// continue chain
+		if (!StringUtils.hasText(header) || !header.toLowerCase().startsWith("bearer ")) {
+			chain.doFilter(request, response);
+			return;
+		}
+		final String token = header.split(" ")[1].trim();
 		boolean hasSession = false;
-	
-		if (auth instanceof PreAuthenticatedAuthenticationToken) {
-			try {
-				// save previous auth
-				hasSession = req.getSession(false) != null;
-				if (hasSession) {
-					InterceptorCommon.setPreviousAuthenticationOnSession(req.getSession(false));
-				}
-				log.trace("Principal token JWT {}", auth.getPrincipal());
-				log.debug("Detected Bearer token in request, loading autenthication");
-				final Authentication oauth = loadAuthentication(auth);
-				if (oauth == null) {
-					log.error("Could not load oauth authentication, sending redirect with 401 code");
-					resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-					resp.setContentType("application/json;charset=UTF-8");
-					resp.getWriter().write("{\"error\": \"Incorrect or Expired Authorization Header\"}");
-					resp.getWriter().flush();
-					resp.getWriter().close();
-				} else {
-					InterceptorCommon.setContexts(oauth);
-					if (log.isDebugEnabled()) {
-						log.debug("Loaded authentication for user {}", oauth.getName());
-					}
-					publish(new AuthenticationSuccessEvent(oauth));
-					chain.doFilter(request, response);
-				}
+		Authentication auth = null;
 
-			} catch (final Exception e) {
-				log.error("Error", e);
-				final BadCredentialsException bad = new BadCredentialsException("Could not obtain access token", e);
-				publish(new OAuth2AuthenticationFailureEvent(bad));
+		try {
+			hasSession = req.getSession(false) != null;
+			if (hasSession) {
+				InterceptorCommon.setPreviousAuthenticationOnSession(req.getSession(false));
+			}
+			log.debug("Detected Bearer token in request, loading autenthication");
+			auth = loadAuthentication(token);
+			if (auth == null) {
+				log.error("Could not load oauth authentication, sending redirect with 401 code");
 				resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 				resp.setContentType("application/json;charset=UTF-8");
 				resp.getWriter().write("{\"error\": \"Incorrect or Expired Authorization Header\"}");
 				resp.getWriter().flush();
 				resp.getWriter().close();
-			} finally {
-				log.debug("Clearing authentication contexts");
-				if (hasSession) {
-					InterceptorCommon.clearContexts(req.getSession(false));
-				} else {
-					if (req.getSession(false) != null) {
-						req.getSession(false).invalidate();
-					}
+			} else {
+				InterceptorCommon.setContexts(auth);
+				if (log.isDebugEnabled()) {
+					log.debug("Loaded authentication for user {}", auth.getName());
 				}
+				publish(new AuthenticationSuccessEvent(auth));
+				chain.doFilter(request, response);
 			}
 
-		} else {
-			chain.doFilter(request, response);
+		} catch (final Exception e) {
+			log.error("Error", e);
+			final BadCredentialsException bad = new BadCredentialsException("Could not obtain access token", e);
+			publish(new AuthenticationFailureBadCredentialsEvent(auth, bad));
+			resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+			resp.setContentType("application/json;charset=UTF-8");
+			resp.getWriter().write("{\"error\": \"Incorrect or Expired Authorization Header\"}");
+			resp.getWriter().flush();
+			resp.getWriter().close();
+		} finally {
+			log.debug("Clearing authentication contexts");
+			if (hasSession) {
+				InterceptorCommon.clearContexts(req.getSession(false));
+			} else {
+				if (req.getSession(false) != null) {
+					req.getSession(false).invalidate();
+				}
+			}
 		}
-
 	}
 
-	private Authentication loadAuthentication(Authentication auth) {
+	private Authentication loadAuthentication(String token) {
 		if (plugableOauthAuthenticator != null) {
-			return plugableOauthAuthenticator.loadFullAuthentication((String) auth.getPrincipal());
+			return plugableOauthAuthenticator.loadFullAuthentication(token);
 		} else {
-			return tokenServices.loadAuthentication((String) auth.getPrincipal());
+//			return tokenServices.loadAuthentication((String) auth.getPrincipal());
+			return null;
 		}
 
 	}
 
 	@Override
 	public void destroy() {
-		log.debug("Destroying filter XOpAPIKeyFilter");
+		log.debug("Destroying filter BearerTokenFilter");
 
 	}
 }

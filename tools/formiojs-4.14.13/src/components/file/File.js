@@ -811,7 +811,40 @@ export default class FileComponent extends Field {
           if (file.storage === 'url') {
             file.url = this.interpolate(this.component.downloadurl || '') + fileInfo.originalName;
           }
-          window.open(file.url, '_blank');
+
+      //    function download(url, authorization, name) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', file.url);
+            if (window.authorization.access_token) {
+              xhr.setRequestHeader('Authorization', `Bearer ${window.authorization.access_token}`);
+            }
+            xhr.responseType = 'blob';
+            xhr.onload = function() {
+                var blob = xhr.response;
+                var a = document.createElementNS('http://www.w3.org/1999/xhtml', 'a');
+                a.download =  file.originalName || file.name || blob.name || 'download';
+                a.rel = 'noopener';
+                a.href = URL.createObjectURL(blob);
+                setTimeout(function() {
+                  URL.revokeObjectURL(a.href);
+                }, 4E4); // 40s
+                setTimeout(function() {
+                  try {
+                    a.dispatchEvent(new MouseEvent('click'));
+                  }
+                  catch (e) {
+                    var evt = document.createEvent('MouseEvents');
+                    evt.initMouseEvent('click', true, true, window, 0, 0, 0, 80,
+                      20, false, false, false, false, 0, null);
+                    a.dispatchEvent(evt);
+                  }
+                }, 0);
+            };
+            xhr.onerror = function() {
+                console.error('could not download file');
+            };
+            xhr.send();
+        //} // window.open(file.url, '_blank');
         }
       }
     })

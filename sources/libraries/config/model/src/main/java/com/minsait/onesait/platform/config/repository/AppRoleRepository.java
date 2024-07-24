@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -26,17 +26,18 @@ import com.minsait.onesait.platform.config.model.AppRoleListOauth;
 
 public interface AppRoleRepository extends JpaRepository<AppRole, String> {
 
-	@Query("SELECT arl FROM AppRoleList arl WHERE id IN (SELECT roles.id FROM AppRole ar JOIN ar.childRoles roles WHERE ar.id= :id )")
+	@Query("SELECT arl FROM AppRoleList arl WHERE arl.id IN (SELECT roles.id FROM AppRole ar JOIN ar.childRoles roles WHERE ar.id= :id )")
 	List<AppRoleList> findChildAppRoleListById(@Param("id") String id);
 
-	@Query("SELECT arl FROM AppRoleListOauth arl WHERE id IN (SELECT roles.id FROM AppRoleListOauth ar JOIN ar.childRoles roles WHERE ar.id= :id )")
+	@Query("SELECT arl FROM AppRoleListOauth arl WHERE arl.id IN (SELECT roles.id FROM AppRoleListOauth ar JOIN ar.childRoles roles WHERE ar.id= :id )")
 	List<AppRoleListOauth> findChildAppRoleListOauthById(@Param("id") String id);
 
 	@Query("SELECT arl FROM AppRoleList arl WHERE arl.app.identification= :appIdentification")
 	List<AppRoleList> findAppRoleListByAppIdentification(@Param("appIdentification") String appIdentification);
 
 	@Query("SELECT arl FROM AppRoleListOauth arl WHERE arl.app.identification= :appIdentification")
-	List<AppRoleListOauth> findAppRoleListOauthByAppIdentification(@Param("appIdentification") String appIdentification);
+	List<AppRoleListOauth> findAppRoleListOauthByAppIdentification(
+			@Param("appIdentification") String appIdentification);
 
 	@Query("SELECT arl FROM AppRoleList arl WHERE arl.app.identification= :appIdentification AND arl.name= :name")
 	List<AppRoleList> findAppRoleListByAppIdentificationAndRoleName(
@@ -48,7 +49,6 @@ public interface AppRoleRepository extends JpaRepository<AppRole, String> {
 
 	@Query("SELECT o FROM AppRoleList AS o WHERE (o.id = :id)")
 	AppRoleList findAppRoleListById(@Param("id") String id);
-
 
 	@Query("SELECT o FROM AppRoleListOauth As o")
 	List<AppRoleListOauth> findAllRolesList();

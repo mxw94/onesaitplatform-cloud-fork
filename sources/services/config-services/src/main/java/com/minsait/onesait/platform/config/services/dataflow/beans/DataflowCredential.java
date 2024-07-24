@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,12 +14,14 @@
  */
 package com.minsait.onesait.platform.config.services.dataflow.beans;
 
-import lombok.Setter;
-import org.springframework.security.crypto.codec.Base64;
-
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
+
+import lombok.Setter;
 
 public class DataflowCredential {
 
@@ -46,7 +48,7 @@ public class DataflowCredential {
 
 	public String getEncryptedCredentials(){
 		final String credentials = user+":"+password;
-		return new String(Base64.encode(credentials.getBytes()), StandardCharsets.UTF_8);
+		return new String(Base64.getEncoder().encode(credentials.getBytes()), StandardCharsets.UTF_8);
 	}
 
 }

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,142 +15,79 @@
 package com.minsait.onesait.platform.monitoring.configs;
 
 import java.io.IOException;
-import java.util.Arrays;
-
-import javax.servlet.Filter;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.ResourceServerProperties;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.UserInfoTokenServices;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.client.OAuth2ClientContext;
-import org.springframework.security.oauth2.client.OAuth2RestTemplate;
-import org.springframework.security.oauth2.client.filter.OAuth2ClientAuthenticationProcessingFilter;
-import org.springframework.security.oauth2.client.filter.OAuth2ClientContextFilter;
-import org.springframework.security.oauth2.client.token.AccessTokenProvider;
-import org.springframework.security.oauth2.client.token.AccessTokenProviderChain;
-import org.springframework.security.oauth2.client.token.OAuth2AccessTokenSupport;
-import org.springframework.security.oauth2.client.token.grant.client.ClientCredentialsAccessTokenProvider;
-import org.springframework.security.oauth2.client.token.grant.code.AuthorizationCodeAccessTokenProvider;
-import org.springframework.security.oauth2.client.token.grant.code.AuthorizationCodeResourceDetails;
-import org.springframework.security.oauth2.client.token.grant.implicit.ImplicitAccessTokenProvider;
-import org.springframework.security.oauth2.client.token.grant.password.ResourceOwnerPasswordAccessTokenProvider;
-import org.springframework.security.oauth2.config.annotation.web.configuration.EnableOAuth2Client;
-import org.springframework.security.oauth2.provider.token.RemoteTokenServices;
+import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
-import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
-import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.monitoring.filter.OperationsLoginFilter;
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 @Configuration
-// @EnableOAuth2Sso
-@EnableOAuth2Client
-// @Order(5)
 //@EnableSpringHttpSession
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+@EnableWebSecurity
+public class WebSecurityConfig {
 
 	@Autowired
 	private AuthenticationProvider customProvider;
-	@Autowired
-	private OAuth2ClientContext oauth2ClientContext;
 	@Autowired(required = false)
 	private PlugableOauthAuthenticator plugableOauthAuthenticator;
+	@Autowired(required = false)
+	private OAuth2UserService<OAuth2UserRequest, OAuth2User> oauth2UserService;
+	@Autowired(required = false)
+	private GrantedAuthoritiesMapper grantedAuthoritiesMapper;
 
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
-		http.formLogin().loginPage("/login.html").loginProcessingUrl("/login").successHandler(new SecurityHandler())
-		.permitAll();
-		http.csrf().disable();
+	@Bean
+	protected SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		http.formLogin(l -> {
+			l.loginPage("/login.html").loginProcessingUrl("/login").successHandler(new SecurityHandler()).permitAll();
+		});
+		http.csrf(c -> c.disable());
 		http.logout();
-		http.authorizeRequests()
-		.antMatchers("/login**", "/**/*.js", "/**/*.css", "/img/**", "/third-party/**", "/assets/**")
-		.permitAll();
+		http.authorizeHttpRequests(r -> {
+			r.requestMatchers(new AntPathRequestMatcher("/login**"), new AntPathRequestMatcher("/**/*.js"),
+					new AntPathRequestMatcher("/**/*.css"), new AntPathRequestMatcher("/img/**"),
+					new AntPathRequestMatcher("/third-party/**"), new AntPathRequestMatcher("/assets/**")).permitAll();
+		});
 
-		http.authorizeRequests().antMatchers("/**").authenticated();
-		//		http.authorizeHttpRequests().anyRequest().permitAll();
+		http.authorizeHttpRequests(r -> {
+			r.requestMatchers(new AntPathRequestMatcher("/**")).authenticated();
+		});
+		http.headers(h -> {
+			h.frameOptions(f -> f.disable());
+		});
 		http.httpBasic();
-		http.headers().frameOptions().disable();
 
-		http.addFilterBefore(ssoFilter(), BasicAuthenticationFilter.class).addFilterBefore(
-				new OperationsLoginFilter(tokenServices(), plugableOauthAuthenticator),
+		http.oauth2Login(o -> {
+			o.userInfoEndpoint(ui -> {
+				ui.userService(oauth2UserService);
+				ui.userAuthoritiesMapper(grantedAuthoritiesMapper);
+			});
+		});
+		http.authenticationProvider(customProvider);
+//		http.addFilterBefore(ssoFilter(), BasicAuthenticationFilter.class)
+		http.addFilterBefore(new OperationsLoginFilter(plugableOauthAuthenticator),
 				AnonymousAuthenticationFilter.class);
-	}
+		return http.build();
 
-	@Override
-	protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-		auth.authenticationProvider(customProvider);
-	}
-
-	@Autowired
-	private UserInfoTokenServices userInfoTokenServices;
-	@Qualifier("oauthClient")
-	@Autowired
-	private AuthorizationCodeResourceDetails authorizationCodeResourceDetails;
-
-	private Filter ssoFilter() {
-		final OAuth2ClientAuthenticationProcessingFilter oauthFilter = new OAuth2ClientAuthenticationProcessingFilter(
-				"/login/oauth");
-		final OAuth2RestTemplate oauthTemplate = new OAuth2RestTemplate(authorizationCodeResourceDetails,
-				oauth2ClientContext);
-		final OAuth2AccessTokenSupport authAccessProvider = new AuthorizationCodeAccessTokenProvider();
-		authAccessProvider.setRequestFactory(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
-		final AccessTokenProvider accessTokenProvider = new AccessTokenProviderChain(Arrays.<AccessTokenProvider>asList(
-				(AuthorizationCodeAccessTokenProvider) authAccessProvider, new ImplicitAccessTokenProvider(),
-				new ResourceOwnerPasswordAccessTokenProvider(), new ClientCredentialsAccessTokenProvider()));
-		oauthTemplate.setAccessTokenProvider(accessTokenProvider);
-		oauthTemplate.setRequestFactory(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
-		oauthFilter.setRestTemplate(oauthTemplate);
-		userInfoTokenServices.setRestTemplate(oauthTemplate);
-		oauthFilter.setTokenServices(userInfoTokenServices);
-		oauthFilter.setAuthenticationSuccessHandler(new SecurityHandler());
-		return oauthFilter;
-	}
-
-	@Bean
-	public FilterRegistrationBean oauth2ClientFilterRegistration(OAuth2ClientContextFilter filter) {
-		final FilterRegistrationBean registration = new FilterRegistrationBean();
-		registration.setFilter(filter);
-		registration.setOrder(-100);
-		return registration;
-	}
-
-	@ConditionalOnMissingBean(AuthorizationCodeResourceDetails.class)
-	@Bean
-	@ConfigurationProperties("security.oauth2.client")
-	public AuthorizationCodeResourceDetails oauthClient() {
-		return new AuthorizationCodeResourceDetails();
-	}
-
-	@ConditionalOnMissingBean(ResourceServerProperties.class)
-	@Bean
-	@ConfigurationProperties("security.oauth2.resource")
-	public ResourceServerProperties getResource() {
-		return new ResourceServerProperties();
-	}
-
-	@ConditionalOnMissingBean(UserInfoTokenServices.class)
-	@Bean
-	public UserInfoTokenServices userInfoTokenServices() {
-		return new UserInfoTokenServices(getResource().getUserInfoUri(), oauthClient().getClientId());
 	}
 
 	class SecurityHandler implements AuthenticationSuccessHandler {
@@ -172,37 +109,21 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 		};
 	}
 
-	//	@Bean
-	//	public MapSessionRepository sessionRepository() {
-	//		return new MapSessionRepository(new ConcurrentHashMap<>());
-	//	}
+	// @Bean
+	// public MapSessionRepository sessionRepository() {
+	// return new MapSessionRepository(new ConcurrentHashMap<>());
+	// }
 	//
-	//	@Bean
-	//	public CookieSerializer cookieSerializer(@Value("${onesaitplatform.secure.cookie}") boolean secure) {
-	//		final DefaultCookieSerializer serializer = new DefaultCookieSerializer();
-	//		if (secure) {
-	//			serializer.setSameSite("None");
-	//		}
-	//		serializer.setUseHttpOnlyCookie(true);
-	//		serializer.setUseSecureCookie(secure);
-	//		return serializer;
-	//	}
-
-	@Value("${security.oauth2.resource.checkTokenEndpoint}")
-	String checkTokenEndpoint;
-	@Value("${security.oauth2.client.clientId}")
-	String clientId;
-	@Value("${security.oauth2.client.clientSecret}")
-	String clientSecret;
-
-	@Primary
-	@Bean
-	public RemoteTokenServices tokenServices() {
-		final RemoteTokenServices tokenService = new RemoteTokenServices();
-		tokenService.setCheckTokenEndpointUrl(checkTokenEndpoint);
-		tokenService.setClientId(clientId);
-		tokenService.setClientSecret(clientSecret);
-		return tokenService;
-	}
+	// @Bean
+	// public CookieSerializer
+	// cookieSerializer(@Value("${onesaitplatform.secure.cookie}") boolean secure) {
+	// final DefaultCookieSerializer serializer = new DefaultCookieSerializer();
+	// if (secure) {
+	// serializer.setSameSite("None");
+	// }
+	// serializer.setUseHttpOnlyCookie(true);
+	// serializer.setUseSecureCookie(secure);
+	// return serializer;
+	// }
 
 }

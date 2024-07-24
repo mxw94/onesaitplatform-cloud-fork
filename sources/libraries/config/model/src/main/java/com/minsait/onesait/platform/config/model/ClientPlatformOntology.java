@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,19 +14,9 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
@@ -34,19 +24,32 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.minsait.onesait.platform.config.model.Ontology.AccessType;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "CLIENT_PLATFORM_ONTOLOGY", uniqueConstraints = {
 		@UniqueConstraint(columnNames = { "CLIENT_PLATFORM_ID", "ONTOLOGY_ID" }) })
 @Configurable
-public class ClientPlatformOntology extends AuditableEntityWithUUID{
+public class ClientPlatformOntology extends AuditableEntityWithUUID {
 
 	private static final long serialVersionUID = 1L;
 
-	@Column(name = "ACCESS")
+	@Column(name = "ACCESS", columnDefinition = "varchar(255)")
 	@Getter
 	@Setter
 	@Enumerated(EnumType.STRING)
@@ -54,7 +57,8 @@ public class ClientPlatformOntology extends AuditableEntityWithUUID{
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "CLIENT_PLATFORM_ID", referencedColumnName = "ID", nullable = false)
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	@JsonIgnore
@@ -62,7 +66,8 @@ public class ClientPlatformOntology extends AuditableEntityWithUUID{
 
 	@ManyToOne
 	@JoinColumn(name = "ONTOLOGY_ID", referencedColumnName = "ID", nullable = false)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@Getter
 	@Setter
 	private Ontology ontology;
@@ -104,10 +109,10 @@ public class ClientPlatformOntology extends AuditableEntityWithUUID{
 			ontology = o;
 		}
 	}
+
 	@JsonGetter("ontology")
 	public String getOntologyJson() {
 		return ontology == null ? null : ontology.getId();
 	}
-
 
 }

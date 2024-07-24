@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,9 +17,6 @@ package com.minsait.onesait.platform.controlpanel.controller.codeproject;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -32,6 +29,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -40,13 +38,12 @@ import com.minsait.onesait.platform.config.model.CodeProject;
 import com.minsait.onesait.platform.config.services.codeproject.CodeProjectService;
 import com.minsait.onesait.platform.config.services.codeproject.dto.CodeProjectDTO;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
-import com.minsait.onesait.platform.config.services.microservice.dto.MSConfig;
-import com.minsait.onesait.platform.config.services.microservice.dto.MicroserviceDTO;
 import com.minsait.onesait.platform.config.services.user.UserService;
-import com.minsait.onesait.platform.controlpanel.controller.serverless.FunctionInfo;
 import com.minsait.onesait.platform.controlpanel.services.codeproject.CodeprojectBusinessService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -66,23 +63,25 @@ public class CodeprojectController {
 	private UserService userService;
 	@Autowired
 	private ConfigurationService configurationService;
-	
+
 	@Autowired
 	private HttpSession httpSession;
 	private static final String APP_ID = "appId";
-	
+	private static final String APP_WIZARD_ID = "appWizardId";
+
 	@Value("${onesaitplatform.gitlab.manager.server}")
 	private String gitlabManagerServer;
 
 	@GetMapping("list")
 	public String list(Model model, @RequestParam(required = false, name = "find_codeproject") String desc) {
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		if (utils.isAdministrator()) {
 			if (desc == null || desc.equals("")) {
-				model.addAttribute("codeproject", codeProjectService.getAllCodeProjects());				
-			}else {
+				model.addAttribute("codeproject", codeProjectService.getAllCodeProjects());
+			} else {
 				model.addAttribute("codeproject", codeProjectService.getCodeProjects(desc));
-				model.addAttribute("find_codeproject",desc); 
+				model.addAttribute("find_codeproject", desc);
 			}
 		} else {
 			model.addAttribute("codeproject",
@@ -92,29 +91,28 @@ public class CodeprojectController {
 	}
 
 	@GetMapping("data")
-	public @ResponseBody List<CodeProjectDTO> listData(Model model, @RequestParam(required = false, name = "find_codeproject") String findCodeProject) {
+	public @ResponseBody List<CodeProjectDTO> listData(Model model,
+			@RequestParam(required = false, name = "find_codeproject") String findCodeProject) {
 		List<CodeProject> codeProject = null;
 		if (utils.isAdministrator()) {
 			if (findCodeProject == null || findCodeProject.equals("")) {
 				codeProject = codeProjectService.getAllCodeProjects();
-			}else {
+			} else {
 				codeProjectService.getCodeProjects(findCodeProject);
-				model.addAttribute("find_codeproject",findCodeProject);
+				model.addAttribute("find_codeproject", findCodeProject);
 			}
 		} else {
 			if (findCodeProject == null || findCodeProject.equals("")) {
 				codeProject = codeProjectService.getCodeProjects(userService.getUser(utils.getUserId()));
-			}else {
+			} else {
 				codeProjectService.getCodeProjects(findCodeProject);
-				model.addAttribute("find_codeproject",findCodeProject);
+				model.addAttribute("find_codeproject", findCodeProject);
 			}
 		}
 		return codeProject.stream()
 				.map(c -> CodeProjectDTO.builder().id(c.getId()).name(c.getIdentification())
-						.owner(c.getUser().getUserId())
-						.privateToken(c.getGitlabConfiguration().getPrivateToken())
-						.username(c.getGitlabConfiguration().getUser())
-						.repo(c.getGitlabConfiguration().getSite())
+						.owner(c.getUser().getUserId()).privateToken(c.getGitlabConfiguration().getPrivateToken())
+						.username(c.getGitlabConfiguration().getUser()).repo(c.getGitlabConfiguration().getSite())
 						.active(c.isActive()).build())
 				.collect(Collectors.toList());
 	}
@@ -125,7 +123,7 @@ public class CodeprojectController {
 		model.addAttribute("defaultGitlab", configurationService.getDefautlGitlabConfiguration() != null);
 		return "codeproject/create";
 	}
-	
+
 	@PostMapping("create")
 	public String createPost(Model model, @Valid CodeProjectDTO codeProject, RedirectAttributes ra) {
 		try {
@@ -144,15 +142,13 @@ public class CodeprojectController {
 		if (codeProject == null) {
 			return ERROR_404;
 		}
-		model.addAttribute("codeproject",
-				CodeProjectDTO.builder().name(codeProject.getName()).id(codeProject.getId())
-						.owner(codeProject.getUser().getUserId())
-						.username(codeProject.getGitlabConfiguration().getUser())
-						.privateToken(codeProject.getGitlabConfiguration().getPrivateToken())
-						.repo(codeProject.getGitlabConfiguration().getSite()).build());
+		model.addAttribute("codeproject", CodeProjectDTO.builder().name(codeProject.getName()).id(codeProject.getId())
+				.owner(codeProject.getUser().getUserId()).username(codeProject.getGitlabConfiguration().getUser())
+				.privateToken(codeProject.getGitlabConfiguration().getPrivateToken())
+				.repo(codeProject.getGitlabConfiguration().getSite()).build());
 		return "codeproject/create";
 	}
-	
+
 	@GetMapping("sourcecode/{id}")
 	public String sourcecode(Model model, @PathVariable("id") String id) {
 
@@ -160,22 +156,19 @@ public class CodeprojectController {
 		if (codeProject == null) {
 			return ERROR_404;
 		}
-		
+
 		model.addAttribute("token", utils.getCurrentUserOauthToken());
 		model.addAttribute("baseUrl", gitlabManagerServer);
-		
-		model.addAttribute("codeproject",
-				CodeProjectDTO.builder().name(codeProject.getName())
-						.id(codeProject.getId())						
-						.owner(codeProject.getUser().getUserId())
-						.username(codeProject.getGitlabConfiguration().getUser())
-						.privateToken(codeProject.getGitlabConfiguration().getPrivateToken())
-						.repo(codeProject.getGitlabConfiguration().getSite()).build());
-						
+
+		model.addAttribute("codeproject", CodeProjectDTO.builder().name(codeProject.getName()).id(codeProject.getId())
+				.owner(codeProject.getUser().getUserId()).username(codeProject.getGitlabConfiguration().getUser())
+				.privateToken(codeProject.getGitlabConfiguration().getPrivateToken())
+				.repo(codeProject.getGitlabConfiguration().getSite()).build());
+
 		return "codeproject/sourcecode";
 	}
-	
-	@PostMapping("update/{id}")
+
+	@RequestMapping(value = "update/{id}", method = { RequestMethod.POST, RequestMethod.PUT })
 	public String update(Model model, CodeProjectDTO codeProject, @PathVariable("id") String id) {
 		codeProjectService.update(codeProject);
 		return "redirect:/codeproject/list";

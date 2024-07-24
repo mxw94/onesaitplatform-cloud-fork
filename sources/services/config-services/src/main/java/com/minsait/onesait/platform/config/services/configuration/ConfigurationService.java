@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.config.services.configuration;
 import java.util.List;
 import java.util.Map;
 
+import org.json.JSONObject;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.minsait.onesait.platform.config.components.AIConfiguration;
@@ -26,6 +27,7 @@ import com.minsait.onesait.platform.config.components.GlobalConfiguration;
 import com.minsait.onesait.platform.config.components.GoogleAnalyticsConfiguration;
 import com.minsait.onesait.platform.config.components.JenkinsConfiguration;
 import com.minsait.onesait.platform.config.components.MailConfiguration;
+import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.components.OpenshiftConfiguration;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
 import com.minsait.onesait.platform.config.components.TwitterConfiguration;
@@ -104,5 +106,16 @@ public interface ConfigurationService {
 	BundleConfiguration getBundleConfiguration();
 
 	AIConfiguration getAIConfiguration();
+
+	MicroserviceGlobalConfiguration getMSGlobalConfiguration();
+
+	MicroserviceGlobalConfiguration saveMSGlobalConfiguration(MicroserviceGlobalConfiguration configuration,
+			String userId);
+
+	void deleteMSGlobalConfiguration();
+
+	Configuration createConfiguration(JSONObject configuration);
+
+	void deleteConfigurationByIdentification(String identification);
 
 }

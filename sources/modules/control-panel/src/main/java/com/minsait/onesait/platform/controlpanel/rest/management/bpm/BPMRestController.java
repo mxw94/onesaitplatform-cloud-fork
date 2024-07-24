@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,8 +15,6 @@
 package com.minsait.onesait.platform.controlpanel.rest.management.bpm;
 
 import java.io.IOException;
-
-import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -36,6 +34,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
 @Tag(name = "BPM Management")
@@ -57,7 +56,7 @@ public class BPMRestController {
 	public ResponseEntity<?> getAllProcessDefinition() {
 		log.debug("Get all process definitions of bpms");
 		try {
-			Object values = bpmService.getAllProcessDef(utils.getUserOauthTokenByCurrentHttpRequest());
+			Object values = bpmService.getAllProcessDef(utils.getCurrentXOpAPIKey());
 			return ResponseEntity.ok().body(values);
 		} catch (BPMServiceException e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
@@ -70,44 +69,43 @@ public class BPMRestController {
 			@Parameter(description = "Id of the process definition", required = true) @PathVariable("id") String id,
 			HttpServletResponse response) {
 		try {
-			Object bpm = bpmService.getAllProcessDefById(id, utils.getUserOauthTokenByCurrentHttpRequest());
+			Object bpm = bpmService.getAllProcessDefById(id, utils.getCurrentXOpAPIKey());
 			return ResponseEntity.ok().body(bpm);
 		} catch (BPMServiceException e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
 		}
 	}
-	
+
 	@Operation(summary = "Get process definition xml by id")
 	@GetMapping("/process-definition/{id}/xml")
 	public ResponseEntity<String> getXmlProcessDef(
 			@Parameter(description = "Id of the process definition", required = true) @PathVariable("id") String id,
 			HttpServletResponse response) {
 		try {
-			String bpm = bpmService.getProcessDefXmlById(id, utils.getUserOauthTokenByCurrentHttpRequest());
+			String bpm = bpmService.getProcessDefXmlById(id, utils.getCurrentXOpAPIKey());
 			return ResponseEntity.ok().body(bpm);
 		} catch (BPMServiceException e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
 		}
 	}
-	
-	
+
 	@Operation(summary = "Clone process definition")
 	@PostMapping("/clone-process-definition/")
 	public ResponseEntity<?> cloneProcessDef(@RequestBody BpmRequestDTO request) {
 		try {
-			Object bpm = bpmService.cloneProcessDef(request, utils.getUserOauthTokenByCurrentHttpRequest());
+			Object bpm = bpmService.cloneProcessDef(request, utils.getCurrentXOpAPIKey());
 			return ResponseEntity.ok().body(bpm);
 		} catch (IOException e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
 		}
 	}
-	
+
 	@Operation(summary = "Get all deployments")
 	@GetMapping("/deployment")
 	public ResponseEntity<?> getAllDeployments() {
 		log.debug("Get all process instances of bpms");
 		try {
-			Object values = bpmService.getAllDeployments(utils.getUserOauthTokenByCurrentHttpRequest());
+			Object values = bpmService.getAllDeployments(utils.getCurrentXOpAPIKey());
 			return ResponseEntity.ok().body(values);
 		} catch (BPMServiceException e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
@@ -120,19 +118,19 @@ public class BPMRestController {
 			@Parameter(description = "Id of the process instance", required = true) @PathVariable("id") String id,
 			HttpServletResponse response) {
 		try {
-			Object bpm = bpmService.getDeploymentById(id, utils.getUserOauthTokenByCurrentHttpRequest());
+			Object bpm = bpmService.getDeploymentById(id, utils.getCurrentXOpAPIKey());
 			return ResponseEntity.ok().body(bpm);
 		} catch (BPMServiceException e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
 		}
 	}
-	
+
 	@Operation(summary = "Get all process instances")
 	@GetMapping("/process-instance")
 	public ResponseEntity<?> getAllProcessInstances() {
 		log.debug("Get all process instances of bpms");
 		try {
-			Object values = bpmService.getAllProcessInstances(utils.getUserOauthTokenByCurrentHttpRequest());
+			Object values = bpmService.getAllProcessInstances(utils.getCurrentXOpAPIKey());
 			return ResponseEntity.ok().body(values);
 		} catch (BPMServiceException e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
@@ -145,7 +143,7 @@ public class BPMRestController {
 			@Parameter(description = "Id of the deployment", required = true) @PathVariable("id") String id,
 			HttpServletResponse response) {
 		try {
-			Object bpm = bpmService.getProcessInstanceById(id, utils.getUserOauthTokenByCurrentHttpRequest());
+			Object bpm = bpmService.getProcessInstanceById(id, utils.getCurrentXOpAPIKey());
 			return ResponseEntity.ok().body(bpm);
 		} catch (BPMServiceException e) {
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());

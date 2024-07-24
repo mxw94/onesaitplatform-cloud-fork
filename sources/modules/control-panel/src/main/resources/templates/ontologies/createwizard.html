@@ -53,17 +53,17 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		<!-- BEGIN CRON MODAL -->
-		<div th:include="fragments/cron::#cronFragment"></div>
+		<div th:insert="~{fragments/cron::#cronFragment}"></div>
 		<!-- END CRON MODAL -->
 		<!-- BEGIN CONTENT -->
 		<div class="page-content-wrapper">
@@ -112,7 +112,7 @@
 					<input id="rtdb" name="rtdb" type="hidden" value="MONGO" th:field="*{rtdbDatasource}"/>
 					<input id="rtdbCleanLapse" type="hidden" value="NEVER" th:field="*{rtdbCleanLapse}"/>
 					<input id="nameTopicMqtt"  type="hidden" name="nameTopicMqtt"  />
-					<th:block th:include="versioning/fragments/form-commit"></th:block>
+					<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 					<!-- FORM ACTIONS FOR INSERT-->
 					<input th:if="${ontology.id} == null" type="hidden" name="action" th:value="@{/ontologies/createwizard}"/>
 
@@ -169,8 +169,9 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- CANCEL -->
-									<button th:if="(${appId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/ontologies/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appId} == null) and (${appWizardId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/ontologies/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 									<button th:if="(${appId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
 									<!-- RESET -->
 									<button id="resetBtnCreate" onclick="location.href='../ontologies/createwizard'" type="button" class="btn btn-primary-cancel" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
@@ -246,7 +247,7 @@
 								</a>
 							</div>
 							<div id="tab-autorizaciones" class="option"  th:if="${ontology.id != null}">
-								<a href="#tab_2" data-toggle="tab" th:classappend="${ontology?.id} == null ? disabled : ''" aria-expanded="true">
+								<a href="#tab_2" data-toggle="tab" th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:classappend="${ontology?.id} == null ? disabled : ''" aria-expanded="true">
 									<span th:text="#{ontology.authorizations}" >AUTORIZACIONES </span>
 								</a>
 							</div>
@@ -805,6 +806,57 @@
 											</div>
 											
 										</div>
+										<!-- BPM Notification SELECTION -->
+										<div class="mt-checkbox-list col-md-12 col-sm-6 col-xs-12">
+											<input id="allowsNotificationBpm" class="margin-right-10" name="allowsNotificationBpm" type="checkbox" th:field="*{allowsNotificationBpm}" th:checked="checked"/>
+											<label class="control-label margin-right-5 popovers" th:text="#{ontology.allowsNotificationBpm}">Allow BPM Notification</label>
+											<i class="la la-info-circle popovers" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{ontology.allowsNotificationBpm.help},data-title=#{ontology.allowsNotificationBpm}"></i>
+										</div>
+										<div id="bpmNotificationTable" class="hidden col-md-12">
+											<div class="row main pageCreateHeader no-margin-left padding-left-10 ">
+												<label class="no-padding-bottom" th:text=="'+'"></label>
+												<label class="no-padding-bottom" style="font-weight: bold;" th:text="' ' + #{ontology.bpm.message.notification.add}"></label>
+											</div>
+									
+											<div class="row main borderPanel no-margin-left">
+												<div class="col-md-3 col-sm-6 col-xs-12 padding-top-10 padding-right-20 border-right" style="min-height: calc(35vh);">
+													<div class="row" style="padding-right: 10px; padding-left: 10px;">
+														<label class="control-label" th:text="#{ontology.bpm.process}">Process name</label><span class="required"> *</span>
+														<select id="bpmProcess" class="selectpicker form-control" data-live-search="true" data-width="100%" name="repository" >
+														</select>
+													</div>
+													<div class="row" style="padding-right: 10px; padding-left: 10px;">
+														<label class="control-label" th:text="#{ontology.bpm.message}">Message Event</label><span class="required"> *</span>
+														<select id="bpmProcessMessage" class="selectpicker form-control" disabled="disabled" data-live-search="true" data-width="100%" name="repository" >
+														</select>							
+													</div>
+													<div class="row" style="padding-right: 10px; padding-left: 10px;">
+														<button type="button" class="btn btn-primary btn-primary-save pull-right" id="button2" onclick="OntologyCreateController.addProcessMessageRow();"><span th:text="#{ontology.bpm.message.notification.add}">Add BPM Notification</span></button>								
+													</div>
+													<div class="form-group" style="height: auto !important;">
+													 	<input type="hidden" id="input_notifications" name="input_notifications" />
+													 	<input type="hidden" id="input_bpmProcess" name="input_bpmProcess" />
+													 	<input type="hidden" id="input_bpmMessages" name="input_bpmMessages" />
+													</div>
+												
+												</div>
+												<div class="col-md-9 col-sm-6 col-xs-12 padding-bottom-10 no-padding-both" style="margin-top: -3px; min-height: calc(25vh); max-height: calc(45vh); overflow:auto">
+													<div id="template_schema" class="margin-bottom-20 ">
+														<table class="table table-hover" id="bpm_properties" data-loaded="false">
+															<thead>
+																<tr class="cabecera-tabla" role="row">
+																	<th class="titulo-columnas" th:text="#{ontology.bpm.process}">Process</th>
+																	<th class="titulo-columnas"	th:text="#{ontology.bpm.message}">Event Message</th>
+																	<th class="titulo-columnas text-center"></th>
+																</tr>
+															</thead>
+															<tbody style="border-bottom: 1px solid #ddd;" th:remove="all-but-first">
+															</tbody>
+														</table>								
+													</div>
+												</div>
+											</div>
+										</div>
 									</div>
 								</div>
 								<div class="row main" th:if="${ontology.id == null}">
@@ -984,6 +1036,7 @@
 									<!-- USER SELECTION -->
 										<div class="form-group">
 											<label class="control-label" th:text="#{ontology.user}">User</label>
+											<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
 											<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 												<option value="" th:text="#{ontology.userselect}"> Select User...</option>
 												<option th:each="user :${users}" th:value="${user.userId}" th:if="${user.active}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>
@@ -1186,7 +1239,7 @@
 													</thead>
 													<tbody style="border-bottom: 1px solid #ddd;" th:remove="all-but-first">
 														<tr class="userdataaccess-model">
-															<td><input type="text" name="user" readonly="readonly" class="form-control"/></td>
+															<td><input type="text" name="userdataaccess" readonly="readonly" class="form-control"/></td>
 															<td><input type="text" name="rule" class="form-control"/></td>
 															<td class="hide"><input type="text" name="idDataAccess"/></td>
 															<td  width="150px" class="no-wrap text-center">
@@ -1456,7 +1509,7 @@
 						</div>
 					</div>
 					<!-- MODAL LD -->
-					<div th:include="fragments/ontology-create-ld-modal">
+					<div th:insert="~{fragments/ontology-create-ld-modal}">
 					</div>
 					<!-- Modal -->
 					<div id="modal-created" data-backdrop="static" class="modal fade" role="dialog">
@@ -1553,7 +1606,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -1667,7 +1720,11 @@
 		"edges": [[${nebulaEdges}]],
 		"rtdbDatasource": [[${ontology.rtdbDatasource?.name()}]],
 		"mqttTopicPath": [[${mqttTopicPath}]],
-		"allowsCreateMqttTopic": [[${ontology?.allowsCreateMqttTopic}]]
+		"allowsCreateMqttTopic": [[${ontology?.allowsCreateMqttTopic}]],
+		"appWizardId": [[${appWizardId}]],
+		"allowsBpmNotifications": [[${ontology?.allowsNotificationBpm}]],
+		"input_notifications" : [[${input_notifications}]],
+		"input_bpmProcess" : [[${input_bpmProcess}]]
 	};
 
 	function openCronDialog(){
@@ -1682,6 +1739,26 @@
 	var myCodeMirrorJs;
 	var myCodeMirrorQueryJs;
 	
+	function addListenerToUsersSearch(){
+		$('#users').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsers(event.target.value);
+			}
+		})
+		
+	}
+	
+	function searchUsers(value){
+		var apiUsersURL = [[@{/api/users/username/like/}]]
+		fetch(apiUsersURL+value)
+		.then(r => r.json())
+		.then(r =>{
+			$('#users').empty();
+			$('#users').append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
+			$('#users').selectpicker('refresh')
+			addListenerToUsersSearch()
+		})
+	}
 
     function getQueryExecutedFragment() {
 
@@ -1981,8 +2058,8 @@
 				  checkboxInput.attr('type', 'radio');
 				  $('#TTL').removeClass("hide");
 				  $('#TTLTitle').removeClass("hide");
-				   $('#TTL').prop('checked', false);
-				   ("td.occult.ordering-input.hide.text-center").each(function() {
+				  $('#TTL').prop('checked', false);
+				  $("td.occult.ordering-input.hide.text-center").each(function() {
    						 $(this).find("input").val("");
 					});
 			}else{

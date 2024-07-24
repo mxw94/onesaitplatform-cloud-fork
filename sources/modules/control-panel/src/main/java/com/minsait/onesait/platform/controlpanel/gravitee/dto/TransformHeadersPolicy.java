@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -43,12 +43,13 @@ public class TransformHeadersPolicy {
 		return mapper.valueToTree(this);
 	}
 
-	public static JsonNode getTHV3() {
+	public static FlowPolicy getTHV3() {
 		try {
-			return new ObjectMapper().readValue(TRANSFORM_HEADERS_V3, JsonNode.class);
+			return new ObjectMapper().readValue(TRANSFORM_HEADERS_V3, FlowPolicy.class);
 		} catch (final JsonProcessingException e) {
 			log.error("Transform headers v3 error", e);
-			return new ObjectMapper().createObjectNode();
+			return new FlowPolicy();
 		}
 	}
+
 }

@@ -1,0 +1,2082 @@
+{
+	"info": {
+		"_postman_id": "0af4f890-654e-4fc4-8596-49086c714099",
+		"name": "Entities",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "2745146"
+	},
+	"item": [
+		{
+			"name": "StepbyStep",
+			"item": [
+				{
+					"name": "POST/Create Entity Step by Step",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"identification\": \"entity_sbs_postman\",\r\n  \"jsonSchema\": \"{\\\"$schema\\\":\\\"http://json-schema.org/draft-07/schema#\\\",\\\"title\\\":\\\"entity_sbs_postman\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"entity_sbs_postman\\\"],\\\"properties\\\":{\\\"entity_sbs_postman\\\":{\\\"type\\\":\\\"string\\\",\\\"$ref\\\":\\\"#/datos\\\"}},\\\"datos\\\":{\\\"description\\\":\\\"Properties for DataModel entity_sbs_postman\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"measure\\\",\\\"value\\\",\\\"units\\\",\\\"time\\\"],\\\"properties\\\":{\\\"measure\\\":{\\\"type\\\":\\\"string\\\"},\\\"value\\\":{\\\"type\\\":\\\"number\\\"},\\\"units\\\":{\\\"type\\\":\\\"string\\\"},\\\"time\\\":{\\\"type\\\":\\\"string\\\",\\\"format\\\":\\\"date-time\\\"}}},\\\"description\\\":\\\"description\\\",\\\"entitydclass\\\":[],\\\"additionalProperties\\\":true}\",\r\n  \"template\": \"EmptyBase\",\r\n  \"templateCategory\": \"GENERAL\",\r\n  \"active\": true,\r\n  \"rtdbClean\": false,\r\n  \"rtdbCleanLapse\": \"NEVER\",\r\n  \"rtdbToHdb\": false,\r\n  \"description\": \"description\",\r\n  \"metainf\": \"entity_sbs_postman,test\",\r\n  \"rtdbDatasource\": \"MONGO\",\r\n  \"allowsCypherFields\": false,\r\n  \"allowsCreateTopic\": false,\r\n  \"allowsCreateNotificationTopic\": false,\r\n  \"allowsNotificationBpm\": false,\r\n  \"owner\": \"administrator\",\r\n  \"createdAt\": \"2023-11-23 16:50:11.676\",\r\n  \"updatedAt\": \"2023-11-23 16:50:11.676\",\r\n  \"public\": false\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PUT/Update Entity Step by Step",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"identification\": \"entity_sbs_postman\",\r\n  \"jsonSchema\": \"{\\\"$schema\\\":\\\"http://json-schema.org/draft-07/schema#\\\",\\\"title\\\":\\\"entity_sbs_postman\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"entity_sbs_postman\\\"],\\\"properties\\\":{\\\"entity_sbs_postman\\\":{\\\"type\\\":\\\"string\\\",\\\"$ref\\\":\\\"#/datos\\\"}},\\\"datos\\\":{\\\"description\\\":\\\"Properties for DataModel entity_sbs_postman\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"measure\\\",\\\"value\\\",\\\"units\\\",\\\"time\\\"],\\\"properties\\\":{\\\"measure\\\":{\\\"type\\\":\\\"string\\\"},\\\"value\\\":{\\\"type\\\":\\\"number\\\"},\\\"units\\\":{\\\"type\\\":\\\"string\\\"},\\\"time\\\":{\\\"type\\\":\\\"string\\\",\\\"format\\\":\\\"date-time\\\"}}},\\\"description\\\":\\\"description\\\",\\\"entitydclass\\\":[],\\\"additionalProperties\\\":true}\",\r\n  \"template\": \"EmptyBase\",\r\n  \"templateCategory\": \"GENERAL\",\r\n  \"active\": true,\r\n  \"rtdbClean\": false,\r\n  \"rtdbCleanLapse\": \"NEVER\",\r\n  \"rtdbToHdb\": false,\r\n  \"description\": \"description modified\",\r\n  \"metainf\": \"entity_sbs_postman,test\",\r\n  \"rtdbDatasource\": \"MONGO\",\r\n  \"allowsCypherFields\": false,\r\n  \"allowsCreateTopic\": false,\r\n  \"allowsCreateNotificationTopic\": false,\r\n  \"allowsNotificationBpm\": false,\r\n  \"owner\": \"administrator\",\r\n  \"createdAt\": \"2023-11-23 16:50:11.676\",\r\n  \"updatedAt\": \"2023-11-23 16:50:11.676\",\r\n  \"public\": false\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity Step by Step by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/identification/entity_sbs_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"identification",
+								"entity_sbs_postman"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Export Entity Step by Step by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/export/entity_sbs_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"export",
+								"entity_sbs_postman"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity Step by Step Statistics by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_sbs_postman/statistics",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_sbs_postman",
+								"statistics"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST/Clone Entity Step by Step",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/clone/entity_sbs_postman?newIdentification=entity_sbs_postman_clone",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"clone",
+								"entity_sbs_postman"
+							],
+							"query": [
+								{
+									"key": "newIdentification",
+									"value": "entity_sbs_postman_clone"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Entity Step by Step Cloned by Identification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_sbs_postman_clone",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_sbs_postman_clone"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity Step by Step Authorizations by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_sbs_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_sbs_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST/Create Authorization for Entity Step by Step",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userId\": \"developer\",\r\n  \"typeName\": \"ALL\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_sbs_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_sbs_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity Step by Step Authorizations by Identification for insert check",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_sbs_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_sbs_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Authorization for Entity Step by Step",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userId\": \"developer\",\r\n  \"typeName\": \"ALL\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_sbs_postman/authorizations/developer",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_sbs_postman",
+								"authorizations",
+								"developer"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity Step by Step Authorizations by Identification for delete check",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_sbs_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_sbs_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Entity Step by Step by Identification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_sbs_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_sbs_postman"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "TimeSeries Mongo",
+			"item": [
+				{
+					"name": "POST/Create Entity Timeseries",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n\t\"type\": \"OntologyTimeSeriesDTO\",\r\n\t\"createdAt\": \"2023-11-23 17:29:24.818\",\r\n\t\"updatedAt\": \"2023-11-23 17:29:24.818\",\r\n\t\"identification\": \"entity_ts_postman\",\r\n\t\"userId\": \"administrator\",\r\n\t\"active\": true,\r\n\t\"allowsCreateTopic\": false,\r\n\t\"allowsCreateNotificationTopic\": false,\r\n\t\"allowsCypherFields\": false,\r\n    \"allowsNotificationBpm\": false,\r\n\t\"contextDataEnabled\": true,\r\n\t\"dataModelVersion\": null,\r\n\t\"description\": \"Description\",\r\n\t\"jsonSchema\": \"{ \\\"$schema\\\": \\\"http://json-schema.org/draft-07/schema#\\\", \\\"title\\\": \\\"entity_ts_postman\\\", \\\"type\\\": \\\"object\\\", \\\"required\\\": [\\\"TimeSerie\\\"], \\\"properties\\\": {\\\"TimeSerie\\\": { \\\"type\\\": \\\"string\\\", \\\"$ref\\\": \\\"#/datos\\\"} },\\\"datos\\\": { \\\"description\\\": \\\"Properties for DataModel TimeSerie\\\", \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"timestamp\\\": { \\\"type\\\": \\\"object\\\", \\\"required\\\": [ \\\"$date\\\" ], \\\"properties\\\": { \\\"$date\\\": { \\\"type\\\": \\\"string\\\", \\\"format\\\": \\\"date-time\\\" } } },\\\"tag1\\\" : { \\\"type\\\": \\\"integer\\\"},\\\"field1\\\" : { \\\"type\\\": \\\"string\\\"}}, \\\"required\\\": [ \\\"timestamp\\\", \\\"tag1\\\"] }, \\\"description\\\": \\\"Description\\\",\\\"additionalProperties\\\": true}\",\r\n\t\"metainf\": \"entity_ts_postman,testing\",\r\n\t\"ontologyClass\": null,\r\n\t\"rtdbClean\": false,\r\n\t\"rtdbCleanLapse\": \"NEVER\",\r\n\t\"rtdbDatasource\": \"MONGO\",\r\n\t\"rtdbToHdb\": false,\r\n\t\"rtdbToHdbStorage\": \"MONGO_GRIDFS\",\r\n\t\"topic\": null,\r\n\t\"xmlDiagram\": null,\r\n\t\"authorizations\": [],\r\n\t\"dataModel\": {\r\n\t\t\"user\": \"administrator\",\r\n\t\t\"jsonSchema\": \"{\\\"$schema\\\":\\\"http://json-schema.org/draft-07/schema#\\\",\\\"title\\\":\\\"TimeSerie\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"TimeSerie\\\"],\\\"properties\\\":{\\\"TimeSerie\\\":{\\\"type\\\":\\\"string\\\",\\\"$ref\\\":\\\"#/datos\\\"}},\\\"datos\\\":{\\\"description\\\":\\\"Properties for DataModel TimeSerie\\\",\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"timestamp\\\":{\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"$date\\\"],\\\"properties\\\":{\\\"$date\\\":{\\\"type\\\":\\\"string\\\",\\\"format\\\":\\\"date-time\\\"}}}},\\\"required\\\":[\\\"timestamp\\\"]},\\\"description\\\":\\\"Ontology for TimeSerie\\\",\\\"additionalProperties\\\":true}\",\r\n\t\t\"name\": \"TimeSerie\",\r\n\t\t\"type\": \"IOT\",\r\n\t\t\"description\": \"Ontology for TimeSerie\",\r\n\t\t\"labels\": \"iot\"\r\n\t},\r\n\t\"dataModelIdentification\": \"TimeSerie\",\r\n\t\"windows\": [\r\n\t\t{\r\n\t\t\t\"aggregationFunction\": \"LAST\",\r\n\t\t\t\"bdh\": false,\r\n\t\t\t\"frecuency\": 10,\r\n\t\t\t\"frecuencyUnit\": \"MINUTES\",\r\n\t\t\t\"retentionBefore\": 0,\r\n\t\t\t\"retentionUnit\": null,\r\n\t\t\t\"windowType\": \"HOURS\",\r\n\t\t\t\"ontologTimeSeriesId\": null\r\n\t\t}\r\n\t],\r\n\t\"properties\": [\r\n\t\t{\r\n\t\t\t\"propertyDataType\": \"INTEGER\",\r\n\t\t\t\"propertyName\": \"tag1\",\r\n\t\t\t\"propertyType\": \"TAG\",\r\n\t\t\t\"ontologTimeSeriesId\": null\r\n\t\t},\r\n\t\t{\r\n\t\t\t\"propertyDataType\": \"STRING\",\r\n\t\t\t\"propertyName\": \"field1\",\r\n\t\t\t\"propertyType\": \"SERIE_FIELD\",\r\n\t\t\t\"ontologTimeSeriesId\": null\r\n\t\t}\r\n\t],\r\n\t\"public\": false\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/timeseries",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"timeseries"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PUT/Update Entity Timeseries",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"type\": \"OntologyTimeSeriesDTO\",\r\n    \"createdAt\": \"2023-11-23 17:32:11.991\",\r\n    \"updatedAt\": \"2023-11-23 17:32:11.991\",\r\n    \"identification\": \"entity_ts_postman\",\r\n    \"userId\": \"administrator\",\r\n    \"active\": true,\r\n    \"allowsCreateTopic\": false,\r\n    \"allowsCreateNotificationTopic\": false,\r\n    \"allowsCypherFields\": false,\r\n    \"allowsNotificationBpm\": false,\r\n    \"contextDataEnabled\": true,\r\n    \"dataModelVersion\": null,\r\n    \"description\": \"Description modification\",\r\n    \"jsonSchema\": \"{ \\\"$schema\\\": \\\"http://json-schema.org/draft-07/schema#\\\", \\\"title\\\": \\\"entity_ts_postman\\\", \\\"type\\\": \\\"object\\\", \\\"required\\\": [\\\"TimeSerie\\\"], \\\"properties\\\": {\\\"TimeSerie\\\": { \\\"type\\\": \\\"string\\\", \\\"$ref\\\": \\\"#/datos\\\"} },\\\"datos\\\": { \\\"description\\\": \\\"Properties for DataModel TimeSerie\\\", \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"timestamp\\\": { \\\"type\\\": \\\"object\\\", \\\"required\\\": [ \\\"$date\\\" ], \\\"properties\\\": { \\\"$date\\\": { \\\"type\\\": \\\"string\\\", \\\"format\\\": \\\"date-time\\\" } } },\\\"tag1\\\" : { \\\"type\\\": \\\"integer\\\"},\\\"field1\\\" : { \\\"type\\\": \\\"string\\\"}}, \\\"required\\\": [ \\\"timestamp\\\", \\\"tag1\\\"] }, \\\"description\\\": \\\"Description\\\",\\\"additionalProperties\\\": true}\",\r\n    \"metainf\": \"entity_ts_postman,testing\",\r\n    \"ontologyClass\": null,\r\n    \"rtdbClean\": false,\r\n    \"rtdbCleanLapse\": \"NEVER\",\r\n    \"rtdbDatasource\": \"MONGO\",\r\n    \"rtdbToHdb\": false,\r\n    \"rtdbToHdbStorage\": \"MONGO_GRIDFS\",\r\n    \"topic\": null,\r\n    \"xmlDiagram\": null,\r\n    \"authorizations\": [],\r\n    \"dataModel\": {\r\n        \"user\": \"administrator\",\r\n        \"jsonSchema\": \"{\\\"$schema\\\":\\\"http://json-schema.org/draft-07/schema#\\\",\\\"title\\\":\\\"TimeSerie\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"TimeSerie\\\"],\\\"properties\\\":{\\\"TimeSerie\\\":{\\\"type\\\":\\\"string\\\",\\\"$ref\\\":\\\"#/datos\\\"}},\\\"datos\\\":{\\\"description\\\":\\\"Properties for DataModel TimeSerie\\\",\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"timestamp\\\":{\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"$date\\\"],\\\"properties\\\":{\\\"$date\\\":{\\\"type\\\":\\\"string\\\",\\\"format\\\":\\\"date-time\\\"}}}},\\\"required\\\":[\\\"timestamp\\\"]},\\\"description\\\":\\\"Ontology for TimeSerie\\\",\\\"additionalProperties\\\":true}\",\r\n        \"name\": \"TimeSerie\",\r\n        \"type\": \"IOT\",\r\n        \"description\": \"Ontology for TimeSerie\",\r\n        \"labels\": \"iot\"\r\n    },\r\n    \"dataModelIdentification\": \"TimeSerie\",\r\n    \"windows\": [\r\n        {\r\n            \"aggregationFunction\": \"LAST\",\r\n            \"bdh\": false,\r\n            \"frecuency\": 10,\r\n            \"frecuencyUnit\": \"MINUTES\",\r\n            \"retentionBefore\": 0,\r\n            \"retentionUnit\": null,\r\n            \"windowType\": \"HOURS\",\r\n            \"ontologTimeSeriesId\": null\r\n        }\r\n    ],\r\n    \"properties\": [\r\n        {\r\n            \"propertyDataType\": \"STRING\",\r\n            \"propertyName\": \"field1\",\r\n            \"propertyType\": \"SERIE_FIELD\",\r\n            \"ontologTimeSeriesId\": null\r\n        },\r\n        {\r\n            \"propertyDataType\": \"INTEGER\",\r\n            \"propertyName\": \"tag1\",\r\n            \"propertyType\": \"TAG\",\r\n            \"ontologTimeSeriesId\": null\r\n        }\r\n    ],\r\n    \"public\": false\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/timeseries",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"timeseries"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/identification/entity_ts_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"identification",
+								"entity_ts_postman"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Export Entity TimeSeries by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/export/entity_ts_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"export",
+								"entity_ts_postman"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries Statistics by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_ts_postman/statistics",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_ts_postman",
+								"statistics"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST/Clone Entity TimeSeries",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/clone/entity_ts_postman?newIdentification=entity_ts_postman_clone",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"clone",
+								"entity_ts_postman"
+							],
+							"query": [
+								{
+									"key": "newIdentification",
+									"value": "entity_ts_postman_clone"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Entity TimeSeries Cloned by Identification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_ts_postman_clone",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_ts_postman_clone"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries Authorizations by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_ts_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_ts_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST/Create Authorization for Entity TimeSeries",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userId\": \"developer\",\r\n  \"typeName\": \"ALL\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_ts_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_ts_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries Authorizations by Identification for insert check",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_ts_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_ts_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Authorization for Entity TimeSeries",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userId\": \"developer\",\r\n  \"typeName\": \"ALL\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_ts_postman/authorizations/developer",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_ts_postman",
+								"authorizations",
+								"developer"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries Authorizations by Identification for delete check",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_ts_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_ts_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Entity TimeSeries by Identification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_ts_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_ts_postman"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "TimeSeries TimeScale",
+			"item": [
+				{
+					"name": "POST/Create Entity Timeseries (ERROR)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n\t\"type\": \"OntologyTimeSeriesDTO\",\r\n\t\"createdAt\": \"2022-12-20 08:38:26.231\",\r\n\t\"updatedAt\": \"2023-02-24 08:30:15.303\",\r\n\t\"identification\": \"entity_ts_timescale_postman\",\r\n\t\"userId\": \"administrator\",\r\n\t\"active\": true,\r\n\t\"allowsCreateTopic\": false,\r\n\t\"allowsCreateNotificationTopic\": false,\r\n\t\"allowsCypherFields\": false,\r\n    \"allowsNotificationBpm\": false,\r\n\t\"contextDataEnabled\": true,\r\n\t\"dataModelVersion\": null,\r\n\t\"description\": \"entity Timeseries Timescale\",\r\n\t\"jsonSchema\": \"{ \\\"$schema\\\": \\\"http://json-schema.org/draft-07/schema#\\\", \\\"title\\\": \\\"timescaleTest2\\\", \\\"type\\\": \\\"object\\\", \\\"required\\\": [\\\"TimeSerie\\\"], \\\"properties\\\": {\\\"TimeSerie\\\": { \\\"type\\\": \\\"string\\\", \\\"$ref\\\": \\\"#/datos\\\"} },\\\"datos\\\": { \\\"description\\\": \\\"Properties for DataModel TimeSerie\\\", \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"timestamp\\\": { \\\"type\\\": \\\"object\\\", \\\"required\\\": [ \\\"$date\\\" ], \\\"properties\\\": { \\\"$date\\\": { \\\"type\\\": \\\"string\\\", \\\"format\\\": \\\"date-time\\\" } } },\\\"Clave1\\\" : { \\\"type\\\": \\\"string\\\"},\\\"magnitud1\\\" : { \\\"type\\\": \\\"number\\\"},\\\"ac\\\" : { \\\"type\\\": \\\"number\\\"},\\\"pw\\\" : { \\\"type\\\": \\\"number\\\"}}, \\\"required\\\": [ \\\"timestamp\\\", \\\"Clave1\\\"] }, \\\"description\\\": \\\"asdfasdfasddf\\\",\\\"additionalProperties\\\": true}\",\r\n\t\"metainf\": \"asdfasdf\",\r\n\t\"ontologyClass\": null,\r\n\t\"rtdbClean\": false,\r\n\t\"rtdbCleanLapse\": \"NEVER\",\r\n\t\"rtdbDatasource\": \"TIMESCALE\",\r\n\t\"rtdbToHdb\": false,\r\n\t\"rtdbToHdbStorage\": \"MONGO_GRIDFS\",\r\n\t\"topic\": null,\r\n\t\"xmlDiagram\": null,\r\n\t\"authorizations\": [],\r\n\t\"dataModel\": {\r\n\t\t\"user\": \"administrator\",\r\n\t\t\"jsonSchema\": \"{\\\"$schema\\\":\\\"http://json-schema.org/draft-07/schema#\\\",\\\"title\\\":\\\"TimeSerie\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"TimeSerie\\\"],\\\"properties\\\":{\\\"TimeSerie\\\":{\\\"type\\\":\\\"string\\\",\\\"$ref\\\":\\\"#/datos\\\"}},\\\"datos\\\":{\\\"description\\\":\\\"Properties for DataModel TimeSerie\\\",\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"timestamp\\\":{\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"$date\\\"],\\\"properties\\\":{\\\"$date\\\":{\\\"type\\\":\\\"string\\\",\\\"format\\\":\\\"date-time\\\"}}}},\\\"required\\\":[\\\"timestamp\\\"]},\\\"description\\\":\\\"Ontology for TimeSerie\\\",\\\"additionalProperties\\\":true}\",\r\n\t\t\"name\": \"TimeSerie\",\r\n\t\t\"type\": \"IOT\",\r\n\t\t\"description\": \"Ontology for TimeSerie\",\r\n\t\t\"labels\": \"iot\"\r\n\t},\r\n\t\"dataModelIdentification\": \"TimeSerie\",\r\n\t\"windows\": [],\r\n\t\"properties\": [\r\n\t\t{\r\n\t\t\t\"propertyDataType\": \"NUMBER\",\r\n\t\t\t\"propertyName\": \"ac\",\r\n\t\t\t\"propertyType\": \"SERIE_FIELD\",\r\n\t\t\t\"ontologTimeSeriesId\": null\r\n\t\t},\r\n\t\t{\r\n\t\t\t\"propertyDataType\": \"NUMBER\",\r\n\t\t\t\"propertyName\": \"pw\",\r\n\t\t\t\"propertyType\": \"SERIE_FIELD\",\r\n\t\t\t\"ontologTimeSeriesId\": null\r\n\t\t},\r\n\t\t{\r\n\t\t\t\"propertyDataType\": \"NUMBER\",\r\n\t\t\t\"propertyName\": \"magnitud1\",\r\n\t\t\t\"propertyType\": \"SERIE_FIELD\",\r\n\t\t\t\"ontologTimeSeriesId\": null\r\n\t\t},\r\n\t\t{\r\n\t\t\t\"propertyDataType\": \"STRING\",\r\n\t\t\t\"propertyName\": \"Clave1\",\r\n\t\t\t\"propertyType\": \"TAG\",\r\n\t\t\t\"ontologTimeSeriesId\": null\r\n\t\t}\r\n\t],\r\n\t\"public\": false,\r\n\r\n\r\n\r\n\r\n\r\n\r\n{\"chunk_interval\": \"7\",\"chunk_interval_unit\": \"DAYS\",\"compression_active\": \"f\",\"compression_after\": \"0\",\"compression_query\": \"\",\"compression_unit\": \"DAYS\",\"frecuency\": \"0\",\"frecuency_unit\": \"NONE\",\"hypertable_query\": \"SELECT create_hypertable(\r\n'timescaleTest2',\r\n'timestamp',\r\n-- partitioning_column => 'tag1',\r\n-- number_partitions => 3,\r\nchunk_time_interval => INTERVAL '7 days'\r\n);\",\"retention_active\": \"f\",\"retention_before\": \"null\",\"retention_unit\": \"DAYS\",\"ontology_timeseries_id\": \"cc3ce79f-0523-40cf-9b23-bdd462ea9682\"}\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/timeseries",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"timeseries"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PUT/Update Entity Timeseries (PENDIENTE ERROR)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"type\": \"OntologyTimeSeriesDTO\",\r\n    \"createdAt\": \"2023-11-23 17:32:11.991\",\r\n    \"updatedAt\": \"2023-11-23 17:32:11.991\",\r\n    \"identification\": \"entity_tstimescale_postman\",\r\n    \"userId\": \"administrator\",\r\n    \"active\": true,\r\n    \"allowsCreateTopic\": false,\r\n    \"allowsCreateNotificationTopic\": false,\r\n    \"allowsCypherFields\": false,\r\n    \"allowsNotificationBpm\": false,\r\n    \"contextDataEnabled\": true,\r\n    \"dataModelVersion\": null,\r\n    \"description\": \"Description modification\",\r\n    \"jsonSchema\": \"{ \\\"$schema\\\": \\\"http://json-schema.org/draft-07/schema#\\\", \\\"title\\\": \\\"entity_tstimescale_postman3\\\", \\\"type\\\": \\\"object\\\", \\\"required\\\": [\\\"TimeSerie\\\"], \\\"properties\\\": {\\\"TimeSerie\\\": { \\\"type\\\": \\\"string\\\", \\\"$ref\\\": \\\"#/datos\\\"} },\\\"datos\\\": { \\\"description\\\": \\\"Properties for DataModel TimeSerie\\\", \\\"type\\\": \\\"object\\\", \\\"properties\\\": { \\\"timestamp\\\": { \\\"type\\\": \\\"object\\\", \\\"required\\\": [ \\\"$date\\\" ], \\\"properties\\\": { \\\"$date\\\": { \\\"type\\\": \\\"string\\\", \\\"format\\\": \\\"date-time\\\" } } },\\\"tag1\\\" : { \\\"type\\\": \\\"integer\\\"},\\\"field1\\\" : { \\\"type\\\": \\\"string\\\"}}, \\\"required\\\": [ \\\"timestamp\\\", \\\"tag1\\\"] }, \\\"description\\\": \\\"Description\\\",\\\"additionalProperties\\\": true}\",\r\n    \"metainf\": \"entity_tstimescale_postman3,testing\",\r\n    \"ontologyClass\": null,\r\n    \"rtdbClean\": false,\r\n    \"rtdbCleanLapse\": \"NEVER\",\r\n    \"rtdbDatasource\": \"MONGO\",\r\n    \"rtdbToHdb\": false,\r\n    \"rtdbToHdbStorage\": \"MONGO_GRIDFS\",\r\n    \"topic\": null,\r\n    \"xmlDiagram\": null,\r\n    \"authorizations\": [],\r\n    \"dataModel\": {\r\n        \"user\": \"administrator\",\r\n        \"jsonSchema\": \"{\\\"$schema\\\":\\\"http://json-schema.org/draft-07/schema#\\\",\\\"title\\\":\\\"TimeSerie\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"TimeSerie\\\"],\\\"properties\\\":{\\\"TimeSerie\\\":{\\\"type\\\":\\\"string\\\",\\\"$ref\\\":\\\"#/datos\\\"}},\\\"datos\\\":{\\\"description\\\":\\\"Properties for DataModel TimeSerie\\\",\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"timestamp\\\":{\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"$date\\\"],\\\"properties\\\":{\\\"$date\\\":{\\\"type\\\":\\\"string\\\",\\\"format\\\":\\\"date-time\\\"}}}},\\\"required\\\":[\\\"timestamp\\\"]},\\\"description\\\":\\\"Ontology for TimeSerie\\\",\\\"additionalProperties\\\":true}\",\r\n        \"name\": \"TimeSerie\",\r\n        \"type\": \"IOT\",\r\n        \"description\": \"Ontology for TimeSerie\",\r\n        \"labels\": \"iot\"\r\n    },\r\n    \"dataModelIdentification\": \"TimeSerie\",\r\n    \"windows\": [\r\n        {\r\n            \"aggregationFunction\": \"LAST\",\r\n            \"bdh\": false,\r\n            \"frecuency\": 10,\r\n            \"frecuencyUnit\": \"MINUTES\",\r\n            \"retentionBefore\": 0,\r\n            \"retentionUnit\": null,\r\n            \"windowType\": \"HOURS\",\r\n            \"ontologTimeSeriesId\": null\r\n        }\r\n    ],\r\n    \"properties\": [\r\n        {\r\n            \"propertyDataType\": \"STRING\",\r\n            \"propertyName\": \"field1\",\r\n            \"propertyType\": \"SERIE_FIELD\",\r\n            \"ontologTimeSeriesId\": null\r\n        },\r\n        {\r\n            \"propertyDataType\": \"INTEGER\",\r\n            \"propertyName\": \"tag1\",\r\n            \"propertyType\": \"TAG\",\r\n            \"ontologTimeSeriesId\": null\r\n        }\r\n    ],\r\n    \"public\": false\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/timeseries",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"timeseries"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries TimeScale by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/identification/entity_tstimescale_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"identification",
+								"entity_tstimescale_postman"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Export Entity TimeSeries TimeScale by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/export/entity_tstimescale_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"export",
+								"entity_tstimescale_postman"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries TimeScale Statistics by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_tstimescale_postman/statistics",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_tstimescale_postman",
+								"statistics"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST/Clone Entity TimeSeries TimeScale",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/clone/entity_tstimescale_postman?newIdentification=entity_ts_postman_clone",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"clone",
+								"entity_tstimescale_postman"
+							],
+							"query": [
+								{
+									"key": "newIdentification",
+									"value": "entity_ts_postman_clone"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Entity TimeSeries TimeScale Cloned by Identification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_ts_postman_clone",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_ts_postman_clone"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries TimeScale Authorizations by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_tstimescale_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_tstimescale_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST/Create Authorization for Entity TimeSeries TimeScale",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userId\": \"developer\",\r\n  \"typeName\": \"ALL\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_tstimescale_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_tstimescale_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries TimeScale Authorizations by Identification for insert check",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_tstimescale_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_tstimescale_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Authorization for Entity TimeSeries TimeScale",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userId\": \"developer\",\r\n  \"typeName\": \"ALL\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_tstimescale_postman/authorizations/developer",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_tstimescale_postman",
+								"authorizations",
+								"developer"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity TimeSeries TimeScale Authorizations by Identification for delete check",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_tstimescale_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_tstimescale_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Entity TimeSeries by Identification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_tstimescale_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_tstimescale_postman"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "KPI",
+			"item": [
+				{
+					"name": "POST/Create Entity KPI",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n\t\"type\": \"OntologyKpiDTO\",\r\n\t\"createdAt\": \"2023-11-29 13:18:54.186\",\r\n\t\"updatedAt\": \"2023-11-29 13:18:54.186\",\r\n\t\"identification\": \"entity_kpi_postman\",\r\n\t\"userId\": \"administrator\",\r\n\t\"active\": true,\r\n\t\"allowsCreateTopic\": false,\r\n\t\"allowsCreateNotificationTopic\": false,\r\n\t\"allowsCypherFields\": false,\r\n    \"allowsNotificationBpm\": false,\r\n\t\"contextDataEnabled\": true,\r\n\t\"dataModelVersion\": null,\r\n\t\"description\": \"entity_kpi_postman Test\",\r\n\t\"jsonSchema\": \"{\\\"properties\\\":{\\\"Helsinki\\\":{\\\"properties\\\":{\\\"year\\\":{\\\"type\\\":\\\"number\\\"},\\\"population\\\":{\\\"type\\\":\\\"number\\\"},\\\"population_women\\\":{\\\"type\\\":\\\"number\\\"},\\\"population_men\\\":{\\\"type\\\":\\\"number\\\"}},\\\"type\\\":\\\"object\\\"}},\\\"type\\\":\\\"object\\\",\\\"description\\\":\\\"Info entity_kpi_postman\\\",\\\"$schema\\\":\\\"http://json-schema.org/draft-04/schema#\\\",\\\"title\\\":\\\"entity_kpi_postman\\\",\\\"additionalProperties\\\":true}\",\r\n\t\"metainf\": \"entity_kpi_postman\",\r\n\t\"ontologyClass\": null,\r\n\t\"rtdbClean\": false,\r\n\t\"rtdbCleanLapse\": \"NEVER\",\r\n\t\"rtdbDatasource\": \"MONGO\",\r\n\t\"rtdbToHdb\": false,\r\n\t\"rtdbToHdbStorage\": null,\r\n\t\"topic\": null,\r\n\t\"xmlDiagram\": null,\r\n\t\"authorizations\": [],\r\n\t\"dataModel\": {\r\n\t\t\"user\": \"administrator\",\r\n\t\t\"jsonSchema\": \"{\\\"$schema\\\":\\\"http://json-schema.org/draft-07/schema#\\\",\\\"title\\\":\\\"DataModel EmptyBase Schema\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"EmptyBase\\\"],\\\"properties\\\":{\\\"EmptyBase\\\":{\\\"type\\\":\\\"string\\\",\\\"$ref\\\":\\\"#/datos\\\"}},\\\"datos\\\":{\\\"description\\\":\\\"Properties for DataModel EmptyBase\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[],\\\"properties\\\":{}}}\",\r\n\t\t\"name\": \"EmptyBase\",\r\n\t\t\"type\": \"GENERAL\",\r\n\t\t\"description\": \"Base DataModel\",\r\n\t\t\"labels\": \"General,IoT\"\r\n\t},\r\n\t\"dataModelIdentification\": \"EmptyBase\",\r\n\t\"kpi\": {\r\n\t\t\"cron\": \"0/10 * * 1/1 * ? *\",\r\n\t\t\"dateFrom\": \"28-11-2023 00:00:00\",\r\n\t\t\"dateTo\": \"01-12-2023 00:00:00\",\r\n\t\t\"jobName\": \"Ontology KPI-OKPI-20231129131854346\",\r\n\t\t\"postProcess\": \"\",\r\n\t\t\"query\": \"select Helsinki from HelsinkiPopulation limit 1\"\r\n\t},\r\n\t\"public\": false\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/kpi",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"kpi"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "PUT/Update Entity KPI (ERROR NO MODIFICA FECHAS ACTIVACION)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n\t\"type\": \"OntologyKpiDTO\",\r\n\t\"createdAt\": \"2023-11-29 13:18:54.186\",\r\n\t\"updatedAt\": \"2023-11-29 13:18:54.186\",\r\n\t\"identification\": \"entity_kpi_postman\",\r\n\t\"userId\": \"administrator\",\r\n\t\"active\": true,\r\n\t\"allowsCreateTopic\": false,\r\n\t\"allowsCreateNotificationTopic\": false,\r\n\t\"allowsCypherFields\": false,\r\n    \"allowsNotificationBpm\": false,\r\n\t\"contextDataEnabled\": true,\r\n\t\"dataModelVersion\": null,\r\n\t\"description\": \"entity_kpi_postman Test Mod\",\r\n\t\"jsonSchema\": \"{\\\"properties\\\":{\\\"Helsinki\\\":{\\\"properties\\\":{\\\"year\\\":{\\\"type\\\":\\\"number\\\"},\\\"population\\\":{\\\"type\\\":\\\"number\\\"},\\\"population_women\\\":{\\\"type\\\":\\\"number\\\"},\\\"population_men\\\":{\\\"type\\\":\\\"number\\\"}},\\\"type\\\":\\\"object\\\"}},\\\"type\\\":\\\"object\\\",\\\"description\\\":\\\"Info entity_kpi_postman\\\",\\\"$schema\\\":\\\"http://json-schema.org/draft-04/schema#\\\",\\\"title\\\":\\\"entity_kpi_postman\\\",\\\"additionalProperties\\\":true}\",\r\n\t\"metainf\": \"entity_kpi_postman\",\r\n\t\"ontologyClass\": null,\r\n\t\"rtdbClean\": false,\r\n\t\"rtdbCleanLapse\": \"NEVER\",\r\n\t\"rtdbDatasource\": \"MONGO\",\r\n\t\"rtdbToHdb\": false,\r\n\t\"rtdbToHdbStorage\": null,\r\n\t\"topic\": null,\r\n\t\"xmlDiagram\": null,\r\n\t\"authorizations\": [],\r\n\t\"dataModel\": {\r\n\t\t\"user\": \"administrator\",\r\n\t\t\"jsonSchema\": \"{\\\"$schema\\\":\\\"http://json-schema.org/draft-07/schema#\\\",\\\"title\\\":\\\"DataModel EmptyBase Schema\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[\\\"EmptyBase\\\"],\\\"properties\\\":{\\\"EmptyBase\\\":{\\\"type\\\":\\\"string\\\",\\\"$ref\\\":\\\"#/datos\\\"}},\\\"datos\\\":{\\\"description\\\":\\\"Properties for DataModel EmptyBase\\\",\\\"type\\\":\\\"object\\\",\\\"required\\\":[],\\\"properties\\\":{}}}\",\r\n\t\t\"name\": \"EmptyBase\",\r\n\t\t\"type\": \"GENERAL\",\r\n\t\t\"description\": \"Base DataModel\",\r\n\t\t\"labels\": \"General,IoT\"\r\n\t},\r\n\t\"dataModelIdentification\": \"EmptyBase\",\r\n\t\"kpi\": {\r\n\t\t\"cron\": \"0/10 * * 1/1 * ? *\",\r\n\t\t\"dateFrom\": \"27-11-2023 00:00:00\",\r\n\t\t\"dateTo\": \"01-12-2023 00:00:00\",\r\n\t\t\"jobName\": \"Ontology KPI-OKPI-20231129131854346\",\r\n\t\t\"postProcess\": \"\",\r\n\t\t\"query\": \"select Helsinki from HelsinkiPopulation limit 1\"\r\n\t},\r\n\t\"public\": false\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/kpi",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"kpi"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity KPI by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/identification/entity_kpi_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"identification",
+								"entity_kpi_postman"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity KPI by Identification (complete)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/kpi/entity_kpi_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"kpi",
+								"entity_kpi_postman"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Export Entity KPI by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/export/entity_kpi_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"export",
+								"entity_kpi_postman"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity KPI Statistics by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman/statistics",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman",
+								"statistics"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST/Clone Entity KPI",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/clone/entity_kpi_postman?newIdentification=entity_kpi_postman_clone",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"clone",
+								"entity_kpi_postman"
+							],
+							"query": [
+								{
+									"key": "newIdentification",
+									"value": "entity_kpi_postman_clone"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Entity KPI Cloned by Identification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman_clone",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman_clone"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity KPI Authorizations by Identification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "POST/Create Authorization for Entity KPI",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userId\": \"developer\",\r\n  \"typeName\": \"ALL\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity KPI Authorizations by Identification for insert check",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Authorization for Entity KPI",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userId\": \"developer\",\r\n  \"typeName\": \"ALL\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman/authorizations/developer",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman",
+								"authorizations",
+								"developer"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Get Entity KPI Authorizations by Identification for delete check",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman/authorizations",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman",
+								"authorizations"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Execute KPI",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman/executeKPI",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman",
+								"executeKPI"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GET/Execute KPI with parameters",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman/executeKPI",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman",
+								"executeKPI"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "DELETE/Delete Entity KPI by Identification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-OP-APIKey",
+								"value": "{{X-OP-APIKey}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "*/*",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/entity_kpi_postman",
+							"host": [
+								"{{ENVIRONMENT}}"
+							],
+							"path": [
+								"controlpanel",
+								"api",
+								"ontologies",
+								"entity_kpi_postman"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "GET/Export All Entities",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies/export/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"ontologies",
+						"export",
+						""
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Entities",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/ontologies",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"ontologies"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "http://localhost:18000",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		}
+	]
+}

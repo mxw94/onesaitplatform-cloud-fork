@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,7 +14,7 @@
  */
 package com.minsait.onesait.platform.iotbroker.plugable.impl.gateway.reference.rest;
 
-import org.springdoc.core.GroupedOpenApi;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -45,6 +45,6 @@ public class SwaggerConfig {
 						.license(new License().name("Apache License 2.0").url("https://github.com/onesaitplatform")))
 				.components(new Components().addSecuritySchemes("session-key",
 						new SecurityScheme().type(SecurityScheme.Type.APIKEY).in(SecurityScheme.In.HEADER)
-						.name("Authorization").description("Session Key")));
+								.name("Authorization").description("Session Key")));
 	}
 }

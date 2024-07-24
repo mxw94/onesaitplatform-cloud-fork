@@ -86,14 +86,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -167,8 +167,10 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">								
 									<!-- CANCEL -->											
-									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrlBack()'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
-
+									<button th:if="(${appId} == null) and (${appWizardId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrlBack()'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)"  id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									
 									<!-- RESET -->
 									<button id="resetBtnCreate" type="button" class="btn btn-primary-cancel" onclick="window.location.reload()" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
 
@@ -376,7 +378,7 @@
 							
 					</div><!-- END COL-12 -->
 									<!-- MODAL LD -->
-				<div th:include="fragments/ontology-create-ld-modal">
+				<div th:insert="fragments/ontology-create-ld-modal">
 				</div>
 				<!-- Modal -->
 				<div id="modal-created" data-backdrop="static" class="modal fade" role="dialog">
@@ -410,7 +412,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -514,6 +516,7 @@
 	$("#stepTwoCheckbox").click(function() { return false; });	
 	var backUrl = [[@{/ontologies/create}]];
 	function navigateUrlBack(){  window.location.href = backUrl;	}
+	function navigateUrl(url){  window.location.href = url;	}
 	// LOAD DATA TO USE IN CREATE WIZARD CONTROLLER
 	// CREATE WIZARD CONTROLLER LOAD AND INIT ITSELF	
 	</script>	

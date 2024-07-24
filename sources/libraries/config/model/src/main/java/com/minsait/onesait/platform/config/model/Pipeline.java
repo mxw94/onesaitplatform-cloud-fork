@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,21 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
-import javax.persistence.Transient;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
 import org.apache.commons.io.FileUtils;
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.Type;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -47,14 +34,30 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 import com.minsait.onesait.platform.config.versioning.VersioningUtils;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "pipeline", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
+@ToString
 public class Pipeline extends OPResource implements Versionable<Pipeline> {
 
 	private static final long serialVersionUID = 1L;
@@ -74,10 +77,10 @@ public class Pipeline extends OPResource implements Versionable<Pipeline> {
 	@Setter
 	private String idstreamsets;
 
-	@Column(name = "PUBLIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
-	@NotNull
+	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
+//	@NotNull
 	@Getter
 	@Setter
 	private boolean isPublic;
@@ -117,51 +120,51 @@ public class Pipeline extends OPResource implements Versionable<Pipeline> {
 		});
 	}
 
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + super.getIdentification().hashCode();
-		result = prime * result + super.getUser().hashCode();
-		result = prime * result + idstreamsets.hashCode();
-		return result;
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj) {
-			return true;
-		}
-		if (obj == null) {
-			return false;
-		}
-		if (getClass() != obj.getClass()) {
-			return false;
-		}
-		final Pipeline other = (Pipeline) obj;
-		if (super.getIdentification() == null) {
-			if (other.getIdentification() != null) {
-				return false;
-			}
-		} else if (!super.getIdentification().equals(other.getIdentification())) {
-			return false;
-		}
-		if (super.getUser() == null) {
-			if (other.getUser() != null) {
-				return false;
-			}
-		} else if (!super.getUser().equals(other.getUser())) {
-			return false;
-		}
-		if (idstreamsets == null) {
-			if (other.idstreamsets != null) {
-				return false;
-			}
-		} else if (!idstreamsets.equals(other.idstreamsets)) {
-			return false;
-		}
-		return true;
-	}
+//	@Override
+//	public int hashCode() {
+//		final int prime = 31;
+//		int result = 1;
+//		result = prime * result + super.getIdentification() != null ? super.getIdentification().hashCode() : 0;
+//		result = prime * result + super.getUser().hashCode();
+//		result = prime * result + idstreamsets.hashCode();
+//		return result;
+//	}
+//
+//	@Override
+//	public boolean equals(Object obj) {
+//		if (this == obj) {
+//			return true;
+//		}
+//		if (obj == null) {
+//			return false;
+//		}
+//		if (getClass() != obj.getClass()) {
+//			return false;
+//		}
+//		final Pipeline other = (Pipeline) obj;
+//		if (super.getIdentification() == null) {
+//			if (other.getIdentification() != null) {
+//				return false;
+//			}
+//		} else if (!super.getIdentification().equals(other.getIdentification())) {
+//			return false;
+//		}
+//		if (super.getUser() == null) {
+//			if (other.getUser() != null) {
+//				return false;
+//			}
+//		} else if (!super.getUser().equals(other.getUser())) {
+//			return false;
+//		}
+//		if (idstreamsets == null) {
+//			if (other.idstreamsets != null) {
+//				return false;
+//			}
+//		} else if (!idstreamsets.equals(other.idstreamsets)) {
+//			return false;
+//		}
+//		return true;
+//	}
 
 	@JsonSetter("instance")
 	public void setInstanceJson(String id) {

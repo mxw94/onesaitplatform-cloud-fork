@@ -70,17 +70,12 @@ spring: ## General Config
 #      driver-class-name: org.postgresql.Driver
       minimum-idle: 10
       maximum-pool-size: 30
-
    jpa:
-      # The SQL dialect makes Hibernate generate better SQL for the chosen database
-      properties.hibernate.dialect: org.hibernate.dialect.MySQL5InnoDBDialect
-#      properties.hibernate.dialect: org.hibernate.dialect.PostgreSQL95Dialect
-      # Hibernate ddl auto (create, create-drop, validate, update
-      hibernate.ddl-auto: validate
       properties:
-        hibernate:
+        eclipselink:
           format_sql: false
           show_sql: false
+          ddl-auto: none
 
    jmx:
     enabled: true

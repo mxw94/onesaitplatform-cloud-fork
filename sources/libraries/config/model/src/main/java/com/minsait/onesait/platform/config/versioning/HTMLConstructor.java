@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.config.versioning;
 
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.constructor.AbstractConstruct;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.nodes.Node;
@@ -22,6 +23,7 @@ import org.yaml.snakeyaml.nodes.Tag;
 
 public class HTMLConstructor extends SafeConstructor {
 	public HTMLConstructor() {
+		super(new LoaderOptions());
 		yamlConstructors.put(new Tag("!html"), new YamlHTMLConstructor());
 	}
 

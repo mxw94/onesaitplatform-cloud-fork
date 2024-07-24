@@ -1,0 +1,1203 @@
+{
+	"info": {
+		"_postman_id": "8cd65ee7-cc39-45f4-b619-de535e12f471",
+		"name": "APIs",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/GET User Tokens",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/api/tokens",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"api",
+						"tokens"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new User Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(responseBody);\r",
+							"pm.collectionVariables.set(\"apiToken\", jsonData.userToken);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/api/token",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"api",
+						"token"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GET UserName by Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/api/username/{{apiToken}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"api",
+						"username",
+						"{{apiToken}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/DELETE User Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/api/token/{{apiToken}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"api",
+						"token",
+						"{{apiToken}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/List of user apis and public apis",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Export All",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/export/",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"export",
+						""
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new API",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(responseBody);\r",
+							"pm.collectionVariables.set(\"apiId\", jsonData.id);\r",
+							"pm.collectionVariables.set(\"apiIdentification\", jsonData.identification);\r",
+							"pm.collectionVariables.set(\"apiVersion\", jsonData.version);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "\t{\r\n\t\t\"identification\": \"TEST-API-Automatizacion-POSTMAN\",\r\n\t\t\"version\": 1,\r\n\t\t\"type\": \"INTERNAL_ONTOLOGY\",\r\n\t\t\"isPublic\": false,\r\n\t\t\"category\": \"ALL\",\r\n\t\t\"externalApi\": false,\r\n\t\t\"ontologyId\": \"HelsinkiPopulation\",\r\n\t\t\"apiLimit\": null,\r\n\t\t\"apiCacheTimeout\": null,\r\n\t\t\"endpoint\": \"{{ENVIRONMENT}}.onesaitplatform.com/api-manager/server/api/v1/TEST-API-Automatizacion\",\r\n\t\t\"endpointExt\": \"\",\r\n\t\t\"description\": \"API generada para pruebas automáticas\",\r\n\t\t\"metainf\": \"HelsinkiPopulation,TESTING\",\r\n\t\t\"imageType\": null,\r\n\t\t\"creationDate\": \"2023-02-23 16:19:24.411\",\r\n\t\t\"userId\": \"administrator\",\r\n\t\t\"swaggerJson\": null,\r\n\t\t\"operations\": [\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_DELETEID\",\r\n\t\t\t\t\"description\": \"Eliminación de un elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"DELETE\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_GET\",\r\n\t\t\t\t\"description\": \"Obtiene el elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"GET\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_GETAll\",\r\n\t\t\t\t\"description\": \"Obtiene todos los elementos\",\r\n\t\t\t\t\"operation\": \"GET\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/\",\r\n\t\t\t\t\"queryParams\": [],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_POST\",\r\n\t\t\t\t\"description\": \"Inserción de un elemento\",\r\n\t\t\t\t\"operation\": \"POST\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"body\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"BODY\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion_PUT\",\r\n\t\t\t\t\"description\": \"Actualización de un elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"PUT\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"body\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"BODY\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t},\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t}\r\n\t\t],\r\n\t\t\"authentications\": [],\r\n\t\t\"publishInGravitee\": false,\r\n\t\t\"graviteeId\": null\r\n\t}"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "PUT/Update API",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(responseBody);\r",
+							"pm.collectionVariables.set(\"apiId\", jsonData.id);\r",
+							"pm.collectionVariables.set(\"apiIdentification\", jsonData.identification);\r",
+							"pm.collectionVariables.set(\"apiVersion\", jsonData.version);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"id\": \"{{apiId}}\",\r\n  \"identification\": \"TEST-API-Automatizacion-POSTMAN\",\r\n  \"version\": {{apiVersion}},\r\n  \"type\": \"INTERNAL_ONTOLOGY\",\r\n  \"isPublic\": false,\r\n  \"category\": \"ALL\",\r\n  \"externalApi\": false,\r\n  \"ontologyId\": \"HelsinkiPopulation\",\r\n  \"apiLimit\": null,\r\n  \"apiCacheTimeout\": null,\r\n  \"endpoint\": \"{{ENVIRONMENT}}/api-manager/server/api/v1/TEST-API-Automatizacion3\",\r\n  \"endpointExt\": null,\r\n  \"description\": \"API generada para pruebas automáticas\",\r\n  \"metainf\": \"HelsinkiPopulation,TESTING\",\r\n  \"imageType\": null,\r\n  \"status\": \"CREATED\",\r\n  \"creationDate\": \"2023-10-06 14:49:45.614\",\r\n  \"userId\": \"administrator\",\r\n  \"swaggerJson\": null,\r\n  \"operations\": [\r\n    {\r\n      \"identification\": \"TEST-API-Automatizacion_DELETEID\",\r\n      \"description\": \"Eliminación de un elemento mediante su id\",\r\n      \"operation\": \"DELETE\",\r\n      \"endpoint\": null,\r\n      \"path\": \"/{id}\",\r\n      \"queryParams\": [\r\n        {\r\n          \"name\": \"id\",\r\n          \"dataType\": \"STRING\",\r\n          \"description\": \"\",\r\n          \"value\": null,\r\n          \"headerType\": \"PATH\",\r\n          \"condition\": null\r\n        }\r\n      ],\r\n      \"postProcess\": null\r\n    },\r\n    {\r\n      \"identification\": \"TEST-API-Automatizacion_GET\",\r\n      \"description\": \"Obtiene el elemento mediante su id\",\r\n      \"operation\": \"GET\",\r\n      \"endpoint\": null,\r\n      \"path\": \"/{id}\",\r\n      \"queryParams\": [\r\n        {\r\n          \"name\": \"id\",\r\n          \"dataType\": \"STRING\",\r\n          \"description\": \"\",\r\n          \"value\": null,\r\n          \"headerType\": \"PATH\",\r\n          \"condition\": null\r\n        }\r\n      ],\r\n      \"postProcess\": null\r\n    },\r\n    {\r\n      \"identification\": \"TEST-API-Automatizacion_GETAll\",\r\n      \"description\": \"Obtiene todos los elementos\",\r\n      \"operation\": \"GET\",\r\n      \"endpoint\": null,\r\n      \"path\": \"/\",\r\n      \"queryParams\": [],\r\n      \"postProcess\": null\r\n    },\r\n    {\r\n      \"identification\": \"TEST-API-Automatizacion_POST\",\r\n      \"description\": \"Inserción de un elemento\",\r\n      \"operation\": \"POST\",\r\n      \"endpoint\": null,\r\n      \"path\": \"/\",\r\n      \"queryParams\": [\r\n        {\r\n          \"name\": \"body\",\r\n          \"dataType\": \"STRING\",\r\n          \"description\": \"\",\r\n          \"value\": null,\r\n          \"headerType\": \"BODY\",\r\n          \"condition\": null\r\n        }\r\n      ],\r\n      \"postProcess\": null\r\n    },\r\n    {\r\n      \"identification\": \"TEST-API-Automatizacion_PUT\",\r\n      \"description\": \"Actualización de un elemento mediante su id\",\r\n      \"operation\": \"PUT\",\r\n      \"endpoint\": null,\r\n      \"path\": \"/{id}\",\r\n      \"queryParams\": [\r\n        {\r\n          \"name\": \"body\",\r\n          \"dataType\": \"STRING\",\r\n          \"description\": \"\",\r\n          \"value\": null,\r\n          \"headerType\": \"BODY\",\r\n          \"condition\": null\r\n        },\r\n        {\r\n          \"name\": \"id\",\r\n          \"dataType\": \"STRING\",\r\n          \"description\": \"\",\r\n          \"value\": null,\r\n          \"headerType\": \"PATH\",\r\n          \"condition\": null\r\n        }\r\n      ],\r\n      \"postProcess\": null\r\n    }\r\n  ],\r\n  \"authentications\": [],\r\n  \"publishInGravitee\": false,\r\n  \"graviteeId\": null\r\n}"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis"
+					]
+				},
+				"description": "Actualización de un API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new User Auth by ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\"userId\":\"developer\"}]"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiId}}/authorizations",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiId}}",
+						"authorizations"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new User Auth by Identification and Version",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\"userId\":\"developer\"}]"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiIdentification}}/authorizations?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiIdentification}}",
+						"authorizations"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Users Auths to Api by ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiId}}/authorizations",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiId}}",
+						"authorizations"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Users Auths to Api by Identification and Version",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiIdentification}}/authorizations?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiIdentification}}",
+						"authorizations"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete User Auth by ID",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\"userId\":\"developer\"}]"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiId}}/authorizations",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiId}}",
+						"authorizations"
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create new User Auth by Identification and Version For Delete",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\"userId\":\"developer\"}]"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiIdentification}}/authorizations?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiIdentification}}",
+						"authorizations"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete User Auth by Identification and Version",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\"userId\":\"developer\"}]"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiIdentification}}/authorizations?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiIdentification}}",
+						"authorizations"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete by API Id",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiId}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiId}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Import API",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(responseBody);\r",
+							"pm.collectionVariables.set(\"apiId\", jsonData.id);\r",
+							"pm.collectionVariables.set(\"apiIdentification\", jsonData.identification);\r",
+							"pm.collectionVariables.set(\"apiVersion\", jsonData.version);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n\t\t\"identification\": \"TEST-API-Automatizacion-IMPORT\",\r\n\t\t\"version\": 1,\r\n\t\t\"type\": \"INTERNAL_ONTOLOGY\",\r\n\t\t\"isPublic\": false,\r\n\t\t\"category\": \"ALL\",\r\n\t\t\"externalApi\": false,\r\n\t\t\"ontologyId\": \"HelsinkiPopulation\",\r\n\t\t\"apiLimit\": null,\r\n\t\t\"apiCacheTimeout\": null,\r\n\t\t\"endpoint\": \"https://development.onesaitplatform.com/api-manager/server/api/v2/TEST-API-Automatizacion-IMPORT\",\r\n\t\t\"endpointExt\": null,\r\n\t\t\"description\": \"API generada para pruebas automáticas\",\r\n\t\t\"metainf\": \"HelsinkiPopulation,TESTING\",\r\n\t\t\"imageType\": null,\r\n\t\t\"status\": \"DEVELOPMENT\",\r\n\t\t\"creationDate\": \"2023-10-11 10:08:50.513\",\r\n\t\t\"userId\": \"administrator\",\r\n\t\t\"swaggerJson\": null,\r\n\t\t\"operations\": [\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-IMPORT_DELETEID\",\r\n\t\t\t\t\"id\": \"81af70a5-16e7-4da9-8c9d-977c50b71a9c\",\r\n\t\t\t\t\"description\": \"Eliminación de un elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"DELETE\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-IMPORT_GET\",\r\n\t\t\t\t\"id\": \"b8dd4938-e376-43cf-9126-bc3b4635db46\",\r\n\t\t\t\t\"description\": \"Obtiene el elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"GET\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-IMPORT_GETAll\",\r\n\t\t\t\t\"id\": \"30c738ca-519c-492f-9bb0-0172f3bf73c1\",\r\n\t\t\t\t\"description\": \"Obtiene todos los elementos\",\r\n\t\t\t\t\"operation\": \"GET\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/\",\r\n\t\t\t\t\"queryParams\": [],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-IMPORT_POST\",\r\n\t\t\t\t\"id\": \"37965079-8264-483c-a93b-77d4a3734dd8\",\r\n\t\t\t\t\"description\": \"Inserción de un elemento\",\r\n\t\t\t\t\"operation\": \"POST\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"body\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"BODY\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t},\r\n\t\t\t{\r\n\t\t\t\t\"identification\": \"TEST-API-Automatizacion-IMPORT_PUT\",\r\n\t\t\t\t\"id\": \"e42190d7-9a62-41a1-ad91-b972e711c4ed\",\r\n\t\t\t\t\"description\": \"Actualización de un elemento mediante su id\",\r\n\t\t\t\t\"operation\": \"PUT\",\r\n\t\t\t\t\"endpoint\": null,\r\n\t\t\t\t\"path\": \"/{id}\",\r\n\t\t\t\t\"queryParams\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"body\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"BODY\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t},\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"name\": \"id\",\r\n\t\t\t\t\t\t\"dataType\": \"STRING\",\r\n\t\t\t\t\t\t\"description\": \"\",\r\n\t\t\t\t\t\t\"value\": null,\r\n\t\t\t\t\t\t\"headerType\": \"PATH\",\r\n\t\t\t\t\t\t\"condition\": null\r\n\t\t\t\t\t}\r\n\t\t\t\t],\r\n\t\t\t\t\"postProcess\": null\r\n\t\t\t}\r\n\t\t],\r\n\t\t\"authentications\": [\r\n\t\t\t{\r\n\t\t\t\t\"userId\": \"developer\",\r\n\t\t\t\t\"apiIdentification\": \"TEST-API-Automatizacion-IMPORT\",\r\n\t\t\t\t\"apiVersion\": 1\r\n\t\t\t}\r\n\t\t],\r\n\t\t\"publishInGravitee\": false,\r\n\t\t\"graviteeId\": null\r\n\t}"
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/import?overwrite=false&importAuthorizations=false",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"import"
+					],
+					"query": [
+						{
+							"key": "overwrite",
+							"value": "false"
+						},
+						{
+							"key": "importAuthorizations",
+							"value": "false"
+						}
+					]
+				},
+				"description": "Creación de un nuevo API"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GET API by API Id",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiId}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiId}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GET API by API Id Op",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/id/{{apiId}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"id",
+						"{{apiId}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GET API by API Identification and Version",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiIdentification}}?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiIdentification}}"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/GET API by API Identification and Version Op",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/identification/{{apiIdentification}}?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"identification",
+						"{{apiIdentification}}"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Change API State by Id",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/changestate/{{apiId}}/DEVELOPMENT",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"changestate",
+						"{{apiId}}",
+						"DEVELOPMENT"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Change API State by Identification and Version",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/changestate/{{apiIdentification}}/DEVELOPMENT?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"changestate",
+						"{{apiIdentification}}",
+						"DEVELOPMENT"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize User for API by Id",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/authorize/api/{{apiId}}/user/developer",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"authorize",
+						"api",
+						"{{apiId}}",
+						"user",
+						"developer"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Deauthorize User for API by Id",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/deauthorize/api/{{apiId}}/user/developer",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"deauthorize",
+						"api",
+						"{{apiId}}",
+						"user",
+						"developer"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize User for API by Identification and Version",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/authorize/api/{{apiIdentification}}/user/developer?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"authorize",
+						"api",
+						"{{apiIdentification}}",
+						"user",
+						"developer"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Deauthorize User for API by Identification and Version",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/deauthorize/api/{{apiIdentification}}/user/developer?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"deauthorize",
+						"api",
+						"{{apiIdentification}}",
+						"user",
+						"developer"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Export API by Id",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/export/{{apiId}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"export",
+						"{{apiId}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Export API by Identification and Version",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/export/{{apiIdentification}}?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"export",
+						"{{apiIdentification}}"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete by API Identification and Version",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/apis/{{apiIdentification}}?version={{apiVersion}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"apis",
+						"{{apiIdentification}}"
+					],
+					"query": [
+						{
+							"key": "version",
+							"value": "{{apiVersion}}"
+						}
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "https://ultimate.onesaitplatform.com/",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		}
+	]
+}

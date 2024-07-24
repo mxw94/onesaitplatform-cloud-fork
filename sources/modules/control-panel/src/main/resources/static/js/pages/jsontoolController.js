@@ -104,6 +104,8 @@ var JsonToolController = function(){
 						
 						if ($("#appId").val()!=null){
 							navigateUrl('/controlpanel/projects/update/' + $("#appId").val());
+						} else if($("#appWizardId").val()!=null){
+							navigateUrl('/controlpanel/projects/createwizard/');							
 						} else {
 							$('#modal-created').modal('show');
 						}

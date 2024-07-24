@@ -217,6 +217,48 @@ function connect() {
       	 
       	 $("#joystick").val(obj.name);
       	
+      	console.log("###################################3");
+      	console.log(obj.name);
+      	console.log("###################################3");
+        
+        	 if(obj.name=="joystickUp"){
+        		 $("#sendUp").css("background-color", "red");
+        		 $("#sendDown").css("background-color", "");
+        		 $("#sendLeft").css("background-color", "");
+        		 $("#sendRight").css("background-color", "");
+        		 $("#up").show();
+        		 $("#down").hide();
+        		 $("#left").hide();
+        		 $("#right").hide();
+        	 }if(obj.name=="joystickDown"){
+        		 $("#sendDown").css("background-color", "red");
+        		 $("#sendUp").css("background-color", "");
+        		 $("#sendLeft").css("background-color", "");
+        		 $("#sendRight").css("background-color", "");
+        		 $("#down").show();
+        		 $("#up").hide();
+        		 $("#left").hide();
+        		 $("#right").hide();
+        	 }if(obj.name=="joystickLeft"){
+        		 $("#sendLeft").css("background-color", "red");
+        		 $("#sendDown").css("background-color", "");
+        		 $("#sendUp").css("background-color", "");
+        		 $("#sendRight").css("background-color", "");
+        		 $("#left").show();
+        		 $("#down").hide();
+        		 $("#up").hide();
+        		 $("#right").hide();
+        	 }if(obj.name=="joystickRight"){
+        		 $("#sendRight").css("background-color", "red");
+        		 $("#sendDown").css("background-color", "");
+        		 $("#sendLeft").css("background-color", "");
+        		 $("#sendUp").css("background-color", "");
+        		 $("#right").show();
+        		 $("#down").hide();
+        		 $("#left").hide();
+        		 $("#up").hide();
+        	 }
+      	
         });
        
        

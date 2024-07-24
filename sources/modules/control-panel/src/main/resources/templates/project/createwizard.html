@@ -1,0 +1,1067 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html xmlns:th="http://www.thymeleaf.org"  th:with="lang=${#locale.language}" th:lang="${lang}">
+	<head>
+		<meta name="_csrf" th:content="${_csrf.token}"/>
+		<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+		<meta http-equiv="Content-Language" th:content="${lang}"/>
+		<title th:text="#{name.app}"/>
+
+
+		<!-- STYLE SHEETS -->
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}"/>
+		<!-- THEME -->
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}"/>
+
+		<!-- PLUGINS STYLE SHEETS: BOOSTRAP-SELECT AND BOOSTRAP-TIMEPICKER, TAGSINPUT, JSONEDITOR  -->
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/json/jsoneditor.css}"/>
+        <link rel="stylesheet" th:href="@{/static/vendor/jstree/dist/themes/default/style.min.css}" />
+        
+        <style>
+			.bootstrap-select.form-control.select-modal.menuicon {
+		    	position: static;
+			}
+		    .dropdown-menu.open {
+		    	max-height: 300px !important;
+		        top: 35px !important;
+		        max-width: 108px;
+		    }
+		    .bootstrap-select.show-tick.form-control.authorizing {
+		    	position: static;
+		    }
+	    </style> 
+	</head>
+
+	<!-- page-sidebar-closed to START WITH MENU COLLAPSED. -->
+	<body class="page-header-fixed  page-content-white page-sidebar-closed">
+
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+
+		<!-- BEGIN HEADER INCLUDE -->
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
+		<!-- END HEADER -->
+
+		<!-- HEADER AND CONTENT DIVIDER -->
+		<div class="clearfix"> </div>
+
+		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
+		<!-- END SIDEBAR -->
+		<!-- BEGIN CONTENT -->
+		<div class="page-content-wrapper">
+
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+
+				<div class="alert alert-success display-hide">
+					<span th:text="${globalMessage}"></span>
+				</div>
+
+				<!-- BEGIN PAGE BAR AND BREADCRUM-->
+				<div class="page-bar margin-bottom-20">
+					<ul class="page-breadcrumb">
+						<li><a th:href="@{/projects/list}"> <span th:text="#{projects.my}">Projects</span></a><i class="fa fa-angle-right"></i></li>
+    					<li>
+                            <span th:if="${projectObj.id} == null" th:text="#{project.breadcrumb.create}">Create Project</span> 
+                        </li>
+					</ul>
+				</div>
+				<!-- END PAGE BAR -->
+
+				<!-- BEGIN PAGE TITLE-->
+				<h1 class="page-title hide "><span th:text="#{name.app}"> Onesait Platform Control Panel</span></h1>
+				<!-- END PAGE TITLE-->
+
+				<form role="form" id="project_wizard_create_form" th:object="${projectObj}" method="post" class="form">
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+					<!-- FORM ACTIONS FOR INSERT-->
+                    <input th:if="*{id} == null" type="hidden" name="action" th:value="@{/projects/create}" />
+
+                    <!-- FORM ACTIONS FOR UPDATE -->
+                    <input th:if="*{id} != null" type="hidden" name="action" th:value="@{/projects/update}" /> 
+                    <input th:if="*{id} != null" type="hidden" name="_method" value="PUT" />
+                                    
+
+					<div id="header">
+						<div class="row pageWizardHeader" th:if="${projectObj.id} == null">
+							<div class="wizardContainer col-md-8 col-sm-8 col-xs-12">
+								<div id="tab-datos" class="wizard-option active">
+									<div class="mt-checkbox-list">
+										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
+										<div class="inline font-xs">
+											<a href="#tab_datos" data-toggle="tab" aria-expanded="false">
+												<!-- FORM TITLE -->
+												<span class="caption-subject " th:text="#{gen.generalInformation}"> General Information</span><span class="required"> *</span>
+											</a>
+										</div>
+											<input id="stepOneCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
+											<span></span>
+										</label>
+	    						  	</div>
+
+								</div>
+								<div id="tab-realms" class="wizard-option">
+									<div class="mt-checkbox-list">
+										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
+										<div class="inline font-xs">
+											<a href="#tab_realms" data-toggle="tab" aria-expanded="true" class="disabled">
+												<span class="caption-subject " th:text="#{app.assoc.title}"> Realms </span><span class="required"> *</span>
+											</a>
+										</div>
+											<input id="stepTwoCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
+											<span></span>
+										</label>
+									</div>
+								</div>
+								
+								<div id="tab-resources" class="wizard-option">
+									<div class="mt-checkbox-list">
+										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
+										<div class="inline font-xs">
+											<a href="#tab_resources" data-toggle="tab" aria-expanded="true" class="disabled">
+												<span th:text="#{project.resources}" >Application Resources </span>
+											</a>
+										</div>
+											<input id="stepThreeCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
+											<span></span>
+										</label>
+									</div>
+								</div>
+								<div id="tab-webproject" class="wizard-option">
+									<div class="mt-checkbox-list">
+										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
+										<div class="inline font-xs">
+											<a href="#tab_webproject" data-toggle="tab" aria-expanded="true" class="disabled">
+												<span th:text="#{gen.webproject}" >Web Project </span>
+											</a>
+										</div>
+											<input id="stepFourCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
+											<span></span>
+										</label>
+									</div>
+								</div>
+								
+								<div id="tab-confirmation" class="wizard-option">
+									<div class="mt-checkbox-list">
+										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
+										<div class="inline font-xs">
+											<a href="#tab_confirmation" data-toggle="tab" aria-expanded="true" class="disabled">
+												<span th:text="#{gen.confirmTitle}" >Confirmation </span>
+											</a>
+										</div>
+											<input id="stepFiveCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
+											<span></span>
+										</label>
+									</div>
+								</div>
+							</div>
+							<div class="col-md-4 col-sm-4 col-xs-12">
+								<div class="pull-right">
+									<!-- CANCEL -->
+									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" onclick="$('#cancel-modal').modal('show');"> <span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+                                    <span class="sep" th:if="${projectObj.id} != null"></span>
+									
+									<!-- CONTINUE -->
+									<button id="continueBtn" type="button" class="btn btn-primary btn-primary-save" name="continue"  th:value="#{gen.continueBtn}" disabled="disabled"><span th:text="#{gen.continueBtn}"> Continue</span></button>
+
+									<!-- CREATE -->
+									<button id="createWizardBtn" type="button" class="btn btn-primary btn-primary-save hide" name="create" onclick="ProjectCreateWizardController.createWebApp()"><span th:text="#{gen.createBtn}"> New</span></button>
+									
+								</div>
+							</div>
+						</div>
+
+						<div class="row pageCreateHeader" th:if="${projectObj.id} != null">
+							<div class="col-md-6 col-sm-6 col-xs-12">
+								<div class="margin-top-4">
+									<span th:if="${projectObj.id} == null" class="caption-subject" th:text="#{app.projects.new}"> New Application</span>
+									<span th:if="${projectObj.id} != null" class="caption-subject" th:text="${project.breadcrumb.update}"> Update Application </span>
+								</div>
+							</div>
+
+							<div class="col-md-6 col-sm-6 col-xs-12">
+								<div class="pull-right">
+									<!-- DELETE -->
+									<button th:if="${projectObj.id} != null" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteConfirmation(\''+${projectObj.id}+'\');'"> <i class="icon-delete"></i> <span th:text="#{gen.deleteBtn}"> Delete </span></button>
+                                    
+									<span sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" th:if="${projectObj.id} != null" class="sep"></span>
+
+									<!-- CANCEL -->
+                                    <button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:ProjectCreateWizardController.go(\'' + @{/projects/list} + '\');'"> <span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+                                    <span class="sep no-border"></span>
+                                    
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- MAIN ROW -->
+					<div class="row equal flex-container">
+						<div th:if="${projectObj.id != null}" class="tabContainer flex-tabs-left">
+							<div id="tab-datos" class="option active">
+								<a href="#tab_datos" data-toggle="tab" aria-expanded="false">
+									<!-- FORM TITLE -->
+									<span class="caption-subject " th:text="#{gen.generalInformation}"> General Information</span>
+								</a>
+							</div>
+							<div id="tab-realms" class="option">
+								<a href="#tab_realms" data-toggle="tab" aria-expanded="true">
+									<span class="caption-subject " th:text="#{app.assoc.title}"> Realms</span>
+								</a>
+							</div>
+							<div id="tab-resources" class="option">
+								<a href="#tab_resources" data-toggle="tab" aria-expanded="true">
+									<span th:text="#{project.resources}" >Application Resources </span>
+								</a>
+							</div>
+							<div id="tab-webproject" class="option">
+								<a href="#tab_webproject" data-toggle="tab" aria-expanded="true">
+									<span th:text="#{gen.webproject}" >Web Project </span>
+								</a>
+							</div>
+							<div id="tab-confirmation" class="option">
+								<a href="#tab_confirmation" data-toggle="tab" aria-expanded="true">
+									<span th:text="#{gen.confirmTitle}" >Confirmation </span>
+								</a>
+							</div>
+						</div>
+
+						<div th:class="${projectObj.id} == null ? 'tab-content col-md-12 padding-left-48' : 'tab-content flex-content-right'">
+							<div class="tab-pane active" id="tab_datos">
+								<div class="row main">
+									<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
+										<span th:text="#{gen.generalInformation}">General Information</span>
+									</div>
+									<div class="col-md-3 col-sm-3 col-xs-3">
+										<span th:text="#{gen.denotesRequired}" class="denotesRequired">* Denotes Required Field</span>
+									</div>
+								</div>
+								<div class="col-md-6 col-sm-6 col-xs-6" id="application-tab">
+									<div class="row main">
+                                        <div class="form-group">
+	                                        <div class="col-md-10 col-sm-6 col-xs-6">
+	                                            <label class="control-label" th:text="#{project.name}">Name</label><span class="required"> *</span>
+												<input id="projectname" type="text" th:readonly="*{identification}" th:required="true" maxlength="50" th:field="*{identification}" class="form-control" th:placeholder="#{project.name}" />
+	                                        </div>
+                                        </div>
+									</div>
+									<div class="row main">
+                                        <div class="form-group">
+	                                         <div class="col-md-10 col-sm-6 col-xs-6">
+	                                            <label class="control-label" th:text="#{project.description}">Description</label><span class="required"> *</span>
+												<textarea id="projectdescription" th:required="true" maxlength="50" th:field="*{description}" class="form-control" th:placeholder="#{project.description}" style="height : 100px;">
+												</textarea>
+											</div>
+                                        </div>
+                                    </div>
+								</div>
+                                <div class="col-md-6 col-sm-6 col-xs-6">
+									<button id="buttonInfo" onclick="ProjectCreateWizardController.showHideInfo(1)" style="right: 0px;position:absolute; -moz-transform:rotate(-90deg);    -ms-transform:rotate(-90deg);    -o-transform:rotate(-90deg);    -webkit-transform:rotate(-90deg);    transform-origin: bottom right;" class="hide">INFO</button>
+									<div id="info-wizard-modal-fragment" th:insert="~{project/fragments/info-wizard-modal}"></div>						
+								</div>
+							</div>
+							<div class="tab-pane " id="tab_realms">
+								<div id="realms-tab">
+									<div class="row main" id="select-realm">
+										<div class="col-md-6 col-sm-6 col-xs-12">
+											<div class="form-group">
+												<select id="realms" name="realm" class="selectpicker form-control" data-size="7" data-live-search="true" data-width="100%" >			
+													<option value="" th:text="#{project.realmselect}"> Select Realm...</option>
+												</select>
+											</div>
+										</div>
+										<div class="col-md-3 col-sm-6 col-xs-12">
+											<div class="form-group">
+												<button id="linkRealmBtn" type="button" class="btn btn-sm btn-circle btn-outline blue" onclick="ProjectCreateWizardController.setRealm()" th:text="#{project.link.realm}"></button>																		
+												<button id="unsetRealmBtn" type="button" class="btn btn-circle btn-primary hide" onclick="ProjectCreateWizardController.unsetRealm()" ><span th:text="#{project.unlink.realm}"> Unlink</span></button>
+											</div>
+										</div>
+									</div>
+									<div class="row main">
+										<div class="col-md-5 col-sm-6 col-xs-12">
+	                                        <div class="form-group">
+	                                            <input id="apprealm" class="margin-right-10" name="apprealm" type="checkbox" /> <!-- th:field="*{appuser}" -->
+	                                    		<label class="control-label margin-right-5" th:text="#{project.apprealm}">Create App Realm</label>
+	                                        </div>
+	                                    </div>
+									</div>
+									<div class="row main hide" id="createRealmAppModel">
+										<div class="col-md-3 col-sm-6 col-xs-12">
+	                                        <div class="form-group">
+	                                            <label class="control-label" th:text="#{ontology.realm}">Realm Name</label><span class="required"> *</span>
+												<input id="realmname" type="text" th:required="true" maxlength="50" class="form-control" th:placeholder="#{ontology.realm}" />
+	                                        </div>
+	                                        <div class="form-group">
+												<label class="control-label" th:text="#{app.description}">description</label><span class="required"> *</span>
+												<input id="realm-description" type="text" name="realm-description" th:required="true" maxlength="255" class="form-control " th:placeholder="#{app.description}"	/>
+											</div>
+	                                   </div>
+	                                   <div class="col-md-9 col-sm-6 col-xs-12">
+		                                   <div class="row main pageCreateHeader no-margin-left padding-left-10 ">
+												<label class="no-padding-bottom" th:text=="'+'"></label>
+												<label class="no-padding-bottom" style="font-weight: bold;" th:text="' ' + #{app.role.add}"></label>
+											</div>
+										
+											<div class="row main borderPanel no-margin-left">
+												<div class="col-md-3 col-sm-6 col-xs-12 padding-top-10 padding-right-20 border-right" style="min-height: calc(35vh);">
+													<div class="row" style="padding-right: 10px; padding-left: 10px;">
+														<label class="control-label" th:text="#{app.role.name}">Role name</label><span class="required"> *</span>
+														<input id="roleName" type="text" name="roleName" maxlength="50" class="form-control " th:placeholder="#{app.role.name}"/>
+													</div>
+													<div class="row" style="padding-right: 10px; padding-left: 10px;">
+														<label class="control-label" th:text="#{app.role.description}">Role description</label><span class="required"> *</span>
+														<input id="roleDescription" type="text" name="roleDescription" maxlength="50" class="form-control "	th:placeholder="#{app.role.description}"/>								
+													</div>
+													<div class="row" style="padding-right: 10px; padding-left: 10px;">
+														<button type="button" class="btn btn-primary btn-primary-save pull-right" id="button2" onclick="ProjectCreateWizardController.addRoleRow();"><span th:text="#{app.role.add}">Add Role</span></button>								
+													</div>
+								
+												</div>
+												<div class="col-md-9 col-sm-6 col-xs-12 padding-bottom-10 no-padding-both" style="margin-top: -3px; min-height: calc(25vh); max-height: calc(45vh); overflow:auto">
+													<div id="template_schema" class="margin-bottom-20 ">
+														<table class="table table-hover" id="datamodel_properties" data-loaded="false">
+															<thead>
+																<tr class="cabecera-tabla" role="row">
+																	<th class="titulo-columnas" th:text="#{app.roles.name}">Role name</th>
+																	<th class="titulo-columnas"	th:text="#{app.roles.description}">Role description</th>
+																	<th class="titulo-columnas text-center"></th>
+																</tr>
+															</thead>
+															<tbody style="border-bottom: 1px solid #ddd;" th:remove="all-but-first">
+															</tbody>
+														</table>								
+													</div>
+												</div>
+											</div>
+										</div>
+										<div class="row main">
+											<div class="col-md-5 col-sm-6 col-xs-12">
+		                                        <div class="form-group">
+		                                            <input id="apprealmsuserass" class="margin-right-10" name="apprealmsuserass" type="checkbox" disabled />
+		                                    		<label class="control-label margin-right-5" th:text="#{project.apprealmsuserass}">Add users to the realm</label>
+		                                        </div>
+		                                    </div>
+	                                    </div>
+	                                    <div class="row main hide margin-right-10" id="addUsersRealmModel">	
+	                                    	<div class="row main pageCreateHeader no-margin-left padding-left-10 ">
+												<label class="no-padding-bottom" th:text=="'+'"></label>
+												<label class="no-padding-bottom" style="font-weight: bold;" th:text="#{app.auth.title}"></label>
+											</div>		
+											<div class="row main borderPanel no-margin-left">
+												<div class="col-md-3 col-sm-6 col-xs-12 padding-top-10 padding-right-20 border-right" style="min-height: calc(55vh);">
+													<div class="configdb">
+														<div class="row" style="padding-right: 10px; padding-left: 10px;">									
+															<label class="control-label" th:text="#{app.user}">User</label>
+															<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
+																<option value="" th:text="#{app.userselect}"> Select User...</option>
+																<option th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName +'('+user.userId+')'}" ></option>														
+															</select>
+														</div>
+														<div class="row" style="padding-right: 10px; padding-left: 10px;">
+															<label class="control-label" th:text="#{app.roles}">Roles:</label>
+															<select id="roles" class="selectpicker form-control" data-live-search="true" data-width="100%" >			
+																<option value="" th:text="#{app.roleselect}"> Select Role...</option>									
+																<option th:each="role :${roles}" th:value="${role.id}" th:text="${role.name}" ></option>
+															</select>
+														</div>
+														<div class="row" style="padding-right: 10px; padding-left: 10px;">
+															<button type="button" class="btn btn-primary btn-primary-save pull-right" onclick="ProjectCreateWizardController.insertAuthorizationUserRealm()" th:text="#{app.insertauthorization}">Insert Assignment</button>
+														</div>
+													</div>					
+												</div>
+				
+				                                 <div class="col-md-9 col-sm-6 col-xs-12 padding-bottom-10 no-padding-both" style="margin-top: -3px; min-height: calc(55vh); max-height: calc(65vh); overflow:auto">
+													<div id="authorizations" class="margin-bottom-20">
+														<table class="table" id="app_autthorizations" data-loaded="false">
+															<thead>
+																<tr class="cabecera-tabla" role="row" >
+																	<th class="titulo-columnas" th:text="#{app.user}">User</th>
+																	<th class="titulo-columnas" th:text="#{app.auth.role}">Role</th>
+																	<th class="titulo-columnas text-center" th:text="#{gen.options}">Options</th>
+																</tr>
+															</thead>
+															<tbody style="border-bottom: 1px solid #ddd;">
+																<tr class="authorization-model">
+																	<td><input type="text" name="users[]" readonly="readonly"   class="form-control"/></td>
+																	<td><input type="text" name="rolesName[]" readonly="readonly"   class="form-control"/></td>												
+																	<td width="150px" class="no-wrap text-center">											
+																		<button type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips btn-mountable-authorization-remove" style="background-color:transparent;" onclick="ProjectCreateWizardController.removeAuthorizationUserRealm(this)"><i class="icon-delete"></i></button>
+																	</td>			
+																</tr>
+															</tbody>														
+														</table>
+													</div>
+												</div>				
+											</div>
+	                                    </div>
+									</div>
+								</div>
+								<div id="button-realm-info">
+									<button id="buttonInfo2" onclick="ProjectCreateWizardController.showHideInfo(2)" style="right: 0px;position:absolute; -moz-transform:rotate(-90deg);    -ms-transform:rotate(-90deg);    -o-transform:rotate(-90deg);    -webkit-transform:rotate(-90deg);    transform-origin: bottom right;" class="hide">INFO</button>
+									<div id="info-wizard-modal-fragment2" th:insert="~{project/fragments/info-wizard-modal}"></div>						
+								</div>
+							</div>
+							<div class="tab-pane" id="tab_resources" >
+								<!-- SEARCH FORM -->
+                                <div class="row main padding-top-4">
+                                    <div class="panelHeader padding-left-15" style="display: inline;">
+                                        <span th:text="#{project.resources}">Project Resources</span>
+                                    </div>
+									<div class="tools hide">
+										<a href="" class="collapse" data-original-title="" title=""></a>
+										<a href="" class="fullscreen" data-original-title="" title=""></a>
+									</div>
+									<div class="pull-right btn-title-group margin-top-10">
+										<div class="pull-right btn-group " id="divcreate" style="margin-left:30px;">
+											<button id="createResourceBtn" type="button" class="btn btn-primary button-plus-create" th:title="#{resources.create}" onclick="$('#resources-create-modal-wizard').modal('show');" ><a><i class="icon-new" style="color:white;"></i></a></button>
+											<button id="assignResourceBtn" type="button" class="btn btn-primary" th:title="#{project.resources.add}" onclick="ProjectCreateWizardController.setResourcesTable();" ><span th:text="#{project.wizard.resources.assign}"> Assign</span> </button>
+										</div>		
+									</div>	
+                                </div>
+                                <div id="resources-tab">
+	    							<div class="row main" th:insert="~{project/fragments/resources-tab-wizard}" id="resources-tab-wizard-fragment"></div>
+	    							<div id="resources-modal-wizard-fragment" th:insert="~{project/fragments/resources-modal-wizard}"></div>
+	    							<div id="resources-create-modal-wizard-fragment" th:insert="~{project/fragments/resources-create-modal-wizard}"></div>
+    							</div>
+    							<div id="button-resources-info">
+									<button id="buttonInfo3" onclick="ProjectCreateWizardController.showHideInfo(3)" style="right: 0px;position:absolute; -moz-transform:rotate(-90deg);    -ms-transform:rotate(-90deg);    -o-transform:rotate(-90deg);    -webkit-transform:rotate(-90deg);    transform-origin: bottom right;" class="hide">INFO</button>
+									<div id="info-wizard-modal-fragment3" th:insert="~{project/fragments/info-wizard-modal}"></div>						
+								</div>
+							</div>
+							<div class="tab-pane" id="tab_webproject">
+								<div id="webapp-tab" class="col-md-11 col-sm-11 col-xs-11 ">
+									<div class ="row main">
+										<div class="col-md-5 col-sm-6 col-xs-12">
+	                                        <div class="form-group">
+	                                            <input id="newwebproject" class="margin-right-10" name="newwebproject" type="checkbox" />
+	                                    		<label class="control-label margin-right-5" th:text="#{webproject.breadcrumb.new}">Create New Web Project</label>
+	                                        </div>
+	                                    </div>
+									</div>
+									<div class="row main hide" id="webproject-create-model" style="margin-left:10px;">
+					            		<div class="row main no-experiments-divs" id="gitlab-info">
+					            			<div class="col-sm-12 col-md-12">
+					            				<div class="form-group" style="margin-bottom:0px">
+					            					<label class="font-sm" style="font-weight:bold" th:text="#{microservice.gitlab.configuration}">Gitlab Configuration</label>
+					            				</div>
+					            			</div>
+					            			<div id="gitlab-configuration">
+					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            					<label th:text="#{microservice.gitlab.site}">Git Site URL</label><span class="required"> *</span>
+					            					<input id="gitlab-site" type="text" name="gitlabSite"  class="form-control " placeholder="Git URL" required="required"/>
+					            				</div>
+					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            					<label th:text="#{mstemplate.gitUser}" >Git User </label><span class="required"> *</span>
+					            					<input id="gitlab-user" type="text" name="gitlabUser" class="form-control " placeholder="User" required="required"/>
+					            				</div>
+					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            					<label th:text="#{microservice.gitlab.privatetoken}">Git Private Token</label><span class="required"> *</span>
+					            					<input id="gitlab-private-token" type="text" name="privateToken" class="form-control " placeholder="Token" required="required"/>
+					            				</div>
+					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            					<label th:text="#{versioning.gitconfig.projectname}">Project Name</label><span class="required"> *</span>
+					            					<input id="gitlab-project" type="text" name="projectName" class="form-control " placeholder="ProjectName" required="required"/>
+					            				</div>
+					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+					            					<label th:text="#{versioning.bundle.gitBranch}">Git Branch</label><span class="required"> *</span>
+					            					<input id="gitlab-branch" type="text" name="branch" class="form-control " placeholder="Branch" required="required"/>
+					            				</div>
+					            			</div>
+					            			<!-- 
+					            			Div de languages oculto ya que la plantilla del proyecto web solo soporta Español e Ingles
+					            			 -->
+					            			<div class="col-sm-12 col-md-12" style="display: none">
+					            				<div class="form-group" style="margin-top:10px; margin-bottom:0px">
+					            					<label class="font-sm" style="font-weight:bold" th:text="#{project.wizard.languages}">Languages</label>
+					            				</div>
+					            				<div class="form-group margin-top-4 margin-left-5">
+					            					<button type="button" class="btn btn-outline btn-circle blue" th:value="#{internationalizations.add.language}" onclick="$('#addlanguage-modal').modal('show');" ><span th:text="#{internationalizations.add.language}"> + Add Language</span> </button>
+												</div>	
+												<div id="formsLanguages" class="col-md-12 col-xs-12 no-padding-both" >	
+													<div class="form-group" style="overflow-y: scroll;">
+														<table id="forms-languages" class="table" data-loaded="false">
+															<thead class="table-header-background">
+																<tr class="cabecera-tabla" role="row" >
+																	<th class="titulo-columnas"	th:text="#{graph.table.value}">Value</th>
+																	<th class="titulo-columnas" th:text="#{mstemplate.language}">Language</th>
+																	<th class="titulo-columnas text-center"></th>
+																</tr>
+															</thead>
+															<tbody style="border-bottom: 1px solid #ddd;">
+																<tr>
+																	<td>
+																		<input type="text" name="value" readonly="readonly" class="margin-top-4 no-border" value="ES"/>
+																	</td>
+																	<td>
+																		<input type="text" name="language" readonly="readonly" class="margin-top-4 no-border" value="Español"/>
+																	</td>
+																	<td class="no-wrap text-center">	
+																		<button type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" onclick="ProjectCreateWizardController.removeLanguage(this)" th:title="#{project.resources.tooltip}"><i class="icon-delete"></i></button>
+																	</td>
+																</tr>
+																<tr>
+																	<td>
+																		<input type="text" name="value" readonly="readonly" class="margin-top-4 no-border" value="EN"/>
+																	</td>
+																	<td>
+																		<input type="text" name="language" readonly="readonly" class="margin-top-4 no-border" value="Inglés"/>
+																	</td>
+																	<td class="no-wrap text-center">	
+																		<button type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" onclick="ProjectCreateWizardController.removeLanguage(this)" th:title="#{project.resources.tooltip}"><i class="icon-delete"></i></button>
+																	</td>
+																</tr>
+															</tbody>														
+														</table>
+													</div>
+					            				</div>	
+					            			</div>
+					            			<div id="addlanguage-modal" class="modal fade" role="dialog" style="display: none">
+												<div class="modal-dialog modal-xl">
+	
+													<!-- Modal content-->
+													<div class="modal-content">
+														<div class="modal-header">
+															<button type="button" class="close" data-dismiss="modal"></button>
+															<h4 class="modal-title" th:text="#{project.wizard.language.add}">Add languages</h4>
+														</div>
+														<div class="modal-body">
+															<div class="form-group">
+								            					<label th:text="#{graph.table.value}">Value</label><span class="required"> *</span>
+								            					<input id="language-value" type="text" name="language-value"  class="form-control " placeholder="ES"/>
+								            				</div>
+								            				<div class="form-group">
+								            					<label th:text="#{mstemplate.language}">Language</label><span class="required"> *</span>
+								            					<input id="language-lang" type="text" name="language-lang"  class="form-control " placeholder="Español"/>
+								            				</div>
+								            				<div class="form-group">
+								            					<button type="button" class="btn btn-outline btn-circle blue" th:value="#{ontology.rest.add}" onclick="ProjectCreateWizardController.addLanguage()" ><span th:text="#{ontology.rest.add}"> Add</span> </button>
+								            				</div>
+														</div>
+													</div>
+												</div>
+				            				</div>
+					            			<div class="col-sm-12 col-md-12">
+					            				<div class="form-group" style="margin-bottom:0px">
+					            					<label class="font-sm" style="font-weight:bold" th:text="#{gen.webproject}">Web Application</label>
+					            				</div>
+					            			</div>
+					            			<div id="webapp-configuration">
+					            				<div class="col-md-12 col-sm-12 col-xs-12 form-group">
+		                                            <input id="addLogin" class="margin-right-10" name="addLogin" type="checkbox" />
+		                                    		<label class="control-label margin-right-5" th:text="#{project.wizard.addlogin}">Add login</label>
+		                                        </div>
+		                                        <div class="col-md-12 col-sm-12 col-xs-12 form-group" style="margin-bottom:0px">
+					            					<label style="font-weight:bold" th:text="#{project.wizard.webapp.menu}">Menu options</label>
+					            				</div>
+					            				<div id="dashboardsList" class="col-md-12 col-xs-12" >	
+													<div class="form-group" style="overflow-y: scroll;">
+														<table id="dashboards-list" class="table" data-loaded="false">
+															<thead class="table-header-background">
+																<tr class="cabecera-tabla" role="row" >
+																	<th id="dashboard" class="titulo-columnas" th:text="#{dashboards.list.dashboard}" style="width: 250px;">Dashboard</th>
+																	<th id="dmenupos" width="150px" class="titulo-columnas text-left" th:text="#{project.wizard.menu}"  >Menu position</th>
+																	<th id="dmenuicon" width="200px" class="titulo-columnas text-left" th:text="#{project.wizard.icon}">Menu icon</th>
+																	<th id="dlanguage" width="100px" class="titulo-columnas text-center" th:text="#{project.wizard.language}">Set language</th>
+																	<th id="droles" width="200px" class="titulo-columnas text-left" th:text="#{project.wizard.access.roles}"> Roles with access</th>
+																</tr>
+															</thead>
+															<tbody style="border-bottom: 1px solid #ddd;">
+															</tbody>														
+														</table>
+													</div>
+					            				</div>
+					            				<div id="formsList" class="col-md-12 col-xs-12" >	
+													<div class="form-group" style="overflow-y: scroll;">
+														<table id="forms-list" class="table" data-loaded="false">
+															<thead class="table-header-background">
+																<tr class="cabecera-tabla" role="row" >
+																	<th id="form" class="titulo-columnas" size="30"  	th:text="#{forms.list}" style="width: 250px;">Form</th>
+																	<th id="fmenupos"width="150px" class="titulo-columnas text-left" th:text="#{project.wizard.menu}">Menu position</th>
+																	<th id="fmenuicon"width="200px" class="titulo-columnas text-left" th:text="#{project.wizard.icon}">Menu icon</th>
+																	<th id="flanguage"width="100px" class="titulo-columnas text-center" th:text="#{project.wizard.language}">Set language</th>
+																	<th id="froles"width="200px" class="titulo-columnas text-left" th:text="#{project.wizard.access.roles}"> Roles with access</th>
+																</tr>
+															</thead>
+															<tbody style="border-bottom: 1px solid #ddd;">
+															</tbody>														
+														</table>
+													</div>
+					            				</div>
+					            				<div id="setlanguage-modal" class="modal fade language-modal" role="dialog">
+													<div class="modal-dialog modal-xl">
+														<!-- Modal content-->
+														<div class="modal-content">
+															<div class="modal-header">
+																<button type="button" class="close" data-dismiss="modal"></button>
+																<h4 class="modal-title" th:text="#{project.wizard.language}">Set languages</h4>
+															</div>
+															<div class="modal-body setlanguage-body">
+																<div class="form-group ES-language">
+									            					<label>ES</label><span class="required"> *</span>
+									            					<input id="ES-input" type="text" class="form-control" required="required" onchange="ProjectCreateWizardController.manageWizardStep()"/>
+									            				</div>
+									            				<div class="form-group EN-language">
+									            					<label>EN</label><span class="required"> *</span>
+									            					<input id="EN-input" type="text" class="form-control" required="required" onchange="ProjectCreateWizardController.manageWizardStep()"/>
+									            				</div>
+															</div>
+														</div>
+													</div>
+					            				</div>
+					            			</div>
+					            		</div>
+									</div>
+								</div>
+								<div id="button-webapp-info">
+									<button id="buttonInfo4" onclick="ProjectCreateWizardController.showHideInfo(4)" style="right: 0px;position:absolute; -moz-transform:rotate(-90deg);    -ms-transform:rotate(-90deg);    -o-transform:rotate(-90deg);    -webkit-transform:rotate(-90deg);    transform-origin: bottom right;" class="hide">INFO</button>
+									<div id="info-wizard-modal-fragment4" th:insert="~{project/fragments/info-wizard-modal}"></div>						
+								</div>
+							</div>
+							<div class="tab-pane" id="tab_confirmation">
+								<div id="confirm-tab" class="col-md-11 col-sm-11 col-xs-11 ">
+									<div class ="row main">
+										<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
+											<span th:text="#{gen.confirmTitle}">Confirmation</span>
+										</div>
+									</div>
+									<div class="panel panel-default">
+										<div class="panel-body">
+											<ul>
+												<li>
+													<label th:text="#{project.wizard.confirmation1}"></label>
+												</li>
+												<li>
+													<label th:text="#{project.wizard.confirmation2}"></label>
+												</li>
+												<li>
+													<label th:text="#{project.wizard.confirmation3}"></label>
+												</li>
+											</ul>
+										</div>
+									</div>
+								</div>
+							</div>
+							<input name="appId" type="hidden" th:value="${projectObj.id}"/>		
+							<div id="cancel-modal" class="modal fade" role="dialog">
+								<div class="modal-dialog modal-sm">
+		                            <div class="modal-content">
+		                                <div class="modal-header">
+		                                    <button type="button" class="close" data-dismiss="modal"></button>
+		                                    <h4 class="modal-title" id=response>CANCEL</h4>
+		                                </div>
+		                                <div class="modal-body">
+		                                    <p th:text="#{project.wizard.cancelconfirm}"></p>
+		                                </div>
+		                                <div class="modal-footer">
+		                                    <button type="button" class="btn btn-default" th:attr="onclick='javascript:ProjectCreateWizardController.go(\'' + @{/projects/list} + '\');'" data-dismiss="modal" th:value="#{gen.cancelBtn}"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+		                                    <button type="button" class="btn btn-default" onclick="ProjectCreateWizardController.deleteElements()"th:value="#{gen.deleteBtn}"><span th:text="#{gen.deleteBtn}"> Delete </span></button>
+		                                </div>
+		                            </div>
+	                        	</div>
+            				</div>			
+						</div>
+					</div>
+				</form>
+			</div><!-- END CONTENT BODY -->
+		</div><!-- END CONTENT page-content-wrapper -->
+	</div>
+	<!-- END MAIN PAGE WRAPPER -->
+
+	<!-- FOOTER INCLUDE -->
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
+
+	<!-- CORE JS CONTROLLERS -->
+	<script th:src="@{/static/js/app.js}"></script>
+	<script th:src="@{/static/js/layout.js}"></script>
+	<script th:src="@{/static/js/utils/genericFunctions.js}"></script>
+	<script th:src="@{/static/vendor/codemirror/lib/codemirror.js}"></script>
+	<script th:src="@{/static/vendor/codemirror/mode/javascript/javascript.js}" ></script>
+	<script th:src="@{/static/vendor/codemirror/addon/edit/matchbrackets.js}" ></script>
+	<script th:src="@{/static/vendor/codemirror/addon/edit/closebrackets.js}" ></script>
+	<script th:src="@{/static/vendor/codemirror/addon/selection/active-line.js}" ></script>
+	<script th:src="@{/static/vendor/codemirror/addon/comment/comment.js}" ></script>
+	<script th:src="@{/static/vendor/codemirror/addon/comment/continuecomment.js}" ></script>
+	<!-- PLUGINS -->
+	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
+	<script th:src="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker.min.js}"></script>
+	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
+	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
+    <script th:src="@{/static/vendor/jstree/dist/jstree.min.js}"></script>
+	
+	<!-- LOADING DEFAULT DATES IF NEEDED -->
+	<script th:if="${lang} == 'es'" th:src="@{/static/vendor/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js}" type="text/javascript"></script>
+
+	<script th:src="@{/static/vendor/jquery-validation/jquery.validate.min.js}" type="text/javascript"></script>
+    <script th:src="@{/static/vendor/jquery-validation/additional-methods.min.js}" type="text/javascript"></script>
+    <script th:src="@{/static/vendor/jquery-form/jquery.form.min.js}" type="text/javascript"></script>
+	<!-- LOADING DEFAULT LANG MESSAGES IF NEEDED -->
+	<script th:if="${lang} == 'es'" th:src="@{/static/vendor/jquery-validation/localization/messages_es.min.js}" type="text/javascript"></script>
+
+	<script th:src="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.min.js}" type="text/javascript"></script>
+	<script th:src="@{/static/vendor/json/mountable.min.js}" type="text/javascript"></script>
+
+	<!-- JSON EDITOR -->
+	<script th:src="@{/static/vendor/json/json2.min.js}"></script>
+	<script th:src="@{/static/vendor/json/jsoneditor.js}"></script>
+
+	<script>var require = { paths: { 'ace': '/controlpanel/static/vendor/ace' } };</script>
+	<script th:src="@{/static/vendor/ace/ace.js}" charset="utf-8"></script>
+	<script th:src="@{/static/vendor/ace/mode-json.js}"></script>
+	<script th:src="@{/static/vendor/ace/theme-textmate.js}"></script>
+	<script th:src="@{/static/vendor/json/jsonToTable.js}"></script>
+
+	<!-- INPUTMASK -->
+	<script th:src="@{/static/vendor/jquery-inputmask/dist/min/jquery.inputmask.bundle.min.js}"></script>
+
+	<!-- TEMPLATE CONTROLLER  -->
+	<script th:src="@{/static/js/pages/projectCreateWizard.js}"></script>
+	<script th:src="@{/static/js/utils/ods-icons-prueba.js}"></script>
+
+	<!-- MAIN INIT -->
+	<script  th:inline="javascript">
+	//<![CDATA[
+	var userRole = [[${#strings.arrayJoin(#authentication.authorities,'')}]];	
+	function navigateUrl(url){  window.location.href = url;	}
+	$(function () {
+		  $('[data-toggle="tooltip"]').tooltip()
+		})
+	function navigateUrlBlank(url){ window.open(url, '_blank');};
+        	var currentLanguage = [[${lang}]];
+        	var csrfParameter = [[${_csrf.parameterName}]];
+			var csrfValue = [[${_csrf.token}]];
+        	var projectCreateJson = { 
+        		"validation_dates" : [[#{app.valid.dateDeleted}]],
+        		"close" : [[#{gen.closeBtn}]],		
+        		"language" : currentLanguage,
+        		"actionMode" : [[${projectObj.id}]],
+        		"projectId":  [[${projectObj.id}]],
+        		"authorizations" : [[${authorizations}]],
+        		"associations" : [[${associations}]],
+        		"project_image_error" : [[#{dashboards.image.error}]],
+        		"fieldEmpty":[[#{app.roles.fieldEmpty}]],
+        		"longField":[[#{app.roles.longField}]],
+        		"realmLinked": [[${projectObj.app?.identification}]],
+        	    "deleteAppConfirm":[[#{app.delete.confirm}]],
+        	    "accessType":[[#{project.resource.accesstype}]],
+        	    "validations" : {
+        			"selectRealm": [[#{project.realmselect}]],
+        			"selectUser" : [[#{project.validation.userselect}]],
+        			"selectWebProject" : [[#{project.validation.webprojectselect}]],
+        			"selectAccessAndUser" : [[#{project.validation.acccessselect}]],
+        			"existingRole":[[#{app.valid.existingRole}]]
+        		},
+        		"confirm":{
+        			"unlinkRealm" : [[#{project.confirm.unlinkrealm}]],
+        			"unlinkRealmTitle" : [[#{project.confirm.unlinkrealm.title}]],
+        			"deleteAllSelected" : [[#{project.del.allresources.confirm}]],
+        			"deleteAllSelectedTitle" : [[#{project.del.allresources.confirm.title}]]
+        		},
+        		"otologiesAssociated" : [[#{project.addElements}]],
+        		"resourceTypeAdded" : [[${resourceTypeAdded}]],
+        		"resourceIdentificationAdded" : [[${resourceIdentificationAdded}]],
+        		"userRole" : userRole,
+        		"appWizardCreated": [[${appWizardCreated}]],
+        		"appWizardResources": [[${appWizardResources}]]
+        	};
+        	
+    function getQueryExecutedFragment() {
+
+		var testOntology = GenericFunctions.getOntologyFromQuery($("#query").val());
+		var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+		$.ajaxSetup({'headers': {
+			[csrf_header]: csrf_value
+	    }});
+
+		$("#Canvasrespuesta").load('/controlpanel/ontologies/queryKPI', { 'query': $("#query").val(), 'queryType':'SQL', 'ontologyIdentification': testOntology},function(response,status,xhr){
+
+			queryResponse = $(response);
+
+			// check for valid json, or server string error like java.lang.Exception...
+			var IS_JSON = true;
+			try{ var json = $.parseJSON(queryResponse.text());	} catch(err){ IS_JSON = false; }
+
+			if (!IS_JSON){
+				var text=""+queryResponse.text();
+				// Our own JSON string to mark non JSON ERRORs
+				queryErrorResponse = text;
+			}
+
+			if ($('#jsoneditorQuery').attr('data-loaded') == 'false') { createEditor(); $('#jsoneditorQuery').attr('data-loaded', true);	}
+			if (IS_JSON) {
+				dataJSON = queryResponse.text();
+				editorQuery.setText(queryResponse.text());
+				editorQuery.setMode('view');
+				if ($('.table-viewer').is(':visible')){ $('.btn-table-toggle').trigger('click'); } }else { editorQuery.setMode('text');  editorQuery.setText(queryErrorResponse); }
+
+		});
+
+
+		$('#query-ontologia-result').text('' + $('#selector_ontologias').val());
+		if ($('#result-panel').hasClass('hide')){ $('#result-panel').toggleClass('hide'); }
+	 }
+	 
+
+    function showData(key,str){
+		$('#jsonDatatTitle').text(str);
+		// WALK THE ARRAY AND RETURN .JSON PROPERTY OF THE OBJECT WICH KEY IS THE KEY I WANT TO FIND.
+		var str = valueObjects.find(x => x.key === key).json;
+		if (str === 'null') { return false; }
+		jsonToModal = syntaxHighlight(str);
+		document.getElementById("jsonDataView").innerHTML = jsonToModal;
+		$('#jsonModal').modal();
+
+	};
+	function syntaxHighlight(json) {
+		json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+		return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+			var cls = 'number';
+			if (/^"/.test(match)) {
+				if (/:$/.test(match)) {
+					cls = 'key';
+				} else {
+					cls = 'string';
+				}
+			} else if (/true|false/.test(match)) {
+				cls = 'boolean';
+			} else if (/null/.test(match)) {
+				cls = 'null';
+			}
+			return '<span class="' + cls + '">' + match + '</span>';
+		});
+	};
+ // CREATE EDITOR FOR JSON SCHEMA
+	var createEditor = function(){
+
+		showLog ? console.log('|--->   createEditor()') : '';
+		var container = document.getElementById('jsoneditorQuery');
+		var options = {
+			mode: 'text',
+			theme: 'bootstrap3',
+			required_by_default: true,
+			modes: ['text', 'tree', 'view'], // allowed modes
+			error: function (err) {
+				$.alert({title: 'ERROR!', theme: 'light', style: 'red', content: err.toString()});
+				return false;
+			},
+			onChange: function(){
+
+				console.log('se modifica el editor en modo:' + editor.mode + ' contenido: ' + editor.getText());
+			}
+		};
+
+		editorQuery = new jsoneditor.JSONEditor(container, options, "");
+
+	}
+ 
+	$(document).ready(function(){		
+		var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+		$("#indexName").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+		 $('#dataType').change(function() {
+			var dataTypeSelect = $("#dataType");
+       
+			var checkboxInput = $('#listProperties td input.checkbox'); 
+			var checkboxes = $('#listProperties input[type="checkbox"]');
+			var checkradio = $('#listProperties input[type="radio"]');
+			var typeSelect = dataTypeSelect.val();
+			if(dataTypeSelect.val() === "Simple"){
+				$("td input[type='number']").each(function() {
+	    			$(this).val('');
+	    			});
+				$('.selectOrdenation').prop('disabled', true);
+				$("#listProperties td.occult").addClass("hide");
+				 $("thead tr.order th:last").addClass("hide");
+				checkboxes.removeClass("hide");
+				checkboxes.each(function() {
+				    $(this).prop('checked', false);
+				  });
+				  checkboxInput.attr('type', 'radio');
+				   ("td.occult.ordering-input.hide.text-center").each(function() {
+   						 $(this).find("input").val("");
+					});
+			}else{
+				$("#listProperties td.occult").removeClass("hide");
+				 $("thead tr.order th:last").removeClass("hide");
+				$('.selectOrdenation').prop('disabled', true);
+				checkradio.each(function() {
+					checkboxes.removeClass("hide");
+				    $(this).prop('checked', false);
+				  });
+				 checkboxInput.attr('type', 'checkbox');
+			}
+			 document.getElementById('createIndexButton').disabled = false;
+         });
+         
+          $('.checkbox').change(function() {
+			   var $select = $(this).closest('tr').find('.selectOrdenation');
+			   var dataTypeSelect = $("#dataType");
+			   
+			    var checkbox = this;
+				var fila = $(checkbox).closest("tr");
+    			var inputOrdering = fila.find(".ordering-input input[type='number']");
+			   
+			 if(dataTypeSelect.val() == "Multiple") {
+				
+				if ($(this).is(':checked')) {
+                    $select.prop('disabled', false); 
+		        }else{
+		                    $select.prop('disabled', true); 
+		        	 }
+                
+				if (checkbox.checked) {
+				    var nextNumber = 1;
+				    var existingNumbers = getSortNumbers();
+				   	while (existingNumbers.includes(nextNumber)) {
+				        nextNumber++;
+				    }
+				    inputOrdering.val(nextNumber)
+				} else {
+			      inputOrdering.val('');
+			      updateOrderNumbers();
+					    }
+			} else {
+				
+				$('.selectOrdenation').prop('disabled', true);
+                
+                // Habilitar solo el select en la misma fila que el radio seleccionado
+                $(this).closest('tr').find('.selectOrdenation').prop('disabled', false);
+				  }
+            });
+            
+		$("#stepOneCheckbox").click(function() { return false; });
+		$("#stepTwoCheckbox").click(function() { return false; });
+		$("#stepThreeCheckbox").click(function() { return false; });
+		$("#stepFourCheckbox").click(function() { return false; });
+	});
+
+	// LOAD DATA TO USE IN CREATE WIZARD CONTROLLER
+	// CREATE WIZARD CONTROLLER LOAD AND INIT ITSELF
+	</script>
+	<script type="text/javascript" th:inline="javascript">  
+    
+            var  deleteConfirmation = function (id){
+                showConfirmDeleteDialog(id);    
+            } 
+            
+            
+            function manageImg(){
+				$('#imageShow').css('display','none');
+				$('#imageForm').css('display','block');
+				$('#hasImage').val(false);
+			}
+			
+			function hideImage(){
+
+				if(dashboardCreateJson.actionMode == null) {
+					$('#image').toggle('hide');
+					$('#showedImgPreview').toggle('hide');
+					$('#imageText').toggle('hide');
+					
+					$('#image').val(null);
+					$('#hasImage').val(false);
+					$('#showedImgPreview').attr('src','/controlpanel/img/DASHBOARD.png');
+					
+				} else {
+					$('#image').val(null);
+					$('#hasImage').val(false);
+					$('#showedImgPreview').attr('src','/controlpanel/img/DASHBOARD.png');
+					manageImg();
+					
+					if($('#checkboxGenerateImage').prop('checked') == true) {
+		
+							$('#showedImgPreview').addClass('hide');
+							$('#image').removeClass('show');
+							$('#image').addClass('hide');
+							$('#showedImg').addClass('hide');
+							$('#imageText').addClass('hide');
+							$('#showedImgPreview').addClass('hide');
+						} else {
+					
+							$('#showedImgPreview').removeClass('hide');
+							$('#image').addClass('show');
+							$('#showedImg').removeClass('hide');
+							$('#imageText').removeClass('hide');
+							$('#showedImgPreview').removeClass('hide');	
+		
+					}
+				}
+			}
+	
+            
+            var showConfirmDeleteDialog = function(id){ 
+        
+                //i18 labels
+                var Close = headerReg.btnCancelar;
+                var Remove = headerReg.btnEliminar;
+                var Content = [[#{project.del.confirm}]];
+                var Title = [[#{project.delete.confirm.title}]];
+        
+                // jquery-confirm DIALOG SYSTEM.
+                $.confirm({
+                    title: Title,
+                    theme: 'light',
+                    columnClass: 'medium',
+                    content: Content,
+                    draggable: true,
+                    dragWindowGap: 100,
+                    backgroundDismiss: true,
+                    buttons: {
+                        close: {
+                            text: Close,
+                            btnClass: 'btn btn-outline blue dialog',
+                            action: function (){} //GENERIC CLOSE.      
+                        },
+                        remove: {
+                            text: Remove,
+                            btnClass: 'btn btn-primary',
+                            action: function(){ 
+                                console.log(id);
+                                var csrf_value = $("meta[name='_csrf']").attr("content");
+                                var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+                                
+                                $.ajax({
+                                    url: '/controlpanel/projects/'+id,
+                                    headers: {
+                                        [csrf_header]: csrf_value
+                                    },
+                                    type: 'DELETE',                       
+                                    success: function(result) {
+                                        navigateUrl('/controlpanel/projects/list');
+                                    }
+                                });
+                            }                                           
+                        }               
+                    }
+                });
+            } 
+            
+            //]]>
+    </script>
+</body>
+</html>

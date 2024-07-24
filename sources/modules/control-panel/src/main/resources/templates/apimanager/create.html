@@ -54,14 +54,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 		<!-- BEGIN CONTENT -->
@@ -94,7 +94,7 @@
 					<input th:if="${api.id} != null" type="hidden" name="action" th:value="@{/apimanager/update}"/>
 					<input th:if="${api.id} != null" type="hidden" name="_method" value="PUT"/>
 					<input th:if="${api.id} != null" type="hidden" name="state" th:value="${api.state.name()}"/>
-					<th:block th:include="versioning/fragments/form-commit"></th:block>
+					<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 
 					<div id="header">
 						<div class="row pageCreateHeader">
@@ -108,9 +108,10 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="(${api.id} != null) AND (${#authentication.name} == ${api.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR') AND (${api.state.name() == 'CREATED'} OR ${api.state.name() == 'DEVELOPMENT'})" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  th:value="#{gen.deleteBtn}" th:attr="onclick='javascript:ApiCreateController.deleteConfirmation();'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>
 
-									<span class="sep" th:if="(${api.id} != null) AND (${#authentication.name} == ${api.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR') AND (${api.state.name() == 'CREATED'} OR ${api.state.name() == 'DEVELOPMENT'})"></span>
+									<button th:if="(${#authentication.name} == ${api.user?.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR') AND (${api.id} != null) AND (${api.state.name() == 'CREATED'} OR ${api.state.name() == 'DEVELOPMENT'})" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  th:value="#{gen.deleteBtn}" th:attr="onclick='javascript:ApiCreateController.deleteConfirmation();'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>
+
+									<span class="sep" th:if="(${#authentication.name} == ${api.user?.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR') AND (${api.id} != null) AND (${api.state.name() == 'CREATED'} OR ${api.state.name() == 'DEVELOPMENT'})"></span>
 
 									<!-- CANCEL -->
 									<button th:if="(${appId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:ApiCreateController.cancel(\'' +${api.id}+ '\',\'' + @{/apimanager/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
@@ -143,7 +144,7 @@
 								</a>
 							</div>
 							<div id="tab-authorizations" class="option" >
-								<a href="#tab_2" data-toggle="tab" th:classappend="${api?.id} == null ? disabled : ''" aria-expanded="true">
+								<a href="#tab_2" data-toggle="tab"  th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:classappend="${api?.id} == null ? disabled : ''" aria-expanded="true">
 									<span class="" th:text="#{apimanager.template.autorizations}" >AUTORIZACIONES </span>
 								</a>
 							</div>
@@ -212,7 +213,7 @@
 											<div class="form-group-ontology">
 												<div class="col-md-7 col-sm-7 col-xs-12">
 													<label id="label-selector-ontologia" class="control-label " for="id_ontology" th:text="#{apimanager.ontology}">Ontology</label>
-													<select id="ontology" class="selectpicker form-control" th:required="${apiType?.name() == 'INTERNAL_ONTOLOGY'} ? 'true' : false" data-live-search="true" th:field="*{ontology}" disabled="disabled" th:attr="onchange='javascript:ApiCreateController.changeOntology()'">
+													<select id="ontology" class="selectpicker form-control" th:required="${apiType?.name() == 'INTERNAL_ONTOLOGY'} ? 'true' : false" data-live-search="true" th:field="*{ontology.id}" disabled="disabled" th:attr="onchange='javascript:ApiCreateController.changeOntology()'">
 														<option value=""></option>
 					                                    <option th:each="ontology:${ontologies}" th:attr="data-rtdb=${ontology.rtdbDatasource}" th:value="${ontology.id}" th:text="${ontology.identification}">ontology</option>
 					                                   </select>
@@ -542,7 +543,9 @@
 									<div class="col-md-3 col-sm-6 col-xs-12 padding-top-10 padding-right-20 border-right" style="min-height: calc(70vh);">
 										<div class="form-group">
 											<label class="control-label" th:text="#{ontology.auth.user}"></label>
+											<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>
 											<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
+												<option value="" th:text="#{app.userselect}"> Select User...</option>		
 												<option th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName + '(' +user.userId +')'}" ></option>
 											</select>
 										</div>
@@ -923,7 +926,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -1079,6 +1082,41 @@
         	myCodeMirrorJs.refresh();
         },600);
 	}
+	 function addListenerToUsersSearch(){
+		$('#users').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsers(event.target.value);
+			}
+		})
+		
+	}
+	
+	function searchUsers(value) {
+			    var apiFilterURL = '/controlpanel/users/custom/filter/username';
+				
+			    $.ajax({
+			        url: apiFilterURL,
+			        type: 'POST',
+			        data: {
+			            type: "API",
+			            id: "",
+			            filter: value,
+			            userId: ""
+			        },
+			        dataType: 'json',
+			        success: function(r) {
+		            $('#users').empty();
+		            $.each(r, function(index, u) {
+		                $('#users').append(`<option value="${u.userId}">${u.fullName}(${u.userId})</option>`);
+		            });
+		            $('#users').selectpicker('refresh');
+		            addListenerToUsersSearch();
+		        },
+			        error: function(jqXHR, textStatus, errorThrown) {
+			            console.error('Error:', textStatus, errorThrown);
+			        }
+			    });
+			}
 
 	$(document).ready(function(){
 		handleCodeMirror();
@@ -1259,6 +1297,10 @@
 				 $('#applicationDiv').addClass('hide');
 			 }
 		 })
+		 $('.tabContainer > .option').click(function () {
+			const target = $(this).find('a')
+			$(target).tab('show');
+		 });
 		 
 	});
 	

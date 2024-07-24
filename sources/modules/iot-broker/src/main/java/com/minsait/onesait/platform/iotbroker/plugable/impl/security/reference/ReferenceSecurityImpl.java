@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.iotbroker.plugable.impl.security.reference;
 
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
@@ -23,7 +24,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -101,7 +102,7 @@ public class ReferenceSecurityImpl implements SecurityPlugin {
 
 			session.setExpiration(
 					(Long) resourcesService.getGlobalConfiguration().getEnv().getIotbroker().get("session-expiration"));
-			session.setLastAccess(ZonedDateTime.now());
+			session.setLastAccess(Date.from(java.time.ZonedDateTime.now().toInstant()));
 			// TO-DO check cases where there is no master token present, create one?
 			session.setToken(masterToken.orElse(null));
 			session.setClientPlatformID(cpToken.getClientPlatformId());
@@ -148,7 +149,7 @@ public class ReferenceSecurityImpl implements SecurityPlugin {
 		final IoTSession session = s.get();
 
 		final ZonedDateTime now = ZonedDateTime.now();
-		final ZonedDateTime lastAccess = session.getLastAccess();
+		final ZonedDateTime lastAccess = session.getLastAccess().toInstant().atZone(ZoneId.systemDefault());
 
 		final long time = ChronoUnit.MILLIS.between(lastAccess, now);
 
@@ -162,7 +163,7 @@ public class ReferenceSecurityImpl implements SecurityPlugin {
 			return false;
 		} else {
 			// renew session on activity
-			session.setLastAccess(now);
+			session.setLastAccess(Date.from(now.toInstant()));
 			session.setUpdatedAt(Date.from(now.toInstant()));
 			sessionSchedulerUpdater.saveSession(session);
 		}

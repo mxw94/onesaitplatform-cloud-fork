@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,19 +19,8 @@ import java.util.Date;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -43,12 +32,25 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "CLIENT_PLATFORM_INSTANCE_SIMULATION")
 @Configurable
 @Slf4j
@@ -63,7 +65,7 @@ public class ClientPlatformInstanceSimulation extends OPResource
 	}
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "ONTOLOGY_ID", referencedColumnName = "ID")
 	@NotNull
 	@Getter
@@ -71,7 +73,7 @@ public class ClientPlatformInstanceSimulation extends OPResource
 	private Ontology ontology;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "CLIENT_PLATFORM_ID", referencedColumnName = "ID")
 	@NotNull
 	@Getter
@@ -79,7 +81,7 @@ public class ClientPlatformInstanceSimulation extends OPResource
 	private ClientPlatform clientPlatform;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "TOKEN_ID", referencedColumnName = "ID")
 	@NotNull
 	@Getter
@@ -89,7 +91,7 @@ public class ClientPlatformInstanceSimulation extends OPResource
 	@Column(name = "JSON")
 	@NotNull
 	@Lob
-	@org.hibernate.annotations.Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String json;
@@ -116,8 +118,8 @@ public class ClientPlatformInstanceSimulation extends OPResource
 	@Setter
 	private int interval;
 
-	@Column(name = "ACTIVE")
-	@org.hibernate.annotations.Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ACTIVE", columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@Getter
 	@Setter
 	@NotNull

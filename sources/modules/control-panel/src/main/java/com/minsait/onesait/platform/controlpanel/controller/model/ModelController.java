@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,10 +22,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -137,6 +137,7 @@ public class ModelController {
 	private static final String VALIDATION_ERROR_STR = "validation error";
 	private static final String ONTOLOGY_VAL_ERRROR = "ontology.validation.error";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@PostConstruct
 	public void init() {
@@ -149,6 +150,7 @@ public class ModelController {
 	public String list(org.springframework.ui.Model model) {
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		final List<com.minsait.onesait.platform.config.model.Model> models = modelService
 				.findAllModelsByUser(utils.getUserId());

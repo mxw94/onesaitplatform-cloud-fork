@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,13 +14,12 @@
  */
 package com.minsait.onesait.platform.controlpanel.controller.opendata;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -34,6 +33,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
@@ -44,6 +44,7 @@ import com.minsait.onesait.platform.business.services.dataset.DatasetService;
 import com.minsait.onesait.platform.business.services.opendata.OpenDataPermissions;
 import com.minsait.onesait.platform.business.services.opendata.organization.OrganizationService;
 import com.minsait.onesait.platform.business.services.opendata.user.OpenDataUserService;
+import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.opendata.dto.OpenDataAuthorizationDTO;
 import com.minsait.onesait.platform.config.services.opendata.dto.OpenDataMember;
 import com.minsait.onesait.platform.config.services.opendata.dto.OpenDataOrganization;
@@ -54,6 +55,8 @@ import com.minsait.onesait.platform.config.services.opendata.dto.OpenDataRole;
 import com.minsait.onesait.platform.config.services.opendata.dto.OpenDataUser;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @RequestMapping("/opendata/organizations")
@@ -71,26 +74,30 @@ public class OrganizationController {
 	private DatasetService datasetService;
 	@Autowired
 	private OpenDataUserService openDataUserService;
-	@Autowired 
+	@Autowired
 	private HttpSession httpSession;
-	
+
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
+	private int MAX_USERS_COMBO_BOX;
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_USER,ROLE_DATASCIENTIST')")
 	@GetMapping(value = "/list", produces = "text/html")
-	public String listOrganizations(Model model, RedirectAttributes redirect, 
-	    @RequestParam(required = false, name = "name") String name) {
-		//CLEANING APP_ID FROM SESSION
+	public String listOrganizations(Model model, RedirectAttributes redirect,
+			@RequestParam(required = false, name = "name") String name) {
+		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		final String userToken = utils.getCurrentUserOauthToken();
 		try {
-			List<OpenDataOrganization> organizationsFromUser = organizationService
-					.getOrganizationsFromUser(userToken);
-			if(name != null) {
-			    organizationsFromUser = organizationsFromUser.stream().filter(o -> o.getDisplay_name().contains(name)).collect(Collectors.toList());
+			List<OpenDataOrganization> organizationsFromUser = organizationService.getOrganizationsFromUser(userToken);
+			if (name != null) {
+				organizationsFromUser = organizationsFromUser.stream().filter(o -> o.getDisplay_name().contains(name))
+						.collect(Collectors.toList());
 			}
-			
+
 			final List<OpenDataOrganizationDTO> organizationsDTO = organizationService
 					.getDTOFromOrganizationList(organizationsFromUser);
 			model.addAttribute("organizations", organizationsDTO);
@@ -160,7 +167,11 @@ public class OrganizationController {
 		}
 
 		final OpenDataOrganizationDTO organizationDTO = organizationService.getDTOFromOrganization(organization);
-		final List<OpenDataUser> users = openDataUserService.getAllUsers();
+		// Get all users - not the same user from pipeline, active and analytics
+		 List<OpenDataUser> users = new ArrayList<>();
+		if (openDataUserService.getAllUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+			users = openDataUserService.getAllUsers();
+		} 
 		final List<OpenDataRole> roles = openDataUserService.getAllRoles();
 		final List<OpenDataAuthorizationDTO> authorizations = organizationService.getDTOAuthorizations(id, userToken);
 
@@ -171,7 +182,7 @@ public class OrganizationController {
 		return "opendata/organizations/create";
 	}
 
-	@PostMapping(value = "/update/{id}", produces = "text/html")
+	@RequestMapping(value = "/update/{id}", produces = "text/html", method = { RequestMethod.POST, RequestMethod.PUT })
 	public String updateOrganization(@PathVariable String id, Model model,
 			@ModelAttribute OpenDataOrganizationDTO organizationDTO,
 			@RequestParam(value = "image", required = false) MultipartFile image, RedirectAttributes redirect,

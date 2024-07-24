@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,155 +14,122 @@
  */
 package com.minsait.onesait.platform.security.plugin.impl;
 
-import java.util.Base64;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-import org.springframework.boot.autoconfigure.security.oauth2.resource.AuthoritiesExtractor;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.FixedAuthoritiesExtractor;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.FixedPrincipalExtractor;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.PrincipalExtractor;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.UserInfoTokenServices;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.http.RequestEntity;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.oauth2.client.OAuth2RestOperations;
-import org.springframework.security.oauth2.client.OAuth2RestTemplate;
-import org.springframework.security.oauth2.client.resource.BaseOAuth2ProtectedResourceDetails;
-import org.springframework.security.oauth2.common.DefaultOAuth2AccessToken;
-import org.springframework.security.oauth2.common.OAuth2AccessToken;
-import org.springframework.security.oauth2.common.exceptions.InvalidTokenException;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
-import org.springframework.security.oauth2.provider.OAuth2Request;
+import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequestEntityConverter;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
+import org.springframework.security.oauth2.core.OAuth2AccessToken;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestOperations;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.UnknownContentTypeException;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.minsait.onesait.platform.security.plugin.mappers.KeycloakAuthoritiesExtractor;
+import com.minsait.onesait.platform.security.plugin.mappers.KeycloakPrincipalExtractor;
+import com.minsait.onesait.platform.security.plugin.model.KeycloakOauth2User;
 
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class UserInfoServices extends UserInfoTokenServices {
+public class UserInfoServices implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
 
-	private final String userInfoEndpointUrl;
+	private static final String MISSING_USER_INFO_URI_ERROR_CODE = "missing_user_info_uri";
 
-	private final String clientId;
+	private static final String MISSING_USER_NAME_ATTRIBUTE_ERROR_CODE = "missing_user_name_attribute";
 
-	@Setter
-	private OAuth2RestOperations restTemplate;
+	private static final String INVALID_USER_INFO_RESPONSE_ERROR_CODE = "invalid_user_info_response";
 
-	@Setter
-	private String tokenType = DefaultOAuth2AccessToken.BEARER_TYPE;
+	private static final ParameterizedTypeReference<Map<String, Object>> PARAMETERIZED_RESPONSE_TYPE = new ParameterizedTypeReference<Map<String, Object>>() {
+	};
 
-	@Setter
-	private AuthoritiesExtractor authoritiesExtractor = new FixedAuthoritiesExtractor();
+	private final Converter<OAuth2UserRequest, RequestEntity<?>> requestEntityConverter = new OAuth2UserRequestEntityConverter();
+	private final RestOperations restOperations;
+	private final KeycloakAuthoritiesExtractor keycloakAuthoritiesExtractor;
 
-	@Setter
-	private PrincipalExtractor principalExtractor = new FixedPrincipalExtractor();
+	public UserInfoServices(KeycloakAuthoritiesExtractor keycloakAuthoritiesExtractor) {
+		super();
+		final RestTemplate restTemplate = new RestTemplate();
+		restTemplate.setErrorHandler(new OAuth2ErrorResponseErrorHandler());
+		this.restOperations = restTemplate;
+		this.keycloakAuthoritiesExtractor = keycloakAuthoritiesExtractor;
 
-	private static final String REGEX_REALM = ".*\\/realms\\/([a-z-_]+).*";
-	private static final Pattern PATTERN_REALM = Pattern.compile(REGEX_REALM);
-
-	public UserInfoServices(String userInfoEndpointUrl, String clientId) {
-		super(userInfoEndpointUrl,clientId);
-		this.userInfoEndpointUrl = userInfoEndpointUrl;
-		this.clientId = clientId;
 	}
 
 	@Override
-	public OAuth2Authentication loadAuthentication(String accessToken)
-			throws AuthenticationException, InvalidTokenException {
-		final Map<String, Object> map = getMap(computeUserInfoURL(accessToken), accessToken);
-		if (map.containsKey("error")) {
-			if (log.isDebugEnabled()) {
-				log.debug("userinfo returned error: " + map.get("error"));
-			}			
-			throw new InvalidTokenException(accessToken);
+	public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
+		Assert.notNull(userRequest, "userRequest cannot be null");
+		if (!StringUtils
+				.hasText(userRequest.getClientRegistration().getProviderDetails().getUserInfoEndpoint().getUri())) {
+			final OAuth2Error oauth2Error = new OAuth2Error(MISSING_USER_INFO_URI_ERROR_CODE,
+					"Missing required UserInfo Uri in UserInfoEndpoint for Client Registration: "
+							+ userRequest.getClientRegistration().getRegistrationId(),
+					null);
+			throw new OAuth2AuthenticationException(oauth2Error, oauth2Error.toString());
 		}
-		return extractAuthentication(map);
+		final String userNameAttributeName = KeycloakPrincipalExtractor.USERNAME;
+		if (!StringUtils.hasText(userNameAttributeName)) {
+			final OAuth2Error oauth2Error = new OAuth2Error(MISSING_USER_NAME_ATTRIBUTE_ERROR_CODE,
+					"Missing required \"user name\" attribute name in UserInfoEndpoint for Client Registration: "
+							+ userRequest.getClientRegistration().getRegistrationId(),
+					null);
+			throw new OAuth2AuthenticationException(oauth2Error, oauth2Error.toString());
+		}
+		final RequestEntity<?> request = this.requestEntityConverter.convert(userRequest);
+		final ResponseEntity<Map<String, Object>> response = getResponse(userRequest, request);
+		final Map<String, Object> userAttributes = response.getBody();
+		final List<GrantedAuthority> authorities = this.keycloakAuthoritiesExtractor.extractAuthorities(userAttributes);
+		final OAuth2AccessToken token = userRequest.getAccessToken();
+		return new KeycloakOauth2User(authorities, userAttributes, userNameAttributeName, token.getTokenValue());
 	}
 
-	private OAuth2Authentication extractAuthentication(Map<String, Object> map) {
-		final Object principal = getPrincipal(map);
-		final List<GrantedAuthority> authorities = authoritiesExtractor.extractAuthorities(map);
-		final OAuth2Request request = new OAuth2Request(null, clientId, null, true, null, null, null, null, null);
-		final UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(principal, "N/A",
-				authorities);
-		token.setDetails(map);
-		return new OAuth2Authentication(request, token);
-	}
-
-	@Override
-	protected Object getPrincipal(Map<String, Object> map) {
-		final Object principal = principalExtractor.extractPrincipal(map);
-		return principal == null ? "unknown" : principal;
-	}
-
-	@Override
-	public OAuth2AccessToken readAccessToken(String accessToken) {
-		throw new UnsupportedOperationException("Not supported: read access token");
-	}
-
-	@SuppressWarnings({ "unchecked" })
-	private Map<String, Object> getMap(String path, String accessToken) {
-		if (log.isDebugEnabled()) {
-			log.debug("Getting user info from: " + path);
-		}	
+	private ResponseEntity<Map<String, Object>> getResponse(OAuth2UserRequest userRequest, RequestEntity<?> request) {
 		try {
-			OAuth2RestOperations restTemplate = this.restTemplate;
-			if (restTemplate == null) {
-				final BaseOAuth2ProtectedResourceDetails resource = new BaseOAuth2ProtectedResourceDetails();
-				resource.setClientId(clientId);
-				restTemplate = new OAuth2RestTemplate(resource);
+			return this.restOperations.exchange(request, PARAMETERIZED_RESPONSE_TYPE);
+		} catch (final OAuth2AuthorizationException ex) {
+			OAuth2Error oauth2Error = ex.getError();
+			final StringBuilder errorDetails = new StringBuilder();
+			errorDetails.append("Error details: [");
+			errorDetails.append("UserInfo Uri: ")
+					.append(userRequest.getClientRegistration().getProviderDetails().getUserInfoEndpoint().getUri());
+			errorDetails.append(", Error Code: ").append(oauth2Error.getErrorCode());
+			if (oauth2Error.getDescription() != null) {
+				errorDetails.append(", Error Description: ").append(oauth2Error.getDescription());
 			}
-			final OAuth2AccessToken existingToken = restTemplate.getOAuth2ClientContext().getAccessToken();
-			if (existingToken == null || !accessToken.equals(existingToken.getValue())) {
-				final DefaultOAuth2AccessToken token = new DefaultOAuth2AccessToken(accessToken);
-				token.setTokenType(tokenType);
-				restTemplate.getOAuth2ClientContext().setAccessToken(token);
-			}
-			log.info("RestTemplate to keycloak");
-			Map<String, Object> toReturn=restTemplate.getForEntity(path, Map.class).getBody();
-			log.info("End RestTemplate to keycloak");
-			return toReturn;
-		} catch (final Exception ex) {
-			log.warn("Could not fetch user details: " + ex.getClass() + ", " + ex.getMessage());
-			return Collections.<String, Object>singletonMap("error", "Could not fetch user details");
+			errorDetails.append("]");
+			oauth2Error = new OAuth2Error(INVALID_USER_INFO_RESPONSE_ERROR_CODE,
+					"An error occurred while attempting to retrieve the UserInfo Resource: " + errorDetails.toString(),
+					null);
+			throw new OAuth2AuthenticationException(oauth2Error, oauth2Error.toString(), ex);
+		} catch (final UnknownContentTypeException ex) {
+			final String errorMessage = "An error occurred while attempting to retrieve the UserInfo Resource from '"
+					+ userRequest.getClientRegistration().getProviderDetails().getUserInfoEndpoint().getUri()
+					+ "': response contains invalid content type '" + ex.getContentType().toString() + "'. "
+					+ "The UserInfo Response should return a JSON object (content type 'application/json') "
+					+ "that contains a collection of name and value pairs of the claims about the authenticated End-User. "
+					+ "Please ensure the UserInfo Uri in UserInfoEndpoint for Client Registration '"
+					+ userRequest.getClientRegistration().getRegistrationId() + "' conforms to the UserInfo Endpoint, "
+					+ "as defined in OpenID Connect 1.0: 'https://openid.net/specs/openid-connect-core-1_0.html#UserInfo'";
+			final OAuth2Error oauth2Error = new OAuth2Error(INVALID_USER_INFO_RESPONSE_ERROR_CODE, errorMessage, null);
+			throw new OAuth2AuthenticationException(oauth2Error, oauth2Error.toString(), ex);
+		} catch (final RestClientException ex) {
+			final OAuth2Error oauth2Error = new OAuth2Error(INVALID_USER_INFO_RESPONSE_ERROR_CODE,
+					"An error occurred while attempting to retrieve the UserInfo Resource: " + ex.getMessage(), null);
+			throw new OAuth2AuthenticationException(oauth2Error, oauth2Error.toString(), ex);
 		}
-	}
-
-	private String computeUserInfoURL(String token) {
-		try {
-			final String[] jwtSegments = token.split("\\.");
-			final String jwtBody = jwtSegments[1];
-			final String parsedBody = new String(Base64.getDecoder().decode(jwtBody));
-			final ObjectMapper mapper = new ObjectMapper();
-			JsonNode jsonBody = mapper.createObjectNode();
-			jsonBody = mapper.readValue(parsedBody, JsonNode.class);
-			final String issuer = jsonBody.get("iss").asText();
-			Matcher matcher = PATTERN_REALM.matcher(issuer);
-			String realm = null;
-			if (matcher.find()) {
-				realm = matcher.group(1);
-			} else {
-				log.info("No match found for keycloak realm");
-			}
-			if (realm != null) {
-				matcher = PATTERN_REALM.matcher(userInfoEndpointUrl);
-				if (matcher.find()) {
-					return new StringBuilder(userInfoEndpointUrl).replace(matcher.start(1), matcher.end(1), realm)
-							.toString();
-				}
-			}
-
-		} catch (final Exception e) {
-			log.error("Error while trying to compute Keycloak realm URL", e);
-			return userInfoEndpointUrl;
-		}
-		return userInfoEndpointUrl;
 	}
 
 }

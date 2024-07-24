@@ -45,14 +45,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div sec:authorize="isAuthenticated()" th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top" style="display:none"></div>
+		<div sec:authorize="isAuthenticated()" th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top" style="display:none"></div>
 		<!-- END HEADER --> 
 		
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 			
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div sec:authorize="isAuthenticated()" th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper" style="display:none;padding-left:0px"></div>
+		<div sec:authorize="isAuthenticated()" th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper" style="display:none;padding-left:0px"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -90,7 +90,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER INCLUDE -->
-	<footer sec:authorize="isAuthenticated()" th:include="fragments/footer::#footerFragment" class="page-footer" style="display:none"> </footer>
+	<footer sec:authorize="isAuthenticated()" th:insert="~{fragments/footer::#footerFragment}" class="page-footer" style="display:none"> </footer>
 	
 	<!-- CORE JS CONTROLLERS -->
 	<script sec:authorize="isAuthenticated()" th:src="@{/static/js/app.js}"></script>
@@ -127,10 +127,13 @@
 	// MAIN WHEN LOAD
 	$(window).on("load",function(){  
 		// init on load.		
-		showLog ? console.log('Notebook load()...') : '';
-			
-	
+		showLog ? console.log('Notebook load()...') : '';	 
+		setTimeout(()=>window.dispatchEvent(new Event('resize')),3000);
 	});
+	window.addEventListener("message", function(event) {
+		console.log("activated resizeNotebook");
+		window.dispatchEvent(new Event('resize'));
+	})	
 	
 	//]]>
 	</script>	

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,7 +23,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -105,7 +105,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 				HttpMethod.GET, entity, String.class);
 
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable to get projects " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable to get projects " + "-" + result.getStatusCode());
 		}
 		// map result
 		final JSONObject response = new JSONObject(result.getBody());
@@ -141,7 +141,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 				HttpMethod.GET, entity, String.class);
 
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable to get projects " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable to get projects " + "-" + result.getStatusCode());
 		}
 		// map result
 		final JSONObject obj = new JSONObject(result.getBody());
@@ -171,7 +171,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 		final ResponseEntity<String> result = restTemplate.exchange(
 				dataLabelingPath.concat("/api/storages/s3?project=" + projectId), HttpMethod.GET, entity, String.class);
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable to get import clouds storages " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable to get import clouds storages " + "-" + result.getStatusCode());
 		}
 		// map result
 		final JSONArray response = new JSONArray(result.getBody());
@@ -219,7 +219,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 				dataLabelingPath.concat("/api/storages/export/s3?project=" + projectId), HttpMethod.GET, entity,
 				String.class);
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable to get export clouds storages " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable to get export clouds storages " + "-" + result.getStatusCode());
 		}
 		// map result
 		final JSONArray response = new JSONArray(result.getBody());
@@ -266,7 +266,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 		final ResponseEntity<String> result = restTemplate.exchange(
 				dataLabelingPath.concat("/api/storages/s3/" + identification), HttpMethod.DELETE, entity, String.class);
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable to delete import clouds storages " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable to delete import clouds storages " + "-" + result.getStatusCode());
 			return "error";
 		}
 		return "ok";
@@ -286,7 +286,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 				dataLabelingPath.concat("/api/storages/export/s3/" + identification), HttpMethod.DELETE, entity,
 				String.class);
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable to delete export clouds storages " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable to delete export clouds storages " + "-" + result.getStatusCode());
 			return "error";
 		}
 		return "ok";
@@ -305,7 +305,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 		final ResponseEntity<String> result = restTemplate.exchange(
 				dataLabelingPath.concat("/api/projects/" + identification), HttpMethod.DELETE, entity, String.class);
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable to delete project " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable to delete project " + "-" + result.getStatusCode());
 			return "error";
 		}
 		return "ok";
@@ -339,7 +339,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 		final ResponseEntity<String> result = restTemplate.exchange(dataLabelingPath.concat("/api/storages/s3"),
 				HttpMethod.POST, entity, String.class);
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable create import clouds storages " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable create import clouds storages " + "-" + result.getStatusCode());
 		}
 		return "ok";
 	}
@@ -373,7 +373,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 		final ResponseEntity<String> result = restTemplate.exchange(dataLabelingPath.concat("/api/storages/export/s3"),
 				HttpMethod.POST, entity, String.class);
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable create import clouds storages " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable create import clouds storages " + "-" + result.getStatusCode());
 		}
 		return "ok";
 	}
@@ -396,7 +396,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 		final ResponseEntity<String> result = restTemplate
 				.exchange(dataLabelingPath.concat("/api/current-user/gettoken"), HttpMethod.POST, entity, String.class);
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable create import clouds storages " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable create import clouds storages " + "-" + result.getStatusCode());
 		}
 		final JSONObject response = new JSONObject(result.getBody());
 
@@ -450,7 +450,7 @@ public class DatalabelingServiceImpl implements DatalabelingService {
 				HttpMethod.POST, entity, String.class);
 
 		if (!result.getStatusCode().equals(HttpStatus.OK)) {
-			log.error("Unable create import clouds storages " + "-" + result.getStatusCode().getReasonPhrase());
+			log.error("Unable create import clouds storages " + "-" + result.getStatusCode());
 		}
 		final JSONObject response = new JSONObject(result.getBody());
 		Integer id = response.getInt("id");

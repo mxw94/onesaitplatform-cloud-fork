@@ -5,760 +5,173 @@
 	"navigation": [
 		{
 			"title": {
+				"EN": "FAVORITES",
+				"ES": "FAVORITOS",
+				"FR": "FAVORIS"
+			},
+			"icon": "icon-star",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "favorites-manager",
+					"title": {
+						"EN": "Favorites Management",
+						"ES": "Gestión de favoritos",
+						"FR": "Gestion des favoris"
+					},
+					"icon": "",
+					"url": "/controlpanel/favorites/show",
+					"active" : true
+				}
+			],
+			"id": "favorites"
+		},
+		{
+			"title": {
 				"EN": "ADMINISTRATION",
 				"ES": "ADMINISTRACIÓN",
 				"FR": "ADMINISTRATION"
 			},
+			"id": "administration",
 			"icon": "icon-configuration",
 			"url": "",
+			"active" : true,
 			"submenu": [
 				{
+					"id": "environment",
 					"title": {
 						"EN": "Environment Management",
 						"ES": "Gestión Entorno",
 						"FR": "Gestion de l'environnement"
 					},
 					"icon": "",
-					"url": "/controlpanel/environments/list"
+					"url": "/controlpanel/environments/list",
+					"active" : true
 				},
 				{
+					"id": "tenants",
 					"title": {
 						"EN": "Tenants Management",
 						"ES": "Gestión de Tenants",
 						"FR": "Utilisateurs locataires"
 					},
 					"icon": "",
-					"url": "/controlpanel/multitenancy/tenants"
+					"url": "/controlpanel/multitenancy/tenants",
+					"active" : true
 				},
 				{
+					"id": "plugins",
 					"title": {
 						"EN": "Plugins Management",
 						"ES": "Gestión de Plugins",
 						"FR": "Gestion des plugins"
 					},
 					"icon": "",
-					"url": "/controlpanel/plugins/list"
+					"url": "/controlpanel/plugins/list",
+					"active" : true
 				},
 				{
+					"id": "users",
 					"title": {
 						"EN": "Users Management",
 						"ES": "Gestión de Usuarios",
 						"FR": "Gérer les utilisateurs"
 					},
 					"icon": "",
-					"url": "/controlpanel/users/list"
+					"url": "/controlpanel/users/list",
+					"active" : true
 				},
 				{
+					"id": "datamodels",
 					"title": {
 						"EN": "Data Models Management",
 						"ES": "Gestión de Plantillas (Data Models)",
 						"FR": "Gestion des modèles de données"
 					},
 					"icon": "",
-					"url": "/controlpanel/datamodels/list"
+					"url": "/controlpanel/datamodels/list",
+					"active" : true
 				},
 				{
+					"id": "menu",
 					"title": {
-						"EN": "Assets Market",
-						"ES": "Market de Assets",
-						"FR": "Marché des Actifs"
+						"EN": "Menu Management",
+						"ES": "Gestión de Menú",
+						"FR": "Gestion des menus"
 					},
 					"icon": "",
-					"url": "/controlpanel/bundlerepository/list"
+					"url": "/controlpanel/consolemenu/list",
+					"active" : true
 				},
 				{
+					"id": "themes",
 					"title": {
-						"EN": "Control Panel Menu Management",
-						"ES": "Gestión de Menú del Panel de Control",
-						"FR": "Gestion des menus du panneau de commande"
+						"EN": "Themes Management",
+						"ES": "Gestión de Temas",
+						"FR": "Gestion des thèmes"
 					},
 					"icon": "",
-					"url": "/controlpanel/consolemenu/list"
+					"url": "/controlpanel/themes/list",
+					"active" : true
 				},
 				{
-					"title": {
-						"EN": "Control Panel Themes Management",
-						"ES": "Gestión de Temas del Panel de Control",
-						"FR": "Gestion des thèmes du panneau de commande"
-					},
-					"icon": "",
-					"url": "/controlpanel/themes/list"
-				},
-				{
+					"id": "categorization",
 					"title": {
 						"EN": "Categorization Trees Management",
 						"ES": "Gestión de Árboles de Categorización",
 						"FR": "Gestion des arbres de catégorisation "
 					},
 					"icon": "",
-					"url": "/controlpanel/categorization/list"
+					"url": "/controlpanel/categorization/list",
+					"active" : true
 				},
 				{
+					"id": "categories",
 					"title": {
 						"EN": "Categories Management",
 						"ES": "Gestión de Categorías",
 						"FR": "Gestion des catégories"
 					},
 					"icon": "",
-					"url": "/controlpanel/categories/list"
+					"url": "/controlpanel/categories/list",
+					"active" : true
 				},
 				{
+					"id": "keycloak",
 					"title": {
 						"EN": "Keycloak Management",
 						"ES": "Gestión de Keycloak",
 						"FR": "Gestion de Keycloak"
 					},
 					"icon": "",
-					"url": "/controlpanel/keycloak/show"
+					"url": "/controlpanel/keycloak/show",
+					"active" : true
 				},
 				{
+					"id": "promotion-tool",
 					"title": {
 						"EN": "Environment promotion tool",
 						"ES": "Herramienta Promoción entre Entornos",
 						"FR": "Outil de promotion de l'environnement"
 					},
 					"icon": "",
-					"url": "/controlpanel/promotiontool/execute"
+					"url": "/controlpanel/promotiontool/execute",
+					"active" : true
 				}
 			]
 		},
 		{
 			"title": {
-				"EN": "DEVELOPMENT",
-				"ES": "DESARROLLO",
-				"FR": "DÉVELOPPEMENT"
-			},
-			"icon": "icon-development",
-			"url": "",
-			"submenu": [
-				{
-                    "title": {
-                        "EN": "Tags Management",
-                        "ES": "Gestión de Etiquetas",
-                        "FR": "Gestion de Tags"
-                    },
-                    "icon": "",
-                    "url": "/controlpanel/tags"
-                },
-				{
-					"title": {
-						"EN": "Applications Management",
-						"ES": "Gestión de Aplicaciones",
-						"FR": "Gestion de Applications"
-					},
-					"icon": "",
-					"url": "/controlpanel/projects/list"
-				},
-				{
-					"title": {
-						"EN": "Entities Management",
-						"ES": "Gestión de Entidades",
-						"FR": "Gestion des Entités"
-					},
-					"icon": "",
-					"url": "/controlpanel/ontologies/list"
-				},
-				{
-					"title": {
-						"EN": "User Tokens Management",
-						"ES": "Gestión de Tokens de Usuario",
-						"FR": "Gestion des jetons utilisateur"
-					},
-					"icon": "",
-					"url": "/controlpanel/apimanager/token/list?access=MENU"
-				},
-				{
-					"title": {
-						"EN": "REST APIs Management",
-						"ES": "Gestión de APIs REST",
-						"FR": "Gestion des REST API"
-					},
-					"icon": "",
-					"url": "/controlpanel/apimanager/list"
-				},
-				{
-					"title": {
-						"EN": "FlowEngine Management",
-						"ES": "Gestión de Motor de Flujos",
-						"FR": "Gestion du Moteur de Flux"
-					},
-					"icon": "",
-					"url": "/controlpanel/flows/list"
-				},
-				{
-					"title": {
-						"EN": "Rules Engine Management",
-						"ES": "Gestión de Motor de Reglas",
-						"FR": "Gestion du Moteur de Règles"
-					},
-					"icon": "",
-					"url": "/controlpanel/rule-domains/list"
-				},
-				{
-					"title": {
-						"EN": "Microservices Management",
-						"ES": "Gestión de MicroServicios",
-						"FR": "Gestion des microservices"
-					},
-					"icon": "",
-					"url": "/controlpanel/microservices/list"
-				},	
-				{
-					"title": {
-						"EN": "Microservices Templates",
-						"ES": "Plantillas de MicroServicios",
-						"FR": "Modèles de microservices"
-					},
-					"icon": "",
-					"url": "/controlpanel/mstemplates/list"
-				},
-				{
-					"title": {
-						"EN": "My Git Projects",
-						"ES": "Mis Proyectos Git", 
-						"FR": "Mes Projets Git"
-
-					},
-					"icon": "",
-					"url": "/controlpanel/codeproject/list"
-				},
-				{
-					"title": {
-						"EN": "Serverless Applications Management",
-						"ES": "Gestión de aplicaciones serverless",
-						"FR": "Gestion des applications serverless"
-					},
-					"icon": "",
-					"url": "/controlpanel/serverless/applications"
-				},
-				{
-					"title": {
-						"EN": "BPM Engine Management",
-						"ES": "Gestión de Motor BPM",
-						"FR": "Gestion du Moteur BPM"
-					},
-					"icon": "",
-					"url": "/controlpanel/bpm/list"
-				},
-				{
-					"title": {
-						"EN": "Realms Management",
-						"ES": "Gestión de Dominios de Seguridad",
-						"FR": "Gestion de Domaine de Sécurité"
-					},
-					"icon": "",
-					"url": "/controlpanel/apps/list"
-				}
-			]
-		},
-		{
-			"title": {
-				"EN": "VISUALIZATION & GIS",
-				"ES": "VISUALIZACIÓN & GIS",
-				"FR": "VISUALISATION & SIG"
-			},
-			"icon": "icon-visualization",
-			"url": "",
-			"submenu": [
-				 {
-                    "title": {
-                        "EN": "Forms Management",
-                        "ES": "Gestión de Formularios",
-                        "FR": "Gestion des Formes"
-                    },
-                    "icon": "",
-                    "url": "/controlpanel/forms/list"
-                } ,
-				{
-					"title": {
-						"EN": "Dashboards Management",
-						"ES": "Gestión de Dashboards",
-						"FR": "Gestion des Tableaux de Bord"
-					},
-					"icon": "",
-					"url": "/controlpanel/dashboards/list"
-				},
-				{
-					"title": {
-						"EN": "Dashboard Styles Management",
-						"ES": "Gestión de Estilos de Dashboards",
-						"FR": "Gestion des Styles de Tableau de Bord"
-					},
-					"icon": "",
-					"url": "/controlpanel/dashboardconf/list"
-				},
-				{
-					"title": {
-						"EN": "Gadgets Management",
-						"ES": "Gestión de Gadgets",
-						"FR": "Gestion des Gadgets"
-					},
-					"icon": "",
-					"url": "/controlpanel/gadgets/list"
-				},
-				{
-					"title": {
-						"EN": "DataSources Management",
-						"ES": "Gestión de DataSources",
-						"FR": "Gestion des Sources de Données"
-					},
-					"icon": "",
-					"url": "/controlpanel/datasources/list"
-				},
-				{
-					"title": {
-						"EN": "Report Management",
-						"ES": "Gestión de Informes",
-						"FR": "Gestion des Rapports"
-					},
-					"icon": "",
-					"url": "/controlpanel/reports/list"
-				},
-				{
-                    "title": {
-                        "EN": "Email Templates",
-                        "ES": "Platillas de Email",
-                        "FR": "Modèles d'e-mails"
-                    },
-                    "icon": "",
-                    "url": "/controlpanel/emails/list"
-                },
-				{
-					"title": {
-						"EN": "GIS Viewers Management",
-						"ES": "Gestión de Visores GIS",
-						"FR": "Gestion de la visionneuse SIG"
-					},
-					"icon": "",
-					"url": "/controlpanel/viewers/list"
-				},
-				{
-					"title": {
-						"EN": "GIS Layers Management",
-						"ES": "Gestión de Capas GIS",
-						"FR": "Gestion des Couches SIG"
-					},
-					"icon": "",
-					"url": "/controlpanel/layers/list"
-				}
-			]
-		},
-		{
-			"title": {
-				"EN": "MAPS",
-				"ES": "MAPAS",
-				"FR": "PLANS"
-			},
-			"icon": "icon-map",
-			"url": "",
-			"submenu": [
-				{
-					"title": {
-						"EN": "Maps Project Management",
-						"ES": "Gestión Proyectos Mapas",
-						"FR": "Cartes de gestion de projet"
-					},
-					"icon": "",
-					"url": "/controlpanel/mapsproject/list"
-				},
-				{
-					"title": {
-						"EN": "Maps Management",
-						"ES": "Gestión de Mapas",
-						"FR": "Cartes de gestion"
-					},
-					"icon": "",
-					"url": "/controlpanel/mapsmap/list"
-				},
-				{
-					"title": {
-						"EN": "Layers Management",
-						"ES": "Gestión Capas",
-						"FR": "Couches de gestion"
-					},
-					"icon": "",
-					"url": "/controlpanel/mapslayer/list"
-				},
-				{
-					"title": {
-						"EN": "Styles Management",
-						"ES": "Gestión Estilos",
-						"FR": "Styles de gestion"
-					},
-					"icon": "",
-					"url": "/controlpanel/mapsstyle/list"
-				}
-			]
-		},
-		{
-			"title": {
-				"EN": "ANALYTICS TOOLS",
-				"ES": "HERR. ANALÍTICA",
-				"FR": "OUTILS D'ANALYSE"
-			},
-			"icon": "icon-kpi",
-			"url": "",
-			"submenu": [
-				{
-					"title": {
-						"EN": "DataFlow Management",
-						"ES": "Gestión de DataFlows",
-						"FR": "Gestion des Flux de Données"
-					},
-					"icon": "",
-					"url": "/controlpanel/dataflow/list"
-				},
-				{
-					"title": {
-						"EN": "Notebooks Management",
-						"ES": "Gestión de Notebooks",
-						"FR": "Gestion des Notebooks"
-					},
-					"icon": "",
-					"url": "/controlpanel/notebooks/list"
-				},
-				{
-					"title": {
-						"EN": "Models Management",
-						"ES": "Gestión de Modelos",
-						"FR": "Gestion des Modèles"
-					},
-					"icon": "",
-					"url": "/controlpanel/models/list"
-				},
-				{
-					"title": {
-						"EN": "Models Manager Management",
-						"ES": "Gestión del Mánager de Modelos",
-						"FR": "Gestion du Gestionnaire de Modèles"
-					},
-					"icon": "",
-					"url": "/controlpanel/modelsmanager/show"
-				},
-				{
-					"title": {
-						"EN": "AutoML Predictors Management",
-						"ES": "Gestión de Predictores AutoML",
-						"FR": "Gestion des AutoML prédicteurs"
-					},
-					"icon": "",
-					"url": "/controlpanel/predictors/list"
-				},
-				{
-					"title": {
-						"EN": "Data Labeling Management",
-						"ES": "Gestión De Etiquetado De Datos",
-						"FR": "Gestion des étiquetage De Données"
-					},
-					"icon": "",
-					"url": "/controlpanel/datalabeling/list"
-				}
-			]
-		},
-		{
-			"title": {
-				"EN": "CLIENTS & DIGITAL TWINS",
-				"ES": "CLIENTES & DIGITAL TWINS",
-				"FR": "CLIENTS & JUMEAUX NUMÉRIQUES"
-			},
-			"icon": "icon-clients",
-			"url": "",
-			"submenu": [
-				{
-					"title": {
-						"EN": "Digital Clients Definition",
-						"ES": "Definición de Clientes",
-						"FR": "Définition des Clients"
-					},
-					"icon": "",
-					"url": "/controlpanel/devices/list"
-				},
-				{
-					"title": {
-						"EN": "Digital Clients Management",
-						"ES": "Gestión de Clientes",
-						"FR": "Gestion des Clients Numériques"
-					},
-					"icon": "",
-					"url": "/controlpanel/devices/management/list"
-				},
-				{
-					"title": {
-						"EN": "Digital Clients Simulations",
-						"ES": "Simulaciones de Clientes",
-						"FR": "Simulations de Clients"
-					},
-					"icon": "",
-					"url": "/controlpanel/devicesimulation/list"
-				},
-				{
-					"title": {
-						"EN": "Digital Clients Status",
-						"ES": "Estado de Clientes",
-						"FR": "Statut des Clients"
-					},
-					"icon": "",
-					"url": "/controlpanel/devices/management/show"
-				},
-				{
-					"title": {
-						"EN": "Subscriptions Management",
-						"ES": "Gestion de Suscripciones",
-						"FR": "Gestion des Abonnements"
-					},
-					"icon": "",
-					"url": "/controlpanel/subscriptions/list"
-				},
-				{
-					"title": {
-						"EN": "Digital Twins Definition",
-						"ES": "Definición de Digital Twins",
-						"FR": "Définition de Jumeaux Numériques"
-					},
-					"icon": "",
-					"url": "/controlpanel/digitaltwintypes/list"
-				},
-				{
-					"title": {
-						"EN": "Digital Twin Management",
-						"ES": "Gestión de Digital Twins",
-						"FR": "Gestion des Jumeaux Numériques"
-					},
-					"icon": "",
-					"url": "/controlpanel/digitaltwindevices/list"
-				},
-				{
-					"title": {
-						"EN": "Digital Twin Status",
-						"ES": "Estado de Digital Twins",
-						"FR": "État du Jumeau Numérique"
-					},
-					"icon": "",
-					"url": "/controlpanel/digitaltwindisplay/show"
-				}
-			]
-		},
-		{
-			"title": {
-				"EN": "DATA GOVERNANCE",
-				"ES": "GOBIERNO DEL DATO",
-				"FR": "GOUVERNANCE DES DONNÉES"
-			},
-			"icon": "icon-monitoring",
-			"url": "",
-			"submenu": [
-				{
-					"title": {
-						"EN": "View Elements Lineage",
-						"ES": "Visualizar Linaje de Elementos",
-						"FR": "Visualiser la lignée des éléments"
-					},
-					"icon": "",
-					"url": "/controlpanel/lineage/show"
-				},
-				{
-					"title": {
-						"EN": "DataRefiner Projects Management",
-						"ES": "Gestión de Proyectos Data Refiner",
-						"FR": "Gestion des Projets Data Refiner"
-					},
-					"icon": "",
-					"url": "/controlpanel/datacleanerui"
-				},
-				{
-					"title": {
-						"EN": "Process Traceability Management",
-						"ES": "Gestión de Trazabilidad de Procesos",
-						"FR": "Gestion de la traçabilité des processus"
-					},
-					"icon": "",
-					"url": "/controlpanel/process/list"
-				}
-			]
-		},
-		{
-			"title": {
-				"EN": "OPEN DATA",
-				"ES": "INFORMACIÓN ABIERTA",
-				"FR": "DONNÉES OUVERTES"
+				"EN": "APPLICATIONS",
+				"ES": "APLICACIONES",
+				"FR": "APPLICATIONS"
 			},
 			"icon": "icon-open-data",
-			"url": "",
-			"submenu": [
-				{
-					"title": {
-						"EN": "Open Data Portal Management",
-						"ES": "Gestión de Portal de Datos Abiertos",
-						"FR": "Gestion des Portail de Données Ouvertes"
-					},
-					"icon": "",
-					"url": "/controlpanel/opendata/access"
-				},
-				{
-					"title": {
-						"EN": "My Organizations",
-						"ES": "Mis Organizaciones",
-						"FR": "Mes organisations"
-					},
-					"icon": "",
-					"url": "/controlpanel/opendata/organizations/list"
-				},
-				{
-					"title": {
-						"EN": "My Datasets",
-						"ES": "Mis Conjuntos de Datos",
-						"FR": "Mes Ensembles de Données"
-					},
-					"icon": "",
-					"url": "/controlpanel/opendata/datasets/list"
-				},
-				{
-					"title": {
-						"EN": "My Resources",
-						"ES": "Mis Recursos",
-						"FR": "Mes Ressources"
-					},
-					"icon": "",
-					"url": "/controlpanel/opendata/resources/list"
-				},
-				{
-					"title": {
-						"EN": "Typologies Management",
-						"ES": "Gestión de Tipologías",
-						"FR": "Gestion des Typologies"
-					},
-					"icon": "",
-					"url": "/controlpanel/opendata/typologies/list"
-				}
-			]
-		},
-		{
-			"title": {
-				"EN": "DEV TOOLS",
-				"ES": "HERR. DESARROLLO",
-				"FR": "OUTILS DE DÉVELOPPEMENT"
-			},
-			"icon": "icon-dev-tools",
-			"url": "",
-			"submenu": [
-				{
-					"title": {
-						"EN": "Export & Import Environment Tool",
-						"ES": "Herramienta de Exportación & Importación entre Entornos",
-						"FR": "Outil d'exportation et d'importation entre les environnements"
-					},
-					"icon": "",
-					"url": "/controlpanel/migration/show"
-				},
-				{
-					"title": {
-						"EN": "Billable modules",
-						"ES": "Modulos facturables",
-						"FR": "Modules facturables"
-					},
-					"icon": "",
-					"url": "/controlpanel/billingmodules/list"
-				},
-				{
-					"title": {
-						"EN": "Data to Ontology Import Tools",
-						"ES": "Herramientas de carga de datos a Entidades",
-						"FR": "Outils d'importation de Données vers une Entités"
-					},
-					"icon": "",
-					"url": "/controlpanel/jsontool/tools"
-				},
-				{
-					"title": {
-						"EN": "WebApps Management",
-						"ES": "Gestión de WebApps",
-						"FR": "Gestion de WebApps"
-					},
-					"icon": "",
-					"url": "/controlpanel/webprojects/list"
-				},
-				{
-					"title": {
-						"EN": "Files Management",
-						"ES": "Gestión de Fichero",
-						"FR": "Gestion des fichiers"
-					},
-					"icon": "",
-					"url": "/controlpanel/files/list"
-				},
-				{
-					"title": {
-						"EN": "Centralized Configuration",
-						"ES": "Configuración Centralizada",
-						"FR": "Configuration Centralisée"
-					},
-					"icon": "",
-					"url": "/controlpanel/configurations/list"
-				},
-				{
-					"title": {
-						"EN": "REST APIs Planning",
-						"ES": "Planificación de APIs REST",
-						"FR": "Planificateur de APIs REST"
-					},
-					"icon": "",
-					"url": "/controlpanel/restplanner/list"
-				},
-				{
-					"title": {
-						"EN": "Cache Management",
-						"ES": "Gestión de Caché",
-						"FR": "Gestion des Caches"
-					},
-					"icon": "",
-					"url": "/controlpanel/caches/list"
-				},
-				{
-					"title": {
-						"EN": "Internationalizations i18n Management",
-						"ES": "Gestión de internacionalizaciones i18n",
-						"FR": "Gestion des internationalisations i18n"
-					},
-					"icon": "",
-					"url": "/controlpanel/internationalizations/list"
-				},
-				{
-					"title": {
-						"EN": "SQL Query Templates Management",
-						"ES": "Gestión de Plantillas de Consulta SQL",
-						"FR": "Gestion des Modèles de Requête SQL"
-					},
-					"icon": "",
-					"url": "/controlpanel/querytemplates/list"
-				},
-				{
-					"title": {
-						"EN": "Database Connection Management",
-						"ES": "Gestión de Conexiones a Base de datos",
-						"FR": "Gestion des Connexions à la Base de Données"
-					},
-					"icon": "",
-					"url": "/controlpanel/virtualdatasources/list"
-				},
-				{
-					"title": {
-						"EN": "Presto Connection Management",
-						"ES": "Gestión de Conexiones Presto",
-						"FR": "Gestion des Connexions à Presto"
-					},
-					"icon": "",
-					"url": "/controlpanel/presto/datasources/list"
-				},
-				{
-					"title": {
-						"EN": "Kafka cluster Management",
-						"ES": "Gestión de cluster Kafka",
-						"FR": "Gestion du cluster Kafka"
-					},
-					"icon": "",
-					"url": "/controlpanel/kafka/cluster/list"
-				}
-			]
+			"url": "/controlpanel/projects/list",
+			"active" : true,
+			"submenu": [],
+			"id": "applications"
 		},
 		{
 			"title": {
@@ -766,107 +179,775 @@
 				"ES": "HERRAMIENTAS",
 				"FR": "OUTILS"
 			},
+			"id": "tools",
 			"icon": "icon-tools",
 			"url": "",
+			"active" : true,
 			"submenu": [
 				{
+					"id": "query-tool",
 					"title": {
 						"EN": "Query Tool",
 						"ES": "Herramienta de Consultas",
 						"FR": "Éditeur de Requêtes"
 					},
 					"icon": "",
-					"url": "/controlpanel/querytool/show"
+					"url": "/controlpanel/querytool/show",
+					"active" : true
 				},
 				{
+					"id": "documentation",
+					"title": {
+                        "EN": "Documentation",
+                        "ES": "Documentacion",
+                        "FR": "Documentation"
+					},
+					"icon": "",
+					"url": "/controlpanel/documentation/my-documents",
+					"active" : true
+				},
+				{
+					"id": "ui-tool",
 					"title": {
 						"EN": "UI Generation Tools",
 						"ES": "Herramientas de generación de UI",
 						"FR": "Outils de Génération d'interface Utilisateur"
 					},
 					"icon": "",
-					"url": "/controlpanel/low-code/"
+					"url": "/controlpanel/low-code/",
+					"active" : true
 				}, {
+					"id": "tracing",
                     "title": {
                         "EN": "Tracing",
                         "ES": "Tracing",
                         "FR": "Tracing"
                     },
                     "icon": "",
-                    "url": "/controlpanel/tracing/"
+                    "url": "/controlpanel/tracing/",
+					"active" : true
                 },
 				{
+					"id": "audit",
 					"title": {
-						"EN": "System Audit",
-						"ES": "Auditoría del Sistema",
-						"FR": "Audit du système"
+						"EN": "Audit",
+						"ES": "Auditoría",
+						"FR": "Audit"
 					},
 					"icon": "",
-					"url": "/controlpanel/audit/show"
+					"url": "/controlpanel/audit/show",
+					"active" : true
 				},
 				{
+					"id": "monitoring",
 					"title": {
 						"EN": "Monitoring UI",
 						"ES": "Consola de Monitorización",
 						"FR": "Interface Utilisateur de Surveillance"
 					},
 					"icon": "",
-					"url": "/controlpanel/monitoringui"
+					"url": "/controlpanel/monitoringui",
+					"active" : true
 				},
 				{
+					"id": "stress",
 					"title": {
 						"EN": "Stress Tool",
 						"ES": "Herramienta de Carga",
 						"FR": "Outil d'effort"
 					},
 					"icon": "",
-					"url": "/controlpanel/scalability/index.html"
+					"url": "/controlpanel/scalability/index.html",
+					"active" : true
 				},
 				{
+					"id": "kafka",
 					"title": {
 						"EN": "Kafka Monitoring",
 						"ES": "Monitorización de Kafka",
 						"FR": "Surveillance Kafka"
 					},
 					"icon": "",
-					"url": "/controlpanel/kafka/monitoring/list"
+					"url": "/controlpanel/kafka/monitoring/list",
+					"active" : true
 				},
 				{
+					"id": "centralized-logs",
 					"title": {
 						"EN": "Centralized Logs",
 						"ES": "Logs centralizados",
 						"FR": "Journaux centralisés"
 					},
 					"icon": "",
-					"url": "/controlpanel/logcentralizer/show"
+					"url": "/controlpanel/logcentralizer/show",
+					"active" : true
 				},
 				{
+					"id": "spark",
 					"title": {
 						"EN": "Spark UI",
 						"ES": "Spark UI",
 						"FR": "Spark UI"
 					},
 					"icon": "",
-					"url": "/controlpanel/sparkui/show"
+					"url": "/controlpanel/sparkui/show",
+					"active" : true
 				},
 				{
+					"id": "queries-profiler",
 					"title": {
 						"EN": "Queries Profiler UI",
 						"ES": "Queries Profiler UI",
 						"FR": "Queries Profiler UI"
 					},
 					"icon": "",
-					"url": "/controlpanel/queriesprofilerui/"
+					"url": "/controlpanel/queriesprofilerui/",
+					"active" : true
 				},
 				{
+					"id": "presto",
 					"title": {
 						"EN": "Presto Monitoring",
 						"ES": "Monitorización de Presto",
 						"FR": "Surveillance Presto"
 					},
 					"icon": "",
-					"url": "/controlpanel/presto/ui"
+					"url": "/controlpanel/presto/ui",
+					"active" : true
+				},
+				{
+					"id": "modules",
+					"title": {
+						"EN": "View modules installed",
+						"ES": "Ver módulos instalados",
+						"FR": "Afficher les modules installés"
+					},
+					"icon": "",
+					"url": "/controlpanel/billingmodules/list",
+					"active" : true
 				}
+			]
+		},
+		{
+			"title": {
+				"EN": "DEVELOPMENT TOOLS",
+				"ES": "HERRAMIENTAS DESARROLLO",
+				"FR": "OUTILS DE DÉVELOPPEMENT"
+			},
+			"id": "dev-tools",
+			"icon": "icon-dev-tools",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "jdbc-connections",
+					"title": {
+						"EN": "JDBC Database Connections",
+						"ES": "Conexiones JDBC a Base de datos",
+						"FR": "JDBC connexions à la base de données"
+					},
+					"icon": "",
+					"url": "/controlpanel/virtualdatasources/list",
+					"active" : true
+				},
+				{
+					"id": "internationalization",
+					"title": {
+						"EN": "Internationalization configuration",
+						"ES": "Configuración internacionalizaciones",
+						"FR": "Configurations d'internationalisations"
+					},
+					"icon": "",
+					"url": "/controlpanel/internationalizations/list",
+					"active" : true
+				},
+				{
+					"id": "load-data-entities",
+					"title": {
+						"EN": "Tool Load Data to Entities",
+						"ES": "Herramienta carga de datos a Entidades",
+						"FR": "Outil Charger des données dans des entités"
+					},
+					"icon": "",
+					"url": "/controlpanel/jsontool/tools",
+					"active" : true
+				},
+				{
+					"id": "centralized-config",
+					"title": {
+						"EN": "Centralized Configuration",
+						"ES": "Configuración Centralizada",
+						"FR": "Configuration Centralisée"
+					},
+					"icon": "",
+					"url": "/controlpanel/configurations/list",
+					"active" : true
+				},
+				{
+					"id": "planner-rest",
+					"title": {
+						"EN": "Planner Invocation REST Services",
+						"ES": "Planificaciones de invocación de APIs REST",
+						"FR": "Services REST d’appel du planificateur"
+					},
+					"icon": "",
+					"url": "/controlpanel/restplanner/list",
+					"active" : true
+				},
+				{
+					"id": "mail-templates",
+                    "title": {
+                        "EN": "Send Mail with WORD Template",
+                        "ES": "Enviar correo con plantilla WORD",
+                        "FR": "Envoyer un courrier avec un modèle WORD"
+                    },
+                    "icon": "",
+                    "url": "/controlpanel/emails/list",
+					"active" : true
+                },
+                {
+                	"id": "web-git",
+					"title": {
+						"EN": "Web Git UI",
+						"ES": "Web Git UI", 
+						"FR": "Web Git UI"
+					},
+					"icon": "",
+					"url": "/controlpanel/codeproject/list",
+					"active" : true
+				},
+				{
+					"id": "tags",
+                    "title": {
+                        "EN": "Tag Platform elements",
+                        "ES": "Etiquetas elementos plataforma",
+                        "FR": "Éléments de la plateforme de balises"
+                    },
+                    "icon": "",
+                    "url": "/controlpanel/tags",
+					"active" : true
+                },
+                {
+                	"id": "msa",
+					"title": {
+						"EN": "MSA Templates",
+						"ES": "Plantillas de MSA",
+						"FR": "Modèles de MSA"
+					},
+					"icon": "",
+					"url": "/controlpanel/mstemplates/list",
+					"active" : true
+				},
+				{
+					"id": "export-import",
+					"title": {
+						"EN": "Export & Import Environment Tool",
+						"ES": "Herramienta de Exportación & Importación entre Entornos",
+						"FR": "Outil d'exportation et d'importation entre les environnements"
+					},
+					"icon": "",
+					"url": "/controlpanel/migration/show",
+					"active" : true
+				},
+				{
+					"id": "cache",
+					"title": {
+						"EN": "Cache Management",
+						"ES": "Gestión de Caché",
+						"FR": "Gestion des Caches"
+					},
+					"icon": "",
+					"url": "/controlpanel/caches/list",
+					"active" : true
+				},
+				{
+					"id": "query-templates",
+					"title": {
+						"EN": "SQL Query Templates Management",
+						"ES": "Gestión de Plantillas de Consulta SQL",
+						"FR": "Gestion des Modèles de Requête SQL"
+					},
+					"icon": "",
+					"url": "/controlpanel/querytemplates/list",
+					"active" : true
+				},
+				
+				{
+					"id": "presto-connection",
+					"title": {
+						"EN": "Presto Connection Management",
+						"ES": "Gestión de Conexiones Presto",
+						"FR": "Gestion des Connexions à Presto"
+					},
+					"icon": "",
+					"url": "/controlpanel/presto/datasources/list",
+					"active" : true
+				},
+				{
+					"id": "kafka-cluster",
+					"title": {
+						"EN": "Kafka cluster Management",
+						"ES": "Gestión de cluster Kafka",
+						"FR": "Gestion du cluster Kafka"
+					},
+					"icon": "",
+					"url": "/controlpanel/kafka/cluster/list",
+					"active" : true
+				},
+				{
+					"id": "virtualbuckets",
+					"title": {
+						"EN": "Virtual Buckets Management",
+						"ES": "Gestión de Buckets Virtuales",
+						"FR": "Gestion du Buckets Virtuels"
+					},
+					"icon": "",
+					"url": "/controlpanel/virtualbuckets/list",
+					"active" : true
+				}
+			]
+		},
+		{
+			"title": {
+				"EN": "MAIN CONCEPTS",
+				"ES": "CONCEPTOS PRINCIPALES",
+				"FR": "PRINCIPAUX CONCEPTS"
+			},
+			"id": "main",
+			"icon": "icon-development",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "reusable-bundles",
+					"title": {
+						"EN": "Reusable Bundles Market",
+						"ES": "Market de Assets reutilizables",
+						"FR": "Marché des paquets réutilisables"
+					},
+					"icon": "",
+					"url": "/controlpanel/bundlerepository/list",
+					"active" : true
+				},	
+				{
+					"id": "entities",
+					"title": {
+						"EN": "Entities Management",
+						"ES": "Gestión de Entidades",
+						"FR": "Gestion des Entités"
+					},
+					"icon": "",
+					"url": "/controlpanel/ontologies/list",
+					"active" : true,
+					"internalmenu": [
+						{
+							"title": {
+								"EN": "View Elements Lineage",
+								"ES": "Visualizar Linaje de Elementos",
+								"FR": "Visualiser la lignée des éléments"
+							}
+						}
+					]
+				},
+				{
+					"id": "files",
+					"title": {
+						"EN": "Files Management",
+						"ES": "Gestión de Ficheros",
+						"FR": "Gestion des fichiers"
+					},
+					"icon": "",
+					"url": "/controlpanel/files/list",
+					"active" : true
+				},
+				{
+					"id": "digital-clients",
+					"title": {
+						"EN": "Digital Clients Management",
+						"ES": "Gestión de Clientes Digitales",
+						"FR": "Gestion des Digital Clients"
+					},
+					"icon": "",
+					"url": "/controlpanel/devices/list",
+					"active" : true,
+					"internalmenu": [
+						{
+							"title": {
+								"EN": "Instances",
+								"ES": "Instancias",
+								"FR": "Instances"
+							}
+
+						},
+						{
+							"title": {
+								"EN": "Simulations",
+								"ES": "Simulaciones",
+								"FR": "Simulations"
+							}
+
+						},
+						{
+							"title": {
+								"EN": "Status",
+								"ES": "Estado",
+								"FR": "Statut"
+							}
+
+						},
+						{
+							"title": {
+								"EN": "Subscriptions",
+								"ES": "Suscripciones",
+								"FR": "Abonnements"
+							}
+
+						}
+					]
+				},
+				{
+					"id": "digital-twins",
+					"title": {
+						"EN": "Digital Twins Management",
+						"ES": "Gestión de Digital Twins",
+						"FR": "Gestion des Digital Twins"
+					},
+					"icon": "",
+					"url": "/controlpanel/digitaltwindevices/list",
+					"active" : true,
+					"internalmenu": [
+						{
+							"title": {
+								"EN": "Definition",
+								"ES": "Definición",
+								"FR": "Définition"
+							}
+
+						},
+						{
+							"title": {
+								"EN": "Status",
+								"ES": "Estado",
+								"FR": "Statut"
+							}
+
+						}
+					]
+				}
+			]
+		},
+		{
+			"title": {
+				"EN": "PROCESSING",
+				"ES": "PROCESAMIENTO",
+				"FR": "TRAITEMENT"
+			},
+			"id": "processing",
+			"icon": "icon-monitoring",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "dataflows",
+					"title": {
+						"EN": "DataFlows Management",
+						"ES": "Gestión de DataFlows",
+						"FR": "Gestion des Dataflows"
+					},
+					"icon": "",
+					"url": "/controlpanel/dataflow/list",
+					"active" : true
+				},
+				{
+					"id": "traceability",
+					"title": {
+						"EN": "Define Process Traceability",
+						"ES": "Definición trazabilidades de procesos",
+						"FR": "Définir la traçabilité des processus"
+					},
+					"icon": "",
+					"url": "/controlpanel/process/list",
+					"active" : true
+				}
+			]
+		},
+		{
+			"title": {
+				"EN": "ML & AI",
+				"ES": "PROCESAMIENTO",
+				"FR": "TRAITEMENT"
+			},
+			"id": "ml-ai",
+			"icon": "icon-kpi",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "notebooks",
+					"title": {
+						"EN": "Notebooks Management",
+						"ES": "Gestión de Notebooks",
+						"FR": "Gestion des Notebooks"
+					},
+					"icon": "",
+					"url": "/controlpanel/notebooks/list",
+					"active" : true
+				},
+				{
+					"id": "mlops",
+					"title": {
+						"EN": "MLOps",
+						"ES": "MLOps",
+						"FR": "MLOps"
+					},
+					"icon": "",
+					"url": "/controlpanel/modelsmanager/show",
+					"active" : true
+				},
+				{
+					"id": "automl",
+					"title": {
+						"EN": "AutoML Predictors Management",
+						"ES": "Gestión de Predictores AutoML",
+						"FR": "Gestion des AutoML prédicteurs"
+					},
+					"icon": "",
+					"url": "/controlpanel/predictors/list",
+					"active" : true
+				},
+				{
+					"id": "data-labeling",
+					"title": {
+						"EN": "Data Labeling Tool",
+						"ES": "Herramienta De Etiquetado De Datos",
+						"FR": "Outil D'étiquetage De Données"
+					},
+					"icon": "",
+					"url": "/controlpanel/datalabeling/list",
+					"active" : true
+				},
+				{
+					"id": "data-refiner",
+					"title": {
+						"EN": "Data refiner tool",
+						"ES": "Herramienta data refiner",
+						"FR": "Outil d'affinement des données"
+					},
+					"icon": "",
+					"url": "/controlpanel/datacleanerui",
+					"active" : true
+				}
+			]
+		},
+		{
+			"title": {
+				"EN": "LOGIC",
+				"ES": "LÓGICA",
+				"FR": "LOGIQUE"
+			},
+			"id": "logic",
+			"icon": "icon-clients",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "apis",
+					"title": {
+						"EN": "APIs Management",
+						"ES": "Gestión de APIs",
+						"FR": "Gestion des APIs"
+					},
+					"icon": "",
+					"url": "/controlpanel/apimanager/list",
+					"active" : true
+				},
+				{
+					"id": "microservices",
+					"title": {
+						"EN": "Microservices Management",
+						"ES": "Gestión de Microservicios",
+						"FR": "Gestion des Microservices"
+					},
+					"icon": "",
+					"url": "/controlpanel/microservices/list",
+					"active" : true
+				},
+				{
+					"id": "flows",
+					"title": {
+						"EN": "Flows Management",
+						"ES": "Gestión de Flujos",
+						"FR": "Gestion des Flux"
+					},
+					"icon": "",
+					"url": "/controlpanel/flows/list",
+					"active" : true
+				},
+				{
+					"id": "bpm",
+					"title": {
+						"EN": "BPM Processes Management",
+						"ES": "Gestión de Procesos BPM",
+						"FR": "Gestion des Processus BPM"
+					},
+					"icon": "",
+					"url": "/controlpanel/bpm/list",
+					"active" : true
+				},
+				{
+					"id": "functions",
+					"title": {
+						"EN": "Functions Management",
+						"ES": "Gestión de funciones",
+						"FR": "Gestion des fonctions"
+					},
+					"icon": "",
+					"url": "/controlpanel/serverless/applications",
+					"active" : true
+				},
+				{
+					"id": "drools",
+					"title": {
+						"EN": "Drools Rules Management",
+						"ES": "Gestión de Reglas Drools",
+						"FR": "Gestion des Drools Règles"
+					},
+					"icon": "",
+					"url": "/controlpanel/rule-domains/list",
+					"active" : true
+				}
+			]
+		},
+		{
+			"title": {
+				"EN": "VISUALIZATION",
+				"ES": "VISUALIZACIÓN",
+				"FR": "VISUALISATION"
+			},
+			"id": "visualization",
+			"icon": "icon-visualization",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "dashboards",
+					"title": {
+						"EN": "Dashboards Management",
+						"ES": "Gestión de Dashboards",
+						"FR": "Gestion des Tableaux de Bord"
+					},
+					"icon": "",
+					"url": "/controlpanel/dashboards/list",
+					"active" : true,
+					"internalmenu": [
+						{
+							"title": {
+								"EN": "Gadgets",
+								"ES": "Gadgets",
+								"FR": "Gadgets"
+							}
+
+						},
+						{
+							"title": {
+								"EN": "DataSources",
+								"ES": "DataSources",
+								"FR": "DataSources"
+							}
+
+						}
+					]
+				},
+				{
+					"id": "forms",
+                    "title": {
+                        "EN": "Forms Management",
+                        "ES": "Gestión de Formularios",
+                        "FR": "Gestion des Formes"
+                    },
+                    "icon": "",
+                    "url": "/controlpanel/forms/list",
+					"active" : true
+                } ,
+                {
+                	"id": "webapps",
+                    "title": {
+						"EN": "WebApps Management",
+						"ES": "Gestión de WebApps",
+						"FR": "Gestion des WebApps"
+					},
+                    "icon": "",
+                    "url": "/controlpanel/webprojects/list",
+					"active" : true
+                },
+				{
+					"id": "report",
+					"title": {
+						"EN": "Report Management",
+						"ES": "Gestión de Informes",
+						"FR": "Gestion des Rapports"
+					},
+					"icon": "",
+					"url": "/controlpanel/reports/list",
+					"active" : true
+				},
+				{
+					"id": "gir-viewer",
+					"title": {
+						"EN": "GIS Viewers Management",
+						"ES": "Gestión de Visores GIS",
+						"FR": "Gestion de la visionneuse SIG"
+					},
+					"icon": "",
+					"url": "/controlpanel/viewers/list",
+					"active" : true
+				},
+				{
+					"id": "maps",
+					"title": {
+						"EN": "Maps Project Management",
+						"ES": "Gestión Proyectos Mapas",
+						"FR": "Cartes de gestion de projet"
+					},
+					"icon": "",
+					"url": "/controlpanel/mapsproject/list",
+					"active" : true
+				}
+			]
+		},
+		{
+			"title": {
+				"EN": "SECURITY",
+				"ES": "SEGURIDAD",
+				"FR": "SÉCURITÉ"
+			},
+			"id": "security",
+			"icon": "icon-lock",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "user-keys",
+					"title": {
+						"EN": "User Keys",
+						"ES": "Tokens de Usuario",
+						"FR": "Jetons utilisateur"
+					},
+					"icon": "",
+					"url": "/controlpanel/apimanager/token/list?access=MENU",
+					"active" : true
+				},
+				{
+					"id": "security-realms",
+					"title": {
+						"EN": "Security Realms",
+						"ES": "Dominios de Seguridad",
+						"FR": "Domaines de Sécurité"
+					},
+					"icon": "",
+					"url": "/controlpanel/apps/list",
+					"active" : true
+				}				
 			]
 		},
 		{
@@ -875,63 +956,145 @@
 				"ES": "CONTROL DE VERSIONES",
 				"FR": "CONTRÔLE DE VERSION"
 			},
+			"id": "version",
 			"icon": "icon-github",
 			"url": "",
+			"active" : true,
 			"submenu": [
 				{
+					"id": "version-configuration",
 					"title": {
 						"EN": "Configuration",
 						"ES": "Configuración",
 						"FR": "Réglage"
 					},
 					"icon": "",
-					"url": "/controlpanel/versioning/git-config"
+					"url": "/controlpanel/versioning/git-config",
+					"active" : true
 				},
 				{
+					"id": "version-snapshot",
 					"title": {
 						"EN": "Create Snapshot & Git Tag",
 						"ES": "Crear Snapshot y Tag de Git",
 						"FR": "Créer un instantané et une étiquette Git"
 					},
 					"icon": "",
-					"url": "/controlpanel/versioning/snapshot/platform"
+					"url": "/controlpanel/versioning/snapshot/platform",
+					"active" : true
 				},
 				{
+					"id": "version-restore-platform",
 					"title": {
 						"EN": "Restore the platform",
 						"ES": "Restaurar la plataforma",
 						"FR": "Restaurer la plateforme"
 					},
 					"icon": "",
-					"url": "/controlpanel/versioning/restore/platform"
+					"url": "/controlpanel/versioning/restore/platform",
+					"active" : true
 				},
 				{
+					"id": "version-restore-resource",
 					"title": {
 						"EN": "Restore resource",
 						"ES": "Restaurar recurso",
 						"FR": "Restaurer la ressource"
 					},
 					"icon": "",
-					"url": "/controlpanel/versioning/restore/resource"
+					"url": "/controlpanel/versioning/restore/resource",
+					"active" : true
 				},
 				{
+					"id": "version-bundle-generation",
                     "title": {
                         "EN": "Bundle generation",
                         "ES": "Generación de paquetes de recursos",
                         "FR": "Generation de colis"
                     },
                     "icon": "",
-                    "url": "/controlpanel/bundles/generate"
+                    "url": "/controlpanel/bundles/generate",
+					"active" : true
                 },
                 {
+                	"id": "version-bundle-load",
                     "title": {
                         "EN": "Bundle load",
                         "ES": "Carga de paquetes de recursos",
                         "FR": "Charger des ressources"
                     },
                     "icon": "",
-                    "url": "/controlpanel/bundles/load"
+                    "url": "/controlpanel/bundles/load",
+					"active" : true
                 }
+			]
+		},
+		{
+			"title": {
+				"EN": "OPEN DATA",
+				"ES": "INFORMACIÓN ABIERTA",
+				"FR": "DONNÉES OUVERTES"
+			},
+			"id": "open-data",
+			"icon": "icon-dev-tools",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "open-data-portal",
+					"title": {
+						"EN": "Go to Open Data Portal",
+						"ES": "Ir a Portal de Datos Abiertos",
+						"FR": "Accédez au portail de données ouvertes"
+					},
+					"icon": "",
+					"url": "/controlpanel/opendata/access",
+					"active" : true
+				},
+				{
+					"id": "open-data-datasets",
+					"title": {
+						"EN": "Open Data Datasets",
+						"ES": "Open Data Datasets",
+						"FR": "Open Data Datasets"
+					},
+					"icon": "",
+					"url": "/controlpanel/opendata/datasets/list",
+					"active" : true
+				},
+				{
+					"id": "open-data-resources",
+					"title": {
+						"EN": "Open Data Resources",
+						"ES": "Open Data Recursos",
+						"FR": "Open Data Ressources"
+					},
+					"icon": "",
+					"url": "/controlpanel/opendata/resources/list",
+					"active" : true
+				},
+				{
+					"id": "open-data-organizations",
+					"title": {
+						"EN": "Open Data Organizations",
+						"ES": "Open Data Organizaciones",
+						"FR": "Open Data organisations"
+					},
+					"icon": "",
+					"url": "/controlpanel/opendata/organizations/list",
+					"active" : true
+				},
+				{
+					"id": "open-data-typologies",
+					"title": {
+						"EN": "Typologies Management",
+						"ES": "Gestión de Tipologías",
+						"FR": "Gestion des Typologies"
+					},
+					"icon": "",
+					"url": "/controlpanel/opendata/typologies/list",
+					"active" : true
+				}
 			]
 		}
 	]

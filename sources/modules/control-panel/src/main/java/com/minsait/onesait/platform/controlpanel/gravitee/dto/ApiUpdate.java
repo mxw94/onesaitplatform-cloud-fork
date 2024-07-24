@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -40,10 +40,12 @@ public class ApiUpdate {
 	// String endpoint;
 	String visibility;
 	String description;
+	String state;
 	JsonNode paths;
 	JsonNode services;
 	// @JsonProperty("path_mappings")
 	// String[] pathMappings;
+	ArrayList<JsonNode> plans;
 	JsonNode proxy;
 	ArrayList<ApiOauthResource> resources;
 	List<FlowPath> flows;

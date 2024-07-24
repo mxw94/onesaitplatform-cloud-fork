@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -36,7 +36,7 @@ public interface ThemesRepository extends JpaRepository<Themes, String> {
 
 	Themes findByIdentificationOrId(String identification, String id);
 
-	@Query("SELECT o FROM Themes AS o WHERE o.active=1")
+	@Query("SELECT o FROM Themes AS o WHERE o.active=true")
 	List<Themes> findActive();
 
 	@Override

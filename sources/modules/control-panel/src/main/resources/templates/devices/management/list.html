@@ -59,7 +59,7 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"
+		<div th:insert="~{fragments/header::#headerFragment}"
 			class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
@@ -67,7 +67,7 @@
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment"
+		<div th:insert="~{fragments/menu::#menuFragment}"
 			class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
@@ -103,14 +103,14 @@
 						<li> <a th:href="@{/}">Home</a><i
 							class="fa fa-angle-right"></i></li>
 						<li><a th:href="@{/devices/management/list}"> <span
-								th:text="#{device.management.breadcrumb.prev}">devices</span></a></li>
+								th:text="#{device.management.breadcrumb.prev}">Instances</span></a></li>
 					</ul>
 				</div>
 				<!-- END PAGE BAR -->
 
 				<!-- BEGIN PAGE TITLE-->
 				<h1 class="page-title hide ">
-					<span th:text="#{device.template.show}">Manage devices</span>
+					<span th:text="#{device.management.breadcrumb.prev}">Digital Client Instances</span>
 				</h1>
 				<!-- END PAGE TITLE-->
 
@@ -322,7 +322,7 @@
 
 
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment"
+	<footer th:insert="~{fragments/footer::#footerFragment}"
 		class="page-footer"> </footer>
 
 	<!-- CORE CONTROLLERS -->

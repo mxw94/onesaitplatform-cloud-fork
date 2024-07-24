@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -13,8 +13,6 @@
  * limitations under the License.
  */
 package com.minsait.onesait.platform.controlpanel.rest.management.datarefiner;
-
-import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
@@ -35,16 +33,18 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("api/datarefiner")
-@Tag(name = "Data Refiner")
+@Tag(name = "Data Refiner Management")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
 		@ApiResponse(responseCode = "500", description = "Internal server error"),
 		@ApiResponse(responseCode = "403", description = "Forbidden") })
+@Deprecated(since = "6.0.0", forRemoval = true)
 public class DataRefinerRestController {
 
-	@Autowired
+	@Autowired(required = false)
 	private DataRefinerService dataRefinerService;
 
 	@Operation(summary = "processes input file and returns output file the selected exportype and the requested operations")
@@ -69,7 +69,7 @@ public class DataRefinerRestController {
 		}
 		String authorization = request.getHeader("Authorization");
 		if (authorization != null) {
-			String typeAuthorization = "Authorization";
+			final String typeAuthorization = "Authorization";
 			return dataRefinerService.makeProcessData(operations, exportType, engine, importOptions, file,
 					authorization, typeAuthorization);
 		} else {

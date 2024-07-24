@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.iotbroker.plugable.impl.gateway.reference.w
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
-import org.springframework.web.socket.config.annotation.AbstractWebSocketMessageBrokerConfigurer;
+import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketTransportRegistration;
@@ -25,7 +25,7 @@ import org.springframework.web.socket.config.annotation.WebSocketTransportRegist
 @ConditionalOnProperty(prefix = "onesaitplatform.iotbroker.plugable.gateway.stomp", name = "enable", havingValue = "true")
 @Configuration
 @EnableWebSocketMessageBroker
-public class StompWebSocketConfig extends AbstractWebSocketMessageBrokerConfigurer {
+public class StompWebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
 	public static final int BUFFER_MAX_SIZE = 102400 * 1024;
 

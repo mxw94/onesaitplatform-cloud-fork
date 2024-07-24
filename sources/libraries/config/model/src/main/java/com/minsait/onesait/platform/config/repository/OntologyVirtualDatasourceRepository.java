@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,12 +14,15 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource.VirtualDatasourceType;
@@ -39,6 +42,7 @@ public interface OntologyVirtualDatasourceRepository extends JpaRepository<Ontol
 	List<OntologyVirtualDatasource> findAllByDatasourceNameLikeOrderByDatasourceNameAsc(
 			@Param("datasouceName") String datasouceName);
 
+	@Override
 	Optional<OntologyVirtualDatasource> findById(String id);
 
 	List<OntologyVirtualDatasource> findByIsPublicTrue();
@@ -49,7 +53,7 @@ public interface OntologyVirtualDatasourceRepository extends JpaRepository<Ontol
 	@Query("SELECT o FROM OntologyVirtualDatasource AS o WHERE o.user =:user OR o.isPublic=TRUE OR "
 			+ "o.id IN (SELECT pra.id FROM ProjectResourceAccess pra WHERE pra.user = :user) OR "
 			+ "o.id IN (SELECT prar.id FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user= :user) OR "
-			+ "o.id IN (SELECT prapr FROM ProjectResourceAccessList prapr JOIN prapr.project.users pru WHERE pru=:user AND prapr.access_all = true)")
+			+ "o.id IN (SELECT prapr.id FROM ProjectResourceAccessList prapr JOIN prapr.project.users pru WHERE pru=:user AND prapr.accessAll = true)")
 	List<OntologyVirtualDatasource> findByUserOrIsPublicTrueOrAccess(@Param("user") User user);
 
 	@Query("SELECT o FROM OntologyVirtualDatasource AS o "
@@ -62,5 +66,9 @@ public interface OntologyVirtualDatasourceRepository extends JpaRepository<Ontol
 
 	@Query("SELECT o FROM OntologyVirtualDatasource AS o WHERE o.id =:id AND (o.user =:user OR o.isPublic=TRUE)")
 	OntologyVirtualDatasource findByIdAndUserIdOrIsPublicTrue(@Param("id") String id, @Param("user") User user);
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
 
 }

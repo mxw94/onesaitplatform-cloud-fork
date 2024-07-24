@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,20 +17,20 @@ package com.minsait.onesait.platform.controlpanel.interceptor;
 import java.io.IOException;
 import java.util.Optional;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
-import org.springframework.web.multipart.commons.CommonsMultipartResolver;
+import org.springframework.web.multipart.support.StandardServletMultipartResolver;
 
 import com.minsait.onesait.platform.business.services.versioning.VersioningBusinessService;
 import com.minsait.onesait.platform.commons.git.VersioningCommitContextHolder;
@@ -72,7 +72,7 @@ public class VersioningCommitSetterFilter implements Filter {
 						&& req.getContentType().toLowerCase().contains("multipart/form-data")) {
 					final MultiReadableHttpServletRequest multiReadHttpServletRequest = new MultiReadableHttpServletRequest(
 							req);
-					final CommonsMultipartResolver commonsMultipartResolver = new CommonsMultipartResolver();
+					final StandardServletMultipartResolver commonsMultipartResolver = new StandardServletMultipartResolver();
 					final MultipartHttpServletRequest multipartRequest = commonsMultipartResolver
 							.resolveMultipart(multiReadHttpServletRequest);
 					if (multipartRequest.getParameterMap().containsKey(COMMIT_MSG_PARAM)) {

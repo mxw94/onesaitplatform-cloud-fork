@@ -1,0 +1,11 @@
+IMPORTANTE!!!
+
+Para el correcto funcionamiento de la invocación de las operaciones:
+
+- Create File
+- Update File
+
+es necesario que en la pestaña BODY de la petición de postman, en el parámetro file se seleccione un fichero
+del disco duro local.
+
+si se desean probar las operaciones de paginación, deberá ser un fichero de texto.

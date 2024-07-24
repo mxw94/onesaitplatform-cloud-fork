@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,7 +14,7 @@
  */
 package com.minsait.onesait.platform.controlpanel.rest.management.ai;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -37,7 +37,7 @@ import io.swagger.annotations.ApiParam;
 
 
 
-@Tag(name = "AI management")
+@Tag(name = "AI Management")
 @RestController
 @RequestMapping("api/ai")
 public class AIManagementController {

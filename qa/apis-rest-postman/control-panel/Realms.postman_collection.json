@@ -1,0 +1,3370 @@
+{
+	"info": {
+		"_postman_id": "b1a3013b-62d4-42f8-a9c2-b099dfd5d7e1",
+		"name": "Realms",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/List of Realms",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(pm.request.body.raw);\r",
+							"pm.collectionVariables.set(\"realmIdentification\", jsonData.identification);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "    {\r\n        \"identification\": \"RealmPostman\",\r\n        \"realmId\": \"RealmPostman\",\r\n        \"name\": \"RealmPostman\",\r\n        \"description\": \"RealmPostman\",\r\n        \"secret\": \"\",\r\n        \"tokenValiditySeconds\": null,\r\n        \"roles\": [\r\n            {\r\n                \"name\": \"role1\",\r\n                \"description\": \"Role 1\"\r\n            },\r\n            {\r\n                \"name\": \"role2\",\r\n                \"description\": \"Role 2\"\r\n            }\r\n        ],\r\n        \"users\": [],\r\n        \"associations\": []\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm - Duplicate Error (409)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "    {\r\n        \"identification\": \"RealmPostman\",\r\n        \"realmId\": \"RealmPostman\",\r\n        \"name\": \"RealmPostman\",\r\n        \"description\": \"RealmPostman\",\r\n        \"secret\": \"\",\r\n        \"tokenValiditySeconds\": null,\r\n        \"roles\": [\r\n            {\r\n                \"name\": \"role1\",\r\n                \"description\": \"Role 1\"\r\n            },\r\n            {\r\n                \"name\": \"role2\",\r\n                \"description\": \"Role 2\"\r\n            }\r\n        ],\r\n        \"users\": [],\r\n        \"associations\": []\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Realm by Realm Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Realm by Realm Identification - Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}NOTFOUND",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}NOTFOUND"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Realm by Realm Identification - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "PUT/Update Realm",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(pm.request.body.raw);\r",
+							"pm.collectionVariables.set(\"realmIdentification\", jsonData.identification);"
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"identification\": \"RealmPostman\",\r\n    \"realmId\": \"RealmPostman\",\r\n    \"name\": \"RealmPostman\",\r\n    \"description\": \"RealmPostman mod\",\r\n    \"secret\": \"\",\r\n    \"tokenValiditySeconds\": null,\r\n    \"roles\": [\r\n        {\r\n            \"name\": \"role3\",\r\n            \"description\": \"Role 3\"\r\n        },\r\n        {\r\n            \"name\": \"role4\",\r\n            \"description\": \"Role 4\"\r\n        },\r\n        {\r\n            \"name\": \"role1\",\r\n            \"description\": \"Role 1\"\r\n        },\r\n        {\r\n            \"name\": \"role2\",\r\n            \"description\": \"Role 2\"\r\n        }\r\n    ],\r\n    \"users\": [],\r\n    \"associations\": []\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "PUT/Update Realm - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"identification\": \"RealmPostmanNotFound\",\r\n    \"realmId\": \"RealmPostman\",\r\n    \"name\": \"RealmPostman\",\r\n    \"description\": \"RealmPostman mod\",\r\n    \"secret\": \"\",\r\n    \"tokenValiditySeconds\": null,\r\n    \"roles\": [\r\n        {\r\n            \"name\": \"role3\",\r\n            \"description\": \"Role 3\"\r\n        },\r\n        {\r\n            \"name\": \"role4\",\r\n            \"description\": \"Role 4\"\r\n        },\r\n        {\r\n            \"name\": \"role1\",\r\n            \"description\": \"Role 1\"\r\n        },\r\n        {\r\n            \"name\": \"role2\",\r\n            \"description\": \"Role 2\"\r\n        }\r\n    ],\r\n    \"users\": [],\r\n    \"associations\": []\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}NOTFOUND",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}NOTFOUND"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "PUT/Update Realm - Not Auth Error (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"identification\": \"RealmPostmanNotFound\",\r\n    \"realmId\": \"RealmPostman\",\r\n    \"name\": \"RealmPostman\",\r\n    \"description\": \"RealmPostman mod\",\r\n    \"secret\": \"\",\r\n    \"tokenValiditySeconds\": null,\r\n    \"roles\": [\r\n        {\r\n            \"name\": \"role3\",\r\n            \"description\": \"Role 3\"\r\n        },\r\n        {\r\n            \"name\": \"role4\",\r\n            \"description\": \"Role 4\"\r\n        },\r\n        {\r\n            \"name\": \"role1\",\r\n            \"description\": \"Role 1\"\r\n        },\r\n        {\r\n            \"name\": \"role2\",\r\n            \"description\": \"Role 2\"\r\n        }\r\n    ],\r\n    \"users\": [],\r\n    \"associations\": []\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Roles in a Realm by Realm Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Roles in a Realm by Realm Identification - Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}NOTFOUND/roles",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}NOTFOUND",
+						"roles"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Roles in a Realm by Realm Identification - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Role in a Realm by Realm Identification",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"role3\",\r\n  \"description\": \"Role 3\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Role in a Realm by Realm Identification - Not Found Error (404)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"role3\",\r\n  \"description\": \"Role 3\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}NOTFOUND/roles",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}NOTFOUND",
+						"roles"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Role in a Realm by Realm Identification - Duplicated Error (409)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"role3\",\r\n  \"description\": \"Role 3\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Role in a Realm by Realm Identification - Not Auth (403)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"role3\",\r\n  \"description\": \"Role 3\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Role in a Realm by Realm  Identification Multiple",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"name\": \"role4\",\r\n  \"description\": \"Role 4\"\r\n},{\r\n  \"name\": \"role5\",\r\n  \"description\": \"Role 5\"\r\n}\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Role in a Realm by Realm  Identification Multiple - Not Found Error (404)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"name\": \"role3\",\r\n  \"description\": \"Role 3\"\r\n},{\r\n  \"name\": \"role5\",\r\n  \"description\": \"Role 5\"\r\n}\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}NOTFOUND/roles/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}NOTFOUND",
+						"roles",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Role in a Realm by Realm  Identification Multiple - Role Duplicated Message",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"name\": \"role1\",\r\n  \"description\": \"Role 1\"\r\n},{\r\n  \"name\": \"role5\",\r\n  \"description\": \"Role 5\"\r\n}\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Role in a Realm by Realm  Identification Multiple - Not Auth Error (403)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"name\": \"role1\",\r\n  \"description\": \"Role 1\"\r\n},{\r\n  \"name\": \"role5\",\r\n  \"description\": \"Role 5\"\r\n}\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize User in Realm with Role",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize User in Realm with Role - Not Auth Error",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize User in Realm with Role - Realm Not Found Error (404)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"realmId\": \"{{realmIdentification}}NOTFOUND\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize User in Realm with Role - Association Already Exist Error (409)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize User in Realm with Role - Role Not Found Error (404)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"realmId\": \"{{realmIdentification}}NOTFOUND\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Realm with Roles",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role2\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/{{realmIdentification}}/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"{{realmIdentification}}",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Realm with Roles - Not Auth Error (403)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role2\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/{{realmIdentification}}/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"{{realmIdentification}}",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Realm with Roles - Not Found Error (404)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role2\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/{{realmIdentification}}NOTFOUND/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"{{realmIdentification}}NOTFOUND",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Realm with Roles - Realm Not Found Error (404)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role2\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/{{realmIdentification}}NOTFOUND/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"{{realmIdentification}}NOTFOUND",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Realm with Roles - Role Already Exists Message",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/{{realmIdentification}}/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"{{realmIdentification}}",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Realm with Roles - Role Not Found Error Message",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role2NotFound\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/{{realmIdentification}}/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"{{realmIdentification}}",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Users in a Realm by Realm Identification",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"users"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Users in a Realm by Realm Identification - Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}NOTFOUND/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}NOTFOUND",
+						"users"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get All Users in a Realm by Realm Identification - Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/users",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"users"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User in a Realm by Realm Identification and UserId",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/users/developer",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"users",
+						"developer"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User in a Realm by Realm Identification and UserId - Realm Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}NOTFOUND/users/developer",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}NOTFOUND",
+						"users",
+						"developer"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User in a Realm by Realm Identification and UserId - Realm Not Auth Error (403)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/users/developer2",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"users",
+						"developer2"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User in a Realm by Realm Identification and UserId - Not Auth (self data OK)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/users/developer",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"users",
+						"developer"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User in a Realm by Realm Identification and Email",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/user?email=developer@onesaitplatform.com",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"user"
+					],
+					"query": [
+						{
+							"key": "email",
+							"value": "developer@onesaitplatform.com"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User in a Realm by Realm Identification and Email - Not Auth Error",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/user?email=developer@onesaitplatform.com",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"user"
+					],
+					"query": [
+						{
+							"key": "email",
+							"value": "developer@onesaitplatform.com"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User in a Realm by Realm Identification and Email - Realm Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}NOTFOUND/user?email=developer@onesaitplatform.com",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}NOTFOUND",
+						"user"
+					],
+					"query": [
+						{
+							"key": "email",
+							"value": "developer@onesaitplatform.com"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get User in a Realm by Realm Identification and Email - User Not Found Error (404)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/user?email=developerNOTFOUND@onesaitplatform.com",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"user"
+					],
+					"query": [
+						{
+							"key": "email",
+							"value": "developerNOTFOUND@onesaitplatform.com"
+						}
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Realms Member",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/member",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"member"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Invalidates User Authorization in a Realm",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/realm/{{realmIdentification}}/user/developer",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"realm",
+						"{{realmIdentification}}",
+						"user",
+						"developer"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Invalidates User Authorization in a Realm - Not Auth Error",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/realm/{{realmIdentification}}/user/developer",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"realm",
+						"{{realmIdentification}}",
+						"user",
+						"developer"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Invalidates User Authorization in a Realm - Realm Not Found Error (404)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/realm/{{realmIdentification}}NOTFOUND/user/developer",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"realm",
+						"{{realmIdentification}}NOTFOUND",
+						"user",
+						"developer"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Invalidates User Authorization in a Realm - User Not Found Error (404)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/realm/{{realmIdentification}}/user/developerNOTFOUND",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"realm",
+						"{{realmIdentification}}",
+						"user",
+						"developerNOTFOUND"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize User in Realm with Role For Delete",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Invalidates User Authorization in a Realm by Role",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/realm/{{realmIdentification}}/user/developer/rol/role1",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"realm",
+						"{{realmIdentification}}",
+						"user",
+						"developer",
+						"rol",
+						"role1"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Invalidates User Authorization in a Realm by Role Not Auth Error (403)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/realm/{{realmIdentification}}/user/developer/rol/role1",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"realm",
+						"{{realmIdentification}}",
+						"user",
+						"developer",
+						"rol",
+						"role1"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Invalidates User Authorization in a Realm by Role - Realm Not Found (404)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/realm/{{realmIdentification}}NOTFOUND/user/developer/rol/role1",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"realm",
+						"{{realmIdentification}}NOTFOUND",
+						"user",
+						"developer",
+						"rol",
+						"role1"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Child Realm",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "    {\r\n        \"identification\": \"{{realmIdentification}}Child\",\r\n        \"realmId\": \"{{realmIdentification}}Child\",\r\n        \"name\": \"{{realmIdentification}}Child\",\r\n        \"description\": \"{{realmIdentification}}Child\",\r\n        \"secret\": \"\",\r\n        \"tokenValiditySeconds\": null,\r\n        \"roles\": [\r\n            {\r\n                \"name\": \"role1child\",\r\n                \"description\": \"Role 1 Realm Child\"\r\n            },\r\n            {\r\n                \"name\": \"role2child\",\r\n                \"description\": \"Role 2 Realm Child\"\r\n            }\r\n        ],\r\n        \"users\": [],\r\n        \"associations\": []\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role1child\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association - Not Auth Error (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role1child\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Parent Realm - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"parentRealmId\": \"{{realmIdentification}}NOTFOUND\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role1child\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Parent Role - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1NOTFOUND\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role1child\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Child Realm - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}ChildNotFound\",\r\n  \"childRoleName\": \"role1child\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Child Role - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role1childNotFound\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Realm Association",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/parent-realm/{{realmIdentification}}/parent-role/role1/child-realm/{{realmIdentification}}Child/child-role/role1child",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"parent-realm",
+						"{{realmIdentification}}",
+						"parent-role",
+						"role1",
+						"child-realm",
+						"{{realmIdentification}}Child",
+						"child-role",
+						"role1child"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Realm Association - Not Auth Error (403)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/parent-realm/{{realmIdentification}}/parent-role/role1/child-realm/{{realmIdentification}}Child/child-role/role1child",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"parent-realm",
+						"{{realmIdentification}}",
+						"parent-role",
+						"role1",
+						"child-realm",
+						"{{realmIdentification}}Child",
+						"child-role",
+						"role1child"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Realm Association Parent Realm - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/parent-realm/{{realmIdentification}}NOTFOUND/parent-role/role1/child-realm/{{realmIdentification}}Child/child-role/role1child",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"parent-realm",
+						"{{realmIdentification}}NOTFOUND",
+						"parent-role",
+						"role1",
+						"child-realm",
+						"{{realmIdentification}}Child",
+						"child-role",
+						"role1child"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Realm Association Parent Role - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/parent-realm/{{realmIdentification}}/parent-role/role1NOTFOUND/child-realm/{{realmIdentification}}Child/child-role/role1child",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"parent-realm",
+						"{{realmIdentification}}",
+						"parent-role",
+						"role1NOTFOUND",
+						"child-realm",
+						"{{realmIdentification}}Child",
+						"child-role",
+						"role1child"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Realm Association Child Realm - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/parent-realm/{{realmIdentification}}/parent-role/role1/child-realm/{{realmIdentification}}ChildNOTFOUND/child-role/role1child",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"parent-realm",
+						"{{realmIdentification}}",
+						"parent-role",
+						"role1",
+						"child-realm",
+						"{{realmIdentification}}ChildNOTFOUND",
+						"child-role",
+						"role1child"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Realm Association Child Role - Not Found Error (404)",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/parent-realm/{{realmIdentification}}/parent-role/role1/child-realm/{{realmIdentification}}Child/child-role/role1childNOTFOUND",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"parent-realm",
+						"{{realmIdentification}}",
+						"parent-role",
+						"role1",
+						"child-realm",
+						"{{realmIdentification}}Child",
+						"child-role",
+						"role1childNOTFOUND"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Multiple",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role1child\"\r\n},\r\n{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role2\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role2child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Multiple - Not Auth Message",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role1child\"\r\n},\r\n{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role2\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role2child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Multiple - Parent Realm Not Found Message",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"parentRealmId\": \"{{realmIdentification}}NOTFOUND\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role1child\"\r\n},\r\n{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role2\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role2child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Multiple - Parent Role Not Found Message",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1NOTFOUND\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role1child\"\r\n},\r\n{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role2\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role2child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Multiple - Child Realm Not Found Message",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}ChildNOTFOUND\",\r\n  \"childRoleName\": \"role1child\"\r\n},\r\n{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role2\",\r\n  \"childRealmId\": \"{{realmIdentification}}Child\",\r\n  \"childRoleName\": \"role2child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create Realm Association Multiple - Child Role Not Found Message",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role1\",\r\n  \"childRealmId\": \"{{realmIdentification}}ChildNOTFOUND\",\r\n  \"childRoleName\": \"role1child\"\r\n},\r\n{\r\n  \"parentRealmId\": \"{{realmIdentification}}\",\r\n  \"parentRoleName\": \"role2\",\r\n  \"childRealmId\": \"{{realmIdentification}}\",\r\n  \"childRoleName\": \"role2child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/association/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"association",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Multiple Realms with Roles",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"realmId\": \"{{realmIdentification}}Child\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Multiple Realms with Roles - Not Auth Message",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"realmId\": \"{{realmIdentification}}Child\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Multiple Realms with Roles - Realm Not Found Message",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"realmId\": \"{{realmIdentification}}NOTFOUND\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"realmId\": \"{{realmIdentification}}Child\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Multiple Realms with Roles - User Not Found Message",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developerNOTFOUND\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"realmId\": \"{{realmIdentification}}Child\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Multiple Realms with Roles - Role Not Found Message",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1NOTFOUND\"\r\n},\r\n{\r\n  \"realmId\": \"{{realmIdentification}}Child\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Authorize  Multiple Users in Multiple Realms with Roles - Authorization Already Exist Message",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "[{\r\n  \"realmId\": \"{{realmIdentification}}\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1\"\r\n},\r\n{\r\n  \"realmId\": \"{{realmIdentification}}Child\",\r\n  \"userId\": \"developer\",\r\n  \"roleName\": \"role1child\"\r\n}]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/authorization/multiple",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"authorization",
+						"multiple"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Role in a Realm by Realm Identification",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"role3\",\r\n  \"description\": \"Role 3\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles/role5",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles",
+						"role5"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Role in a Realm by Realm Identification - Not Auth Message",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey-developer}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"role3\",\r\n  \"description\": \"Role 3\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles/role5",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles",
+						"role5"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Role in a Realm by Realm Identification - Realm Not Found Error (404)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"role3\",\r\n  \"description\": \"Role 3\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}NOTFOUND/roles/role5",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}NOTFOUND",
+						"roles",
+						"role5"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Role in a Realm by Realm Identification - Role Not Found Error (404)",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"name\": \"role3\",\r\n  \"description\": \"Role 3\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}/roles/role5NOTFOUND",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}",
+						"roles",
+						"role5NOTFOUND"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Realm by Realm Identification",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Child Realm by Realm Identification",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/realms/{{realmIdentification}}Child",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"realms",
+						"{{realmIdentification}}Child"
+					]
+				},
+				"description": "Obtiene la lista de APIs de la plataforma"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "http://localhost:18000",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "5b1d8db08af14dceae4eacc4c6408a09",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "4a3ed41b1a154bc8845926aaf574c080",
+			"type": "string"
+		},
+		{
+			"key": "realmIdentification",
+			"value": ""
+		}
+	]
+}

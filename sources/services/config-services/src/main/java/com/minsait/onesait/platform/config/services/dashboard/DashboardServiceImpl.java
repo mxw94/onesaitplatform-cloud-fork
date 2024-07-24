@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -29,7 +29,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.collections4.IteratorUtils;
 import org.apache.commons.io.FileUtils;
@@ -292,8 +292,8 @@ public class DashboardServiceImpl implements DashboardService {
 					dashboardsForList = dashboardRepository.findByIdentificationContainingFofList(identification);
 				} else {
 					if (type.equals(Dashboard.DashboardType.DASHBOARD.name()) || type.equals("")) {
-						dashboardsForList = dashboardRepository
-								.findByIdentificationContainingAndTypeOrNull(identification,DashboardType.valueOf(type));
+						dashboardsForList = dashboardRepository.findByIdentificationContainingAndTypeOrNull(
+								identification, DashboardType.valueOf(type));
 					} else {
 						dashboardsForList = dashboardRepository.findByIdentificationContainingAndType(identification,
 								DashboardType.valueOf(type));
@@ -336,37 +336,47 @@ public class DashboardServiceImpl implements DashboardService {
 			return obj;
 		}).collect(Collectors.toList());
 	}
+
+	@Override
+	public List<Dashboard> findByUserPermission(User sessionUser) {
+		
+		return dashboardRepository.findByUserPermission(sessionUser);
+	}
+	
 	
 	@Override
-	public List<DashboardDTO> findDashboardIdentification (String identification, String columName, String order, String user,  int page, int limit) {
+	public List<DashboardDTO> findDashboardIdentification(String identification, String columName, String order,
+			String user, int page, int limit) {
 		List<DashboardForList> dashboardsForList = new ArrayList<>();
-		
+
 		DashboardType typeDashboard = Dashboard.DashboardType.DASHBOARD;
 		int offset = page;
-		if(page != 0) {
+		if (page != 0) {
 			offset = (page / limit);
 		}
-		if(identification == null ) {
+		if (identification == null) {
 			identification = "";
 		}
-			
-		
-		
+
 		final User sessionUser = userRepository.findByUserId(user);
-		
+
 		try {
 			if (sessionUser.isAdmin()) {
-				
-				dashboardsForList =  dashboardRepositoryPageable.findByIdentificationDashboarContainingAndType(identification, typeDashboard,  PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
-				
+
+				dashboardsForList = dashboardRepositoryPageable.findByIdentificationDashboarContainingAndType(
+						identification, typeDashboard,
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+
 			} else {
-				dashboardsForList =  dashboardRepositoryPageable.findByUserAndPermissionsDashboards(sessionUser, identification, typeDashboard, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+				dashboardsForList = dashboardRepositoryPageable.findByUserAndPermissionsDashboards(sessionUser,
+						identification, typeDashboard,
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
 			}
-				securityService.setSecurityToInputList(dashboardsForList, sessionUser, "Dashboard");
+			securityService.setSecurityToInputList(dashboardsForList, sessionUser, "Dashboard");
 		} catch (final Exception e) {
 			log.error(e.getMessage());
 		}
-		
+
 		return dashboardsForList.stream().map(temp -> {
 			final DashboardDTO obj = new DashboardDTO();
 			obj.setCreatedAt(temp.getCreated_at());
@@ -382,36 +392,42 @@ public class DashboardServiceImpl implements DashboardService {
 			obj.setType(temp.getType());
 			return obj;
 		}).collect(Collectors.toList());
-		
+
 	}
+
 	@Override
-	public List<DashboardDTO> findSynopticsIdentification(String identification, String columName, String order,String user,  int page, int limit) {
+	public List<DashboardDTO> findSynopticsIdentification(String identification, String columName, String order,
+			String user, int page, int limit) {
 		List<DashboardForList> synopticsForList = new ArrayList<>();
-		
+
 		DashboardType typeDashboard = Dashboard.DashboardType.SYNOPTIC;
 		int offset = page;
-		if(page != 0) {
+		if (page != 0) {
 			offset = (page / limit);
 		}
-		if(identification == null ) {
+		if (identification == null) {
 			identification = "";
 		}
-		
+
 		final User sessionUser = userRepository.findByUserId(user);
-		
+
 		try {
 			if (sessionUser.isAdmin()) {
-				
-				synopticsForList =  dashboardRepositoryPageable.findByIdentificationSynopticsContainingAndType(identification, typeDashboard, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
-				
+
+				synopticsForList = dashboardRepositoryPageable.findByIdentificationSynopticsContainingAndType(
+						identification, typeDashboard,
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+
 			} else {
-				synopticsForList =  dashboardRepositoryPageable.findByUserAndPermissionsSynoptics(sessionUser, identification, typeDashboard, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+				synopticsForList = dashboardRepositoryPageable.findByUserAndPermissionsSynoptics(sessionUser,
+						identification, typeDashboard,
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
 			}
-				securityService.setSecurityToInputList(synopticsForList, sessionUser, "Synoptics");
+			securityService.setSecurityToInputList(synopticsForList, sessionUser, "Dashboard");
 		} catch (final Exception e) {
 			log.error(e.getMessage());
 		}
-		
+
 		return synopticsForList.stream().map(temp -> {
 			final DashboardDTO obj = new DashboardDTO();
 			obj.setCreatedAt(temp.getCreated_at());
@@ -427,58 +443,65 @@ public class DashboardServiceImpl implements DashboardService {
 			obj.setType(temp.getType());
 			return obj;
 		}).collect(Collectors.toList());
-		
+
 	}
-	
-	
+
 	public Integer countDashboardIdentification(String identification, String user) {
 		Integer numDashboards = 0;
-		
+
 		DashboardType typeDashboard = Dashboard.DashboardType.DASHBOARD;
-		if(identification == null ) {
+		if (identification == null) {
 			identification = "";
-		}		
+		}
 		final User sessionUser = userRepository.findByUserId(user);
 		try {
 			if (sessionUser.isAdmin()) {
-				
-				numDashboards =  dashboardRepositoryPageable.countByIdentificationDashboardContainingAndType(identification, typeDashboard);
+
+				numDashboards = dashboardRepositoryPageable
+						.countByIdentificationDashboardContainingAndType(identification, typeDashboard);
 
 			} else {
-				numDashboards = dashboardRepositoryPageable.countByUserAndPermissionsDashboards(sessionUser, identification, typeDashboard);
+				numDashboards = dashboardRepositoryPageable.countByUserAndPermissionsDashboards(sessionUser,
+						identification, typeDashboard);
 			}
 		} catch (final Exception e) {
 			log.error(e.getMessage());
 		}
 		return numDashboards;
-		
+
 	}
-	
+
 	public Integer countSynopticIdentification(String identification, String user) {
 		Integer numSynoptics = 0;
-		
-		
+
 		DashboardType typeSynoptics = Dashboard.DashboardType.SYNOPTIC;
-		if(identification == null ) {
+		if (identification == null) {
 			identification = "";
-		}	
+		}
 		final User sessionUser = userRepository.findByUserId(user);
 		try {
 			if (sessionUser.isAdmin()) {
-				
-				numSynoptics =  dashboardRepositoryPageable.countByIdentificationSynopticsContainingAndType(identification, typeSynoptics);
+
+				numSynoptics = dashboardRepositoryPageable
+						.countByIdentificationSynopticsContainingAndType(identification, typeSynoptics);
 
 			} else {
-				numSynoptics = dashboardRepositoryPageable.countByUserAndPermissionsSynoptycs(sessionUser, identification, typeSynoptics);
+				numSynoptics = dashboardRepositoryPageable.countByUserAndPermissionsSynoptycs(sessionUser,
+						identification, typeSynoptics);
 			}
 		} catch (final Exception e) {
 			log.error(e.getMessage());
 		}
-		
+
 		return numSynoptics;
-		
+
 	}
 
+	@Override
+	public List<Dashboard> findAll(){
+		
+		return dashboardRepository.findAll();
+	}
 	
 	@Override
 	public List<String> getAllIdentifications() {
@@ -604,7 +627,8 @@ public class DashboardServiceImpl implements DashboardService {
 			final ArrayList<DashboardForList> ldfl = new ArrayList<>();
 			ldfl.add(dfl);
 			securityService.setSecurityToInputList(ldfl, user, "Dashboard");
-			return ldfl.get(0).getAccessType() == null ? false : ldfl.get(0).getAccessType().equals("EDIT");
+			Boolean accessByDashboard = ldfl.get(0).getAccessType() == null ? false : ldfl.get(0).getAccessType().equals("EDIT");
+			return (accessByDashboard || resourceService.hasAccess(userId, id, ResourceAccessType.MANAGE));
 		}
 	}
 
@@ -626,8 +650,7 @@ public class DashboardServiceImpl implements DashboardService {
 			if (propietary) {
 				return true;
 			}
-			final DashboardUserAccess userAuthorization = dashboardUserAccessRepository.findByDashboardAndUser(d.get(),
-					user);
+			final DashboardUserAccess userAuthorization = dashboardUserAccessRepository.findByDashboardAndUser(d.get(),	user);
 
 			if (userAuthorization != null) {
 				switch (DashboardUserAccessType.Type
@@ -765,6 +788,10 @@ public class DashboardServiceImpl implements DashboardService {
 	public String cloneDashboard(Dashboard originalDashboard, String identification, String userId) {
 		final Dashboard cloneDashboard = new Dashboard();
 
+		if (dashboardExists(identification)) {
+			throw new DashboardServiceException("Dashboard name already exists in Database");
+		}
+		
 		try {
 			User user = userRepository.findByUserId(userId);
 			cloneDashboard.setIdentification(identification);
@@ -818,8 +845,7 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 
 		final User sessionUser = userRepository.findByUserId(userId);
-		if (sessionUser.getRole().getId().equals(Role.Type.ROLE_USER.toString())
-				|| sessionUser.getRole().getId().equals(Role.Type.ROLE_DATAVIEWER.toString())) {
+		if (sessionUser.getRole().getId().equals(Role.Type.ROLE_USER.toString())) {
 			metricsManagerLogControlPanelDashboardsCreation(userId, "KO");
 			throw new DashboardServiceException(DASH_CREATE_AUTH_EXCEPT);
 		}
@@ -910,8 +936,7 @@ public class DashboardServiceImpl implements DashboardService {
 	public String createNewDashboard(DashboardCreateDTO dashboard, String userId) {
 
 		final User sessionUser = userRepository.findByUserId(userId);
-		if (sessionUser.getRole().getId().equals(Role.Type.ROLE_USER.toString())
-				|| sessionUser.getRole().getId().equals(Role.Type.ROLE_DATAVIEWER.toString())) {
+		if (sessionUser.getRole().getId().equals(Role.Type.ROLE_USER.toString())) {
 			metricsManagerLogControlPanelDashboardsCreation(userId, "KO");
 			throw new DashboardServiceException(DASH_CREATE_AUTH_EXCEPT);
 		}
@@ -1517,7 +1542,7 @@ public class DashboardServiceImpl implements DashboardService {
 
 		// include GADGET_DATASOURCES
 		List<HashMap<String, String>> ontologiesError = includeGadgetDatasoures(dashboardimportDTO, userId);
-		
+
 		// include GADGET_MEASURES
 		includeGadgetMeasures(dashboardimportDTO);
 		dashboardImportResultDTO.setErrorOntologies(ontologiesError);
@@ -1613,23 +1638,24 @@ public class DashboardServiceImpl implements DashboardService {
 					errorDatasource.put(gadgetDS.getIdentification(), oDTO.getIdentification());
 					errorDatasources.add(errorDatasource);
 				}
-			
+
 			}
 		}
 		return errorDatasources;
 	}
-	
+
 	private void includeGadgetMeasures(DashboardExportDTO dashboard) {
-		if(dashboard.getGadgetMeasures() != null) {
+		if (dashboard.getGadgetMeasures() != null) {
 			for (final GadgetMeasureDTO gadgetMeasureDTO : dashboard.getGadgetMeasures()) {
 				final GadgetMeasure gadgetMeasure = new GadgetMeasure();
 				if (!gadgetMeasureRepository.findById(gadgetMeasureDTO.getId()).isPresent()) {
 					gadgetMeasure.setId(gadgetMeasureDTO.getId());
 					gadgetMeasure.setConfig(gadgetMeasureDTO.getConfig());
-					gadgetMeasure.setGadget(gadgetRepository.findById(gadgetMeasureDTO.getGadget().getId()).orElse(null));
-					if(gadgetMeasureDTO.getDatasource() != null) {
-						gadgetMeasure.setDatasource(
-							gadgetDatasourceRepository.findById(gadgetMeasureDTO.getDatasource().getId()).orElse(null));
+					gadgetMeasure
+							.setGadget(gadgetRepository.findById(gadgetMeasureDTO.getGadget().getId()).orElse(null));
+					if (gadgetMeasureDTO.getDatasource() != null) {
+						gadgetMeasure.setDatasource(gadgetDatasourceRepository
+								.findById(gadgetMeasureDTO.getDatasource().getId()).orElse(null));
 					} else {
 						gadgetMeasure.setDatasource(null);
 					}
@@ -2173,7 +2199,7 @@ public class DashboardServiceImpl implements DashboardService {
 				if (!result.getStatusCode().equals(HttpStatus.OK)) {
 					log.error("Unable to generate dashboard image for dashboard " + dashboard.getIdentification()
 							+ ". Error saving image: " + result.getStatusCodeValue() + "-"
-							+ result.getStatusCode().getReasonPhrase());
+							+ result.getStatusCode());
 				}
 			} catch (final Exception e) {
 				log.error("Unable to generate dashboard image for dashboard " + dashboard.getIdentification()

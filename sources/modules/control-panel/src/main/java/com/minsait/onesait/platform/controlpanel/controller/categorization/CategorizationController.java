@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,11 +18,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -67,6 +68,7 @@ import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.reports.ReportService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.controlpanel.controller.dashboard.dto.UserDTO;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
 import lombok.extern.slf4j.Slf4j;
@@ -110,6 +112,8 @@ public class CategorizationController {
 	private ReportService reportService;
 	@Autowired 
 	private HttpSession httpSession;
+	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
+	private int MAX_USERS_COMBO_BOX;
 
 	private static final String CREATE_URL = "categorization/create";
 	private static final String CATEGORIZATION = "categorization";
@@ -117,11 +121,13 @@ public class CategorizationController {
 	private static final String FAIL = "{\"status\" : \"fail\"}";
 	private static final String OK = "{\"status\" : \"ok\"}";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@GetMapping(value = "/list", produces = "text/html")
 	public String list(Model model) {
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		final User user = userService.getUser(utils.getUserId());
 		model.addAttribute("categorizations", categorizationUserService.findbyUser(user));
@@ -181,7 +187,13 @@ public class CategorizationController {
 			return E403;
 		}
 
-		final List<User> users = userService.getAllActiveUsers();
+		
+		List<User> users;
+		if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+			users = userService.getAllActiveUsers();
+		} else {
+			users = new ArrayList<>();
+		}
 		model.addAttribute("users", users);
 
 		final List<CategorizationUser> catUsers = categorizationUserRepository.findByCategorizationNotOwn(user,

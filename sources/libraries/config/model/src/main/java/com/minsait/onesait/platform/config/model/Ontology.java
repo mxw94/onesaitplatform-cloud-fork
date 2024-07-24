@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,28 +18,9 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EntityListeners;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
-import javax.persistence.PostLoad;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.Type;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -52,15 +33,32 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "ONTOLOGY", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
-@EntityListeners(AuditEntityListener.class)
 @ToString(exclude = { "ontologyAI", "jsonSchema" })
 public class Ontology extends OPResource implements Versionable<Ontology> {
 
@@ -101,14 +99,14 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 	@Column(name = "JSON_SCHEMA", nullable = false)
 	@NotNull
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String jsonSchema;
 
 	@Column(name = "XML_Diagram")
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String xmlDiagram;
@@ -119,58 +117,59 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 	private String ontologyClass;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
+	@CascadeOnDelete
 	@JoinColumn(name = "DATA_MODEL_ID", referencedColumnName = "ID")
 	@Getter
 	@Setter
 	private DataModel dataModel;
 
-	@Column(name = "ACTIVE", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ACTIVE", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@NotNull
 	@Getter
 	@Setter
 	private boolean active;
 
-	@Column(name = "CONTEXT_DATA_ENABLED")
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("true")
+	@Column(name = "CONTEXT_DATA_ENABLED", columnDefinition = "boolean not null default true")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("true")
 	@NotNull
 	@Getter
 	@Setter
 	private boolean contextDataEnabled;
 
-	@Column(name = "RTDBCLEAN", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "RTDBCLEAN", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	@Getter
 	@Setter
 	private boolean rtdbClean;
 
-	@Column(name = "RTDBCLEAN_LAPSE", nullable = true)
+	@Column(name = "RTDBCLEAN_LAPSE", nullable = true, columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
 	@Getter
 	@Setter
 	private RtdbCleanLapse rtdbCleanLapse;
 
-	@Column(name = "RTDBHDB", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "RTDBHDB", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	@Getter
 	@Setter
 	private boolean rtdbToHdb;
 
-	@Column(name = "RTDBHDB_STORAGE")
+	@Column(name = "RTDBHDB_STORAGE", columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
 	@Getter
 	@Setter
 	private RtdbToHdbStorage rtdbToHdbStorage = RtdbToHdbStorage.MONGO_GRIDFS;
 
-	@Column(name = "PUBLIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	@Getter
 	@Setter
@@ -178,7 +177,6 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 
 	@Column(name = "DESCRIPTION", length = 512)
 	@Getter
-	@NotNull
 	@Setter
 	private String description;
 
@@ -219,15 +217,15 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 	@Enumerated(EnumType.STRING)
 	private RtdbDatasource rtdbDatasource = Ontology.RtdbDatasource.MONGO;
 
-	@Column(name = "ALLOW_CYPHER_FIELD", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ALLOW_CYPHER_FIELD", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@NotNull
 	@Getter
 	@Setter
 	private boolean allowsCypherFields;
 
-	@Column(name = "ALLOW_CREATE_TOPIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ALLOW_CREATE_TOPIC", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@NotNull
 	@Getter
 	@Setter
@@ -238,20 +236,26 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 	// @Setter
 	// private String topic;
 
-	@Column(name = "ALLOW_CREATE_NOTIFICATION_TOPIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ALLOW_CREATE_NOTIFICATION_TOPIC", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@NotNull
 	@Getter
 	@Setter
 	private boolean allowsCreateNotificationTopic;
+
+	@Column(name = "ALLOW_NOTIFICATION_BPM", nullable = false, columnDefinition = "boolean not null default false")
+	@NotNull
+	@Getter
+	@Setter
+	private boolean allowsNotificationBpm;
 
 	// @Column(name = "NOTIFICATION_TOPIC", length = 256)
 	// @Getter
 	// @Setter
 	// private String notificationTopic;
 
-	@Column(name = "ALLOW_CREATE_MQTT_TOPIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ALLOW_CREATE_MQTT_TOPIC", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	@NotNull
 	@Getter
 	@Setter
@@ -262,9 +266,9 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 	@Setter
 	private String partitionKey;
 
-	@Column(name = "SUPPORTS_JSONLD", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "SUPPORTS_JSONLD", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	@Getter
 	@Setter
@@ -272,14 +276,14 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 
 	@Column(name = "JSONLD_CONTEXT", nullable = true)
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Getter
 	@Setter
 	private String jsonLdContext;
 
-	@Column(name = "ENABLE_DATACLASS", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "ENABLE_DATACLASS", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	@Getter
 	@Setter

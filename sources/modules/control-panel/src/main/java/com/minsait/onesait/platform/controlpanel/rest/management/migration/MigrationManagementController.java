@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -24,7 +24,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import javax.ws.rs.ClientErrorException;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -408,7 +408,7 @@ public class MigrationManagementController {
 					obj.put(DOMAIN_DATA, BasicDBObject.parse(result.getBody()));
 				} else {
 					log.error("Error exporting domain data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 					obj.put(DOMAIN_DATA, BasicDBObject.parse("[]"));
 				}
 			} catch (final NoderedAuthException e) {
@@ -435,7 +435,7 @@ public class MigrationManagementController {
 							obj.get(IDENTIFICATION).toString(), obj.get("user").toString());
 				} else {
 					log.error("Error importing domain data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 				}
 			} catch (final NoderedAuthException e) {
 				log.warn("Domain {} are not started, data are not imported. {}", obj.get(IDENTIFICATION).toString(),
@@ -462,7 +462,7 @@ public class MigrationManagementController {
 				obj.put(NOTEBOOK_DATA, BasicDBObject.parse(new String((byte[]) result.getBody(), StandardCharsets.UTF_8)));
 			} else {
 				log.error("Error exporting notebook data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-						result.getStatusCode().name());
+						result.getStatusCode());
 				obj.put(NOTEBOOK_DATA, BasicDBObject.parse("[]"));
 			}
 
@@ -491,7 +491,7 @@ public class MigrationManagementController {
 							MigrationError.ErrorType.INFO, "Entity Persisted"));
 				} else {
 					log.error("Error importing Notebook data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 					errors.addError(new MigrationError(
 							new Instance(Notebook.class, id, obj.get(IDENTIFICATION).toString(), null), null,
 							MigrationError.ErrorType.ERROR, "There was an error importing an entity"));
@@ -521,7 +521,7 @@ public class MigrationManagementController {
 					obj.put(DATAFLOW_DATA, BasicDBObject.parse(result.getBody().toString()));
 				} else {
 					log.error("Error exporting dataflow data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 					obj.put(DATAFLOW_DATA, BasicDBObject.parse("[]"));
 				}
 			} catch (final UnsupportedEncodingException e) {
@@ -552,7 +552,7 @@ public class MigrationManagementController {
 							MigrationError.ErrorType.INFO, "Entity Persisted"));
 				} else {
 					log.error("Error importing Dataflow data {}. StatusCode {}", obj.get(IDENTIFICATION).toString(),
-							result.getStatusCode().name());
+							result.getStatusCode());
 					errors.addError(new MigrationError(
 							new Instance(Pipeline.class, id, obj.get(IDENTIFICATION).toString(), null), null,
 							MigrationError.ErrorType.ERROR, "There was an error importing an entity"));

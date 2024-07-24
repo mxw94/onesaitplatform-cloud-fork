@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,7 +18,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -52,7 +52,7 @@ public interface DataModelRepository extends JpaRepository<DataModel, String> {
 	List<DataModel> findByIdOrIdentificationOrDescription(@Param(value = "id") String id,
 			@Param(value = "identification") String identification, @Param(value = "description") String description);
 
-	@Query("SELECT o " + "FROM DataModel AS o " + "WHERE o.identification LIKE %:identification% ")
+	@Query("SELECT o " + "FROM DataModel AS o " + "WHERE o.identification = %:identification% ")
 	DataModel findDatamodelsByIdentification(@Param(value = "identification") String identification);
 
 	@Override

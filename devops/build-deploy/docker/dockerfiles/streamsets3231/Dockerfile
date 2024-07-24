@@ -1,4 +1,5 @@
-FROM registry.onesaitplatform.com/onesaitplatform/dataflow:3.23.1
+#FROM registry.onesaitplatform.com/onesaitplatform/dataflow:3.23.1
+FROM europe-west1-docker.pkg.dev/dcme-npro-onst-snbx-osp-dev-00/platformregistry/onesaitplatform/dataflow:3.23.1
 
 # Metadata
 LABEL module.maintainer="onesaitplatform@indra.es" \
@@ -30,7 +31,7 @@ RUN chown -R onesait:onesait /etc/sdc && \
     chown -R onesait:onesait /opt/streamsets-datacollector-3.23.1/streamsets-libs-extras && \    
     chmod -R 777 /opt/streamsets-datacollector-3.23.1 && \
     chown -R onesait:onesait /opt/streamsets-datacollector-3.23.1/resources && \
-    chmod 600 /etc/sdc/form-realm.properties
+    chmod 777 /etc/sdc/form-realm.properties
 
 # Install Python 3
 RUN apk add --no-cache python3 && \

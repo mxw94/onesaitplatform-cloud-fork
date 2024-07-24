@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,12 +16,11 @@ package com.minsait.onesait.platform.config.repository;
 
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.BinaryFile;
 import com.minsait.onesait.platform.config.model.BinaryFileAccess;
@@ -43,6 +42,6 @@ public interface BinaryFileAccessRepository extends JpaRepository<BinaryFileAcce
 	@Transactional
 	public void deleteById(String id);
 
-	@Query("select bfa from BinaryFileAccess as bfa WHERE bfa.user=:user AND bfa.binaryFile=:file AND bfa.accessType=1")
+	@Query("select bfa from BinaryFileAccess as bfa WHERE bfa.user=:user AND bfa.binaryFile=:file AND bfa.accessType=com.minsait.onesait.platform.config.model.BinaryFileAccess.Type.WRITE")
 	public BinaryFileAccess findByUserAndWriteAccess(@Param("file") BinaryFile file, @Param("user") User user);
 }

@@ -1,0 +1,242 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>bpmn-js properties panel demo</title>
+
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/bpmnio/vendor/bpmn-js/assets/diagram-js.css}" />
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/bpmnio/vendor/bpmn-js/assets/bpmn-font/css/bpmn-embedded.css}" />
+	<link rel="stylesheet" th:href="@{/static/bpmnio/vendor/bpmn-js/assets/bpmn-js.css}" />
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/bpmnio/vendor/bpmn-js-properties-panel/assets/properties-panel.css}" />
+
+	<link rel="stylesheet" th:href="@{/static/bpmnio/app.css}" />
+	<style>
+		.loading-center {
+			height: calc(100vh - 406px);
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+
+		.buttons {
+			position: unset;
+			margin-bottom: 1rem;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+
+		}
+
+		.buttons-left {
+			display: flex;
+			gap: 1rem;
+
+		}
+
+		.bio-properties-panel-header {
+			border-top: 1px solid hsl(225, 10%, 75%);
+			border-right: 1px solid hsl(225, 10%, 75%);
+		}
+
+		.bio-properties-panel-scroll-container {
+			border-right: 1px solid hsl(225, 10%, 75%);
+			border-bottom: 1px solid hsl(225, 10%, 75%);
+		}
+
+		.main-box {
+			padding: 20px 0px 20px 20px;
+		}
+
+		.action-buttons {
+			gap: 10px;
+			display: flex;
+			align-items: center;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="main-box">
+
+		<div class="row main">
+			<div class="col-md-4 col-sm-12">
+				<div class="form-group">
+					<label class="control-label" th:text="#{gen.identification}">Identification</label><span
+						class="required"> *</span>
+					<input id="identification" type="text" name="identification" th:required="true" maxlength="100"
+						class="form-control " oninput="handleInputChange()" />
+				</div>
+			</div>
+			<div class="col-md-8 col-sm-12">
+				<div class="form-group">
+					<label class="control-label" th:text="#{gen.description}">Description</label><span class="required">
+						*</span>
+					<input id="description" type="text" name="description" th:required="true" maxlength="100"
+						class="form-control " oninput="handleInputChange()" />
+				</div>
+			</div>
+
+		</div>
+		<ul class="buttons">
+			<div class="buttons-left">
+
+
+				<li>
+					<a id="js-download-diagram-2" type="button" class="btn btn-sm btn-circle btn-outline blue"
+						value="cancel"><span th:text="#{bpm.editor.download.bpm}">Descargar Bpm</span></a>
+				</li>
+				<li>
+					<a id="js-download-svg-2" type="button" class="btn btn-sm btn-circle btn-outline blue"
+						name="resetZoom"><span th:text="#{bpm.editor.download.svg}">SVG image</span></a>
+				</li>
+				<div class="action-buttons">
+					
+					<a class=" blue" th:attr="onclick='javascript:fullScreen();'"><span> <span
+								class="fa fa-arrows-alt" id="fullscreenIcon"></span></a>
+					<a class="blue " name="zoomOut" th:attr="onclick='javascript:zoomOut();'"> <span class="fa fa-minus"
+							ng-click="zoomOut($event)"></span></a>
+
+
+					<a class=" blue" name="zoomIn" th:attr="onclick='javascript:zoomIn();'"><span> <span
+								class="fa fa-plus" ng-click="zoomIn($event)"></span></a>
+
+					<a class=" blue" name="resetZoom" th:attr="onclick='javascript:zoomReset();'"><span> zoom reset
+						</span></a>
+				</div>
+			</div>
+			<li>
+				<input type="file" id="fileInput" style="display:none;" />
+				<button href="#" id="openFileButton" type="button" class="btn btn-sm btn-circle btn-outline blue">
+					<span th:text="#{bpm.editor.load}">Cargar diagrama</span>
+				</button>
+			</li>
+		</ul>
+
+		<div id="loadingIndicator" class="loading-center" style="display: none">
+			<div class="loading-indicator text-center">
+				<div id="pulse-custom" class="col-md-12">
+					<div class="pulsating-circle"></div>
+				</div>
+			</div>
+		</div>
+		<div style="max-height: calc(100vh - 350px);" class="content with-diagram" id="js-drop-zone">
+
+			<div class="message intro">
+				<div class="note">
+					<span th:text="#{bpm.editor.start.first}">Drop BPMN diagram from your desktop or</span> <a
+						id="bpm-create-diagram" th:text="#{bpm.editor.start.second}" href>create a new diagram</a> <span
+						th:text="#{bpm.editor.start.third}">to
+						get started.</span>
+				</div>
+			</div>
+
+			<div class="message error">
+				<div class="note">
+					<p>Ooops, we could not display the BPMN 2.0 diagram.</p>
+
+					<div class="details">
+						<span>Import Error Details</span>
+						<pre></pre>
+					</div>
+				</div>
+			</div>
+
+			<div class="canvas" id="js-canvas"></div>
+			<div class="properties-panel-parent" id="js-properties-panel"></div>
+		</div>
+
+
+	</div>
+		<div id="diagramUploadModal" class="modal fade" role="dialog">
+		<div class="modal-dialog modal-sm">
+			<!-- Modal content-->
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal"></button>
+					<h4 class="modal-title" th:text="#{bpm.editor.newDeploy}">
+						New Process
+					</h4>
+				</div>
+				<div class="modal-body">
+					<div class="form-group">
+						<form enctype="multipart/form-data" id="form_upload" method="post">
+							<input class="form-group button_text hide" id="data" type="file" accept=".bpmn,.html,.dmn"
+								name="data" multiple="multiple" />
+							<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+							<div class="form-group">
+								<label class="control-label" th:text="#{bpm.editor.deployName}">BPM deploy name</label>
+								<input type="hidden" name="tenantId" id="diagramId" value="" />
+								<input class="form-control no-remove" type="text" name="name" id="processName" />
+							</div>
+							<div class="form-group row">
+								<div class="col-sm-6">
+									<label class="control-label" th:text="#{bpm.editor.diagram}">diagram name</label>
+									<input type="hidden" name="tenantId" id="diagram-content" value="" />
+									<input class="form-control no-remove" type="text" name="diagramName"
+										id="diagramName" th:disabled="${true}" />
+								</div>
+								<div class="col-sm-6">
+									<label class="control-label">Tenant</label>
+									<select id="tenantsSelect" class="selectpicker form-control no-remove"
+										data-live-search="true" data-width="100%" th:required="true">
+									</select>
+								</div>
+							</div>
+						</form>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button data-dismiss="modal" id="btn-cancel" name="btn-cancel" type="button"
+						class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}" value="cancel">
+						<span th:text="#{gen.cancelBtn}"> Cancel </span>
+					</button>
+					<button type="button" class="btn btn-outline btn-circle btn-primary" id="submitProcess"
+						onclick="submitForm()" disabled="true" th:text="#{bpm.editor.newDeploy}">
+						Submit
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script th:src="@{/static/bpmnio/app.js}"></script>
+<script th:src="@{/static/bpmnio/templates.js}">
+</script>
+<script th:inline="javascript" >
+	
+var bpmTranslations = {
+	createSuccess: /*[[#{bpm.editor.create.success}]]*/"",
+	updateSuccess: /*[[#{bpm.editor.update.success}]]*/"updateSuccess",
+	createError: /*[[#{bpm.editor.create.error}]]*/"",
+	importError: /*[[#{bpm.editor.update.error}]]*/"",
+	updateError: /*[[#{bpm.editor.update.error}]]*/"",
+	uploadError: /*[[#{bpm.editor.upload.error}]]*/"",
+	uploadSuccess: /*[[#{bpm.editor.upload.success}]]*/""
+};
+
+</script>
+<script th:inline="javascript" th:src="@{/static/js/pages/bpm/editor.js}">
+</script>
+
+
+</html>

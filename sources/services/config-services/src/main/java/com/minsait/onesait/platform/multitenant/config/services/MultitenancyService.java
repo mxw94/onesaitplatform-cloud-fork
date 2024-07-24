@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -21,6 +21,7 @@ import org.springframework.security.core.Authentication;
 
 import com.minsait.onesait.platform.config.model.FlowDomain;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.services.user.dto.UsersAdditionalInfoDTO;
 import com.minsait.onesait.platform.multitenant.config.model.MasterDeviceToken;
 import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
 import com.minsait.onesait.platform.multitenant.config.model.MasterUserLazy;
@@ -116,7 +117,7 @@ public interface MultitenancyService {
 
 	long countTenantUsers(String tenantName);
 
-	List<?> getAllLazy();
+	List<UsersAdditionalInfoDTO> getAllLazy();
 
 	MasterUser getUserByMail(String email);
 

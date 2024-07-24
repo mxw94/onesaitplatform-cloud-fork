@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.json.JSONArray;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -156,7 +156,7 @@ public class MongoNativeManageDBRepository implements ManageDBRepository {
 	public void removeTable4Ontology(String ontology) {
 		try {
 			mongoDbConnector.dropCollection(Tenant2SchemaMapper.getRtdbSchema(), ontology);
-		} catch (final javax.persistence.PersistenceException e) {
+		} catch (final jakarta.persistence.PersistenceException e) {
 			log.error("removeTable4Ontology" + e.getMessage());
 			throw new DBPersistenceException(e);
 		}

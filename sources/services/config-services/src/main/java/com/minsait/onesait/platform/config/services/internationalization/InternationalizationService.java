@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -62,4 +62,6 @@ public interface InternationalizationService {
 	List<Internationalization> getInternationalizationsByResourceId(String resourceId);
 
 	String clone(String id, String newname, String userId, boolean restapi);
+
+	String createNewInternationalization(String internationalization, String userId, boolean restapi);
 }

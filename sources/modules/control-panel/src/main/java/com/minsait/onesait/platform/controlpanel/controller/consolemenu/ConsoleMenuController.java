@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,10 +15,9 @@
 package com.minsait.onesait.platform.controlpanel.controller.consolemenu;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -34,7 +33,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.fge.jackson.JsonLoader;
 import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.github.fge.jsonschema.core.report.ProcessingReport;
@@ -46,6 +48,8 @@ import com.minsait.onesait.platform.config.services.menu.MenuServiceImpl;
 import com.minsait.onesait.platform.controlpanel.controller.rollback.RollbackController;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -53,6 +57,20 @@ import lombok.extern.slf4j.Slf4j;
 @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 @Slf4j
 public class ConsoleMenuController {
+
+	private final static String CHILDREN = "children";
+	private final static String STATE = "state";
+	private final static String CHECKED = "checked";
+	private final static String ID = "id";
+	private final static String APPLICATIONS = "applications";
+	private final static String NAVIGATION = "navigation";
+	private final static String TITLE = "title";
+	private final static String ICON = "icon";
+	private final static String EN = "EN";
+	private final static String SUBMENU = "submenu";
+	private final static String FAVORITES = "favorites";
+	private final static String ACTIVE = "active";
+	private final static String TEXT = "text";
 
 	@Autowired
 	private ConsoleMenuRepository consoleMenuRepository;
@@ -62,7 +80,7 @@ public class ConsoleMenuController {
 	private RollbackController rollbackController;
 	@Autowired
 	private AppWebUtils utils;
-	@Autowired 
+	@Autowired
 	private HttpSession httpSession;
 
 	private static final String CONSTANT_RN = "\r\n";
@@ -71,13 +89,15 @@ public class ConsoleMenuController {
 	private static final String CONSTANT_PATTERN = "\"pattern\": \"^(.*)$\"";
 	private static final String CONSTANT = "},";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@GetMapping(value = "/list", produces = "text/html")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	public String list(Model model) {
-		//CLEANING APP_ID FROM SESSION
+		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
-		
+		httpSession.removeAttribute(APP_WIZARD_ID);
+
 		model.addAttribute("menus", consoleMenuRepository.findAll());
 
 		return "consolemenu/list";
@@ -86,9 +106,12 @@ public class ConsoleMenuController {
 	@GetMapping(value = "/show/{id}", produces = "text/html")
 	public String show(Model model, @PathVariable("id") String id) {
 
+		ConsoleMenu menu = consoleMenuRepository.findById(id).orElse(new ConsoleMenu());
 		model.addAttribute("option", "show");
-		model.addAttribute("menu", consoleMenuRepository.findById(id).orElse(new ConsoleMenu()).getJson());
-		model.addAttribute("role", consoleMenuRepository.findById(id).orElse(new ConsoleMenu()).getRoleType().getId());
+		model.addAttribute("menu", menu.getJson());
+		model.addAttribute("role", menu.getRoleType().getName());
+		model.addAttribute("treeOptions", buildMenuOptions(menu.getJson()));
+		model.addAttribute("isUpdated", false);
 
 		return "consolemenu/show";
 	}
@@ -96,12 +119,96 @@ public class ConsoleMenuController {
 	@GetMapping(value = "/edit/{id}", produces = "text/html")
 	public String edit(Model model, @PathVariable("id") String id) {
 
+		ConsoleMenu menu = consoleMenuRepository.findById(id).orElse(new ConsoleMenu());
 		model.addAttribute("option", "edit");
-		model.addAttribute("menu", consoleMenuRepository.findById(id).orElse(new ConsoleMenu()).getJson());
+		model.addAttribute("menu", menu.getJson());
 		model.addAttribute("idCm", id);
-		model.addAttribute("role", consoleMenuRepository.findById(id).orElse(new ConsoleMenu()).getRoleType().getId());
+		model.addAttribute("role", menu.getRoleType().getName());
+		model.addAttribute("treeOptions", buildMenuOptions(menu.getJson()));
+		model.addAttribute("isUpdated", true);
 
 		return "consolemenu/show";
+	}
+
+	private List<MenuOptionDTO> buildMenuOptions(String json) {
+		List<MenuOptionDTO> options = new ArrayList<>();
+		ObjectMapper mapper = new ObjectMapper();
+
+		JsonNode menu;
+		try {
+			menu = mapper.readTree(json);
+			if (menu.has(NAVIGATION)) {
+				JsonNode nav = menu.get(NAVIGATION);
+				if (nav.isArray()) {
+					nav.forEach(n -> {
+						if (!n.get(ID).asText().equals(FAVORITES)) {
+							MenuOptionDTO parent = new MenuOptionDTO();
+							List<MenuOptionDTO> children = new ArrayList<>();
+							parent.setName(n.get(TITLE).get(EN).asText());
+							parent.setIcon(n.get(ICON).asText());
+							if (n.has(ACTIVE)) {
+								parent.setActive(n.get(ACTIVE).asBoolean());
+							}
+							JsonNode subOptions = n.get(SUBMENU);
+							if (subOptions.isArray()) {
+								subOptions.forEach(s -> {
+									MenuOptionDTO child = new MenuOptionDTO();
+									child.setName(s.get(TITLE).get(EN).asText());
+									child.setActive(s.get(ACTIVE).asBoolean());
+									children.add(child);
+								});
+								parent.setChildren(children);
+							}
+							options.add(parent);
+						}
+					});
+				}
+			}
+		} catch (JsonProcessingException e) {
+			log.error("Error processing Menu JSON.", e);
+		}
+		return options;
+	}
+
+	private JsonNode reBuildMenuOptions(JsonNode jsonArray, JsonNode menuJson) {
+		JsonNode menuOptsDB = menuJson.get(NAVIGATION);
+		jsonArray.iterator().forEachRemaining(parent -> {
+			menuOptsDB.iterator().forEachRemaining(parentDB -> {
+				if (parentDB.get(TITLE).get(EN).asText().equals(parent.get(TEXT).asText())) {
+					if (parent.has(CHILDREN) && !parent.get(CHILDREN).isEmpty()) {
+						JsonNode submenus = parentDB.get(SUBMENU);
+						parent.get(CHILDREN).iterator().forEachRemaining(child -> {
+							submenus.iterator().forEachRemaining(subMenuDB -> {
+								if (subMenuDB.get(TITLE).get(EN).asText().equals(child.get(TEXT).asText())) {
+									ObjectNode sub = (ObjectNode) subMenuDB;
+									sub.put(ACTIVE, child.get(STATE).get(CHECKED).asBoolean());
+								}
+							});
+						});
+						if (!areAnyChildrenActive(submenus)) {
+							ObjectNode p = (ObjectNode) parentDB;
+							p.put(ACTIVE, false);
+						}
+					} else {
+						ObjectNode p = (ObjectNode) parentDB;
+						p.put(ACTIVE, parent.get(STATE).get(CHECKED).asBoolean());
+					}
+				}
+			});
+		});
+		return menuJson;
+	}
+
+	private Boolean areAnyChildrenActive(JsonNode childs) {
+		Boolean areAnyActive = false;
+		if (childs.isArray()) {
+			for (JsonNode child : childs) {
+				if (child.get(ACTIVE).asBoolean()) {
+					areAnyActive = true;
+				}
+			}
+		}
+		return areAnyActive;
 	}
 
 	@Transactional
@@ -196,7 +303,36 @@ public class ConsoleMenuController {
 			return new ResponseEntity<>(menu, HttpStatus.CREATED);
 
 		} catch (final RuntimeException e) {
-			log.error("Error updating console menu: ", e.getMessage());
+			log.error("Error updating console menu: ", e);
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+
+	}
+
+	@Transactional
+	@PostMapping(value = "/upload/tree", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
+	public ResponseEntity<ConsoleMenu> updateConsoleMenuTree(@RequestParam String menuId, @RequestParam String menuJson,
+			HttpServletRequest request) throws IOException, ProcessingException {
+
+		ConsoleMenu menu = consoleMenuRepository.findById(menuId).orElse(new ConsoleMenu());
+		ObjectMapper mapper = new ObjectMapper();
+		try {
+			JsonNode jsonMenu = reBuildMenuOptions(mapper.readTree(menuJson), mapper.readTree(menu.getJson()));
+
+			menuService.updateMenu(menuId, jsonMenu.toString());
+			final Optional<ConsoleMenu> opt = consoleMenuRepository.findById(menuId);
+			if (!opt.isPresent())
+				return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+			final ConsoleMenu menuT = opt.get();
+
+			if (menu.getRoleType().getId().equals(utils.getRole())) {
+				utils.setSessionAttribute(request, "menu", menuT.getJson());
+			}
+
+			return new ResponseEntity<>(menuT, HttpStatus.CREATED);
+
+		} catch (final RuntimeException e) {
+			log.error("Error updating console menu: ", e);
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 

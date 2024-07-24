@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -61,6 +61,7 @@ import gmbh.dtap.refine.client.command.RefineCommands;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Deprecated(since = "6.0.0", forRemoval = true)
 @Slf4j
 public class DataRefinerServiceImpl implements DataRefinerService {
 
@@ -68,14 +69,14 @@ public class DataRefinerServiceImpl implements DataRefinerService {
 	private IntegrationResourcesService resourcesService;
 
 	private File convert(MultipartFile file) {
-		File convFile = new File(file.getOriginalFilename());
+		final File convFile = new File(file.getOriginalFilename());
 		try {
 			convFile.createNewFile();
 
-			FileOutputStream fos = new FileOutputStream(convFile);
+			final FileOutputStream fos = new FileOutputStream(convFile);
 			fos.write(file.getBytes());
 			fos.close();
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			e.printStackTrace();
 		}
 		return convFile;
@@ -86,22 +87,22 @@ public class DataRefinerServiceImpl implements DataRefinerService {
 	}
 
 	private String getOptionsForExcelFiles(File file) {
-		JSONObject result = new JSONObject();
+		final JSONObject result = new JSONObject();
 		try {
 			Workbook wb = null;
 			try {
 				wb = FileMagic.valueOf(file) == FileMagic.OOXML ? new XSSFWorkbook(file)
 						: new HSSFWorkbook(new POIFSFileSystem(file));
 
-				int sheetCount = wb.getNumberOfSheets();
+				final int sheetCount = wb.getNumberOfSheets();
 
-				JSONArray sheets = new JSONArray();
+				final JSONArray sheets = new JSONArray();
 
 				for (int i = 0; i < sheetCount; i++) {
-					Sheet sheet = wb.getSheetAt(i);
-					int rows = sheet.getLastRowNum() - sheet.getFirstRowNum() + 1;
+					final Sheet sheet = wb.getSheetAt(i);
+					final int rows = sheet.getLastRowNum() - sheet.getFirstRowNum() + 1;
 
-					JSONObject aSheet = new JSONObject();
+					final JSONObject aSheet = new JSONObject();
 					aSheet.put("name", file.getName() + "#" + sheet.getSheetName());
 					aSheet.put("fileNameAndSheetIndex", file.getName() + "#" + i);
 					aSheet.put("rows", rows);
@@ -113,7 +114,7 @@ public class DataRefinerServiceImpl implements DataRefinerService {
 					sheets.put(aSheet);
 				}
 				result.put("sheets", sheets);
-			} catch (InvalidFormatException e) {
+			} catch (final InvalidFormatException e) {
 				e.printStackTrace();
 			} finally {
 				if (wb != null) {
@@ -121,9 +122,9 @@ public class DataRefinerServiceImpl implements DataRefinerService {
 				}
 			}
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			e.printStackTrace();
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			e.printStackTrace();
 		}
 
@@ -135,15 +136,15 @@ public class DataRefinerServiceImpl implements DataRefinerService {
 			String importOptions, MultipartFile file, String authorization, String typeAuthorization) {
 		try (RefineClient client = RefineClients.create(getDataCleanerUrl())) {
 
-			GetCsrfTokenCommand tokenCommand = RefineCommands.getCsrfToken().build();
-			GetCsrfTokenResponse tokenResponse = tokenCommand.execute(client);
+			final GetCsrfTokenCommand tokenCommand = RefineCommands.getCsrfToken().build();
+			final GetCsrfTokenResponse tokenResponse = tokenCommand.execute(client);
 
 			// file json
-			String fileName = file.getOriginalFilename().toLowerCase();
+			final String fileName = file.getOriginalFilename().toLowerCase();
 			CreateProjectCommand createProject;
-			String projectname = new Date().getTime() + fileName;
+			final String projectname = new Date().getTime() + fileName;
 
-			File fileConverted = convert(file);
+			final File fileConverted = convert(file);
 
 			if (fileName.contains(".json")) {
 
@@ -161,7 +162,7 @@ public class DataRefinerServiceImpl implements DataRefinerService {
 
 			} else if (fileName.contains(".xlsx") || fileName.contains(".xls")) {
 				if (importOptions == null) {
-					String option = getOptionsForExcelFiles(fileConverted);
+					final String option = getOptionsForExcelFiles(fileConverted);
 
 					createProject = RefineCommands.createProject().name(projectname).file(fileConverted)
 							.authorization(authorization).typeAuthorization(typeAuthorization)
@@ -180,27 +181,27 @@ public class DataRefinerServiceImpl implements DataRefinerService {
 						.token(tokenResponse.getToken()).build();
 			}
 
-			CreateProjectResponse createProjectResponse = createProject.execute(client);
+			final CreateProjectResponse createProjectResponse = createProject.execute(client);
 
 			if (operation != null && operation.trim().length() > 0) {
-				Operation oper = JsonOperation.from(operation);
-				ApplyOperationsCommand applyOperationsCommand = RefineCommands.applyOperations()
+				final Operation oper = JsonOperation.from(operation);
+				final ApplyOperationsCommand applyOperationsCommand = RefineCommands.applyOperations()
 						.project(createProjectResponse.getProjectId()).operations(oper).token(tokenResponse.getToken())
 						.build();
-				ApplyOperationsResponse applyOperationsResponse = applyOperationsCommand.execute(client);
+				final ApplyOperationsResponse applyOperationsResponse = applyOperationsCommand.execute(client);
 
 			}
 			// initialize engine parameter
 			if (engine == null || engine.trim().length() == 0) {
 				engine = "{\"facets\":[],\"mode\":\"row-based\"}";
 			}
-			ExportRowsCommand exportRowsCommand = RefineCommands.exportRows().engine(engine).format(exportType)
+			final ExportRowsCommand exportRowsCommand = RefineCommands.exportRows().engine(engine).format(exportType)
 					.project(createProjectResponse.getProjectId()).token(tokenResponse.getToken()).build();
-			ExportRowsResponse exportRowsResponse = exportRowsCommand.execute(client);
+			final ExportRowsResponse exportRowsResponse = exportRowsCommand.execute(client);
 
-			DeleteProjectCommand deleteProjectCommand = RefineCommands.deleteProject()
+			final DeleteProjectCommand deleteProjectCommand = RefineCommands.deleteProject()
 					.project(createProjectResponse.getProjectId()).token(tokenResponse.getToken()).build();
-			DeleteProjectResponse deleteProjectResponse = deleteProjectCommand.execute(client);
+			final DeleteProjectResponse deleteProjectResponse = deleteProjectCommand.execute(client);
 
 			final ByteArrayResource resource = new ByteArrayResource(
 					FileUtils.readFileToByteArray(exportRowsResponse.getFile()));
@@ -212,10 +213,10 @@ public class DataRefinerServiceImpl implements DataRefinerService {
 					.contentType(MediaType.parseMediaType("application/octet-stream")).body(resource);
 		} catch (
 
-		IOException e) {
+		final IOException e) {
 			e.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-		} catch (Exception e1) {
+		} catch (final Exception e1) {
 			e1.printStackTrace();
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}

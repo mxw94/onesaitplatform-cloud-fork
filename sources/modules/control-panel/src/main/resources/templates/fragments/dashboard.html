@@ -26,7 +26,7 @@
 	<!-- BEGIN DASHBOARD INNER -->
 	<div class="row" style="margin-top: -32px;margin-bottom: 0px;">
 
-		<div th:if="${environment.namespace!=null}" id="home-environment-kpis" th:include="fragments/home-environment-kpis"></div>
+		<div th:if="${environment.namespace!=null}" id="home-environment-kpis" th:insert="~{fragments/home-environment-kpis}"></div>
 
 		<div style="padding-left: 60;" th:class="${environment.namespace!=null} ? col-md-8 : col-md-12">
 			<div class="portlet light" style="padding: 0px 0px 0px 0px">

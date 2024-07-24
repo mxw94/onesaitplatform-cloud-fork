@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,10 +20,6 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
-
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,6 +36,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.client.RestTemplate;
@@ -58,6 +55,9 @@ import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -106,6 +106,7 @@ public class WebProjectController {
 	private static final String REDIRECT_WEBPROJ_GIT = "redirect:/webprojects/git/";
 
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@GetMapping(value = "/list", produces = "text/html")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
@@ -115,12 +116,13 @@ public class WebProjectController {
 
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		final List<WebProjectDTO> webprojects = webProjectService
 				.getWebProjectsWithDescriptionAndIdentification(utils.getUserId(), identification, description);
 		model.addAttribute("webprojects", webprojects);
-		String vertical_name = masterUserService.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema())
-				.getName();
+		final String vertical_name = masterUserService
+				.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
 		if (vertical_name.equals(DEFAULT_VERTICAL)) {
 			model.addAttribute("rootWWW", rootWWW);
 
@@ -160,7 +162,7 @@ public class WebProjectController {
 							HttpStatus.INTERNAL_SERVER_ERROR);
 
 				} else {
-					Timer timer = new Timer();
+					final Timer timer = new Timer();
 					timer.schedule(new TimerTask() {
 						@Override
 						public void run() {
@@ -172,7 +174,7 @@ public class WebProjectController {
 			}
 			webProjectService.loadGitDetails(webProject);
 
-			String[] file = path.split("/");
+			final String[] file = path.split("/");
 			String finalpath;
 			if (file[file.length - 1].contains(".html") || file[file.length - 1].contains(".json")
 					|| file[file.length - 1].contains(".js") || file[file.length - 1].contains(".yml")) {
@@ -183,7 +185,7 @@ public class WebProjectController {
 			} else {
 				finalpath = path;
 			}
-			RestTemplate template = new RestTemplate();
+			final RestTemplate template = new RestTemplate();
 			final HttpHeaders headers = new HttpHeaders();
 			final HashMap<String, Object> map = new HashMap<>();
 			map.put("path", finalpath);
@@ -192,9 +194,9 @@ public class WebProjectController {
 			headers.add("X-Git-Url", webProject.getGitUrl());
 			headers.add("X-Git-Token", webProject.getGitToken());
 			headers.setContentType(MediaType.APPLICATION_JSON);
-			HttpEntity<?> httpEntity = new HttpEntity<Object>(map, headers);
-			String url = gitManagerUrlInternal + "/gitlab/downloadZip/" + webProject.getIdentification();
-			String urlDelete = gitManagerUrlInternal + "/gitlab/deleteFiles/" + webProject.getIdentification();
+			final HttpEntity<?> httpEntity = new HttpEntity<Object>(map, headers);
+			final String url = gitManagerUrlInternal + "/gitlab/downloadZip/" + webProject.getIdentification();
+			final String urlDelete = gitManagerUrlInternal + "/gitlab/deleteFiles/" + webProject.getIdentification();
 			webProjectService.cloneGitAndDownload(webProject, template, httpEntity, url, urlDelete, utils.getUserId());
 			return new ResponseEntity<String>("SUCCESS", HttpStatus.OK);
 
@@ -208,9 +210,9 @@ public class WebProjectController {
 	@GetMapping(value = "/git/getNPMStatus")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
 	public ResponseEntity<String> getNPMStatus() {
-		String response = webProjectService.getCurrentStatus();
+		final String response = webProjectService.getCurrentStatus();
 		webProjectService.resetCurrentStatus();
-		JSONObject obj = new JSONObject();
+		final JSONObject obj = new JSONObject();
 		obj.put("console", response);
 		obj.put("install", !webProjectService.isNpmInstall());
 		if (!webProjectService.isNpmInstall()) {
@@ -232,7 +234,7 @@ public class WebProjectController {
 	@GetMapping(value = "/create", produces = "text/html")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
 	public String create(Model model) {
-		WebProjectDTO web = new WebProjectDTO();
+		final WebProjectDTO web = new WebProjectDTO();
 		web.setNpm(false);
 		model.addAttribute("webproject", web);
 		return WEBPROJ_CREATE;
@@ -281,7 +283,7 @@ public class WebProjectController {
 		}
 	}
 
-	@PostMapping(value = "/update/{id}", produces = "text/html")
+	@RequestMapping(value = "/update/{id}", produces = "text/html", method = { RequestMethod.POST, RequestMethod.PUT })
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
 	public String updateWebProject(Model model, @PathVariable("id") String id, @Valid WebProjectDTO webProject,
 			BindingResult bindingResult, RedirectAttributes redirect) {

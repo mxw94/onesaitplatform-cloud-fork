@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,48 +18,44 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import javax.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
 
-import org.hibernate.MultiTenancyStrategy;
-import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
-import org.hibernate.engine.jdbc.connections.spi.MultiTenantConnectionProvider;
+import org.eclipse.persistence.config.PersistenceUnitProperties;
+import org.eclipse.persistence.config.TargetDatabase;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
-import org.springframework.boot.autoconfigure.orm.jpa.HibernateSettings;
 import org.springframework.boot.autoconfigure.orm.jpa.JpaProperties;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Scope;
 import org.springframework.core.Ordered;
 import org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.JpaVendorAdapter;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
-import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
+import org.springframework.orm.jpa.vendor.EclipseLinkJpaVendorAdapter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import com.minsait.onesait.platform.commons.security.PasswordEncoder;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
-import com.minsait.onesait.platform.multitenant.config.repository.VerticalRepository;
-import com.minsait.onesait.platform.multitenant.util.DataSourceUtil;
 import com.zaxxer.hikari.HikariDataSource;
 
+import jakarta.persistence.EntityManagerFactory;
 import lombok.extern.slf4j.Slf4j;
 
 @Configuration
 @EnableJpaRepositories(basePackages = { "com.minsait.onesait.platform.multitenant.config.repository",
 		"com.minsait.onesait.platform.multitenant.config.model" }, entityManagerFactoryRef = "masterEntityManagerFactory", transactionManagerRef = "masterTransactionManager")
 @EnableTransactionManagement
+@EnableJpaAuditing
 @ComponentScan(value = "com.minsait.onesait.platform.multitenant.config")
 @Slf4j
 @AutoConfigureOrder(Ordered.HIGHEST_PRECEDENCE)
@@ -72,14 +68,19 @@ public class ConfigDBMasterConfig {
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 
-	@Value("${spring.jpa.properties.hibernate.dialect:org.hibernate.dialect.MySQL5InnoDBDialect}")
-	private String hibernateDialect;
-	@Value("${spring.jpa.properties.hibernate.show_sql:false}")
-	private boolean hibernateShowSQL;
-	@Value("${spring.jpa.properties.hibernate.format_sql:false}")
-	private boolean hibernateFormatSQL;
-	@Value("${spring.jpa.hibernate.ddl-auto:none}")
-	private String hibernateDDLAutoMode;
+	@Value("${spring.datasource.hikari.driver-class-name:com.mysql.jdbc.Driver}")
+	private String datasourceDriveClassName;
+	@Value("${spring.jpa.properties.eclipselink.show_sql:false}")
+	private boolean showSQL;
+	@Value("${spring.jpa.properties.eclipselink.format_sql:false}")
+	private boolean formatSQL;
+	@Value("${spring.jpa.properties.eclipselink.ddl-auto:none}")
+	private String ddlAutoMode;
+	@Value("${master.datasource.hikari.driver-class-name:com.mysql.jdbc.Driver}")
+	private String masterDatasourceDriveClassName;
+
+	public static final String PERSISTENCE_UNIT_NAME_TENANT = "onesaitplatform";
+	public static final String CONFIGDB_TENANT_ENVVAR = "CONFIGDB_SCHEMA";
 
 	@Bean(name = "masterDataSource")
 	@Primary
@@ -92,16 +93,26 @@ public class ConfigDBMasterConfig {
 	public LocalContainerEntityManagerFactoryBean masterEntityManagerFactory() {
 		final LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
 		em.setDataSource(masterDataSource());
-		em.setPackagesToScan("com.minsait.onesait.platform.multitenant.config.model");
+		em.setPackagesToScan("com.minsait.onesait.platform.multitenant.config.model",
+				"com.minsait.onesait.platform.config.converters");
 		em.setPersistenceUnitName("onesaitPlatform-masterdb");
-		final HibernateJpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
+		final EclipseLinkJpaVendorAdapter vendorAdapter = new EclipseLinkJpaVendorAdapter();
 		vendorAdapter.setGenerateDdl(true);
 		em.setJpaVendorAdapter(vendorAdapter);
 
-		Map<String, Object> hibernateSettings = new LinkedHashMap<>();
-		hibernateSettings.putAll(jpaProperties().getProperties());
-		
-		em.setJpaPropertyMap(hibernateSettings);
+		final Map<String, Object> properties = new LinkedHashMap<>();
+		properties.putAll(jpaProperties().getProperties());
+		properties.put("eclipselink.cache.shared.default", "false");
+
+		if (masterDatasourceDriveClassName.contains("postgresql")) {
+			properties.put("eclipselink.session.customizer",
+					"com.minsait.onesait.platform.config.converters.PostgresNamingStrategy");
+		} else if (masterDatasourceDriveClassName.contains("mysql")) {
+			properties.put("eclipselink.session.customizer",
+					"com.minsait.onesait.platform.config.converters.LowerCaseNamingStrategy");
+		}
+
+		em.setJpaPropertyMap(properties);
 		return em;
 	}
 
@@ -130,7 +141,7 @@ public class ConfigDBMasterConfig {
 	@Bean(name = "jpaVendorAdapter")
 	public JpaVendorAdapter jpaVendorAdapter() {
 		log.info("Loaded tenant jpaVendorAdapter");
-		return new HibernateJpaVendorAdapter();
+		return new EclipseLinkJpaVendorAdapter();
 	}
 
 	@Bean(name = "transactionManager")
@@ -144,30 +155,6 @@ public class ConfigDBMasterConfig {
 	}
 
 	/**
-	 * The multi tenant connection provider
-	 *
-	 * @return
-	 */
-	@Bean(name = "datasourceBasedMultitenantConnectionProvider")
-	@DependsOn("masterEntityManagerFactory")
-	public MultiTenantConnectionProvider multiTenantConnectionProvider(VerticalRepository verticalRepository,
-			DataSourceUtil dataSourceUtil) {
-		log.info("Loaded tenant multiTenantConnectionProvider");
-		return new ConfigDBMultitenantConnectionProvider();
-	}
-
-	/**
-	 * The current tenant identifier resolver
-	 *
-	 * @return
-	 */
-	@Bean(name = "currentTenantIdentifierResolver")
-	public CurrentTenantIdentifierResolver currentTenantIdentifierResolver() {
-		log.info("Loaded tenant currentTenantIdentifierResolver");
-		return new ConfigDBCurrentTenantResolver();
-	}
-
-	/**
 	 * Creates the entity manager factory bean which is required to access the JPA
 	 * functionalities provided by the JPA persistence provider, i.e. Hibernate in
 	 * this case.
@@ -178,38 +165,31 @@ public class ConfigDBMasterConfig {
 	 */
 	@Bean(name = "entityManagerFactory")
 	@Primary
-	@DependsOn("datasourceBasedMultitenantConnectionProvider")
-	public LocalContainerEntityManagerFactoryBean entityManagerFactory(
-			@Qualifier("datasourceBasedMultitenantConnectionProvider") MultiTenantConnectionProvider connectionProvider,
-			@Qualifier("currentTenantIdentifierResolver") CurrentTenantIdentifierResolver tenantResolver) {
+	public LocalContainerEntityManagerFactoryBean entityManagerFactory(@Qualifier("tenantsDS") DataSource dataSource) {
 
 		log.info("tenantEntityManagerFactory setting up!");
 		final LocalContainerEntityManagerFactoryBean emfBean = new LocalContainerEntityManagerFactoryBean();
 		// All tenant related entities, repositories and service classes must be scanned
 		emfBean.setPackagesToScan("com.minsait.onesait.platform.config");
 		emfBean.setJpaVendorAdapter(jpaVendorAdapter());
-		emfBean.setPersistenceUnitName(ConfigDBTenantConfig.PERSISTENCE_UNIT_NAME_TENANT);
+
+		emfBean.setPersistenceUnitName(PERSISTENCE_UNIT_NAME_TENANT);
 		final Map<String, Object> properties = new HashMap<>();
-		properties.put(org.hibernate.cfg.Environment.MULTI_TENANT, MultiTenancyStrategy.SCHEMA);
-		properties.put(org.hibernate.cfg.Environment.MULTI_TENANT_CONNECTION_PROVIDER, connectionProvider);
-		properties.put(org.hibernate.cfg.Environment.MULTI_TENANT_IDENTIFIER_RESOLVER, tenantResolver);
-		properties.put(org.hibernate.cfg.Environment.PHYSICAL_NAMING_STRATEGY,
-				"com.minsait.onesait.platform.config.converters.CustomPhysicalNamingStrategy");
-		properties.put(org.hibernate.cfg.Environment.IMPLICIT_NAMING_STRATEGY,
-				SpringImplicitNamingStrategy.class.getName());
-		
-		if(hibernateDialect.contains("PostgreSQL")) {
-			properties.put(org.hibernate.cfg.Environment.MAX_FETCH_DEPTH, 0);//Avoid JOINs which causes problems with generated jpa sentences with Entities subclasses from another one and where a same name field has different types
+		if (datasourceDriveClassName.contains("postgresql")) {
+			properties.put(PersistenceUnitProperties.TARGET_DATABASE, TargetDatabase.PostgreSQL);
+			properties.put("eclipselink.session.customizer",
+					"com.minsait.onesait.platform.config.converters.PostgresNamingStrategy");
+		} else {
+			properties.put(PersistenceUnitProperties.TARGET_DATABASE, TargetDatabase.MariaDB);
+			properties.put("eclipselink.session.customizer",
+					"com.minsait.onesait.platform.config.converters.LowerCaseNamingStrategy");
 		}
-
-		properties.put(org.hibernate.cfg.Environment.DIALECT, hibernateDialect);
-		properties.put(org.hibernate.cfg.Environment.SHOW_SQL, hibernateShowSQL);
-		properties.put(org.hibernate.cfg.Environment.FORMAT_SQL, hibernateFormatSQL);
-		properties.put(org.hibernate.cfg.Environment.HBM2DDL_AUTO, hibernateDDLAutoMode);
-		properties.put(org.hibernate.cfg.Environment.HBM2DLL_CREATE_NAMESPACES, false);
-		
-				
-
+		properties.put("eclipselink.logging.level.sql", showSQL ? "FINE" : "INFO");
+		properties.put("eclipselink.logging.parameters", formatSQL ? "true" : "false");
+		properties.put("eclipselink.cache.shared.default", "false");
+		properties.put(PersistenceUnitProperties.DDL_GENERATION, ddlAutoMode);
+		properties.putAll(jpaProperties().getProperties());
+		emfBean.setDataSource(dataSource);
 		emfBean.setJpaPropertyMap(properties);
 		log.info("tenantEntityManagerFactory set up successfully!");
 		return emfBean;

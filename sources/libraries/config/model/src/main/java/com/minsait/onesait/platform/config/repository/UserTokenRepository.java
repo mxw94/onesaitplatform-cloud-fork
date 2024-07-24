@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,12 +16,11 @@ package com.minsait.onesait.platform.config.repository;
 
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserToken;
@@ -52,8 +51,6 @@ public interface UserTokenRepository extends JpaRepository<UserToken, String> {
 	List<UserToken> findByUser(User user);
 
 	UserToken findByToken(String token);
-
-	UserToken findByUserAndToken(String user, String token);
 
 	UserToken findByUserAndToken(User user, String token);
 

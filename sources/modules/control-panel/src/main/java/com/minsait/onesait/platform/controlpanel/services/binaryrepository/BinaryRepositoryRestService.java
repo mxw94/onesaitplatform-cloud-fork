@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,9 +18,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,6 +56,7 @@ import com.minsait.onesait.platform.config.model.BinaryFile.RepositoryType;
 import com.minsait.onesait.platform.config.model.BinaryFileAccess;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.BinaryFileRepository;
+import com.minsait.onesait.platform.config.services.binaryfile.BinaryFileGridfsPaginationDTO;
 import com.minsait.onesait.platform.config.services.binaryfile.BinaryFileService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
@@ -102,6 +106,9 @@ public class BinaryRepositoryRestService {
 	private static final String WRONG_ACCESS_TYPE = "Access type must be %s or %s";
 	private static final String AUTH_DELETED = "Authorization deleted successfully";
 	private static final String AUTH_UPDATED = "Authorization updated successfully";
+	
+	@Value("${onesaitplatform.controlpanel.binaryfiles.showAuditFiles:false}")
+	private boolean showAuditFiles;
 
 	@Operation(summary = "Create File")
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -210,6 +217,92 @@ public class BinaryRepositoryRestService {
 		}
 
 	}
+	
+	
+	@Operation(summary = "List Files Gridfs Pageable")
+	@PostMapping("/paginated/list-files-gridfs-pageable")
+		public ResponseEntity<?> listFilesGridfsPageable(@RequestParam("page") Integer page, @RequestParam("limit") Integer limit,
+				@Parameter(description = "File fileName", required = false) @RequestParam(value="fileName" ,required = false) String fileName ,
+				@Parameter(description = "File fileId ", required = false) @RequestParam(value="fileId" ,required = false) String fileId,
+				@Parameter(description = "File fileExt", required = false) @RequestParam(value="fileExt" ,required = false) String fileExt,
+				@Parameter(description = "File metaData", required = false) @RequestParam(value="metaData" ,required = false) String metaData,
+				@Parameter(description = "File owner", required = false) @RequestParam(value="owner" ,required = false) String owner)throws IOException {
+			
+		page = (page - 1)  * limit;
+		String columName = "id";
+		String order = "ASC";
+		String filter = "%%";
+	
+		if (fileName == null || fileName.equals("")) {
+			fileName = "%%";
+		} else if (fileName != "") {
+			fileName = "%" + fileName + "%";
+		}
+		
+		if (fileId == null || fileId.equals("")) {
+			fileId = "%%";
+		} else if (fileId != "") {
+			fileId = "%" + fileId + "%";
+		}
+
+		if (fileExt == null || fileExt.equals("")) {
+			fileExt = "%%";
+		} else if (fileExt != "") {
+			fileExt = "%" + fileExt + "%";
+		}
+		if (metaData == null || metaData.equals("")) {
+			metaData = "%%";
+		} else if (metaData != "") {
+			metaData = "%" + metaData + "%";
+		}
+		if (owner == null || owner.equals("")) {
+			owner = "%%";
+		} else if (owner != "") {
+			owner = "%" + owner + "%";
+		}
+		
+		User userlogged = userService.getUser(webUtils.getUserId());
+		List<BinaryFile>  listGridfs = null ;
+		
+		if (fileName == "%%" && fileId == "%%" && fileExt == "%%" && metaData == "%%" && owner == "%%") {
+			log.debug("No params for filtering, loading all files");
+				 
+			 	 listGridfs = binaryFileService.getAllFilesPageable(userlogged, showAuditFiles, filter, columName, order, page, limit).stream()
+						.filter(bf -> (bf.getRepository() != RepositoryType.MINIO_S3
+								&& bf.getRepository() != RepositoryType.GCP))
+						.collect(Collectors.toList());
+
+				final Map<String, String> accessMap = new HashMap<>();
+				final List<BinaryFile> filteredList = listGridfs.stream()
+						.filter(bf -> !bf.getUser().getUserId().equals(webUtils.getUserId()))
+						.collect(Collectors.toList());
+				filteredList.forEach(bf -> bf.getFileAccesses().forEach(bfa -> {
+					if (bfa.getUser().getUserId().equals(webUtils.getUserId()))
+						accessMap.put(bf.getId(), bfa.getAccessType().name());
+				}));
+				
+		} else {
+			listGridfs = binaryFileService.getAllFilesFilteredPageable(userlogged, fileName, fileId, fileExt, metaData, owner, true, filter, columName, order, page, limit).stream()
+					.filter(bf -> (bf.getRepository() != RepositoryType.MINIO_S3
+							&& bf.getRepository() != RepositoryType.GCP))
+					.collect(Collectors.toList());
+
+			final Map<String, String> accessMap = new HashMap<>();
+			final List<BinaryFile> filteredList = listGridfs.stream()
+					.filter(bf -> !bf.getUser().getUserId().equals(webUtils.getUserId())).collect(Collectors.toList());
+			filteredList.forEach(bf -> bf.getFileAccesses().forEach(bfa -> {
+				if (bfa.getUser().getUserId().equals(webUtils.getUserId()))
+					accessMap.put(bf.getId(), bfa.getAccessType().name());
+			}));
+	
+		}
+				
+		return new ResponseEntity<>(listGridfs, HttpStatus.OK);
+	}
+	
+	
+	
+	
 
 	@Deprecated
 	@PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

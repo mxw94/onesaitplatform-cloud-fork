@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,9 +18,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
-
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -33,6 +30,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -49,6 +47,8 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @RequestMapping("/mapslayer")
@@ -87,7 +87,7 @@ public class MapsLayerController {
 	@RequestMapping(value = "/list", produces = "text/html")
 	public String list(Model model, @RequestParam(required = false, name = "name") String identification) {
 
-		List<MapsLayerDTO> list = this
+		final List<MapsLayerDTO> list = this
 				.findTypeAndName(mapsLayerService.getLayersForUser(utils.getUserId(), identification));
 
 		model.addAttribute("mapslayers", list);
@@ -96,10 +96,10 @@ public class MapsLayerController {
 
 	private List<MapsLayerDTO> findTypeAndName(List<MapsLayerDTO> layersForUser) {
 		if (layersForUser.size() > 0) {
-			for (Iterator iterator = layersForUser.iterator(); iterator.hasNext();) {
-				MapsLayerDTO mapsLayerDTO = (MapsLayerDTO) iterator.next();
+			for (final Object element2 : layersForUser) {
+				final MapsLayerDTO mapsLayerDTO = (MapsLayerDTO) element2;
 
-				JSONObject objexp = new JSONObject(mapsLayerDTO.getConfig());
+				final JSONObject objexp = new JSONObject(mapsLayerDTO.getConfig());
 				mapsLayerDTO.setName(objexp.getString("layerName"));
 				mapsLayerDTO.setType(objexp.getString("layerType"));
 			}
@@ -109,7 +109,7 @@ public class MapsLayerController {
 
 	@GetMapping(value = "/create")
 	public String create(Model model) {
-		MapsLayer maps = new MapsLayer();
+		final MapsLayer maps = new MapsLayer();
 		model.addAttribute(ELEMENT, maps);
 		model.addAttribute(MAPSSTYLES, mapsStyleService.getStylesForUserWithEmpty(utils.getUserId(), null));
 		model.addAttribute(ONTOLOGIES_STR, getPlatformLayers());
@@ -118,7 +118,7 @@ public class MapsLayerController {
 
 	@GetMapping(value = "/update/{id}", produces = "text/html")
 	public String update(Model model, @PathVariable("id") String id) {
-		MapsLayer mapsLayer = this.mapsLayerService.getById(id);
+		final MapsLayer mapsLayer = this.mapsLayerService.getById(id);
 		if (mapsLayer != null) {
 			if (!mapsLayerService.hasUserEditPermission(id, this.utils.getUserId())) {
 				return ERROR_403;
@@ -145,7 +145,7 @@ public class MapsLayerController {
 			return LAYER_CREATE;
 		}
 		// Error identification exist
-		List<MapsLayer> list = this.mapsLayerService.getByIdentifier(mapsLayer.getIdentification());
+		final List<MapsLayer> list = this.mapsLayerService.getByIdentifier(mapsLayer.getIdentification());
 		if (list.size() > 0) {
 			mapsLayer.setId(null);
 			model.addAttribute(MESSAGE, utils.getMessage("gen.identifier.exist", ""));
@@ -171,7 +171,7 @@ public class MapsLayerController {
 		}
 	}
 
-	@PostMapping(value = "/update/{id}", produces = "text/html")
+	@RequestMapping(value = "/update/{id}", produces = "text/html", method = { RequestMethod.POST, RequestMethod.PUT })
 	public String update(Model model, @PathVariable("id") String id, @Valid MapsLayer mapsLayer,
 			BindingResult bindingResult, RedirectAttributes redirect) {
 
@@ -180,12 +180,13 @@ public class MapsLayerController {
 			utils.addRedirectMessage("gen.update.error", redirect);
 			return "redirect:/mapslayer/update/" + id;
 		}
-		if (!mapsLayerService.hasUserEditPermission(id, this.utils.getUserId()))
+		if (!mapsLayerService.hasUserEditPermission(id, this.utils.getUserId())) {
 			return ERROR_403;
+		}
 		try {
 
 			this.mapsLayerService.update(mapsLayer);
-		} catch (MapsLayerServiceException e) {
+		} catch (final MapsLayerServiceException e) {
 			log.error("Cannot update MapsLayer. {}", e.getMessage());
 			utils.addRedirectException(e, redirect);
 			return "redirect:/mapslayer/update/" + id;
@@ -236,7 +237,7 @@ public class MapsLayerController {
 	public String show(Model model, @PathVariable("id") String id) {
 		MapsLayer mapsLayer = this.mapsLayerService.getById(id);
 		if (mapsLayer == null) {
-			List<MapsLayer> mapsSt = this.mapsLayerService.getByIdentifier(id);
+			final List<MapsLayer> mapsSt = this.mapsLayerService.getByIdentifier(id);
 			if (mapsSt.size() > 0) {
 				mapsLayer = mapsSt.get(0);
 			}
@@ -259,8 +260,8 @@ public class MapsLayerController {
 		List<Layer> layers = new ArrayList<>();
 		layers = layerService.findAllLayers(utils.getUserId());
 
-		for (Iterator iterator = layers.iterator(); iterator.hasNext();) {
-			Layer layer = (Layer) iterator.next();
+		for (final Iterator iterator = layers.iterator(); iterator.hasNext();) {
+			final Layer layer = (Layer) iterator.next();
 			if (layer.getExternalType() != null) {
 				iterator.remove();
 			}

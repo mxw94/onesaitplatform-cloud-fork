@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,20 +14,6 @@
  */
 package com.minsait.onesait.platform.api.rest.api;
 
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.DefaultValue;
-import javax.ws.rs.GET;
-import javax.ws.rs.HeaderParam;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.services.apimanager.dto.ApiDTO;
 
@@ -37,6 +23,19 @@ import io.swagger.annotations.ApiParam;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 import io.swagger.annotations.Authorization;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.HeaderParam;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -76,7 +75,7 @@ public interface ApiRestService {
 
 	@POST
 	@Path("/changestate/{indentifier}")
-	@ApiOperation(value = "Change STate API", notes = "Change STate API", httpMethod = "POST", produces = MediaType.APPLICATION_JSON, consumes = MediaType.APPLICATION_JSON, authorizations = @Authorization(value = "token"))
+	@ApiOperation(value = "Change State API", notes = "Change State API", httpMethod = "POST", produces = MediaType.APPLICATION_JSON, consumes = MediaType.APPLICATION_JSON, authorizations = @Authorization(value = "token"))
 	@ApiResponses(value = { @ApiResponse(code = 204, message = "No Content"),
 			@ApiResponse(code = 400, message = "Bad Request"), @ApiResponse(code = 401, message = "Unauthorized"),
 			@ApiResponse(code = 501, message = "Internal Server Error") })
@@ -121,17 +120,15 @@ public interface ApiRestService {
 	public Response getApiUsuario(
 			@PathParam("idUsuario") @ApiParam(name = "idUsuario", required = true) String idUsuario,
 			@HeaderParam("X-OP-APIKey") String token) throws GenericOPException;
-	
+
 	@GET
 	@Path("/cache/clean")
 	@ApiOperation(value = "Clean Cache", notes = "Cleans API Manager Cache", httpMethod = "GET", produces = MediaType.APPLICATION_JSON, consumes = MediaType.APPLICATION_JSON, authorizations = @Authorization(value = "X-OP-APIKey"))
 	@ApiResponses(value = { @ApiResponse(code = 204, message = "No Content"),
 			@ApiResponse(code = 400, message = "Bad Request"), @ApiResponse(code = 401, message = "Unauthorized"),
 			@ApiResponse(code = 501, message = "Internal Server Error") })
-	public Response cleanCache(
-			@HeaderParam("X-OP-APIKey") String tokenOauth) throws GenericOPException;
+	public Response cleanCache(@HeaderParam("X-OP-APIKey") String tokenOauth) throws GenericOPException;
 
-	
 	@GET
 	@Path("/cache/clean/{identification}/{numversion}")
 	@ApiOperation(value = "Clean Api Cache", notes = "Cleans an API Cache", httpMethod = "GET", produces = MediaType.APPLICATION_JSON, consumes = MediaType.APPLICATION_JSON, authorizations = @Authorization(value = "X-OP-APIKey"))

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,27 +15,14 @@
 package com.minsait.onesait.platform.router.service.app.service.advice;
 
 import java.security.KeyManagementException;
-import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
-import java.security.cert.X509Certificate;
 
-import javax.annotation.PostConstruct;
-import javax.net.ssl.SSLContext;
-
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.conn.ssl.TrustStrategy;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -50,6 +37,7 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import com.minsait.onesait.platform.router.service.app.model.RulesEngineModel;
 import com.minsait.onesait.platform.router.service.app.service.RulesEngineNotificationService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -77,10 +65,13 @@ public class RulesEngineNotificationServiceImpl implements RulesEngineNotificati
 			SSLUtil.turnOffSslChecking();
 		}
 
-		final HttpComponentsClientHttpRequestFactory httpRequestFactory = new HttpComponentsClientHttpRequestFactory();
-		httpRequestFactory.setHttpClient(httpClient());
-
-		restTemplate = new RestTemplate(httpRequestFactory);
+		try {
+			restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactory(avoidSSLVerification, MAX_TOTAL_CONNECTIONS, MAX_TOTAL_CONNECTIONS));
+		} catch (Exception e) {
+			log.error("Error generating RestTemaplate", e);
+			throw new GenericOPException("Error generating RestTemaplate", e);
+		}
+		
 		restTemplate.getInterceptors().add((r, b, e) -> {
 			r.getHeaders().add(Tenant2SchemaMapper.VERTICAL_HTTP_HEADER, MultitenancyContextHolder.getVerticalSchema());
 			r.getHeaders().add(Tenant2SchemaMapper.TENANT_HTTP_HEADER, MultitenancyContextHolder.getTenantName());
@@ -89,35 +80,6 @@ public class RulesEngineNotificationServiceImpl implements RulesEngineNotificati
 		});
 		NOTIFICATION_URL = resourcesService.getUrl(Module.RULES_ENGINE, ServiceUrl.ADVICE);
 
-	}
-
-	private HttpClient httpClient() throws GenericOPException {
-		final TrustStrategy acceptingTrustStrategy = (X509Certificate[] chain, String authType) -> true;
-
-		SSLContext sslContext;
-
-		try {
-			sslContext = org.apache.http.ssl.SSLContexts.custom().loadTrustMaterial(null, acceptingTrustStrategy)
-					.build();
-		} catch (KeyManagementException | NoSuchAlgorithmException | KeyStoreException e) {
-			throw new GenericOPException("Problem configuring SSL verification", e);
-		}
-
-		final SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext,
-				NoopHostnameVerifier.INSTANCE);
-
-		final RequestConfig requestConfig = RequestConfig.custom().setConnectionRequestTimeout(10000)
-				.setConnectTimeout(10000).setSocketTimeout(10000).build();
-
-		return HttpClients.custom().setDefaultRequestConfig(requestConfig).setConnectionManager(connectionManager())
-				.setSSLSocketFactory(csf).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE).build();
-	}
-
-	PoolingHttpClientConnectionManager connectionManager() {
-		final PoolingHttpClientConnectionManager cm = new PoolingHttpClientConnectionManager();
-		cm.setMaxTotal(MAX_TOTAL_CONNECTIONS);
-		cm.setDefaultMaxPerRoute(MAX_TOTAL_CONNECTIONS);
-		return cm;
 	}
 
 	@Override

@@ -5,7 +5,7 @@
 
 	<groupId>com.minsait.onesait.platform.zeppelin</groupId>
 	<artifactId>onesait-platform-authenticator</artifactId>
-	<version>1.0.0.v0.10.1</version>
+	<version>1.0.5.v0.10.1</version>
 	<packaging>jar</packaging>
 
 	<name>authenticator</name>

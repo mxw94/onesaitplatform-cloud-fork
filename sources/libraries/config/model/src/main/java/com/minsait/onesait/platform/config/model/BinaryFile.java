@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,17 +19,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 
 import com.fasterxml.jackson.annotation.JsonSetter;
@@ -38,11 +29,24 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "BINARY_FILE")
 @Configurable
 public class BinaryFile extends OPResource implements Versionable<BinaryFile> {
@@ -78,23 +82,26 @@ public class BinaryFile extends OPResource implements Versionable<BinaryFile> {
 	@Setter
 	private String mime;
 
-	@Column(name = "PUBLIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@Getter
 	@Setter
 	private boolean isPublic;
 
-	@Column(name = "REPOSITORY")
+	@Column(name = "REPOSITORY", columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
 	@Getter
 	@Setter
 	private RepositoryType repository;
 
-	@OneToMany(mappedBy = "binaryFile", orphanRemoval = true, cascade = CascadeType.ALL)
+	@OneToMany(mappedBy = "binaryFile", fetch = FetchType.EAGER, orphanRemoval = true, cascade = CascadeType.ALL)
 	@Getter
 	@Setter
 	private Set<BinaryFileAccess> fileAccesses = new HashSet<>();
+	
+	@ManyToMany(fetch = FetchType.EAGER, mappedBy = "resources")
+	private Set<Report> reports = new HashSet<>();
 
 	@Override
 	public boolean equals(Object o) {

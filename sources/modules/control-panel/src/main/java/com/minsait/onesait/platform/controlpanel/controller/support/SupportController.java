@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -69,7 +69,6 @@ public class SupportController {
 	public String create(Model model) {
 		final List<String> rolesToSelect = new ArrayList<>();
 		rolesToSelect.add("ROLE_DATASCIENTIST");
-		rolesToSelect.add("ROLE_DATAVIEWER");
 		rolesToSelect.add("ROLE_DEVELOPER");
 		rolesToSelect.add("ROLE_USER");
 		model.addAttribute("roleTypes", rolesToSelect);

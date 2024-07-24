@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,8 +14,7 @@
  */
 package com.minsait.onesait.platform;
 
-import org.springframework.boot.loader.PropertiesLauncher;
-
+import org.springframework.boot.loader.launch.PropertiesLauncher;
 import com.minsait.onesait.platform.commons.plugins.PluginsManager;
 import com.minsait.onesait.platform.plugin.Module;
 

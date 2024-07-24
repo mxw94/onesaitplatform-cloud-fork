@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,14 +19,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.apache.tika.Tika;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -49,6 +44,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.commons.exception.GenericRuntimeOPException;
 import com.minsait.onesait.platform.commons.security.PasswordPatternMatcher;
 import com.minsait.onesait.platform.config.model.Role;
@@ -57,8 +54,10 @@ import com.minsait.onesait.platform.config.repository.RoleRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.controlpanel.rest.management.login.LoginManagementController;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
-import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -74,17 +73,22 @@ public class AppWebUtils {
 
 	@Autowired(required = false)
 	private LoginManagementController controller;
-	
+
 	@Autowired
 	private PasswordPatternMatcher passwordPatternMatcher;
-	
-	
+
 	private static final String MESSAGE_STR = "message";
 	private static final String INFO_MESSAGE_STR = "info";
 	private static final String OAUTH_TOKEN_SESS_ATT = "oauthToken";
 	public static final String IDENTIFICATION_PATERN = "[a-zA-Z0-9_-]*";
 	public static final String IDENTIFICATION_PATERN_SPACES = "[a-zA-Z 0-9_-]*";
 	private static final String PASSWORD_PATTERN = "password-pattern";
+	private static final String NAVIGATION = "navigation";
+	private static final String FAVORITES = "favorites";
+	private static final String SUBMENU = "submenu";
+	private static final String APPLICATIONS = "applications";
+	private static final String ID = "id";
+	private static final String ACTIVE = "active";
 
 	@Autowired
 	private IntegrationResourcesService resourcesService;
@@ -178,15 +182,6 @@ public class AppWebUtils {
 				|| role.getRoleParent() != null && role.getRoleParent().getId().equals(Role.Type.ROLE_USER.name()));
 	}
 
-	public boolean isDataViewer() {
-
-		final Role role = roleRepository.findById(getRole()).orElse(null);
-
-		return role != null && (role.getId().equals(Role.Type.ROLE_DATAVIEWER.name()) || role.getRoleParent() != null
-				&& role.getRoleParent().getId().equals(Role.Type.ROLE_DATAVIEWER.name()));
-
-	}
-
 	public void addRedirectMessage(String messageKey, RedirectAttributes redirect) {
 		final String message = getMessage(messageKey, "Error processing request:" + messageKey);
 		redirect.addFlashAttribute(MESSAGE_STR, message);
@@ -224,21 +219,27 @@ public class AppWebUtils {
 
 	public String getCurrentUserOauthToken() {
 		final Optional<HttpServletRequest> request = getCurrentHttpRequest();
-		
+
 		if (request.isPresent()) {
-			
+
 			if (WebUtils.getSessionAttribute(request.get(), OAUTH_TOKEN_SESS_ATT) != null) {
 				return (String) WebUtils.getSessionAttribute(request.get(), OAUTH_TOKEN_SESS_ATT);
 			} else if (request.get().getHeader(HttpHeaders.AUTHORIZATION) != null) {
 				return request.get().getHeader(HttpHeaders.AUTHORIZATION).substring("Bearer ".length());
-			} else if (SecurityContextHolder.getContext().getAuthentication() != null
-					&& !(SecurityContextHolder.getContext().getAuthentication() instanceof AnonymousAuthenticationToken)){
-				if(controller != null) {
-					return controller.postLoginOauthNopass(SecurityContextHolder.getContext().getAuthentication())
-							.getValue();
-				}else {
-					log.error("Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
-					throw new GenericRuntimeOPException("Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
+			} else if (SecurityContextHolder.getContext().getAuthentication() != null && !(SecurityContextHolder
+					.getContext().getAuthentication() instanceof AnonymousAuthenticationToken)) {
+				if (controller != null) {
+					// TO-DO MIGRATE SB 3.X
+//					return controller.postLoginOauthNopass(SecurityContextHolder.getContext().getAuthentication())
+//							.getValue();
+					throw new GenericRuntimeOPException(
+							"Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
+
+				} else {
+					log.error(
+							"Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
+					throw new GenericRuntimeOPException(
+							"Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
 				}
 
 			}
@@ -263,11 +264,30 @@ public class AppWebUtils {
 				.map(ServletRequestAttributes::getRequest);
 	}
 
-	public String validateAndReturnJson(String json) {
+	public String validateAndReturnJson(String json, List<String> favorites) {
 		final ObjectMapper objectMapper = new ObjectMapper();
 		String formattedJson = null;
 		try {
-			final JsonNode tree = objectMapper.readValue(json, JsonNode.class);
+			JsonNode tree = objectMapper.readValue(json, JsonNode.class);
+			JsonNode favMenu = tree.get(NAVIGATION).get(0);
+			if (favorites != null && favMenu.get(ID).asText().equals(FAVORITES)) {
+				ArrayNode submenuFav = (ArrayNode) favMenu.get(SUBMENU);
+				tree.get(NAVIGATION).forEach(m -> {
+					if (m.get(SUBMENU).isEmpty() && m.get(ID).asText().equals(APPLICATIONS)
+							&& favorites.contains(APPLICATIONS)) {
+						submenuFav.add(m);
+					}
+					m.get(SUBMENU).forEach(s -> {
+						if (favorites != null && favorites.contains(s.get(ID).asText())) {
+							submenuFav.add(s);
+						}
+					});
+				});
+				if (!submenuFav.isEmpty()) {
+					ObjectNode obj = (ObjectNode) favMenu;
+					obj.put(ACTIVE, true);
+				}
+			}
 			formattedJson = tree.toString();
 		} catch (final Exception e) {
 			log.error("Error reading JSON by:" + e.getMessage(), e);
@@ -348,8 +368,9 @@ public class AppWebUtils {
 	}
 
 	public void renewOauth2AccessToken(HttpServletRequest request, Authentication authentication) {
-		if(controller != null) {
-			request.getSession().setAttribute("oauthToken", controller.postLoginOauthNopass(authentication).getValue());
+		if (controller != null) {
+			// TO-DO MIGRATE SB 3.X
+//			request.getSession().setAttribute("oauthToken", controller.postLoginOauthNopass(authentication).getValue());
 		}
 	}
 
@@ -359,14 +380,19 @@ public class AppWebUtils {
 		if (request.isPresent()) {
 			if (request.get().getHeader(HttpHeaders.AUTHORIZATION) != null) {
 				return request.get().getHeader(HttpHeaders.AUTHORIZATION).substring("Bearer ".length());
-			} else if (SecurityContextHolder.getContext().getAuthentication() != null
-					&& !(SecurityContextHolder.getContext().getAuthentication() instanceof AnonymousAuthenticationToken)) {
-				if(controller != null) {
-					return controller.postLoginOauthNopass(SecurityContextHolder.getContext().getAuthentication())
-							.getValue();
-				}else {
-					log.error("Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
-					throw new GenericRuntimeOPException("Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
+			} else if (SecurityContextHolder.getContext().getAuthentication() != null && !(SecurityContextHolder
+					.getContext().getAuthentication() instanceof AnonymousAuthenticationToken)) {
+				if (controller != null) {
+					// TO-DO MIGRATE SB 3.X
+//					return controller.postLoginOauthNopass(SecurityContextHolder.getContext().getAuthentication())
+//							.getValue();
+					throw new GenericRuntimeOPException(
+							"Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
+				} else {
+					log.error(
+							"Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
+					throw new GenericRuntimeOPException(
+							"Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
 				}
 
 			}

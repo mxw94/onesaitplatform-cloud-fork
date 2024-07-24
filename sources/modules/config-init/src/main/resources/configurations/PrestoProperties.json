@@ -967,6 +967,13 @@
 	    "defaultValue": "false",
 	    "required": false,
 	    "encrypt": false
+	  },
+	  {
+	    "name": "hive.allow-drop-table",
+	    "description": "Allow drop table on hive",
+	    "defaultValue": "false",
+	    "required": false,
+	    "encrypt": false
 	  }
 	],
 	"hudi": [

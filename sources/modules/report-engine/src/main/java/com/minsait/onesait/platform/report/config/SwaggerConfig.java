@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,8 +14,8 @@
  */
 package com.minsait.onesait.platform.report.config;
 
-import org.springdoc.core.GroupedOpenApi;
 import org.springdoc.core.customizers.OperationCustomizer;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.HandlerMethod;
@@ -54,7 +54,7 @@ public class SwaggerConfig {
 				.components(new Components()
 						.addSecuritySchemes("X-OP-APIKey",
 								new SecurityScheme().type(SecurityScheme.Type.APIKEY).in(SecurityScheme.In.HEADER)
-								.name("X-OP-APIKey"))
+										.name("X-OP-APIKey"))
 						.addSecuritySchemes("JWT-Token", new SecurityScheme().type(SecurityScheme.Type.HTTP)
 								.scheme("bearer").bearerFormat("JWT")));
 	}
@@ -69,7 +69,7 @@ public class SwaggerConfig {
 
 	@Bean
 	public GroupedOpenApi apiOpsAPI() {
-		return GroupedOpenApi.builder().group("Report Engine").pathsToMatch("/api/reports.*")
+		return GroupedOpenApi.builder().group("Report Engine").pathsToMatch("/api/**", "/api/reports/**")
 				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
 	}
 

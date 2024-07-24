@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.json.JSONArray;
 import org.springframework.web.multipart.MultipartFile;
@@ -44,8 +44,9 @@ public interface OntologyBusinessService {
 	public List<String> getTablesFromDatasource(String datasource, String database, String schema);
 
 	public List<String> getSchemasFromDatasourceDatabase(String datasource, String database);
-	
-	public List<Map<String, Object>> getTableInformationFromDatasource(String datasource, String database, String schema);
+
+	public List<Map<String, Object>> getTableInformationFromDatasource(String datasource, String database,
+			String schema);
 
 	public String getInstance(String datasource, String collection);
 
@@ -84,7 +85,7 @@ public interface OntologyBusinessService {
 	JSONArray ontologyBulkGeneration(HttpServletRequest request, String userId);
 
 	List<Map<String, Object>> getTablePKInformation(String datasource, String database, String schema);
-	
+
 	boolean hasDocuments(Ontology ontology);
 
 }

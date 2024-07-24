@@ -131,7 +131,7 @@ style>.dropdown-submenu {
 							class="icon-notification"></i></span></a></li>
 				<!-- END REQUEST -->
 				<!-- BEGIN THREE DOTS NO-PARTNER -->
-				<li sec:authorize="!@securityService.hasAnyRole('ROLE_PARTNER')"
+				<li 
 					class="dropdown dropdown-user-toggler "><a
 					th:href="@{'/users/show/' + ${#authentication.name}}"
 					class="dropdown-toggle tooltips button-hover-click"
@@ -171,7 +171,7 @@ style>.dropdown-submenu {
 				<!-- END USER NO-PARTNER -->
 
 				<!-- BEGIN USER NO-PARTNER -->
-				<li sec:authorize="!@securityService.hasAnyRole('ROLE_PARTNER')" class="dropdown dropdown-user-toggler " style="margin-top: -2;">
+				<li class="dropdown dropdown-user-toggler " style="margin-top: -2;">
 					<a th:href="@{'/users/show/' + ${#authentication.name}}"
 					class="dropdown-toggle tooltips" data-container="body"
 					data-placement="bottom" data-toggle="dropdown"
@@ -207,70 +207,8 @@ style>.dropdown-submenu {
 				</li>
 				<!-- END USER NO-PARTNER -->
 
-				<!-- BEGIN THREE DOTS PARTNER -->
-				<li sec:authorize="@securityService.hasAnyRole('ROLE_PARTNER')" class="dropdown dropdown-user-toggler ">
-					<a th:href="@{'/users/show/' + ${#authentication.name}}"
-					class="dropdown-toggle tooltips" data-container="body"
-					data-placement="bottom" data-toggle="dropdown"
-					data-hover="dropdown" data-close-others="true"
-					style="padding-right: 8px !important; padding-top: 11px; padding-bottom: 11px; margin-bottom: 0px; bottom: 2px;">
-						<i class="icon-overflow"></i>
-					</a>
-					<ul class="dropdown-menu dropdown-menu-default">
-						<!-- BEGIN APIS -->
-						<li>
-							<a data-original-title="Apis" style="padding-right: 8px !important;" onclick="showModalApis()"> <i style="color: #6E767D;" class="la la-cogs"></i><span class="">APIs</span></a>
-						</li>
-						<!-- END APIS -->
-					</ul>
-				</li>
-				<!-- END USER PARTNER -->
-				<!-- BEGIN USER PARTNER -->
-				<li sec:authorize="@securityService.hasAnyRole('ROLE_PARTNER')" class="dropdown dropdown-user-toggler">
-					<a th:href="@{'/users/show/' + ${#authentication.name}}"
-					class="dropdown-toggle tooltips" data-container="body"
-					data-placement="bottom" data-toggle="dropdown"
-					data-hover="dropdown" data-close-others="true"
-					style="padding-right: 8px !important;"> 
-						<span class="user-rol"
-						th:classappend="${#strings.toLowerCase(#strings.listJoin(#authentication.authorities,' '))}"
-						th:text="${#authentication.name}"> user</span> <!--  <span class="hidden-xs" th:text="${#authentication.authorities}">rol</span>-->
-						<i class="fa fa-angle-down"></i>
-					</a>
-					<ul class="dropdown-menu dropdown-menu-default">
-						<li><a> <span th:text="${#authentication.name}"></span></a></li>
-						<li class="divider"></li>
-						<!--  LANGUAGE -->
-						<li>
-							<select id="select_location" class="form-control"  name="languaje" onchange="location = this.value;">
-								<option value="?lang=en" th:selected="document.documentElement.lang=='en'" th:text="#{head.lang.en}">EN</option>
-								<option value="?lang=es" th:selected="document.documentElement.lang=='es'" th:text="#{head.lang.es}">ES</option>
-								<option value="?lang=fr" th:selected="document.documentElement.lang=='fr'" th:text="#{head.lang.fr}">FR</option>
-							</select>
-						</li>
-
-						<li class="divider"></li>
-						<!-- END LANGUAGE -->
-
-						<li>
-							<!-- <spring:message code="global_language_switch" arguments="English" var="lang_label" htmlEscape="false" />-->
-							<a th:href="@{'/users/show/' + ${#authentication.name} + '/'}"><i class="icon-user"></i> <span th:text="#{user.template.view.data}"></span></a>
-						</li>
-						<li><a th:href=" @{'/users/update/'+ ${#authentication.name}+'/true'}"><i class="icon-info"></i> <span th:text="#{user.template.data.update}">Privacy preferences</span></a></li>
-
-						<li class="divider"></li>
-
-						<li><a href="javascript:;" onclick="document.getElementById('form1').submit();"><i class="icon-logout"></i> <span th:text="#{head.logout}">Log	Out</span></a>
-							<form id="form1" action="/controlpanel/logout" method="post">
-								<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-							</form>
-						</li>
-					</ul>
-				</li>
-				<!-- END USER PARTNER -->
-
 				<!-- BEGIN LOG-OUT -->
-				<li sec:authorize="!@securityService.hasAnyRole('ROLE_PARTNER')" class="dropdown dropdown-rest-toggler hidden"	style="padding-right: 8px !important;">
+				<li class="dropdown dropdown-rest-toggler hidden"	style="padding-right: 8px !important;">
 					<a id="close-session"
 					href="login.html" class="dropdown-toggle tooltips"
 					data-container="body" data-placement="bottom"
@@ -479,8 +417,10 @@ style>.dropdown-submenu {
 			"dataLabelingDelete":[[#{datalabeling.question.delete}]],
 			"deleteTitle":[[#{gen.delete.title}]],
 			"delete":[[#{gen.del.confirm}]],
-			"messageErrorDeleteDatamodelExistOntology":[[#{datamodel.delete.exist.ontology.error}]]
-			
+			"messageErrorDeleteDatamodelExistOntology":[[#{datamodel.delete.exist.ontology.error}]],
+			"messageErrorImportPipelineToInstace": [[#{dataflow.instances.duplication.error}]], 
+			"messageSuccessImportPipelineToInstace": [[#{dataflow.instances.duplication.success}]],
+			"messageError": [[#{gen.error.message}]]
 			
 			
 		};

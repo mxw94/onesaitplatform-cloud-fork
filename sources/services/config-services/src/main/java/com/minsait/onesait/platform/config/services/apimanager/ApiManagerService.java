@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -148,5 +148,11 @@ public interface ApiManagerService {
 	public List<Api> getByIdentification(String identification);
 
 	Api getApiByIdentificationAndVersion(String apiId, String version);
+
+	public List<ApiForList> loadAPISByFilterForListPageable(String apiId, String state, String owner, String loggeduser,
+			String filter, String columName, String order, Integer page, Integer limit);
+
+	public Integer getCountloadAPISByFilterForListPageable(String apiId, String state, String owner, String userId,
+			String filter);
 
 }

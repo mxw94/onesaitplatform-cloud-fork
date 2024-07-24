@@ -44,14 +44,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -94,6 +94,7 @@
 							<div class="input-icon">
 								<i class="icon-search font-grey-mint" ></i>
 								<select id="isActive" class="selectpicker form-control" data-live-search="true" data-width="100%" th:title="#{gen.active}" name="active" style="    margin-left: 30px;">
+									<option value=""></option>
 									<option value="true" th:text="#{gen.active}"></option>
 									<option value="false" th:text="#{gen.inactive}"></option>
 								</select>
@@ -134,19 +135,13 @@
 				<div class="row">					
 						<div class="portlet light">
 							<div class="portlet-title">
-								<div class="col-md-12 col-sm-6 col-xs-16" >
-									<div class="alert alert-info alert-dismissable">
-										<button type="button" class="close" data-dismiss="alert" aria-hidden="true"></button>
-										<i class="fa fa-info-circle"></i>
-										<span th:text="#{user.limit.excedeed}"></span>
-									</div>	
-								</div>
+								
 								<div class="caption">									
 									<span class="caption-subject" th:text="#{user.template.list}"> Manage Users</span>
 									<!-- <span class="caption-helper">Subtitulo de contenedor</span> -->
 								</div>
 								<div class="caption" style="padding: 22px 8px 8px 10px">
-									<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon" style="margin-left: 18px;"><i class="icon-search"></i></a>
+									<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon searchInput" style="margin-left: 18px;"><i class="icon-search"></i></a>
 								</div>
 								<div id="search-on-title" class="hide input-icon search-icon">
 									<a class ="input-icon" onclick="$('.search-icon').toggleClass('hide')"><i class="icon-search"></i></a>
@@ -154,8 +149,6 @@
 								
 						
 								<div class="pull-right btn-title-group">
-									<span class="btn color-blue" data-container="body" data-placement="bottom" onclick="$('#rolefilter').toggleClass('hide');turnFirstOptionToGrey();" style="margin-top:10px;padding:0"><i class="icon-filter"></i></span>
-									<span id="rolefilter" class="hide" style="display:inline-block" > </span>
 									<span class="separator"></span>
 									<div class="pull-right btn-group " id="divcreate" style="margin-left:30px;">
 										<button sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" type="button" class="btn btn-primary button-plus-create"   onclick="location.href='../users/create'" ><a><i class="icon-new" style="color:white;"></i></a></button>
@@ -180,20 +173,6 @@
 												<table id="users" class="table table-hover table-striped" dt:table="true"  dt:filterClearSelector="#clearFilters" dt:filterPlaceholder="none" dt:paginationtype="full">
 												
 													<thead>
-													<!--<tr class="cabecera-tabla">
-															<th class="titulo-columnas" > <span id="identificationfilter" ></span></th>
-															<th class="titulo-columnas" > </th>
-															<th class="titulo-columnas" > </th>
-															<th class="titulo-columnas text-left"><span id="rolesFilter" ></span></th>
-															<th class="titulo-columnas text-center" >  </th>
-															<th class="titulo-columnas text-center" >  </th>
-															<th class="titulo-columnas text-center" >  </th>																
-															<th class="titulo-columnas text-center" ></th>
-															<th class="titulo-columnas text-center"  >  </th>
-															<th th:if="${@environment.getProperty('onesaitplatform.multitenancy.enabled')}" class="titulo-columnas" >  </th>
-															
-														</tr>-->
-													
 														<tr class="cabecera-tabla">
 															<th dt:filterable="true" dt:filterCssClass="input-small" dt:selector="userFilter" class="titulo-columnas" > <span th:text="#{user.id}">Identification</span></th>
 															<th class="titulo-columnas" > <span th:text="#{user.name}" >Name</span></th>
@@ -201,76 +180,13 @@
 															<th id="roleType" dt:filterable="true" dt:filterType="select" dt:selector="roleFilter" dt:filterCssClass="input-small" class="titulo-columnas text-left" th:text="#{user.rolTypeName}">Role</th>
 															<th class="titulo-columnas text-left" > <span th:text="#{user.dateDeleted}">Deleted At </span></th>																
 															<th class="titulo-columnas text-left" th:text="#{user.active}">Active</th>
-															<th th:if="${@environment.getProperty('onesaitplatform.multitenancy.enabled')}" class="titulo-columnas" > <span th:text="#{multitenancy.tenant}" >Tenant</span></th>
+															<th class="titulo-columnas" > <span th:text="#{multitenancy.tenant}" >Tenant</span></th>
 															<th class="titulo-columnas text-left" > <span th:text="#{user.dateCreated}">Created At</span></th>
 															<th class="titulo-columnas text-left" > <span th:text="#{user.dateUpdated}">Updated At</span></th>
 															<th class="titulo-columnas text-center" dt:sortable="false" style="width:85px"> <span th:text="#{gen.options}"> Options</span></th>
 														</tr>
 													</thead>
-													<tbody th:remove="all-but-first">														
-														<tr th:each="user : ${users}" pages:paginate="10">
-															<!-- IDENTIFICATION -->
-															<td class="text-left no-wrap  internalId" th:text="${user.username} ==  ${#authentication.name} ? ${user.username} + ' (Logged)': ${user.username} "  th:classappend="${#authentication.name} == ${user.username} ? bg-info : ''"  ></td>
-															<!-- NAME -->
-															<td class="text-left no-wrap " th:text="${user.fullName}"></td>
-															<!-- EMAIL --> 
-															<td class="text-left no-wrap " th:text="${user.mail}"></td>
-															<!-- ROLE -->
-															<td  class="text-left no-wrap " th:text="${user.role}"></td>
-															
-															<!-- DATE DELETED -->
-															<td class="text-left" th:if="${user.deleted!=null}">
-															<span th:with="sdf = ${new java.text.SimpleDateFormat('dd/MM/yyyy')}" th:text="${#dates.format(sdf.parse(user.deleted),'yyyy/MM/dd')}"  style="display:none"></span>
-															<span th:text="${user.deleted}" ></span></td>
-															<td class="text-left" th:if="${user.deleted==null}" th:text="'---'"></td>
-															<!-- ACTIVE -->														
-															<td class="text-left" th:if="${user.active}"><span th:text="1" style="display:none" ></span><i class="badge badge-empty-success"> </i><span th:text="' '+#{gen.active}" style="color: #2E6B33;"></span></td>
-															<td class="text-left" th:if="${!user.active}"><span th:text="0" style="display:none" ></span><i class="badge badge-empty-error"></i><span th:text="' '+#{gen.inactive}" style="color: #A73535;"></span></td>
-															<!-- TENANT -->
-															<td th:if="${@environment.getProperty('onesaitplatform.multitenancy.enabled')}"  class="text-left no-wrap " th:text="${user.tenant}"></td>
-															<!-- DATE CREATED -->
-															<td class="text-left" th:if="${user.created!=null}">
-															<span th:with="sdf = ${new java.text.SimpleDateFormat('dd/MM/yyyy')}" th:text="${#dates.format(sdf.parse(user.created),'yyyy/MM/dd')}"  style="display:none"></span>
-															<span th:text="${user.created}" ></span></td>
-															<td class="text-left" th:if="${user.created==null}" th:text="'---'"></td>
-															<!-- DATE UPDATED -->
-															<td class="text-left" th:if="${user.updated!=null}">
-															<span th:with="sdf = ${new java.text.SimpleDateFormat('dd/MM/yyyy')}" th:text="${#dates.format(sdf.parse(user.updated),'yyyy/MM/dd')}"  style="display:none"></span>
-															<span th:text="${user.updated}" ></span></td>
-															<td class="text-left" th:if="${user.updated==null}" th:text="'---'"></td>
-															<!-- OPTIONS -->
-															<td class="icon text-center" style="white-space: nowrap">
-																<div class="grupo-iconos">
-																	<!-- VIEW -->															
-																	<span th:if="(${#authentication.name} == ${user.username}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{gen.view}" th:data-original-title="#{gen.view}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/users/show/${user.username}/|} + '\');'" ><i class="la la-eye font-hg"></i></span>
-																	
-																	<!-- EDIT -->
-																	<span th:if="(${#authentication.name} == ${user.username}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{gen.edit}" th:data-original-title="#{gen.edit}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/users/update/${user.username}|} + '/false\');'"><i class="icon-edit"></i></span>
-
-																	<span class="dropdown">
-																	<span   class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>
-																	<ul class="dropdown-menu dropdown-menu-table download-menu">
-																		<li>
-																		<!-- RESET PASS -->
-																		<span th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom" th:attr="onclick='javascript:resetPass(\'' + ${user.username}+ '\');'"><i class="icon-key"></i><span class="span-title-three-dots-icons" th:text="#{user.reset.password}" >Reset password</span></span>
-																		</li>
-																		<li>
-																		<!-- DEACTIVATE -->
-																		<span th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR') AND ${user.active} == true" class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom" th:attr="onclick='javascript:deactivateUser(\'' + ${user.username}+ '\');'"><i class="icon-close" th:attr="onclick=''"></i><span class="span-title-three-dots-icons" th:text="#{user.deactivateBtn}" >Deactivate user</span></span>
-																		</li>
-																		<li>
-																		<!-- DELETE -->
-																		<span th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom" th:attr="onclick='javascript:deleteUser(\'' + ${user.username}+ '\');'"><i class="icon-delete"></i><span class="span-title-three-dots-icons" th:text="#{gen.deleteBtn}" >Delete user</span></span>
-																		</li>
-																		<!-- HARD DELETE -->
-																		<span th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom" th:attr="onclick='javascript:hardDeleteUser(\'' + ${user.username}+ '\');'"><i class="icon-delete"></i><span class="span-title-three-dots-icons" th:text="#{user.template.list.hard.delete}" >Hard Delete user</span></span>
-																		</li>
-																	</ul>
-																	</span>
-																</div>
-															</td>
-														</tr>
-													</tbody>
+													
 												</table>
 												
 												
@@ -303,7 +219,7 @@
 															<input class="toggle-vis" type="checkbox" data-column="5" checked/>
 															<label th:text="#{user.active}"> Active </label>
 														</span>
-														<span th:if="${@environment.getProperty('onesaitplatform.multitenancy.enabled')}" class="checkbox-column">
+														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="6" checked/>
 															<label th:text="#{multitenancy.tenant}"> Tenant </label>
 														</span>
@@ -331,7 +247,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -342,6 +258,8 @@
 	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
 	<script th:src="@{/static/vendor/datatable/features/filtering/jquery.dataTables.yadcf.js}"></script>
 	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
+	<script th:src="@{/static/vendor/moment/v2.18.1/moment.min.js}"></script>
+	<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.18.1/moment.min.js"></script> -->
 	
 	
 	<script th:inline="javascript">	
@@ -368,7 +286,18 @@
 	
 	// DATATABLES LANGUAJE FROM PROPERTIES.
 	datatable_lang = [[#{datatables_lang}]];	
-	
+	var active = [[#{gen.active}]];
+	var inactive = [[#{gen.inactive}]];
+	var view = [[#{gen.view}]];
+	var edit = [[#{gen.edit}]];
+	var titleResetPassword =[[#{user.reset.password}]];
+	var desactivateUser =[[#{user.deactivateBtn}]];
+	var viewUsersConfUrl = [[@{|/users/show/|}]];
+	var editUserConfUrl = [[@{|/users/update/|}]];
+	var deleteUserTitle= [[#{gen.deleteBtn}]];
+	var userlogin = [[${userlogin}]];
+	var hardDeleteUserTitle = [[#{user.template.list.hard.delete}]];
+	var userRole = [[${userRole}]];
 	var resetOK =[[#{user.reset.rest.mail.ok.list}]] ;
 	var resetKO = [[#{user.reset.rest.mail.ko.list}]];
 	var cancelBtn = [[#{gen.cancelBtn}]] || 'Cancel';
@@ -629,10 +558,12 @@ function modalMessage(message){
 		$(".yadcf-filter").css('color','grey');
 		$(".yadcf-filter option").css('color','black');
 	}
+	
+
 
 		// MAIN WHEN READY
 	$( document ).ready(function() {
-	
+		
 		setTimeout(function(){
 			$('#users_filter input').on('keypress', function(event){
 				if (event.keyCode === 13) {
@@ -655,22 +586,223 @@ function modalMessage(message){
 			//$(this).toggleClass('text-muted line-through');			
 		});	
 		
+		
+		
 					
 		// SEARCH FORM RESET
 		$('#reset_user').on('click',function(){
 			$('#form_user')[0].reset();
 			$('#form_user')[0].submit();
 		});
-		
 		// SEARCH FORM
-		$('#search_user').on('click',function(){ $('#form_user')[0].submit(); });
+   	$('#search_user').on('click', function(){
+	var csrf = {};
+	csrf[headerJson.csrfHeaderName] = headerJson.csrfToken;
 	
+    var filters = {
+        userIdFilter:  $('#userid').val(),
+        fullnameFilter: $('#fullname').val(),
+        roleTypeFilter: $('#roles').val(),
+        emailFilter: $('#email').val(),
+        activeFilter: $('#isActive').val(),
+        start: $('#users').DataTable().page.info().start,
+        length:  $('#users').DataTable().page.info().length,
+        draw: $('#users').DataTable().ajax.params().draw + 1  ,
+        orderColumnIndex: $('#users').DataTable().ajax.params().order[0].column,
+        orderDir: $('#users').DataTable().ajax.params().order[0].dir
+    };
+    
+    $.ajax({
+        url: "/controlpanel/users/paginated/listUser",
+        type: "POST",
+        headers: csrf,
+        data: filters,
+        success: function(response) {
+      
+       $('#users').DataTable().clear().rows.add(response.aaData).draw();
+        
+       
+        },
+        error: function(xhr, status, error) {
+            // Manejar errores
+            console.error(error);
+        }
+    });
+});
+		
+
+		
 		//$('#column_toggler').find("input[type='checkbox']").prop('checked', true);  
 		//DATATABLE 
-		var oTable = $('#users').DataTable({
-			"bAutoWidth": false
-		});
+	var csrf = {};
+	csrf[headerJson.csrfHeaderName] = headerJson.csrfToken;
+	
+	 oTable = $('#users').DataTable({
+			       
+			"bAutoWidth": false,
+			"processing": true,
+		    "serverSide": true,
+		    "lengthChange": false,
+		    
+		    "ajax": {
+	              "url": "/controlpanel/users/paginated/listUser",
+	              "type": "POST",
+	              headers: csrf,
+	              "data": function ( d ) {
+			            d.userIdFilter = $('#userid').val();
+			            d.fullnameFilter = $('#fullname').val();
+			            d.roleTypeFilter = $('#roles').val();
+			            d.emailFilter = $('#email').val();
+			            d.activeFilter = $('#isActive').val();
+			        }
+			    },
+				          
+	          "columns": [
+	                { "data": "username" , "name": "userId"},
+                    { "data": "fullName", "name": "fullName" },
+                    { "data": "mail", "name": "email" },
+                    { "data": "role", "name": "role" },
+                    { "data": "deleted", "name": "dateDeleted"},
+                    { "data": "active", "name": "active" },
+                    { "data": "tenant", "name": "tenant" },
+                    { "data": "updated", "name": "updatedAt" },
+                    { "data": "created", "name": "createdAt" }
+                ],
+		    
+		     columnDefs:[
+               
+			                {targets:0, render:function(data, type, row){
+								if(row.username == userlogin){
+								
+									return '<div class="text-left no-wrap internalId " ><td >'+data + " (Logged)"+'</td></div>'
+								} else{
+									return '<div class="text-left no-wrap  internalId" ><td >'+data + '</td></div>'
+								}
+											
+							
+					        }},
+					       
+					       	{targets:[1,2,3], render:function(data, type, row){
+								return '<div class="text-left no-wrap"><td >'+data +'</td></div>'
+							
+												
+					        }},
+			
+					       
+					        {targets:5, render:function(data, type, row){
+								if (data == true){
+									
+            					 return '<i class="text-left" ><span text="1" style="display:none" ></span><i class="badge badge-empty-success"> </i><span style="color: #2E6B33;"></span><td >'+"  "+active +'</td>';
+           
+          						}else{ 
+									  return '<i class="text-left" ><span text="0" style="display:none" ></span><i class="badge badge-empty-error"> </i><span style="color:  #A73535;">'+"  "+inactive +'</span>';}
+												
+					        }},
+					         {targets:6, "orderable": false, render:function(data, type, row){
+								 if(multitenancyEnabled){
+									 return '<div class="text-left"><td >'+data +'</td></div>'
+								 } else{
+									 return '<div class="text-left"><td > --- </td></div>'
+								 }
+							  }},
+					         {targets:[4,7,8], render:function(data, type, row){
+								 if(data != null){
+									var dataDate = data.split('/');
+									var day = parseInt(dataDate[0], 10);
+									var month = parseInt(dataDate[1], 10) - 1;
+									var anio = parseInt(dataDate[2], 10);
+									var date = new Date(anio, month, day);
+									 return '<div class="text-left"><td>'+moment(date).format('DD/MM/YYYY')+'</td></div>'
+								 }else {
+									 return '<div class="text-left"><td > --- </td></div>'
+								 }
+					        	
+					        }},
+ 
+					        {targets:9, render:function(data, type, row){
+
+								
+								UsersTable= "";
+								
+								UsersTable= UsersTable + '<div class="grupo-iconos text-center" style="white-space: nowrap"> ';
+									
+								//<!-- VIEW -->	
+								if((userRole == "ROLE_ADMINISTRATOR" || row.username == userlogin) ){	
+									UsersTable = UsersTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+view+'" onclick="javascript:navigateUrl(\'' +viewUsersConfUrl + row.username+ '\');" ><i class="la la-eye font-hg"></i></a>';					
+								}
+								
+								//<!-- EDIT -->//  
+								if((userRole == "ROLE_ADMINISTRATOR" || row.username == userlogin) ){	
+									UsersTable = UsersTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+edit+'" onclick="javascript:navigateUrl(\'' +editUserConfUrl + row.username+ '/false\');" ><i class="icon-edit"></i></a> ';					
+								} else {
+									UsersTable = UsersTable + ' <a  disabled="true" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+edit+'"><i class="icon-edit"></i></a> ';
+								}
+								
+								//	<!-- dropdown -->
+								UsersTable = UsersTable + '<span class="dropdown">'+
+											'<span   class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>'+
+											'<ul class="dropdown-menu dropdown-menu-table download-menu">';
+																			
+																			
+								// <!-- RESET PASS --> 
+								if(userRole == "ROLE_ADMINISTRATOR"){	
+								UsersTable = UsersTable + 	'<li>'+
+											'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"  onclick="javascript:resetPass(\'' + row.username+ '\');" ><i class="icon-key"></i><span class="span-title-three-dots-icons" text="'+titleResetPassword+'" >'+titleResetPassword+'</span></span>'+
+											'</li>';
+								}
+								
+								// 	<!-- DEACTIVATE --> 
+								if(userRole == "ROLE_ADMINISTRATOR" && row.active == true){	
+								UsersTable = UsersTable + 	'<li>'+
+											'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"  onclick="javascript:deactivateUser(\'' + row.username+ '\');" ><i class="icon-close" ></i><span class="span-title-three-dots-icons" text="'+desactivateUser+'" >'+desactivateUser+'</span></span>'+
+											'</li>';
+								}
+								
+								// <!-- DELETE --> 
+								if(userRole == "ROLE_ADMINISTRATOR"){	
+								UsersTable = UsersTable +	'<li>'+
+											'<span class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom" onclick="javascript:deleteUser(\'' +row.username+ '\');" ><i class="icon-delete" ></i><span class="span-title-three-dots-icons" text="'+deleteUserTitle+'" >'+deleteUserTitle+'</span></span>'+
+											'</li>';
+								}
+								
+								// <!-- HARD DELETE --> 
+								if(userRole == "ROLE_ADMINISTRATOR"){	
+								UsersTable = UsersTable +	'<li>'+
+										'<span  class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom" onclick="javascript:hardDeleteUser(\''+row.username+'\');" ><i class="icon-delete" ></i><span class="span-title-three-dots-icons" text="'+hardDeleteUserTitle+'" >'+hardDeleteUserTitle+'</span></span>'+
+										'</li>';
+								}																						
+																															
+								UsersTable = UsersTable + '</ul>'+
+														'</span>'+
+														'</span>'+									
+														'</div>';										
+								return UsersTable;
+									
+																																																															
+			
+										
+							}}]		
+							
+		 
+		}); 
 		
+		 oTable.on('draw.dt', function() {
+         oTable.rows().every(function() {
+            var row = this.data();
+            var rowNode = this.node();
+            if (row.username == userlogin) {
+                $(rowNode).find('td:first').addClass('bg-info');
+            }
+        });
+    });
+    
+ 
+    $("input[type=search][aria-controls=users]").on('input', function() {
+			
+        
+			
+		});
+	 
 		// SHOW/HIDE DATATABLES COLUMN INIT
 		$('#divcreate').prepend($('#dataTable-vis-toggle'));	
 		//$('.dataTables_filter').append($('#dataTable-vis-toggle'));		
@@ -729,10 +861,7 @@ function modalMessage(message){
 		
 		
 		//$.each([ 1,4,6 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
-		
-		 yadcf.init(oTable, [			
-			    {column_number : 3,   filter_type: "select",filter_container_id:"rolefilter",filter_default_label: "[[#{user.rolTypeName}]]"}			 
-			  ]);
+	
 		
 		 var filtersResets = $('.yadcf-filter-reset-button');
 	    filtersResets.html('<i class="icon-delete"></i>');

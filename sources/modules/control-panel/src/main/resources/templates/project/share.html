@@ -47,7 +47,7 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"
+		<div th:insert="~{fragments/header::#headerFragment}"
 			class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
@@ -55,7 +55,7 @@
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment"
+		<div th:insert="~{fragments/menu::#menuFragment}"
 			class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
@@ -113,11 +113,11 @@
 						<div class="col-md-3 col-sm-6 col-xs-12 padding-top-10 padding-right-20 border-right" style="min-height: calc(70vh);">
 							<div class="row" style="padding-right: 10px; padding-left: 10px;">
 								<div>														
-									<input id="resource-identification-filter" th:placeholder="#{gadgets.name}" name="name" class="form-control" type="text" maxlength="50" value=""/>
+									<input id="resource-share-identification-filter" th:placeholder="#{gadgets.name}" name="name" class="form-control" type="text" maxlength="50" value=""/>
 								</div>
 							</div>
 							<div class="row" style="padding-right: 10px; padding-left: 10px;">
-								<select id="resource-type-filter" class="form-control select-modal selectpicker" data-live-search="true" data-width="100%" >								
+								<select id="resource-share-type-filter" class="form-control select-modal selectpicker" data-live-search="true" data-width="100%" >								
 									<th:block th:each="type :${resourceTypes}">						
 										<option th:if="${#strings.toUpperCase(type)} == 'ONTOLOGY'" th:value="${#strings.toUpperCase(type)}" th:text="${#strings.toUpperCase('__#{gen.ontology}__')}" class="" th:classappend="${'resource-combo ' + #strings.toUpperCase(type)}"></option>
 										<option th:if="${#strings.toUpperCase(type)} == 'ONTOLOGYVIRTUALDATASOURCE'" th:value="${#strings.toUpperCase(type)}" th:text="${#strings.toUpperCase('__#{datasource.breadcrumb.list}__')}" class="" th:classappend="${'resource-combo ' + #strings.toUpperCase(type)}"></option>
@@ -128,18 +128,18 @@
 							</div>
 							<div class="row" style="padding-right: 10px; padding-left: 10px;">
 								<div class="btn-group pull-right">
-									<button type="button" id="search" th:text="#{gen.search}" th:value="#{gen.search}" class="btn btn-sm btn-circle btn-outline blue" onclick="ProjectCreateController.getResourcesFiltered()"> Search </button>
+									<button type="button" id="search" th:text="#{gen.search}" th:value="#{gen.search}" class="btn btn-sm btn-circle btn-outline blue" onclick="ProjectCreateController.getResourcesSharedFiltered()"> Search </button>
 								</div>								
 							</div>							
 						</div>
 						<div class="col-md-9 col-sm-6 col-xs-12 padding-bottom-10 no-padding-both" style="margin-top: -3px; min-height: calc(70vh); max-height: calc(70vh); overflow:auto">
-							<div class="row main" style="margin-left: 10px;" th:include="project/fragments/resources-tab" id="resources-tab-fragment"></div>
+							<div class="row main" style="margin-left: 10px;" th:insert="~{project/fragments/resources-tab}" id="resources-tab-fragment"></div>
 							
 						</div>
 					</div>
 				</div>
-				<div id="resources-modal-fragment" th:include="project/fragments/resources-modal"></div>
-				<div id="associated-modal-fragment" th:include="project/fragments/elements-associated-modal"></div>
+				<div id="resources-modal-fragment" th:insert="~{project/fragments/resources-modal}"></div>
+				<div id="associated-modal-fragment" th:insert="~{project/fragments/elements-associated-modal}"></div>	
 			</div>
 		</div>
 		<!-- END CONTENT page-content-wrapper -->
@@ -147,7 +147,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment"
+	<footer th:insert="~{fragments/footer::#footerFragment}"
 		class="page-footer"> </footer>
 		
 	<style>
@@ -209,19 +209,30 @@
 		"projectId":  [[${projectObj.id}]],
 		"authorizations" : [[${authorizations}]],
 		"associations" : [[${associations}]],
+		"project_image_error" : [[#{dashboards.image.error}]],
 		"fieldEmpty":[[#{app.roles.fieldEmpty}]],
 		"realmLinked": [[${projectObj.app?.identification}]],
 	    "deleteAppConfirm":[[#{app.delete.confirm}]],
+	    "accessType":[[#{project.resource.accesstype}]],
 	    "validations" : {
 			"createfirst": [[#{project.validation.createfirst}]],
 			"selectRealm": [[#{project.realmselect}]],
 			"selectUser" : [[#{project.validation.userselect}]],
 			"selectWebProject" : [[#{project.validation.webprojectselect}]],
-			"selectAccessAndUser" : [[#{project.validation.acccessselect}]]
+			"selectAccessAndUser" : [[#{project.validation.acccessselect}]],
+			"accessALL" :[[#{project.resource.access.all}]]
 		},
 		"confirm":{
-			"unlinkRealm" : [[#{project.confirm.unlinkrealm}]]
-		}
+			"unlinkRealm" : [[#{project.confirm.unlinkrealm}]],
+			"unlinkRealmTitle" : [[#{project.confirm.unlinkrealm.title}]],
+			"deleteAllSelected" : [[#{project.del.allresources.confirm}]],
+			"deleteAllSelectedTitle" : [[#{project.del.allresources.confirm.title}]]
+		},
+		"ontologiesAssociated" : [[#{project.addElements}]],
+		"ontologiesAssociatedALL" : [[#{project.addElements.add}]],
+		"addALLInfo" : [[#{project.add.all}]],
+		"resourceTypeAdded" : [[${resourceTypeAdded}]],
+		"resourceIdentificationAdded" : [[${resourceIdentificationAdded}]]
 	};
 	</script>
 </body>

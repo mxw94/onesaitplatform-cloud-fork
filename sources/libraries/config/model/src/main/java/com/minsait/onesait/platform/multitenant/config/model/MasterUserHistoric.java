@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,33 +14,37 @@
  */
 package com.minsait.onesait.platform.multitenant.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Convert;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
+import java.util.Date;
 
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.converters.JPAHAS256ConverterCustom;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "MASTER_USER_HISTORIC")
 @Configurable
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class MasterUserHistoric extends AuditableEntityWithUUID {
 
 	/**
@@ -50,7 +54,7 @@ public class MasterUserHistoric extends AuditableEntityWithUUID {
 
 	@ManyToOne
 	@JoinColumn(name = "MASTER_USER_ID", referencedColumnName = "USER_ID", nullable = false)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	private MasterUser masterUser;
 
 	@Column(name = "PASSWORD", length = 128, nullable = false)
@@ -65,6 +69,14 @@ public class MasterUserHistoric extends AuditableEntityWithUUID {
 			return password;
 		}
 
+	}
+
+	@Builder
+	public MasterUserHistoric(MasterUser masterUser, String password, Date createdAt, Date updatedAt) {
+		this.masterUser = masterUser;
+		this.password = password;
+		this.setCreatedAt(createdAt);
+		this.setUpdatedAt(updatedAt);
 	}
 
 }

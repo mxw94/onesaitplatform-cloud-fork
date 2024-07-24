@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,10 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpSession;
-import javax.transaction.Transactional;
-import javax.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -31,6 +27,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
@@ -66,6 +63,8 @@ import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.Resourc
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.security.ldap.ri.service.LdapUserService;
 
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -96,7 +95,9 @@ public class AppController {
 
 	private static final String URL_APP_LIST = "/controlpanel/apps/list";
 	private static final String APP_ID = "appId";
-	
+
+	private static final String APP_WIZARD_ID = "appWizardId";
+
 	@Autowired(required = false)
 	private LdapUserService ldapUserService;
 	@Value("${onesaitplatform.authentication.provider}")
@@ -106,14 +107,15 @@ public class AppController {
 	private static final String LDAP = "ldap";
 	@Autowired
 	private ResourcesInUseService resourcesInUseService;
-	@Autowired 
+	@Autowired
 	private HttpSession httpSession;
 
 	@GetMapping(value = "/list", produces = "text/html")
 	public String list(Model model, @RequestParam(required = false) String identification) {
-		
-		//CLEANING APP_ID FROM SESSION
+
+		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		final List<App> apps = appService.getAppsByUser(utils.getUserId(), identification);
 
@@ -158,7 +160,6 @@ public class AppController {
 			final User sessionUser = userService.getUser(utils.getUserId());
 			if (null != app.getUser() && app.getUser().getUserId().equals(sessionUser.getUserId())
 					|| sessionUser.isAdmin()) {
-
 
 				appHelper.populateAppUpdate(model, app, sessionUser, ldapBaseDn, ldapActive());
 
@@ -290,7 +291,7 @@ public class AppController {
 	@PostMapping(value = "/authorization/ldap", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	public ResponseEntity<UserAppCreateDTO> createAuthorizationLdap(@RequestParam String roleId,
 			@RequestParam String appId, @RequestParam String userId, @RequestParam String dn)
-					throws GenericOPException {
+			throws GenericOPException {
 		try {
 			if (userService.getUser(userId) == null) {
 				ldapUserService.createUser(userId, dn);

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -28,12 +28,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import javax.annotation.PostConstruct;
-import javax.validation.constraints.NotNull;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -60,6 +58,7 @@ import com.minsait.onesait.platform.commons.git.GitlabConfiguration;
 import com.minsait.onesait.platform.commons.git.VersioningCommitContextHolder;
 import com.minsait.onesait.platform.config.model.DashboardConf;
 import com.minsait.onesait.platform.config.model.GadgetTemplateType;
+import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
@@ -81,7 +80,10 @@ import com.minsait.onesait.platform.config.versioning.VersioningRepositoryFacade
 import com.minsait.onesait.platform.config.versioning.VersioningTxBusinessService;
 import com.minsait.onesait.platform.config.versioning.VersioningTxBusinessServiceImpl;
 import com.minsait.onesait.platform.config.versioning.VersioningUtils;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -304,13 +306,16 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 	@Override
 	@Async
 	public void restorePlatform(RestorePlatformDTO restoreDTO, RestoreReport report) {
+		setMultitenantContext(report);
 		report.setInitTime(System.currentTimeMillis());
 		if (isActive()) {
 			try {
 				// TWO STEP RESTORE 1)RESTORE 2)DELETE NON PRESENT USERS
 				versioningTxBusinessService.restorePlatform(restoreDTO, report, getVersionableClases(),
 						getGitConfiguration());
-				report.getUsersToBeRemoved().forEach(u -> versioningTxBusinessService.deleteUser(u));
+				if (!restoreDTO.isIncremental()) {
+					report.getUsersToBeRemoved().forEach(u -> versioningTxBusinessService.deleteUser(u));
+				}
 				if (report.getErrors().isEmpty()) {
 					report.setResultMessage("Platform Resources that are versionable were restored from "
 							+ restoreDTO.getSourceProject() + " and " + restoreDTO.getRestoreType().name() + " "
@@ -322,7 +327,8 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 							+ String.join(";", report.getErrors()));
 					report.setOperationResult(OperationResult.FAILED);
 					// Rollback git directories
-					reinitializeGitDir();
+//					reinitializeGitDir();
+					rollbackDir(getGitConfiguration());
 				}
 			} catch (final Exception e) {
 				report.setResultMessage("Error restoring the platform from " + restoreDTO.getSourceProject() + " and "
@@ -345,9 +351,14 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 		reports.put(report.getExecutionId(), report);
 	}
 
+	private void rollbackDir(GitlabConfiguration gitConfig) {
+		gitOperations.resetHard(VersioningIOService.DIR);
+	}
+
 	@Override
 	@Async
 	public void restoreBundle(RestoreReport report, GitlabConfiguration gitConfig, String folderName) {
+		setMultitenantContext(report);
 		report.setInitTime(System.currentTimeMillis());
 		final String dir = "/tmp/import/" + UUID.randomUUID().toString().substring(0, 5);
 		initializeGitDir(gitConfig, dir);
@@ -384,6 +395,7 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 	@Override
 	@Async
 	public void loadBundleZip(RestoreReport report, InputStream file, String fileName) {
+		setMultitenantContext(report);
 		report.setInitTime(System.currentTimeMillis());
 		final String folderName = fileName.split("\\.")[0];
 		final String dir = "/tmp/import/" + UUID.randomUUID().toString().substring(0, 5);
@@ -422,31 +434,44 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 	private void concludeRestoration(GitlabConfiguration gitConfig, RestorePlatformDTO restoreDTO,
 			RestoreReport report) {
 		try {
-			if (restoreDTO.getRestoreType().equals(RestorePlatformDTO.Restore.TAG)) {
-				gitOperations.checkout(gitConfig.getBranch(), VersioningIOService.DIR, true);
-				gitOperations.changeRemoteURL(VersioningIOService.DIR, gitConfig.getProjectURL());
-				try {
-					gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
-							gitConfig.getBranch(), VersioningIOService.DIR, false, true);
-				} catch (final GitSyncException e) {
-					versioningManager.syncOriginAndDB();
-					gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
-							gitConfig.getBranch(), VersioningIOService.DIR, false, true);
-				}
-			} else {
-				gitOperations.changeRemoteURL(VersioningIOService.DIR, gitConfig.getProjectURL());
-				gitOperations.addAll(VersioningIOService.DIR);
-				gitOperations.commit("Platform Restore from project: " + restoreDTO.getSourceProject() + " & Branch: "
-						+ restoreDTO.getSourceBranchTag(), VersioningIOService.DIR);
-				try {
-					gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
-							gitConfig.getBranch(), VersioningIOService.DIR, false, true);
-				} catch (final GitSyncException e) {
-					versioningManager.syncOriginAndDB();
-					gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
-							gitConfig.getBranch(), VersioningIOService.DIR, false, true);
-				}
+//			if (restoreDTO.getRestoreType().equals(RestorePlatformDTO.Restore.TAG)) {
+//				gitOperations.checkout(gitConfig.getBranch(), VersioningIOService.DIR, true);
+//				gitOperations.changeRemoteURL(VersioningIOService.DIR, gitConfig.getProjectURL());
+//				try {
+//					gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
+//							gitConfig.getBranch(), VersioningIOService.DIR, false, true);
+//				} catch (final GitSyncException e) {
+//					versioningManager.syncOriginAndDB();
+//					gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
+//							gitConfig.getBranch(), VersioningIOService.DIR, false, true);
+//				}
+//			} else {
+//				gitOperations.changeRemoteURL(VersioningIOService.DIR, gitConfig.getProjectURL());
+//				gitOperations.addAll(VersioningIOService.DIR);
+//				gitOperations.commit("Platform Restore from project: " + restoreDTO.getSourceProject() + " & Branch: "
+//						+ restoreDTO.getSourceBranchTag(), VersioningIOService.DIR);
+//				try {
+//					gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
+//							gitConfig.getBranch(), VersioningIOService.DIR, false, true);
+//				} catch (final GitSyncException e) {
+//					versioningManager.syncOriginAndDB();
+//					gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
+//							gitConfig.getBranch(), VersioningIOService.DIR, false, true);
+//				}
+//			}
+			gitOperations.addAll(VersioningIOService.DIR);
+			gitOperations.commit("Platform Restore from project: " + restoreDTO.getSourceProject() + " & Branch: "
+					+ restoreDTO.getSourceBranchTag(), VersioningIOService.DIR);
+
+			try {
+				gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
+						gitConfig.getBranch(), VersioningIOService.DIR, false, false);
+			} catch (final GitSyncException e) {
+				versioningManager.syncOriginAndDB();
+				gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
+						gitConfig.getBranch(), VersioningIOService.DIR, false, false);
 			}
+
 			if (CollectionUtils.isEmpty(report.getExcludeResources())) {
 				versioningManager.updateLastCommitProcessed();
 			}
@@ -459,6 +484,7 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 	@Override
 	@Async
 	public void generateSnapShot(String tagName, @NotNull RestoreReport report) {
+		setMultitenantContext(report);
 		report.setInitTime(System.currentTimeMillis());
 		versioningTxBusinessService.generateSnapShot(tagName, report, getVersionableClases(), getGitConfiguration());
 		if (report.getErrors().isEmpty()) {
@@ -585,7 +611,7 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 						true);
 				gitOperations.configureGitAndInit(gitConfiguration.getUser(), gitConfiguration.getEmail(),
 						VersioningIOService.DIR);
-				if (!!StringUtils.hasText(gitConfiguration.getLastCommitSHA())) {
+				if (StringUtils.hasText(gitConfiguration.getLastCommitSHA())) {
 					versioningTxBusinessService.syncOriginAndDB(gitConfiguration.getLastCommitSHA());
 				}
 			} catch (final Exception e) {
@@ -603,7 +629,7 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 		URL url;
 		try {
 			url = new URL(repository);
-			return url.getProtocol() + "://" + url.getHost() + "/";
+			return url.getProtocol() + "://" + url.getHost();
 		} catch (final MalformedURLException e) {
 			return repository;
 		}
@@ -655,7 +681,8 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 				VersioningCommitContextHolder.setProcessPostAllEvents(false);
 				versioningRepositoryFacade.save(o);
 				versioningManager.serialize(o, SecurityContextHolder.getContext().getAuthentication().getName(),
-						commitMessage, EventType.UPDATE);
+						commitMessage, EventType.UPDATE, MultitenancyContextHolder.getVerticalSchema(),
+						MultitenancyContextHolder.getTenantName());
 			}
 		} catch (InstantiationException | IllegalAccessException | ClassNotFoundException e) {
 			log.error("Error loading versionable class", e);
@@ -675,7 +702,23 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 					final JpaRepository<Versionable<?>, Object> repo = versioningRepositoryFacade.getJpaRepository(o);
 
 					final Method findVersionableViews = repo.getClass().getMethod("findVersionableViews");
-					versionables.addAll((List<VersionableVO>) findVersionableViews.invoke(repo));
+					final List<VersionableVO> vos = (List<VersionableVO>) findVersionableViews.invoke(repo);
+					if (o instanceof Project) {
+						vos.forEach(p -> {
+							try {
+								final Method getResources = repo.getClass().getMethod("findProjectResourceAccessesById",
+										String.class);
+								final Set<String> ids = (Set<String>) getResources.invoke(repo, p.getId());
+								p.setResources(ids);
+							} catch (final Exception e) {
+								log.error(
+										"Reflection error while trying to execute findProjectResourceAccessesById for class {}",
+										c, e);
+							}
+						});
+
+					}
+					versionables.addAll(vos);
 				}
 			} catch (final Exception e) {
 				log.error("Reflection error while trying to execute findVersionableViews for class {}", c, e);
@@ -737,6 +780,15 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 				return null;
 			}
 		}).filter(Objects::nonNull).collect(Collectors.toList());
+	}
+
+	private void setMultitenantContext(RestoreReport report) {
+		if (report.getVerticalSchema() != null) {
+			MultitenancyContextHolder.setVerticalSchema(report.getVerticalSchema());
+		}
+		if (report.getTenantName() != null) {
+			MultitenancyContextHolder.setTenantName(report.getTenantName());
+		}
 	}
 
 }

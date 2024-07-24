@@ -3,28 +3,22 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<groupId>onesaitplatform-microservices</groupId>
-	<artifactId>onesaitplatform-microservices-gateway</artifactId>
-	<packaging>jar</packaging>
 	<parent>
 		<groupId>com.minsait.onesait.platform</groupId>
 		<artifactId>onesaitplatform-parent</artifactId>
 		<version>${revision}</version>
 		<relativePath>../..</relativePath>
 	</parent>
-
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>org.springframework.cloud</groupId>
-				<artifactId>spring-cloud-gateway</artifactId>
-				<version>${cloud.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
-
+	<artifactId>onesaitplatform-microservices-gateway</artifactId>
+	<packaging>jar</packaging>
+	<name>onesaitplatform-microservices-gateway</name>
+	<description>Microservices gateway</description>
+	<properties>
+		<cloud.version>4.1.1</cloud.version>
+		<!--hibernate-validator.version>7.0.4.Final</hibernate-validator.version-->
+		<license.dir>${project.parent.basedir}</license.dir>
+	</properties>
+	
 	<dependencies>
 		<dependency>
 			<groupId>de.codecentric</groupId>
@@ -63,24 +57,18 @@
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 
-		<dependency>
+		<!--dependency>
 			<groupId>org.hibernate</groupId>
 			<artifactId>hibernate-validator-cdi</artifactId>
 			<version>${hibernate-validator.version}</version>
+		</dependency-->
+		<dependency>
+			<groupId>jakarta.validation</groupId>
+			<artifactId>jakarta.validation-api</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>javax.validation</groupId>
-			<artifactId>validation-api</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>javax.validation</groupId>
-			<artifactId>validation-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>io.projectreactor.ipc</groupId>
-			<artifactId>reactor-netty</artifactId>
-			<version>${reactor-netty-version}</version>
+		    <groupId>io.projectreactor.netty</groupId>
+		    <artifactId>reactor-netty</artifactId>
 		</dependency>
 		<!-- OneLog -->
 		<dependency>
@@ -91,6 +79,16 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-data-jpa</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.hibernate.orm</groupId>
+					<artifactId>hibernate-core</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.eclipse.persistence</groupId>
+			<artifactId>org.eclipse.persistence.jpa</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>mysql</groupId>
@@ -101,15 +99,28 @@
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-properties-migrator</artifactId>
+			<scope>runtime</scope>
+		</dependency>
 	</dependencies>
+	
+	
+	<!--dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-gateway</artifactId>
+				<version>${cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement-->
 
 
-	<properties>
-		<cloud.version>3.1.7</cloud.version>
-		<hibernate-validator.version>7.0.4.Final</hibernate-validator.version>
-		<reactor-netty-version>0.7.15.RELEASE</reactor-netty-version>
-		<license.dir>${project.parent.basedir}</license.dir>
-	</properties>
+	
 
 	<build>
 		<plugins>

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.io.IOUtils;
 import org.junit.Assert;
 import org.junit.Test;
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 
@@ -118,7 +119,7 @@ public class ConfigurationTest {
 
 	@Test
 	public void parseGlobalConfiguration() {
-		final Constructor constructor = new Constructor(AllConfiguration.class);
+		final Constructor constructor = new Constructor(AllConfiguration.class, new LoaderOptions());
 		final Yaml yaml = new Yaml(constructor);
 		final AllConfiguration allConfig = yaml.loadAs(TestResources.globalConfig, AllConfiguration.class);
 		final GlobalConfiguration globalConfig = allConfig.getOnesaitplatform();

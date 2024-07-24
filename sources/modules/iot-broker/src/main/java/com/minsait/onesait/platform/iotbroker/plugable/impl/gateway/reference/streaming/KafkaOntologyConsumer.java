@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,7 +31,6 @@ import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
-import org.springframework.util.concurrent.ListenableFuture;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.Ontology;
@@ -98,7 +98,7 @@ public class KafkaOntologyConsumer {
 	@KafkaListener(topicPattern = "${onesaitplatform.iotbroker.plugable.gateway.kafka.ksql.out.topic.pattern}", containerFactory = "kafkaListenerContainerFactoryBatch")
 	@LogInterceptable
 	public void listenToParitionKsqlBatch(List<String> data,
-			@Header(KafkaHeaders.RECEIVED_PARTITION_ID) List<Integer> partitions,
+			@Header(KafkaHeaders.RECEIVED_PARTITION) List<Integer> partitions,
 			@Header(KafkaHeaders.RECEIVED_TOPIC) List<String> receivedTopicList,
 			@Header(KafkaHeaders.OFFSET) List<Long> offsets) {
 
@@ -154,7 +154,7 @@ public class KafkaOntologyConsumer {
 	@KafkaListener(topicPattern = "${onesaitplatform.iotbroker.plugable.gateway.kafka.topic.pattern}", containerFactory = "kafkaListenerContainerFactoryBatch")
 	@LogInterceptable
 	public void listenToPartitionBatch(List<String> data,
-			@Header(KafkaHeaders.RECEIVED_PARTITION_ID) List<Integer> partitions,
+			@Header(KafkaHeaders.RECEIVED_PARTITION) List<Integer> partitions,
 			@Header(KafkaHeaders.RECEIVED_TOPIC) List<String> receivedTopicList,
 			@Header(KafkaHeaders.OFFSET) List<Long> offsets) {
 
@@ -210,7 +210,7 @@ public class KafkaOntologyConsumer {
 
 				Optional<Vertical> vertical = multitenancyService.getVertical(verticalName);
 				Optional<Tenant> tenant = multitenancyService.getTenant(tenantName);
-				final Ontology ontology = ontologyRepository.findByIdentification(ontologyName);
+				final Ontology ontology = ontologyRepository.findByIdentificationIgnoreCase(ontologyName).get(0);
 				if (vertical.isPresent() && tenant.isPresent() && ontology != null) {
 					final OperationType operationType = OperationType.INSERT;
 					final OperationModel model = OperationModel
@@ -268,7 +268,7 @@ public class KafkaOntologyConsumer {
 	}
 
 	public void sendMessage(NotificationModel message) {
-		final ListenableFuture<SendResult<String, NotificationModel>> pp = kafkaTemplate.send(topicRouter, message);
+		final CompletableFuture<SendResult<String, NotificationModel>> pp = kafkaTemplate.send(topicRouter, message);
 	}
 
 }

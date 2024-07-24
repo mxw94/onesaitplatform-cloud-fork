@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -38,8 +38,8 @@ public class FlowPath {
 	String condition;
 	List<JsonNode> consumers;
 	List<String> methods;
-	List<JsonNode> pre;
-	List<JsonNode> post;
+	List<FlowPolicy> pre;
+	List<FlowPolicy> post;
 	boolean enabled;
 
 	@NoArgsConstructor

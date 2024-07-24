@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -26,10 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
@@ -38,7 +34,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -61,7 +56,6 @@ import com.minsait.onesait.platform.config.model.Viewer;
 import com.minsait.onesait.platform.config.services.exceptions.ViewerServiceException;
 import com.minsait.onesait.platform.config.services.gis.layer.LayerService;
 import com.minsait.onesait.platform.config.services.gis.viewer.ViewerService;
-import com.minsait.onesait.platform.config.services.oauth.JWTService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.controller.rollback.RollbackController;
 import com.minsait.onesait.platform.controlpanel.helper.gis.viewer.ViewerHelper;
@@ -73,6 +67,9 @@ import freemarker.cache.TemplateLoader;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -104,9 +101,6 @@ public class ViewerController {
 	@Autowired
 	private RollbackController rollbackController;
 
-	@Autowired(required = false)
-	private JWTService jwtService;
-
 	@Autowired
 	private ResourcesInUseService resourcesInUseService;
 
@@ -124,6 +118,7 @@ public class ViewerController {
 	private static final String USER_NOT_PERMISSION = "User has not permission";
 	private static final String REDIRECT_LOGIN = "redirect:/login";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
 	@GetMapping(value = "/list", produces = "text/html")
@@ -131,6 +126,7 @@ public class ViewerController {
 			@RequestParam(required = false) String description) {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 
 		List<Viewer> viewers = new ArrayList<>();
 
@@ -153,8 +149,8 @@ public class ViewerController {
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
 	@GetMapping(value = "/create")
 	public String create(Model model) {
-		Map<String, String> layersTypes = layerService.getLayersTypes(utils.getUserId());
-		List<BaseLayer> baseLayers = viewerService.findAllBaseLayers();
+		final Map<String, String> layersTypes = layerService.getLayersTypes(utils.getUserId());
+		final List<BaseLayer> baseLayers = viewerService.findAllBaseLayers();
 		model.addAttribute("layersTypes", layersTypes);
 		model.addAttribute("baseLayers", baseLayers);
 		model.addAttribute("viewer", new ViewerDTO());
@@ -174,9 +170,9 @@ public class ViewerController {
 			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 		}
 
-		Viewer viewer = new Viewer();
+		final Viewer viewer = new Viewer();
 
-		User user = userService.getUser(utils.getUserId());
+		final User user = userService.getUser(utils.getUserId());
 		viewer.setUser(user);
 		viewer.setIdentification(viewerDTO.getIdentification());
 		viewer.setDescription(viewerDTO.getDescription());
@@ -192,12 +188,12 @@ public class ViewerController {
 			return new ResponseEntity<>(response, HttpStatus.CONFLICT);
 		}
 
-		String layers = httpServletRequest.getParameter(LAYER_SELECTED_HIDDEN);
+		final String layers = httpServletRequest.getParameter(LAYER_SELECTED_HIDDEN);
 		String[] split = null;
 		split = (layers != null) ? layers.split(",") : new String[0];
 
-		for (int i = 0; i < split.length; i++) {
-			Layer layer = layerService.findByIdentification(split[i]);
+		for (final String element : split) {
+			final Layer layer = layerService.findByIdentification(element);
 			viewer.getLayers().add(layer);
 
 			layer.getViewers().add(viewer);
@@ -205,7 +201,7 @@ public class ViewerController {
 
 		try {
 			viewerService.create(viewer, viewerDTO.getBaseLayer());
-		} catch (ViewerServiceException e) {
+		} catch (final ViewerServiceException e) {
 			response.put(CAUSE, e.getMessage());
 			response.put(STATUS, ERROR);
 			return new ResponseEntity<>(response, HttpStatus.CONFLICT);
@@ -230,7 +226,7 @@ public class ViewerController {
 			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 		}
 
-		Viewer viewer = viewerService.getViewerById(id, utils.getUserId());
+		final Viewer viewer = viewerService.getViewerById(id, utils.getUserId());
 
 		if (!utils.getUserId().equals(viewer.getUser().getUserId()) && !utils.getRole().equals("ROLE_ADMINISTRATOR")) {
 			log.error(USER_NOT_PERMISSION);
@@ -248,25 +244,25 @@ public class ViewerController {
 		viewer.setHeight(viewerDTO.getHeight().toString());
 
 		if (httpServletRequest.getParameter(LAYER_SELECTED_HIDDEN) != null) {
-			Set<Layer> layersAux = viewer.getLayers();
+			final Set<Layer> layersAux = viewer.getLayers();
 			viewer.setLayers(new HashSet<Layer>());
-			String[] split = httpServletRequest.getParameter(LAYER_SELECTED_HIDDEN).split(",");
-			for (int i = 0; i < split.length; i++) {
-				Layer layer = layerService.findByIdentification(split[i]);
+			final String[] split = httpServletRequest.getParameter(LAYER_SELECTED_HIDDEN).split(",");
+			for (final String element : split) {
+				final Layer layer = layerService.findByIdentification(element);
 				viewer.getLayers().add(layer);
 
 				if (!layer.getViewers().contains(viewer)) {
 					layer.getViewers().add(viewer);
 				}
 			}
-			for (Layer l : layersAux) {
+			for (final Layer l : layersAux) {
 				if (!viewer.getLayers().contains(l)) {
 					l.getViewers().remove(viewer);
 				}
 			}
 
 		} else {
-			for (Layer layer : viewer.getLayers()) {
+			for (final Layer layer : viewer.getLayers()) {
 				layer.getViewers().remove(viewer);
 			}
 			viewer.setLayers(new HashSet<Layer>());
@@ -274,10 +270,10 @@ public class ViewerController {
 
 		viewerService.create(viewer, viewerDTO.getBaseLayer());
 
-		Boolean doRollback = (httpServletRequest.getParameter("rollback").equals("on")) ? true : false;
+		final Boolean doRollback = (httpServletRequest.getParameter("rollback").equals("on")) ? true : false;
 		if (doRollback) {
 			// Serializa Viewer
-			Rollback rollback = rollbackController.saveRollback(viewer, Rollback.EntityType.VIEWER);
+			final Rollback rollback = rollbackController.saveRollback(viewer, Rollback.EntityType.VIEWER);
 			if (rollback == null) {
 				response.put(STATUS, ERROR);
 				response.put(CAUSE, "Creation of rollback failed");
@@ -296,14 +292,14 @@ public class ViewerController {
 	@GetMapping(value = "/update/{id}")
 	public String update(Model model, @PathVariable("id") String id) {
 
-		Viewer viewer = viewerService.getViewerById(id, utils.getUserId());
+		final Viewer viewer = viewerService.getViewerById(id, utils.getUserId());
 
 		if (!utils.getUserId().equals(viewer.getUser().getUserId()) && !utils.getRole().equals("ROLE_ADMINISTRATOR")) {
 			log.error(USER_NOT_PERMISSION);
 			return "error/403";
 		}
 
-		ViewerDTO viewerDTO = new ViewerDTO();
+		final ViewerDTO viewerDTO = new ViewerDTO();
 		viewerDTO.setId(viewer.getId());
 		viewerDTO.setDescription(viewer.getDescription());
 		viewerDTO.setIdentification(viewer.getIdentification());
@@ -316,12 +312,12 @@ public class ViewerController {
 
 		model.addAttribute("viewer", viewerDTO);
 
-		List<String> layers = new ArrayList<>();
-		for (Layer layer : viewer.getLayers()) {
+		final List<String> layers = new ArrayList<>();
+		for (final Layer layer : viewer.getLayers()) {
 			layers.add(layer.getIdentification());
 		}
 
-		Map<String, String> layersTypes = layerService.getLayersTypes(utils.getUserId());
+		final Map<String, String> layersTypes = layerService.getLayersTypes(utils.getUserId());
 		model.addAttribute("layersTypes", layersTypes);
 		model.addAttribute("tecnology", viewer.getBaseLayer().getTechnology());
 		model.addAttribute("layersInUse", layers);
@@ -338,10 +334,10 @@ public class ViewerController {
 
 		try {
 
-			Viewer viewerRollback = (Viewer) rollbackController.getRollback(id);
+			final Viewer viewerRollback = (Viewer) rollbackController.getRollback(id);
 			Viewer viewer = viewerService.getViewerById(id, utils.getUserId());
 
-			for (Layer l : viewer.getLayers()) {
+			for (final Layer l : viewer.getLayers()) {
 				layerService.layerCleanViewer(l.getIdentification(), viewer.getIdentification());
 
 			}
@@ -350,8 +346,8 @@ public class ViewerController {
 
 			if (viewerRollback.getLayers() != null && viewerRollback.getLayers().size() > 0) {
 				viewer.setLayers(new HashSet<Layer>());
-				for (Layer l : viewerRollback.getLayers()) {
-					Layer layer = layerService.layerAddViewer(l.getIdentification(), viewer.getIdentification());
+				for (final Layer l : viewerRollback.getLayers()) {
+					final Layer layer = layerService.layerAddViewer(l.getIdentification(), viewer.getIdentification());
 					viewer.getLayers().add(layer);
 				}
 			}
@@ -367,7 +363,7 @@ public class ViewerController {
 
 			viewer = viewerService.create(viewer, viewerRollback.getBaseLayer().getIdentification());
 
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			log.error("Error in the serialization of the viewer. {}", e);
 		}
 
@@ -440,11 +436,11 @@ public class ViewerController {
 	@PostMapping("/getJSBaseCode/{technology}")
 	public @ResponseBody String getJSBaseCode(@RequestParam String latitude, @RequestParam String longitude,
 			@RequestParam String height, @PathVariable("technology") String technology) {
-		Configuration cfg = new Configuration(Configuration.DEFAULT_INCOMPATIBLE_IMPROVEMENTS);
-		Map<String, Object> dataMap = new HashMap<>();
+		final Configuration cfg = new Configuration(Configuration.DEFAULT_INCOMPATIBLE_IMPROVEMENTS);
+		final Map<String, Object> dataMap = new HashMap<>();
 
 		try {
-			TemplateLoader templateLoader = new ClassTemplateLoader(getClass(), "/viewers/templates");
+			final TemplateLoader templateLoader = new ClassTemplateLoader(getClass(), "/viewers/templates");
 
 			cfg.setTemplateLoader(templateLoader);
 
@@ -462,14 +458,14 @@ public class ViewerController {
 			dataMap.put("height", height);
 
 			// write the freemarker output to a StringWriter
-			StringWriter stringWriter = new StringWriter();
+			final StringWriter stringWriter = new StringWriter();
 			baseJSViewerTemplate.process(dataMap, stringWriter);
 
 			// get the String from the StringWriter
 			return stringWriter.toString();
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			log.error("Error configuring the template loader. {}", e.getMessage());
-		} catch (TemplateException e) {
+		} catch (final TemplateException e) {
 			log.error("Error processing the template loades. {}", e.getMessage());
 		}
 		return null;
@@ -499,7 +495,7 @@ public class ViewerController {
 				request.getSession().setAttribute(BLOCK_PRIOR_LOGIN, request.getRequestURI());
 				return REDIRECT_LOGIN;
 			}
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			request.getSession().setAttribute(BLOCK_PRIOR_LOGIN, request.getRequestURI());
 			return REDIRECT_LOGIN;
 		}
@@ -510,21 +506,21 @@ public class ViewerController {
 			@RequestParam("oauthtoken") String userToken, HttpServletRequest request) {
 
 		try {
-			OAuth2Authentication info = null;
-			if (userToken != null) {
-				info = (OAuth2Authentication) jwtService.getAuthentication(userToken);
-				if (viewerService.hasUserViewPermission(id, info.getUserAuthentication().getName())) {
-
-					model.addAttribute("js",
-							viewerService.getViewerById(id, info.getUserAuthentication().getName()).getJs());
-
-					request.getSession().removeAttribute(BLOCK_PRIOR_LOGIN);
-					return REDIRECT_VIEWERS_VIEW;
-				} else {
-					request.getSession().setAttribute(BLOCK_PRIOR_LOGIN, request.getRequestURI());
-					return REDIRECT_LOGIN;
-				}
-			}
+//			OAuth2Authentication info = null;
+//			if (userToken != null) {
+//				info = (OAuth2Authentication) jwtService.getAuthentication(userToken);
+//				if (viewerService.hasUserViewPermission(id, info.getUserAuthentication().getName())) {
+//
+//					model.addAttribute("js",
+//							viewerService.getViewerById(id, info.getUserAuthentication().getName()).getJs());
+//
+//					request.getSession().removeAttribute(BLOCK_PRIOR_LOGIN);
+//					return REDIRECT_VIEWERS_VIEW;
+//				} else {
+//					request.getSession().setAttribute(BLOCK_PRIOR_LOGIN, request.getRequestURI());
+//					return REDIRECT_LOGIN;
+//				}
+//			}
 		} catch (final Exception e) {
 			log.error("viewerViewerIframe", e);
 			return "redirect:/403";
@@ -534,11 +530,11 @@ public class ViewerController {
 
 	@GetMapping("/getHtmlCode/{technology}")
 	public @ResponseBody String getHtmlCode(@PathVariable("technology") String technology) {
-		Configuration cfg = new Configuration(Configuration.DEFAULT_INCOMPATIBLE_IMPROVEMENTS);
-		Map<String, Object> dataMap = new HashMap<>();
+		final Configuration cfg = new Configuration(Configuration.DEFAULT_INCOMPATIBLE_IMPROVEMENTS);
+		final Map<String, Object> dataMap = new HashMap<>();
 
 		try {
-			TemplateLoader templateLoader = new ClassTemplateLoader(getClass(), "/viewers/templates");
+			final TemplateLoader templateLoader = new ClassTemplateLoader(getClass(), "/viewers/templates");
 
 			cfg.setTemplateLoader(templateLoader);
 
@@ -559,14 +555,14 @@ public class ViewerController {
 			}
 
 			// write the freemarker output to a StringWriter
-			StringWriter stringWriter = new StringWriter();
+			final StringWriter stringWriter = new StringWriter();
 			indexViewerTemplate.process(dataMap, stringWriter);
 
 			// get the String from the StringWriter
 			return stringWriter.toString();
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			log.error("Error configuring the template loader. {}", e.getMessage());
-		} catch (TemplateException e) {
+		} catch (final TemplateException e) {
 			log.error("Error processing the template loades. {}", e.getMessage());
 		}
 		return null;

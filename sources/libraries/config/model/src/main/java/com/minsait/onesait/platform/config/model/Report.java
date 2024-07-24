@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -19,23 +19,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.Basic;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.Lob;
-import javax.persistence.ManyToMany;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
@@ -45,7 +30,24 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Basic;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -55,6 +57,7 @@ import lombok.ToString;
 @Setter
 @ToString(exclude = { "file" })
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "REPORT", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
 public class Report extends OPResource implements Versionable<Report> {
 	public enum ReportExtension {
@@ -66,35 +69,37 @@ public class Report extends OPResource implements Versionable<Report> {
 	@Column(name = "DESCRIPTION")
 	private String description;
 
-	@Column(name = "PUBLIC", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("false")
+	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null default false")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("false")
 	@NotNull
 	private Boolean isPublic;
 
-	@Column(name = "ACTIVE", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
-	@ColumnDefault("true")
+	@Column(name = "ACTIVE", nullable = false, columnDefinition = "boolean not null default true")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
+//	@ColumnDefault("true")
 	@NotNull
 	private Boolean active;
 
 	@Basic(fetch = FetchType.LAZY)
 	@Column(name = "FILE")
 	@Lob
-	@Type(type = "org.hibernate.type.ImageType")
+//	@JdbcTypeCode(SqlTypes.LONGVARBINARY)
 	private byte[] file;
 
 	@Column(name = "DATA_SOURCE_URL")
 	private String dataSourceUrl;
 
-	@Column(name = "EXTENSION")
+	@Column(name = "EXTENSION", columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
 	@NotNull
 	private ReportExtension extension;
 
 	@ManyToMany
 	@JoinTable(name = "REPORT_RESOURCES", uniqueConstraints = @UniqueConstraint(columnNames = { "REPORT_ID",
-			"RESOURCES_ID" }), joinColumns = @JoinColumn(name = "REPORT_ID"), inverseJoinColumns = @JoinColumn(name = "RESOURCES_ID"))
+			"RESOURCES_ID" }), joinColumns = @JoinColumn(name = "REPORT_ID"), inverseJoinColumns = @JoinColumn(name = "RESOURCES_ID"),
+			foreignKey = @ForeignKey(name="fk_report_resources_report", foreignKeyDefinition= "FOREIGN KEY (report_id) REFERENCES report(id)" ), 
+			inverseForeignKey = @ForeignKey(name="fk_report_resources_binary_file", foreignKeyDefinition = "FOREIGN KEY (resources_id) REFERENCES binary_file(id)"))
 	@Getter
 	@Setter
 	private Set<BinaryFile> resources = new HashSet<>();

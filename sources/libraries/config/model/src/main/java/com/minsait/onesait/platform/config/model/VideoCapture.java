@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,23 +14,27 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "VIDEO_CAPTURE")
 public class VideoCapture extends OPResource {
 
@@ -48,7 +52,7 @@ public class VideoCapture extends OPResource {
 		START, STOP
 	}
 
-	@Column(name = "PROTOCOL")
+	@Column(name = "PROTOCOL", columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
 	@Getter
 	@Setter
@@ -106,20 +110,22 @@ public class VideoCapture extends OPResource {
 	@Getter
 	@Setter
 	private long samplingInterval;
-	
-	@Override
-    public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        if (!(o instanceof VideoCapture))
-            return false;
-        final VideoCapture that = (VideoCapture) o;
-        return this.getIdentification() != null && this.getIdentification().equals(that.getIdentification());
-    }
 
-    @Override
-    public int hashCode() {
-        return java.util.Objects.hash(this.getIdentification());
-    }
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) {
+			return true;
+		}
+		if (!(o instanceof VideoCapture)) {
+			return false;
+		}
+		final VideoCapture that = (VideoCapture) o;
+		return this.getIdentification() != null && this.getIdentification().equals(that.getIdentification());
+	}
+
+	@Override
+	public int hashCode() {
+		return java.util.Objects.hash(this.getIdentification());
+	}
 
 }

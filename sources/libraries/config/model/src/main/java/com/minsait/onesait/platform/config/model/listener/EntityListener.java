@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,11 +16,7 @@ package com.minsait.onesait.platform.config.model.listener;
 
 import java.util.Date;
 
-import javax.persistence.PostPersist;
-import javax.persistence.PostRemove;
-import javax.persistence.PrePersist;
-import javax.persistence.PreUpdate;
-import javax.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.converters.JPAHAS256ConverterCustom;
 import com.minsait.onesait.platform.config.converters.MasterUserConverter;
@@ -41,7 +37,6 @@ import com.minsait.onesait.platform.multitenant.config.model.Vertical;
 import com.minsait.onesait.platform.multitenant.config.repository.IoTSessionRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterDeviceTokenRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterDigitalTwinDeviceTokenRepository;
-import com.minsait.onesait.platform.multitenant.config.repository.MasterUserHistoricRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepositoryLazy;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserTokenRepository;
@@ -51,6 +46,10 @@ import com.minsait.onesait.platform.multitenant.config.repository.VerticalReposi
 import com.minsait.onesait.platform.multitenant.exception.TenantDBException;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 
+import jakarta.persistence.PostPersist;
+import jakarta.persistence.PostRemove;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -61,8 +60,6 @@ public class EntityListener {
 	private static MasterUserRepositoryLazy masterUserRepositoryLazy;
 
 	private static MasterUserTokenRepository masterUserTokenRepository;
-
-	private static MasterUserHistoricRepository masterUserHistoricRepository;
 
 	private static MasterDeviceTokenRepository masterDeviceTokenRepository;
 
@@ -79,7 +76,6 @@ public class EntityListener {
 	private static IoTSessionRepository sessionRepository;
 
 	public static void initialize() {
-		masterUserHistoricRepository = BeanUtil.getBean(MasterUserHistoricRepository.class);
 		masterUserRepository = BeanUtil.getBean(MasterUserRepository.class);
 		masterUserTokenRepository = BeanUtil.getBean(MasterUserTokenRepository.class);
 		verticalRepository = BeanUtil.getBean(VerticalRepository.class);
@@ -93,6 +89,7 @@ public class EntityListener {
 	}
 
 	@PrePersist
+	@Transactional
 	public void createUser(Object o) throws TenantDBException {
 		if (o instanceof User) {
 			final User user = (User) o;
@@ -104,25 +101,33 @@ public class EntityListener {
 					master.setTenant(getCurrentTenantLazy());
 				}
 				final Date createDate = new Date();
+				master.setCreatedAt(user.getCreatedAt());
+				master.setUpdatedAt(user.getUpdatedAt());
+				
 				master.setFailedAtemps(0);
 				master.setLastPswdUpdate(createDate);
 				master.setResetPass(null);
 				master.setLastLogin(createDate);
 				masterUserRepositoryLazy.save(master);
+				
 				final MasterUserHistoric masterUserHistoric = MasterUserHistoric.builder()
-						.masterUser(MasterUser.builder().userId(user.getUserId()).build()).password(user.getPassword())
+						.masterUser(masterUserRepository.findByUserId(master.getUserId())).password(user.getPassword()).createdAt(createDate).updatedAt(createDate)
 						.build();
-				masterUserHistoricRepository.save(masterUserHistoric);
+				
+				master.getMasterUserHistoric().add(masterUserHistoric);
+				masterUserRepositoryLazy.save(master);
 			}
 		}
 	}
 
 	@PreUpdate
+	@Transactional
 	public void updateUser(Object o) {
 		if (o instanceof User) {
 			final User user = (User) o;
-			MasterUserLazy master = converter.convertToLazyNoRaw(user);
-			master.setTenant(masterUserRepositoryLazy.findByUserId(user.getUserId()).getTenant());
+			MasterUserLazy masterUserDB = masterUserRepositoryLazy.findByUserId(user.getUserId()); 
+			MasterUserLazy master = converter.convertToLazyNoRaw(user, masterUserDB);
+			master.setMasterUserHistoric(masterUserDB.getMasterUserHistoric());
 			final JPAHAS256ConverterCustom shaConverter = new JPAHAS256ConverterCustom();
 
 			final String newPass = shaConverter.convertToDatabaseColumn(user.getRawPassword());
@@ -134,14 +139,12 @@ public class EntityListener {
 				master.setFailedAtemps(0);
 				master.setLastPswdUpdate(createDate);
 				master.setResetPass(null);
+
+				final MasterUserHistoric masterUserHistoric = MasterUserHistoric.builder().masterUser(converter.convert(user)).password(user.getPassword()).createdAt(createDate).updatedAt(createDate)
+						.build();
+				master.getMasterUserHistoric().add(masterUserHistoric);
 			}
 			master = masterUserRepositoryLazy.save(master);
-			if (changePass) {
-				final MasterUserHistoric masterUserHistoric = MasterUserHistoric.builder()
-						.masterUser(converter.convert(user)).password(user.getPassword()).build();
-				masterUserHistoricRepository.save(masterUserHistoric);
-			}
-
 		}
 	}
 
@@ -160,9 +163,11 @@ public class EntityListener {
 				// avoid deleting master users from non authorized verticals
 				final User user = (User) object;
 				final MasterUserLazy mUser = masterUserRepository.findLazyByUserId(user.getUserId());
+				
 				if (mUser != null) {
 					if (mUser.getTenant().getVerticals().size() == 1) {
-						masterUserRepositoryLazy.deleteByUserId(user.getUserId());
+						masterUserTokenRepository.deleteByUserId(user.getUserId());
+						masterUserRepositoryLazy.delete(mUser);
 					}
 				}
 			} else if (object instanceof DigitalTwinDevice) {

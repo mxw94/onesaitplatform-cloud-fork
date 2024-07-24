@@ -1,0 +1,473 @@
+{
+	"info": {
+		"_postman_id": "e80d74c7-1047-4ff5-aaf5-1280705dcfa1",
+		"name": "Configurations",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25167755"
+	},
+	"item": [
+		{
+			"name": "GET/Get All Configurations",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create New Configuration",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(pm.request.body.raw);\r",
+							"pm.collectionVariables.set(\"configurationIdentification\", jsonData.identification);\r",
+							"pm.collectionVariables.set(\"configurationId\", responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"username\": \"administrator\",\r\n        \"type\": \"CUSTOM\",\r\n        \"description\": \"Test Configuration\",\r\n        \"identification\": \"CongigurationPostMan\",\r\n        \"environment\": \"default\",\r\n        \"yml\": \"[{\\\"test\\\": \\\"test\\\"}]\"\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "PUT/Update Configuration",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"username\": \"administrator\",\r\n        \"type\": \"CUSTOM\",\r\n        \"description\": \"Test Configuration Modif\",\r\n        \"identification\": \"CongigurationPostMan\",\r\n        \"environment\": \"default\",\r\n        \"yml\": \"[{\\\"test\\\": \\\"test\\\"}]\"\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "PUT/Update Configuration by Id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"username\": \"administrator\",\r\n        \"type\": \"CUSTOM\",\r\n        \"description\": \"Test Configuration Modif by id\",\r\n        \"identification\": \"CongigurationPostMan\",\r\n        \"environment\": \"default\",\r\n        \"yml\": \"[{\\\"test\\\": \\\"test\\\"}]\"\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations/{{configurationId}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations",
+						"{{configurationId}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Configuration by Id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations/{{configurationId}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations",
+						"{{configurationId}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Configuration by Identification",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations/identification/{{configurationIdentification}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations",
+						"identification",
+						"{{configurationIdentification}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Configuration by Id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations/{{configurationId}}",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations",
+						"{{configurationId}}"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "POST/Create New Configuration for Filtering",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData=JSON.parse(pm.request.body.raw);\r",
+							"pm.collectionVariables.set(\"configurationIdentification\", jsonData.identification);\r",
+							"pm.collectionVariables.set(\"configurationId\", responseBody);"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n        \"username\": \"administrator\",\r\n        \"type\": \"CUSTOM\",\r\n        \"description\": \"Test Configuration\",\r\n        \"identification\": \"CongigurationPostMan\",\r\n        \"environment\": \"default\",\r\n        \"yml\": \"[{\\\"test\\\": \\\"test\\\"}]\"\r\n    }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get Configuration by Identification, Type and Environment",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations/{{configurationIdentification}}/type/CUSTOM/environment/default",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations",
+						"{{configurationIdentification}}",
+						"type",
+						"CUSTOM",
+						"environment",
+						"default"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Configuration by Identification, Type and Environment Copy",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/configurations/{{configurationIdentification}}/type/CUSTOM/environment/default",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"configurations",
+						"{{configurationIdentification}}",
+						"type",
+						"CUSTOM",
+						"environment",
+						"default"
+					]
+				},
+				"description": "Elimina un API por ID"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "https://ultimate.onesaitplatform.com/",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "588cca8132164ff1b62ba2f28273aeed",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "1c531c0426bb428bb8708d5cc8f71995",
+			"type": "string"
+		}
+	]
+}

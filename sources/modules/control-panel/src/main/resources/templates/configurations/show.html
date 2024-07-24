@@ -42,14 +42,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 			
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -100,11 +100,11 @@
 									<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
 									<span sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" class="sep">&nbsp;</span>
-									<span sec:authorize="!@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" th:if="(${#authentication.name} == ${configuration.user.userId} OR ${app_user_access.name()} =='MANAGE')" class="sep">&nbsp;</span>
+									<span sec:authorize="!@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" th:if="(${#authentication.name} == ${configuration.user.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" class="sep">&nbsp;</span>
 																		
 									<!-- UPDATE -->
 									<button sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/configurations/update/${configuration.id}/|} + '\');'" > <span th:text="#{gen.editBtn}"> Edit </span></button>
-									<button sec:authorize="!@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" th:if="(${#authentication.name} == ${configuration.user.userId} OR ${app_user_access.name()} =='MANAGE')" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/configurations/update/${configuration.id}/|} + '\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
+									<button sec:authorize="!@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" th:if="(${#authentication.name} == ${configuration.user.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/configurations/update/${configuration.id}/|} + '\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
 								</div>
 							</div>
 						</div>
@@ -170,7 +170,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 	
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

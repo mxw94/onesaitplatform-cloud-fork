@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,13 +22,13 @@ import org.springframework.context.annotation.Profile;
 
 @SpringBootApplication
 @ComponentScan(basePackages = { "com.minsait.onesait.platform.api" }, lazyInit = true)
-@ComponentScan(basePackages = { "com.minsait.onesait.platform.metrics" })
+@ComponentScan(basePackages = { "com.minsait.onesait.platform"})
 public class ApiManagerApplication {
 
 	@Configuration
 	@Profile("default")
 	@ComponentScan(basePackages = { "com.minsait.onesait.platform.api" }, lazyInit = true)
-	@ComponentScan(basePackages = { "com.minsait.onesait.platform.metrics" })
+	@ComponentScan(basePackages = { "com.minsait.onesait.platform" })
 	static class LocalConfig {
 	}
 

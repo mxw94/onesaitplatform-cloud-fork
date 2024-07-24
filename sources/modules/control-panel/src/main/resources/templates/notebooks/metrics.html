@@ -1,0 +1,756 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:dt="http://www.thymeleaf.org/dandelion/datatables"
+	th:with="lang=${#locale.language}" th:lang="${lang}">
+
+<head>
+	<meta name="_csrf" th:content="${_csrf.token}" />
+	<meta name="_csrf_header" th:content="${_csrf.headerName}" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<meta http-equiv="Content-Language" th:content="${lang}" />
+	<title th:text="#{name.app}"></title>
+
+
+	<!-- STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
+	<!-- THEME -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+
+	<!-- PLUGINS STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}" />
+	<style>
+		.card {
+			border: 1px solid #ddd;
+			border-radius: 5px;
+			box-shadow: 0 2px 2px rgba(5, 23, 36, .25);
+			transition: box-shadow 0.3s ease;
+		}
+
+		.card:hover {
+			box-shadow: 0 4px 8px rgba(5, 23, 36, .25);
+		}
+
+		.card-box {
+			padding-bottom: 24px !important;
+		}
+
+		.card-body {
+			padding: 20px;
+		}
+
+
+		.card-text {
+			font-size: 16px;
+		}
+
+		.card-link {
+			color: #007bff;
+			text-decoration: none;
+			transition: color 0.3s ease;
+		}
+
+		.card:hover {
+			color: #0056b3;
+		}
+
+		.card-header {
+
+			padding: 10px;
+			/* Espaciado interno */
+		}
+
+		.card-title {
+			margin-bottom: 0;
+			/* Elimina el margen inferior */
+		}
+
+		.main {
+			margin-top: 1rem;
+		}
+
+		.input-group {
+			align-items: center;
+			display: flex;
+			gap: 15px;
+		}
+
+		.kpi-text {
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.kpi-card {
+			border: 1px solid #ddd;
+			border-radius: 5px;
+			box-shadow: 0 2px 2px rgba(5, 23, 36, .25);
+			transition: box-shadow 0.3s ease;
+			padding: 20px;
+			text-align: center;
+			margin-bottom: 20px;
+			padding-bottom: 24px !important;
+		}
+
+		.kpi-card:hover {
+			box-shadow: 0 4px 8px rgba(5, 23, 36, .25);
+		}
+
+		.kpi-card h4 {
+			margin-top: 0;
+			margin-bottom: 10px;
+			color: #343a40;
+			font-size: 18px;
+		}
+
+
+		.kpi-card p {
+			margin: 0;
+			font-size: 24px;
+			font-weight: bold;
+			color: #1168A6;
+		}
+	</style>
+
+</head>
+
+<!-- page-sidebar-closed to start page with collapsed menu -->
+
+<body class="page-header-fixed  page-content-white page-sidebar-closed">
+
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+
+		<!-- BEGIN HEADER INCLUDE -->
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
+		<!-- END HEADER -->
+
+		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
+		<div class="clearfix"> </div>
+
+		<!-- BEGIN SIDEBAR -->
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
+		<!-- END SIDEBAR -->
+
+		<!-- BEGIN CONTENT -->
+		<div class="page-content-wrapper">
+
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+
+				<!-- BEGIN PAGE HEADER-->
+
+				<!-- BEGIN PAGE BAR AND BREADCRUM -->
+				<div class="page-bar margin-bottom-20">
+					<ul class="page-breadcrumb">
+						<li><a th:href="@{/notebooks/list}"> <span
+									th:text="#{notebook.breadcrumb.list}">Notebooks</span></a><i
+								class="fa fa-angle-right"></i></li>
+						<li><a th:text="#{notebook.metrics.title}" th:href="@{/notebooks/metrics}">
+								<span>Metrics</span></a></li>
+					</ul>
+				</div>
+				<!-- END PAGE BAR -->
+
+				<!-- BEGIN PAGE TITLE-->
+				<h1 class="page-title hide "><span> <!--th:text=" #{notebook.breadcrumb.share}" -->Share notebook</span>
+				</h1>
+				<!-- END PAGE TITLE-->
+
+				<!-- MAIN ROW -->
+				<div class="mainPanel">
+					<div class="row main">
+						<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
+							<span th:text="#{notebook.metrics.title}">Metrics</span>
+						</div>
+
+
+						<div class="col-md-3 col-sm-3 col-xs-3">
+							<div style="justify-content: flex-end;" class="input-group">
+								<div class="input-group-append">
+									<button type="button" class="btn btn-primary button-plus-create" id="reloadList">
+										<a><i class="icon-reload" style="color: white;"></i></a>
+									</button>
+								</div>
+								<select class=" hide selectpicker select form-control" id="displayMode"
+									name="displayMode">
+									<option th:text="#{notebook.metrics.metricSum}" value="sum">Mostrar suma de métricas
+									</option>
+								</select>
+
+							</div>
+						</div>
+
+					</div>
+
+					<div style="margin-top: 1rem;" class="row main">
+						<!-- KPI para elementos en uso -->
+						<div class="col-md-3">
+							<div class="kpi-card">
+								<h4 class="kpi-text" th:text="#{notebook.metrics.elementxKpi}">Elementos en uso</h4>
+								<p id="elementsInUse">--</p>
+							</div>
+						</div>
+						<!-- KPIs para porcentaje de CPU, RAM y memoria -->
+						<div class="col-md-3 ">
+							<div class="kpi-card">
+								<h4 th:text="#{notebook.metrics.cpuKpi}" class="kpi-text">Porcentaje de CPU</h4>
+								<p id="cpuPercentage">--</p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="kpi-card">
+								<h4 th:text="#{notebook.metrics.ramKpi}" class="kpi-text">Porcentaje de RAM</h4>
+								<p id="ramPercentage">--</p>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<div class="kpi-card">
+								<h4 th:text="#{notebook.metrics.memoryKpi}" class="kpi-text">Porcentaje de Memoria</h4>
+								<p id="memoryPercentage">--</p>
+							</div>
+						</div>
+
+					</div>
+
+
+					<div style="margin-top:1rem;" class="row main">
+						<!-- Card 1 -->
+						<div class="col-md-6 col-sm-6 col-xs-6 card-box">
+							<div class="card">
+								<div class="card-header">
+									<h4 class="card-title" th:text="#{notebook.metrics.elementxKpi }">Porcentaje de CPU
+									</h4>
+								</div>
+								<div class="card-body">
+									<div id="chart1" style="height: 300px;"></div>
+								</div>
+							</div>
+						</div>
+						<!-- Card 2 -->
+						<div class="col-md-6 col-sm-6 col-xs-6 card-box">
+							<div class="card">
+								<div class="card-header">
+									<h4 class="card-title" th:text="#{notebook.metrics.cpuKpi}">Elementos en uso
+									</h4>
+								</div>
+								<div class="card-body">
+									<div id="chart2" style="height: 300px;"></div>
+
+								</div>
+							</div>
+						</div>
+						<!-- Card 3 -->
+						<div class="col-md-6 col-sm-6 col-xs-6 card-box">
+							<div class="card">
+								<div class="card-header">
+									<h4 class="card-title" th:text="#{notebook.metrics.ramKpi}">Porcentaje de Memoria
+									</h4>
+								</div>
+								<div class="card-body">
+									<div id="chart3" style="height: 300px;"></div>
+								</div>
+							</div>
+						</div>
+						<!-- Card 4 -->
+						<div class="col-md-6 col-sm-6 col-xs-6 card-box">
+							<div class="card">
+								<div class="card-header">
+									<h4 class="card-title" th:text="#{notebook.metrics.memoryKpi}">Porcentaje de RAM
+									</h4>
+								</div>
+								<div class="card-body">
+									<div id="chart4" style="height: 300px;"></div>
+								</div>
+							</div>
+						</div>
+
+					</div><!-- END ROW -->
+				</div><!-- END MAIN PANEL -->
+			</div><!-- END MAIN ROW -->
+		</div><!-- END CONTENT BODY -->
+	</div><!-- END CONTENT page-content-wrapper -->
+	</div>
+	<!-- END MAIN PAGE WRAPPER -->
+
+	<!-- FOOTER-INCLUDE -->
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
+
+	<!-- CORE CONTROLLERS -->
+	<script th:src="@{/static/js/app.js}"></script>
+	<script th:src="@{/static/js/layout.js}"></script>
+
+	<!-- PLUGINS -->
+	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
+	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
+	<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}"></script>
+	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
+	<script th:src="@{/static/vendor/echarts-543/echarts.min.js}"></script>
+	<script th:inline="javascript">
+
+		// DATATABLES LANGUAJE FROM PROPERTIES.
+		datatable_lang = [[#{datatables_lang}]];
+		var languageJson = JSON.parse(datatable_lang);
+		if (languageJson) {$.extend(true, $.fn.dataTable.defaults, {language: languageJson});}
+
+	</script>
+
+	<script type="text/javascript">
+		var optionName = 'Notebooks';
+		var jsonData = '{"status":"OK","body":[{"id":"pythonisolated","group":"python","scope":"PERNOTE_ISOLATED","isRunning":true,"numberRunningManagerInstances":1,"runningManagerInstances":[{"id":"pythonisolated-2JMJNP73U","processResourceMetrics":[{"interpreterName":"pythonisolated-2JMJNP73U","interpreterScope":"PERNOTE_ISOLATED","timestamp":"2024-02-14T23:45:30.951Z","processName":"InterpreterManager","notebook":"2JMJNP73U","processPid":179,"processPpid":8,"cpu":9.899999618530273,"mem":1.2000000476837158,"disk":0.0,"__isset_bitfield":31},{"interpreterName":"pythonisolated-2JMJNP73U","interpreterScope":"PERNOTE_ISOLATED","timestamp":"2024-02-14T23:45:30.951Z","processName":"Subprocess","notebook":"2JMJNP73U","processPid":315,"processPpid":179,"cpu":5.199999809265137,"mem":0.4000000059604645,"disk":0.0,"__isset_bitfield":31},{"interpreterName":"pythonisolated-2JMJNP73U","interpreterScope":"PERNOTE_ISOLATED","timestamp":"2024-02-14T23:45:30.951Z","processName":"Subprocess","notebook":"2JMJNP73U","processPid":334,"processPpid":315,"cpu":3.4000000953674316,"mem":0.5,"disk":0.0,"__isset_bitfield":31}]}]},{"id":"spark","group":"spark","scope":"SHARED","isRunning":false,"numberRunningManagerInstances":0,"runningManagerInstances":[]},{"id":"python","group":"python","scope":"SHARED","isRunning":true,"numberRunningManagerInstances":1,"runningManagerInstances":[{"id":"python-shared_process","processResourceMetrics":[{"interpreterName":"python-shared_process","interpreterScope":"SHARED","timestamp":"2024-02-14T23:45:30.969Z","processName":"InterpreterManager","notebook":"all","processPid":75,"processPpid":8,"cpu":4.900000095367432,"mem":0.8999999761581421,"disk":0.0,"__isset_bitfield":31},{"interpreterName":"python-shared_process","interpreterScope":"SHARED","timestamp":"2024-02-14T23:45:30.969Z","processName":"Subprocess","notebook":"all","processPid":257,"processPpid":75,"cpu":2.9000000953674316,"mem":0.30000001192092896,"disk":0.0,"__isset_bitfield":31}]}]},{"id":"pythonscoped","group":"python","scope":"PERNOTE_SCOPED","isRunning":true,"numberRunningManagerInstances":1,"runningManagerInstances":[{"id":"pythonscoped-shared_process","processResourceMetrics":[{"interpreterName":"pythonscoped-shared_process","interpreterScope":"PERNOTE_SCOPED","timestamp":"2024-02-14T23:45:30.982Z","processName":"InterpreterManager","notebook":"all","processPid":366,"processPpid":8,"cpu":10.5,"mem":1.2000000476837158,"disk":0.0,"__isset_bitfield":31},{"interpreterName":"pythonscoped-shared_process","interpreterScope":"PERNOTE_SCOPED","timestamp":"2024-02-14T23:45:30.982Z","processName":"Subprocess","notebook":"2JMJNP73U","processPid":508,"processPpid":366,"cpu":5.599999904632568,"mem":0.4000000059604645,"disk":0.0,"__isset_bitfield":31},{"interpreterName":"pythonscoped-shared_process","interpreterScope":"PERNOTE_SCOPED","timestamp":"2024-02-14T23:45:30.982Z","processName":"Subprocess","notebook":"2JMJNP73U","processPid":528,"processPpid":508,"cpu":4.0,"mem":0.5,"disk":0.0,"__isset_bitfield":31}]}]}]}';
+		var totalCpuData = []
+		var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+		var csrfHeader = headerJson.csrfHeaderName;
+		var csrfToken = headerJson.csrfToken;
+		var headersObj = {};
+		headersObj[csrfHeader] = csrfToken;
+
+		//<![CDATA[
+		function navigateUrl(url) {window.location.href = url;}
+		const colors = ['#3982D0', '#D96D73', '#5A59A6', '#6DB6A1', '#F78B41', '#61B3CB', '#418A8B', '#A2578D', '#E5B75D', '#234E63'];
+
+
+		// MAIN WHEN READY
+		$(document).ready(function () {
+
+			var cpuData = [];
+			var memData = [];
+			var chartSeries2 = {};
+			var chartSeries3 = {};
+			var chartSeries4 = {};
+			var dates = []
+
+			function initializeCharts() {
+				chart1 = echarts.init(document.getElementById('chart1'));
+				chartSeries2 = {};
+				chart1.setOption({
+					tooltip: {
+						trigger: 'item'
+					},
+					legend: {
+
+						left: 'center'
+					},
+					color: colors,
+					series: [
+						{
+							name: 'Processes',
+							type: 'pie',
+							radius: ['40%', '70%'],
+							avoidLabelOverlap: false,
+
+							label: {
+								show: false,
+								position: 'center'
+							},
+							emphasis: {
+								label: {
+									show: true,
+									fontSize: 40,
+									fontWeight: 'bold'
+								}
+							},
+							labelLine: {
+								show: false
+							},
+							data: [
+							]
+						}
+					]
+				});
+				chart2 = echarts.init(document.getElementById('chart2'));
+				chartSeries2 = {};
+				chart2.setOption({
+					series: [],
+					color: colors,
+					grid: {
+						left: '3%',
+						right: '4%',
+						bottom: '3%',
+						containLabel: true,
+						top: '15%',
+					},
+				})
+				chart3 = echarts.init(document.getElementById('chart3'));
+				chartSeries3 = {};
+				chart3.setOption({
+					series: [],
+					color: colors,
+					grid: {
+						left: '3%',
+						right: '4%',
+						bottom: '3%',
+						containLabel: true,
+						top: '15%',
+					},
+				})
+
+				chart4 = echarts.init(document.getElementById('chart4'));
+				chartSeries4 = {};
+				chart4.setOption({
+					series: [],
+					color: colors,
+					grid: {
+						left: '3%',
+						right: '4%',
+						bottom: '3%',
+						containLabel: true,
+						top: '15%',
+					},
+				})
+			}
+
+
+			initializeCharts();
+
+			function getInstancesForCharts(data) {
+				var instancesData = [];
+
+				data.body.forEach(function (notebook) {
+					notebook.runningManagerInstances.forEach(function (instance) {
+						instance.processResourceMetrics.forEach(function (metrics) {
+							var instanceData = {
+								parentId: notebook.id,
+								elementId: instance.id,
+								name: notebook.id + "-" + metrics.processName + "-" + metrics.processPid,
+								cpu: {
+									timestamp: new Date(metrics.timestamp),
+									values: metrics.cpu
+								},
+								mem: {
+									timestamp: new Date(metrics.timestamp),
+									values: metrics.mem
+								},
+								disk: {
+									timestamp: new Date(metrics.timestamp),
+									values: metrics.disk
+								}
+							};
+							instancesData.push(instanceData);
+						});
+					});
+				});
+
+				totalData = instancesData;
+
+				return instancesData;
+			}
+			function extractIdAndUrlFromCurrentUrl() {
+
+				const currentUrl = window.location.href;
+
+				const parts = currentUrl.split('/');
+
+				const notebookId = parts[parts.length - 1];
+
+				const baseUrl = parts.slice(0, parts.length - 2).join('/') + '/';
+
+				return {notebookId, baseUrl};
+			}
+
+			function serviceGetData() {
+				const {notebookId, baseUrl} = extractIdAndUrlFromCurrentUrl();
+				const endpoint = `/controlpanel/notebooks/app/api/interpreter/metrics/running/notebook/${notebookId}`;
+
+				const requestOptions = {
+					method: 'GET',
+					headers: headersObj,
+				};
+
+				return fetch(endpoint, requestOptions)
+					.then(response => {
+						if (!response.ok) {
+							throw new Error('Error al obtener los datos');
+						}
+
+						return response.json();
+					})
+					.catch(error => {
+						console.error('Error:', error);
+					});
+			}
+
+
+			function getDataForCharts(instances, metric) {
+				var chartData = [];
+
+				if (displayModeSelect.value === 'sum') {
+					var sumMetricsByParentId = {};
+					instances.forEach(function (instance) {
+						var parentId = instance.parentId;
+						var value = instance[metric].values;
+						if (!sumMetricsByParentId[parentId]) {
+							sumMetricsByParentId[parentId] = 0;
+						}
+						sumMetricsByParentId[parentId] += value;
+					});
+
+					chartData = Object.keys(sumMetricsByParentId).map(parentId => ({
+						notebookId: parentId,
+						value: sumMetricsByParentId[parentId]
+					}));
+				} else {
+					instances.forEach(function (instance) {
+						var instanceName = instance.name;
+						var dataPoint = instance[metric];
+
+						if (instance[metric].values.length > 10) {
+							instance[metric].values.pop();
+						}
+
+						chartData.push({
+							notebookId: instanceName,
+							timestamp: dataPoint.timestamp,
+							value: instance[metric].values
+						});
+					});
+				}
+
+				return chartData;
+			}
+
+			async function updateCharts() {
+				const newData = await serviceGetData();
+
+				var currentDate = new Date();
+				var formattedTime = ('0' + currentDate.getHours()).slice(-2) + ':' + ('0' + currentDate.getMinutes()).slice(-2) + ':' + ('0' + currentDate.getSeconds()).slice(-2);
+
+				dates.push(formattedTime);
+
+				if (dates.length > 10) {
+					dates.shift();
+				}
+				var instances = getInstancesForCharts(newData);
+				var cpuChartData = getDataForCharts(instances, 'cpu');
+				var memoryChartData = getDataForCharts(instances, 'mem');
+				var diskChartData = getDataForCharts(instances, 'disk');
+
+				const cpuChartDataFinal = await updateChartOptionsWithDates(chart2, cpuChartData, "CPU Utilization")
+				const memChartDataFinal = await updateChartOptionsWithDates(chart3, memoryChartData, "Memory Utilization")
+				const diskChartDataFinal = await updateChartOptionsWithDates(chart4, diskChartData, "Disk I/O")
+				const runningMachineCounts = getRunningMachineCounts(newData.body);
+
+				fullfillKPI(cpuChartDataFinal, memChartDataFinal, diskChartDataFinal, runningMachineCounts);
+				const chart1Data = Object.keys(runningMachineCounts)
+					.filter(group => runningMachineCounts[group] >= 1)
+					.map(group => ({
+						name: group,
+						value: runningMachineCounts[group]
+					}));
+				const chart1Options = {
+					type: 'pie',
+
+					avoidLabelOverlap: false,
+
+					emphasis: {
+						label: {
+							show: false,
+							position: 'center'
+						},
+					},
+					series: [
+						{
+							name: 'Running Interpreters',
+							type: 'pie',
+
+							radius: ['50%', '70%'],
+							avoidLabelOverlap: false,
+							label: {
+								show: false,
+								position: 'center'
+
+							},
+
+							stack: 'Total',
+							emphasis: {
+								label: {
+									show: true,
+									fontSize: '20',
+									fontWeight: 'bold'
+								}
+							},
+							labelLine: {
+								show: false
+							},
+							data: chart1Data
+						}
+					]
+				};
+
+				chart1.setOption(chart1Options);
+				chart2.setOption(cpuChartDataFinal);
+				chart3.setOption(memChartDataFinal);
+				chart4.setOption(diskChartDataFinal);
+
+
+			}
+			function clear() {
+				dates = []
+				chart2.clear();
+				chart3.clear();
+				chart4.clear();
+			}
+			function fullfillKPI(cpu, ram, mem, elements) {
+
+				function getTotalPercentageAbove100(finalSeries) {
+					let totalPercentage = 0;
+					finalSeries.series.forEach(finalSeries => {
+						const lastDataValue = finalSeries.data[finalSeries.data.length - 1];
+
+						totalPercentage += lastDataValue
+
+					});
+
+					return totalPercentage;
+				}
+				function sumAllElements(obj) {
+					let sum = 0;
+					for (let key in obj) {
+						sum += obj[key];
+					}
+					return sum;
+				}
+
+				const totalElements = sumAllElements(elements);
+				const porcentajeCPU = getTotalPercentageAbove100(cpu);
+				const porcentajeRAM = getTotalPercentageAbove100(ram);
+				const porcentajeMemoria = getTotalPercentageAbove100(mem);
+				document.getElementById('cpuPercentage').innerText = porcentajeCPU.toFixed(2) + '%';
+				document.getElementById('ramPercentage').innerText = porcentajeRAM.toFixed(2) + '%';
+				document.getElementById('memoryPercentage').innerText = porcentajeMemoria.toFixed(2) + '%';
+				document.getElementById('elementsInUse').innerText = totalElements;
+
+
+
+			}
+			document.getElementById("reloadList").addEventListener("click", function () {
+
+				clear()
+				initializeCharts()
+				updateCharts();
+			});
+			const displayModeSelect = document.getElementById('displayMode');
+			displayModeSelect.addEventListener('change', function () {
+				clear()
+				initializeCharts()
+				updateCharts();
+			});
+
+			function getRunningMachineCounts(data) {
+				const runningMachineCounts = {};
+				data.forEach(notebook => {
+					const group = notebook.id;
+					const numRunningMachines = notebook.numberRunningManagerInstances;
+
+					if (!runningMachineCounts[group]) {
+						runningMachineCounts[group] = 0;
+					}
+					runningMachineCounts[group] += numRunningMachines;
+				});
+				return runningMachineCounts;
+			}
+			function updateChartOptionsWithDates(helper, chartData, mode) {
+				const series = helper.getOption().series.map(function (s) {
+					return {
+						name: s.name,
+						type: s.type,
+						stack: s.stack,
+						stack: 'Total',
+						areaStyle: {},
+						emphasis: {
+							focus: 'series'
+						},
+						data: s.data.slice()
+					};
+				});
+				chartData.forEach(function (element) {
+					const seriesIndex = series.findIndex(function (s) {
+						return s.name === element.notebookId;
+					});
+
+					if (seriesIndex === -1) {
+
+						series.push({
+							name: element.notebookId,
+							type: 'line',
+							stack: 'Total',
+							stack: 'Total',
+							areaStyle: {},
+							emphasis: {
+								focus: 'series'
+							},
+							data: [element.value]
+						});
+					} else {
+
+						series[seriesIndex].data.push(element.value);
+						if (series[seriesIndex].data.length > 10) {
+							series[seriesIndex].data.shift()
+						}
+					}
+
+				});
+				return {
+
+					tooltip: {
+						trigger: 'axis'
+					},
+					legend: {
+						data: chartData.map(function (element) {
+							return element.notebookId;
+						}),
+						padding: [0, 0, 0, 100]
+					},
+					xAxis: {
+						type: 'category',
+						boundaryGap: false,
+						data: dates
+					},
+					yAxis: {
+						max: mode === 'CPU Utilization' ? 1000 : 100,
+						type: 'value',
+
+					},
+					series: series
+				};
+			}
+
+			updateCharts()
+			setInterval(updateCharts, 3000);
+		});
+		// MAIN WHEN LOAD
+		$(window).on("load", function () {
+
+			// SHOW/HIDE DATATABLES COLUMN INIT 		
+			$('.dataTables_filter').append($('#dataTable-vis-toggle'));
+			$('#dataTable-vis-toggle').removeClass('hide');
+
+		});
+
+	//]]>
+	</script>
+
+</body>
+
+</html>

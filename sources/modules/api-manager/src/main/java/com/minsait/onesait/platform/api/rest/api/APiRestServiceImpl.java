@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,8 +17,8 @@ package com.minsait.onesait.platform.api.rest.api;
 import java.util.List;
 import java.util.Locale;
 
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -175,7 +175,7 @@ public class APiRestServiceImpl implements ApiRestService {
 			}
 			apiCacheService.cleanCache();
 			log.info("Clean API Manager Global cache: OK");
-			return Response.ok(Status.OK).build();
+			return Response.status(Status.OK).build();
 		} catch (Exception e) {
 			return Response.serverError().build();
 		}
@@ -196,7 +196,7 @@ public class APiRestServiceImpl implements ApiRestService {
 			}
 			apiCacheService.cleanAPICache(api.getId());
 			log.info("Clean API cache: {}V{} : OK", identification, numversion);
-			return Response.ok(Status.OK).build();
+			return Response.status(Status.OK).build();
 		} catch (Exception e) {
 			return Response.serverError().build();
 		}

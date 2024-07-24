@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,6 +14,11 @@
  */
 package com.minsait.onesait.platform.audit.query.aop;
 
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.IntStream;
+
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -22,6 +27,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
@@ -54,16 +60,23 @@ public class QueryMetricsAspectGeneric {
 	@Autowired
 	private Environment environment;
 
-	private static final RestTemplate REST_CLIENT = new RestTemplate();
+	private static final RestTemplate REST_CLIENT = new RestTemplateBuilder().setConnectTimeout(Duration.ofMillis(1000))
+			.setReadTimeout(Duration.ofMillis(2000)).build();
 
 	private static final String AUDIT_ROUTER_URL = "http://auditrouter:20002/router";
 
 	private static final ObjectMapper MAPPER = new ObjectMapper();
 
-	@Around(value = "args(user,ontology,query,..) && execution(* com.minsait.onesait.platform.persistence.services.QueryToolServiceImpl.querySQLAsJson(..))")
-	public Object queryMetrics(ProceedingJoinPoint joinPoint, String user, String ontology, String query)
-			throws Throwable {
+	@Around(value = "execution(* com.minsait.onesait.platform.persistence.services.QueryToolServiceImpl.querySQLAsJson(..))")
+	public Object queryMetrics(ProceedingJoinPoint joinPoint) throws Throwable {
+		final String[] keys = { "user", "ontology", "query" };
+		final Object[] values = joinPoint.getArgs();
 
+		final Map<String, Object> params = new HashMap<>();
+		IntStream.range(0, keys.length).boxed().forEach(i -> params.put(keys[i], values[i]));
+		final String user = params.get("user") == null ? null : (String) params.get("user");
+		final String query = params.get("query") == null ? null : (String) params.get("query");
+		final String ontology = params.get("ontology") == null ? null : (String) params.get("ontology");
 		final Long startTime = System.currentTimeMillis();
 
 		try {
@@ -84,9 +97,16 @@ public class QueryMetricsAspectGeneric {
 
 	}
 
-	@Around(value = "args(user,ontology,query,..) && execution(* com.minsait.onesait.platform.persistence.services.QueryToolServiceImpl.queryNativeAsJson(..))")
-	public Object queryMetricsNative(ProceedingJoinPoint joinPoint, String user, String ontology, String query)
-			throws Throwable {
+	@Around(value = "execution(* com.minsait.onesait.platform.persistence.services.QueryToolServiceImpl.queryNativeAsJson(..))")
+	public Object queryMetricsNative(ProceedingJoinPoint joinPoint) throws Throwable {
+		final String[] keys = { "user", "ontology", "query" };
+		final Object[] values = joinPoint.getArgs();
+
+		final Map<String, Object> params = new HashMap<>();
+		IntStream.range(0, keys.length).boxed().forEach(i -> params.put(keys[i], values[i]));
+		final String user = params.get("user") == null ? null : (String) params.get("user");
+		final String query = params.get("query") == null ? null : (String) params.get("query");
+		final String ontology = params.get("ontology") == null ? null : (String) params.get("ontology");
 
 		final Long startTime = System.currentTimeMillis();
 

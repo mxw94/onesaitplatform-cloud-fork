@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,7 +14,7 @@
  */
 package com.minsait.onesait.platform.controlpanel.rest.management.gadgettemplate.model;
 
-import javax.persistence.Lob;
+import jakarta.persistence.Lob;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -200,8 +200,10 @@ public class ApplicationServiceImpl implements ApplicationService {
 	private ApplicationInfo mergeApp(Application application) {
 		final ApplicationInfo app = new ApplicationInfo(application);
 		final FnApplication fnApp = fnService.getApp(application.getAppId());
-		app.setEnvironment(fnApp.getConfig());
-		app.getFunctions().addAll(mergeFunctions(application.getFunctions()));
+		if (fnApp != null) {
+			app.setEnvironment(fnApp.getConfig());
+			app.getFunctions().addAll(mergeFunctions(application.getFunctions()));
+		}
 		return app;
 	}
 
@@ -356,7 +358,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 		fnFunction.setImage(version);
 		if (log.isDebugEnabled()) {
 			log.debug("Updating function's version, fn: {}, version: {}", fnName, version);
-		}		
+		}
 		fnService.updateFunction(fnFunction);
 
 	}

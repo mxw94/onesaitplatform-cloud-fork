@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "External Database Connections")
+@Tag(name = "External Database Connections Management")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"), @ApiResponse(responseCode = "500", description = "Internal server error"),
 		@ApiResponse(responseCode = "403", description = "Forbidden"),@ApiResponse(responseCode = "404", description = "Not found") })
 

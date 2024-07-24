@@ -37,14 +37,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 			
 		<!-- BEGIN CONTENT -->
@@ -74,8 +74,9 @@
 				<div class="row main">	
 					<div style="display:block;background-color:#F0F1F2; height:48px;">
 							<div class="pull-right" style="margin-top:8px; margin-right:16px;">
-								<button th:if="(${appId} == null)" id="cancelBtn" type="button" name="cancel" class="btn btn-outline blue btn-no-border" onclick="location.href='../ontologies/list'" th:value="#{gen.cancelBtn}" value="cancel"> <span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+								<button th:if="(${appId} == null) and (${appWizardId} == null)"id="cancelBtn" type="button" name="cancel" class="btn btn-outline blue btn-no-border" onclick="location.href='../ontologies/list'" th:value="#{gen.cancelBtn}" value="cancel"> <span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 								<button th:if="(${appId} != null)" id="cancelBtn" type="button" name="cancel" class="btn btn-outline blue btn-no-border" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'" th:value="#{gen.cancelBtn}" value="cancel"> <span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+								<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 							</div>							
 					</div>
 						<div class="portlet light no-top-pad">	
@@ -173,7 +174,7 @@
 												</a>
 												<!-- end Creation Ontology Timeseries -->																																					
 												<!-- Creation Historical Ontology -->
-												<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" onclick="location.href='../ontologies/createhistorical'" class="col-md-3 col-sm-6 col-xs-12 grid__item grid__item--c1 no-margin-right" style="text-decoration: none">
+												<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" onclick="location.href='../ontologies/creategenhistorical'" class="col-md-3 col-sm-6 col-xs-12 grid__item grid__item--c1 no-margin-right" style="text-decoration: none">
 													<div>
 														<div class="icon-cards"><i class="icon-timeseries"></i></div>
 														<h3 class="grid__item-title" th:text="#{ontology.historical.create.title}">Create Historical </h3>	
@@ -242,7 +243,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 	
 	<!-- CORE JS CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

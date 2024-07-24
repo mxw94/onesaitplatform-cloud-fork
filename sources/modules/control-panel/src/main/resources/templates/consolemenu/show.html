@@ -41,6 +41,7 @@
 
 <!-- PLUGINS STYLE SHEETS -->
 <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}" />
+<link rel="stylesheet" th:href="@{/static/vendor/jstree/dist/themes/default/style.min.css}" />
 <!-- JSON EDITOR -->
 <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/json/jsoneditor.css}"/>
 <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/codemirror/lib/codemirror.css}"/>
@@ -48,7 +49,14 @@
 <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/codemirror/theme/ambiance.css}"/>
 <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/codemirror/theme/material.css}"/>
 <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/codemirror/theme/neo.css}"/>
-	
+
+<link rel="stylesheet" th:href="@{/static/vendor/jstree/dist/themes/default/style.min.css}" />
+
+<style type="text/css">
+.jstree-default .jstree-search {
+	color: #286090 !important;
+}
+</style>
 </head>
 
 <!-- page-sidebar-closed to start page with collapsed menu -->
@@ -58,7 +66,7 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"
+		<div th:insert="~{fragments/header::#headerFragment}"
 			class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
@@ -66,7 +74,7 @@
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment"
+		<div th:insert="~{fragments/menu::#menuFragment}"
 			class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
@@ -91,12 +99,11 @@
 					</ul>
 				</div>
 				<!-- END PAGE BAR -->
-
 				<div id="header">
 					<div class="row pageCreateHeader">
 						<div class="col-md-6 col-sm-6 col-xs-12">
 							<div class="margin-top-4">
-								<span th:text="${role}">Show JDBC Connection</span>
+								<span th:text="#{consolemenu.name}+ ' > ' + ${role}"></span>
 							</div>
 						</div>
 						
@@ -111,22 +118,69 @@
 						</div>
 					</div>
 				</div>
-
-				<!-- MAIN ROW -->
-				<div class="mainPanel">
-					<div class="row main">
-						<div class="col-md-12 col-sm-12 col-xs-12 panelHeader">
-							<span th:text="#{gen.generalInformation}">General Information</span>
+					<!-- MAIN ROW -->
+					<div class="row equal flex-container">
+						<div class="tabContainer flex-tabs-left">
+							<div id="tab-tree" class="option active">
+								<a href="#tab_1" data-toggle="tab" aria-expanded="false">											
+									<!-- FORM TITLE -->
+									<span class="caption-subject " th:text="#{consolemenu.edit.tree}"> Edit Tree</span>
+								</a>
+							</div>
+							<div id="tab-json" class="option">
+								<a href="#tab_2" data-toggle="tab" aria-expanded="true">
+									<span class="caption-subject " th:text="#{consolemenu.edit.json}"> Edit JSON</span>
+								</a>
+							</div>
 						</div>
-					</div>
-					<div class="row main">
-						<div class="col-md-12 col-sm-12 col-xs-12">
-							<div class="tab-pane" id="tab_4">								
-							</div>				
-						</div>
-					</div>
-				</div>
-				<!-- END MAIN ROW -->
+						<div class="tab-content flex-content-right">
+							<div class="tab-pane active" id="tab_1">
+								<div class="row main">
+									<div class="col-md-12 col-sm-12 col-xs-12 panelHeader">
+										<span th:text="#{consolemenu.edit.tree}">Edit Tree</span>
+									</div>
+								</div>
+								<div class="row main">
+								    <div class="container-fluid">
+								    	<div class="row main">
+											<div class="col-md-4 col-sm-4 col-xs-4 panelHeader">
+												<div>
+													<div class="pull-left">
+														<button th:attr="onclick='checkAll()'" id="btn-check	"
+															type="button" class="btn btn-circle btn-outline btn-primary">
+															<span th:text="#{versioning.check.all}"> Check </span>
+														</button>
+														<!-- EXPAND/COLLAPSE -->
+														<button th:attr="onclick='expandAll()'" id="btn-expand"
+															type="button" class="btn btn-circle btn-outline btn-primary">
+															<span th:text="#{versioning.expand.all}"> Expand </span>
+														</button>
+													</div>
+												</div>
+					
+											</div>
+					
+										</div>
+								        <div class="row">
+								            <div id="jsTree"></div>
+								        </div>
+								    </div>
+								</div>
+							</div>
+							<div class="tab-pane" id="tab_2">
+								<!-- SUBCATEGORIES -->
+								<div class="row main">
+									<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
+										<span th:text="#{consolemenu.edit.json}">Edit JSON</span>
+									</div>
+								</div>
+								<div class="row main">
+									<div class="col-md-12" id=tab_4>										
+									</div>
+								</div>
+							</div>		
+						</div>							
+					</div><!-- END MAIN ROW -->
 			</div>
 			<!-- END CONTENT BODY -->
 		</div>
@@ -135,7 +189,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment"
+	<footer th:insert="~{fragments/footer::#footerFragment}"
 		class="page-footer"> </footer>
 
 	<!-- CORE CONTROLLERS -->
@@ -146,6 +200,7 @@
 	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}" ></script>
 	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}" ></script>
 	<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}" ></script>
+	<script th:src="@{/static/vendor/jstree/dist/jstree.min.js}"></script>
 	
 	<!-- JSON EDITOR -->	
 	<script th:src="@{/static/vendor/json/jsoneditor.js}"></script>
@@ -153,7 +208,6 @@
 	<script th:src="@{/static/vendor/ace/ace.js}" charset="utf-8"></script>
 	<script th:src="@{/static/vendor/ace/mode-json.js}"></script>
 	<script th:src="@{/static/vendor/ace/theme-textmate.js}"></script>
-
 
 	<script th:inline="javascript">		
 	
@@ -177,6 +231,7 @@
 	
 	// MAIN WHEN READY
 	var editor;
+	var isUpdated = [[${isUpdated}]];
 	$( document ).ready(function() {
 		var type = [[${option}]];
 		if (type == "show"){
@@ -197,17 +252,89 @@
 		};
 		
 		editor = new jsoneditor.JSONEditor(container, options, jsonSchema);
-		
+		localStorage.removeItem('jstree');
+		generateJson();
+		expandAll();
 	});
-	
 	//<![CDATA[
+		
+		$(".option").on("click", function(e) {
+			$('.tabContainer').find('.option').removeClass('active');
+	        $(this).closest("div").addClass('active');
+		});	
+		
+	var refreshTree = (data) =>{
+		$('#jsTree').jstree(true).settings.core.data = data;
+		$('#jsTree').jstree(true).refresh();
+	}
+	
+	var checkAll = () =>{
+		if($('#jsTree a.jstree-checked').length > 0){
+			$('#jsTree').jstree().uncheck_all(true);
+		}else{
+			$('#jsTree').jstree().check_all(true);
+		}
+		
+	}
+	
+	var expandAll = () => {
+		if($('#jsTree li.jstree-open').length > 0){
+			$("#jsTree").jstree("close_all");
+		}else{
+			$("#jsTree").jstree("open_all");
+		}
+	}
+	
+	var treeOptions = [[${treeOptions}]];
+	
+	var json = [];
+	var generateJson = () =>{
+		 
+		treeOptions.forEach((item, i) => {
+		    json.push({"id":item.name, "parent":"#" , "text": item.name, "icon" : item.icon, state: {checked: item.active}});
+		    item.children.forEach((child, i) => {
+			    json.push({"id" : child.name , "parent" : item.name, "text": child.name, "icon": "icon-arrow-right" , state: {checked: child.active} });
+			  });
+		  });
+
+		  $('#jsTree').jstree({
+		    "checkbox" : {
+		      "keep_selected_style" : true,
+		      "tie_selection": false
+		    },
+		    'core' : {
+		        'data' : json
+		    },
+		    "search" : {
+		    	"case_insensitive" : true
+		    },
+		    "plugins" : [
+		        "state", "changed", "checkbox", "search"
+		    ]
+		  });
+		  
+		  $('#jsTree').jstree(true).refresh(true, true);
+		  if(!isUpdated){
+				$('#jsTree').jstree().disable_node($('#jsTree').jstree().get_json(null, { flat: true }));
+				$('#jsTree').jstree(true).refresh(true, true);
+			}
+	}
+	
+	
 		
 	function navigateUrl(url){  window.location.href = url;	}
 	function navigateUrlBlank(url){ window.open(url, '_blank');};	
 	
 	function editMenu(menuId) {
-		var editURL = '/controlpanel/consolemenu/upload';
-		
+		var editURL;
+		var data;
+		if($('#tab-tree').hasClass('active')){
+			editURL = '/controlpanel/consolemenu/upload/tree';
+			data = JSON.stringify($('#jsTree').jstree().get_json());
+		}else{
+			editURL = '/controlpanel/consolemenu/upload';
+			data = editor.getText();
+		}
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
 		
@@ -218,7 +345,7 @@
 			    },
 				type:"POST",
 				async: true,
-				data: {"menuId": menuId, "menuJson": editor.getText()},
+				data: {"menuId": menuId, "menuJson": data},
 				dataType:"json",
 				success: function(response,status){
 					toastr.success(messagesForms.validation.genFormSuccess,'');

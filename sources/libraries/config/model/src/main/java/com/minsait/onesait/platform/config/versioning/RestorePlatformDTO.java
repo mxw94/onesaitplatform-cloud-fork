@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -34,5 +34,6 @@ public class RestorePlatformDTO {
 	private String sourceToken;
 	private String sourceBranchTag;
 	private Restore restoreType;
+	private boolean incremental;
 
 }

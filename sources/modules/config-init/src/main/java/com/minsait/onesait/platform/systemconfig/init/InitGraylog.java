@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.codec.binary.Base64;
 import org.json.JSONArray;
@@ -95,7 +95,7 @@ public class InitGraylog {
 	private static final String DEFAULT_TCP_INPUT_NAME = "GELF TCP";
 	private static final String DEFAULT_UDP_INPUT_NAME = "GELF UDP";
 
-	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	@PostConstruct
 	@Test

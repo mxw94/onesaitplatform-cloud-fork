@@ -110,14 +110,14 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>
 
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
 
@@ -179,10 +179,10 @@
 							<div class="caption">
 								<span class="caption-subject"
 									th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"
-									th:text="#{emails.manage}"> Manage Emails </span>
+									th:text="#{emails.list}"> Manage Emails </span>
 								<span class="caption-subject"
 									th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"
-									th:text="#{emails.my}"> My Emails </span>
+									th:text="#{emails.list}"> My Emails </span>
 							</div>
 							<div class="caption" style="padding: 22px 8px 8px 10px">
 								<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon"
@@ -204,7 +204,7 @@
 								<span class="separator"></span>
 								<div class="pull-right btn-group" id="divcreate" style="margin-left:30px;">
 									<button
-										sec:authorize="!@securityService.hasAnyRole('ROLE_USER') and  !@securityService.hasAnyRole('ROLE_PARTNER') and  !@securityService.hasAnyRole('ROLE_OPERATIONS') and  !@securityService.hasAnyRole('ROLE_DATAVIEWER') "
+										sec:authorize="!@securityService.hasAnyRole('ROLE_USER')"
 										type="button" class="btn btn-primary button-plus-create"
 										id="btn-email-create"><a><i class="icon-new"
 												style="color:white;"></i></a></button>
@@ -498,7 +498,7 @@
 	</div><!-- // MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
 	<style>
 		.modal-xl {
 			width: 100% !important;

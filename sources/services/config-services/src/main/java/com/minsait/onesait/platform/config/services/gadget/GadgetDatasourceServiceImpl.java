@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -30,6 +30,7 @@ import com.minsait.onesait.platform.config.dto.GadgetDatasourceForList;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
 import com.minsait.onesait.platform.config.model.GadgetDatasource;
 import com.minsait.onesait.platform.config.model.GadgetMeasure;
+import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
@@ -88,7 +89,16 @@ public class GadgetDatasourceServiceImpl implements GadgetDatasourceService {
 	@Override
 	public List<GadgetDatasource> findAllDatasources() {
 		return gadgetDatasourceRepository.findAll();
-
+	}
+	
+	@Override
+	public List<GadgetDatasource> findByOntology(Ontology ontology){
+		return gadgetDatasourceRepository.findByOntology(ontology);
+	}
+	
+	@Override
+	public List<GadgetDatasource> findByUserAndOntology(User user, Ontology ontology){
+		return gadgetDatasourceRepository.findByUserAndOntology(user, ontology);
 	}
 
 	@Override

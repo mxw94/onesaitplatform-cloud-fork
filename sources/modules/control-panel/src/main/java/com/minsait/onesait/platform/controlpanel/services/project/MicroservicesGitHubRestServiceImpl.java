@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -194,6 +194,13 @@ public class MicroservicesGitHubRestServiceImpl extends MicroservicesGitRestServ
 	@Override
 	public boolean supports(GitlabConfiguration gitlabConfig) {
 		return gitlabConfig.getSite().toLowerCase().contains(GITHUB);
+	}
+
+	@Override
+	public JsonNode commitChanges(String url, String token, String projectId, String body, boolean isPrivateToken)
+			throws GitlabException {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 }

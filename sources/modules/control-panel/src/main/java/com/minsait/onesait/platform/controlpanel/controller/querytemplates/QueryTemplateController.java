@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,9 +20,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -75,6 +75,7 @@ public class QueryTemplateController {
 	private static final String REDIRECT_TEMPLATE_CREATE = "redirect:/querytemplates/create";
 	private static final String REDIRECT_TEMPLATE_LIST = "redirect:/querytemplates/list";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 	
 	@Autowired
 	private QueryTemplateService queryTemplateService;
@@ -94,6 +95,7 @@ public class QueryTemplateController {
 	public String list(Model uiModel, HttpServletRequest request, @RequestParam(required = false) String name) {
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		if (name != null && name.equals("")) {
 			name = null;

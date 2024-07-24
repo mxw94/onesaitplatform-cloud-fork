@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,6 +20,11 @@ import lombok.Setter;
 
 public class DatasourceDTO {
 
+	@Getter
+	@Setter
+	@ApiModelProperty(required = true) 
+	private String id;
+	
 	@Getter
 	@Setter
 	@ApiModelProperty(required = true) 

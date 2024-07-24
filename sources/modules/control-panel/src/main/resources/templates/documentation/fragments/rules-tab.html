@@ -1,0 +1,280 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<style>
+</style>
+<div class="container">
+	<h5 th:text='#{documentation.tabs.generalIndicators}'>Indicadores
+		generales</h5>
+	<div th:if="${modeType == 'compare'}">
+
+		<div class="main-data">
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-check-circle font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.activeRules}'></span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.compare.newActive}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-times-circle font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.inactiveRules}'></span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.compare.newInactive}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-plus font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.rulesCount}'></span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.compare.newRules}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:unless="${modeType == 'compare'}">
+
+		<div class="main-data">
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-globe font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.domainCount}'></span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.domainCount}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-check-square font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.ruleCount}'></span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.rulesCount}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-check-circle font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.activeDomains}'></span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.totalDomainActive}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-times-circle font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.stoppedDomains}'></span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.totalDomainStopped}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-clock font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.newRules}'>0</span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.newRules}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
+				<div class="nav-link nav-toggle nav-hover">
+					<div class="dashboard-stat2">
+						<div class="display">
+							<div class="number minstyle">
+								<div class="icon">
+									<i class="la la-plus-circle font-hg" style="font-size:25px"></i>
+								</div>
+								<h3 class="font-blue-sharp">
+									<span th:text='${rules.newDomains}'>0</span>
+								</h3>
+								<span class="control-label" th:text='#{documentation.tabs.newDomain}'></span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="boxes-data">
+			<div class="panel panel-default ">
+				<div th:text='#{documentation.tabs.rulesUsers}' class="panel-heading">rulesByUser</div>
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${ #lists.isEmpty(rules.rulesByUser)}"
+					class="boxes-no-data">No
+					entries</div>
+				<div th:if="${ not #lists.isEmpty(rules.rulesByUser)}" class="boxes-data-info-box">
+					<table class="table table-bordered">
+						<tbody>
+							<tr th:each="p : ${rules.rulesByUser}" class="boxes-table-tr">
+								<td class='boxes-table-td' th:text="${p.identification}">Cell</td>
+								<td class='boxes-table-td' th:text="${p.count}">Cell</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+			</div>
+
+		</div>
+	</div>
+	<div>
+		<h5>Rules</h5>
+
+		<div class='each-main' th:id="'each-main-rules-' + ${rule.id}" th:each="rule :  ${rules.rulesItemInfo}">
+			<h6 th:text='${rule.identification}'></h6>
+			<div>
+				<div class='each-general-data'>
+					<h6 th:text='#{documentation.tabs.generalData}'></h6>
+					<div>
+						<form>
+							<div class="each-general-inputs">
+								<div>
+									<label th:text='#{documentation.tabs.owner}'></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${rule.owner}">
+
+									</div>
+								</div>
+								<div>
+									<label th:text='#{documentation.tabs.initDate}'></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${rule.createAt}">
+
+									</div>
+								</div>
+								<div>
+									<label th:text='#{documentation.tabs.modification}'></label>
+									<div>
+										<input type="text" readonly
+											class="formSelects formSelects selectpicker form-control accessLevel"
+											th:value="${rule.updatedAt}">
+
+									</div>
+								</div>
+								<div>
+									<label th:text='#{documentation.tabs.status}'></label>
+									<div>
+										<input type="text" readonly
+											th:value="#{${rule.status} ? documentation.tabs.active  : documentation.tabs.innactive}"
+											class="formSelects formSelects selectpicker form-control accessLevel">
+									</div>
+								</div>
+
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<div class='boxes-data'>
+				<div class="panel panel-default">
+					<div th:text='#{documentation.tabs.rules.numberUser}' class="panel-heading"></div>
+					<div th:text="#{documentation.tabs.noEntries}" th:if="${ #lists.isEmpty(rule.rulesTable)}"
+						class="boxes-no-data"></div>
+					<div th:if="${ not #lists.isEmpty(rule.rulesTable)}" class="boxes-data-info-box">
+						<table class="table table-bordered">
+							<tbody>
+								<tr th:each="p : ${rule.rulesTable}" class="boxes-table-tr">
+									<td class='boxes-table-td' th:text="${p.user}"></td>
+									<td class='boxes-table-td' th:text="${p.authorization}"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

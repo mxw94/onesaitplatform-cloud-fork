@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,12 +17,10 @@ package com.minsait.onesait.platform.controlpanel.controller.notebook;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import java.util.stream.Collectors;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +31,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.oauth2.provider.OAuth2Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -57,11 +54,13 @@ import com.minsait.onesait.platform.config.repository.NotebookUserAccessReposito
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.exceptions.NotebookServiceException;
 import com.minsait.onesait.platform.config.services.notebook.NotebookService;
-import com.minsait.onesait.platform.config.services.oauth.JWTService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @RequestMapping("/notebooks")
@@ -87,9 +86,6 @@ public class NotebookController {
 	@Autowired
 	private UserRepository userRepository;
 
-	@Autowired
-	private JWTService jwtService;
-
 	@Value("${onesaitplatform.analytics.notebook.platformAuth}")
 	private boolean platformAuth;
 
@@ -100,6 +96,9 @@ public class NotebookController {
 	private HttpSession httpSession;
 
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
+	private int MAX_USERS_COMBO_BOX;
 
 	@Transactional
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DATASCIENTIST')")
@@ -219,7 +218,7 @@ public class NotebookController {
 	@GetMapping(value = "/exportNotebook/{id}", produces = "text/html")
 	@ResponseBody
 	public ResponseEntity<byte[]> exportNotebook(@PathVariable("id") String id, Model uiModel) {
-		JSONObject nt = notebookService.exportNotebook(id, utils.getUserId());
+		final JSONObject nt = notebookService.exportNotebook(id, utils.getUserId());
 		final HttpHeaders headers = notebookService.exportHeaders(nt.get("name").toString());
 		return new ResponseEntity<>(nt.toString().getBytes(Charset.forName("UTF-8")), headers, HttpStatus.OK);
 	}
@@ -249,16 +248,31 @@ public class NotebookController {
 		if (!redirect.isPresent()) {
 			// CLEANING APP_ID FROM SESSION
 			httpSession.removeAttribute(APP_ID);
+			httpSession.removeAttribute(APP_WIZARD_ID);
 		} else {
 			final Object projectId = httpSession.getAttribute(APP_ID);
 			if (projectId != null) {
 				uiModel.addAttribute(APP_ID, projectId.toString());
 			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				uiModel.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+			}
 		}
 
 		return "notebooks/list";
 	}
+	
 
+	@GetMapping(value = "/metrics/{id}/{idzep}", produces = "text/html")
+    public String getMetrics(@PathVariable("id") String id, @PathVariable("idzep") String idzep, Model model) {
+        
+    	model.addAttribute("notebookId", id);
+    	model.addAttribute("internalId", idzep);
+    	
+        return "notebooks/metrics";
+    }
+	
 	@PostMapping("/public")
 	@ResponseBody
 	public String changePublic(@RequestParam("id") Notebook notebookId) {
@@ -272,15 +286,22 @@ public class NotebookController {
 
 	@GetMapping(value = "/share/{id}", produces = "text/html")
 	public String share(Model model, @PathVariable("id") Notebook notebook) {
-		String userId = utils.getUserId();
-		User user = userRepository.findByUserId(userId);
+		final String userId = utils.getUserId();
+		final User user = userRepository.findByUserId(userId);
 		if (notebook.getUser().getUserId().equals(userId) || utils.getRole().equals("ROLE_ADMINISTRATOR")) {
-			final List<User> users = userService.getDifferentUsersWithRole(user, Role.Type.ROLE_DATASCIENTIST);
-			users.remove(notebook.getUser());
-
+			 List<User> users;
+				if ((userService.getDifferentUsersWithRole(user, Role.Type.ROLE_DATASCIENTIST).size() - 1) < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {						
+						users = userService.getDifferentUsersWithRole(user, Role.Type.ROLE_DATASCIENTIST);
+						users.remove(notebook.getUser());
+						
+					} else {
+						users = new ArrayList<>();
+					}
+			model.addAttribute("users", users);
 			model.addAttribute("users", users);
 			model.addAttribute("int", notebookUserAccessRepository.findByNotebook(notebook));
 			model.addAttribute("notebookid", notebook.getId());
+			model.addAttribute("notebookUser", notebook.getUser().getUserId());
 
 			return "notebooks/share";
 		} else {
@@ -295,7 +316,7 @@ public class NotebookController {
 			@RequestParam String notebook, @RequestParam String user) {
 		ResponseEntity<NotebookUserAccess> response;
 		try {
-			NotebookUserAccess notebookUserAccess = notebookService.createUserAccess(notebook, user, accesstype);
+			final NotebookUserAccess notebookUserAccess = notebookService.createUserAccess(notebook, user, accesstype);
 			response = new ResponseEntity<>(notebookUserAccess, HttpStatus.CREATED);
 
 		} catch (final RuntimeException e) {
@@ -334,14 +355,16 @@ public class NotebookController {
 				username = utils.getUserId();
 				token = utils.getCurrentUserOauthToken();
 			} else {
-				OAuth2Authentication info = (OAuth2Authentication) jwtService.getAuthentication(platformbearer);
-				username = info.getUserAuthentication().getName();
-				token = platformbearer;
+				// TO-DO MIGRATE SB 3.X
+//				OAuth2Authentication info = (OAuth2Authentication) jwtService.getAuthentication(platformbearer);
+//				username = info.getUserAuthentication().getName();
+//				token = platformbearer;
+				return new ResponseEntity<>("Token error, message: NOT IMPLEMENTED ", HttpStatus.UNAUTHORIZED);
 			}
 			try {
 				return new ResponseEntity<>(notebookService.loginOrGetWSTokenByBearer(username, "Bearer " + token),
 						HttpStatus.OK);
-			} catch (Exception e) {
+			} catch (final Exception e) {
 				return new ResponseEntity<>("Token error, message: " + e.getMessage(), HttpStatus.UNAUTHORIZED);
 			}
 		}
@@ -398,14 +421,14 @@ public class NotebookController {
 			@CookieValue(value = "platformbearer", required = false) String platformbearer) {
 		try {
 			return new ResponseEntity<>(notebookService.notebookNameByIdZep(id, utils.getUserId()), HttpStatus.OK);
-		} catch (NotebookServiceException e) {
+		} catch (final NotebookServiceException e) {
 			switch (e.getError()) {
 			case PERMISSION_DENIED:
 				return new ResponseEntity<>(e.getMessage(), HttpStatus.UNAUTHORIZED);
 			default:
 				return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 			}
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
@@ -420,11 +443,11 @@ public class NotebookController {
 
 	@GetMapping(value = "/show/{id}")
 	public String showNotebook(Model Model, @PathVariable("id") String id) {
-		Notebook notebook = notebookService.getNotebook(id);
+		final Notebook notebook = notebookService.getNotebook(id);
 		if (notebook == null) {
 			return "error/403";
 		}
-		String idZep = notebook.getIdzep();
+		final String idZep = notebook.getIdzep();
 		return "redirect:/notebooks/app/#/notebook/" + idZep;
 	}
 

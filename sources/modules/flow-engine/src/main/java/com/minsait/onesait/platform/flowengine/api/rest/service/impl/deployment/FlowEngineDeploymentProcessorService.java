@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.flowengine.api.rest.service.impl.deployment
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -25,7 +25,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -36,6 +35,7 @@ import org.springframework.util.CollectionUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.Api.ApiCategories;
 import com.minsait.onesait.platform.config.model.Api.ApiStates;
@@ -45,17 +45,18 @@ import com.minsait.onesait.platform.config.model.Flow;
 import com.minsait.onesait.platform.config.model.FlowDomain;
 import com.minsait.onesait.platform.config.model.FlowNode;
 import com.minsait.onesait.platform.config.model.FlowNode.MessageType;
-import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
 import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
 import com.minsait.onesait.platform.config.services.apimanager.operation.OperationJson;
 import com.minsait.onesait.platform.config.services.apimanager.operation.QueryStringJson;
+import com.minsait.onesait.platform.config.services.exceptions.ApiManagerServiceException;
+import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.flow.FlowService;
 import com.minsait.onesait.platform.config.services.flowdomain.FlowDomainService;
 import com.minsait.onesait.platform.config.services.flownode.FlowNodeService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
-import com.minsait.onesait.platform.config.services.project.ProjectService;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.DeployRequestRecord;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.FlowEngineDeployerApis;
 import com.minsait.onesait.platform.flowengine.exception.FlowEngineDeployException;
@@ -86,10 +87,9 @@ public class FlowEngineDeploymentProcessorService {
 	@Autowired
 	private OntologyService ontologyService;
 	@Autowired
-	private ProjectService projectService;
-
-	@Autowired
 	private ProjectResourceAccessRepository projectResourceAccessRepository;
+	@Autowired
+	private OPResourceService resourceService;
 
 	private static final String REQUIRED = "REQUIRED";
 
@@ -101,75 +101,113 @@ public class FlowEngineDeploymentProcessorService {
 			deployRecords = mapper.readValue(json, new TypeReference<List<DeployRequestRecord>>() {
 			});
 			deployedAPisInfo = getDeployedApisInfo(deployRecords);
-			// before delete fetch project resources related to API
-			final Map<String, List<ProjectResourceAccess>> oldAccesses = fetchProjectAndAccessesToAPIs(
-					deployedAPisInfo.getDeployedApis());
 			processDeploymentRecords(deployRecords, deployedAPisInfo);
-			// Create APIs
-			final Map<String, String> newAPIsDeployed = createApis(deployedAPisInfo.getDeployedApis());
-			// Set new accesses
-			updateAccesses(oldAccesses, newAPIsDeployed);
-		} catch (final IOException | FlowEngineDeployException e) {
+			// manage all situation for an API to create, update and delete
+			manageAPIS(deployedAPisInfo);
+		} catch (final IOException | FlowEngineDeployException | ApiManagerServiceException
+				| OPResourceServiceException e) {
 			log.error("Unable to save deployment info from NodeRed into CDB. Cause = {}, message = {}", e.getCause(),
 					e.getMessage());
 			return new ResponseEntity<>(
 					"{\"error\":\"Unable to save deployment info from NodeRed into CDB.\",\"message\":\""
 							+ e.getMessage() + "\"}",
-							HttpStatus.INTERNAL_SERVER_ERROR);
+					HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 		return new ResponseEntity<>("OK", HttpStatus.OK);
 	}
 
-	private void updateAccesses(Map<String, List<ProjectResourceAccess>> oldAccesses,
-			Map<String, String> newAPIsDeployed) {
-		newAPIsDeployed.entrySet().forEach(e -> {
-			final String mapKey = e.getKey();
-			final String newId = e.getValue();
-			if (oldAccesses.get(mapKey) != null) {
-				final Api api = apiManagerService.getById(newId);
-				oldAccesses.get(mapKey).forEach(pra -> {
-					pra.setId(null);
-					pra.setResource(api);
-				});
-				final Set<Project> projectsInvolved = oldAccesses.get(mapKey).stream()
-						.map(ProjectResourceAccess::getProject).collect(Collectors.toSet());
-				projectsInvolved.forEach(p -> {
-					p.getProjectResourceAccesses().addAll(oldAccesses.get(mapKey).stream()
-							.filter(pra -> pra.getProject().getId().equals(p.getId())).collect(Collectors.toSet()));
-					projectService.updateProject(p);
-				});
+	private void manageAPIS(FlowEngineDeployerApis deployedAPisInfo) {
+		final Map<Api, List<OperationJson>> deployedApis = deployedAPisInfo.getDeployedApis();
+		deployedApis.entrySet().forEach(e -> {
+			final Api apiKey = e.getKey();
+			final List<OperationJson> operationsValue = e.getValue();
+			final List<Api> apiList = apiManagerService.getApisOfOwnerAndIdentification(
+					deployedAPisInfo.getDomain().getUser(), apiKey.getIdentification());
+			if (apiList == null) {
+				throw new FlowEngineDeployException(
+						"Error retaining API: There was a problem while attempting to retain the API. Domain: "
+								+ deployedAPisInfo.getDomain().getIdentification() + " , User id: "
+								+ apiKey.getUser().getUserId() + " , Identification : " + apiKey.getIdentification()
+								+ " , Type " + apiKey.getApiType() + apiKey.getIdentification());
+			}
+			switch (apiList.size()) {
+			case 0:
+				final ObjectMapper mapper = new ObjectMapper();
+				try {
+					apiManagerService.createApi(apiKey, mapper.writeValueAsString(operationsValue), "");
+				} catch (JsonProcessingException e1) {
+					throw new FlowEngineDeployException(
+							"Error creating API: There was a problem while attempting to create the API. Domain: "
+									+ deployedAPisInfo.getDomain().getIdentification() + " , User id: "
+									+ apiKey.getUser().getUserId() + " , Identification : " + apiKey.getIdentification()
+									+ " , Type " + apiKey.getApiType());
+
+				}
+				break;
+			case 1:
+				// Manage all the situation for an API, to create, update or delete
+				// ApiQueryParameters and ApiOperations
+				try {
+					updateAPIDeployed(e, apiList.get(0));
+				} catch (JsonProcessingException e1) {
+					throw new FlowEngineDeployException(
+							"Error creating API: There was a problem while attempting to update the API. Domain: "
+									+ deployedAPisInfo.getDomain().getIdentification() + " , User id: "
+									+ apiList.get(0).getUser().getUserId() + " , Identification : "
+									+ apiList.get(0).getIdentification() + " , Type " + apiList.get(0).getApiType());
+				}
+				break;
+			default:
+				throw new FlowEngineDeployException(
+						"Error updating API: Multiple APIs with the same identification for the specified user in the domain found.  Domain: "
+								+ deployedAPisInfo.getDomain().getIdentification() + " , User id: "
+								+ apiKey.getUser().getUserId() + " , Identification : " + apiKey.getIdentification()
+								+ " , Type " + apiKey.getApiType());
 			}
 		});
-
+		// Look for any API that is contend in BBDD but not in our deployed list and
+		// delete it and all his relations
+		handleUnmatchedApis(deployedAPisInfo);
 	}
 
-	private Map<String, List<ProjectResourceAccess>> fetchProjectAndAccessesToAPIs(
-			Map<Api, List<OperationJson>> deployedAPisInfo) {
-		final Map<String, List<ProjectResourceAccess>> accesses = new HashMap<>();
-		deployedAPisInfo.entrySet().forEach(e -> {
-			final Api api = apiManagerService.getApiByIdentificationVersionOrId(e.getKey().getIdentification(),
-					String.valueOf(e.getKey().getNumversion()));
-			if (api != null) {
-				final List<ProjectResourceAccess> relations = projectResourceAccessRepository.findByResource(api);
-				if (!CollectionUtils.isEmpty(relations)) {
-					accesses.put(api.getIdentification() + api.getNumversion(), relations);
-					final Set<Project> projectsAffected = relations.stream().map(ProjectResourceAccess::getProject)
-							.collect(Collectors.toSet());
-					final Iterator<Project> it = projectsAffected.iterator();
-					while (it.hasNext()) {
-						final Project p = it.next();
-						final Set<ProjectResourceAccess> filtered = p.getProjectResourceAccesses().stream()
-								.filter(pra -> !pra.getResource().getId().equals(api.getId()))
-								.collect(Collectors.toSet());
-						p.getProjectResourceAccesses().clear();
-						p.getProjectResourceAccesses().addAll(filtered);
-						projectService.updateProject(p);
-					}
-				}
-			}
+	private void updateAPIDeployed(Entry<Api, List<OperationJson>> deployEntry, Api api)
+			throws JsonProcessingException {
+		if (!api.getApiType().equals(ApiType.NODE_RED)) {
+			throw new FlowEngineDeployException(
+					"Error updating API: The API found in the database is not NODE_RED type." + "Identification : "
+							+ api.getIdentification() + " , Type " + api.getApiType());
+		}
+		final ObjectMapper mapper = new ObjectMapper();
+		apiManagerService.updateApi(api, null, mapper.writeValueAsString(deployEntry.getValue()), null);
+	}
 
+	private void handleUnmatchedApis(FlowEngineDeployerApis deployedAPisInfo) {
+		List<Api> allApisInDatabase = apiManagerService.getApisOfOwner(deployedAPisInfo.getDomain().getUser());
+		allApisInDatabase.forEach(existingApi -> {
+			if (existingApi.getApiType() == ApiType.NODE_RED
+					&& !deployedAPisInfo.getDeployedApis().containsKey(existingApi)) {
+				// before delete the API, update project resources related to API
+				try {
+					updateProjectAndAccessesOfExistingAPI(existingApi);
+				} catch (GenericOPException e) {
+					throw new FlowEngineDeployException(
+							"Error updating API: The API found in the database is not NODE_RED type. Domain: "
+									+ deployedAPisInfo.getDomain().getIdentification() + " , Identification : "
+									+ existingApi.getIdentification() + " , Type " + existingApi.getApiType());
+				}
+				apiManagerService.removeAPI(existingApi.getId());
+			}
 		});
-		return accesses;
+	}
+
+	private void updateProjectAndAccessesOfExistingAPI(Api existingAPI) throws GenericOPException {
+		final List<ProjectResourceAccess> relations = projectResourceAccessRepository.findByResource(existingAPI);
+		if (!CollectionUtils.isEmpty(relations)) {
+			for (ProjectResourceAccess relation : relations) {
+				resourceService.removeAuthorization(relation.getId(), relation.getProject().getId(),
+						relation.getProject().getUser().getUserId());
+			}
+		}
 	}
 
 	private FlowEngineDeployerApis getDeployedApisInfo(List<DeployRequestRecord> deployRecords) {
@@ -180,6 +218,7 @@ public class FlowEngineDeploymentProcessorService {
 		final String proxyUrl = resourcesService.getUrl(Module.FLOWENGINE, ServiceUrl.ADVICE);
 		final Map<String, ApiStates> apisPrevStates = new HashMap<>();
 		final Map<String, Integer> apiVersionDup = new HashMap<>();
+		final Set<String> apiRestNames = new HashSet<>();
 
 		for (final DeployRequestRecord record : deployRecords) {
 			if (record.getDomain() != null) {
@@ -201,6 +240,21 @@ public class FlowEngineDeploymentProcessorService {
 
 				}
 				apiVersionDup.put(record.getName(), version);
+
+				// Check for duplicate names
+				if (!apiRestNames.add(record.getName())) {
+					throw new FlowEngineDeployException("Duplicate API name: " + record.getName());
+				}
+				// Check if API with the same name already exists in the database
+				List<Api> existingApis = apiManagerService
+						.getApisOfOwnerAndIdentification(deployedApisInfo.getDomain().getUser(), record.getName());
+				for (Api existingApi : existingApis) {
+					if (!existingApi.getApiType().equals(ApiType.NODE_RED)) {
+						throw new FlowEngineDeployException(
+								"API with name: " + record.getName() + " already exists in the database.");
+					}
+				}
+
 				final Api apiRest = new Api();
 
 				// Fill the API
@@ -253,7 +307,7 @@ public class FlowEngineDeploymentProcessorService {
 				} else {
 					if (log.isDebugEnabled()) {
 						log.debug("Deployment record = {}", record.toString());
-					}					
+					}
 					processSingleDeployRecor(record, deployedAPisInfo);
 				}
 			}
@@ -395,22 +449,9 @@ public class FlowEngineDeploymentProcessorService {
 			nodeService.createFlowNode(node, flow);
 		} catch (final Exception e) {
 			final String msg = "Notification node '" + node.getIdentification()
-			+ "' has an invalid Ontology selected: '" + node.getOntology() + "'.";
+					+ "' has an invalid Ontology selected: '" + node.getOntology() + "'.";
 			log.error(msg);
 			throw new FlowEngineDeployException(msg);
 		}
 	}
-
-	private Map<String, String> createApis(Map<Api, List<OperationJson>> deployedApis) throws JsonProcessingException {
-		final Map<String, String> newAPIsIds = new HashMap<>();
-		final ObjectMapper mapper = new ObjectMapper();
-		for (final Map.Entry<Api, List<OperationJson>> entry : deployedApis.entrySet()) {
-			final Api api = entry.getKey();
-			final String newId = apiManagerService.createApi(api, mapper.writeValueAsString(entry.getValue()), "");
-			newAPIsIds.put(api.getIdentification() + api.getNumversion(), newId);
-
-		}
-		return newAPIsIds;
-	}
-
 }

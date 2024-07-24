@@ -43,14 +43,14 @@
     	<div class="page-wrapper">
     
     		<!-- BEGIN HEADER INCLUDE -->
-    		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+    		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
     		<!-- END HEADER -->
     
     		<!-- HEADER AND CONTENT DIVIDER -->
     		<div class="clearfix"></div>
     
     		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-    		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+    		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
     		<!-- END SIDEBAR -->
     
     		<!-- BEGIN CONTENT -->
@@ -127,7 +127,7 @@
                                 </a>
                             </div>
                             <div id="tab-users" class="option">
-                                <a href="#tab_2" data-toggle="tab" th:classappend="${projectObj?.id} == null ? disabled : ''" aria-expanded="true">
+                                <a href="#tab_2" data-toggle="tab" th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:classappend="${projectObj?.id} == null ? disabled : ''" aria-expanded="true">
                                     <span class="" th:text="#{project.users}">USERS </span>
                                 </a>
                             </div>
@@ -145,21 +145,27 @@
 	                            </div>
                           		<th:block th:each="type :${resourceTypes}">
 	                            	<div th:id="'div_' + ${type}">
-	                            		<input  th:id="'checkbox_' + ${type}" class="no-remove checkbox-filter" type="checkbox" onclick="ProjectCreateController.filterTable(($(this).attr('id')).split('_')[1])" th:disabled="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')"/>
+	                            		<input  th:id="'checkbox_' + ${type}" class="no-remove checkbox-filter" type="checkbox" onclick="ProjectCreateController.filterTable(($(this).attr('id')).split('_')[1])" th:disabled="((${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')) OR (${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')"/>
 										
 										<label th:if="${#strings.toUpperCase(type)} == 'ONTOLOGY'" class="control-label margin-left-5 small" th:text="${#strings.toUpperCase('__#{gen.ontology}__')}">Type</label>
 										<label th:if="${#strings.toUpperCase(type)} == 'ONTOLOGYVIRTUALDATASOURCE'" class="control-label margin-left-5 small" th:text="${#strings.toUpperCase('__#{datasource.breadcrumb.list}__')}">Type</label>
-										<label th:if="${#strings.toUpperCase(type)} != 'ONTOLOGY' AND ${#strings.toUpperCase(type)} != 'ONTOLOGYVIRTUALDATASOURCE' AND ${#strings.toUpperCase(type)} != 'NOTEBOOK' AND ${#strings.toUpperCase(type)} != 'DATAFLOW'"class="control-label margin-left-5 small" th:text="${type}">Type</label>
+										<label th:if="${#strings.toUpperCase(type)} != 'ONTOLOGY' AND ${#strings.toUpperCase(type)} != 'ONTOLOGYVIRTUALDATASOURCE' AND ${#strings.toUpperCase(type)} != 'NOTEBOOK' AND ${#strings.toUpperCase(type)} != 'DATAFLOW' AND ${#strings.toUpperCase(type)} != 'VIRTUALBUCKET'"class="control-label margin-left-5 small" th:text="${type}">Type</label>
 										
-										<label th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')" class="control-label-disabled margin-left-5 small" th:text="${type}">Type</label>
-										<label th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="control-label margin-left-5 small" th:text="${type}">Type</label>
+										<label th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.toUpperCase(type)} != 'VIRTUALBUCKET') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')" class="control-label-disabled margin-left-5 small" th:text="${type}">Type</label>
+										<label th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.toUpperCase(type)} != 'VIRTUALBUCKET') AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="control-label margin-left-5 small" th:text="${type}">Type</label>
+
+										<label th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')" class="control-label-disabled margin-left-5 small" th:text="${type}">Type</label>
+										<label th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="control-label margin-left-5 small" th:text="${type}">Type</label>
 
 										<span th:if="${#strings.toUpperCase(type)} == 'DATAFLOW' AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" th:id="'new_' + ${type}" class='pull-right badge badge-primary-action text-light' th:attr="onclick='javascript:navigateUrl(\'' + @{|/${urlsMap.get(#strings.toUpperCase(type))}/${(#strings.toUpperCase(type) == 'BINARYFILE' || #strings.toUpperCase(type) == 'DATAFLOW' || #strings.toUpperCase(type) == 'NOTEBOOK') ? 'list/true' : 'create'}|} + '\');'" th:title="#{project.resources.tooltip}">+</span>
 										<span th:if="${#strings.toUpperCase(type)} == 'NOTEBOOK' AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" th:id="'new_' + ${type}" class='pull-right badge badge-primary-action text-light' th:attr="onclick='javascript:navigateUrl(\'' + @{|/${urlsMap.get(#strings.toUpperCase(type))}/${(#strings.toUpperCase(type) == 'BINARYFILE' || #strings.toUpperCase(type) == 'DATAFLOW' || #strings.toUpperCase(type) == 'NOTEBOOK') ? 'list/true' : 'create'}|} + '\');'" th:title="#{project.resources.tooltip}">+</span>
 										
+										<span th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:id="'new_' + ${type}" class='pull-right badge badge-default text-light' th:title="#{project.resources.tooltip}">+</span>
 										<span th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')" th:id="'new_' + ${type}" class='pull-right badge badge-default text-light' th:title="#{project.resources.tooltip}">+</span>
-										<span th:if="${#strings.toUpperCase(type)} != 'NOTEBOOK' AND ${#strings.toUpperCase(type)} != 'DATAFLOW'" th:id="'new_' + ${type}" class='pull-right badge badge-primary-action text-light' th:attr="onclick='javascript:navigateUrl(\'' + @{|/${urlsMap.get(#strings.toUpperCase(type))}/${(#strings.toUpperCase(type) == 'BINARYFILE' || #strings.toUpperCase(type) == 'DATAFLOW' || #strings.toUpperCase(type) == 'NOTEBOOK') ? 'list/true' : 'create'}|} + '\');'" th:title="#{project.resources.tooltip}">+</span>
+										<span th:if="${#strings.toUpperCase(type)} != 'NOTEBOOK' AND ${#strings.toUpperCase(type)} != 'DATAFLOW' AND ${#strings.toUpperCase(type)} != 'VIRTUALBUCKET'" th:id="'new_' + ${type}" class='pull-right badge badge-primary-action text-light' th:attr="onclick='javascript:navigateUrl(\'' + @{|/${urlsMap.get(#strings.toUpperCase(type))}/${(#strings.toUpperCase(type) == 'BINARYFILE' || #strings.toUpperCase(type) == 'DATAFLOW' || #strings.toUpperCase(type) == 'NOTEBOOK') ? 'list/true' : 'create'}|} + '\');'" th:title="#{project.resources.tooltip}">+</span>
+										<span th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:id="'new_' + ${type}" class='pull-right badge badge-primary-action text-light' th:attr="onclick='javascript:navigateUrl(\'' + @{|/${urlsMap.get(#strings.toUpperCase(type))}/${(#strings.toUpperCase(type) == 'BINARYFILE' || #strings.toUpperCase(type) == 'DATAFLOW' || #strings.toUpperCase(type) == 'NOTEBOOK') ? 'list/true' : 'create'}|} + '\');'" th:title="#{project.resources.tooltip}">+</span>
 										
+										<span th:id="'count_' + ${type}" class='pull-right badge badge-default' th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"></span>
 										<span th:id="'count_' + ${type}" class='pull-right badge badge-default' th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')"></span>
 										<span th:id="'count_' + ${type}" class='pull-right badge badge-info' th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')"></span>
 										
@@ -191,7 +197,6 @@
                                             <span th:text="#{gen.denotesRequired}" class="denotesRequired">* Denotes Required Field</span>
                                         </div>
                                     </div>
-                                    <div class="col-md-8 col-sm-6">
 									<div class="col-md-8 col-sm-6 col-xs-6" style="position: absolute; overflow: hidden; max-width: 750px; right: -300px; padding-top: 12px; ">
 										<div class="form-group" ><!-- IMAGE -->
 											<label id="imageText" class="control-label" th:text="#{dashboards.image}">Image</label>
@@ -206,7 +211,6 @@
 												<img id="showedImgPreview" class="img-responsive thumbnail" th:src="@{/img/DASHBOARD.png}" style="max-height: 135px;  margin-top: 10px;"/>
 											</div>															
 										</div>
-									</div>
 									</div>
                                     <div class="row main">
                                         <div class="col-md-5 col-sm-6 col-xs-12">
@@ -241,7 +245,7 @@
                             </div>
     					
     						<div class="tab-pane fade in" id="tab_2">
-    							<div th:include="project/fragments/users-tab" id="users-tab-fragment"></div>
+    							<div th:insert="project/fragments/users-tab" id="users-tab-fragment"></div>
     						</div>
                             
     						<div class="tab-pane fade in" id="tab_3">
@@ -266,18 +270,18 @@
 										<span id="accessfilter" class="hide" style="display:inline-block" > </span>
 										<span class="separator"></span>
 										<div class="pull-right btn-group " id="divcreate" style="margin-left:30px;">
-											<button type="button" class="btn btn-primary button-plus-create" th:title="#{project.resources.add}" onclick="$('#resources-modal').modal('show');" ><a><i class="icon-new" style="color:white;"></i></a></button>
+											<button type="button" class="btn btn-primary btn-primary-save" th:title="#{project.wizard.resources.assign}" onclick="$('#resources-modal').modal('show');" ><span th:text="#{project.wizard.resources.assign}"> Assign</span></button>
 											<button type="button" class="btn btn-primary btn-primary-delete margin-left-5" style="min-width: 34px!important;" th:attr="onclick='ProjectCreateController.removeAllAuthorizationsConfirm(\''+${projectObj.id}+'\');'" ><a><i class="icon-delete" style="color:white;"></i></a></button>
 										</div>		
 									</div>	
-                                </div>
-    							<div class="row main" th:include="project/fragments/resources-tab" id="resources-tab-fragment"></div>
-    							<div id="resources-modal-fragment" th:include="project/fragments/resources-modal"></div>
-    							<div id="associated-modal-fragment" th:include="project/fragments/elements-associated-modal"></div>
+								</div>
+    							<div class="row main" th:insert="~{project/fragments/resources-tab}" id="resources-tab-fragment"></div>
+    							<div id="resources-modal-fragment" th:insert="~{project/fragments/resources-modal}"></div>
+    							<div id="associated-modal-fragment" th:insert="~{project/fragments/elements-associated-modal}"></div>
     						</div>
                             
     						<div class="tab-pane fade in" id="tab_4">
-    							<div th:include="project/fragments/webprojects-tab" id="webprojects-tab-fragment"></div>
+    							<div th:insert="~{project/fragments/webprojects-tab}" id="webprojects-tab-fragment"></div>
     						</div>
     					</div>
     				</div>
@@ -290,7 +294,7 @@
     	<!-- END MAIN PAGE WRAPPER -->
     
     	<!-- FOOTER INCLUDE -->
-    	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>
+    	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
     		
     	<style>
         	.modal-xl {
@@ -381,6 +385,40 @@
                 showConfirmDeleteDialog(id);    
             } 
             
+      function addListenerToUsersSearch(){
+		$('#users').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsers(event.target.value);
+			}
+		})
+		
+	}
+	
+	function searchUsers(value) {
+			    var apiFilterURL = '/controlpanel/users/custom/filter/username';
+			    $.ajax({
+			        url: apiFilterURL,
+			        type: 'POST',
+			        data: {
+			            type: "APP",
+			            id: "",
+			            filter: value,
+			            userId:  ""
+			        },
+			        dataType: 'json',
+			        success: function(r) {
+		            $('#users').empty();
+		            $.each(r, function(index, u) {
+		                $('#users').append(`<option value="${u.userId}">${u.fullName}(${u.userId})</option>`);
+		            });
+		            $('#users').selectpicker('refresh');
+		            addListenerToUsersSearch();
+		        },
+			        error: function(jqXHR, textStatus, errorThrown) {
+			            console.error('Error:', textStatus, errorThrown);
+			        }
+			    });
+			}	
             
             function manageImg(){
 				$('#imageShow').css('display','none');
@@ -425,7 +463,8 @@
 				}
 			}
 	
-            
+
+	
             var showConfirmDeleteDialog = function(id){ 
         
                 //i18 labels

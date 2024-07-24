@@ -46,14 +46,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -68,7 +68,7 @@
 						<div class="col-md-3 col-sm-4 col-xs-12">														
 							<div class="input-icon">
 								 
-									<i class="icon-search font-grey-mint"></i>									 														
+									<i class="icon-search font-grey-mint"></i>
 								<input id="file-name" th:placeholder="#{gen.name}"  name="name" class="form-control" type="text" maxlength="50" value=""/>
 							</div>
 						</div>
@@ -147,10 +147,11 @@
 									      <div class="form-group">
 									      	<form id="form_new" method="post" th:action="@{/files/gcp}+ '?' + ${_csrf.parameterName} + '=' + ${_csrf.token}" enctype="multipart/form-data">
 										      <!-- VERSIONING -->
-											  <th:block th:include="versioning/fragments/form-commit"></th:block>
+											  <th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 										      <input class="form-group button_text hide" id="buttonLoadFile" type="file" accept="*" name="file"  />
 										  	  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 										  	  <input type="hidden" th:if="${appId}" name="appID" th:value="${appId}" />
+										  	  <input type="hidden" th:if="${appWizardId}" name="appWizardID" th:value="${appWizardId}" />
 										      <div class="form-group">
 										      <input class="form-control no-remove" type="text" name="metadata" id="metadata" th:placeholder="#{binaryfiles.metadata}"/>
 										 	  <br/>  
@@ -224,8 +225,9 @@
 											<input type="hidden" id="authFileId"/>
 												<div class="col-md-4 col-sm-6 col-xs-12">
 												<!-- USER SELECTION -->
-													<div class="form-group">
+													<div class="form-group pop-up">
 														<label class="control-label" th:text="#{binaryfiles.user}">User</label>
+														<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="div.pop-up" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>	
 														<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 															<option value="" th:text="#{binaryfiles.userselect}"> Select User...</option>
 															<option th:each="user :${users}"  th:if="${user.active}" th:value="${user.userId}" th:text="${user.fullName}  +' ('+ ${user.userId} +')'" ></option>														
@@ -461,7 +463,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>
@@ -494,7 +496,13 @@
 	function navigateUrl(url){  window.location.href = url;	}
 	function navigateWindow(url){ window.open(url,'_blank');	}
 	
-	
+	var users = [[${users}]];
+	 
+	$(window).on("load",function(){  
+		if(users.length == 0){
+		addListenerToUsersSearch();	
+		}
+	});
 	// MAIN WHEN READY
 	$( document ).ready(function() {
 		//var currentMode = $('#repositories').text();
@@ -524,7 +532,7 @@
 
 		// SEARCH FORM
 		$('#search_file').on('click',function(){
-			$('#files').DataTable().column(0).search( $('#file-name').val()).draw();
+			$('#files').DataTable().column(1).search( $('#file-name').val()).draw();
 		});
 		
 		
@@ -608,14 +616,40 @@
 		if ([[${appId}]]!=null){
 			$('#newFile').modal('show');
 		}
+		if ([[${appWizardId}]]!=null){
+			$('#newFile').modal('show');
+		}
 		
 		$('.close').on('click', function(){
 			if ([[${appId}]]!=null){
 				navigateUrl([[@{'/projects/update/'} + ${appId}]])
 			}
+			if ([[${appWizardId}]]!=null){
+				navigateUrl([[@{'/projects/createwizard/'} ]])
+			}
 		})
 	});
 	
+	function addListenerToUsersSearch(){
+		$('#users').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsers(event.target.value);
+			}
+		})
+		
+	}
+	
+	function searchUsers(value){
+		var apiUsersURL = [[@{/api/users/username/like/}]]
+		fetch(apiUsersURL+value)
+		.then(r => r.json())
+		.then(r =>{
+			$('#users').empty();
+			$('#users').append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
+			$('#users').selectpicker('refresh')
+			addListenerToUsersSearch()
+		})
+	}
 	</script>
 	
 </body>

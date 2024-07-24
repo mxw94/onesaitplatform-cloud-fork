@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -15,10 +15,6 @@
 package com.minsait.onesait.platform.controlpanel.controller.gadgettemplate;
 
 import java.util.List;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -50,6 +46,9 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @RequestMapping("/gadgettemplates")
@@ -93,6 +92,8 @@ public class GadgetTemplateController {
 	private static final String REDIRECT_EDIT = "redirect:/gadgettemplates/update/";
 	private static final String APP_ID = "appId";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 	private static final String APP_USER_ACCESS = "app_user_access";
 
 	@RequestMapping(method = RequestMethod.POST, value = "getNamesForAutocomplete")
@@ -115,7 +116,10 @@ public class GadgetTemplateController {
 		if (projectId!=null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
-		
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 		return "gadgettemplates/create";
 
 	}
@@ -141,7 +145,7 @@ public class GadgetTemplateController {
 			model.addAttribute(CATEGORIES, categoryService.getCategoriesByTypeAndGeneralType(Category.Type.GADGET));
 			return "gadgettemplates/create";
 		}
-		gadgetTemplate.setUser(this.userService.getUser(this.utils.getUserId()));
+		gadgetTemplate.setUser(this.utils.getUserId());
 		try {
 			this.gadgetTemplateService.createGadgetTemplate(gadgetTemplate);
 		} catch (GadgetTemplateServiceException e) {
@@ -159,6 +163,14 @@ public class GadgetTemplateController {
 			httpSession.setAttribute("resourceIdentificationAdded", gadgetTemplate.getIdentification());
 			httpSession.removeAttribute(APP_ID);
 			return REDIRECT_PROJECT_SHOW + projectId.toString();
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.GADGETTEMPLATE.toString());
+			httpSession.setAttribute("resourceIdentificationAdded", gadgetTemplate.getIdentification());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
+			return REDIRECT_PROJECT_WIZARD;
 		}
 
 		return REDIRECT_GADGET_TEMP_LIST;

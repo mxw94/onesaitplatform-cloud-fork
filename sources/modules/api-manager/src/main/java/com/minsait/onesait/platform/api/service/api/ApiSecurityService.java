@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -68,10 +68,6 @@ public class ApiSecurityService {
 
 	public boolean isAdmin(final User user) {
 		return user.isAdmin();
-	}
-
-	public boolean isCol(final User user) {
-		return (Role.Type.ROLE_OPERATIONS.name().equalsIgnoreCase(user.getRole().getId()));
 	}
 
 	public boolean isUser(final User user) {
@@ -225,12 +221,13 @@ public class ApiSecurityService {
 				}
 				detailsService.loadUserByUsername(auth.getName());
 //				SecurityContextHolder.getContext().setAuthentication(auth);
-				
-				// To avoid concurrency problem where getUser returns null: https://docs.spring.io/spring-security/site/docs/5.2.11.RELEASE/reference/html/overall-architecture.html#:~:text=concurrent%20requests%20in%20a%20single%20session
+
+				// To avoid concurrency problem where getUser returns null:
+				// https://docs.spring.io/spring-security/site/docs/5.2.11.RELEASE/reference/html/overall-architecture.html#:~:text=concurrent%20requests%20in%20a%20single%20session
 				SecurityContext context = SecurityContextHolder.createEmptyContext();
 				context.setAuthentication(auth);
 				SecurityContextHolder.setContext(context);
-				
+
 				return (userService.getUser(auth.getName()));
 			}
 			return null;

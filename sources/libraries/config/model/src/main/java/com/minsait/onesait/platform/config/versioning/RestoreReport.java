@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -43,4 +43,6 @@ public class RestoreReport {
 	private Map<String, Set<String>> excludeResources = new HashMap<>();
 	private Map<String, Set<String>> includeResources = new HashMap<>();
 	private Set<String> usersToBeRemoved = new HashSet<>();
+	private String verticalSchema;
+	private String tenantName;
 }

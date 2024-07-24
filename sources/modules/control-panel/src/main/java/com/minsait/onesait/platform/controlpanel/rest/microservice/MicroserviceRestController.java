@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -35,6 +35,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.services.exceptions.MicroserviceException;
 import com.minsait.onesait.platform.config.services.microservice.MicroserviceService;
@@ -56,10 +57,10 @@ import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("api/microservices")
-@Tag(name = "Microservices")
+@Tag(name = "Microservices Management")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
-	@ApiResponse(responseCode = "500", description = "Internal server error"),
-	@ApiResponse(responseCode = "403", description = "Forbidden") })
+		@ApiResponse(responseCode = "500", description = "Internal server error"),
+		@ApiResponse(responseCode = "403", description = "Forbidden") })
 @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 @Slf4j
 public class MicroserviceRestController {
@@ -106,13 +107,15 @@ public class MicroserviceRestController {
 		if (!utils.isAdministrator() && !utils.getUserId().equals(m.getUser().getUserId())) {
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 		}
-		
-		MicroserviceDTO mDTO= MicroserviceDTO.builder().id(m.getId()).name(m.getJobName()).owner(m.getUser().getUserId()).contextPath(m.getContextPath()).template(m.getTemplateType()).port(m.getPort()).build();
-		
+
+		final MicroserviceDTO mDTO = MicroserviceDTO.builder().id(m.getId()).name(m.getJobName())
+				.owner(m.getUser().getUserId()).contextPath(m.getContextPath()).template(m.getTemplateType())
+				.port(m.getPort()).build();
+
 		return ResponseEntity.ok().body(mDTO);
 
 	}
-	
+
 	@Operation(summary = "Update a Microservice")
 	@PutMapping
 	public ResponseEntity<String> update(
@@ -147,7 +150,7 @@ public class MicroserviceRestController {
 
 	@Operation(summary = "Jenkins parameters for microservice build")
 	@GetMapping("{name}/build/parameters")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=JenkinsParameter[].class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = JenkinsParameter[].class)), responseCode = "200", description = "OK"))
 	public ResponseEntity<List<JenkinsParameter>> parameters(
 			@Parameter(description = "Microservice name") @PathVariable("name") String name) {
 		final Microservice ms = microserviceService.getByIdentification(name);
@@ -258,6 +261,36 @@ public class MicroserviceRestController {
 		}
 		microserviceBusinessService.deleteMicroservice(ms);
 		return new ResponseEntity<>(HttpStatus.OK);
+	}
+
+	@Operation(summary = "Create or update global microservice configuration")
+	@PostMapping("/configuration")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	public ResponseEntity<String> configuration(
+			@RequestBody(required = true) MicroserviceGlobalConfiguration configuration) {
+		microserviceBusinessService.updateGlobalConfiguration(configuration);
+		return ResponseEntity.ok().build();
+	}
+
+	@Operation(summary = "Get global microservice configuration")
+	@GetMapping("/configuration")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	public ResponseEntity<MicroserviceGlobalConfiguration> configuration() {
+		final MicroserviceGlobalConfiguration config = microserviceBusinessService.getGlobalConfiguration();
+		if (config == null) {
+			return ResponseEntity.notFound().build();
+		} else {
+			return ResponseEntity.ok(config);
+		}
+	}
+
+	@Operation(summary = "Delete global microservice configuration")
+	@DeleteMapping("/configuration")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	public ResponseEntity<MicroserviceGlobalConfiguration> deleteConfiguration() {
+		microserviceBusinessService.deleteGlobalConfiguration();
+		return ResponseEntity.ok().build();
+
 	}
 
 }

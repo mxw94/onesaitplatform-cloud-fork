@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -109,7 +109,7 @@ public class GraphLineageUtil {
 	private static final String API_STR = "api";
 	private static final String DIGITALCLIENT_STR = "digitalclient";
 	private static final String DIGITALCLIENT_JSON = "Digital Client";
-	private static final String ONTOLOGY_JSON = "Ontology";
+	private static final String ONTOLOGY_JSON = ONTOLOGY_STR;
 	private static final String DASHBOARD_STR = "dashboard";
 	private static final String DATASOURCE_JSON = "Datasource";
 	private static final String DATASOURCE_STR = "datasource";
@@ -123,6 +123,30 @@ public class GraphLineageUtil {
 	private static final String FLOWENGINE_STR = "flow";
 	private static final String FLOW_JSON = "Flow";
 	private static final String FLOW_TAB_JSON = "Flow Tab";
+	private static final String CONFIGURATION = "configuration";
+	private static final String STAGES = "stages";
+	private static final String PIPELINE_CONF = "pipelineConfig";
+	private static final String LIBRARY = "library";
+	private static final String INSTANCE_NAME = "instanceName";
+	private static final String ONESAITPLATFORM_STREAMSETS = "onesaitplatform-streamsets";
+	private static final String DESTINATION = "OnesaitPlatformDestination";
+	private static final String ORIGIN = "OnesaitPlatformOrigin";
+	private static final String LOOKUP = "OnesaitPlatformLookup";
+	private static final String TYPE = "type";
+	private static final String ID = "id";
+	private static final String LABEL = "label";
+	private static final String QUERY_STATIC = "onesaitplatform-query-static";
+	private static final String Z = "z";
+	private static final String STAGE_ONTOLOGY = "stageDConfig.ontology";
+	private static final String INSERT = "onesaitplatform-insert";
+	private static final String NOTIFICATION_ENDPOINT = "onesaitplatform-notification-endpoint";
+	private static final String OUTPUT_LANES = "outputLanes";
+	private static final String INPUT_LANES = "inputLanes";
+	private static final String STAGE_DEVICE = "stageDConfig.device";
+	private static final String CONSTANTS = "constants";
+	private static final String KEY = "key";
+	private static final String VALUE = "value";
+	private static final String NAME = "name";
 
 	private ObjectMapper mapper = new ObjectMapper();
 
@@ -504,21 +528,22 @@ public class GraphLineageUtil {
 						response.getBody());
 				return arrayLinks;
 			}
-			JsonNode stages = mapper.readTree(response.getBody()).get("pipelineConfig").get("stages");
+			JsonNode pipelineConfig = mapper.readTree(response.getBody()).get(PIPELINE_CONF);
+			JsonNode stages = pipelineConfig.get(STAGES);
 
 			if (stages.isArray()) {
 				for (JsonNode stage : stages) {
-					if (stage.get("library").asText().equals("onesaitplatform-streamsets")) {
-						if (stage.get("instanceName").asText().contains("OnesaitPlatformDestination")) {
+					if (stage.get(LIBRARY).asText().equals(ONESAITPLATFORM_STREAMSETS)) {
+						if (stage.get(INSTANCE_NAME).asText().contains(DESTINATION)) {
 							opNodesDestiny.add(stage);
-						} else if (stage.get("instanceName").asText().contains("OnesaitPlatformOrigin")
-								|| stage.get("instanceName").asText().contains("OnesaitPlatformLookup")) {
+						} else if (stage.get(INSTANCE_NAME).asText().contains(ORIGIN)
+								|| stage.get(INSTANCE_NAME).asText().contains(LOOKUP)) {
 							opNodesOrigin.add(stage);
 						}
 					}
 				}
 				populateArrayListForDataflowNodes(opNodesDestiny, opNodesOrigin, arrayLinks, pipeline, user, null,
-						stages);
+						pipelineConfig);
 			}
 
 			arrayLinks.addAll(getExternalRelations(pipeline, user));
@@ -546,20 +571,21 @@ public class GraphLineageUtil {
 							pipeline.getIdentification(), response.getBody());
 					return arrayLinks;
 				}
-				JsonNode stages = mapper.readTree(response.getBody()).get("pipelineConfig").get("stages");
+				JsonNode pipelineConfig = mapper.readTree(response.getBody()).get(PIPELINE_CONF);
+				JsonNode stages = pipelineConfig.get(STAGES);
 				if (stages.isArray()) {
 					for (JsonNode stage : stages) {
-						if (stage.get("library").asText().equals("onesaitplatform-streamsets")) {
-							if (stage.get("instanceName").asText().contains("OnesaitPlatformDestination")) {
+						if (stage.get(LIBRARY).asText().equals(ONESAITPLATFORM_STREAMSETS)) {
+							if (stage.get(INSTANCE_NAME).asText().contains(DESTINATION)) {
 								opNodesDestiny.add(stage);
-							} else if (stage.get("instanceName").asText().contains("OnesaitPlatformOrigin")
-									|| stage.get("instanceName").asText().contains("OnesaitPlatformLookup")) {
+							} else if (stage.get(INSTANCE_NAME).asText().contains(ORIGIN)
+									|| stage.get(INSTANCE_NAME).asText().contains(LOOKUP)) {
 								opNodesOrigin.add(stage);
 							}
 						}
 					}
 					populateArrayListForDataflowNodes(opNodesDestiny, opNodesOrigin, arrayLinks, pipeline, user,
-							ontologyIdentification, stages);
+							ontologyIdentification, pipelineConfig);
 				}
 			}
 
@@ -591,26 +617,26 @@ public class GraphLineageUtil {
 			JsonNode data = mapper.readTree(response.getBody());
 			if (data.isArray()) {
 				for (JsonNode d : data) {
-					if (d.get("type").asText().equals("tab")) {
-						flowTabs.put(d.get("id").asText(), d.get("label").asText());
-					} else if ((d.get("type").asText().equals("onesaitplatform-query-static")
-							|| d.get("type").asText().equals("onesaitplatform-notification-endpoint"))
-							&& d.get("ontology").asText().equals(ontologyIdentification)) {
+					if (d.get(TYPE).asText().equals("tab")) {
+						flowTabs.put(d.get(ID).asText(), d.get(LABEL).asText());
+					} else if ((d.get(TYPE).asText().equals(QUERY_STATIC)
+							|| d.get(TYPE).asText().equals(NOTIFICATION_ENDPOINT))
+							&& d.get(ONTOLOGY_STR).asText().equals(ontologyIdentification)) {
 						arrayLinks.add(new GraphLineageDTO(ontology.getId(), flowDomain.getId(), ONTOLOGY_STR,
 								FLOWENGINE_STR, ontology.getIdentification(), flowDomain.getIdentification(),
 								flowDomain.getIdentification(),
-								buildProperties(flowDomain, Group.FLOW, flowTabs.get(d.get("z").asText())), false));
-					} else if (d.get("type").asText().equals("onesaitplatform-insert")
-							&& d.get("ontology").asText().equals(ontologyIdentification)) {
+								buildProperties(flowDomain, Group.FLOW, flowTabs.get(d.get(Z).asText())), false));
+					} else if (d.get(TYPE).asText().equals(INSERT)
+							&& d.get(ONTOLOGY_STR).asText().equals(ontologyIdentification)) {
 
 						arrayLinks.add(GraphLineageDTO.constructSingleNode(flowDomain.getId(), FLOWENGINE_STR,
 								flowDomain.getIdentification(), flowDomain.getIdentification(),
-								buildProperties(flowDomain, Group.FLOW, flowTabs.get(d.get("z").asText()))));
+								buildProperties(flowDomain, Group.FLOW, flowTabs.get(d.get(Z).asText()))));
 
 						arrayLinks.add(new GraphLineageDTO(flowDomain.getId(), ontology.getId(), FLOWENGINE_STR,
 								ONTOLOGY_STR, flowDomain.getIdentification(), ontology.getIdentification(),
 								ontology.getIdentification(),
-								buildProperties(ontology, Group.ONTOLOGY, flowTabs.get(d.get("z").asText())), false));
+								buildProperties(ontology, Group.ONTOLOGY, flowTabs.get(d.get(Z).asText())), false));
 					}
 				}
 			}
@@ -646,24 +672,49 @@ public class GraphLineageUtil {
 		return arrayLinks;
 	}
 
-	private Ontology getOntologyFromStage(JsonNode stage) {
-		JsonNode configurations = stage.get("configuration");
+	private Ontology getOntologyFromStage(JsonNode stage, JsonNode pipelineConfig) {
+		JsonNode configurations = stage.get(CONFIGURATION);
 		if (configurations.isArray()) {
 			for (JsonNode config : configurations) {
-				if (config.get("name").asText().equals("stageDConfig.ontology")) {
-					return ontologyRepository.findByIdentification(config.get("value").asText());
+				if (config.get(NAME).asText().equals(STAGE_ONTOLOGY)) {
+					String ontologyName = config.get(VALUE).asText();
+					if (ontologyName.startsWith("${")) {
+						for (JsonNode c : pipelineConfig.get(CONFIGURATION)) {
+							if (c.get(NAME).asText().equals(CONSTANTS)) {
+								for (JsonNode p : c.get(VALUE)) {
+									if (p.get(KEY).asText()
+											.equals(ontologyName.substring(2, ontologyName.length() - 1))) {
+										return ontologyRepository.findByIdentification(p.get(VALUE).asText());
+									}
+								}
+							}
+						}
+					}
+					return ontologyRepository.findByIdentification(ontologyName);
 				}
 			}
 		}
 		return null;
 	}
 
-	private ClientPlatform getClientPlatformFromStage(JsonNode stage) {
-		JsonNode configurations = stage.get("configuration");
+	private ClientPlatform getClientPlatformFromStage(JsonNode stage, JsonNode pipelineConfig) {
+		JsonNode configurations = stage.get(CONFIGURATION);
 		if (configurations.isArray()) {
 			for (JsonNode config : configurations) {
-				if (config.get("name").asText().equals("stageDConfig.device")) {
-					return clientPlatformRepository.findByIdentification(config.get("value").asText());
+				if (config.get(NAME).asText().equals(STAGE_DEVICE)) {
+					String clientName = config.get(VALUE).asText();
+					if (clientName.startsWith("${")) {
+						for (JsonNode c : pipelineConfig.get(CONFIGURATION)) {
+							if (c.get(NAME).asText().equals(CONSTANTS)) {
+								for (JsonNode p : c.get(VALUE)) {
+									if (p.get(KEY).asText().equals(clientName.substring(2, clientName.length() - 1))) {
+										return clientPlatformRepository.findByIdentification(p.get(VALUE).asText());
+									}
+								}
+							}
+						}
+					}
+					return clientPlatformRepository.findByIdentification(clientName);
 				}
 			}
 		}
@@ -672,11 +723,11 @@ public class GraphLineageUtil {
 
 	private JsonNode getOriginNodeFromStage(JsonNode stages, String laneId) {
 		for (JsonNode stage : stages) {
-			JsonNode outputLanes = stage.get("outputLanes");
+			JsonNode outputLanes = stage.get(OUTPUT_LANES);
 			if (outputLanes.isArray() && outputLanes.size() > 0) {
 				for (JsonNode lane : outputLanes) {
 					if (lane.asText().equals(laneId)) {
-						JsonNode inputLanes = stage.get("inputLanes");
+						JsonNode inputLanes = stage.get(INPUT_LANES);
 						if (inputLanes.isArray() && inputLanes.size() > 0) {
 							for (JsonNode input : inputLanes) {
 								return getOriginNodeFromStage(stages, input.asText());
@@ -695,20 +746,20 @@ public class GraphLineageUtil {
 		String stageName = stage.get("stageName").asText();
 		Configuration configuration = configurationService.getConfiguration(Type.LINEAGE, "Lineage");
 		ObjectNode result = mapper.createObjectNode();
-		JsonNode configurations = stage.get("configuration");
+		JsonNode configurations = stage.get(CONFIGURATION);
 		try {
 			if (stageName != null) {
 				JsonNode json = mapper.readTree(configuration.getYmlConfig());
 				if (json.isArray()) {
 					json.forEach(node -> {
-						if (node.get("id").asText().equals(stageName)) {
+						if (node.get(ID).asText().equals(stageName)) {
 							JsonNode properties = node.get(node.get("defaultLanguage").asText());
 							result.put("Dataflow", pipelineId);
-							result.put("Origin", properties.get("label").asText());
+							result.put("Origin", properties.get(LABEL).asText());
 							for (JsonNode conf : configurations) {
-								if (properties.get("properties").has(conf.get("name").asText())) {
-									result.put(properties.get("properties").get(conf.get("name").asText()).asText(),
-											conf.get("value").asText());
+								if (properties.get("properties").has(conf.get(NAME).asText())) {
+									result.put(properties.get("properties").get(conf.get(NAME).asText()).asText(),
+											conf.get(VALUE).asText());
 								}
 							}
 						}
@@ -751,19 +802,19 @@ public class GraphLineageUtil {
 	}
 
 	private List<GraphLineageDTO> populateArrayListForDataflowNodes(ArrayNode opNodesDestiny, ArrayNode opNodesOrigin,
-			List<GraphLineageDTO> arrayLinks, Pipeline pipeline, User user, String sourceOntology, JsonNode stages)
-			throws IOException {
+			List<GraphLineageDTO> arrayLinks, Pipeline pipeline, User user, String sourceOntology,
+			JsonNode pipelineConfig) throws IOException {
 		Ontology ontology = new Ontology();
 		ClientPlatform clientPlatform = new ClientPlatform();
 		if (opNodesOrigin.size() == 0 && opNodesDestiny.size() > 0) {
 			for (JsonNode stage : opNodesDestiny) {
-				ontology = getOntologyFromStage(stage);
-				clientPlatform = getClientPlatformFromStage(stage);
+				ontology = getOntologyFromStage(stage, pipelineConfig);
+				clientPlatform = getClientPlatformFromStage(stage, pipelineConfig);
 				JsonNode properties = mapper.createObjectNode();
-				JsonNode inputLanes = stage.get("inputLanes");
+				JsonNode inputLanes = stage.get(INPUT_LANES);
 				if (inputLanes.isArray() && inputLanes.size() > 0) {
 					for (JsonNode input : inputLanes) {
-						JsonNode origin = getOriginNodeFromStage(stages, input.asText());
+						JsonNode origin = getOriginNodeFromStage(pipelineConfig.get(STAGES), input.asText());
 						properties = getPropertiesFromDataflowNode(origin, pipeline.getIdentification());
 					}
 				}
@@ -775,8 +826,8 @@ public class GraphLineageUtil {
 			}
 		} else if (opNodesOrigin.size() > 0 && opNodesDestiny.size() == 0) {
 			for (JsonNode stage : opNodesOrigin) {
-				ontology = getOntologyFromStage(stage);
-				clientPlatform = getClientPlatformFromStage(stage);
+				ontology = getOntologyFromStage(stage, pipelineConfig);
+				clientPlatform = getClientPlatformFromStage(stage, pipelineConfig);
 				arrayLinks.addAll(sourceOntology == null
 						? processPipelineForDataflow(ontology, clientPlatform, user, pipeline, false)
 						: processPipelineForOntology(ontology, clientPlatform, pipeline, false, sourceOntology, null,
@@ -784,16 +835,16 @@ public class GraphLineageUtil {
 			}
 		} else if (opNodesOrigin.size() > 0 && opNodesDestiny.size() > 0) {
 			for (JsonNode stage : opNodesOrigin) {
-				ontology = getOntologyFromStage(stage);
-				clientPlatform = getClientPlatformFromStage(stage);
+				ontology = getOntologyFromStage(stage, pipelineConfig);
+				clientPlatform = getClientPlatformFromStage(stage, pipelineConfig);
 				arrayLinks.addAll(sourceOntology == null
 						? processPipelineForDataflow(ontology, clientPlatform, user, pipeline, false)
 						: processPipelineForOntology(ontology, clientPlatform, pipeline, false, sourceOntology, null,
 								user));
 			}
 			for (JsonNode stage : opNodesDestiny) {
-				ontology = getOntologyFromStage(stage);
-				clientPlatform = getClientPlatformFromStage(stage);
+				ontology = getOntologyFromStage(stage, pipelineConfig);
+				clientPlatform = getClientPlatformFromStage(stage, pipelineConfig);
 				arrayLinks.addAll(sourceOntology == null
 						? processPipelineForDataflow(ontology, clientPlatform, user, pipeline, true)
 						: processPipelineForOntology(ontology, clientPlatform, pipeline, true, sourceOntology, null,

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,9 +23,10 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 import com.github.vincentrussell.query.mongodb.sql.converter.QueryConverter;
@@ -60,11 +61,15 @@ public class Sql2NativeTool {
 
 	@PostConstruct
 	public void init() {
-		final String dictionary = configurationService.getConfiguration("MASTER-Configuration-22").getYmlConfig();
-		final String utilsCode = "public final class UtilsCode {}";// configurationService.getConfiguration("MASTER-Configuration-23").getYmlConfig();
-		final Dictionary d = new Dictionary();
-		d.loadJSON(dictionary);
-		qc = new QueryConverter.Builder().dictionary(d).aggregationAllowDiskUse(true);
+		try {
+			final String dictionary = configurationService.getConfiguration("MASTER-Configuration-22").getYmlConfig();
+			final String utilsCode = "public final class UtilsCode {}";// configurationService.getConfiguration("MASTER-Configuration-23").getYmlConfig();
+			final Dictionary d = new Dictionary();
+			d.loadJSON(dictionary);
+			qc = new QueryConverter.Builder().dictionary(d).aggregationAllowDiskUse(true);
+		}catch(Exception e) {
+			log.error("Error", e);
+		}
 	}
 
 	// public static String translateSql(String query) {

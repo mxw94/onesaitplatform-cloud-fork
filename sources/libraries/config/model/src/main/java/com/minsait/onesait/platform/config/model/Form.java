@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,35 +14,52 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.Lob;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
 
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
-import org.hibernate.annotations.Type;
+import java.io.IOException;
+import java.util.Map;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
+
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "FORM", uniqueConstraints = @UniqueConstraint(columnNames = { "CODE" }))
-public class Form extends OPResource {
+//@Entity @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })Listeners({ AuditingEntityListener.class })
+public class Form extends OPResource implements Versionable<Form> {
 
 	private static final long serialVersionUID = 1L;
 
 	@Column(name = "JSON_SCHEMA", nullable = false)
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@NotNull
 	@Getter
 	@Setter
@@ -58,19 +75,66 @@ public class Form extends OPResource {
 	@Getter
 	@Setter
 	private String description;
+    
+	@Column(name = "CONFIG")
+	@Lob
+	@Getter
+	@Setter
+	private String config;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "ONTOLOGY_ID", referencedColumnName = "ID", nullable = true)
 	@Getter
 	@Setter
 	private Ontology ontology;
 
-	@Column(name = "CONFIG")
-	@Lob
-	@Type(type = "org.hibernate.type.TextType")
-	@Getter
-	@Setter
-	private String config;
+	@JsonSetter("ontology")
+	public void setOntologyJson(String id) {
+		if (StringUtils.hasText(id)) {
+			final Ontology o = new Ontology();
+			o.setId(id);
+			ontology = o;
+		}
+	}
+
+	@Override
+	public String serialize() throws IOException {
+		final YAMLMapper mapper = new YAMLMapper();
+		final ObjectNode node = new YAMLMapper().valueToTree(this);
+		node.put("ontology", ontology == null ? null : ontology.getId());
+		try {
+			return mapper.writeValueAsString(node);
+		} catch (final JsonProcessingException e) {
+			return null;
+		}
+	}
+
+	@Override
+	public String fileName() {
+		return getIdentification() + ".yaml";
+	}
+
+	@Override
+	public void setOwnerUserId(String userId) {
+		final User u = new User();
+		u.setUserId(userId);
+		this.setUser(u);
+	}
+
+	@Override
+	public Versionable<Form> runExclusions(Map<String, Set<String>> excludedIds, Set<String> excludedUsers) {
+		Versionable<Form> v = Versionable.super.runExclusions(excludedIds, excludedUsers);
+		if (v != null) {
+			if (ontology != null && !CollectionUtils.isEmpty(excludedIds)
+					&& !CollectionUtils.isEmpty(excludedIds.get(Ontology.class.getSimpleName()))
+					&& excludedIds.get(Ontology.class.getSimpleName()).contains(ontology.getId())) {
+				addIdToExclusions(this.getClass().getSimpleName(), getId(), excludedIds);
+				v = null;
+			}
+		}
+		return v;
+	}
+	
 
 }

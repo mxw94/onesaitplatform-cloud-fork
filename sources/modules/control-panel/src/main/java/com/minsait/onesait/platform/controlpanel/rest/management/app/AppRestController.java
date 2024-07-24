@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -22,8 +22,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -334,6 +334,22 @@ public class AppRestController {
 			final List<Realm> realms = appService.getAppsByUser(utils.getUserId(), null).stream()
 					.map(a -> new Realm(appUserRepository, a, allRoles)).collect(Collectors.toList());
 			return new ResponseEntity<>(realms, HttpStatus.OK);
+		}
+	}
+	
+	@Operation(summary = "get realm without association to project Id")
+	@GetMapping("/notAssociationByProjectId")
+	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=Realm[].class)), responseCode = "200", description = "OK"))
+	@Transactional
+	public ResponseEntity<?> getRealmsNotAssociation() {
+		if (utils.isAdministrator()) {
+			 List<App> realms = appService.getAllApps();
+		     List<App> filteredRealms = realms.stream() .filter(app -> app.getProject() == null).collect(Collectors.toList());
+			return new ResponseEntity<>(filteredRealms, HttpStatus.OK);
+		} else {
+			final List<App> realms = appService.getAppsByUser(utils.getUserId(), null);
+			List<App> filteredRealms = realms.stream().filter(app -> app.getProject() == null).collect(Collectors.toList());
+			return new ResponseEntity<>(filteredRealms, HttpStatus.OK);
 		}
 	}
 

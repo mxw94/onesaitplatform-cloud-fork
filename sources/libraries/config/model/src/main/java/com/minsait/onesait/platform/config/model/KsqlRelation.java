@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -17,26 +17,28 @@ package com.minsait.onesait.platform.config.model;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "KSQL_RELATION", uniqueConstraints = {
 		@UniqueConstraint(columnNames = { "KSQL_FLOW_ID", "KSQL_RESOURCE_ID" }) })
 public class KsqlRelation extends AuditableEntityWithUUID {
@@ -44,14 +46,14 @@ public class KsqlRelation extends AuditableEntityWithUUID {
 	private static final long serialVersionUID = 1L;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "KSQL_FLOW_ID", referencedColumnName = "ID", nullable = true)
 	@Getter
 	@Setter
 	private KsqlFlow ksqlFlow;
 
 	@ManyToOne
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "KSQL_RESOURCE_ID", referencedColumnName = "ID", nullable = false)
 	@Getter
 	@Setter
@@ -59,7 +61,7 @@ public class KsqlRelation extends AuditableEntityWithUUID {
 
 	@ManyToMany(fetch = FetchType.EAGER)
 	@JoinTable(name = "KSQL_PREDECESOR_RELATION", joinColumns = @JoinColumn(name = "KSQL_PREDECESSOR_ID"), inverseJoinColumns = @JoinColumn(name = "KSQL_SUCESSOR_ID"))
-	@OnDelete(action = OnDeleteAction.NO_ACTION)
+//	@OnDelete(action = OnDeleteAction.NO_ACTION)
 	@Getter
 	@Setter
 	private Set<KsqlRelation> predecessors = new HashSet<>();

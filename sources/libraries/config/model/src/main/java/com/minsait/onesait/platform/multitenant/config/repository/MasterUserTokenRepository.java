@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,11 +16,11 @@ package com.minsait.onesait.platform.multitenant.config.repository;
 
 import java.util.List;
 
-import javax.transaction.Transactional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.multitenant.config.model.MasterUserToken;
 
@@ -34,7 +34,12 @@ public interface MasterUserTokenRepository extends JpaRepository<MasterUserToken
 	@Query("SELECT t FROM MasterUserToken t WHERE t.masterUser.userId= :userId")
 	List<MasterUserToken> findByUserId(@Param("userId") String userId);
 
-	@Query("SELECT t FROM MasterUserToken t WHERE t.masterUser.userId LIKE '%administrator%' AND t.masterUser.active IS TRUE AND t.masterUser.userId NOT LIKE '%edge%'")
+	@Query("SELECT t FROM MasterUserToken t WHERE t.masterUser.userId LIKE '%administrator%' AND t.masterUser.active=TRUE AND t.masterUser.userId NOT LIKE '%edge%'")
 	List<MasterUserToken> findAdminUsers();
+
+	@Modifying
+	@Transactional
+	@Query("DELETE FROM MasterUserToken t WHERE t.masterUser.userId= :userId")
+	void deleteByUserId(@Param("userId") String userId);
 
 }

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,10 +16,9 @@ package com.minsait.onesait.platform.controlpanel.controller.bpm;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.HashMap;
 import java.util.List;
-
-import javax.annotation.PostConstruct;
-import javax.servlet.http.HttpSession;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -62,6 +61,7 @@ import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
 import com.minsait.onesait.platform.config.services.app.AppService;
 import com.minsait.onesait.platform.config.services.bpm.BPMTenantService;
+import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramService;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
@@ -69,6 +69,9 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -77,8 +80,12 @@ import lombok.extern.slf4j.Slf4j;
 @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 public class BPMController {
 
+	private static final String X_OP_APIKey = "X-OP-APIKey";
+
 	@Autowired
 	private UserService userService;
+	@Autowired
+	private BpmDiagramService bpmDiagramService;
 	@Autowired
 	private BPMTenantService tenantService;
 	@Autowired
@@ -95,12 +102,13 @@ public class BPMController {
 	private RestTemplate restTemplate;
 
 	private static final String APP_ID = "appId";
+	static final String APP_WIZARD_ID = "appWizardId";
 	private static final ObjectMapper MAPPER = new ObjectMapper();
 	public static final String ROOT_NODE_REALMS = "realms";
 
 	@PostConstruct
 	void initRestTemplate() {
-		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	}
 
@@ -109,6 +117,7 @@ public class BPMController {
 
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		model.addAttribute("realms", appService.getAllAppsList().stream().map(AppList::getIdentification).toList());
 		model.addAttribute("tenants", tenants());
 		model.addAttribute("camundaEndpoint", resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.BASE));
@@ -116,11 +125,30 @@ public class BPMController {
 		return "bpm/list";
 	}
 
+	@GetMapping("/listRest")
+	public ResponseEntity<Map<String, Object>> list() {
+		Map<String, Object> responseData = new HashMap<>();
+		try {
+			// CLEANING APP_ID FROM SESSION
+			httpSession.removeAttribute(APP_ID);
+			responseData.put("realms", appService.getAllAppsList().stream().map(AppList::getIdentification).toList());
+			responseData.put("tenants", tenants());
+			responseData.put("camundaEndpoint", resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.BASE));
+			responseData.put("users", userService.getAllUsers());
+		} catch (Exception e) {
+
+			responseData.put("error", "Error while fetching data: " + e.getMessage());
+			return new ResponseEntity<>(responseData, HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+
+		return new ResponseEntity<>(responseData, HttpStatus.OK);
+	}
+
 	@GetMapping("authorizations/{tenantId}")
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	public ResponseEntity<List<BPMAuthorization>> authorizations(@PathVariable("tenantId") String tenantId) {
 		final HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + utils.getCurrentUserOauthToken());
+		headers.add(X_OP_APIKey, userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken());
 		final ResponseEntity<List<String>> response = restTemplate.exchange(
 				resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.BASE) + "/management/tenants/" + tenantId
 						+ "/users",
@@ -151,7 +179,7 @@ public class BPMController {
 	@GetMapping("tenants")
 	public @ResponseBody List<String> tenants() {
 		final HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + utils.getCurrentUserOauthToken());
+		headers.add(X_OP_APIKey, userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken());
 		final ResponseEntity<List<String>> response = restTemplate.exchange(
 				resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.BASE) + "/management/tenants/user/"
 						+ utils.getUserId(),
@@ -165,6 +193,7 @@ public class BPMController {
 	public ResponseEntity<String> upload(@RequestParam("data") List<MultipartFile> data,
 			@RequestParam(required = false, value = "useTenat", defaultValue = "true") boolean useTenant,
 			@RequestParam(value = "name") String name,
+			@RequestParam(required = false, value = "diagramId") String diagramId,
 			@RequestParam(required = false, value = "tenantId") String tenantId) {
 
 		File file = null;
@@ -185,9 +214,21 @@ public class BPMController {
 			}
 			final HttpHeaders headers = new HttpHeaders();
 			headers.add(HttpHeaders.CONTENT_TYPE, MediaType.MULTIPART_FORM_DATA_VALUE);
-			headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + utils.getCurrentUserOauthToken());
-			restTemplate.exchange(resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.DEPLOYMENT), HttpMethod.POST,
+			headers.add(X_OP_APIKey,
+					userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken());
+
+			ResponseEntity<JsonNode> res = restTemplate.exchange(
+					resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.DEPLOYMENT), HttpMethod.POST,
 					new HttpEntity<>(formData, headers), JsonNode.class);
+
+			if (diagramId != null && !diagramId.isEmpty()) {
+
+				System.out.printf("Contenido del objeto", res.getBody());
+				JsonNode responseBodyJson = res.getBody();
+				String proccessId = responseBodyJson.get("id").asText();
+				bpmDiagramService.updateBpmProcessId(diagramId, proccessId, userService.getUser(utils.getUserId()));
+
+			}
 		} catch (final HttpClientErrorException | HttpServerErrorException e) {
 			log.error("Error while uploading bpmn file: {}", e.getResponseBodyAsString(), e);
 			return new ResponseEntity<>(e.getResponseBodyAsString(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -209,7 +250,7 @@ public class BPMController {
 	@PostMapping("sync-users")
 	public String syncUsers(RedirectAttributes ra) {
 		final HttpHeaders headers = new HttpHeaders();
-		headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + utils.getCurrentUserOauthToken());
+		headers.add(X_OP_APIKey, userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken());
 		try {
 			restTemplate.exchange(
 					resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.BASE) + "/management/sync-users",
@@ -227,7 +268,7 @@ public class BPMController {
 
 	@GetMapping("realms/{realm}/map-roles")
 	public String getMapRoles(@PathVariable("realm") String realm, Model model) {
-		final JsonNode config = getConfigMap();
+		final JsonNode config = getConfigMap(Type.BPM_ROLE_MAPPING);
 		if (config != null) {
 			try {
 				if (!config.path(ROOT_NODE_REALMS).isMissingNode()
@@ -247,14 +288,14 @@ public class BPMController {
 
 	@PostMapping("realms/{realm}/map-roles")
 	public ResponseEntity<String> postMapRoles(@PathVariable("realm") String realm, @RequestBody JsonNode mapInfo) {
-		JsonNode config = getConfigMap();
+		JsonNode config = getConfigMap(Type.BPM_ROLE_MAPPING);
 		if (config == null) {
 			config = createBasicConfig();
 		}
 		try {
 			if (!config.path(ROOT_NODE_REALMS).isMissingNode()) {
 				((ObjectNode) config.get(ROOT_NODE_REALMS)).set(realm, mapInfo);
-				Configuration c = getDBConfig();
+				Configuration c = getDBConfig(Type.BPM_ROLE_MAPPING);
 				if (c != null) {
 					c.setYmlConfig(MAPPER.writeValueAsString(config));
 					configurationService.updateConfiguration(c);
@@ -278,34 +319,64 @@ public class BPMController {
 		return ResponseEntity.ok().build();
 	}
 
+	@GetMapping(value = "/bpm-diagram/getTemplates")
+	public @ResponseBody ResponseEntity<?> getTemplates() {
+		JsonNode templates = getConfigMap(Type.BPM_TEMPLATES);
+		if (templates != null) {
+			return new ResponseEntity<>(templates, HttpStatus.OK);
+		}
+		return new ResponseEntity<>("Error getting BPM Templates", HttpStatus.BAD_REQUEST);
+	}
+
 	public JsonNode createBasicConfig() {
 		final ObjectNode node = MAPPER.createObjectNode();
 		node.set(ROOT_NODE_REALMS, MAPPER.createObjectNode());
 		return node;
 	}
 
-	private JsonNode getConfigMap() {
-		final Configuration config = getDBConfig();
+    @GetMapping("/{mode}/create")
+    public String create(Model model, @PathVariable("mode") String mode, HttpServletRequest request) {
+        String currentPath = request.getServletPath();
+        model.addAttribute("path", currentPath);
+        return "bpm/bpm-diagram/create";
+    }
+
+    @GetMapping("/bpm-diagram/chooser")
+    public String chooser(Model model) {
+
+        return "bpm/bpm-diagram/chooser";
+    }
+
+    @GetMapping("/{mode}/update/{id}")
+    public String edit(@PathVariable("id") String id, @PathVariable("mode") String mode, Model model, HttpServletRequest request) {
+        String currentPath = request.getServletPath();
+        model.addAttribute("path", currentPath);
+        model.addAttribute("bpmId", id);
+        return "bpm/bpm-diagram/show";
+    }
+
+	private JsonNode getConfigMap(Type type) {
+		final Configuration config = getDBConfig(type);
 		if (config != null) {
 			try {
 				return MAPPER.readValue(config.getYmlConfig(), JsonNode.class);
 			} catch (final JsonProcessingException e) {
-				log.error("Malformed BPM_ROLE_MAPPING configuration");
+				log.error("Malformed {} configuration", type.name());
 			}
 		}
 		return null;
 	}
 
-	private Configuration getDBConfig() {
-		final List<Configuration> configs = configurationService.getConfigurations(Type.BPM_ROLE_MAPPING);
+	private Configuration getDBConfig(Type type) {
+		final List<Configuration> configs = configurationService.getConfigurations(type);
 		if (!CollectionUtils.isEmpty(configs)) {
 			if (configs.size() > 1) {
-				log.error("More than one configuration found for BPM_ROLE_MAPPING, please keep just one configuration");
+				log.error("More than one configuration found for {}, please keep just one configuration", type);
 			} else {
 				return configs.get(0);
 			}
 		} else {
-			log.info("No configurations found of type BPM_ROLE_MAPPING");
+			log.info("No configurations found of type {}", type);
 		}
 		return null;
 	}

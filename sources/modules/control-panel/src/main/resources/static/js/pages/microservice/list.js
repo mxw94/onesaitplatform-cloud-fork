@@ -18,7 +18,7 @@ Microservice.List = (function() {
 	};
 	//$('.tooltips').tooltip();
 	
-	var dtRenderOptions = function (data, type, row) {
+	var dtRenderCICD = function (data, type, row) {
 		return '<div class="grupo-iconos text-center">'
 		+ '<span data-id="' + row.id + '" data-contextPath="' + row.contextPath + '" data-caas="' + row.caas + '" data-deployed="' + row.deployed + '" data-url="' + row.deploymentUrl + '" class="btn-url btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.genUrl+'"><i class="icon-url"></i></span></a>'
 		+ '<span data-id="' + row.id + '" class="icon-microservice-edit btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.genUpdate+'"><i class="icon-edit"></i></span>'
@@ -26,9 +26,11 @@ Microservice.List = (function() {
 		+ '</div>';
 	};
 	
-	var dtRenderCICD = function (data, type, row) {
+	var dtRenderOptions = function (data, type, row) {
 		var div = '<div class="grupo-iconos text-center">'
+			+ '<span data-id="' + row.id + '" class="web-ide-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.ide+'"><i class="la la-code font-hg"></i></span>'
 			+ '<span data-id="' + row.id + '" class="build-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.build+'"><i class="la la-gavel font-hg"></i></span>';																																																			
+		
 		if(row.deployed){
 			div+='<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="upgrade-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.upgrade+'"><i class="icon-upload"></i></span>'
 				+'<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="stop-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.stop+'"><i class="icon-stop"></i></span>'
@@ -111,7 +113,7 @@ Microservice.List = (function() {
   			//table.data.reload().draw();
   			
 			// HIDE COLUMNS		
-		//$.each([ 0 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
+		//$.each([ ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
 		}
 		return null;
 	}
@@ -372,6 +374,12 @@ Microservice.List = (function() {
 	
 	function initTableEvents() {
 		//$('.tooltips').tooltip();
+		$('.web-ide-btn').each(function(){
+			$(this).off().on('click', function (e) {
+				var id = $(this).data('id');
+				window.location = '/controlpanel/microservices/sourcecode/' + id;
+			});
+		})
 		$('.build-btn').each(function() {
 			$(this).off().on('click', function (e) {
 				e.preventDefault(); 

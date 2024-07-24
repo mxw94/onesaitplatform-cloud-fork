@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,26 +14,56 @@
  */
 package com.minsait.onesait.platform.cacheserver.config;
 
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-import org.springframework.security.crypto.password.NoOpPasswordEncoder;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Configuration
-public class SecurityConfiguration extends WebSecurityConfigurerAdapter{
+@Slf4j
+public class SecurityConfiguration {
 
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
-		http.csrf().disable();
-		http.authorizeRequests().antMatchers("/actuator/**").authenticated().and().authorizeRequests().anyRequest().permitAll();
+	@Bean
+	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		http.csrf(c -> {
+			c.disable();
+		});
+
+		http.authorizeHttpRequests(r -> {
+			try {
+				r.requestMatchers(new AntPathRequestMatcher("/actuator/**")).authenticated().and()
+						.authorizeHttpRequests().anyRequest().permitAll();
+			} catch (Exception e) {
+				log.error("Error", e);
+			}
+
+		});
+
 		http.httpBasic();
+		return http.build();
 	}
 
-	@Override
-	protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-		auth.inMemoryAuthentication().passwordEncoder(NoOpPasswordEncoder.getInstance())
-		.withUser("operations").password("changeIt2019!").roles("OPERATIONS");
+	@Bean
+	public static PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+
+	@Bean
+	public UserDetailsService userDetailsService() {
+
+		UserDetails operations = User.builder().username("operations")
+				.password(passwordEncoder().encode("changeIt2019!")).roles("OPERATIONS").build();
+
+		return new InMemoryUserDetailsManager(operations);
 	}
 
 }

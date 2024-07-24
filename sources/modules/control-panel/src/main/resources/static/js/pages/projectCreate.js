@@ -12,7 +12,7 @@ var ProjectCreateController = function() {
 		$.ajaxSetup({'headers': {
 		       [csrf_header]: csrf_value
 		}});
-		
+
 		$(".disabled").on("click", function(e) {
 			e.preventDefault();
 			$.alert({
@@ -22,7 +22,7 @@ var ProjectCreateController = function() {
 			});
 			return false;
 		});
-		
+
 		$('#resource-identification-filter').keypress(function(e) {
 		    if(e.which == 13) {
 		        getResourcesFiltered();
@@ -111,7 +111,7 @@ var ProjectCreateController = function() {
 		calculateTotals();
 		
 		showAddedResource();
-		
+			
 	}
 	
 	var initTable = function(){
@@ -211,12 +211,22 @@ var ProjectCreateController = function() {
 	}
 	
 	var showAddedResource = function(){
-		if (projectCreateJson.resourceTypeAdded!=null || document.referrer.indexOf('project')==-1){
+		var resourceTypeAddedVar = projectCreateJson.resourceTypeAdded;
+		if(resourceTypeAddedVar == null){
+			resourceTypeAddedVar = sessionStorage.resourceTypeAdded;
+			sessionStorage.removeItem("resourceTypeAdded");
+		}
+		if (resourceTypeAddedVar!=null || document.referrer.indexOf('project')==-1){
 			$(".option a[href='#tab_3']").trigger("click");
 		}
-		if (projectCreateJson.resourceTypeAdded!=null) {
-			$("#resource-identification-filter").val(projectCreateJson.resourceIdentificationAdded);
-			$("#resource-type-filter").val(projectCreateJson.resourceTypeAdded).change();
+		if (resourceTypeAddedVar!=null) {
+			var resourceIdentificationAddedVar = projectCreateJson.resourceIdentificationAdded;
+			if(resourceIdentificationAddedVar == null){
+				resourceIdentificationAddedVar = sessionStorage.resourceIdentificationAdded;
+				sessionStorage.removeItem("resourceIdentificationAdded");
+			}
+			$("#resource-identification-filter").val(resourceIdentificationAddedVar);
+			$("#resource-type-filter").val(resourceTypeAddedVar).change();
 			$('#search').trigger("click");
 		}
 	}
@@ -301,6 +311,21 @@ var ProjectCreateController = function() {
 		$("#parameter_roles").val('');
 		$('#parameter_users').val('');
 		$('#parameter_associations').val('');
+		
+		// CLEANING SELECTs
+		$(".selectpicker").each(function(){
+			$(this).val( '' );
+			$(this).selectpicker('deselectAll').selectpicker('refresh');
+		});
+
+		// CLEANING CHECKS
+		$('input:checkbox').not('.no-remove').removeAttr('checked');
+
+		// CLEANING tagsinput
+		$('.tagsinput').tagsinput('removeAll');
+		$('.tagsinput').prev().removeClass('tagsinput-has-error');
+		$('.tagsinput').nextAll('span:first').addClass('hide');
+
 	}
 	
 	var addWebProject = function() {
@@ -448,6 +473,33 @@ var ProjectCreateController = function() {
 
 		});
 		$('.tooltips').tooltip();
+	}
+	
+	var getResourcesSharedFiltered = function() {
+		var identification = $('#resource-share-identification-filter').val();
+		var type = $('#resource-share-type-filter').val();
+		if (projectCreateJson.resourceTypeAdded!=null){
+			type = projectCreateJson.resourceTypeAdded;
+		}
+		App.blockUI({boxed: true, overlayColor:"#5789ad",type:"loader",state:"warning",message:"Searching..."});
+		$('#resources-modal').modal('hide');
+		$('#resources-modal-fragment').load(
+				'/controlpanel/projects/resources?identification='
+						+ identification + '&project='
+						+ projectCreateJson.projectId + '&type=' + type,
+				function() {
+					refreshSelectpickers();
+					App.unblockUI();
+					refreshFilter();
+					$('#resource-identification-filter').val(identification);
+					$('#resources-modal').modal('show');
+					if (projectCreateJson.resourceTypeAdded!=null){
+						$("#resource-type-filter").val(projectCreateJson.resourceTypeAdded).change();
+					} else {
+						$("#resource-type-filter").val(type).change();
+					}
+					
+				});
 	}
 
 	var getResourcesFiltered = function() {
@@ -888,6 +940,7 @@ var ProjectCreateController = function() {
 		})
 	}
 	
+	
 	return {
 		removeAuthorization : function(id) {
 			removeAuthorization(id);
@@ -905,6 +958,9 @@ var ProjectCreateController = function() {
 		},
 		getResourcesFiltered : function() {
 			getResourcesFiltered();
+		},
+		getResourcesSharedFiltered : function() {
+			getResourcesSharedFiltered();
 		},
 		addWebProject : function() {
 			addWebProject();

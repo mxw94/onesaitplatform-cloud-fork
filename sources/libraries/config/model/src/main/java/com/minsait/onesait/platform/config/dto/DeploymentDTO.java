@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,6 +14,8 @@
  */
 package com.minsait.onesait.platform.config.dto;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -42,8 +44,8 @@ public class DeploymentDTO {
 	private String image;
 	private String createdAt;
 	private int numOfPods ;
-	private PodDTO podDTO;
-	private PodDTO podDTOTemplate;
+	private List<PodDTO> podsDTO;
+	private List<PodDTO> podsDTOTemplate;
 	
 	public DeploymentDTO(String app, String name, String namespace, int numpods, String type, boolean active,
 			Integer replicas, Map<String, String> labels, String creationTimestamp, Map<String, String> annotations,
@@ -62,5 +64,7 @@ public class DeploymentDTO {
 		this.createdAt = creationTimestamp;
 		this.annotations = annotations;
 		this.image = image;
+		this.podsDTO = new ArrayList<>();
+		this.podsDTOTemplate = new ArrayList<>();
 	}
 }

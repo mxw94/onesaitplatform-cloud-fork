@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,32 +23,35 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.Lob;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-
 import org.apache.commons.io.FileUtils;
-import org.hibernate.annotations.Type;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 import com.minsait.onesait.platform.config.versioning.VersioningUtils;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Lob;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Configurable
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "FLOW_DOMAIN", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
 public class FlowDomain extends OPResource implements Versionable<FlowDomain> {
 
@@ -85,8 +88,8 @@ public class FlowDomain extends OPResource implements Versionable<FlowDomain> {
 	@NotNull
 	@Getter
 	@Setter
-	@Column(name = "ACTIVE", nullable = false)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "ACTIVE", nullable = false, columnDefinition = "boolean not null")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	private Boolean active;
 
 	@Getter
@@ -96,14 +99,14 @@ public class FlowDomain extends OPResource implements Versionable<FlowDomain> {
 
 	@Getter
 	@Setter
-	@Column(name = "AUTORECOVER", nullable = true)
-	@Type(type = "org.hibernate.type.BooleanType")
+	@Column(name = "AUTORECOVER", nullable = true, columnDefinition = "boolean")
+//	@JdbcTypeCode(SqlTypes.BOOLEAN)
 	private Boolean autorecover;
 
 	@Getter
 	@Setter
 	@Lob
-	@Type(type = "org.hibernate.type.TextType")
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
 	@Column(name = "THRESHOLDS", nullable = true)
 	private String thresholds;
 
@@ -129,7 +132,7 @@ public class FlowDomain extends OPResource implements Versionable<FlowDomain> {
 			return false;
 		}
 		final FlowDomain fobj = (FlowDomain) obj;
-		return state.equals(fobj.getState()) && port == fobj.getPort() && servicePort == fobj.getServicePort()
+	return state.equals(fobj.getState()) && port.equals(fobj.getPort()) && servicePort.equals(fobj.getServicePort())
 				&& home.equals(fobj.getHome()) && active == fobj.getActive();
 	}
 

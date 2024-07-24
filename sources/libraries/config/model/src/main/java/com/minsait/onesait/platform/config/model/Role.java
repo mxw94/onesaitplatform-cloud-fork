@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,25 +14,28 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.OneToOne;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
+@EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "ROLE_TYPE")
 @Configurable
 public class Role extends AuditableEntity {
@@ -40,7 +43,8 @@ public class Role extends AuditableEntity {
 	private static final long serialVersionUID = 1L;
 
 	public enum Type {
-		ROLE_USER, ROLE_EDGE_USER, ROLE_DEVELOPER, ROLE_EDGE_DEVELOPER, ROLE_ADMINISTRATOR, ROLE_EDGE_ADMINISTRATOR, ROLE_PLATFORM_ADMIN, ROLE_DATASCIENTIST, ROLE_PARTNER, ROLE_OPERATIONS, ROLE_SYS_ADMIN, ROLE_DEVOPS, ROLE_DATAVIEWER, ROLE_PREVERIFIED_ADMINISTRATOR, ROLE_PREVERIFIED_TENANT_USER, ROLE_COMPLETE_IMPORT;
+		ROLE_USER, ROLE_DEVELOPER, ROLE_ADMINISTRATOR, ROLE_PLATFORM_ADMIN, ROLE_DATASCIENTIST, ROLE_SYS_ADMIN,
+		ROLE_PREVERIFIED_ADMINISTRATOR, ROLE_PREVERIFIED_TENANT_USER, ROLE_COMPLETE_IMPORT;
 	}
 
 	@Id
@@ -54,7 +58,8 @@ public class Role extends AuditableEntity {
 	}
 
 	@OneToOne(cascade = CascadeType.ALL)
-	@OnDelete(action = OnDeleteAction.CASCADE)
+//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@CascadeOnDelete
 	@JoinColumn(name = "ROLE_PARENT", unique = false, nullable = true, insertable = true, updatable = true)
 	@Getter
 	@Setter

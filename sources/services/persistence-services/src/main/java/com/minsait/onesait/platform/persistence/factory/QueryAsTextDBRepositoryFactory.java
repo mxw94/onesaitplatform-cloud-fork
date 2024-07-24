@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,7 +25,6 @@ import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.services.client.ClientPlatformService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.persistence.control.NoPersistenceQueryAsTextDBRepository;
-import com.minsait.onesait.platform.persistence.cosmosdb.CosmosDBQueryAsTextDBRepository;
 import com.minsait.onesait.platform.persistence.elasticsearch.ElasticSearchQueryAsTextDBRepository;
 import com.minsait.onesait.platform.persistence.external.api.rest.QueryAsTextRestDBImpl;
 import com.minsait.onesait.platform.persistence.external.virtual.QueryAsTextVirtualDBImpl;
@@ -64,8 +63,8 @@ public class QueryAsTextDBRepositoryFactory {
 	@Autowired
 	private NoPersistenceQueryAsTextDBRepository noPersistenceQueryAsTextDBRepository;
 
-	@Autowired
-	private CosmosDBQueryAsTextDBRepository comosDBQuery;
+//	@Autowired
+//	private CosmosDBQueryAsTextDBRepository comosDBQuery;
 
 	@Autowired
 	private TimescaleDBQueryAsTextDBRepository timescaleDBQueryRepository;
@@ -114,8 +113,8 @@ public class QueryAsTextDBRepositoryFactory {
 			return timescaleDBQueryRepository;
 		} else if (dataSource.equals(RtdbDatasource.API_REST)) {
 			return queryApiRest;
-		} else if (dataSource.equals(RtdbDatasource.COSMOS_DB)) {
-			return comosDBQuery;
+//		} else if (dataSource.equals(RtdbDatasource.COSMOS_DB)) {
+//			return comosDBQuery;
 		} else if (RtdbDatasource.NO_PERSISTENCE.equals(dataSource)) {
 			return noPersistenceQueryAsTextDBRepository;
 		} else if (RtdbDatasource.TIMESCALE.equals(dataSource)) {

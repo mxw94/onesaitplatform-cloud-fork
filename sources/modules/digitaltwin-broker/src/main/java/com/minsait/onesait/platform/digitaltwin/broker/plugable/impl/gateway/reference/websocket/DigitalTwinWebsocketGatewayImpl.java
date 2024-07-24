@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -34,6 +34,9 @@ public class DigitalTwinWebsocketGatewayImpl implements DigitalTwinWebsocketGate
 
 	@Autowired
 	private EventProcessor eventProcessor;
+	
+	@Autowired
+	private DigitalTwinWebsocketAPI websocketApi;
 
 	@Override
 	@MessageMapping("/custom")
@@ -51,7 +54,7 @@ public class DigitalTwinWebsocketGatewayImpl implements DigitalTwinWebsocketGate
 
 	@Override
 	public void notifyActionMessage(String apiKey, JSONObject message) {
-		// not neccesary
+//		websocketApi.notifyActionMessage(apiKey, message);
 	}
 
 }

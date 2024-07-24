@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,4 +23,6 @@ public interface CloudGatewayService {
 	void refreshRoutesCache();
 
 	String getDeployedMicroserviceURL(Microservice microservice);
+
+	String getGatewayUrl();
 }

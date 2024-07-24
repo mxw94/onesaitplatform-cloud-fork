@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -21,22 +21,13 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.core.Response.Status;
-
 import org.camunda.bpm.engine.ProcessEngine;
 import org.camunda.bpm.engine.rest.security.auth.AuthenticationProvider;
 import org.camunda.bpm.engine.rest.security.auth.AuthenticationResult;
 import org.camunda.bpm.webapp.impl.security.auth.Authentication;
+import org.camunda.bpm.webapp.impl.security.auth.AuthenticationUtil;
 import org.camunda.bpm.webapp.impl.security.auth.Authentications;
+import org.camunda.bpm.webapp.impl.security.auth.UserAuthentication;
 import org.camunda.bpm.webapp.impl.util.ProcessEngineUtil;
 import org.camunda.bpm.webapp.impl.util.ServletContextUtil;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -44,6 +35,17 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import com.minsait.onesait.platform.bpm.security.SpringSecurityAuthenticationProvider;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepository;
 import com.minsait.onesait.platform.multitenant.util.VerticalResolver;
+
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.Response.Status;
 
 public class ContainerBasedAuthenticationFilter implements Filter {
 
@@ -136,7 +138,7 @@ public class ContainerBasedAuthenticationFilter implements Filter {
 
 		final AuthenticationResult authenticationResult = authenticationProvider.extractAuthenticatedUser(req, engine);
 		if (authenticationResult.isAuthenticated()) {
-			final Authentications authentications = Authentications.getFromSession(req.getSession());
+			final Authentications authentications = AuthenticationUtil.getAuthsFromSession(req.getSession());
 			final String authenticatedUser = authenticationResult.getAuthenticatedUser();
 
 			if (!existisAuthentication(authentications, engineName, authenticatedUser)) {
@@ -144,7 +146,7 @@ public class ContainerBasedAuthenticationFilter implements Filter {
 				final List<String> tenants = authenticationResult.getTenants();
 
 				final Authentication authentication = createAuthentication(engine, authenticatedUser, groups, tenants);
-				authentications.addAuthentication(authentication);
+				authentications.addOrReplace((UserAuthentication) authentication);
 			}
 
 			chain.doFilter(request, response);

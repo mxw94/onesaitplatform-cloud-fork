@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -26,17 +26,24 @@ import javax.script.Invocable;
 import javax.script.ScriptEngine;
 import javax.script.ScriptEngineManager;
 import javax.script.ScriptException;
-import javax.transaction.Transactional;
 
 import org.codehaus.groovy.control.CompilationFailedException;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.yaml.snakeyaml.DumperOptions;
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.TypeDescription;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
 import org.yaml.snakeyaml.representer.Representer;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import com.google.gson.Gson;
 import com.minsait.onesait.platform.config.components.AIConfiguration;
 import com.minsait.onesait.platform.config.components.AllConfiguration;
 import com.minsait.onesait.platform.config.components.BundleConfiguration;
@@ -45,6 +52,7 @@ import com.minsait.onesait.platform.config.components.GlobalConfiguration;
 import com.minsait.onesait.platform.config.components.GoogleAnalyticsConfiguration;
 import com.minsait.onesait.platform.config.components.JenkinsConfiguration;
 import com.minsait.onesait.platform.config.components.MailConfiguration;
+import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.components.ModulesUrls;
 import com.minsait.onesait.platform.config.components.OpenshiftConfiguration;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
@@ -93,6 +101,15 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 	}
 
 	@Override
+	@Transactional
+	public void deleteConfigurationByIdentification(String identification) {
+		final Configuration c = configurationRepository.findByIdentification(identification);
+		if (c != null) {
+			configurationRepository.deleteById(c.getId());
+		}
+	}
+
+	@Override
 	public List<Type> getAllConfigurationTypes(User user) {
 		if (user.isAdmin()) {
 			return Arrays.asList(Configuration.Type.values());
@@ -127,6 +144,14 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 		oldConfiguration.setEnvironment(configuration.getEnvironment());
 		return configurationRepository.save(oldConfiguration);
 
+	}
+
+	@Override
+	public Configuration createConfiguration(JSONObject configuration) {
+		final Gson gson = new Gson();
+		final Configuration c = gson.fromJson(configuration.toString(), Configuration.class);
+		c.setOwnerUserId(configuration.getString("username"));
+		return createConfiguration(c);
 	}
 
 	@Override
@@ -210,8 +235,8 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 	public Urls getEndpointsUrls(String environment) {
 		final Configuration config = configurationRepository.findByTypeAndEnvironmentAndIdentification(
 				Configuration.Type.ENDPOINT_MODULES, environment, "PlatformModules");
-		final Constructor constructor = new Constructor(ModulesUrls.class);
-		final Representer representer = new Representer();
+		final Constructor constructor = new Constructor(ModulesUrls.class, new LoaderOptions());
+		final Representer representer = new Representer(new DumperOptions());
 		representer.getPropertyUtils().setSkipMissingProperties(true);
 		final Yaml yamlUrls = new Yaml(constructor, representer);
 		return yamlUrls.loadAs(config.getYmlConfig(), ModulesUrls.class).getOnesaitplatform().get("urls");
@@ -239,7 +264,12 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 
 	@Override
 	public GitlabConfiguration getDefautlGitlabConfiguration() {
-		return getGitlabConfiguration("", DEFAULT);
+		final MicroserviceGlobalConfiguration msConfig = getMSGlobalConfiguration();
+		if (msConfig != null) {
+			return getMSGlobalConfiguration().getGit();
+		} else {
+			return null;
+		}
 	}
 
 	@Override
@@ -266,7 +296,7 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 		if (config == null) {
 			return null;
 		}
-		final Constructor constructor = new Constructor(AllConfiguration.class);
+		final Constructor constructor = new Constructor(AllConfiguration.class, new LoaderOptions());
 		final Yaml yaml = new Yaml(constructor);
 		return yaml.loadAs(config.getYmlConfig(), CaasConfiguration.class);
 	}
@@ -332,15 +362,23 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 
 	@Override
 	public JenkinsConfiguration getDefaultJenkinsConfiguration() {
-		return getJenkinsConfiguration(DEFAULT);
+		final MicroserviceGlobalConfiguration msConfig = getMSGlobalConfiguration();
+		if (msConfig != null) {
+			return getMSGlobalConfiguration().getJenkins();
+		} else {
+			return null;
+		}
 	}
 
 	private AllConfiguration getAllConfigurationFromDBConfig(Configuration config) {
 		if (config == null) {
 			return null;
 		}
-		final Constructor constructor = new Constructor(AllConfiguration.class);
+		final LoaderOptions loaderOptions = new LoaderOptions();
+		loaderOptions.setTagInspector(tag -> true);
+		final Constructor constructor = new Constructor(AllConfiguration.class, loaderOptions);
 		final Yaml yaml = new Yaml(constructor);
+
 		return yaml.loadAs(config.getYmlConfig(), AllConfiguration.class);
 	}
 
@@ -460,7 +498,7 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 	public BundleConfiguration getBundleConfiguration() {
 		final List<Configuration> configs = configurationRepository.findByType(Type.BUNDLE_GIT);
 		if (!CollectionUtils.isEmpty(configs)) {
-			final Constructor constructor = new Constructor(BundleConfiguration.class);
+			final Constructor constructor = new Constructor(BundleConfiguration.class, new LoaderOptions());
 			final TypeDescription configDesc = new TypeDescription(BundleConfiguration.class);
 			configDesc.putListPropertyType("gitConnections",
 					com.minsait.onesait.platform.commons.git.GitlabConfiguration.class);
@@ -470,16 +508,64 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 		}
 		return null;
 	}
-	
+
 	@Override
 	public AIConfiguration getAIConfiguration() {
 		final List<Configuration> configs = configurationRepository.findByType(Type.AI);
 		if (!CollectionUtils.isEmpty(configs)) {
-			final Constructor constructor = new Constructor(AIConfiguration.class);
+			final Constructor constructor = new Constructor(AIConfiguration.class, new LoaderOptions());
 			final Yaml yaml = new Yaml(constructor);
 			return yaml.loadAs(configs.iterator().next().getYmlConfig(), AIConfiguration.class);
 		}
 		return null;
+	}
+
+	@Override
+	public MicroserviceGlobalConfiguration getMSGlobalConfiguration() {
+		final List<Configuration> config = configurationRepository.findByType(Type.MICROSERVICES);
+		if (config.isEmpty()) {
+			return null;
+		}
+		final LoaderOptions loaderOptions = new LoaderOptions();
+		loaderOptions.setTagInspector(tag -> true);
+		final Constructor constructor = new Constructor(MicroserviceGlobalConfiguration.class, loaderOptions);
+
+		final Yaml yaml = new Yaml(constructor);
+		return yaml.loadAs(config.get(0).getYmlConfig(), MicroserviceGlobalConfiguration.class);
+	}
+
+	@Override
+	public MicroserviceGlobalConfiguration saveMSGlobalConfiguration(MicroserviceGlobalConfiguration configuration,
+			String userId) {
+		final List<Configuration> config = configurationRepository.findByType(Type.MICROSERVICES);
+		if (config.isEmpty()) {
+			try {
+				final Configuration c = new Configuration();
+				c.setType(Type.MICROSERVICES);
+				c.setDescription("Microservice Global configuration");
+				c.setIdentification("Microservice-Global-Configuration");
+				c.setOwnerUserId(userId);
+				c.setYmlConfig(new ObjectMapper(new YAMLFactory()).writeValueAsString(configuration));
+				configurationRepository.save(c);
+			} catch (final JsonProcessingException e) {
+				log.error("Could not save MS global configuration", e);
+			}
+		} else {
+			try {
+				final Configuration c = config.get(0);
+				c.setYmlConfig(new ObjectMapper(new YAMLFactory()).writeValueAsString(configuration));
+				configurationRepository.save(c);
+			} catch (final Exception e) {
+				log.error("Could not save MS global configuration", e);
+			}
+		}
+		return configuration;
+	}
+
+	@Override
+	public void deleteMSGlobalConfiguration() {
+		configurationRepository.deleteByType(Type.MICROSERVICES);
+
 	}
 
 }

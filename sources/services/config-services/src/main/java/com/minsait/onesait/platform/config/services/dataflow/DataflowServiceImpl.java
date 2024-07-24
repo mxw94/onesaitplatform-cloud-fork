@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -29,14 +29,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
-import javax.servlet.http.HttpServletRequest;
-import javax.ws.rs.BadRequestException;
-import javax.ws.rs.ClientErrorException;
-import javax.ws.rs.NotAuthorizedException;
-import javax.ws.rs.NotFoundException;
-import javax.ws.rs.core.Response;
-
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +40,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
@@ -60,6 +53,8 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriUtils;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -80,10 +75,18 @@ import com.minsait.onesait.platform.config.repository.PipelineUserAccessTypeRepo
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.dataflow.beans.InstanceBuilder;
 import com.minsait.onesait.platform.config.services.dataflow.configuration.DataflowServiceConfiguration;
+import com.minsait.onesait.platform.config.services.dataflow.dto.DuplicatePipelineResponseDTO;
 import com.minsait.onesait.platform.config.services.generic.security.SecurityService;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.ClientErrorException;
+import jakarta.ws.rs.NotAuthorizedException;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -95,6 +98,7 @@ public class DataflowServiceImpl implements DataflowService {
 	private static final String UTF8_STR = "UTF-8";
 	private static final String PIPELINEID = "pipelineId";
 	private static final String BASIC = "Basic ";
+	private static final String UPDATE_URL = "/rest/v1/pipeline/";
 
 	public enum RemoveInstanceAction {
 		EXPORT, REMOVE, HARD_REMOVE
@@ -292,7 +296,8 @@ public class DataflowServiceImpl implements DataflowService {
 		return httpHeaders;
 	}
 
-	private HttpHeaders getAuthorizationHeadersForPipelineAndUser(Pipeline pipeline, User user) {
+	@Override
+	public HttpHeaders getAuthorizationHeadersForPipelineAndUser(Pipeline pipeline, User user) {
 		final HttpHeaders httpHeaders = new HttpHeaders();
 		final String credentials = getCredentials(user, pipeline);
 		httpHeaders.add(AUTHORIZATION, credentials);
@@ -402,7 +407,7 @@ public class DataflowServiceImpl implements DataflowService {
 			return checkPipeline(pipeline);
 		}
 	}
-	
+
 	@Override
 	public ResponseEntity<Object> getPipelineByIdentificationOrId(String identification, String userId) {
 		if (identification == null || identification.trim().isEmpty()) {
@@ -414,7 +419,7 @@ public class DataflowServiceImpl implements DataflowService {
 			} else {
 				return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null);
 			}
-			
+
 		}
 	}
 
@@ -500,6 +505,15 @@ public class DataflowServiceImpl implements DataflowService {
 	}
 
 	@Override
+	public List<Pipeline> getPipelinesByInstance(final DataflowInstance dataflowInstance) {
+		if (dataflowInstance == null) {
+			throw new BadRequestException("Pipeline instance is null");
+		} else {
+			return pipelineRepository.findByInstance(dataflowInstance);
+		}
+	}
+
+	@Override
 	public List<String> getIdentificationByUser(String userId) {
 		final User user = getUserById(userId);
 		if (user.isAdmin()) {
@@ -563,8 +577,7 @@ public class DataflowServiceImpl implements DataflowService {
 	@Override
 	public Pipeline createPipeline(final Pipeline pipeline, final String userId) {
 		if (pipelineRepository.findByIdentification(pipeline.getIdentification()) != null) {
-			throw new ClientErrorException("Pipeline already exists in database",
-					org.apache.http.HttpStatus.SC_CONFLICT);
+			return null;
 		} else {
 			log.info("Creating pipeline '{}' for user: {}", pipeline.getIdentification(), userId);
 			try {
@@ -576,7 +589,7 @@ public class DataflowServiceImpl implements DataflowService {
 				final ResponseEntity<String> response = StreamsetsApiWrapper.pipelineCreate(rt, headers, basePath,
 						encodedName, pipeline.getType());
 
-				final HttpStatus statusCode = response.getStatusCode();
+				final HttpStatusCode statusCode = response.getStatusCode();
 				if (statusCode != HttpStatus.CREATED) {
 					log.error("Exception executing create pipeline, status code: {} Message: {}",
 							response.getStatusCodeValue(), response.getBody());
@@ -625,8 +638,12 @@ public class DataflowServiceImpl implements DataflowService {
 
 	private Pipeline updateDBPipeline(final String identification, final String streamsetsId, final User user) {
 		final Pipeline pl = pipelineRepository.findByIdentification(identification);
-		pl.setIdstreamsets(streamsetsId);
-		return pipelineRepository.save(pl);
+		if (pl == null) {
+			return saveDBPipeline(identification, streamsetsId, user);
+		} else {
+			pl.setIdstreamsets(streamsetsId);
+			return pipelineRepository.save(pl);
+		}
 	}
 
 	@Override
@@ -654,7 +671,7 @@ public class DataflowServiceImpl implements DataflowService {
 				final String basePath = pipeline.getInstance().getUrl();
 				final ResponseEntity<String> response = StreamsetsApiWrapper.pipelineRemove(rt, headers, basePath,
 						pipeline.getIdstreamsets());
-				final HttpStatus statusCode = response.getStatusCode();
+				final HttpStatusCode statusCode = response.getStatusCode();
 				if (statusCode != HttpStatus.OK && statusCode != HttpStatus.ACCEPTED) {
 					log.error("Exception executing delete pipeline, status code:  {}", response.getStatusCodeValue());
 					throw new BadRequestException(
@@ -668,19 +685,44 @@ public class DataflowServiceImpl implements DataflowService {
 		}
 	}
 
+	
 	@Override
-	public Pipeline renamePipeline(final String pipelineId, final String userId, final String newIdentification) {
+	public Pipeline renamePipeline(final String pipelineId, final String userId, final String newIdentification) throws JsonMappingException, JsonProcessingException {
 		final Pipeline newPipeline = pipelineRepository.findByIdentification(newIdentification);
 		if (newPipeline != null) {
-			throw new ClientErrorException(
-					"The pipeline with identification [" + newIdentification + "] already exists",
-					Response.Status.CONFLICT);
+			return null;
 		} else {
 			final Pipeline pipeline = getPipelineById(pipelineId);
 			final User user = getUserById(userId);
+			final String pipelineStreamsetsId = pipeline.getIdstreamsets();
+			
 			checkUserEditPipelineAccess(pipeline, user);
 			pipeline.setIdentification(newIdentification);
-			return pipelineRepository.save(pipeline);
+			
+			final HttpHeaders headers = getAuthorizationHeadersForPipelineAndUser(pipeline, user);
+			ResponseEntity<String> export = exportPipeline(pipeline, headers);
+			
+			JsonNode tree = null;
+			ObjectNode objectNode = null;
+
+			tree = mapper.readTree(export.getBody());
+			objectNode = (ObjectNode) tree;
+			ObjectNode pipelineConfig = (ObjectNode) objectNode.get("pipelineConfig");
+			pipelineConfig.put("title", newIdentification);
+			objectNode = pipelineConfig;
+			
+			HttpMethod http = null;
+			HttpMethod post = http.POST;
+			DataflowInstance dataflowInstance = getDataflowInstanceById(pipeline.getInstance().getId());
+			String credentials = getCredentials(user, pipeline);
+			
+			HttpHeaders headersForStreamsetsApi = getAuthorizationHeadersForPipelineAndUser(pipeline, user);
+			headersForStreamsetsApi.add("Content-Type", "application/json;charset=UTF-8");
+			String url = dataflowInstance.getUrl() + UPDATE_URL + pipelineStreamsetsId;
+			
+			sendHttp(url, post, objectNode, headersForStreamsetsApi, dataflowInstance);
+			Pipeline pipelineResponse =  pipelineRepository.save(pipeline);
+			return pipelineResponse;
 		}
 	}
 
@@ -819,6 +861,20 @@ public class DataflowServiceImpl implements DataflowService {
 	}
 
 	@Override
+	public ResponseEntity<String> exportPipelineNoCheck(String userId, String pipelineIdentification) {
+		final Pipeline pipeline = getPipelineByIdentification(pipelineIdentification);
+		final User user = getUserById(userId);
+		final HttpHeaders headers = getAuthorizationHeadersForPipelineAndUser(pipeline, user);
+		final ResponseEntity<String> exportResponse = exportPipeline(pipeline, headers);
+		if (exportResponse.getStatusCode() == HttpStatus.OK) {
+			return exportResponse;
+		} else {
+			throw new BadRequestException("Error exporting the pipeline in streamsets. Status: "
+					+ exportResponse.getStatusCode() + " Response: " + exportResponse.getBody());
+		}
+	}
+
+	@Override
 	public ResponseEntity<String> exportPipeline(String userId, String pipelineIdentification) {
 		final Pipeline pipeline = getPipelineByIdentification(pipelineIdentification);
 		final User user = getUserById(userId);
@@ -910,6 +966,116 @@ public class DataflowServiceImpl implements DataflowService {
 	}
 
 	@Override
+	public ResponseEntity<List<DuplicatePipelineResponseDTO>> importPipelinesToInstances(String userId,
+			List<String> pipelineIdentifications, List<String> instanceIdentifications) {
+		User user = getUserById(userId);
+
+		List<DuplicatePipelineResponseDTO> responses = new ArrayList<DuplicatePipelineResponseDTO>();
+
+		boolean errorFlag = false;
+
+		for (String pipelineIdentification : pipelineIdentifications) {
+			// Catch generic Exceptions
+			try {
+				Pipeline pipeline = getPipelineByIdentification(pipelineIdentification);
+				DataflowInstance instanceFromPipeline = pipeline.getInstance();
+				ResponseEntity<String> exportResponse = exportPipeline(user.getUserId(), pipelineIdentification);
+				if (exportResponse.getStatusCode() == HttpStatus.OK) {
+					for (String instanceIdentification : instanceIdentifications) {
+						// Check if the identification of the instance is different from the one being
+						// evaluated for the pipeline
+						if (!instanceIdentification.equals(instanceFromPipeline.getIdentification())) {
+							String modifiedPipelineIdentification = pipelineIdentification + "_"
+									+ instanceIdentification;
+							// Catch import Exceptions and instance fetch
+							try {
+								DataflowInstance instance = getDataflowInstanceByIdentification(instanceIdentification);
+								// The Default instance has not user assigned
+								String userIdFromInstance = "administrator";
+								if (instance.getUser() != null) {
+									userIdFromInstance = instance.getUser().getUserId();
+								}
+								ResponseEntity<String> importResponse = importPipeline(userIdFromInstance,
+										modifiedPipelineIdentification, exportResponse.getBody(), true);
+								// Check the response of import
+								if (importResponse.getStatusCode() != HttpStatus.OK) {
+									DuplicatePipelineResponseDTO response = new DuplicatePipelineResponseDTO();
+									response.setPipelineIdentification(pipelineIdentification);
+									response.setInstanceIdentification(instanceIdentification);
+									response.setStatus(importResponse.getStatusCode());
+									response.setError("Error importing pipeline");
+									responses.add(response);
+									errorFlag = true;
+									log.error(
+											"Error importing the pipeline in streamsets. PipelineError: {}, InstanceError: {}, PipelineList: {}, InstanceList {}: ",
+											pipelineIdentification, instanceIdentification, pipelineIdentifications,
+											instanceIdentifications);
+								} else {
+									DuplicatePipelineResponseDTO response = new DuplicatePipelineResponseDTO();
+									response.setPipelineIdentification(pipelineIdentification);
+									response.setInstanceIdentification(instanceIdentification);
+									response.setStatus(importResponse.getStatusCode());
+									response.setError("");
+									responses.add(response);
+								}
+							} catch (ResourceAccessException e) {
+								DuplicatePipelineResponseDTO response = new DuplicatePipelineResponseDTO();
+								response.setPipelineIdentification(pipelineIdentification);
+								response.setInstanceIdentification(instanceIdentification);
+								response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+								response.setError(e.getMessage());
+								responses.add(response);
+								errorFlag = true;
+								log.error(
+										"Error importing the pipeline in streamsets. PipelineError: {}, InstanceError: {}, PipelineList: {}, InstanceList {}: ",
+										pipelineIdentification, instanceIdentification, pipelineIdentifications,
+										instanceIdentifications);
+							} catch (NotFoundException e) {
+								DuplicatePipelineResponseDTO response = new DuplicatePipelineResponseDTO();
+								response.setPipelineIdentification(pipelineIdentification);
+								response.setInstanceIdentification(instanceIdentification);
+								response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+								response.setError(e.getMessage());
+								responses.add(response);
+								errorFlag = true;
+								log.error(
+										"Error fetching the instance from database. PipelineError: {}, InstanceError: {}, PipelineList: {}, InstanceList {}: ",
+										pipelineIdentification, instanceIdentification, pipelineIdentifications,
+										instanceIdentifications);
+							}
+						}
+					}
+				} else {
+					DuplicatePipelineResponseDTO response = new DuplicatePipelineResponseDTO();
+					response.setPipelineIdentification(pipelineIdentification);
+					response.setInstanceIdentification("");
+					response.setStatus(exportResponse.getStatusCode());
+					response.setError("Error exporting pipeline");
+					responses.add(response);
+					errorFlag = true;
+					log.error("Error exporting the pipeline. PipelineError: {}, PipelineList: {} ",
+							pipelineIdentification, pipelineIdentifications);
+				}
+			} catch (Exception e) {
+				DuplicatePipelineResponseDTO response = new DuplicatePipelineResponseDTO();
+				response.setPipelineIdentification(pipelineIdentification);
+				response.setInstanceIdentification("");
+				response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+				response.setError(e.getMessage());
+				responses.add(response);
+				errorFlag = true;
+				log.error("Error exporting the pipeline. PipelineError: {}, PipelineList: {} ", pipelineIdentification,
+						pipelineIdentifications);
+			}
+		}
+		if (errorFlag) {
+			return new ResponseEntity<List<DuplicatePipelineResponseDTO>>(responses, HttpStatus.INTERNAL_SERVER_ERROR);
+		} else {
+			return new ResponseEntity<List<DuplicatePipelineResponseDTO>>(responses, HttpStatus.OK);
+		}
+	}
+
+	@Override
 	public ResponseEntity<String> updatePipeline(String userId, String pipelineIdentification, String config) {
 		final Pipeline pipeline = getPipelineByIdentification(pipelineIdentification);
 		final User user = getUserById(userId);
@@ -942,8 +1108,7 @@ public class DataflowServiceImpl implements DataflowService {
 			final JSONObject configOriObject = new JSONObject(exportResponse.getBody());
 			return importPipeline(userId, pipelineIdentificationDest, configOriObject.toString(), false);
 		} else {
-			throw new BadRequestException(
-					"The pipeline [" + pipelineIdentificationDest + "] already exists in the platform");
+			return null;
 		}
 	}
 
@@ -1085,15 +1250,7 @@ public class DataflowServiceImpl implements DataflowService {
 				throw new NotFoundException("Pipeline not found");
 			} else {
 				checkUserIsOwner(userAccess.getPipeline(), user);
-				Pipeline pipeline = userAccess.getPipeline();
-				for (Iterator iterator = pipeline.getPipelineAccesses().iterator(); iterator.hasNext();) {
-					PipelineUserAccess userAccessAux = (PipelineUserAccess) iterator.next(); 
-					if(userAccessAux.getId().equals(pipelineUserAccessId)) {
-						pipeline.getPipelineAccesses().remove(userAccessAux);
-						break;
-					}	
-				}
-				pipelineRepository.save(pipeline);
+				pipelineUserAccessRepository.deleteById(pipelineUserAccessId);
 			}
 		} else {
 			throw new NotFoundException("User access not found");
@@ -1225,8 +1382,7 @@ public class DataflowServiceImpl implements DataflowService {
 			instance.setDefaultInstance(true);
 		} else {
 			if (instance.isDefaultInstance()) {
-				throw new ClientErrorException("You can't set a user to a default instance",
-						org.apache.http.HttpStatus.SC_CONFLICT);
+				throw new ClientErrorException("You can't set a user to a default instance", Response.Status.CONFLICT);
 			} else {
 				// Set user
 				final User user;
@@ -1259,7 +1415,7 @@ public class DataflowServiceImpl implements DataflowService {
 		if (dataflowInstance.isDefaultInstance()) {
 			throw new ClientErrorException(
 					"This instance can not be deleted, is the default instance. Make other instance default first",
-					org.apache.http.HttpStatus.SC_CONFLICT);
+					Response.Status.CONFLICT);
 		} else {
 			final List<Pipeline> pipelines = getPipelinesForInstance(dataflowInstance);
 			switch (action) {
@@ -1283,7 +1439,7 @@ public class DataflowServiceImpl implements DataflowService {
 				if (!pipelineRepository.findByInstance(dataflowInstance).isEmpty()) {
 					throw new ClientErrorException(
 							"This instance has pipelines associated. Hard remove it or export to the default instance.",
-							org.apache.http.HttpStatus.SC_CONFLICT);
+							Response.Status.CONFLICT);
 				} else {
 					pipelineRepository.deleteAll(pipelines);
 				}

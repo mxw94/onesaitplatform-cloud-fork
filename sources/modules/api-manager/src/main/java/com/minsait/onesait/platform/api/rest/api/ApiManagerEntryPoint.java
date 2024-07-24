@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -18,8 +18,8 @@ import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -48,6 +48,7 @@ import com.minsait.onesait.platform.commons.metrics.MetricsManager;
 import com.minsait.onesait.platform.commons.metrics.Source;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.Ontology;
+import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 
 import jakarta.json.JsonObject;
@@ -103,13 +104,13 @@ public class ApiManagerEntryPoint {
 			if (null != metricsManager) {
 				String ontologyName = "";
 				if (mData.get(ApiServiceInterface.ONTOLOGY) != null) {
-					ontologyName = mData.get(ApiServiceInterface.ONTOLOGY).toString();
+					ontologyName = ((Ontology)mData.get(ApiServiceInterface.ONTOLOGY)).getIdentification();
 				} else if ((Api) mData.get(ApiServiceInterface.API) != null
 						&& ((Api) mData.get(ApiServiceInterface.API)).getOntology() != null) {
 					ontologyName = ((Api) mData.get(ApiServiceInterface.API)).getOntology().getIdentification();
 				}
 				if (mData.get(ApiServiceInterface.USER) != null) {
-					metricsManager.logMetricApiManager(mData.get(ApiServiceInterface.USER).toString(), ontologyName,
+					metricsManager.logMetricApiManager(((User)mData.get(ApiServiceInterface.USER)).getUserId(), ontologyName,
 							mData.get(ApiServiceInterface.METHOD).toString(), Source.APIMANAGER,
 							mData.get(ApiServiceInterface.HTTP_RESPONSE_CODE) == null ? String.valueOf(HttpStatus.OK)
 									: mData.get(ApiServiceInterface.HTTP_RESPONSE_CODE).toString(),

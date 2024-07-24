@@ -9,14 +9,7 @@ onesaitplatform:
      url: http://controlpanelservice:18000/controlpanel
    authentication:
       oauth:
-        client:
-            accessTokenUri: ${ACCESS_TOKEN_URL}
-            userAuthorizationUri: ${AUTHORIZATION_URL}
-            checkTokenEndpointUrl: ${CHECK_TOKEN_URL}
-            preEstablishedRedirectUri: https://${SERVER_NAME}/controlpanel/login
-        resource:
-            userInfoUri: ${USERINFO_URL}
-        
+        osp-keycloak: ${USE_KEYCLOAK}
    
 spring:
    datasource:
@@ -24,8 +17,6 @@ spring:
       username: ${CONFIGDBUSER}
       password: ${CONFIGDBPASS}
       driver-class-name: ${CONFIGDB_DRIVER}
-   jpa:
-      database-platform: ${CONFIGDB_DIALECT}
  
 logging:
    level:

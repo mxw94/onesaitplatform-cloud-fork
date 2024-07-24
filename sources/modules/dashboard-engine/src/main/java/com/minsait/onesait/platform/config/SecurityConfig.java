@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -25,13 +25,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.session.MapSessionRepository;
 import org.springframework.session.config.annotation.web.http.EnableSpringHttpSession;
 import org.springframework.session.web.http.CookieSerializer;
@@ -48,7 +49,7 @@ import com.minsait.onesait.platform.security.CustomBasicAuthenticationEntryPoint
 @EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)
 @EnableWebSecurity
 @EnableSpringHttpSession
-public class SecurityConfig extends WebSecurityConfigurerAdapter {
+public class SecurityConfig {
 
 	@Value("${onesaitplatform.dashboardengine.auth.token.endpoint:'http://localhost:18000/controlpanel/api/login/info'}")
 	private String onesaitPlatformTokenAuth;
@@ -82,11 +83,12 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 	 * return bean; }
 	 */
 
-	@Override
-	protected void configure(HttpSecurity http) throws Exception {
-		http.cors().and().authorizeRequests().antMatchers("/actuator/**").permitAll().and().authorizeRequests()
-		.antMatchers("/**").authenticated().and().httpBasic().authenticationEntryPoint(authenticationEntryPoint)
-		.and().authenticationProvider(configDBAuthenticationProvider);
+	@Bean
+	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		http.cors().and().authorizeRequests().requestMatchers(new AntPathRequestMatcher("/actuator/**")).permitAll()
+				.and().authorizeRequests().requestMatchers(new AntPathRequestMatcher("/**")).authenticated().and()
+				.httpBasic().authenticationEntryPoint(authenticationEntryPoint).and()
+				.authenticationProvider(configDBAuthenticationProvider);
 
 		http.csrf().disable();
 
@@ -95,6 +97,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 		http.addFilterAfter(new CustomFilter(onesaitPlatformTokenAuth, detailsService, multitenancyService),
 				BasicAuthenticationFilter.class);
 
+		return http.build();
 	}
 
 	@Bean
@@ -108,9 +111,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 		return source;
 	}
 
-	@Override
-	public void configure(WebSecurity web) throws Exception {
-		web.ignoring().antMatchers("/resources/**");
+	@Bean
+	public WebSecurityCustomizer webSecurityCustomizer() {
+
+		return (web) -> web.ignoring().requestMatchers(new AntPathRequestMatcher("/resources/**"));
 	}
 
 	@Bean

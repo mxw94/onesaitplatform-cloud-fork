@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -30,7 +30,7 @@ public class RtdbMaintainerApplication {
 		try {
 			SpringApplication.run(RtdbMaintainerApplication.class, args);} catch (final BeanCreationException ex) {
 				final Throwable realCause = unwrap(ex);
-				log.error("Error on startup", realCause);
+				log.error("Error on startup", realCause, ex);
 			} catch (final Exception e) {
 				log.error("Error on startup", e);
 			}

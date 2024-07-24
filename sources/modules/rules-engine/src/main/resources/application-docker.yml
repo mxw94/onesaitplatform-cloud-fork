@@ -24,8 +24,6 @@ spring: ## General Config
       client.instance.service-url: http://rules-engine-service:${server.port}${server.servlet.contextPath}/
       client.username: ${SBA_USERNAME}
       client.password: ${SBA_SECRET}
-   jpa:
-      properties.hibernate.dialect: ${CONFIGDB_DIALECT}
 onesaitplatform:
    authentication:
       oauth:

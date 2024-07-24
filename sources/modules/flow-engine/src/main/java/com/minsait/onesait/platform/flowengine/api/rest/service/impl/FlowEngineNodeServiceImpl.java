@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -23,9 +23,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-import javax.annotation.PostConstruct;
-import javax.mail.MessagingException;
-
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -34,12 +31,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.minsait.onesait.platform.audit.bean.OPAuthAuditEvent;
-import com.minsait.onesait.platform.audit.notify.EventRouter;
 import com.minsait.onesait.platform.audit.bean.OPAuditEvent;
 import com.minsait.onesait.platform.audit.bean.OPAuditEvent.EventType;
 import com.minsait.onesait.platform.audit.bean.OPAuditEvent.Module;
-import com.minsait.onesait.platform.commons.audit.producer.EventProducer;
+import com.minsait.onesait.platform.audit.bean.OPAuthAuditEvent;
+import com.minsait.onesait.platform.audit.notify.EventRouter;
 import com.minsait.onesait.platform.commons.model.InsertResult;
 import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
@@ -92,6 +88,8 @@ import com.minsait.onesait.platform.router.service.app.model.OperationModel.Quer
 import com.minsait.onesait.platform.router.service.app.model.OperationResultModel;
 import com.minsait.onesait.platform.router.service.app.service.RouterService;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.mail.MessagingException;
 import javassist.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -138,7 +136,7 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 
 	@Autowired
 	private MasterUserRepository masterUserRepository;
-	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+	private final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	@PostConstruct
 	void setUTF8Encoding() {
@@ -244,8 +242,7 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 
 	@Override
 	@FlowEngineAuditable
-	public String submitQuery(FlowEngineQueryRequest queryRequest)
-			throws NotFoundException, JsonProcessingException {
+	public String submitQuery(FlowEngineQueryRequest queryRequest) throws NotFoundException, JsonProcessingException {
 		MultitenancyContextHolder.setVerticalSchema(queryRequest.getVerticalSchema());
 		final FlowDomain domain = domainService.getFlowDomainByIdentification(queryRequest.getDomainName());
 		if (domain == null || domain.getUser() == null) {
@@ -262,14 +259,15 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 			type = QueryType.SQL;
 			Ontology dbOntology;
 			try {
-				dbOntology = ontologyService.getOntologyByIdentification(queryRequest.getOntology(), platformUser.getUserId());
+				dbOntology = ontologyService.getOntologyByIdentification(queryRequest.getOntology(),
+						platformUser.getUserId());
 			} catch (final Exception e) {
 
 				log.error("Error checking access to ontology. Ontology={}, User = {}. Cause = {}, Message = {}.",
 						queryRequest.getOntology(), platformUser.getUserId(), e.getCause(), e.getMessage());
-				throw new NodeRedAdminServiceException("Error checking access to ontology. Ontology=" + queryRequest.getOntology()
-						+ ", User = " + platformUser.getUserId() + ". " + CAUSE + " = " + e.getCause() + MESSAGE
-						+ e.getMessage() + ".");
+				throw new NodeRedAdminServiceException("Error checking access to ontology. Ontology="
+						+ queryRequest.getOntology() + ", User = " + platformUser.getUserId() + ". " + CAUSE + " = "
+						+ e.getCause() + MESSAGE + e.getMessage() + ".");
 			}
 			if (queryRequest.getQuery().trim().toUpperCase().startsWith("INSERT ")) {
 				throw new IllegalArgumentException("Invalid QUERY. INSERT not allowed, please use Insert node.");
@@ -293,13 +291,13 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 			}
 		} else {
 			log.error("Invalid value {} for queryType. Possible values are: SQL, NATIVE.", queryRequest.getQueryType());
-			throw new IllegalArgumentException(
-					"Invalid value " + queryRequest.getQueryType() + " for queryType. Possible values are: SQL, NATIVE.");
+			throw new IllegalArgumentException("Invalid value " + queryRequest.getQueryType()
+					+ " for queryType. Possible values are: SQL, NATIVE.");
 		}
 
-		final OperationModel operationModel = OperationModel
-				.builder(queryRequest.getOntology(), operationType, platformUser.getUserId(), OperationModel.Source.FLOWENGINE)
-				.body(queryRequest.getQuery()).queryType(type).build();
+		final OperationModel operationModel = OperationModel.builder(queryRequest.getOntology(), operationType,
+				platformUser.getUserId(), OperationModel.Source.FLOWENGINE).body(queryRequest.getQuery())
+				.queryType(type).build();
 
 		return sendNotificationModelToExecuteQuery(operationModel);
 	}
@@ -342,9 +340,10 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 			} catch (final Exception e) {
 				log.error("Error checking access to ontology. Ontology={}, User = {}. Cause = {}, Message = {}.",
 						insertRequest.getOntology(), domain.getUser().getUserId(), e.getCause(), e.getMessage());
-				throw new NodeRedAdminServiceException("Error checking access to ontology. Ontology=" + insertRequest.getOntology()
-						+ ", User = " + domain.getUser().getUserId() + ". Domain = " + insertRequest.getDomainName() + ". " + CAUSE + " = "
-						+ e.getCause() + MESSAGE + e.getMessage() + ".");
+				throw new NodeRedAdminServiceException(
+						"Error checking access to ontology. Ontology=" + insertRequest.getOntology() + ", User = "
+								+ domain.getUser().getUserId() + ". Domain = " + insertRequest.getDomainName() + ". "
+								+ CAUSE + " = " + e.getCause() + MESSAGE + e.getMessage() + ".");
 			}
 		} else {
 			log.error("Domain {} does not exist.", insertRequest.getDomainName());
@@ -354,9 +353,8 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 		final User platformUser = domain.getUser();
 		final MasterUser user = masterUserRepository.findByUserId(platformUser.getUserId());
 		MultitenancyContextHolder.setTenantName(user.getTenant().getName());
-		final OperationModel operationModel = OperationModel
-				.builder(insertRequest.getOntology(), OperationType.INSERT, domain.getUser().getUserId(), OperationModel.Source.FLOWENGINE)
-				.body(insertRequest.getData()).build();
+		final OperationModel operationModel = OperationModel.builder(insertRequest.getOntology(), OperationType.INSERT,
+				domain.getUser().getUserId(), OperationModel.Source.FLOWENGINE).body(insertRequest.getData()).build();
 
 		OperationResultModel result = null;
 
@@ -365,14 +363,15 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 			notificationModel.setOperationModel(operationModel);
 			result = routerService.insert(notificationModel);
 		} catch (final Exception e) {
-			log.error("Error inserting data. Ontology={}, Data = {}. Cause = {}, Message = {}.", insertRequest.getOntology(), insertRequest.getData(),
-					e.getCause(), e.getMessage());
-			throw new NodeRedAdminServiceException("Error inserting data. Ontology=" + insertRequest.getOntology() + ", Data = " + insertRequest.getData()
-					+ ". " + CAUSE + " = " + e.getCause() + MESSAGE + e.getMessage() + ".");
+			log.error("Error inserting data. Ontology={}, Data = {}. Cause = {}, Message = {}.",
+					insertRequest.getOntology(), insertRequest.getData(), e.getCause(), e.getMessage());
+			throw new NodeRedAdminServiceException("Error inserting data. Ontology=" + insertRequest.getOntology()
+					+ ", Data = " + insertRequest.getData() + ". " + CAUSE + " = " + e.getCause() + MESSAGE
+					+ e.getMessage() + ".");
 		}
 		if (!result.isStatus()) {
-			throw new NodeRedAdminServiceException("Error inserting data. Ontology=" + insertRequest.getOntology() + ", Data = " + insertRequest.getData()
-					+ ". " + CAUSE + " = " + result.getMessage() + ".");
+			throw new NodeRedAdminServiceException("Error inserting data. Ontology=" + insertRequest.getOntology()
+					+ ", Data = " + insertRequest.getData() + ". " + CAUSE + " = " + result.getMessage() + ".");
 		}
 
 		String output = result.getResult();
@@ -412,6 +411,8 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 			type.setDevices(devicesDTO);
 			response.add(type);
 		}
+		response.sort((o1, o2) -> o1.getName().compareTo(o2.getName()));
+		response.forEach(t -> t.getDevices().sort((o1, o2) -> o1.getDevice().compareTo(o2.getDevice())));
 		return response;
 
 	}
@@ -422,6 +423,7 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 	}
 
 	@Override
+	@FlowEngineAuditable
 	public void sendMail(MailRestDTO mail) {
 
 		MultitenancyContextHolder.setVerticalSchema(mail.getVerticalSchema());
@@ -430,8 +432,8 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 			final User platformUser = domain.getUser();
 			final MasterUser user = masterUserRepository.findByUserId(platformUser.getUserId());
 			MultitenancyContextHolder.setTenantName(user.getTenant().getName());
-		} 
-		
+		}
+
 		try {
 			mailService.sendHtmlMailWithFile(mail.getTo(), mail.getSubject(), mail.getBody(), mail.getFilename(),
 					mail.getFiledata(), mail.isHtmlenable());
@@ -449,7 +451,7 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 			final User platformUser = domain.getUser();
 			final MasterUser user = masterUserRepository.findByUserId(platformUser.getUserId());
 			MultitenancyContextHolder.setTenantName(user.getTenant().getName());
-		} 
+		}
 		mailService.sendMail(mail.getTo(), mail.getSubject(), mail.getBody());
 	}
 
@@ -464,6 +466,7 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 	}
 
 	@Override
+	@FlowEngineAuditable
 	public ResponseEntity<String> invokeNotebook(NotebookInvokeDTO notebookInvocationData) {
 		return flowengineNoebookService.invokeNotebook(notebookInvocationData);
 	}
@@ -474,16 +477,19 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 	}
 
 	@Override
+	@FlowEngineAuditable
 	public ResponseEntity<String> getPipelineStatus(DataflowDTO dataflowData) {
 		return flowengineDataflowService.getPipelineStatus(dataflowData);
 	}
 
 	@Override
+	@FlowEngineAuditable
 	public ResponseEntity<String> stopDataflow(DataflowDTO dataflowData) {
 		return flowengineDataflowService.stopDataflow(dataflowData);
 	}
 
 	@Override
+	@FlowEngineAuditable
 	public ResponseEntity<String> startDataflow(DataflowDTO dataflowData) {
 		return flowengineDataflowService.startDataflow(dataflowData);
 	}
@@ -499,6 +505,7 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 	}
 
 	@Override
+	@FlowEngineAuditable
 	public ResponseEntity<String> invokeManagementRestApiOperation(
 			FlowEngineInvokeRestApiOperationRequest invokeRequest) {
 		return flowengineControlPanelApiService.invokeManagementRestApiOperation(invokeRequest);
@@ -510,9 +517,9 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 
 		if (domain != null) {
 
-			OPAuthAuditEvent event = new OPAuthAuditEvent();
+			final OPAuthAuditEvent event = new OPAuthAuditEvent();
 
-			Date now = new Date();
+			final Date now = new Date();
 
 			event.setMessage(data);
 			event.setModule(Module.FLOWENGINE);

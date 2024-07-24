@@ -3,133 +3,221 @@
 	"rol": "ROLE_USER",
 	"noSession": "/console/login",
 	"navigation": [
-
 		{
 			"title": {
-				"EN": "DEVELOPMENT",
-				"ES": "DESARROLLO",
-				"FR": "DÉVELOPPEMENT"
+				"EN": "FAVORITES",
+				"ES": "FAVORITOS",
+				"FR": "FAVORIS"
 			},
-			"icon": "icon-development",
+			"icon": "icon-star",
 			"url": "",
+			"active" : true,
 			"submenu": [
 				{
+					"id": "favorites-manager",
 					"title": {
-						"EN": "My Applications",
-						"ES": "Mis Aplicaciones",
-						"FR": "Mes Applications"
+						"EN": "Favorites Management",
+						"ES": "Gestión de favoritos",
+						"FR": "Gestion des favoris"
 					},
 					"icon": "",
-					"url": "/controlpanel/projects/list"
-				},
-				{
-					"title": {
-						"EN": "My Entities",
-						"ES": "Mis Entidades",
-						"FR": "Mes Entités"
-					},
-					"icon": "",
-					"url": "/controlpanel/ontologies/list"
-				},
-				{
-					"title": {
-						"EN": "User Tokens Management",
-						"ES": "Gestión de Tokens de Usuario",
-						"FR": "Gestion des jetons utilisateur"
-					},
-					"icon": "",
-					"url": "/controlpanel/apimanager/token/list?access=MENU"
-				},
-				{
-					"title": {
-						"EN": "My REST APIs",
-						"ES": "Mis APIs REST",
-						"FR": "Mes APIs REST"
-					},
-					"icon": "",
-					"url": "/controlpanel/apimanager/list"
+					"url": "/controlpanel/favorites/show",
+					"active" : true
 				}
-			]
+			],
+			"id": "favorites"
 		},
-
 		{
 			"title": {
-				"EN": "VISUALIZATION & GIS",
-				"ES": "VISUALIZATION & GIS",
-				"FR": "VISUALISATION & SIG"
+				"EN": "APPLICATIONS",
+				"ES": "APLICACIONES",
+				"FR": "APPLICATIONS"
 			},
-			"icon": "icon-visualization",
-			"url": "",
-			"submenu": [
-				{
-					"title": {
-						"EN": "My Dashboards",
-						"ES": "Mis Dashboards",
-						"FR": "Mes Tableaux de Bord"
-					},
-					"icon": "",
-					"url": "/controlpanel/dashboards/list"
-				}
-			]
+			"icon": "icon-open-data",
+			"url": "/controlpanel/projects/list",
+			"submenu": [],
+			"active" : true,
+			"id": "applications"
 		},
-
-		{
-			"title": {
-				"EN": "DEV TOOLS",
-				"ES": "HERR. DESARROLLO",
-				"FR": "OUTILS DE DÉVELOPPEMENT"
-			},
-			"icon": "icon-dev-tools",
-			"url": "",
-			"submenu": [			
-				{
-					"title": {
-						"EN": "Files Management",
-						"ES": "Gestión de Fichero",
-						"FR": "Gestion des fichiers"
-					},
-					"icon": "",
-					"url": "/controlpanel/files/list"
-				}
-			]
-		},
-
 		{
 			"title": {
 				"EN": "TOOLS",
 				"ES": "HERRAMIENTAS",
 				"FR": "OUTILS"
 			},
+			"id": "tools",
 			"icon": "icon-tools",
 			"url": "",
+			"active" : true,
 			"submenu": [
 				{
+					"id": "query-tool",
 					"title": {
 						"EN": "Query Tool",
 						"ES": "Herramienta de Consultas",
 						"FR": "Éditeur de Requêtes"
 					},
 					"icon": "",
-					"url": "/controlpanel/querytool/show"
+					"url": "/controlpanel/querytool/show",
+					"active" : true
 				},
 				{
+					"id": "audit",
 					"title": {
-						"EN": "My Audit",
-						"ES": "Mi Auditoría",
-						"FR": "Mon Audit"
+						"EN": "Audit",
+						"ES": "Auditoría",
+						"FR": "Audit"
 					},
 					"icon": "",
-					"url": "/controlpanel/audit/show"
-				},
-				{
-					"title": {
-						"EN": "Assets Market",
-						"ES": "Market de Assets",
-						"FR": "Marché des Actifs"
-					},
-					"icon": "",
-					"url": "/controlpanel/bundlerepository/list"
+					"url": "/controlpanel/audit/show",
+					"active" : true
 				}
+			]
+		},
+		{
+			"title": {
+				"EN": "MAIN CONCEPTS",
+				"ES": "CONCEPTOS PRINCIPALES",
+				"FR": "PRINCIPAUX CONCEPTS"
+			},
+			"id": "main",
+			"icon": "icon-development",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "reusable-bundles",
+					"title": {
+						"EN": "Reusable Bundles Market",
+						"ES": "Market de Assets reutilizables",
+						"FR": "Marché des paquets réutilisables"
+					},
+					"icon": "",
+					"url": "/controlpanel/bundlerepository/list",
+					"active" : true
+				},	
+				{
+					"id": "entities",
+					"title": {
+						"EN": "My Entities",
+						"ES": "Mis Entidades",
+						"FR": "MesEntités"
+					},
+					"icon": "",
+					"url": "/controlpanel/ontologies/list",
+					"active" : true,
+					"internalmenu": [
+						{
+							"title": {
+								"EN": "View Elements Lineage",
+								"ES": "Visualizar Linaje de Elementos",
+								"FR": "Visualiser la lignée des éléments"
+							}
+						}
+					]
+				},
+				{
+					"id": "files",
+					"title": {
+						"EN": "My Files",
+						"ES": "Mis Ficheros",
+						"FR": "Mes fichiers"
+					},
+					"icon": "",
+					"url": "/controlpanel/files/list",
+					"active" : true
+				}
+			]
+		},
+		{
+			"title": {
+				"EN": "LOGIC",
+				"ES": "LÓGICA",
+				"FR": "LOGIQUE"
+			},
+			"id": "logic",
+			"icon": "icon-clients",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "apis",
+					"title": {
+						"EN": "My APIs",
+						"ES": "Mis APIs",
+						"FR": "Mes APIs"
+					},
+					"icon": "",
+					"url": "/controlpanel/apimanager/list",
+					"active" : true
+				}
+			]
+		},
+		{
+			"title": {
+				"EN": "VISUALIZATION",
+				"ES": "VISUALIZATION",
+				"FR": "VISUALISATION"
+			},
+			"id": "visualization",
+			"icon": "icon-visualization",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "dashboards",
+					"title": {
+						"EN": "My Dashboards",
+						"ES": "Mis Dashboards",
+						"FR": "Mes Tableaux de Bord"
+					},
+					"icon": "",
+					"url": "/controlpanel/dashboards/list",
+					"active" : true,
+					"internalmenu": [
+						{
+							"title": {
+								"EN": "Gadgets",
+								"ES": "Gadgets",
+								"FR": "Gadgets"
+							}
+
+						},
+						{
+							"title": {
+								"EN": "DataSources",
+								"ES": "DataSources",
+								"FR": "DataSources"
+							}
+
+						}
+					]
+				}
+				
+			]
+		},
+		{
+			"title": {
+				"EN": "SECURITY",
+				"ES": "SEGURIDAD",
+				"FR": "SÉCURITÉ"
+			},
+			"id": "security",
+			"icon": "icon-visualization",
+			"url": "",
+			"active" : true,
+			"submenu": [
+				{
+					"id": "user-keys",
+					"title": {
+						"EN": "User Keys",
+						"ES": "Tokens de Usuario",
+						"FR": "Jetons utilisateur"
+					},
+					"icon": "",
+					"url": "/controlpanel/apimanager/token/list?access=MENU",
+					"active" : true
+				}		
 			]
 		},
 		{
@@ -138,45 +226,66 @@
 				"ES": "INFORMACIÓN ABIERTA",
 				"FR": "DONNÉES OUVERTES"
 			},
+			"id": "open-data",
 			"icon": "icon-open-data",
 			"url": "",
+			"active" : true,
 			"submenu": [
 				{
+					"id": "open-data-portal",
 					"title": {
-						"EN": "Open Data Portal",
-						"ES": "Portal de Datos Abiertos",
-						"FR": "Portail de Données Ouvertes"
+						"EN": "Go to Open Data Portal",
+						"ES": "Ir a Portal de Datos Abiertos",
+						"FR": "Accédez au portail de données ouvertes"
 					},
 					"icon": "",
-					"url": "/controlpanel/opendata/access"
+					"url": "/controlpanel/opendata/access",
+					"active" : true
 				},
 				{
+					"id": "open-data-datasets",
 					"title": {
-						"EN": "My Organizations",
-						"ES": "Mis Organizaciones",
-						"FR": "Mes organisations"
+						"EN": "Open Data Datasets",
+						"ES": "Open Data Datasets",
+						"FR": "Open Data Datasets"
 					},
 					"icon": "",
-					"url": "/controlpanel/opendata/organizations/list"
+					"url": "/controlpanel/opendata/datasets/list",
+					"active" : true
 				},
 				{
+					"id": "open-data-resources",
 					"title": {
-						"EN": "My Datasets",
-						"ES": "Mis Datasets",
-						"FR": "Mes Ensembles de Données"
+						"EN": "Open Data Resources",
+						"ES": "Open Data Recursos",
+						"FR": "Open Data Ressources"
 					},
 					"icon": "",
-					"url": "/controlpanel/opendata/datasets/list"
+					"url": "/controlpanel/opendata/resources/list",
+					"active" : true
 				},
 				{
+					"id": "open-data-organizations",
 					"title": {
-						"EN": "My Resources",
-						"ES": "Mis Recursos",
-						"FR": "Mes Ressources"
+						"EN": "Open Data Organizations",
+						"ES": "Open Data Organizaciones",
+						"FR": "Open Data organisations"
 					},
 					"icon": "",
-					"url": "/controlpanel/opendata/resources/list"
-				}	
+					"url": "/controlpanel/opendata/organizations/list",
+					"active" : true
+				},
+				{
+					"id": "open-data-typologies",
+					"title": {
+						"EN": "Typologies Management",
+						"ES": "Gestión de Tipologías",
+						"FR": "Gestion des Typologies"
+					},
+					"icon": "",
+					"url": "/controlpanel/opendata/typologies/list",
+					"active" : true
+				}
 			]
 		}
 	]

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -12,7 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-  
 package com.minsait.onesait.platform.controlpanel.rest.management.forms.model;
 import lombok.Getter;
 import lombok.Setter;

@@ -361,7 +361,7 @@ export function embed(config = {}) {
       }
       // Default bootstrap + fontawesome.
       else if (config.includeLibs) {
-        Formio.cdn = new CDN();
+        Formio.cdn = new CDN(window.urlLibraries);
         config.libs = resolveLibs(query.cdn || Formio.cdn);
         addStyles(config.libs.fontawesome.css, true);
         addStyles(config.libs.bootstrap.css);

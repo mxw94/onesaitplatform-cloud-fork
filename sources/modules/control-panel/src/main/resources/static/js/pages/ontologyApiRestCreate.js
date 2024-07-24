@@ -231,60 +231,81 @@ var OntologyCreateController = function() {
 	    });
 		
 	});
+
+	var swaggerApiRestParser = function(data, operationsNames) {
+		if (data) {
+			var baseUrl;
+			var paths;
 	
-	var swaggerApiRestParser = function(data,operationsNames){
-		if(data) {
-			//check swagger expected fields
-			if (data.basePath && data.host && data.paths) {
-				var baseUrl = data.host+data.basePath;
-				if(!baseUrl.toLowerCase().startsWith("http"))
-					baseUrl = "http://" + baseUrl;
-				$('#urlBase').val(baseUrl);
-				var duplicatedOperations = [];
-				for (var key in data.paths) {
-				    // skip loop if the property is from prototype
-				    if (!data.paths.hasOwnProperty(key)) continue;
-
-				    var path = data.paths[key];
-				    var operation = null;
-
-				    if(path.get){
-				    	var inserted = insertSwaggerOperation(key,"get",path.get,operationsNames);
-				    	if(!inserted) duplicatedOperations.push(path.get.operationId); 
-				    }
-				    if(path.post){
-				    	var inserted = insertSwaggerOperation(key,"post",path.post,operationsNames);
-				    	if(!inserted) duplicatedOperations.push(path.post.operationId); 
-				    }
-				    if(path.put){
-				    	var inserted = insertSwaggerOperation(key,"put",path.put,operationsNames);
-				    	if(!inserted) duplicatedOperations.push(path.put.operationId); 
-				    }
-				    if(path.delete){
-				    	var inserted = insertSwaggerOperation(key,"delete",path.delete,operationsNames);
-				    	if(!inserted) duplicatedOperations.push(path.delete.operationId); 
-				    }
+			if (data.swagger) {
+				// Swagger 2.0
+				if (data.basePath && data.host && data.paths) {
+					baseUrl = data.host + data.basePath;
+					if (!baseUrl.toLowerCase().startsWith("http"))
+						baseUrl = "http://" + baseUrl;
+					$('#urlBase').val(baseUrl);
+					paths = data.paths;
+					definitions = data.definitions;
+				} else {
+					toastr.error(messagesForms.operations.genOpError, ontologyCreateJson.validations.apirest.parseError);
+					return;
 				}
-				if(duplicatedOperations.length > 0){
-					//If duplicates detected, inform the user
-					toastr.error(messagesForms.operations.genOpError, ontologyCreateJson.validations.apirest.duplicates +' '+duplicatedOperations.toString().replace(/,/g,', '));
+			} else if (data.openapi) {
+				// OpenAPI 3.x
+				if (data.servers && data.paths) {
+					baseUrl = data.servers[0].url;
+					if (!baseUrl.toLowerCase().startsWith("http"))
+						baseUrl = "http://" + baseUrl;
+					$('#urlBase').val(baseUrl);
+					paths = data.paths;
+					definitions = data.components.schemas;
+				} else {
+					toastr.error(messagesForms.operations.genOpError, ontologyCreateJson.validations.apirest.parseError);
+					return;
 				}
-				//TODO: Fill modal list with definitions
-				$('#definitionsNames').empty();
-				if(data.definitions){
-					Object.keys(data.definitions).forEach(function(definitionName){
-						$('#definitionsNames').append('<option value="'+definitionName+'">'+definitionName+'</option>');
-					});
-				}
-				definitions = data.definitions;
-				$('#modal-swagger-definitions').modal('show');
-				
-				toastr.success(messagesForms.operations.genOpSuccess,'');
 			} else {
-				toastr.error(messagesForms.operations.genOpError,ontologyCreateJson.validations.apirest.parseError);
+				toastr.error(messagesForms.operations.genOpError, ontologyCreateJson.validations.apirest.invalidFormat);
+				return;
+			}	
+			// Reset the table
+			$("#operationsList tbody").empty();
+			$("#operationsList tbody").append("<tr pages:paginate=\"10\"></tr>");
+			operationsNames.length=0;
+
+			var duplicatedOperations = [];
+			// Generate the table
+			for (var key in paths) {
+				if (!paths.hasOwnProperty(key)) continue;
+	
+				var path = paths[key];
+	
+				for (var method in path) {
+					// skip loop if the property is from prototype
+					if (!path.hasOwnProperty(method)) continue;
+	
+					var operation = path[method];
+					var inserted = insertSwaggerOperation(key, method, operation);
+					if (!inserted) duplicatedOperations.push(operation.operationId);
+				}
 			}
+	
+			if (duplicatedOperations.length > 0) {
+				//If duplicates detected, inform the user
+				toastr.error(messagesForms.operations.genOpError, ontologyCreateJson.validations.apirest.duplicates + ' ' + duplicatedOperations.toString().replace(/,/g, ', '));
+			}
+	
+			//Fill modal list with definitions
+			$('#definitionsNames').empty();
+			if (definitions) {
+				Object.keys(definitions).forEach(function(definitionName) {
+					$('#definitionsNames').append('<option value="' + definitionName + '">' + definitionName + '</option>');
+				});
+			}
+			$('#modal-swagger-definitions').modal('show');
+	
+			toastr.success(messagesForms.operations.genOpSuccess, '');
 		} else {
-			toastr.error(messagesForms.operations.genOpError,ontologyCreateJson.validations.apirest.invalidUrl);
+			toastr.error(messagesForms.operations.genOpError, ontologyCreateJson.validations.apirest.invalidUrl);
 		}
 		manageWizardStep();
 	};
@@ -352,11 +373,12 @@ var OntologyCreateController = function() {
 		
 		headersNames.push(key);
 		
-		checkUnique = headersNames.unique();
-		if (headersNames.length !== checkUnique.length)  {
-			toastr.error(messagesForms.operations.genOpError,ontologyCreateReg.validations.duplicates);
-			return false; 
-		} 
+		 // Verify that the header key doesnt exist
+		 if ($("#header_" + key).length > 0) {
+			headersNames.splice(-1, 1); // Remove the last added key
+			toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.duplicates);
+			return false;
+		}
 		
 		$("#headersList tbody").append("<tr id='header_"+key+"'></tr>");
 		$("#header_"+key).append("<td class='' value='" + key + "' id='" + key + "'>" + key +"</td>");
@@ -578,8 +600,11 @@ var OntologyCreateController = function() {
 					// form.submit();
 					form1.ajaxSubmit({type: 'post', success : function(data){
 						toastr.success(messagesForms.operations.genOpSuccess,'');
-						$('#modal-created').modal('show');
-						//navigateUrl(data.redirect);
+						if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
+							$('#modal-created').modal('show');
+						} else {
+							navigateUrl(data.redirect);
+						}						
 						}, error: function(data){
 							toastr.error(messagesForms.operations.genOpError,data.responseJSON.cause);
 						}
@@ -1583,10 +1608,19 @@ var OntologyCreateController = function() {
 			$("#headerValue").val($("#value_" + header).text());
 			
 		},
-		deleteHeader: function(header){
-			
+		deleteHeader: function(header) {
+			// Delete the header from the table
 			$("#header_"+header).remove();
-		}
+			
+			// Search de the index
+			var indexToRemove = -1;
+			headersNames.forEach(function(element, index){
+				if(element == header) indexToRemove = index;
+			});
+			
+			// Delete the header from the array
+			if(indexToRemove >= 0) headersNames.splice(indexToRemove, 1);
+		}		
 	};
 }();
 

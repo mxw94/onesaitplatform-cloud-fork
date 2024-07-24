@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,9 +20,9 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
@@ -94,6 +94,8 @@ public class DigitalTwinDeviceController {
 	private static final String ERROR_403 = "error/403";
 	private static final String APP_ID = "appId";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 	private static final String APP_USER_ACCESS = "app_user_access";
 
 	@PostMapping("/getNamesForAutocomplete")
@@ -112,6 +114,10 @@ public class DigitalTwinDeviceController {
 		if (projectId!=null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId!=null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 		
 		return "digitaltwindevices/create";
 	}
@@ -124,6 +130,7 @@ public class DigitalTwinDeviceController {
 		
 		//CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(APP_WIZARD_ID);
 		
 		// Scaping "" string values for parameters
 		if (identification != null && identification.equals("")) {
@@ -189,6 +196,14 @@ public class DigitalTwinDeviceController {
 				httpSession.removeAttribute(APP_ID);
 				return REDIRECT_PROJECT_SHOW + projectId.toString();
 			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.DIGITALTWINDEVICE.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", digitalTwinDevice.getIdentification());
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				return REDIRECT_PROJECT_WIZARD;
+			}
 
 		} catch (final DigitalTwinServiceException e) {
 			log.error("Cannot create digital twin device because of:" + e.getMessage());
@@ -198,6 +213,12 @@ public class DigitalTwinDeviceController {
 			if (projectId!=null) {
 				httpSession.removeAttribute(APP_ID);
 				return REDIRECT_PROJECT_SHOW + projectId.toString();
+			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId!=null) {
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				return REDIRECT_PROJECT_WIZARD;
 			}
 			
 			return REDIRECT_DIGITAL_TWIN_DEV_CREATE;

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -27,11 +27,6 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-
-import org.hibernate.exception.SQLGrammarException;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +42,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -62,7 +56,6 @@ import com.minsait.onesait.platform.config.model.MigrationData.Status;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.User;
-import com.minsait.onesait.platform.config.services.ai.AIService;
 import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
 import com.minsait.onesait.platform.config.services.migration.MigrationService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
@@ -79,6 +72,9 @@ import com.minsait.onesait.platform.persistence.services.QueryToolService;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
 import au.com.bytecode.opencsv.CSVWriter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jsqlparser.JSQLParserException;
 
@@ -110,10 +106,10 @@ public class QueryToolController {
 
 	@Autowired
 	private IntegrationResourcesService resourcesServices;
-	
-	@Autowired 
+
+	@Autowired
 	private HttpSession httpSession;
-	
+
 	@Value("${onesaitplatform.queryTool.allowedOperations:false}")
 	private Boolean queryToolAllowedOperations;
 
@@ -136,12 +132,14 @@ public class QueryToolController {
 	private static final String CACHE_CONTROL = "Cache-Control";
 	private static final String NO_CACHE_STR = "no-cache";
 	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@GetMapping("show")
 	public String show(Model model) {
-		//CLEANING APP_ID FROM SESSION
+		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
-		
+		httpSession.removeAttribute(APP_WIZARD_ID);
+
 		final List<OntologyDTO> ontologies = ontologyService
 				.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
 
@@ -172,15 +170,15 @@ public class QueryToolController {
 						utils.getMessage("querytool.error.operation", "Unallowed operation"));
 			}
 			return QUERY_TOOL_SHOW_QUERY;
-		} catch (final SQLGrammarException e) {
-			log.error("Error while executing SQL query in ConfigDB {}", e.getMessage());
-			model.addAttribute(QUERY_RESULT_STR, e.getSQLException());
-			return QUERY_TOOL_SHOW_QUERY;
 		} catch (final RuntimeException e) {
 			log.error("Error while executing SQL query in ConfigDB {}", e.getMessage());
 			model.addAttribute(QUERY_RESULT_STR, e.getMessage());
 			return QUERY_TOOL_SHOW_QUERY;
-		} catch (JSQLParserException e) {
+		} catch (final JSQLParserException e) {
+			log.error("Error while executing SQL query in ConfigDB {}", e.getMessage());
+			model.addAttribute(QUERY_RESULT_STR, e.getMessage());
+			return QUERY_TOOL_SHOW_QUERY;
+		} catch (final Exception e) {
 			log.error("Error while executing SQL query in ConfigDB {}", e.getMessage());
 			model.addAttribute(QUERY_RESULT_STR, e.getMessage());
 			return QUERY_TOOL_SHOW_QUERY;
@@ -239,7 +237,8 @@ public class QueryToolController {
 			return QUERY_TOOL_SHOW_QUERY;
 		} catch (final DBPersistenceException e) {
 			log.error(RUNQUERYERROR, e);
-			model.addAttribute(QUERY_RESULT_STR, e.getDetailedMessage() + (e.getCause()==null?"":"\n\nCause is: " + e.getCause().getMessage()));
+			model.addAttribute(QUERY_RESULT_STR, e.getDetailedMessage()
+					+ (e.getCause() == null ? "" : "\n\nCause is: " + e.getCause().getMessage()));
 			return QUERY_TOOL_SHOW_QUERY;
 		} catch (final OntologyServiceException e) {
 			model.addAttribute(QUERY_RESULT_STR, utils.getMessage("querytool.ontology.access.denied.json",
@@ -304,11 +303,12 @@ public class QueryToolController {
 
 	@PostMapping("relations")
 	public String getOntologyRelations(Model model, @RequestParam String ontologyIdentification) throws IOException {
-		model.addAttribute("relations", ontologyDataService.getOntologyReferences(ontologyIdentification));
 		final Ontology ontology = ontologyService.getOntologyByIdentification(ontologyIdentification,
 				utils.getUserId());
-		if (ontology != null)
+		if (ontology != null) {
 			model.addAttribute("datasource", ontology.getRtdbDatasource().name());
+			model.addAttribute("relations", ontologyDataService.getOntologyReferences(ontologyIdentification));
+		}
 		return "querytool/show :: relations";
 	}
 
@@ -320,7 +320,7 @@ public class QueryToolController {
 	@GetMapping(value = "/checkDownloadExport")
 	public ResponseEntity<String> checkDownloadExport(Model model, HttpServletResponse response,
 			HttpServletRequest request) throws IllegalArgumentException, IllegalAccessException, IOException {
-		User loggedUser = userService.getUser(utils.getUserId());
+		final User loggedUser = userService.getUser(utils.getUserId());
 
 		final List<MigrationData> migrationDataFinished = migrationService.findByUserAndTypeAndStatus(loggedUser,
 				DataType.QUERY, Status.FINISHED);
@@ -351,24 +351,25 @@ public class QueryToolController {
 	@GetMapping(value = "/getTypeDownload")
 	public ResponseEntity<String> getTypeDownload(Model model, HttpServletResponse response, HttpServletRequest request)
 			throws IllegalArgumentException, IllegalAccessException, IOException {
-		User loggedUser = userService.getUser(utils.getUserId());
+		final User loggedUser = userService.getUser(utils.getUserId());
 		final List<MigrationData> migrationDataFinished = migrationService.findByUserAndTypeAndStatus(loggedUser,
 				DataType.QUERY, Status.FINISHED);
-		if (!migrationDataFinished.isEmpty())
+		if (!migrationDataFinished.isEmpty()) {
 			return new ResponseEntity<>(migrationDataFinished.get(0).getDescription(), HttpStatus.OK);
-		else
+		} else {
 			return new ResponseEntity<>("There are no data to download.", HttpStatus.NOT_FOUND);
+		}
 
 	}
 
 	@GetMapping(value = "/downloadJSON")
 	public ResponseEntity<String> downloadJSON(Model model, HttpServletResponse response, HttpServletRequest request)
 			throws IllegalArgumentException, IllegalAccessException, IOException {
-		User loggedUser = userService.getUser(utils.getUserId());
+		final User loggedUser = userService.getUser(utils.getUserId());
 		final List<MigrationData> migrationDataFinished = migrationService.findByUserAndTypeAndStatus(loggedUser,
 				DataType.QUERY, Status.FINISHED);
 
-		ResponseEntity<String> output = new ResponseEntity<>(new String(migrationDataFinished.get(0).getFile()),
+		final ResponseEntity<String> output = new ResponseEntity<>(new String(migrationDataFinished.get(0).getFile()),
 				HttpStatus.OK);
 		response.setContentType(APPLICATION_DOWNLOAD);
 		response.setHeader(CONTENT_DISPOSITION, ATTACHMENT);
@@ -383,20 +384,20 @@ public class QueryToolController {
 	@GetMapping(value = "/downloadCSV")
 	public ResponseEntity<InputStreamResource> downloadExport(Model model, HttpServletResponse response,
 			HttpServletRequest request) throws IllegalArgumentException, IllegalAccessException, IOException {
-		User loggedUser = userService.getUser(utils.getUserId());
+		final User loggedUser = userService.getUser(utils.getUserId());
 		final List<MigrationData> migrationDataFinished = migrationService.findByUserAndTypeAndStatus(loggedUser,
 				DataType.QUERY, Status.FINISHED);
 
 		final File file = createFile(tmpDir + File.separator + UUID.randomUUID());
-		FileWriter outputfile = new FileWriter(file.getAbsolutePath() + File.separator + "OntologyResult.csv");
-		CSVWriter writer = new CSVWriter(outputfile, ';', CSVWriter.NO_QUOTE_CHARACTER,
+		final FileWriter outputfile = new FileWriter(file.getAbsolutePath() + File.separator + "OntologyResult.csv");
+		final CSVWriter writer = new CSVWriter(outputfile, ';', CSVWriter.NO_QUOTE_CHARACTER,
 				CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
 
-		List<String[]> csvData = new ArrayList<>();
-		List<String> data = Arrays.asList(new String(migrationDataFinished.get(0).getFile())
+		final List<String[]> csvData = new ArrayList<>();
+		final List<String> data = Arrays.asList(new String(migrationDataFinished.get(0).getFile())
 				.substring(1, new String(migrationDataFinished.get(0).getFile()).length() - 1).split("],"));
-		for (String d : data) {
-			String[] array = d.startsWith("[") ? d.substring(1).split("\",") : d.split("\",");
+		for (final String d : data) {
+			final String[] array = d.startsWith("[") ? d.substring(1).split("\",") : d.split("\",");
 			for (int i = 0; i < array.length; i++) {
 				array[i] = array[i].replace("\\\"", "\"");
 				array[i] = array[i].endsWith("]") ? array[i].substring(0, array[i].length() - 1) : array[i];
@@ -409,7 +410,7 @@ public class QueryToolController {
 		writer.writeAll(csvData);
 		writer.close();
 
-		File finalFile = new File(file.getAbsolutePath() + File.separator + "OntologyResult.csv");
+		final File finalFile = new File(file.getAbsolutePath() + File.separator + "OntologyResult.csv");
 		final HttpHeaders respHeaders = new HttpHeaders();
 		respHeaders.setContentType(MediaType.APPLICATION_OCTET_STREAM);
 		respHeaders.setContentDispositionFormData("attachment", finalFile.getName());
@@ -425,12 +426,12 @@ public class QueryToolController {
 	public ResponseEntity<String> download(Model model, @RequestParam String downloadType,
 			@RequestParam String queryType, @RequestParam String query, @RequestParam String ontologyIdentification) {
 
-		ExecutorService executor = Executors.newSingleThreadScheduledExecutor();
-		User loggedUser = userService.getUser(utils.getUserId());
+		final ExecutorService executor = Executors.newSingleThreadScheduledExecutor();
+		final User loggedUser = userService.getUser(utils.getUserId());
 		try {
-			MigrationData migrationData = migrationService.findMigrationData(loggedUser, DataType.QUERY);
+			final MigrationData migrationData = migrationService.findMigrationData(loggedUser, DataType.QUERY);
 
-			Boolean status = checkExport(migrationData);
+			final Boolean status = checkExport(migrationData);
 			if (status != null && !status) {
 				return new ResponseEntity<>(utils.getMessage("migration.export.not.finished",
 						"There is another export in progress for this user, please wait a few minutes for it to finish to launch a new one."),
@@ -446,8 +447,9 @@ public class QueryToolController {
 					utils.getUserId());
 			if (ontologyService.hasUserPermissionForQuery(utils.getUserId(), ontologyIdentification)) {
 				query = query.replace(CONTEXT_USER, utils.getUserId());
-				if (migrationData != null)
+				if (migrationData != null) {
 					migrationService.deleteMigrationData(migrationData);
+				}
 
 				migrationService.storeMigrationData(loggedUser, "exportQuery", downloadType, "exportQuery", null,
 						DataType.QUERY, Status.IN_PROGRESS);
@@ -502,15 +504,16 @@ public class QueryToolController {
 					try {
 						queryResult = new ObjectMapper()
 								.writeValueAsString(generateCSVResult(queryResult, ontology.getIdentification()));
-					} catch (JsonProcessingException e) {
+					} catch (final JsonProcessingException e) {
 						log.error("error parsing result query on CSV format", e);
 						migrationService.updateStoreMigrationData(loggedUser, null, DataType.QUERY);
 					}
 				}
-				if (queryResult == null)
+				if (queryResult == null) {
 					migrationService.updateStoreMigrationData(loggedUser, null, DataType.QUERY);
-				else
+				} else {
 					migrationService.updateStoreMigrationData(loggedUser, queryResult, DataType.QUERY);
+				}
 
 			}
 		};
@@ -572,55 +575,56 @@ public class QueryToolController {
 	private List<String[]> generateCSVResult(String queryResult, String ontologyIdentificadion) {
 		try {
 			JsonNode jsonTree = new ObjectMapper().readTree(queryResult);
-			List<String[]> csvData = new ArrayList<>();
+			final List<String[]> csvData = new ArrayList<>();
 
-			if(jsonTree.toString().equals("[]")){
-			    final Ontology ontology = ontologyService.getOntologyByIdentification(ontologyIdentificadion);
-		        JSONObject jsonSchema = new JSONObject(ontology.getJsonSchema());
-		        JSONObject schema;
-		        try {
-		            schema = jsonSchema.getJSONObject("datos");
-		            schema = schema.getJSONObject("properties");
-		        } catch (JSONException e) {
-		            schema = jsonSchema.getJSONObject("properties");
-		        }
+			if (jsonTree.toString().equals("[]")) {
+				final Ontology ontology = ontologyService.getOntologyByIdentification(ontologyIdentificadion);
+				final JSONObject jsonSchema = new JSONObject(ontology.getJsonSchema());
+				JSONObject schema;
+				try {
+					schema = jsonSchema.getJSONObject("datos");
+					schema = schema.getJSONObject("properties");
+				} catch (final JSONException e) {
+					schema = jsonSchema.getJSONObject("properties");
+				}
 
-		        Iterator<String> it = schema.keys();
-		        String keys = "";
-		        while(it.hasNext()) {
-		            keys = keys + "\"" + it.next().toString() + "\":\"\",";
-		         }
-		        keys = keys.substring(0, keys.length() - 1);
-		        keys = "[{" + keys + "}]";
-		        jsonTree = new ObjectMapper().readTree(keys);
+				final Iterator<String> it = schema.keys();
+				String keys = "";
+				while (it.hasNext()) {
+					keys = keys + "\"" + it.next().toString() + "\":\"\",";
+				}
+				keys = keys.substring(0, keys.length() - 1);
+				keys = "[{" + keys + "}]";
+				jsonTree = new ObjectMapper().readTree(keys);
 			}
-			
-			JsonNode firstObject = jsonTree.elements().next();
-			List<String> headers = new ArrayList<>();
+
+			final JsonNode firstObject = jsonTree.elements().next();
+			final List<String> headers = new ArrayList<>();
 			firstObject.fieldNames().forEachRemaining(fieldName -> {
 				headers.add(fieldName);
 			});
 			csvData.add(headers.toArray(new String[0]));
-			Iterator<JsonNode> iterator = jsonTree.elements();
+			final Iterator<JsonNode> iterator = jsonTree.elements();
 			while (iterator.hasNext()) {
-				JsonNode obj = iterator.next();
-				List<String> data = new ArrayList<>();
+				final JsonNode obj = iterator.next();
+				final List<String> data = new ArrayList<>();
 				obj.fields().forEachRemaining(field -> {
-					JsonNode node = field.getValue();
-					if (node.isObject())
+					final JsonNode node = field.getValue();
+					if (node.isObject()) {
 						try {
 							data.add(new ObjectMapper().writeValueAsString(field.getValue()));
-						} catch (JsonProcessingException e) {
+						} catch (final JsonProcessingException e) {
 							log.error("Error parsing query result to CSV format to export", e);
 						}
-					else
+					} else {
 						data.add(field.getValue().asText());
+					}
 				});
 				csvData.add(data.toArray(new String[0]));
 			}
 
 			return csvData;
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			log.error("Error parsing query result to CSV format to export", e);
 			return null;
 		}

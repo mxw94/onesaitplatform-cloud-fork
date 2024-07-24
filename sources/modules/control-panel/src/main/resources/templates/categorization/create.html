@@ -85,14 +85,14 @@
 	<div class="page-wrapper">
 	
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment" class="page-header navbar navbar-fixed-top"></div>
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 		
 		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
 		<div class="clearfix"> </div>		
 			
 		<!-- BEGIN SIDEBAR -->
-		<div th:include="fragments/menu::#menuFragment" class="page-sidebar-wrapper"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 		
 		<!-- BEGIN CONTENT -->
@@ -138,7 +138,7 @@
 								<button th:if="!${categorization.Id}" id="createBtn" class="btn btn-primary btn-primary-save" name="create"  th:value="#{gen.createBtn}" th:attr="onclick='javascript:create();'" ><span th:text="#{gen.createBtn}"> New</span></button>
 								<!-- UPDATE -->
 								<button th:if="${categorization.Id} AND !${show}" id="updateBtn" class="btn btn-primary btn-primary-save" name="update"  th:value="#{gen.editBtn}" th:attr="onclick='javascript:edit(\'' + ${categorization.Id} + '\');'"><span th:text="#{gen.changes}"> Save Changes</span></button>
-								<button th:if="${categorization.Id} AND ${show} AND (${#authentication.name} == ${categorization.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" id="updateBtn" class="btn btn-primary btn-primary-save" name="update"  th:value="#{gen.editBtn}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/categorization/edit/${categorization.Id}/|} + '\');'" ><span th:text="#{gen.changes}"> Save Changes</span></button>
+								<button th:if="${categorization.Id} AND ${show} AND (${#authentication.name} == ${categorization.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" id="updateBtn" class="btn btn-primary btn-primary-save" name="update"  th:value="#{gen.editBtn}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/categorization/edit/${categorization.Id}/|} + '\');'" ><span th:text="#{gen.edit}"> Edit</span></button>
 							</div>
 						</div>
 					</div>
@@ -181,7 +181,7 @@
 		</div><!-- END MAIN PAGE WRAPPER -->
 	</div>
 	<!-- FOOTER-INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment" class="page-footer"> </footer>	
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>	
 	
 	<!-- CORE CONTROLLERS -->
 	<script th:src="@{/static/js/app.js}"></script>

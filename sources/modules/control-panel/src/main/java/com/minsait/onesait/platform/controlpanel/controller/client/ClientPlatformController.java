@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -20,9 +20,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
-import javax.servlet.http.HttpSession;
-import javax.validation.Valid;
 
 import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,8 +53,8 @@ import com.minsait.onesait.platform.config.model.ClientPlatformInstanceSimulatio
 import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyUserAccessType;
-import com.minsait.onesait.platform.config.model.Token;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
+import com.minsait.onesait.platform.config.model.Token;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.repository.OntologyUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.OntologyUserAccessTypeRepository;
@@ -80,11 +77,14 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.config.model.MasterDeviceToken;
 import com.minsait.onesait.platform.multitenant.config.model.Tenant;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.persistence.services.ManageDBPersistenceServiceFacade;
 import com.minsait.onesait.platform.quartz.services.simulation.SimulationService;
 
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -120,7 +120,7 @@ public class ClientPlatformController {
 	private MultitenancyService multitenancyService;
 	@Autowired
 	private SimulationService simulationService;
-	@Autowired 
+	@Autowired
 	private HttpSession httpSession;
 
 	private static final String LOG_ONTOLOGY_PREFIX = "LOG_";
@@ -136,15 +136,18 @@ public class ClientPlatformController {
 	private static final String ACTIVE_STR = "active";
 	private static final String APP_ID = "appId";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@GetMapping(value = "/list", produces = "text/html")
 	public String list(Model model, @RequestParam(required = false) String identification,
 			@RequestParam(required = false) String[] ontologies) {
-		
-		//CLEANING APP_ID FROM SESSION
+
+		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
-		
+		httpSession.removeAttribute(APP_WIZARD_ID);
+
 		if (identification != null && identification.equals("")) {
 			identification = null;
 		}
@@ -152,7 +155,8 @@ public class ClientPlatformController {
 		if (ontologies != null && ontologies.length == 0) {
 			ontologies = null;
 		}
-		populateClientList(model, clientPlatformService.getAllClientPlatformByCriteria(utils.getUserId(), identification, ontologies));
+		populateClientList(model,
+				clientPlatformService.getAllClientPlatformByCriteria(utils.getUserId(), identification, ontologies));
 
 		return "devices/list";
 
@@ -227,7 +231,7 @@ public class ClientPlatformController {
 	@GetMapping(value = "/create")
 	public String create(Model model) {
 		final DeviceCreateDTO deviceDTO = new DeviceCreateDTO();
-		
+
 		createInitalTokenToJson(deviceDTO);
 		model.addAttribute(DEVICE_STR, deviceDTO);
 		final List<OntologyDTO> ontologies = ontologyService
@@ -235,10 +239,13 @@ public class ClientPlatformController {
 		model.addAttribute(ONTOLOGIES_STR, ontologies);
 
 		final Object projectId = httpSession.getAttribute(APP_ID);
-		if (projectId!=null) {
+		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
-		
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 		return "devices/create";
 	}
 
@@ -301,13 +308,22 @@ public class ClientPlatformController {
 		}
 
 		final Object projectId = httpSession.getAttribute(APP_ID);
-		if (projectId!=null) {
+		if (projectId != null) {
 			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.CLIENTPLATFORM.toString());
 			httpSession.setAttribute("resourceIdentificationAdded", device.getIdentification());
 			httpSession.removeAttribute(APP_ID);
 			return REDIRECT_PROJECT_SHOW + projectId.toString();
 		}
-		
+
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.CLIENTPLATFORM.toString());
+			httpSession.setAttribute("resourceIdentificationAdded", device.getIdentification());
+			httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+			httpSession.removeAttribute(APP_WIZARD_ID);
+			return REDIRECT_PROJECT_WIZARD;
+		}
+
 		return REDIRECT_DEV_LIST;
 	}
 
@@ -330,10 +346,11 @@ public class ClientPlatformController {
 			mapTokensToJson(device, deviceDTO);
 			model.addAttribute(DEVICE_STR, deviceDTO);
 			model.addAttribute(ACCESS_LEVEL_STR, clientPlatformService.getClientPlatformOntologyAccessLevel());
-			
-			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),device.getId());
+
+			final ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),
+					device.getId());
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
-			
+
 			model.addAttribute(ResourcesInUseService.RESOURCEINUSE,
 					resourcesInUseService.isInUse(id, utils.getUserId()));
 			resourcesInUseService.put(id, utils.getUserId());
@@ -387,7 +404,8 @@ public class ClientPlatformController {
 			on.put("id", token.getId());
 			on.put(TOKEN_STR, token.getTokenName());
 			on.put(ACTIVE_STR, token.isActive());
-			on.put("tenant", multitenancyService.getMasterDeviceToken(token.getTokenName()).getTenant());
+			final MasterDeviceToken mToken = multitenancyService.getMasterDeviceToken(token.getTokenName());
+			on.put("tenant", mToken != null ? mToken.getTenant() : null);
 			arrayNode.add(on);
 		}
 
@@ -454,9 +472,10 @@ public class ClientPlatformController {
 			if (!clientPlatformService.hasUserViewAccess(id, utils.getUserId())) {
 				return ERROR_403;
 			}
-			
-			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),device.getId());
-			
+
+			final ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),
+					device.getId());
+
 			final DeviceCreateDTO deviceDTO = new DeviceCreateDTO();
 			deviceDTO.setId(device.getId());
 			deviceDTO.setDescription(device.getDescription());
@@ -465,7 +484,7 @@ public class ClientPlatformController {
 			deviceDTO.setUserId(device.getUser().getUserId());
 			mapOntologiesToJson(model, device, deviceDTO);
 			mapTokensToJson(device, deviceDTO);
-			
+
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
 			model.addAttribute(DEVICE_STR, deviceDTO);
 			model.addAttribute(ACCESS_LEVEL_STR, clientPlatformService.getClientPlatformOntologyAccessLevel());
@@ -543,10 +562,11 @@ public class ClientPlatformController {
 		} else {
 			final List<Token> tokens = tokenService.getTokens(clientPlatform);
 			if (tokens != null && !tokens.isEmpty()) {
-				return ResponseEntity.ok().body(tokens.stream()
-						.map(t -> TokenDTO.builder().id(t.getId()).token(t.getTokenName()).active(t.isActive())
-								.tenant(multitenancyService.getMasterDeviceToken(t.getTokenName()).getTenant()).build())
-						.collect(Collectors.toList()));
+				return ResponseEntity.ok().body(tokens.stream().map(t -> {
+					final MasterDeviceToken mToken = multitenancyService.getMasterDeviceToken(t.getTokenName());
+					return TokenDTO.builder().id(t.getId()).token(t.getTokenName()).active(t.isActive())
+							.tenant(mToken != null ? mToken.getTenant() : null).build();
+				}).collect(Collectors.toList()));
 
 			}
 			return ResponseEntity.ok().body(new ArrayList<>());

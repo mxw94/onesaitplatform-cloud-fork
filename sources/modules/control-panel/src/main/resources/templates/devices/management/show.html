@@ -68,7 +68,7 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"
+		<div th:insert="~{fragments/header::#headerFragment}"
 			class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
@@ -76,7 +76,7 @@
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment"
+		<div th:insert="~{fragments/menu::#menuFragment}"
 			class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
@@ -128,7 +128,7 @@
 									<div class="row no-margin">					
 										<div class="col-md-12 col-sm-12" style="padding-left: 0px; padding-right: 0px">
 											<!-- BEGIN GRAPH INCLUDE -->
-											<div  th:include="devices/management/graph::#graphDeviceFragment" class="margin-bottom-10"></div>
+											<div  th:insert="devices/management/graph::#graphDeviceFragment" class="margin-bottom-10"></div>
 											<!-- END GRAPH -->
 										</div>
 										
@@ -151,7 +151,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment"
+	<footer th:insert="~{fragments/footer::#footerFragment}"
 		class="page-footer"> </footer>
 
 	<!-- CORE JS CONTROLLERS -->

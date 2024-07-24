@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -14,15 +14,14 @@
  */
 package com.minsait.onesait.platform.bpm.security;
 
-import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
+
+import jakarta.annotation.PostConstruct;
 
 @Component
 public class LogoutSucHandler extends SimpleUrlLogoutSuccessHandler {
@@ -30,15 +29,14 @@ public class LogoutSucHandler extends SimpleUrlLogoutSuccessHandler {
 	@Autowired(required = false)
 	private PlugableOauthAuthenticator plugableAuthenticator;
 
-	@Value("${security.oauth2.client.logoutUrl}")
-	private String logoutUrl;
+	private final static String LOGOUT_URL = "/logout";
 
 	@PostConstruct
 	public void setUp() {
 		if (plugableAuthenticator != null && StringUtils.hasText(plugableAuthenticator.getLogoutUrl())) {
 			setDefaultTargetUrl(plugableAuthenticator.getLogoutUrl());
 		} else {
-			setDefaultTargetUrl(logoutUrl);
+			setDefaultTargetUrl(LOGOUT_URL);
 		}
 	}
 

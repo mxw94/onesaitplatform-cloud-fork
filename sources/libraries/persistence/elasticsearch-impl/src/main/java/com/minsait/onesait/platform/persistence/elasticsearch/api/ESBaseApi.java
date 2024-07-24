@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -28,6 +28,11 @@ import org.elasticsearch.action.update.UpdateRequest;
 import org.elasticsearch.action.update.UpdateResponse;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
+import org.elasticsearch.client.indexlifecycle.GetLifecyclePolicyRequest;
+import org.elasticsearch.client.indexlifecycle.GetLifecyclePolicyResponse;
+import org.elasticsearch.client.indexlifecycle.LifecyclePolicy;
+import org.elasticsearch.client.indexlifecycle.Phase;
+import org.elasticsearch.client.indexlifecycle.PutLifecyclePolicyRequest;
 import org.elasticsearch.client.indices.CreateIndexRequest;
 import org.elasticsearch.client.indices.CreateIndexResponse;
 import org.elasticsearch.client.indices.GetIndexRequest;
@@ -38,6 +43,7 @@ import org.elasticsearch.cluster.metadata.ComposableIndexTemplate;
 import org.elasticsearch.cluster.metadata.Template;
 import org.elasticsearch.common.compress.CompressedXContent;
 import org.elasticsearch.common.settings.Settings;
+import org.elasticsearch.rest.RestStatus;
 import org.elasticsearch.xcontent.XContentType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Conditional;
@@ -75,6 +81,29 @@ public class ESBaseApi {
 
 		defaultReplicas = (int) defaults.get("replicas");
 		defaultShards = (int) defaults.get("shards");
+	}
+
+	public void createILM(String name, Map<String, Phase> phases, boolean upsertPolicy) {
+		try {
+			final GetLifecyclePolicyRequest r = new GetLifecyclePolicyRequest(name);
+			GetLifecyclePolicyResponse response = null;
+			try {
+				response = hlClient.indexLifecycle().getLifecyclePolicy(r, RequestOptions.DEFAULT);
+			} catch (final ElasticsearchStatusException e) {
+				if (!e.status().equals(RestStatus.NOT_FOUND)) {
+					throw new RuntimeException(e.getMessage());
+				}
+			}
+			if ((response != null && upsertPolicy) || response == null) {
+				final LifecyclePolicy lcp = new LifecyclePolicy(name, phases);
+				final PutLifecyclePolicyRequest request = new PutLifecyclePolicyRequest(lcp);
+				hlClient.indexLifecycle().putLifecyclePolicy(request, RequestOptions.DEFAULT);
+				response = hlClient.indexLifecycle().getLifecyclePolicy(r, RequestOptions.DEFAULT);
+				log.debug("Created ES policy {} : {}", name, response.getPolicies().get(name).getPolicy().toString());
+			}
+		} catch (final Exception e) {
+			log.error("Error creating ILM {} on elasticsearch", name, e);
+		}
 	}
 
 	public boolean createIndex(String index, String dataMapping, Map<String, String> config) {

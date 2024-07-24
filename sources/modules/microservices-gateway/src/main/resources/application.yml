@@ -1,5 +1,5 @@
 server:
-  port: 80
+  port: 9980
   
 management.endpoints.web.exposure.include: "*"
 management.endpoint.health.show-details: always
@@ -19,17 +19,18 @@ spring:
       client.metadata.user.password: ${spring.boot.admin.password}
   application.name: microservices-gateway
   datasource:
-      url: jdbc:mysql://localhost:3306/onesaitplatform_master_config?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true&nullDatabaseMeansCurrent=true
+     hikari:
+      jdbc-url: jdbc:mysql://localhost:3306/onesaitplatform_config?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true&nullDatabaseMeansCurrent=true
       username: root
       password: changeIt!
       driver-class-name: com.mysql.cj.jdbc.Driver
-      connection-timeout: 10000
 #      jdbc-url: jdbc:postgresql://localhost:5432/onesaitplatform_config
 #      username: postgres
-#      password: ENC(v6o0Jud8aASYCkRb+u0RTICFUR8Pd5ph)
+#      password: changeIt!
 #      driver-class-name: org.postgresql.Driver
       minimum-idle: 2
       maximum-pool-size: 5
+      connection-timeout: 10000
   jpa:
       generate-ddl: true
       open-in-view: false
@@ -53,7 +54,7 @@ spring:
     oauth2:
       resourceserver:
         opaquetoken:
-          introspection-uri: https://development.onesaitplatform.com/auth/realms/onesaitplatform/protocol/openid-connect/token/introspect
+          introspection-uri: http://localhost:8080/auth/realms/onesaitplatform/protocol/openid-connect/token/introspect
           client-id: onesaitplatform
           client-secret: onesaitplatform
   cloud:

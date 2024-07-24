@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -70,7 +70,7 @@ public interface ObjectStorageService {
 	public void setPoliciesForUser(String authToken, List<String> currentPoliciesForUser, String userToSetPolicies)
 			throws ObjectStoreCreatePolicyException;
 
-	public String[] getUsersForPolicy(String authToken, String policyName) throws ObjectStoreCreatePolicyException;
+	public String[] getUsersForPolicy(String authToken, String policyName);
 
 	public boolean removePolicy(String authToken, String policyName);
 

@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -41,7 +41,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @RestController
 @RequestMapping("api/bundles")
-@Tag(name = "Bundles")
+@Tag(name = "Bundles Management")
 @Slf4j
 public class BundleRestService {
 

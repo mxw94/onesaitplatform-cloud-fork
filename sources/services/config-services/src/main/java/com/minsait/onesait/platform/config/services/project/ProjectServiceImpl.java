@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -16,8 +16,11 @@ package com.minsait.onesait.platform.config.services.project;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +30,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.transaction.annotation.Transactional;
-
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -38,28 +42,21 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.google.common.collect.Lists;
 import com.minsait.onesait.platform.commons.metrics.MetricsManager;
-import com.minsait.onesait.platform.config.dto.DashboardForList;
 import com.minsait.onesait.platform.config.model.App;
 import com.minsait.onesait.platform.config.model.AppRole;
 import com.minsait.onesait.platform.config.model.AppUser;
-import com.minsait.onesait.platform.config.model.Dashboard;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
-import com.minsait.onesait.platform.config.model.Dashboard.DashboardType;
-import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.base.OPResource;
-import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
 import com.minsait.onesait.platform.config.repository.ProjectRepository;
 import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.app.AppService;
-import com.minsait.onesait.platform.config.services.dashboard.dto.DashboardDTO;
 import com.minsait.onesait.platform.config.services.entity.cast.EntitiesCast;
 import com.minsait.onesait.platform.config.services.exceptions.AppServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.ProjectServiceException;
-import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.webproject.WebProjectDTO;
 import com.minsait.onesait.platform.config.services.webproject.WebProjectService;
@@ -361,16 +358,23 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 		
 		return projectForList.stream().map(temp -> {
-			final ProjectTableDTO obj = new ProjectTableDTO();
 			
+			final ProjectTableDTO obj = new ProjectTableDTO();
+			if (temp.getApp() != null)
+				obj.setRealm(temp.getApp().getIdentification());
+			else
+				obj.setRealm("");
 			obj.setId(temp.getId());
 			obj.setIdentification(temp.getIdentification());
 			obj.setDescription(temp.getDescription());
 			obj.setType(temp.getType());
 			obj.setUser(temp.getUser());
+			obj.setWebProject(temp.getWebProject());
 			obj.setUpdatedAt(temp.getUpdatedAt());
+	
 			obj.setCreatedAt(temp.getCreatedAt());
 			obj.setImage(getImgBytes(temp.getId()));
+			obj.setResources(Collections.emptyList()); 
 			return obj;
 		}).collect(Collectors.toList());
 		
@@ -540,7 +544,30 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 		return projectUserRoles;
 	}
-
+	
+	@Override
+	public List<ProjectResourceAccess> getResourcesAccessesForUserAdminOrOwner(String projectId, String userId) {
+		final Set<ProjectResourceAccess> pr = getById(projectId).getProjectResourceAccesses();
+		final Collection<List<ProjectResourceAccess>> prfil = pr.stream()
+				.collect(Collectors.groupingBy(ProjectResourceAccess::getResource)).values();
+		final List<ProjectResourceAccess> pra = new ArrayList<>();
+		for (final List<ProjectResourceAccess> elem : prfil) {
+			Boolean found = false;
+			if (elem.size() > 1) {
+				for (final ProjectResourceAccess praelem : elem) {
+					if (praelem.getUser() != null && praelem.getUser().getUserId().equals(userId)) {
+						pra.add(praelem);
+						found = true;
+					}
+				}
+			}
+			if (!found) {
+				pra.add(elem.get(0));
+			}
+		}
+		return pra;
+	}
+	
 	@Override
 	public Set<ProjectResourceAccess> getResourcesAccessesForUser(String projectId, String userId) {
 		final User user = userService.getUserNoCache(userId);
@@ -572,7 +599,7 @@ public class ProjectServiceImpl implements ProjectService {
 		final Project project = opt.get();
 		if (project.getApp() != null) {
 			return project.getProjectResourceAccesses().stream()
-					.filter(pra -> pra.getAppRole().getName().equals(appRole.getName()) || (pra.getAppRole()==null && pra.getAccess_all())).collect(Collectors.toSet());
+					.filter(pra -> (pra.getAppRole()==null && pra.getAccess_all()) || (pra.getAppRole().getName().equals(appRole.getName()))).collect(Collectors.toSet());
 		} else {
 			return new HashSet<>();
 		}
@@ -705,6 +732,85 @@ public class ProjectServiceImpl implements ProjectService {
 	@Override
 	public List<Project> findWebprojectProjects(String id) {
 		return projectRepository.findByWebProject(id);
+	}
+	
+	@Override
+	public JSONArray resourceAccessestoJson(Set<ProjectResourceAccess> userAccesses, Project project) {
+		JSONArray responseInfo = new JSONArray();
+		Iterator<ProjectResourceAccess> i1 = userAccesses.iterator();
+		
+		while (i1.hasNext()) {
+			ProjectResourceAccess currentUserAccess = i1.next();
+			JSONObject jsonAccess = new JSONObject();
+			jsonAccess.put("accessType", currentUserAccess.getAccess().name());
+			jsonAccess.put("id", currentUserAccess.getResource().getId());
+			jsonAccess.put("resource", currentUserAccess.getResource().getIdentification());
+			jsonAccess.put("resourceType", currentUserAccess.getResource().getClass().getSimpleName().toUpperCase());
+			if (currentUserAccess.getResource() instanceof com.minsait.onesait.platform.config.model.Api) {
+				jsonAccess.put("version",
+						((com.minsait.onesait.platform.config.model.Api) currentUserAccess.getResource())
+								.getNumversion());
+			}
+			if(currentUserAccess.getAccess_all() == null || !currentUserAccess.getAccess_all()) {
+				if (project.getApp() == null)
+					jsonAccess.put("userId", currentUserAccess.getUser().getUserId());
+				else {
+					jsonAccess.put("realm", currentUserAccess.getAppRole().getApp().getIdentification());
+					jsonAccess.put("role", currentUserAccess.getAppRole().getName());
+				}
+				responseInfo.put(jsonAccess);
+			} else {
+				if (project.getApp() == null) {
+					for(User user : project.getUsers()) {
+						JSONObject json = new JSONObject(jsonAccess.toString());
+						json.put("userId", user.getUserId());
+						responseInfo.put(json);
+					}
+				} else {
+					jsonAccess.put("realm", project.getApp().getIdentification());
+					for(AppRole rol : project.getApp().getAppRoles()) {
+						JSONObject json = new JSONObject(jsonAccess.toString());
+						json.put("role", rol.getName());
+						responseInfo.put(json);
+					}
+				}
+			}
+			
+		}
+		return responseInfo;
+	}
+	
+	@Override
+	public JSONArray projectUserstoJson(Project project) {
+		JSONArray responseInfo = new JSONArray();
+		if (project.getApp() == null) {
+			Set<User> projectUsers = getUsersInProject(project.getId());
+
+			Iterator<User> i1 = projectUsers.iterator();
+			while (i1.hasNext()) {
+				User currentUser = i1.next();
+				JSONObject jsonAccess = new JSONObject();
+				jsonAccess.put("userId", currentUser.getUserId());
+				responseInfo.put(jsonAccess);
+			}
+		} else {
+			Set<AppRole> roles = getProjectRoles(project.getId());
+			if (!roles.isEmpty()) {
+				Map<AppRole, Set<AppUser>> projectUserRoles = getAllRoleUsersInProject(roles);
+
+				for (Map.Entry<AppRole, Set<AppUser>> entry : projectUserRoles.entrySet()) {
+					Iterator<AppUser> i2 = entry.getValue().iterator();
+					while (i2.hasNext()) {
+						AppUser currentUser = i2.next();
+						JSONObject jsonAccess = new JSONObject();
+						jsonAccess.put("roleId", entry.getKey().getName());
+						jsonAccess.put("userId", currentUser.getUser().getUserId());
+						responseInfo.put(jsonAccess);
+					}
+				}
+			}
+		}
+		return responseInfo;
 	}
 
 }

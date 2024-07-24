@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -21,7 +21,6 @@ import org.springframework.stereotype.Service;
 
 import com.minsait.onesait.platform.config.model.Categorization;
 import com.minsait.onesait.platform.config.model.CategorizationUser;
-import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.CategorizationUserRepository;
 import com.minsait.onesait.platform.config.services.user.UserService;

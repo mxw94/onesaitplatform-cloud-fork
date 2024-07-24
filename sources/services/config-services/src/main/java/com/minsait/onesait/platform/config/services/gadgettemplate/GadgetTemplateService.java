@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -54,11 +54,11 @@ public interface GadgetTemplateService {
 
 	public GadgetTemplateType getTemplateTypeById(String id);
 
-	public GadgetTemplateExportDto exportGradgetTemplate(String identification, String userId);
+	public GadgetTemplateExportDto exportGadgetTemplate(String identification, String userId);
 
-	public List<GadgetTemplateExportDto> exportGradgetTemplateByUser(String userId);
+	public List<GadgetTemplateExportDto> exportGadgetTemplateByUser(String userId);
 
-	public List<GadgetTemplateImportResponsetDto> importGradgetTemplateByUser(String userId,
+	public List<GadgetTemplateImportResponsetDto> importGadgetTemplateByUser(String userId,
 			List<GadgetTemplateExportDto> gadgetTemplates, Boolean override);
 
 	public GadgetTemplateDTO getGadgetTemplateDTOById(String id);

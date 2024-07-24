@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -38,11 +38,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -52,7 +48,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.commons.metrics.MetricsManager;
-import com.minsait.onesait.platform.config.ConfigDBTenantConfig;
+import com.minsait.onesait.platform.config.ConfigDBMasterConfig;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
@@ -70,6 +66,8 @@ import com.minsait.onesait.platform.persistence.services.util.QueryParsers;
 import com.minsait.onesait.platform.persistence.services.util.SQLParser;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jsqlparser.JSQLParserException;
 import net.sf.jsqlparser.expression.Expression;
@@ -85,7 +83,7 @@ import net.sf.jsqlparser.util.TablesNamesFinder;
 @Slf4j
 public class QueryToolServiceImpl implements QueryToolService {
 
-	@PersistenceContext(unitName = ConfigDBTenantConfig.PERSISTENCE_UNIT_NAME_TENANT)
+	@PersistenceContext(unitName = ConfigDBMasterConfig.PERSISTENCE_UNIT_NAME_TENANT)
 	private EntityManager entityManager;
 
 	@Autowired
@@ -109,7 +107,7 @@ public class QueryToolServiceImpl implements QueryToolService {
 	@Autowired
 	private Sql2NativeTool sql2NativeTool;
 
-	private static final String JOIN_REGEX = "\\W+(LEFT OUTER JOIN|RIGHT OUTER JOIN|INNER JOIN|FULL JOIN|CROSS|JOIN)\\W+(\\w+)";	
+	private static final String JOIN_REGEX = "\\W+(LEFT OUTER JOIN|RIGHT OUTER JOIN|INNER JOIN|FULL JOIN|CROSS|JOIN)\\W+(\\w+)";
 	private static final String USER = "User:";
 	private static final String HASNT_PERMISSION_QUERY = " has not permission to query ontology ";
 
@@ -137,15 +135,17 @@ public class QueryToolServiceImpl implements QueryToolService {
 			try {
 				SQLParser.getTables(query).stream().forEach(s -> {
 					if (excludeParse.indexOf(s.toLowerCase()) == -1) {
-						if (!ontologyService.hasUserPermissionForQuery(user, s))
+						if (!ontologyService.hasUserPermissionForQuery(user, s)) {
 							throw new DBPersistenceException(USER + user + HASNT_PERMISSION_QUERY + s);
+						}
 						final Ontology source = ontologyService.getOntologyByIdentification(ontology);
 						final Ontology destination = ontologyService.getOntologyByIdentification(s);
 						if ((destination == null || source == null
 								|| !source.getRtdbDatasource().equals(destination.getRtdbDatasource()))
-								&& !isTimescalePersistence(source, destination))
+								&& !isTimescalePersistence(source, destination)) {
 							throw new DBPersistenceException(
 									"Ontologies: " + ontology + " and " + s + " are not in the same repository");
+						}
 					}
 				});
 			} catch (final JSQLParserException e) {
@@ -154,19 +154,21 @@ public class QueryToolServiceImpl implements QueryToolService {
 			}
 
 		}
-		if (query.toLowerCase().indexOf("insert ") != -1  && query.toLowerCase().indexOf("select ") != -1) {
+		if (query.toLowerCase().indexOf("insert ") != -1 && query.toLowerCase().indexOf("select ") != -1) {
 			try {
 				SQLParser.getTables(query).stream().forEach(s -> {
 					if (excludeParse.indexOf(s.toLowerCase()) == -1) {
-						if (!ontologyService.hasUserPermissionForQuery(user, s))
+						if (!ontologyService.hasUserPermissionForQuery(user, s)) {
 							throw new DBPersistenceException(USER + user + HASNT_PERMISSION_QUERY + s);
+						}
 						final Ontology source = ontologyService.getOntologyByIdentification(ontology);
 						final Ontology destination = ontologyService.getOntologyByIdentification(s);
 						if ((destination == null || source == null
 								|| !source.getRtdbDatasource().equals(destination.getRtdbDatasource()))
-								&& !isTimescalePersistence(source, destination))
+								&& !isTimescalePersistence(source, destination)) {
 							throw new DBPersistenceException(
 									"Ontologies: " + ontology + " and " + s + " are not in the same repository");
+						}
 					}
 				});
 			} catch (final JSQLParserException e) {
@@ -194,8 +196,9 @@ public class QueryToolServiceImpl implements QueryToolService {
 	public String queryNativeAsJson(String user, String ontology, String query, int offset, int limit) {
 		try {
 			hasUserPermission(user, ontology, query);
-			if (ontologyService.hasEncryptionEnabled(ontology))
+			if (ontologyService.hasEncryptionEnabled(ontology)) {
 				query = ontologyDataService.encryptQuery(query, true);
+			}
 			String result = queryAsTextDBRepositoryFactory.getInstance(ontology, user).queryNativeAsJson(ontology,
 					query, offset, limit);
 			result = ontologyDataService.decryptAllUsers(result, ontology);
@@ -212,8 +215,9 @@ public class QueryToolServiceImpl implements QueryToolService {
 	public String queryNativeAsJson(String user, String ontology, String query) {
 		try {
 			hasUserPermission(user, ontology, query);
-			if (ontologyService.hasEncryptionEnabled(ontology))
+			if (ontologyService.hasEncryptionEnabled(ontology)) {
 				query = ontologyDataService.encryptQuery(query, true);
+			}
 			String result = queryAsTextDBRepositoryFactory.getInstance(ontology, user).queryNativeAsJson(ontology,
 					query);
 			result = ontologyDataService.decryptAllUsers(result, ontology);
@@ -309,8 +313,9 @@ public class QueryToolServiceImpl implements QueryToolService {
 	public String querySQLAsJson(String user, String ontology, String query, int offset)
 			throws DBPersistenceException, OntologyDataUnauthorizedException, GenericOPException {
 		try {
-			if (ontologyService.hasEncryptionEnabled(ontology))
+			if (ontologyService.hasEncryptionEnabled(ontology)) {
 				query = ontologyDataService.encryptQuery(query, false);
+			}
 			String result = querySQLAsJson(user, ontology, query, offset, true);
 			result = ontologyDataService.decryptAllUsers(result, ontology);
 			metricsManagerLogControlPanelQueries(user, ontology, "OK");
@@ -332,8 +337,9 @@ public class QueryToolServiceImpl implements QueryToolService {
 
 		try {
 			hasClientPlatformPermisionForQuery(clientPlatform, ontology);
-			if (ontologyService.hasEncryptionEnabled(ontology))
+			if (ontologyService.hasEncryptionEnabled(ontology)) {
 				query = ontologyDataService.encryptQuery(query, true);
+			}
 			String result = queryAsTextDBRepositoryFactory.getInstanceClientPlatform(ontology, clientPlatform)
 					.queryNativeAsJson(ontology, query, offset, limit);
 			result = ontologyDataService.decryptAllUsers(result, ontology);
@@ -380,8 +386,9 @@ public class QueryToolServiceImpl implements QueryToolService {
 	@Override
 	public String querySQLAsJsonForPlatformClient(String clientPlatform, String ontology, String query, int offset)
 			throws DBPersistenceException, OntologyDataUnauthorizedException, GenericOPException {
-		if (ontologyService.hasEncryptionEnabled(ontology))
+		if (ontologyService.hasEncryptionEnabled(ontology)) {
 			query = ontologyDataService.encryptQuery(query, false);
+		}
 		String result = querySQLAsJsonForPlatformClient(clientPlatform, ontology, query, offset, true);
 		result = ontologyDataService.decryptAllUsers(result, ontology);
 		metricsManagerLogControlPanelQueries(clientPlatform, ontology, "OK");
@@ -420,14 +427,24 @@ public class QueryToolServiceImpl implements QueryToolService {
 	@Transactional
 	public List<String> getTables() {
 		final List<String> tableList = new LinkedList<>();
-		final org.hibernate.Session session = entityManager.unwrap(Session.class);
-		session.doWork(connection -> {
-			final DatabaseMetaData metaData = connection.getMetaData();
+		final java.sql.Connection conn = entityManager.unwrap(java.sql.Connection.class);
+		try {
+			final DatabaseMetaData metaData = conn.getMetaData();
 			final ResultSet rs = metaData.getTables(null, null, "%", null);
 			while (rs.next()) {
 				tableList.add(rs.getString(3));
 			}
-		});
+		} catch (final Exception e) {
+			log.error("SQL Exception while getting tables", e);
+		}
+
+//		session.doWork(connection -> {
+//			final DatabaseMetaData metaData = connection.getMetaData();
+//			final ResultSet rs = metaData.getTables(null, null, "%", null);
+//			while (rs.next()) {
+//				tableList.add(rs.getString(3));
+//			}
+//		});
 
 		return tableList;
 	}
@@ -436,15 +453,16 @@ public class QueryToolServiceImpl implements QueryToolService {
 	@Transactional
 	public Map<String, String> getTableColumns(String tableName) {
 		final Map<String, String> tableList = new TreeMap<>();
-		final org.hibernate.Session session = entityManager.unwrap(Session.class);
-		session.doWork(connection -> {
-			final DatabaseMetaData metaData = connection.getMetaData();
+		final java.sql.Connection conn = entityManager.unwrap(java.sql.Connection.class);
+		try {
+			final DatabaseMetaData metaData = conn.getMetaData();
 			final ResultSet rs = metaData.getColumns(null, null, tableName, "%");
 			while (rs.next()) {
 				tableList.put(rs.getString(4), rs.getString(6));
 			}
-		});
-
+		} catch (final Exception e) {
+			log.error("SQL Exception while getting columns", e);
+		}
 		return tableList;
 	}
 
@@ -452,12 +470,11 @@ public class QueryToolServiceImpl implements QueryToolService {
 	@Transactional
 	public List<String> querySQLtoConfigDB(String query) throws JSQLParserException {
 		final List<String> queryResult = new LinkedList<>();
-		
-		if(isValidTable(query) && hasValidFields(query)) {
-			final org.hibernate.Session session = entityManager.unwrap(Session.class);
-			
-			session.doWork(connection -> {
-				final PreparedStatement statement = connection.prepareStatement(query);
+
+		if (isValidTable(query) && hasValidFields(query)) {
+			final java.sql.Connection conn = entityManager.unwrap(java.sql.Connection.class);
+			try {
+				final PreparedStatement statement = conn.prepareStatement(query);
 				final ResultSet rs = statement.executeQuery();
 				final int ncol = rs.getMetaData().getColumnCount();
 				int i = 0;
@@ -466,7 +483,8 @@ public class QueryToolServiceImpl implements QueryToolService {
 					row = "{";
 					i = 0;
 					while (i < ncol) {
-						row = row + "\"" + rs.getMetaData().getColumnName(i + 1) + "\": \"" + rs.getString(i + 1) + "\",";
+						row = row + "\"" + rs.getMetaData().getColumnName(i + 1) + "\": \"" + rs.getString(i + 1)
+								+ "\",";
 						i++;
 						if (i == ncol) {
 							row = row.substring(0, row.length() - 1);
@@ -474,94 +492,98 @@ public class QueryToolServiceImpl implements QueryToolService {
 					}
 					queryResult.add(row + "}");
 				}
-			});
-		}else {
+			} catch (final Exception e) {
+				log.error("Error querying to configDB", e);
+			}
+
+		} else {
 			throw new DBPersistenceException("Unauthorized table or operation");
 		}
 		return queryResult;
 	}
-	
+
 	@Override
 	@Transactional
 	public List<String> updateSQLtoConfigDB(String query) throws JSQLParserException {
 		final List<String> queryResult = new LinkedList<>();
-		
-		if(isValidTable(query)) {
-		
-			final org.hibernate.Session session = entityManager.unwrap(Session.class);
-			session.doWork(connection -> {
-				final PreparedStatement statement = connection.prepareStatement(query);
+
+		if (isValidTable(query)) {
+
+			final java.sql.Connection conn = entityManager.unwrap(java.sql.Connection.class);
+			try {
+				final PreparedStatement statement = conn.prepareStatement(query);
 				final int outputResult = statement.executeUpdate();
 				queryResult.add(outputResult + " rows affected");
-			});
+			} catch (final Exception e) {
+				log.error("Could not update sql", e);
+			}
 		}
-		
+
 		return queryResult;
 	}
-	
-	private boolean isValidTable(String query) throws JSQLParserException{
+
+	private boolean isValidTable(String query) throws JSQLParserException {
 		final List<String> allowedTables = getTables();
 		try {
-			Statement statement = CCJSqlParserUtil.parse(query);
+			final Statement statement = CCJSqlParserUtil.parse(query);
 
-			TablesNamesFinder tablesNamesFinder = new TablesNamesFinder();
-			List<String> selectedTables = tablesNamesFinder.getTableList(statement);
-			if(selectedTables.size()==0) {
+			final TablesNamesFinder tablesNamesFinder = new TablesNamesFinder();
+			final List<String> selectedTables = tablesNamesFinder.getTableList(statement);
+			if (selectedTables.size() == 0) {
 				return false;
 			}
-			
-			for(String table:selectedTables) {
-				if(!allowedTables.contains(table)) {
+
+			for (final String table : selectedTables) {
+				if (!allowedTables.contains(table)) {
 					return false;
 				}
 			}
-		} catch (JSQLParserException e) {
+		} catch (final JSQLParserException e) {
 			log.error("Error parsing query {}", query, e);
-			throw new JSQLParserException("Error parsing query \""+query+"\"");
+			throw new JSQLParserException("Error parsing query \"" + query + "\"");
 		}
-		
+
 		return true;
 	}
-	
- 	private boolean hasValidFields(String query) throws JSQLParserException {
- 		try {
- 			Select selectStatement = (Select)CCJSqlParserUtil.parse(query);
- 			PlainSelect plainSelect = (PlainSelect) selectStatement.getSelectBody();
- 			
- 			List<SelectItem> fields = plainSelect.getSelectItems();
- 			for(SelectItem selectedField:fields) {
- 				if(selectedField instanceof net.sf.jsqlparser.statement.select.AllColumns) {
- 					return true;
- 				}else {
-	 				Expression selectedFieldExpr=((SelectExpressionItem)selectedField).getExpression();
-	 				
-	 				if(selectedFieldExpr instanceof net.sf.jsqlparser.expression.Function //Possible SQL Injection
-	 					|| selectedFieldExpr instanceof net.sf.jsqlparser.expression.UserVariable) {
-	 					return false;
-	 				}
- 				}
- 			}
- 			
-		} catch (JSQLParserException e) {
-			log.error("Error parsing query {}", query, e);
-			throw new JSQLParserException("Error parsing query \""+query+"\"");
-		}
- 		
- 		return true;
- 	}
 
+	private boolean hasValidFields(String query) throws JSQLParserException {
+		try {
+			final Select selectStatement = (Select) CCJSqlParserUtil.parse(query);
+			final PlainSelect plainSelect = (PlainSelect) selectStatement.getSelectBody();
+
+			final List<SelectItem> fields = plainSelect.getSelectItems();
+			for (final SelectItem selectedField : fields) {
+				if (selectedField instanceof net.sf.jsqlparser.statement.select.AllColumns) {
+					return true;
+				} else {
+					final Expression selectedFieldExpr = ((SelectExpressionItem) selectedField).getExpression();
+
+					if (selectedFieldExpr instanceof net.sf.jsqlparser.expression.Function // Possible SQL Injection
+							|| selectedFieldExpr instanceof net.sf.jsqlparser.expression.UserVariable) {
+						return false;
+					}
+				}
+			}
+
+		} catch (final JSQLParserException e) {
+			log.error("Error parsing query {}", query, e);
+			throw new JSQLParserException("Error parsing query \"" + query + "\"");
+		}
+
+		return true;
+	}
 
 	private String applyDataAccess(String query, String user) throws JSQLParserException {
 
-		boolean quasarActive = ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
+		final boolean quasarActive = ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
 				.get("mongodb-use-quasar")).booleanValue();
 
 		if (!quasarActive) {
 
-			Map<String, String> queryDataAccess = ontologyService.getUserDataAccess(user);
+			final Map<String, String> queryDataAccess = ontologyService.getUserDataAccess(user);
 
 			if (queryDataAccess.size() > 0) {
-				DataAccessQueryProcessor dataAccessQueryProcessor = new DataAccessQueryProcessor(query,
+				final DataAccessQueryProcessor dataAccessQueryProcessor = new DataAccessQueryProcessor(query,
 						queryDataAccess);
 				query = dataAccessQueryProcessor.process();
 
@@ -593,8 +615,9 @@ public class QueryToolServiceImpl implements QueryToolService {
 	public String querySQLAsJson(String user, String ontology, String query, int offset, int limit)
 			throws DBPersistenceException, OntologyDataUnauthorizedException, GenericOPException {
 		try {
-			if (ontologyService.hasEncryptionEnabled(ontology))
+			if (ontologyService.hasEncryptionEnabled(ontology)) {
 				query = ontologyDataService.encryptQuery(query, false);
+			}
 			String result = querySQLAsJson(user, ontology, query, offset, true, limit);
 			result = ontologyDataService.decryptAllUsers(result, ontology);
 			metricsManagerLogControlPanelQueries(user, ontology, "OK");
@@ -614,8 +637,9 @@ public class QueryToolServiceImpl implements QueryToolService {
 	private boolean isTimescalePersistence(Ontology o1, Ontology o2) {
 		if ((o1.getRtdbDatasource().equals(RtdbDatasource.TIMESCALE) && ontologyService.isTimescaleVirtualOntology(o2))
 				|| o2.getRtdbDatasource().equals(RtdbDatasource.TIMESCALE)
-						&& ontologyService.isTimescaleVirtualOntology(o1))
+						&& ontologyService.isTimescaleVirtualOntology(o1)) {
 			return true;
+		}
 		return false;
 
 	}

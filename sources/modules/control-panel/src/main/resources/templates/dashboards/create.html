@@ -52,7 +52,7 @@
 	<div class="page-wrapper">
 
 		<!-- BEGIN HEADER INCLUDE -->
-		<div th:include="fragments/header::#headerFragment"
+		<div th:insert="~{fragments/header::#headerFragment}"
 			class="page-header navbar navbar-fixed-top"></div>
 		<!-- END HEADER -->
 
@@ -60,7 +60,7 @@
 		<div class="clearfix"></div>
 
 		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
-		<div th:include="fragments/menu::#menuFragment"
+		<div th:insert="~{fragments/menu::#menuFragment}"
 			class="page-sidebar-wrapper"></div>
 		<!-- END SIDEBAR -->
 
@@ -124,7 +124,9 @@
 									<span class="sep" th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner}) AND ${dashboard?.id} != null"></span>
 										
 									<!-- CANCEL -->											
-									<button	id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:DashboardsCreateController.cancel(\''+${dashboard.id}+'\',\'' + @{/dashboards/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button	th:if="(${appId} == null) and (${appWizardId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:DashboardsCreateController.cancel(\''+${dashboard.id}+'\',\'' + @{/dashboards/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:DashboardsCreateController.cancel(\''+${dashboard.id}+'\',\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:DashboardsCreateController.cancel(\''+${dashboard.id}+'\',\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
 									<span class="sep no-border" th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner}) AND ${dashboard?.id} != null"></span>
 									
@@ -135,7 +137,7 @@
 									<!-- CREATE -->
 									<button th:if="${dashboard.id} == null" id="createBtn" type="submit" class="btn btn-primary btn-primary-save" name="create"  th:value="#{gen.createBtn}" ><span th:text="#{gen.createBtn}"> New</span></button>	
 									<!-- UPDATE -->
-									<button th:if="${dashboard.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR ${app_user_access.name()} =='MANAGE')" id="updateBtn" type="submit" class="btn btn-primary btn-primary-save" name="update"  th:value="#{gen.editBtn}" ><span th:text="#{gen.changes}"> Save Changes</span></button>								
+									<button th:if="${dashboard.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="updateBtn" type="submit" class="btn btn-primary btn-primary-save" name="update"  th:value="#{gen.editBtn}" ><span th:text="#{gen.changes}"> Save Changes</span></button>								
 								</div>
 							</div>
 						</div>
@@ -152,7 +154,7 @@
 								</a>
 							</div>
 							<div id="tab-authorizations" class="option" >
-								<a href="#tab_2" data-toggle="tab" th:classappend="${dashboard.id} == null ? disabled : ''" aria-expanded="true">
+								<a href="#tab_2" data-toggle="tab" th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:classappend="${dashboard.id} == null ? disabled : ''" aria-expanded="true">
 									<span class="" th:text="#{dashboards.authorization}" >AUTORIZACIONES </span>
 								</a>
 							</div>
@@ -332,7 +334,8 @@
 									<div class="col-md-3 col-sm-6 col-xs-12 padding-top-10 padding-right-20 border-right" style="min-height: calc(70vh);">
 										<div class="form-group">
 											<div class="form-group">
-																<label  th:text="#{dashboards.user}">User</label>
+																<label class="control-label" th:text="#{dashboards.user}">User</label>
+																<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>
 																<select id="users" class="selectpicker form-control" data-size="5" data-live-search="true" data-width="100%" >
 																	<option value="" th:text="#{dashboards.userselect}"> Select User...</option>
 																	<option th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName +'('+user.userId+')'}" ></option>														
@@ -412,7 +415,7 @@
 												<!-- FORM ACTIONS FOR INSERT-->
 											<input th:if="${dashboard.id} == null" type="hidden"
 												name="action" th:value="@{/dashboard/create}" />
-											<th:block th:include="versioning/fragments/form-commit"></th:block>
+											<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 											<!-- FORM ACTIONS FOR UPDATE -->
 											<input th:if="${dashboard.id} != null" type="hidden"
 												name="action" th:value="@{/dashboard/dashboardconf}" /> <input
@@ -460,7 +463,7 @@
 	<!-- END MAIN PAGE WRAPPER -->
 
 	<!-- FOOTER INCLUDE -->
-	<footer th:include="fragments/footer::#footerFragment"
+	<footer th:insert="~{fragments/footer::#footerFragment}"
 		class="page-footer"> </footer>
 
 	
@@ -595,6 +598,41 @@
 			}
 		}
 	}
+	function addListenerToUsersSearch(){
+		$('#users').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsers(event.target.value);
+			}
+		})
+		
+	}
+	
+	function searchUsers(value) {
+			 var apiFilterURL = '/controlpanel/users/custom/filter/username';
+				 
+			    $.ajax({
+			        url: apiFilterURL,
+			        type: 'POST',
+			        data: {
+			            type: "DASHBOARD",
+			            id: "",
+			            filter: value,
+			            userId:  ""
+			        },
+			        dataType: 'json',
+			        success: function(r) {
+		            $('#users').empty();
+		            $.each(r, function(index, u) {
+		                $('#users').append(`<option value="${u.userId}">${u.fullName}(${u.userId})</option>`);
+		            });
+		            $('#users').selectpicker('refresh');
+		            addListenerToUsersSearch();
+		        },
+			        error: function(jqXHR, textStatus, errorThrown) {
+			            console.error('Error:', textStatus, errorThrown);
+			        }
+			    });
+			}
 	
  	function getSubcategories(){
  		var csrf_value = $("meta[name='_csrf']").attr("content");

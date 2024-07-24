@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -120,7 +120,7 @@ public class QueryAnalysisResult {
 	}
 
 	public void addFilterOperation(String operation) {
-		if(!this.skipNextFilterOperation){
+		if (!this.skipNextFilterOperation) {
 			String newOper = "";
 			if ("AND".equalsIgnoreCase(operation))
 				newOper = "&&";
@@ -137,7 +137,12 @@ public class QueryAnalysisResult {
 	public void addFilterElement(FilterElement filter) {
 
 		if (requestedPathParams.stream().anyMatch(pathParam -> pathParam.equalsIgnoreCase(filter.getField()))) {
-			pathParams.put(filter.getField(), filter.getValue());
+			String filteredValue = filter.getValue();
+			if ((filter.getValue().trim().startsWith("'") && filter.getValue().trim().endsWith("'"))
+					|| (filter.getValue().trim().startsWith("\"") && filter.getValue().trim().endsWith("\""))) {
+				filteredValue = filter.getValue().substring(1, filter.getValue().length() - 1);
+			}
+			pathParams.put(filter.getField(), filteredValue);
 			this.skipNextFilterOperation = true;
 		} else if (requestedQueryParams.stream()
 				.anyMatch(queryParam -> queryParam.equalsIgnoreCase(filter.getField()))) {

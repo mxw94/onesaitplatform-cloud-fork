@@ -125,12 +125,7 @@ Bpm.List = (function() {
 					$('#authorizations').attr('data-loaded',true);
 					
 			}).fail(function(error) {
-	        	$.alert({
-					title : 'ERROR',
-					type : 'red',
-					theme : 'light',
-					content : error
-				})
+				toastr.info(messagesForms.operations.genOpError,`${error}`);
 				
 			});
 
@@ -164,17 +159,11 @@ Bpm.List = (function() {
 						}
 						
 					}else{ 
-						$.alert({title: 'ALERT!', theme: 'dark', type: 'red', content: 'NO RESPONSE!'}); 
+						toastr.info(messagesForms.operations.genOpError,`NO RESPONSE!`);
 					}
 				}
 			}).fail(function(error) {
-	        	$.alert({
-					title : 'ERROR',
-					type : 'red',
-					theme : 'light',
-					content : error
-				})
-				
+				toastr.info(messagesForms.operations.genOpError,`${error}`);
 			});		
 		}	
 	};
@@ -200,12 +189,7 @@ Bpm.List = (function() {
            }).done(function(res){
            	location.reload();
            }).fail(function(error) {
-	        	$.alert({
-					title : 'ERROR!',
-					type : 'red',
-					theme : 'light',
-					content : 'Could not deploy resources: ' + error.responseText
-				});
+			   toastr.info(messagesForms.operations.genOpError,`${error.responseText}`);
 	        });
            $('#uploadModal').modal('hide');
 	}

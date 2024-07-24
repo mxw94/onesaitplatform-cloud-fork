@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -62,6 +62,9 @@ public abstract class MicroservicesGitRestService {
 
 	public abstract String getOauthToken(String url, String user, String password) throws GitlabException;
 
+	public abstract JsonNode commitChanges(String url, String token, String projectId, String body, boolean isPrivateToken) 
+			throws GitlabException;
+	
 	public abstract JsonNode createProject(String url, String token, String name, int namespaceId,
 			boolean isPrivateToken) throws GitlabException;
 
@@ -70,7 +73,7 @@ public abstract class MicroservicesGitRestService {
 
 	public abstract Map<String, Integer> authorizeUsers(String url, String token, int projectId, List<String> users,
 			boolean isPrivateToken) throws IOException, GitlabException, URISyntaxException;
-
+	
 	public abstract String createGitlabProject(String gitlabConfigId, String projectName, List<String> users,
 			String url, boolean scaffolding) throws GitlabException;
 
@@ -134,7 +137,7 @@ public abstract class MicroservicesGitRestService {
 
 		RestTemplate restTemplate = null;
 
-		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryAvoidingSSLVerification());
+		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 		final HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(MediaType.APPLICATION_JSON);

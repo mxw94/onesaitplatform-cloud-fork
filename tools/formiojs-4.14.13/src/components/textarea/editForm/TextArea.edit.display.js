@@ -316,4 +316,44 @@ export default [
       }
     },
   },
+  {
+    type: 'number',
+    input: true,
+    key: 'maxLines',
+    label: 'Maximum Lines',
+    defaultValue:30,
+    weight: 415,
+    tooltip: 'Maximum number of lines to display.',
+    placeholder: 'Maximum number of lines to display',
+    conditional: {
+      json: {
+        or: [
+          { '===': [
+              { var: 'data.editor' },
+              'ace'
+            ] }
+        ]
+      }
+    }
+  },
+  {
+    type: 'number',
+    input: true,
+    key: 'minLines',
+    label: 'Minimum Lines',
+    defaultValue: 10,
+    weight: 415,
+    tooltip: 'Minimum number of lines to display',
+    placeholder: 'Minimum number of lines to display',
+    conditional: {
+      json: {
+        or: [
+          { '===': [
+              { var: 'data.editor' },
+              'ace'
+            ] }
+        ]
+      }
+    }
+  }
 ];

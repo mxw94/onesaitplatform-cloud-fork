@@ -13,6 +13,9 @@ RUN apk update && apk upgrade && \
 
 RUN apk add --no-cache --repository=http://dl-cdn.alpinelinux.org/alpine/v3.15/community/ --allow-untrusted openjdk17-jre=17.0.8_p7-r0
 
+RUN wget https://download.docker.com/linux/static/stable/x86_64/docker-20.10.10.tgz && \
+    tar -xvf docker-20.10.10.tgz && \
+    mv docker/* /usr/local/bin/
 
 ENV PATH="$PATH:/usr/lib/jvm/java-17-openjdk/bin"
 
@@ -59,7 +62,8 @@ ENV PATH="$PATH:/usr/lib/jvm/java-17-openjdk/bin" \
     SPRING_LOG_LEVEL=INFO \
     GATEWAY_USER=operations \
     GATEWAY_SECRET=operations \
-    HTTP_LOG_LEVEL=INFO
+    HTTP_LOG_LEVEL=INFO \
+    USE_KEYCLOAK=true
 
 
 CMD ["java","-Dspring.profiles.active=docker","-jar","/app.jar"]

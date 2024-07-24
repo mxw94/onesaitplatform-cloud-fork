@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
  * 2013-2023 SPAIN
  *
@@ -32,8 +32,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.persistence.EntityManager;
-import javax.persistence.OneToMany;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.OneToMany;
 
 import org.apache.commons.collections4.map.LinkedMap;
 
