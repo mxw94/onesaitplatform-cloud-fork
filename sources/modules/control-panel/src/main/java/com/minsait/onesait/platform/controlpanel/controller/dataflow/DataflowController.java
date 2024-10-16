@@ -143,7 +143,6 @@ public class DataflowController {
 			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
 			if (projectWizardId != null) {
 				uiModel.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
-				httpSession.removeAttribute(APP_WIZARD_ID);
 			}
 		}
 
@@ -409,7 +408,7 @@ public class DataflowController {
 	@GetMapping("/instances/instance/{id}/restart")
 	@ResponseBody
 	public ResponseEntity<String> restartInstance(@PathVariable("id") String instanceId) {
-		dataflowService.restartDataflowInstance(instanceId);
+		dataflowService.restartDataflowInstance(instanceId, utils.getUserId());
 		return new ResponseEntity<>(HttpStatus.OK);
 	}
 
@@ -439,7 +438,7 @@ public class DataflowController {
 	public ResponseEntity<String> appRestWithInstance(@PathVariable("instance") String instance,
 			HttpServletRequest request, @RequestBody(required = false) String body) {
 		ResponseEntity<String> dataflowResponse = dataflowService.sendHttpWithInstance(request,
-				HttpMethod.valueOf(request.getMethod()), body, instance);
+				HttpMethod.valueOf(request.getMethod()), body, instance, utils.getUserId());
 		if (dataflowResponse.getHeaders().getContentType() == null || dataflowResponse.getHeaders().getContentType().equals("")) {
 			return ResponseEntity.status(dataflowResponse.getStatusCode()).body(dataflowResponse.getBody());
 		} else {
@@ -471,7 +470,7 @@ public class DataflowController {
 	public ResponseEntity<String> uploadBinaryWithInstance(@PathVariable("instance") String instance,
 			@PathVariable("lib") String lib, HttpServletRequest request,
 			@RequestParam("file") @NotNull MultipartFile file) {
-		return dataflowService.sendHttpFileWithInstance(request, file, instance);
+		return dataflowService.sendHttpFileWithInstance(request, file, instance, utils.getUserId());
 	}
 
 	/* EXCEPTION HANDLERS */

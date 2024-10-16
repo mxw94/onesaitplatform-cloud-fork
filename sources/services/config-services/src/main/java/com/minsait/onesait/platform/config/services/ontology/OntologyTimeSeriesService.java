@@ -47,7 +47,7 @@ public interface OntologyTimeSeriesService {
 
 	public List<OntologyTimeSeriesWindow> getTimeSeriesWindowByOntologyTimeSeries(OntologyTimeSeries ontologyTimeSeries);
 	
-	public void cloneOntologyTimeSeries(String identification, Ontology ontology, User user, OntologyConfiguration config)
+	public OntologyTimeSeries cloneOntologyTimeSeries(String identification, Ontology ontology, User user, OntologyConfiguration config)
 			throws OntologyServiceException, OntologyDataJsonProblemException;
 
 	ResponseEntity<?> updateOntologyTimeSeries(OntologyTimeSeriesServiceDTO ontologyTimeSeriesDTO, String sessionUserId,

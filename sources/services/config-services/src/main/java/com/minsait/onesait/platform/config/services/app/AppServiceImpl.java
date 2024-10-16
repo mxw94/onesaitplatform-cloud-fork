@@ -215,7 +215,7 @@ public class AppServiceImpl implements AppService {
 							if (projectResource != null) {
 								for (final ProjectResourceAccess s : projectResource.getProjectResourceAccesses()) {
 
-									if (s.getAppRole().getId().equals(deletedRole.getId())) {
+									if (s.getAppRole()!=null && s.getAppRole().getId().equals(deletedRole.getId())) {
 										throw new AppServiceException(
 												"The deleted role is assigned to a resource from the assigned project:"
 														+ app.getProject().getIdentification());

@@ -620,6 +620,43 @@ var HeaderController = function() {
 
 	}
 	
+		// MAILBOX-CONFIRM-DIALOG
+	var showConfirmDialogMailbox = function(formId){		
+		console.log('showConfirmDialogMailbox()...');
+
+		// i18 labels
+		var Remove = headerReg.btnEliminar;
+		var Close = headerReg.btnCancelar;
+		var Content = headerReg.mailboxConfirm;
+		var Title = headerReg.mailboxDelete;		
+
+		// jquery-confirm DIALOG SYSTEM.
+		$.confirm({
+			title: Title,
+			theme: 'light',			
+			columnClass: 'medium',
+			content: Content,
+			draggable: true,
+			dragWindowGap: 100,
+			backgroundDismiss: true,
+			buttons: {
+				close: {
+					text: Close,
+					btnClass: 'btn btn-outline blue dialog',
+					action: function (){} //GENERIC CLOSE.		
+				},
+				remove: {
+					text: Remove,
+					btnClass: 'btn btn-primary',
+					action: function(){ 
+						if ( document.forms[formId] ) { document.forms[formId].submit(); } else { $.alert({title: 'ERROR!', theme: 'light', content: 'NO FORM SELECTED!'}); }
+					}
+				}
+			}
+		});
+
+	}
+	
 	var showConfirmDialogSub = function(formId,subcategoryId){		
 		console.log('showConfirmDialogSub()...');
 
@@ -693,6 +730,48 @@ var HeaderController = function() {
 						if ( document.forms[formId] ) { 
 							
 							$('#'+formId).attr('action', '/controlpanel/categories/' + categoryId);
+							document.forms[formId].submit(); 
+						} else { 
+							$.alert({title: 'ERROR!', theme: 'light', content: 'NO FORM SELECTED!'}); 
+						}
+					}
+				}
+			}
+		});
+
+	}
+	
+	var showConfirmDialogMailboxList = function(formId,mailboxId){		
+		console.log('showConfirmDialogMailboxList()...');
+
+		// i18 labels
+		var Remove = headerReg.btnEliminar;
+		var Close = headerReg.btnCancelar;
+		var Content = headerReg.mailboxConfirm;
+		var Title = headerReg.mailboxDelete;		
+
+		// jquery-confirm DIALOG SYSTEM.
+		$.confirm({
+			title: Title,
+			theme: 'light',			
+			columnClass: 'medium',
+			content: Content,
+			draggable: true,
+			dragWindowGap: 100,
+			backgroundDismiss: true,
+			buttons: {
+				close: {
+					text: Close,
+					btnClass: 'btn btn-outline blue dialog',
+					action: function (){} //GENERIC CLOSE.		
+				},
+				remove: {
+					text: Remove,
+					btnClass: 'btn btn-primary',
+					action: function(){ 
+						if ( document.forms[formId] ) { 
+							
+							$('#'+formId).attr('action', '/controlpanel/mailbox/' + mailboxId);
 							document.forms[formId].submit(); 
 						} else { 
 							$.alert({title: 'ERROR!', theme: 'light', content: 'NO FORM SELECTED!'}); 
@@ -1005,7 +1084,7 @@ var HeaderController = function() {
 		var Remove = headerReg.btnEliminar;
 		var Content = headerReg.gadgetDatasourceConfirm;
 		if (gadgetlist.length>0) {
-			Content = Content + '<BR>' + headerReg.gadgetDatasourceGadgetWarningConfirm + '<BR><BR>';
+			Content = Content + '<BR>' + headerReg.gadgetDatasourceGadgetWarningConfirmDelete + '<BR><BR>';
 		    for( var i = 0; i < gadgetlist.length; i++ ){
 				Content = Content + gadgetlist[i] + "  ";
 			}
@@ -1037,6 +1116,54 @@ var HeaderController = function() {
 			}
 		});
 	}
+	
+	// DATASOURCE-CONFIRM-DIALOG-GADGETS-ASSOCIATED
+	var showConfirmDialogDatasourceGadgetsAssociated = function(formId, gadgetlist) {
+
+    // i18 labels
+    var Close = headerReg.btnCancelar;
+    var Remove = headerReg.btnEliminar;
+    var Content = headerReg.gadgetDatasourceConfirm;
+
+    if (gadgetlist.length > 0) {
+        Content = Content + '<BR>' + headerReg.gadgetDatasourceGadgetWarningConfirmDelete + '<BR><BR>';
+        for (var i = 0; i < gadgetlist.length; i++) {
+            Content = Content + gadgetlist[i] + "  ";
+        }
+        Content = Content + '<BR>';
+    }
+
+    var Title = headerReg.gadgetDatasourceDelete;
+
+    // jquery-confirm DIALOG SYSTEM.
+    $.confirm({
+        title: Title,
+        theme: 'light',
+        columnClass: 'medium',
+        content: Content,
+        draggable: true,
+        dragWindowGap: 100,
+        backgroundDismiss: true,
+        buttons: {
+            close: {
+                text: Close,
+                btnClass: 'btn btn-outline blue dialog',
+                action: function() {} //GENERIC CLOSE.		
+            },
+            remove: {
+                text: Remove,
+                btnClass: 'btn btn-primary',
+                action: function() {
+                    if (document.forms[formId]) {
+                        document.forms[formId].submit();
+                    } else {
+                        $.alert({ title: 'ERROR!', theme: 'light', content: 'NO FORM SELECTED!' });
+                    }
+                }
+            }
+        }
+    });
+};
 
 	// DATASOURCE-NAVIGATION-CONFIRM-DIALOG
 	var showNavigationConfirmDialogDatasource = function(url, gadgetlist){	
@@ -1941,7 +2068,16 @@ var HeaderController = function() {
 			logControl ? console.log('showConfirmDialogCategory()...') : '';
 			showConfirmDialogCategory(formId);
 		},
-		
+		// MAILBOX-CONFIRM-DIALOG
+		showConfirmDialogMailbox : function(formId){		
+			logControl ? console.log('showConfirmDialogMailbox()...') : '';
+			showConfirmDialogMailbox(formId);
+		},
+		// MAILBOX-CONFIRM-DIALOG
+		showConfirmDialogMailboxList : function(formId, mailboxId){		
+			logControl ? console.log('showConfirmDialogMailbox()...') : '';
+			showConfirmDialogMailboxList(formId, mailboxId);
+		},
 		// SINGLE-CATEGORY-CONFIRM-DIALOG
 		showConfirmDialogCat : function(formId,categoryId){		
 			logControl ? console.log('showConfirmDialogCat()...') : '';
@@ -2018,6 +2154,12 @@ var HeaderController = function() {
 		showConfirmDialogDatasource : function(formId, gadgetlist){		
 			logControl ? console.log('showConfirmDialogDatasource()...') : '';
 			showConfirmDialogDatasource(formId, gadgetlist);
+		},
+		
+		// DATASOURCE-CONFIRM-DIALOG
+		showConfirmDialogDatasourceGadgetsAssociated : function(formId, gadgetlist){		
+			logControl ? console.log('showConfirmDialogDatasource2()...') : '';
+			showConfirmDialogDatasourceGadgetsAssociated(formId, gadgetlist);
 		},
 		
 		// DATASOURCE-NAVIGATION-CONFIRM-DIALOG
@@ -2151,11 +2293,11 @@ function theme(){
 		headers: {
 			[csrf_header]: csrf_value
 	    },
-		success : function(response){
-			
+		success : function(response){			
 			var img64 = response.HEADER_IMAGE;
 			var js = response.JS;
 			var css = response.CSS;
+			var appname = response.APP_TITLE;
 			if (img64 != null && img64 != ""){
 				$('#imagen').append("<img id='headerImg' alt='logo' class='logo-default' src='data:image/jpeg;base64, "+img64+"'/>");
 			} else {
@@ -2166,6 +2308,12 @@ function theme(){
 			}
 			if(css!=null && css!="" && css.trim().length>0){
 				$('#headerStyle').append(css);
+			}
+			if(appname!=null && appname !=""){
+				document.title=appname;
+			}
+			else {
+				document.title='Onesait Platform Control Panel';
 			}
 		},
 	    error :  function () {

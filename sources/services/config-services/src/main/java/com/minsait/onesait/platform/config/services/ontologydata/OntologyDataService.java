@@ -20,15 +20,16 @@ import java.util.Map;
 import java.util.Set;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.github.fge.jsonschema.core.report.ProcessingReport;
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyRelation;
 import com.minsait.onesait.platform.router.service.app.model.OperationModel;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.ValidationMessage;
 
 public interface OntologyDataService {
 
-	public ProcessingReport reportJsonSchemaValid(String jsonSchema) throws IOException;
+	public Set<ValidationMessage> reportJsonSchemaValid(String jsonSchema) throws IOException;
 
 	public List<String> preProcessInsertData(final OperationModel operationModel, final boolean addContextData,
 			final Ontology ontology) throws IOException;

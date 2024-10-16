@@ -441,13 +441,17 @@ var ProjectCreateWizardController = function() {
 	    
 	//Enlazar un realm a la aplicación que estamos creando 
 	var setRealm = function() {
+		var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+		
 		var realm = $("#realms").val();
 		if (realm != '') {
 			let projectName = $('#projectname').val();
 			fetch(`/controlpanel/api/projects/` + projectName + `/realm/` + realm,
 				{
 				  method: 'POST',
-				  headers: {"Content-type": "application/json"}	
+				  headers: {"Content-type": "application/json",
+				  			[csrf_header]: csrf_value}
 				}
 			).then(response => {
 					var res;
@@ -544,6 +548,12 @@ var ProjectCreateWizardController = function() {
 	}
 	
 	function createRealm(){
+		var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+		$('#pulse').attr('class', 'col-md-12');
+		toastr.info(projectCreateJson.validations.messageInfoCreate);
+		$('#continueBtn').prop('disabled', true);
+		
 		let identification = $('#realmname').val();
 		let description = $('#realm-description').val();
 		var listRoles = [];
@@ -569,7 +579,8 @@ var ProjectCreateWizardController = function() {
 			{
 			  method: 'POST',
 			  body: JSON.stringify(_realmBody),
-			  headers: {"Content-type": "application/json"}	
+			  headers: {"Content-type": "application/json",
+				  			[csrf_header]: csrf_value}
 			})
 			.then(response => {
 				var res;
@@ -583,25 +594,35 @@ var ProjectCreateWizardController = function() {
 			})
 			.then(data => {
 				if(data != ""){
+					$('#pulse').attr('class', 'col-md-12 hide');
 					throw new Error(data);
+					
 				}
 				
 				fetch(`/controlpanel/api/projects/wizard/` + projectName + `/realm/` + realmName, 
 				{
-					method: 'POST'
+					method: 'POST',
+					 headers: {"Content-type": "application/json",
+				  			[csrf_header]: csrf_value}
 				}).then(response => response.json()
 				).then(data => {
 					selectedRealm = realmName;
 					realmCreated(listRoles);
+					$('#pulse').attr('class', 'col-md-12 hide');
+						toastr.success(projectCreateJson.validations.messageSuccessCreate);
 					if(!$('#apprealmsuserass').is(':checked')){
 						//setResourcesTable();
 						setCreateResourcesModal();
+						$('#apprealmsuserass').prop('disabled', true);
+-       				$('#button2').prop('disabled', true);
 					}
 				}).catch(error => {
+					$('#pulse').attr('class', 'col-md-12 hide');
 					toastr.error(messagesForms.operations.genOpError,error.message);
 					$('#apprealmsuserass').prop( "checked", false );
 		        });
 			}).catch(error => {
+				$('#pulse').attr('class', 'col-md-12 hide');
 				toastr.error(messagesForms.operations.genOpError,error.message);
 				$('#apprealmsuserass').prop( "checked", false );
 	       	});
@@ -927,10 +948,8 @@ var ProjectCreateWizardController = function() {
 				var type = value.toUpperCase();
 				var navigateUrl;
 				if(type == "ONTOLOGY"){
-					type = "ENTITY";
 					navigateUrl="javascript:navigateUrl('/controlpanel/ontologies/create');"
 				} else if(type == "ONTOLOGYVIRTUALDATASOURCE"){
-					type = "EXTERNAL DATABASE CONNECTION";
 					navigateUrl="javascript:navigateUrl('/controlpanel/virtualdatasources/create');";
 				} else if(type == "API"){
 					navigateUrl = "javascript:navigateUrl('/controlpanel/apimanager/create');";
@@ -942,8 +961,10 @@ var ProjectCreateWizardController = function() {
 					navigateUrl="javascript:navigateUrl('/controlpanel/configurations/create');";
 				}else if(type == "DASHBOARD"){
 					navigateUrl="javascript:navigateUrl('/controlpanel/dashboards/create');";
-				}else if(type == "DIGITALTWINDEVICE"){
-					navigateUrl="javascript:navigateUrl('/controlpanel/digitaltwindevices/create');";
+				}else if(type == "DIGITALTWIN"){
+					navigateUrl="javascript:navigateUrl('/controlpanel/digitaltwins/create');";
+				}else if(type == "DIGITALTWINTEMPLATE"){
+					navigateUrl="javascript:navigateUrl('/controlpanel/digitaltwintemplates/create');";
 				}else if(type == "FLOWDOMAIN"){
 					navigateUrl="javascript:navigateUrl('/controlpanel/flows/create');";
 				}else if(type == "FORM"){
@@ -962,13 +983,17 @@ var ProjectCreateWizardController = function() {
 					navigateUrl="javascript:navigateUrl('/controlpanel/notebooks/list/true');";
 				}else if(type == "DATAFLOW"){
 					navigateUrl="javascript:navigateUrl('/controlpanel/dataflow/list/true');";
+				}else if(type == "BPMDIAGRAM"){
+					navigateUrl="javascript:navigateUrl('/controlpanel/bpm/bpm-diagram/create');";
+				}else if(type == "MAILBOX"){
+					navigateUrl="javascript:navigateUrl('/controlpanel/mailbox/create');";
 				}
 				
-				if((userRole == "ROLE_DEVELOPER" || userRole == "ROLE_DATASCIENTIST" )  && type != "NOTEBOOK" && type != "DATAFLOW"){
-					html += '<div id="div_' +type+ '" class="row main margin-left-40 margin-bottom-10">' +
-					'<span>' + type + '</span>'+
-					'<button type="button" class="btn btn-primary button-plus-create pull-right margin-right-40" title="Create Resource" onclick="'+navigateUrl+'"><a><i class="icon-new" style="color:white;"></i></a></button>'+
-					'</div>';
+				if ((userRole == "ROLE_DEVELOPER" && type != "NOTEBOOK" && type != "DATAFLOW") || userRole == "ROLE_DATASCIENTIST") {
+    				html += '<div id="div_' + type + '" class="row main margin-left-40 margin-bottom-10">' +
+		            '<span>' + projectCreateJson.typeName[type].toUpperCase()  + '</span>' +
+		            '<button type="button" class="btn btn-primary button-plus-create pull-right margin-right-40" title="Create Resource" onclick="' + navigateUrl + '"><a><i class="icon-new" style="color:white;"></i></a></button>' +
+		            '</div>';
 				}
 			});
 			$("#resources-creates").append(html);
@@ -1020,10 +1045,16 @@ var ProjectCreateWizardController = function() {
 					if(value.type == "ONTOLOGY"){
 						value.type = "ENTITY";
 					}
+					if(value.type == "FORM"){
+						value.type = "FORM ";
+					}
+					if(value.type == "GADGET"){
+						value.type = "GADGET ";
+					}
 					$("#resources-results-wizard > tbody").append(
 						'<tr>' + 
 							'<td>' +
-								'<input type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border" value="'+value.identification+'"/>'+
+								'<input type="text" name="identifications[]" readonly="readonly" data-id="'+value.id+'" class="margin-top-4 no-border" value="'+value.identification+'"/>'+
 							'</td>'+
 							'<td>'+
 								'<input type="text" name="types[]" readonly="readonly" class="margin-top-4 no-border" value="'+value.type+'"/>'+
@@ -1183,6 +1214,7 @@ var ProjectCreateWizardController = function() {
 	
 	//Función para insertar una autorización de un recurso
 	var insertAuthorization = function(obj) {
+		var id = null;
 		var type = $(obj).closest('tr').find('input[name=\'types[]\']').val().toUpperCase();
 		var resource = $(obj).closest('tr').find('input[name=\'identifications[]\']').val();
 		var accesstype = $(obj).closest('tr').find(
@@ -1197,6 +1229,9 @@ var ProjectCreateWizardController = function() {
 				type = "ONTOLOGY";
 			} else if(type == "EXTERNAL DATABASE CONNECTION"){
 				type = "ONTOLOGYVIRTUALDATASOURCE";
+			}
+			if(type == "BINARYFILE"){
+				 id = $(obj).closest('tr').find('input').data('id');
 			}
 			var authorization;
 			if(type == "API"){
@@ -1216,7 +1251,8 @@ var ProjectCreateWizardController = function() {
 					'role' : authorizing,
 					'accessType' : accesstype,
 					'resourceType': type,
-					'realm': selectedRealm
+					'realm': selectedRealm,
+					'id': id
 				}];
 			}
 			
@@ -1253,11 +1289,13 @@ var ProjectCreateWizardController = function() {
 	
 	var createResourcesAssignedTable = function(authorization){
 		authorization.forEach((assignedResource) => {
+			console.log(authorization)
 			var type = assignedResource.resourceType;
 			var resource = assignedResource.resource;
 			var accesstype = assignedResource.accessType;
 			var authorizing = assignedResource.role;
 			var typeClass;
+			var id = assignedResource.id;
 			if(type == "FORM"){
 				typeClass= 'class="fa la-wpforms font-lg"';
 			} else if(type == "ONTOLOGY" || type == "ENTITY"){
@@ -1303,7 +1341,7 @@ var ProjectCreateWizardController = function() {
 						'<input type="text" name="typesadded[]" readonly="readonly" class="margin-top-4 no-border" value='+ type+' text='+ type+' />'+
 					'</td>'+
 					'<td>'+
-						'<input type="text" name="identificationsadded[]" readonly="readonly" class="margin-top-4 no-border"  value="'+resource+'" title="'+resource+'" text="'+resource+'"/>'+
+						'<input type="text" name="identificationsadded[]" readonly="readonly" class="margin-top-4 no-border" style="width: -webkit-fill-available;" data-ident="'+id+'"  value="'+resource+'" title="'+resource+'" text="'+resource+'"/>'+
 					'</td>'+
 					'<td>' +
 						'<input name="accesstypeadded[]" readonly="readonly" type="text" class="margin-top-4 no-border" value="'+accesstype+'" title="'+accesstype+'" text="'+accesstype+'"/>'+
@@ -1321,6 +1359,7 @@ var ProjectCreateWizardController = function() {
 	}
 	
 	var removeAuthorization = function(obj) {
+		var ident = null;
 		var type = $(obj).closest('tr').find('input[name=\'typesadded[]\']').val().toUpperCase();
 		var resource = $(obj).closest('tr').find('input[name=\'identificationsadded[]\']').val();
 		var accesstype = $(obj).closest('tr').find('input[name=\'accesstypeadded[]\']').val();
@@ -1331,6 +1370,9 @@ var ProjectCreateWizardController = function() {
 			type = "ONTOLOGYVIRTUALDATASOURCE";
 		} else if(type == "ENTITY"){
 			type = "ONTOLOGY";
+		}
+		if(type == "BINARYFILE"){
+			 ident = $(obj).closest('tr').find('input[name=\'identificationsadded[]\']').data('ident');
 		}
 			if(type == "API"){
 				var apiresource = resource.split(" ")[0];
@@ -1349,7 +1391,8 @@ var ProjectCreateWizardController = function() {
 					'role' : role,
 					'accessType' : accesstype,
 					'resourceType': type,
-					'realm': selectedRealm
+					'realm': selectedRealm,
+					'id': ident
 				}];
 			}
 		fetch(`/controlpanel/api/projects/` + projectNameVar + `/resources/realm`,{
@@ -1634,6 +1677,7 @@ var ProjectCreateWizardController = function() {
 			selectedRealm = application.app.identification;
 			$('#projectname').val(projectNameVar);
 			$('#projectdescription').val(application.description);
+			
 			createResourcesAssignedTable(JSON.parse(projectCreateJson.appWizardResources));
 			setCreateResourcesModal();
 			
@@ -1679,15 +1723,21 @@ var ProjectCreateWizardController = function() {
 					});
 				}
 				var resourceIdentificationAddedVar = projectCreateJson.resourceIdentificationAdded;
+				var resourceIdAddedVar =  projectCreateJson.resourceIdAdded; 
 				if(resourceIdentificationAddedVar == null){
 					resourceIdentificationAddedVar = sessionStorage.resourceIdentificationAdded;
 					sessionStorage.removeItem("resourceIdentificationAdded");
 				}
+				if(resourceIdAddedVar == null){
+					resourceIdAddedVar = sessionStorage.resourceIdAdded;
+					sessionStorage.removeItem("resourceIdAdded");
+				}
+				
 				
 				$("#resources-results-wizard > tbody").append(
 				'<tr>' + 
 					'<td>' +
-						'<input type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border" value="'+resourceIdentificationAddedVar+'"/>'+
+						'<input type="text" name="identifications[]" readonly="readonly" data-id="'+resourceIdAddedVar+'" class="margin-top-4 no-border" value="'+resourceIdentificationAddedVar+'"/>'+
 					'</td>'+
 					'<td>'+
 						'<input type="text" name="types[]" readonly="readonly" class="margin-top-4 no-border" value="'+resourceTypeAddedVar+'"/>'+

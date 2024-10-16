@@ -54,7 +54,7 @@ public class DiagramComposer {
 		JSONObject header = new JSONObject();
 		header.put("enable", true);
 		if (mode == 1) {
-			header.put("text", "Input");
+			header.put("text", "Acquisition");
 		} else if (mode == 2) {
 			header.put("text", "Processing");
 		} else if (mode == 3) {
@@ -563,7 +563,7 @@ public class DiagramComposer {
 		obj.put("itemId",itemId);
 		obj.put("group", "platformElement");
 		obj.put("etype", "notebook");
-		obj.put("elementDescription", "Gadget Template");
+		obj.put("elementDescription", "Notebook");
 		obj.put("identifier", name);
 		obj.put("description", "");
 		JSONObject preview = new JSONObject();

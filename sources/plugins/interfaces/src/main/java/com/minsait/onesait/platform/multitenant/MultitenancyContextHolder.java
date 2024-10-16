@@ -18,16 +18,19 @@ import static com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper.DEFAU
 
 import org.springframework.util.StringUtils;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class MultitenancyContextHolder {
 
-	private static final ThreadLocal<String> VERTICAL_CONTEXT = new ThreadLocal<>();
+	private static final ThreadLocal<String> VERTICAL_CONTEXT = new InheritableThreadLocal<>();
 
-	private static final ThreadLocal<String> TENANT_CONTEXT = new ThreadLocal<>();
+	private static final ThreadLocal<String> TENANT_CONTEXT = new InheritableThreadLocal<>();
 
 	// USed where user can acces more than 1 vertical
-	private static final ThreadLocal<Boolean> FORCED = new ThreadLocal<>();
+	private static final ThreadLocal<Boolean> FORCED = new InheritableThreadLocal<>();
 
-	private static final ThreadLocal<Boolean> IGNORE_REMOVE_EVENT = new ThreadLocal<>();
+	private static final ThreadLocal<Boolean> IGNORE_REMOVE_EVENT = new InheritableThreadLocal<>();
 
 	public static void setVerticalSchema(String schema) {
 		VERTICAL_CONTEXT.set(schema);
@@ -48,6 +51,7 @@ public class MultitenancyContextHolder {
 
 	public static String getTenantName() {
 		final String tenantName = TENANT_CONTEXT.get();
+		
 		if (StringUtils.hasText(tenantName)) {
 			return tenantName;
 		} else {

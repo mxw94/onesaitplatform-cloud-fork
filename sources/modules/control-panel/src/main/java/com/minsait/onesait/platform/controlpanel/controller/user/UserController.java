@@ -763,6 +763,7 @@ public class UserController {
 
 	private void createUserFromLogin(User firstFormUser, User user, String nameRole, String uuid) {
 		firstFormUser.setPassword(user.getPassword());
+		firstFormUser.setUserId(user.getUserId());
 		if (nameRole.equalsIgnoreCase("user")) {
 			userService.registerRoleUser(firstFormUser);
 		} else {

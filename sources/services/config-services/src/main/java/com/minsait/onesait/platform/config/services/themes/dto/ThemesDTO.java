@@ -21,27 +21,35 @@ import lombok.Getter;
 import lombok.Setter;
 
 public class ThemesDTO {
-	
+
 	@Getter
 	@Setter
 	private String id;
-	
+
 	@Getter
 	@Setter
 	private String identification;
-	
+
 	@Getter
 	@Setter
 	private String loginTitle;
-	
+
 	@Getter
 	@Setter
 	private String loginTitleEs;
-	
+
+	@Getter
+	@Setter
+	private String appTitle;
+
+	@Getter
+	@Setter
+	private String appTitleEs;
+
 	@Getter
 	@Setter
 	private MultipartFile image;
-	
+
 	@Getter
 	@Setter
 	private String image64;
@@ -49,30 +57,30 @@ public class ThemesDTO {
 	@Getter
 	@Setter
 	private MultipartFile headerImage;
-	
+
 	@Getter
 	@Setter
 	private String headerImage64;
 	@Getter
 	@Setter
 	private JSONObject json;
-	
+
 	@Getter
 	@Setter
 	private String backgroundColor;
-	
+
 	@Getter
 	@Setter
 	private String footerText;
-	
+
 	@Getter
 	@Setter
 	private String footerTextEs;
-	
+
 	@Getter
 	@Setter
 	private String css;
-	
+
 	@Getter
 	@Setter
 	private String js;

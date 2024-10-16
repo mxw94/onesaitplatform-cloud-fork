@@ -153,8 +153,7 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 	@Override
 	@Cacheable(cacheNames = "OntologyRepository", key = "#p0")
 	Optional<Ontology> findById(String id);
-	
-	
+
 	@Query("SELECT o FROM Ontology AS o WHERE o.id= :id")
 	Ontology findByIdNoCache(@Param("id") String id);
 
@@ -299,9 +298,17 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 
 	@Modifying
 	@Transactional
+	@Query("DELETE FROM OntologyElastic AS p WHERE p.ontologyId.id NOT IN :ids")
+	void deleteOntologyElasticByIdNotInCustom(@Param("ids") Collection<String> ids);
+
+	@Modifying
+	@Transactional
 	@CacheEvict(cacheNames = { "OntologyRepository", "OntologyRepositoryAll", "OntologyRepositoryByIdentification",
 			"OntologyRepositoryByUser", "OntologyRepositoryByUserActiveTrue",
 			"OntologyRepositorySchema" }, allEntries = true)
-	void deleteByIdNotIn(Collection<String> ids);
+	default void deleteByIdNotIn(Collection<String> ids) {
+		deleteOntologyElasticByIdNotInCustom(ids);
+		deleteByIdNotInCustom(ids);
+	}
 
 }

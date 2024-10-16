@@ -21,13 +21,12 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.MapsLayer;
 import com.minsait.onesait.platform.config.model.MapsMap;
@@ -490,7 +489,7 @@ public class MapsProjectServiceImpl implements MapsProjectService {
 		if (!user.isAdmin()) {
 			List<MapsProject> mps = mapsProjectRepository.findByIdentification(id);
 			if (mps != null && mps.size() > 0) {
-				if (mps.get(0).getUser().equals(user)) {
+				if (!mps.get(0).getUser().equals(user)) {
 					throw new MapsProjectServiceException(ErrorType.UNAUTHORIZED, "UNAUTHORIZED");
 				}
 			}

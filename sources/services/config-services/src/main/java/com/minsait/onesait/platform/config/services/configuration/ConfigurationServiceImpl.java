@@ -44,6 +44,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.gson.Gson;
+import com.hazelcast.core.HazelcastInstance;
+import com.hazelcast.topic.ITopic;
 import com.minsait.onesait.platform.config.components.AIConfiguration;
 import com.minsait.onesait.platform.config.components.AllConfiguration;
 import com.minsait.onesait.platform.config.components.BundleConfiguration;
@@ -51,12 +53,12 @@ import com.minsait.onesait.platform.config.components.CaasConfiguration;
 import com.minsait.onesait.platform.config.components.GlobalConfiguration;
 import com.minsait.onesait.platform.config.components.GoogleAnalyticsConfiguration;
 import com.minsait.onesait.platform.config.components.JenkinsConfiguration;
+import com.minsait.onesait.platform.config.components.JsonSchemaRefsOnesaitPlatform;
 import com.minsait.onesait.platform.config.components.MailConfiguration;
 import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.components.ModulesUrls;
 import com.minsait.onesait.platform.config.components.OpenshiftConfiguration;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
-import com.minsait.onesait.platform.config.components.TwitterConfiguration;
 import com.minsait.onesait.platform.config.components.Urls;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
@@ -75,6 +77,9 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 
 	@Autowired
 	private ConfigurationRepository configurationRepository;
+	
+	@Autowired(required = false)
+	private HazelcastInstance hazelcastClient;
 
 	private final ScriptEngine scriptEngine = new ScriptEngineManager().getEngineByName("nashorn");
 
@@ -122,6 +127,40 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 	public Configuration getConfiguration(String id) {
 		return configurationRepository.findById(id).orElse(null);
 	}
+	
+	public enum NotificationTopics {
+		
+		//They should be defined in hazelcast configuration files.
+		JsonSchemaRefs("changeJsonSchemaRefsConfig");
+		
+		private String topicName;
+		
+		private NotificationTopics(String topicName) {
+			this.topicName = topicName;
+		}
+		
+		public String getValue() {
+			return topicName;
+		}
+		
+		public String getName() {
+			return topicName;
+		}
+ 		
+	}
+	
+	private void sendConfigurationChangeNotification(Configuration configuration) {
+		if (hazelcastClient != null) {
+			switch (configuration.getType()) {
+			case JSONSCHEMA_REFS:				
+				ITopic<Object> reliableTopic = hazelcastClient.getReliableTopic(NotificationTopics.JsonSchemaRefs.getValue());
+				reliableTopic.publish(true);
+				break;
+			default:
+				break;
+			}
+		}
+	}
 
 	@Override
 	public Configuration createConfiguration(Configuration configuration) {
@@ -142,8 +181,9 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 		oldConfiguration.setDescription(configuration.getDescription());
 		oldConfiguration.setIdentification(configuration.getIdentification());
 		oldConfiguration.setEnvironment(configuration.getEnvironment());
-		return configurationRepository.save(oldConfiguration);
-
+		Configuration persistedConfiguration = configurationRepository.save(oldConfiguration);
+		sendConfigurationChangeNotification(persistedConfiguration);
+		return persistedConfiguration;
 	}
 
 	@Override
@@ -164,24 +204,10 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 			oc.setDescription(configuration.getDescription());
 			oc.setIdentification(configuration.getIdentification());
 			oc.setEnvironment(configuration.getEnvironment());
-			configurationRepository.save(oc);
+			Configuration persistedConfiguration = configurationRepository.save(oc);
+			sendConfigurationChangeNotification(persistedConfiguration);
 		});
 
-	}
-
-	@Override
-	public TwitterConfiguration getTwitterConfiguration(String environment, String suffix) {
-		try {
-			final Configuration config = this.getConfiguration(Configuration.Type.TWITTER, environment, suffix);
-			final AllConfiguration conf = getAllConfigurationFromDBConfig(config);
-			if (conf == null) {
-				return null;
-			}
-			return conf.getTwitter();
-		} catch (final Exception e) {
-			log.error("Error getting TwitterConfiguration", e);
-			throw new ConfigServiceException("Error getting TwitterConfiguration", e);
-		}
 	}
 
 	@Override
@@ -567,5 +593,18 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 		configurationRepository.deleteByType(Type.MICROSERVICES);
 
 	}
+
+	@Override
+	public JsonSchemaRefsOnesaitPlatform getJsonSchemaRefs(String identification) {
+		Configuration conf = configurationRepository.findByTypeAndIdentificationIgnoreCase(Configuration.Type.JSONSCHEMA_REFS, identification);
+		if (conf != null) {
+			final Constructor constructor = new Constructor(JsonSchemaRefsOnesaitPlatform.class, new LoaderOptions());
+			final Yaml yaml = new Yaml(constructor);
+			return yaml.loadAs(conf.getYmlConfig(), JsonSchemaRefsOnesaitPlatform.class);
+		} else {
+			return null;
+		}
+	}
+	
 
 }

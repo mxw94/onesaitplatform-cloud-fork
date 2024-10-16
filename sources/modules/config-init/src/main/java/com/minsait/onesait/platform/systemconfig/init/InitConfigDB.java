@@ -168,8 +168,8 @@ import com.minsait.onesait.platform.config.repository.DashboardUserAccessTypeRep
 import com.minsait.onesait.platform.config.repository.DataModelRepository;
 import com.minsait.onesait.platform.config.repository.DataflowInstanceRepository;
 import com.minsait.onesait.platform.config.repository.DatasetResourceRepository;
-import com.minsait.onesait.platform.config.repository.DigitalTwinDeviceRepository;
-import com.minsait.onesait.platform.config.repository.DigitalTwinTypeRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinTemplateRepository;
 import com.minsait.onesait.platform.config.repository.FlowDomainRepository;
 import com.minsait.onesait.platform.config.repository.GadgetDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.GadgetMeasureRepository;
@@ -209,7 +209,6 @@ import com.minsait.onesait.platform.config.repository.ViewerRepository;
 import com.minsait.onesait.platform.config.repository.VirtualBucketRepository;
 import com.minsait.onesait.platform.config.repository.WebProjectRepository;
 import com.minsait.onesait.platform.config.services.dataflow.StreamsetsApiWrapper;
-import com.minsait.onesait.platform.config.services.dataflow.beans.DataflowCredential;
 import com.minsait.onesait.platform.config.services.exceptions.WebProjectServiceException;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.encryptor.config.JasyptConfig;
@@ -370,10 +369,10 @@ public class InitConfigDB {
 	RollbackRepository rollbackRepository;
 
 	@Autowired
-	DigitalTwinTypeRepository digitalTwinTypeRepository;
+	DigitalTwinTemplateRepository digitalTwinTypeRepository;
 
 	@Autowired
-	DigitalTwinDeviceRepository digitalTwinDeviceRepository;
+	DigitalTwinRepository digitalTwinDeviceRepository;
 
 	@Autowired
 	UserTokenRepository userTokenRepository;
@@ -593,7 +592,6 @@ public class InitConfigDB {
 	private static final String PATH_ID = "/{id}";
 	private static final String MENU_NOT_FOUND = "Menu not found";
 	private static final String PIPELINE_DESCRIPTION = "Pipeline XML for microservice generation";
-	private static final String TWITTER = "Twitter";
 
 	private static final String[] DASHBOARD_QUERYMETRICS_DATASOURCES_ID = new String[] { "MASTER-GadgetDatasource-16",
 			"MASTER-GadgetDatasource-17", "MASTER-GadgetDatasource-18", "MASTER-GadgetDatasource-19",
@@ -1533,27 +1531,6 @@ public class InitConfigDB {
 		if (configurationRepository.count() == 0) {
 
 			Configuration config = new Configuration();
-			config.setIdentification("Twitter");
-			config.setId("MASTER-Configuration-1");
-			config.setType(Configuration.Type.TWITTER);
-			config.setUser(getUserAdministrator());
-			config.setDescription(TWITTER);
-			config.setEnvironment("dev");
-			config.setYmlConfig(loadFromResources("configurations/TwitterConfiguration.yml"));
-			configurationRepository.save(config);
-			//
-			config = new Configuration();
-			config.setIdentification("Twitter");
-			config.setId("MASTER-Configuration-2");
-			config.setType(Configuration.Type.TWITTER);
-			config.setUser(getUserAdministrator());
-			config.setEnvironment(DEFAULT);
-			config.setIdentification("lmgracia");
-			config.setDescription(TWITTER);
-			config.setYmlConfig(loadFromResources("configurations/TwitterConfiguration.yml"));
-			configurationRepository.save(config);
-			//
-			config = new Configuration();
 			config.setIdentification("Scheduler");
 			config.setId("MASTER-Configuration-3");
 			config.setType(Configuration.Type.SCHEDULING);
@@ -1663,6 +1640,16 @@ public class InitConfigDB {
 			config.setEnvironment(DOCKER);
 			config.setDescription("BillableModules for docker environment");
 			config.setYmlConfig(loadFromResources("configurations/BillableModulesDocker.json"));
+			configurationRepository.save(config);
+
+			config = new Configuration();
+			config.setId("jsonSchemaMappings");
+			config.setType(Configuration.Type.JSONSCHEMA_REFS);
+			config.setUser(getUserAdministrator());
+			config.setEnvironment(DEFAULT);
+			config.setDescription("Configuration for mapping uri to datamodels");
+			config.setIdentification("jsonSchemaMappings");
+			config.setYmlConfig(loadFromResources("configurations/jsonSchemaMappings.yml"));
 			configurationRepository.save(config);
 
 		}
@@ -1955,6 +1942,19 @@ public class InitConfigDB {
 			config.setYmlConfig(loadFromResources("configurations/BPMTemplates.json"));
 			configurationRepository.save(config);
 		}
+
+		config = configurationRepository.findById("jsonSchemaMappings").orElse(null);
+		if (config == null) {
+			config = new Configuration();
+			config.setId("jsonSchemaMappings");
+			config.setType(Configuration.Type.JSONSCHEMA_REFS);
+			config.setUser(getUserAdministrator());
+			config.setEnvironment(DEFAULT);
+			config.setDescription("Configuration for mapping uri to datamodels");
+			config.setIdentification("jsonSchemaMappings");
+			config.setYmlConfig(loadFromResources("configurations/jsonSchemaMappings.yml"));
+			configurationRepository.save(config);
+		}
 	}
 
 	public void initClientPlatformOntology() {
@@ -2219,27 +2219,6 @@ public class InitConfigDB {
 			log.error("Error creating console menu rollback for MASTER-ConsoleMenu-4: " + e);
 		}
 		try {
-			final Optional<ConsoleMenu> opt = consoleMenuRepository.findById("MASTER-ConsoleMenu-5");
-			if (!opt.isPresent()) {
-				throw new GenericOPException(MENU_NOT_FOUND);
-			}
-			final ConsoleMenu menu = opt.get();
-
-			Rollback rollback = rollbackRepository.findByEntityId(menu.getId());
-			if (rollback == null) {
-				rollback = new Rollback();
-
-				rollback.setEntityId(menu.getId());
-				rollback.setType(Rollback.EntityType.MENU);
-			}
-			final String result = toString(menu);
-			rollback.setSerialization(result);
-
-			rollbackRepository.save(rollback);
-		} catch (final Exception e) {
-			log.error("Error creating console menu rollback for MASTER-ConsoleMenu-5: " + e);
-		}
-		try {
 			final Optional<ConsoleMenu> opt = consoleMenuRepository.findById("MASTER-ConsoleMenu-6");
 			if (!opt.isPresent()) {
 				throw new GenericOPException(MENU_NOT_FOUND);
@@ -2258,7 +2237,28 @@ public class InitConfigDB {
 
 			rollbackRepository.save(rollback);
 		} catch (final Exception e) {
-			log.error("Error creating console menu rollback for MASTER-ConsoleMenu-5: " + e);
+			log.error("Error creating console menu rollback for MASTER-ConsoleMenu-6: " + e);
+		}
+		try {
+			final Optional<ConsoleMenu> opt = consoleMenuRepository.findById("MASTER-ConsoleMenu-10");
+			if (!opt.isPresent()) {
+				throw new GenericOPException(MENU_NOT_FOUND);
+			}
+			final ConsoleMenu menu = opt.get();
+
+			Rollback rollback = rollbackRepository.findByEntityId(menu.getId());
+			if (rollback == null) {
+				rollback = new Rollback();
+
+				rollback.setEntityId(menu.getId());
+				rollback.setType(Rollback.EntityType.MENU);
+			}
+			final String result = toString(menu);
+			rollback.setSerialization(result);
+
+			rollbackRepository.save(rollback);
+		} catch (final Exception e) {
+			log.error("Error creating console menu rollback for MASTER-ConsoleMenu-10: " + e);
 		}
 	}
 
@@ -3281,16 +3281,7 @@ public class InitConfigDB {
 			dataModel.setLabels("Audit,General,IoT,Smart Cities");
 			dataModel.setUser(getUserAdministrator());
 			dataModelRepository.save(dataModel);
-			//
-			dataModel = new DataModel();
-			dataModel.setId("MASTER-DataModel-7");
-			dataModel.setIdentification(TWITTER);
-			dataModel.setTypeEnum(DataModel.MainType.SOCIAL_MEDIA);
-			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_Twitter.json"));
-			dataModel.setDescription("Twitter DataModel");
-			dataModel.setLabels("Twitter,Social Media");
-			dataModel.setUser(getUserAdministrator());
-			dataModelRepository.save(dataModel);
+
 			//
 			dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-8");
@@ -3537,6 +3528,19 @@ public class InitConfigDB {
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_TimeSerie.json"));
 			dataModel.setDescription("Ontology for TimeSerie");
 			dataModel.setLabels("iot");
+			dataModel.setUser(getUserAdministrator());
+			dataModelRepository.save(dataModel);
+		}
+
+		if (!dataModelRepository.findById("MASTER-DataModel-31").isPresent()) {
+			final DataModel dataModel = new DataModel();
+			dataModel.setId("MASTER-DataModel-31");
+			dataModel.setIdentification("SAREF4BLDG - Building");
+			dataModel.setTypeEnum(DataModel.MainType.SMART_DATA_MODELS);
+			dataModel
+					.setJsonSchema(loadFromResources("datamodels/DataModel_SMART_DATA_MODEL-SAREF4BLDG-Building.json"));
+			dataModel.setDescription("Smart data models - Building schema");
+			dataModel.setLabels("Smart Data Models");
 			dataModel.setUser(getUserAdministrator());
 			dataModelRepository.save(dataModel);
 		}
@@ -6333,27 +6337,6 @@ public class InitConfigDB {
 			instance.setId("MASTER-DataflowInstance" + verticalSufix + "-1");
 			instance.setUrl("http://streamsets" + verticalSufix + ":18630");
 			instance.setDefaultInstance(true);
-
-			final DataflowCredential adminCredential = new DataflowCredential();
-			adminCredential.setUser("admin");
-			adminCredential.setPassword("admin");
-			adminCredential.setType(DataflowCredential.Type.ADMINISTRATOR);
-
-			instance.setAdminCredentials(adminCredential.getEncryptedCredentials());
-
-			final DataflowCredential userCredential = new DataflowCredential();
-			userCredential.setUser("user1");
-			userCredential.setPassword("user1");
-			userCredential.setType(DataflowCredential.Type.MANAGER);
-
-			instance.setUserCredentials(userCredential.getEncryptedCredentials());
-
-			final DataflowCredential guestCredential = new DataflowCredential();
-			guestCredential.setUser("guest");
-			guestCredential.setPassword("guest");
-			guestCredential.setType(DataflowCredential.Type.GUEST);
-
-			instance.setGuestCredentials(guestCredential.getEncryptedCredentials());
 
 			dataflowInstanceRepository.save(instance);
 		}
@@ -10031,6 +10014,24 @@ public class InitConfigDB {
 			mstemplate.setGitPassword("b1hhwxqke6ewvNZ1-RKs");
 			mstemplate.setGitRepository(
 					"https://gitlab.devops.onesait.com/onesait/platform/engine/onesait-platform/microservice-templates/microservice-java17.git");
+			mstemplate.setGitUser("devopsonesait");
+			mstemplate.setLanguage(Language.Java17);
+			mstemplate.setPublic(false);
+			mstemplate.setRelativePath("./");
+			mstemplate.setUser(getUserAdministrator());
+			mstemplate.setGraalvm(false);
+			mstemplateRepository.save(mstemplate);
+		}
+		if (mstemplateRepository.findMicroserviceTemplateById("MSTEMPLATE_OLLAMA") == null) {
+			final MicroserviceTemplate mstemplate = new MicroserviceTemplate();
+			mstemplate.setId("MSTEMPLATE_OLLAMA");
+			mstemplate.setDescription("Application that uses both Spring ai and Ollama for image analysis");
+			mstemplate.setIdentification("Spring-ai-ollama-Archetype");
+			mstemplate.setDockerRelativePath("docker");
+			mstemplate.setGitBranch("master");
+			mstemplate.setGitPassword("b1hhwxqke6ewvNZ1-RKs");
+			mstemplate.setGitRepository(
+					"https://gitlab.devops.onesait.com/onesait/platform/engine/onesait-platform/microservice-templates/spring-ai-ollama.git");
 			mstemplate.setGitUser("devopsonesait");
 			mstemplate.setLanguage(Language.Java17);
 			mstemplate.setPublic(false);

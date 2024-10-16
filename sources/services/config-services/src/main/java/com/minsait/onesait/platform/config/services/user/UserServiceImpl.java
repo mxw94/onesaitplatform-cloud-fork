@@ -23,11 +23,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.minsait.onesait.platform.commons.metrics.MetricsManager;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
@@ -358,12 +358,13 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public void createUser(User user) {
-
+		
 		if (!userExists(user)) {
 			log.debug("User no exist, creating...");
 			if (user.getRole().getName().equals(Role.Type.ROLE_PLATFORM_ADMIN.name())) {
 				throw new UserServiceException("Cannot create user with role ROLE_PLATFORM_ADMINISTRATOR");
 			}
+			user.setUserId(user.getUserId().toLowerCase());
 			user.setRole(roleRepository.findByName(user.getRole().getName()));
 			userRepository.save(user);
 

@@ -14,248 +14,214 @@
     limitations under the License.
 
 -->
-<div class="container">
-	<h5 th:text="#{documentation.tabs.generalIndicators}">
-	</h5>
+<div class="summary-container">
+	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-3 col-sm-3 col-xs-3 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${GISInfo.viewerCount}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newGIS}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${GISInfo.viewerCount}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-
-			<div class="col-md-3 col-sm-3 col-xs-3 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-lock font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${GISInfo.privateViewer}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newPrivate}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newGIS}"></span>
 				</div>
 			</div>
-			<div class="col-md-3 col-sm-3 col-xs-3 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-globe font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${GISInfo.publicViewer}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newPublic}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-lock font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${GISInfo.privateViewer}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newPrivate.GISviewer}"></span>
+				</div>
 			</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-globe font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${GISInfo.publicViewer}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newPublic.GISviewer}"></span>
+				</div>
+			</div>	
 		</div>
 	</div>
+	
+	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-3 col-sm-3 col-xs-3 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${GISInfo.count}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${GISInfo.count}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-3 col-sm-3 col-xs-3 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${GISInfo.newGIS}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
 				</div>
 			</div>
-
-			<div class="col-md-3 col-sm-3 col-xs-3 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-lock font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${GISInfo.privateGIS}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.private}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${GISInfo.newGIS}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-3 col-sm-3 col-xs-3 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-globe font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${GISInfo.publicGIS}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.public}"></span>
-							</div>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.news}"></span>
+				</div>
+			</div>			
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-lock font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${GISInfo.privateGIS}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.private}"></span>
+				</div>
+			</div>			
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-globe font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${GISInfo.publicGIS}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.public}"></span>
+				</div>
+			</div>				
 		</div>
-		<div>
-
-			<div class="boxes-data">
-				<div class="panel panel-default">
-					<div th:text="#{documentation.tabs.GIS.layerList}" class="panel-heading">
-					</div>
-					<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(GISInfo.GISPerUser)}"
-						class="boxes-no-data"></div>
-					<div th:if="${ not #lists.isEmpty(GISInfo.GISPerUser)}" class="boxes-data-info-box">
-						<table class="table table-bordered">
-							<tbody>
-								<tr th:each="p : ${GISInfo.GISPerUser}" class="boxes-table-tr">
-									<td class="boxes-table-td" th:text="${p.identification}">
-									</td>
-									<td class="boxes-table-td" th:text="${p.count}"></td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
+		
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.GIS.visorNumber}" class="panel-heading-small"></div>
+				<div th:if="${#lists.isEmpty(GISInfo.GISPerUser)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries</div>
+				<div th:if="${ not #lists.isEmpty(GISInfo.GISPerUser)}" class="boxes-data-info-box">
+					<table class="table table-bordered">
+						<tbody th:each="p : ${GISInfo.GISPerUser}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
+								<td class="boxes-table-td" th:text="${p.count}"></td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 			</div>
 		</div>
 	</div>
+	
+	<h5 th:text="#{documentation.tabs.visoresGIS}">Visores GIS</h5>
+	
 	<div>
-		<h5>Visores GIS</h5>
-
-		<div class="each-main" th:id="'each-main-GISInfo-' + ${visor.id}" th:each="visor :  ${GISInfo.GISItemInfo}">
-			<h6 th:text="${visor.identification}"></h6>
-			<div>
+		<div class="row each-main" th:id="'each-main-GISInfo-' + ${visor.id}" th:each="visor :  ${GISInfo.GISItemInfo}">
+			<h5 th:text="${visor.identification}"></h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<div class="each-general-data">
 					<h6 th:text="#{documentation.tabs.generalData}"></h6>
 					<div>
-						<form>
-							<div>
-								<label th:text="#{documentation.tabs.description}"></label>
+						<div class="row main">
+							<div class="col-md-12 col-sm-6 col-xs-12">
 								<div>
-									<textarea style="margin-bottom: 1rem" type="text" readonly
-										class="formSelects formSelects selectpicker form-control accessLevel"
-										th:text="${visor.description}">
-                  </textarea>
+									<label class="control-label" th:text="#{documentation.tabs.description}">Description</label>
+									<p class="form-control-static-block " th:text="${visor.description}">description</p>
 								</div>
 							</div>
-							<div class="each-general-inputs">
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div>
-									<label th:text="#{documentation.tabs.owner}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${visor.owner}" />
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.initDate}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${visor.createAt}" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.modification}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${visor.updatedAt}" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.visibility}"></label>
-									<div>
-										<input type="text" readonly
-											th:value="#{${visor.isVisible} ? documentation.tabs.public  : documentation.tabs.private}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.technology}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${visor.technology}" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.GIS.baseMap}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${visor.baseMap}" />
-									</div>
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block " th:text="${visor.owner}">owner</p>
 								</div>
 							</div>
-						</form>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${visor.createAt}">Created At</p>
+								</div>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${visor.updatedAt}">Updated At</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.technology}">Technology</label>
+									<p class="form-control-static-block" th:text="${visor.technology}">technology</p>
+								</div>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.GIS.baseMap}">Base Map</label>
+									<p class="form-control-static-block" th:text="${visor.baseMap}">Base Map</p>
+								</div>
+							</div>
+						</div>						
+						<div class="row main">
+							<div class="col-md-12 col-xs-12">
+								<input id="public" class="margin-right-10" name="public" type="checkbox" th:checked="${visor.isVisible}" disabled="disabled" />
+								<label class="control-label margin-right-5" th:text="#{documentation.tabs.entities.public}">Public</label>
+							</div>						
+						</div>
 					</div>
 				</div>
-
-
-				<div class="boxes-data">
-					<div class="panel panel-default">
-						<div th:text="#{documentation.tabs.GIS.layerList}" class="panel-heading">
-						</div>
-						<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(visor.layersList)}"
-							class="boxes-no-data"></div>
+			</div>
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<div class="row boxes">
+					<div class="panel panel-default boxes-data medium">
+						<div th:text="#{documentation.tabs.GIS.layerList}" class="panel-heading-small"></div>
+						<div th:if="${ #lists.isEmpty(visor.layersList)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data"></div>
 						<div th:if="${ not #lists.isEmpty(visor.layersList)}" class="boxes-data-info-box">
 							<table class="table table-bordered">
 								<tbody>
 									<tr th:each="p : ${visor.layersList}" class="boxes-table-tr">
-										<td class="boxes-table-td" th:text="${p}">
-										</td>
+										<td class="boxes-table-td" th:text="${p}">Cell</td>
 									</tr>
 								</tbody>
 							</table>

@@ -574,10 +574,12 @@ var OntologyCreateController = function() {
 	
 	// VALIDATE TAGSINPUT
 	var validateIdName = function(){
-		if ($('#identification').val().match(/^[0-9]/)) { 
-			$('#identificationerror').removeClass('hide').addClass('help-block-error font-red'); 
+		var identificationMin = $('#identification').val().toLowerCase(); 
+		if ($('#identification').val().match(/^[0-9]/) || identificationMin.substring(0, 6) == "audit_" || identificationMin.substring(0, 4) == "log_") { 
+			$('#identificationerror').removeClass('hide'); 
 			return false; 
 		} else {
+			$('#identificationerror').addClass('hide'); 
 			return true;
 		}
 	}
@@ -973,6 +975,7 @@ var OntologyCreateController = function() {
 			OntologyCreateController.changeCollection(0);
 			OntologyCreateController.generateSchema();
 			addNullSchemaPropertiesRequired();
+			addStringSchemaPropertiesObject();
 			if(ontologyCreateReg.objectId != null && ontologyCreateReg.objectId != undefined && ontologyCreateReg.objectId != ""){
 				
 				$("#id").attr("checked", "checked");
@@ -1398,8 +1401,31 @@ var OntologyCreateController = function() {
 				if(!schem.properties[key].required){
 					if(!Array.isArray( schem.properties[key].type)){
 						schem.properties[key].type=[schem.properties[key].type,'null'];
+					} else {
+						if (!schem.properties[key].type.includes('null')) {
+							schem.properties[key].type.push('null');
+						}
 					}
 				}			  
+			});
+		 }
+		$("#jsonschema").val(JSON.stringify(schem));
+		editor.setText(JSON.stringify(schem));
+	}
+
+	var addStringSchemaPropertiesObject = function(){
+		var schem = JSON.parse($("#jsonschema").val());
+		 if(schem.properties){
+			 Object.keys(schem.properties).forEach(key => {
+				if(!Array.isArray(schem.properties[key].type)) {
+					if (schem.properties[key].type === 'object') {
+						 schem.properties[key].type=[schem.properties[key].type,'string'];
+					 }
+				 } else {
+					if (schem.properties[key].type.includes('object')) {
+						schem.properties[key].type.push('string');
+					}
+				 }			  
 			});
 		 }
 		$("#jsonschema").val(JSON.stringify(schem));
@@ -1887,6 +1913,7 @@ var OntologyCreateController = function() {
 			        
 						$("#jsonschema").val(spStaticV.render());
 						addNullSchemaPropertiesRequired();
+						addStringSchemaPropertiesObject();
 					}
 			        
 			     // CHANGE TO SCHEMA TAB.
@@ -2412,6 +2439,7 @@ var OntologyCreateController = function() {
 					var type = createColumns[index]['type'];
 					if (type === "number") {type = 1.1;}
 					else if (type === "integer") {type = 1;}
+					else if (type === "object") {type = {};}
 
 					fieldsSchema[name] = type;
 					index++;
@@ -2420,6 +2448,7 @@ var OntologyCreateController = function() {
 				JsonSchema.INPUT_VALUE = JSON.stringify(fieldsSchema);
 				this.generateSchema();
 				addNullSchemaPropertiesRequired();
+				addStringSchemaPropertiesObject();
 			} else {
 				editor.setText("{}");
 			}

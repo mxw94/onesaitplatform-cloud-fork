@@ -39,8 +39,8 @@ public class DocumentationViewerHelper {
 					put("identification", viewer.getString("identification"));
 					put("description", viewer.getString("description"));
 					put("owner", viewer.getString("owner"));
-					put("date", viewer.getString("createAt"));
-					put("update", viewer.getString("updatedAt"));
+					put("date", viewer.getString("createAt").substring(0, viewer.getString("createAt").length() - 5));
+					put("update", viewer.getString("updatedAt").substring(0, viewer.getString("updatedAt").length() - 5));
 					put("tech", viewer.getString("technology"));
 					put("base", viewer.getString("baseMap"));
 					if (viewer.getBoolean("visible")) {
@@ -51,7 +51,7 @@ public class DocumentationViewerHelper {
 
 					List<Map<String, String>> layerList = new ArrayList<>();
 					Object layersObj = viewer.get("layersList");
-
+					Map<String, String> layer;
 					if (layersObj != null && layersObj != "" && !layersObj.toString().equals("null")) {
 
 						String[] parts = layersObj.toString().split(",");
@@ -64,12 +64,19 @@ public class DocumentationViewerHelper {
 							part = part.replace("\"", "");
 							layerArray.put(part);
 						}
-						for (int i2 = 0; i2 < layerArray.length(); i2++) {
-							Map<String, String> layer = new HashMap<String, String>();
-							layer.put("layer", layerArray.get(i2).toString());
+						 if (layerArray.length() > 0 && !(layerArray.length() == 1 && layerArray.getString(0).isEmpty())) {
+							for (int i2 = 0; i2 < layerArray.length(); i2++) {
+								layer = new HashMap<String, String>();
+								layer.put("layer", layerArray.get(i2).toString());
+								layerList.add(layer);
+							}
+							put("layers", layerList);
+						 }else {
+							layer = new HashMap<String, String>();
+							layer.put("layer", "No hay registros");
 							layerList.add(layer);
-						}
-						put("layers", layerList);
+							put("layers", layerList);
+						 }	
 					}
 				}
 			});
@@ -90,15 +97,26 @@ public class DocumentationViewerHelper {
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> userCountList = new ArrayList<>();
 				JSONArray users = viewers.getJSONArray("gisperUser");
-
+				Map<String, String> identification;
+				Map<String, String> count;
+				if(users != null && users.length() > 0) {
 				for (int i = 0; i < users.length(); i++) {
 
-					Map<String, String> identification = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
 
 					JSONObject userObject = users.getJSONObject(i);
 					identification.put("identification", userObject.getString("identification"));
 					count.put("count", String.valueOf(userObject.getInt("count")));
+
+					userList.add(identification);
+					userCountList.add(count);
+				}
+				} else {
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
 
 					userList.add(identification);
 					userCountList.add(count);

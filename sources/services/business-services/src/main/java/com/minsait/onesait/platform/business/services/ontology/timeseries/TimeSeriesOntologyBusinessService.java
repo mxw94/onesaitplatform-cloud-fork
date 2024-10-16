@@ -16,6 +16,7 @@ package com.minsait.onesait.platform.business.services.ontology.timeseries;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.minsait.onesait.platform.config.model.Ontology;
+import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.ontology.OntologyConfiguration;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyTimeSeriesServiceDTO;
 import com.minsait.onesait.platform.config.services.ontology.dto.TimescaleContinuousAggregateRequest;
@@ -25,6 +26,9 @@ public interface TimeSeriesOntologyBusinessService {
 	public Ontology createOntology(OntologyTimeSeriesServiceDTO ontology, OntologyConfiguration config,
 			boolean parseProperties, boolean parseWindow)
 			throws TimeSerieOntologyBusinessServiceException, JsonProcessingException;
+
+	public void cloneOntology(String identification, Ontology ontology, User user,
+			OntologyConfiguration config) throws JsonProcessingException, TimeSerieOntologyBusinessServiceException;
 
 	public void updateOntology(OntologyTimeSeriesServiceDTO ontologyTimeSeriesDTO, String sessionUserId,
 			OntologyConfiguration config, boolean hasDocuments) throws TimeSerieOntologyBusinessServiceException;

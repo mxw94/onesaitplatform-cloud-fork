@@ -14,224 +14,176 @@
     limitations under the License.
 
 -->
-<style>
-	.gadget-info-align {
-		display: grid;
-		margin-top: 2rem;
-		text-align: center;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 1rem;
-	}
-</style>
-<div class="container">
-	<h5 th:text="#{documentation.tabs.generalIndicators}">
-	</h5>
+<div class="summary-container">
+	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-		<div class="main-data">
-
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${gadgetTemplates.gadgetTemplatesCount}">0</span>
-								</h3>
-								<span class="control-label"
-									th:text="#{documentation.tabs.compare.newGadgetTemplates }"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
 					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${gadgetTemplates.gadgetTemplatesCount}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newGadgetTemplates}"></span>
 				</div>
 			</div>
 		</div>
 	</div>
+	
+	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${gadgetTemplates.count}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${gadgetTemplates.count}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
+				</div>
 			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${gadgetTemplates.newGadgetsTemplates}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
 					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${gadgetTemplates.newGadgetsTemplates}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.digitalClients.new30}"></span>
 				</div>
 			</div>
 		</div>
 
-
-		<div class="boxes-data">
-			<div class="panel panel-default">
-				<div th:text="#{documentation.tabs.gadgetTemplates.userTable}" class="panel-heading">
-
-				</div>
-
-				<div th:text="#{documentation.tabs.noEntries}"
-					th:if="${  #lists.isEmpty(gadgetTemplates.gadgetsTemplatesUser)}" class="boxes-no-data">
-				</div>
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.gadgetTemplates.userTable}" class="panel-heading-small"></div>
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${#lists.isEmpty(gadgetTemplates.gadgetsTemplatesUser)}" class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(gadgetTemplates.gadgetsTemplatesUser)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${gadgetTemplates.gadgetsTemplatesUser}" class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.identification}">
-								</td>
+						<tbody th:each="p : ${gadgetTemplates.gadgetsTemplatesUser}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 			</div>
-			<div class="panel panel-default">
-				<div th:text="#{documentation.tabs.gadgetTemplates.techTable}" class="panel-heading">
-
-				</div>
-
-				<div th:text="#{documentation.tabs.noEntries}"
-					th:if="${  #lists.isEmpty(gadgetTemplates.gadgetsTemplatesTechnology)}" class="boxes-no-data"></div>
-				<div th:if="${ not #lists.isEmpty(gadgetTemplates.gadgetsTemplatesTechnology)}"
-					class="boxes-data-info-box">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.gadgetTemplates.techTable}" class="panel-heading-small"></div>
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${#lists.isEmpty(gadgetTemplates.gadgetsTemplatesTechnology)}" class="boxes-no-data">No entries</div>
+				<div th:if="${ not #lists.isEmpty(gadgetTemplates.gadgetsTemplatesTechnology)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${gadgetTemplates.gadgetsTemplatesTechnology}" class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.identification}">
-								</td>
+						<tbody th:each="p : ${gadgetTemplates.gadgetsTemplatesTechnology}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
-			</div>
-
+			</div>			
 		</div>
 	</div>
+	
+	<h5 th:text="#{documentation.tabs.gadgetTemplates}">Gadgets Template</h5>
+	
 	<div>
-		<h5>Gadget Templates</h5>
-
-		<div class="each-main" th:id="'each-main-gadgetTemplates-' + ${gadgetTemplate.id}"
-			th:each="gadgetTemplate : ${gadgetTemplates.gadgetTemplateItemInfo}">
-			<h6 th:text="${gadgetTemplate.identification}"></h6>
-			<div>
+		<div class="row each-main" th:id="'each-main-gadgetTemplates-' + ${gadgetTemplate.id}" th:each="gadgetTemplate : ${gadgetTemplates.gadgetTemplateItemInfo}">
+			<h5 th:text="${gadgetTemplate.identification}"></h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<div class="each-general-data">
 					<h6 th:text="#{documentation.tabs.generalData}"></h6>
 					<div>
-						<form>
-							<div class="each-general-inputs">
-								<div>
-									<label th:text="#{documentation.tabs.owner}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${gadgetTemplate.owner}" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.description}"></label>
-									<div>
-										<textarea style="margin-bottom: 1rem" type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:text="${gadgetTemplate.description}">
-                    </textarea>
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.initDate}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${gadgetTemplate.createAt}" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.technology}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${gadgetTemplate.technology}" />
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.visibility}"></label>
-									<div>
-										<input type="text" readonly
-											th:value="#{${gadgetTemplate.isVisible} ? documentation.tabs.public  : documentation.tabs.private}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
+						<div class="row main">
+							<div class="col-md-12 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.description}">Description</label>
+									<p class="form-control-static-block" th:text="${gadgetTemplate.description}"> description </p>
 								</div>
 							</div>
-						</form>
+						</div>						
+						<div class="row main">
+							<div class="col-md-6 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block" th:text="${gadgetTemplate.owner}"> Owner </p>
+								</div>
+							</div>
+						</div>							
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${gadgetTemplate.createAt}">Created At</p>
+								</div>
+							</div>	
+						</div>							
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.technology}">Technology</label>
+									<p class="form-control-static-block" th:text="${gadgetTemplate.technology}">Technology</p>
+								</div>
+							</div>	
+						</div>							
+						<div class="row main">
+							<div class="col-md-12 col-xs-12">
+								<input id="public" class="margin-right-10" name="public" type="checkbox" th:checked="${gadgetTemplate.isVisible}" disabled="disabled" />
+								<label class="control-label margin-right-5" th:text="#{documentation.tabs.entities.public}">Public</label>
+							</div>						
+						</div>						
 					</div>
 				</div>
 			</div>
-
-			<div class="boxes-data">
-				<div class="panel panel-default">
-					<div th:text="#{documentation.tabs.gadgetTemplates.gadgetTable}" class="panel-heading">
-
+			
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<div class="row boxes">
+					<div class="panel panel-default boxes-data medium">
+						<div th:text="#{documentation.tabs.gadgetTemplates.gadgetTable}" class="panel-heading-small"></div>
+						<div th:if="${ #lists.isEmpty(gadgetTemplate.createdGadgets)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data"></div>
+						<div th:if="${ not #lists.isEmpty(gadgetTemplate.createdGadgets)}" class="boxes-data-info-box">
+							<table class="table table-bordered">
+								<tbody>
+									<tr th:each="p : ${gadgetTemplate.createdGadgets}" class="boxes-table-tr">
+										<td class="boxes-table-td" th:text="${p}">Cell</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
 					</div>
-
-					<div th:text="#{documentation.tabs.noEntries}"
-						th:if="${  #lists.isEmpty(gadgetTemplate.createdGadgets)}" class="boxes-no-data">
-					</div>
-					<div th:if="${ not #lists.isEmpty(gadgetTemplate.createdGadgets)}" class="boxes-data-info-box">
-						<table class="table table-bordered">
-							<tbody>
-								<tr th:each="p : ${gadgetTemplate.createdGadgets}" class="boxes-table-tr">
-									<td class="boxes-table-td" th:text="${p}">
-									</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-				<div class="panel panel-default">
-					<div th:text="#{documentation.tabs.gadgetTemplates.dashTable}" class="panel-heading">
-					</div>
-
-					<div th:text="#{documentation.tabs.noEntries}"
-						th:if="${  #lists.isEmpty(gadgetTemplate.dashboards)}" class="boxes-no-data">
-					</div>
-					<div th:if="${ not #lists.isEmpty(gadgetTemplate.dashboards)}" class="boxes-data-info-box">
-						<table class="table table-bordered">
-							<tbody>
-								<tr th:each="p : ${gadgetTemplate.dashboards}" class="boxes-table-tr">
-									<td class="boxes-table-td" th:text="${p}">
-									</td>
-								</tr>
-							</tbody>
-						</table>
+					<div class="panel panel-default boxes-data medium">
+						<div th:text="#{documentation.tabs.gadgetTemplates.dashTable}" class="panel-heading-small"></div>
+						<div th:if="${ #lists.isEmpty(gadgetTemplate.dashboards)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data"></div>
+						<div th:if="${ not #lists.isEmpty(gadgetTemplate.dashboards)}" class="boxes-data-info-box">
+							<table class="table table-bordered">
+								<tbody>
+									<tr th:each="p : ${gadgetTemplate.dashboards}" class="boxes-table-tr">
+										<td class="boxes-table-td" th:text="${p}">Cell</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
 					</div>
 				</div>
-
 			</div>
 		</div>
 	</div>

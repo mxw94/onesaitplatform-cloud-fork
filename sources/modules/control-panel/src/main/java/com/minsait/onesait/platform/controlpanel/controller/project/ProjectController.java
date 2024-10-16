@@ -45,6 +45,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.minsait.onesait.platform.business.services.documentation.service.DocumentationService;
+import com.minsait.onesait.platform.business.services.documentation.service.dto.DocumentationSearch;
+import com.minsait.onesait.platform.config.dto.report.ReportType;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Project;
@@ -106,6 +109,9 @@ public class ProjectController {
 	private ApiManagerService apiService;
 	@Autowired
 	private CloudGatewayService cloudGatewayService;
+	@Autowired
+	private DocumentationService documentationService;
+
 	/*
 	 * @Autowired private ResourcesInUseService resourcesInUseService;
 	 */
@@ -120,6 +126,7 @@ public class ProjectController {
 	private static final String PROJ_FRAG_RESTAB = "project/fragments/resources-tab";
 	private static final String ACCESSES = "accesses";
 	private static final String APP_ID = "appId";
+	private static final String DOC_ID = "docId";
 	private static final String APP_WIZARD_ID = "appWizardId";
 
 	@Value("${onesaitplatform.webproject.baseurl:https://localhost:18000/web/}")
@@ -133,6 +140,7 @@ public class ProjectController {
 		httpSession.removeAttribute("resourceAppWizardId");
 		httpSession.removeAttribute(APP_WIZARD_ID);
 		httpSession.removeAttribute(APP_ID);
+		httpSession.removeAttribute(DOC_ID);
 		return "project/list";
 	}
 
@@ -186,9 +194,11 @@ public class ProjectController {
 			model.addAttribute("appWizardCreated", project);
 			model.addAttribute("appWizardResources", authorizations.toString());
 			model.addAttribute("resourceIdentificationAdded", httpSession.getAttribute("resourceIdentificationAdded"));
+			model.addAttribute("resourceIdAdded", httpSession.getAttribute("resourceIdAdded"));
 		}
 		httpSession.removeAttribute("resourceTypeAdded");
 		httpSession.removeAttribute("resourceIdentificationAdded");
+		httpSession.removeAttribute("resourceIdAdded");
 		httpSession.removeAttribute("resourceAppWizardId");
 
 		return "project/createwizard";
@@ -216,6 +226,7 @@ public class ProjectController {
 			authorization.put("resourceType", resourceType);
 			authorization.put("realm", resource.getProject().getApp().getIdentification());
 			authorization.put("resource", resource.getResource().getIdentification());
+			authorization.put("id", resource.getResource().getId());
 			if (resourceType.equals("API")) {
 				final Api api = apiService.getById(resource.getResource().getId());
 				authorization.put("version", api.getNumversion());
@@ -230,21 +241,64 @@ public class ProjectController {
 		if (!projectService.isUserInProject(utils.getUserId(), projectId) && !utils.isAdministrator()) {
 			return ERROR_403;
 		}
+
+		httpSession.setAttribute(APP_ID, projectId);
+		final Object docId = httpSession.getAttribute(DOC_ID);
+		if (docId != null) {
+			model.addAttribute(DOC_ID, docId);
+		}
+
 		final String creator = projectService.getById(projectId).getUser().getUserId().toString();
 		final boolean isCreator = creator.equals(utils.getUserId());
+		List<DocumentationSearch> documentations = new ArrayList<DocumentationSearch>();
+
 		model.addAttribute("resourceTypes", Resources.values());
 		model.addAttribute("urlsMap", getUrlsMap());
 		model.addAttribute(PROJECT_OBJ_STR, projectService.getById(projectId));
 		model.addAttribute("userRole", utils.getRole());
 		model.addAttribute("rootWWW", rootWWW);
 		model.addAttribute("gatewayUrl", cloudGatewayService.getGatewayUrl());
+
+		model.addAttribute("reportTypes", Arrays.asList(ReportType.values()).stream()
+				.filter(t -> !t.equals(ReportType.JRXML)).collect(Collectors.toList()));
+
 		if (utils.getRole().equals("ROLE_ADMINISTRATOR") || isCreator) {
+
+			final User sessionUser = userService.getUser(utils.getUserId());
+			documentations = documentationService.findDocumentationbyId(projectId, sessionUser);
+
+			final Set<ProjectResourceAccess> pr = projectService.getById(projectId).getProjectResourceAccesses();
+			final Collection<List<ProjectResourceAccess>> prfil = pr.stream()
+					.collect(Collectors.groupingBy(ProjectResourceAccess::getResource)).values();
+			final List<ProjectResourceAccess> pra = new ArrayList<>();
+			for (final List<ProjectResourceAccess> elem : prfil) {
+				Boolean found = false;
+				if (elem.size() > 1) {
+					for (final ProjectResourceAccess praelem : elem) {
+						if (praelem.getUser() != null && praelem.getUser().getUserId().equals(utils.getUserId())) {
+							pra.add(praelem);
+							found = true;
+						}
+					}
+				}
+				if (!found) {
+					pra.add(elem.get(0));
+				}
+			}
+			model.addAttribute("objResources", pra);
+
+			documentations = documentationService.findDocumentationbyId(projectId, sessionUser);
+
 			model.addAttribute("objResources",
 					projectService.getResourcesAccessesForUserAdminOrOwner(projectId, utils.getUserId()));
+
 		} else {
 			model.addAttribute("objResources",
 					projectService.getResourcesAccessesForUser(projectId, utils.getUserId()));
 		}
+
+		model.addAttribute("documentations", documentations);
+
 		return "project/show";
 	}
 
@@ -658,7 +712,8 @@ public class ProjectController {
 		urls.put(Resources.BINARYFILE.name(), "files");
 		urls.put(Resources.DASHBOARD.name(), "dashboards");
 		urls.put(Resources.GADGET.name(), "gadgets");
-		urls.put(Resources.DIGITALTWINDEVICE.name(), "digitaltwindevices");
+		urls.put(Resources.DIGITALTWIN.name(), "digitaltwins");
+		urls.put(Resources.DIGITALTWINTEMPLATE.name(), "digitaltwintemplates");
 		urls.put(Resources.FLOWDOMAIN.name(), "flows");
 		urls.put(Resources.NOTEBOOK.name(), "notebooks");
 		urls.put(Resources.ONTOLOGY.name(), "ontologies");
@@ -672,6 +727,7 @@ public class ProjectController {
 		urls.put(Resources.VIRTUALBUCKET.name(), "virtualbuckets");
 		urls.put(Resources.MICROSERVICE.name(), "microservices");
 		urls.put(Resources.BPMDIAGRAM.name(), "bpm/bpm-diagram");
+		urls.put(Resources.MAILBOX.name(), "mailbox");
 		return urls;
 	}
 }

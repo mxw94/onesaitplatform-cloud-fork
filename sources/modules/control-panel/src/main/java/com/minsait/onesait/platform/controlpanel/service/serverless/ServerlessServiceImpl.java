@@ -86,7 +86,7 @@ public class ServerlessServiceImpl implements ServerlessService {
 	@Override
 	public Collection<ApplicationInfo> getApplications() {
 		final String url = utils.isAdministrator() ? serverlessBaseURL + API_APPLICATIONS
-				: serverlessBaseURL + API_APPLICATIONS_SELF;
+			: serverlessBaseURL + API_APPLICATIONS_SELF ;
 		return executeRequest(url, HttpMethod.GET, null, new ParameterizedTypeReference<List<ApplicationInfo>>() {
 		}).getBody();
 

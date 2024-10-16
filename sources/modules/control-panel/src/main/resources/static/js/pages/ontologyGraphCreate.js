@@ -102,10 +102,12 @@ var OntologyCreateGraphController = function() {
 	
 	// VALIDATE TAGSINPUT
 	var validateIdName = function(){
-		if ($('#identification').val().match(/^[0-9]/)) { 
-			$('#identificationerror').removeClass('hide').addClass('help-block-error font-red'); 
+		var identificationMin = $('#identification').val().toLowerCase(); 
+		if ($('#identification').val().match(/^[0-9]/) || identificationMin.substring(0, 6) == "audit_" || identificationMin.substring(0, 4) == "log_") { 
+			$('#identificationerror').removeClass('hide'); 
 			return false; 
 		} else {
+			$('#identificationerror').addClass('hide'); 
 			return true;
 		}
 	}
@@ -237,28 +239,32 @@ var OntologyCreateGraphController = function() {
 	
 	var validateSpecialComponentsAndSubmit = function (submit) {
         // VALIDATE IDENTIFICATION METAINF AND SCHEMA
-		let payload = preparePayload();
-		let url = ontologyCreateReg.createURL;
-		fetch(url,{
-			'method': 'POST',
-			'body': JSON.stringify(payload),
-			'headers': {
-				'Content-Type' : 'application/json'
-			}
-		})
-		.then( r => {
-			if (r.status !== 200 ) {
-				throw Error(response.statusText);
-			}
-			toastr.info(messagesForms.operations.genOpSuccess,`OK`);
-			if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
-				$('#modal-created').modal('show');
-			} else {
-				navigateUrl(data.redirect);
-			}
-			//window.location.href= ontologyCreateReg.ontologies;
-		})
-		.catch(e => console.log("Waiting for background execution to finish"))
+        if (validateIdName() && validateMetaInf() ){
+				let payload = preparePayload();
+				let url = ontologyCreateReg.createURL;
+				fetch(url,{
+					'method': 'POST',
+					'body': JSON.stringify(payload),
+					'headers': {
+						'Content-Type' : 'application/json'
+					}
+				})
+				.then( r => {
+					if (r.status !== 200 ) {
+						throw Error(response.statusText);
+					}
+					toastr.info(messagesForms.operations.genOpSuccess,`OK`);
+					if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
+						$('#modal-created').modal('show');
+					} else {
+						navigateUrl(data.redirect);
+					}
+					//window.location.href= ontologyCreateReg.ontologies;
+				})
+				.catch(e => console.log("Waiting for background execution to finish"))
+		} else {
+			toastr.error(messagesForms.validation.genFormError,'');										
+		}
 	}
 	
 	

@@ -73,21 +73,6 @@ public class DataflowInstance implements Serializable, Versionable<DataflowInsta
 	@Setter
 	private String url;
 
-	@Column(name = "ADMIN_CREDENTIALS", length = 50, nullable = false)
-	@Getter
-	@Setter
-	private String adminCredentials;
-
-	@Column(name = "USER_CREDENTIALS", length = 50, nullable = false)
-	@Getter
-	@Setter
-	private String userCredentials;
-
-	@Column(name = "GUEST_CREDENTIALS", length = 50, nullable = false)
-	@Getter
-	@Setter
-	private String guestCredentials;
-
 	@Column(name = "IS_DEFAULT", nullable = false, columnDefinition = "boolean not null default false")
 //	@JdbcTypeCode(SqlTypes.BOOLEAN)
 //	@ColumnDefault("false")

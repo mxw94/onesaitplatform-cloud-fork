@@ -372,5 +372,43 @@ public class GitlabRestService extends GitRestService {
 		}
 		return null;
 	}
+	
+	@Override
+	public List<String> getBranches(String projectUrl, String username, String token) {
+	    try {
+	        String siteUrl = getSiteFromProjectURL(projectUrl);
+	        String projectPath = getProjectPathFromURL(projectUrl);
+	        int projectId = getProjectId(siteUrl, projectPath, token);
+	        
+	        String apiUrl = siteUrl + GITLAB_API_PATH + GITLAB_PROJECTS + "/" + projectId + "/repository/branches";
+	        ResponseEntity<List<JsonNode>> response = execute(apiUrl, HttpMethod.GET, null, token, new ParameterizedTypeReference<List<JsonNode>>() {});
+	        
+	        List<String> branches = new ArrayList<>();
+	        response.getBody().forEach(branch -> branches.add(branch.get("name").asText()));
+	        return branches;
+	    } catch (Exception e) {
+	        log.error("Error while getting branches", e);
+	        throw new GitException("Error while getting branches: " + e.getMessage());
+	    }
+	}
+
+	@Override
+	public List<String> getTags(String projectUrl, String username, String token) {
+	    try {
+	        String siteUrl = getSiteFromProjectURL(projectUrl);
+	        String projectPath = getProjectPathFromURL(projectUrl);
+	        int projectId = getProjectId(siteUrl, projectPath, token);
+	        
+	        String apiUrl = siteUrl + GITLAB_API_PATH + GITLAB_PROJECTS + "/" + projectId + "/repository/tags";
+	        ResponseEntity<List<JsonNode>> response = execute(apiUrl, HttpMethod.GET, null, token, new ParameterizedTypeReference<List<JsonNode>>() {});
+	        
+	        List<String> tags = new ArrayList<>();
+	        response.getBody().forEach(tag -> tags.add(tag.get("name").asText()));
+	        return tags;
+	    } catch (Exception e) {
+	        log.error("Error while getting tags", e);
+	        throw new GitException("Error while getting tags: " + e.getMessage());
+	    }
+	}
 
 }

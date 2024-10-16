@@ -1,0 +1,40 @@
+security.ignored: /**
+management.security.enabled: false
+
+# Embedded Web server config
+server:
+   port: 10050
+   servlet.context-path: /gitlab
+   contextPath: /gitlab
+
+# Spring Config + OAuth2 validation services
+spring:
+   application.name: onesaitplatform-gitlab-manager
+   main:
+      allow-circular-references: true
+      lazy-initialization: true
+      allow-bean-definition-overriding: true
+  
+
+generation.temp.directory: /tmp
+
+      
+# Integration with Onesait Platform Services (Broker, MinIO, Admin services)
+onesaitplatform:
+  controlpanel:
+    url: https://platform-console.onesaitplatform.com/controlpanel
+    platformrealm: platformCenter
+  serverless.server: http://localhost:8086/serverless-manager
+  authentication:
+      oauth:
+        osp-keycloak: true
+
+  
+# Logging Conf
+logging:
+   file.path: ./target/
+   file.name: ${spring.application.name}
+   level:
+      com.minsait: DEBUG 
+      org.springframework: INFO
+      

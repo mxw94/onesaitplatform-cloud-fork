@@ -14,233 +14,202 @@
     limitations under the License.
 
 -->
-<div class="container">
+<div class="summary-container">
 	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
-
 	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.entitiesCount}">0</span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newEntities}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.entitiesCount}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-check-circle font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.newActive}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newActive}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newEntities}"></span>
 				</div>
 			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-times-circle font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.newInactive}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newInactive}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-check-circle font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.newActive}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-lock font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.newPrivate}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newPrivate }"></span>
-							</div>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newActive}"></span>
+				</div>
+			</div>			
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-times-circle font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.newInactive}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-globe font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.newPublic}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newPublic}"></span>
-							</div>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newInactive}"></span>
+				</div>
+			</div>	
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-lock font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.newPrivate}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newPrivate}"></span>
+				</div>
+			</div>				
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-globe font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.newPublic}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newPublic}"></span>
+				</div>
+			</div>							
 		</div>
 	</div>
 
 	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.count}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.count}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.newOntologyIdentification}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
 				</div>
 			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-check-circle font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.activeOntology}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.actives}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.newOntologyIdentification}"></span>
+						</h3>
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-times-circle font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.inactiveOntology}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.inactives}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.news}"></span>
 				</div>
 			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-lock font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.privateOntology}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.private}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-check-circle font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.activeOntology}"></span>
+						</h3>
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-globe font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${entities.publicOntology}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.public}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display">
+					<span class="title" th:text="#{documentation.tabs.entities.actives}"></span>
 				</div>
 			</div>
-
-
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-times-circle font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.inactiveOntology}"></span>
+						</h3>
+					</div>
+				</div>
+				<div class="display">
+					<span class="title" th:text="#{documentation.tabs.entities.inactives}"></span>
+				</div>
+			</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-lock font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.privateOntology}"></span>
+						</h3>
+					</div>
+				</div>
+				<div class="display">
+					<span class="title" th:text="#{documentation.tabs.entities.private}"></span>
+				</div>
+			</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-globe font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${entities.publicOntology}"></span>
+						</h3>
+					</div>
+				</div>
+				<div class="display">
+					<span class="title" th:text="#{documentation.tabs.entities.public}"></span>
+				</div>
+			</div>
 		</div>
 
-		<div class="boxes-data">
-			<div class="panel panel-default">
-				<div class="panel-heading" th:text="#{documentation.tabs.entities.bbdd}"></div>
-				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(entities.databasesType)}"
-					class="boxes-no-data">No entries</div>
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div class="panel-heading-small" th:text="#{documentation.tabs.entities.bbdd}"></div>
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(entities.databasesType)}" class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(entities.databasesType)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
 						<tbody>
-
 							<tr th:each="p : ${entities.databasesType}" class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.identification}">
-								</td>
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 							<tr>
 						</tbody>
 					</table>
 				</div>
-
 			</div>
-
-
-			<div class="panel panel-default">
-				<div class="panel-heading" th:text="#{documentation.tabs.entities.users}">
+			<div class="panel panel-default boxes-data medium">
+				<div class="panel-heading-small" th:text="#{documentation.tabs.entities.users}">
 				</div>
 
 				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(entities.userEntities)}"
@@ -257,8 +226,8 @@
 					</table>
 				</div>
 			</div>
-			<div class="panel panel-default">
-				<div class="panel-heading" th:text="#{documentation.tabs.entities.registres }">
+			<div class="panel panel-default boxes-data medium">
+				<div class="panel-heading-small" th:text="#{documentation.tabs.entities.records}">
 				</div>
 				<div th:text="#{documentation.tabs.noEntries}"
 					th:if="${  #lists.isEmpty(entities.entityByNumberOfRecords)}" class="boxes-no-data"></div>
@@ -274,8 +243,8 @@
 					</table>
 				</div>
 			</div>
-			<div class="panel panel-default">
-				<div class="panel-heading" th:text="#{documentation.tabs.entities.operationNumber}">
+			<div class="panel panel-default boxes-data medium">
+				<div class="panel-heading-small" th:text="#{documentation.tabs.entities.operationNumber}">
 				</div>
 				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(entities.entityByUse)}"
 					class="boxes-no-data"></div>
@@ -292,128 +261,128 @@
 				</div>
 			</div>
 		</div>
-
 	</div>
 
+	<h5 th:text="#{documentation.tabs.entities}">Entidades</h5>
+	
 	<div>
-		<h5>Entidades</h5>
-
-		<div class="each-main" th:id="'each-main-entities-' + ${entity.id}" th:each="entity: ${entities.entities}">
-			<h6 th:text="${entity.identification}">Nombre entidad</h6>
-			<div>
+		<div class="row each-main" th:id="'each-main-entities-' + ${entity.id}" th:each="entity: ${entities.entities}">
+			<h5 th:text="${entity.identification}">Nombre entidad</h5>
+			<div class="col-md-6 col-sm-6 col-xs-12">
 				<div class="each-general-data">
-					<h6 th:text="#{documentation.tabs.generalData}">Datos
-						generales</h6>
+					<h6 th:text="#{documentation.tabs.generalData}">Datos generales</h6>
 					<div>
-						<form>
-							<div>
-								<label th:text="#{documentation.tabs.description}" class="">Description</label>
-								<div class="">
-									<textarea th:text="${entity.description}" style="margin-bottom: 1rem" type="text"
-										readonly class="formSelects formSelects selectpicker form-control accessLevel">
-                  </textarea>
+						<div class="row main">
+							<div class="col-md-12 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{ontology.description}">Description</label>
+									<p class="form-control-static-block " th:text="${entity.description}"> description </p>
 								</div>
 							</div>
-							<div class="each-general-inputs">
+						</div>
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div>
-									<label th:text="#{documentation.tabs.owner}" class="">Propietario</label>
-									<div class="">
-										<input type="text" readonly th:value="${entity.owner}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block " th:text="${entity.owner}">owner</p>
 								</div>
-								<div>
-									<label th:text="#{documentation.tabs.bbdd}" class="">Bases
-										de datos</label>
-									<div class="">
-										<input type="text" readonly th:value="${entity.supportDatabase}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.initDate}" class="">Fecha
-										creación</label>
-									<div class="">
-										<input type="text" readonly th:value="${entity.createAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.status}" class="">Estado</label>
-									<div class="">
-										<input type="text" readonly
-											th:value="#{${entity.active} ? documentation.tabs.active  : documentation.tabs.innactive}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.modification}" class="">Fecha
-										modificación</label>
-									<div class="">
-										<input type="text" readonly th:value="${entity.updatedAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.visibility}" class="">Visibilidad</label>
-									<div class="">
-										<input type="text" readonly
-											th:value="#{${entity.public} ? documentation.tabs.public  : documentation.tabs.private}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
+							</div>										
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.bbdd}">Database</label>
+									<p class="form-control-static-block " th:text="${entity.supportDatabase}">Database</p>
 								</div>
 							</div>
-						</form>
+						</div>					
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${entity.createAt}">Created At</p>
+								</div>
+							</div>	
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${entity.updatedAt}">Updated At</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-12 col-sm-12 col-xs-12">
+								<label class="control-label"  th:text="#{gen.options}">Options</label>
+							</div>
+							<div class="col-md-12 col-xs-12">
+								<input id="active" class="margin-right-10" name="active" type="checkbox" th:checked="${entity.active}" disabled="disabled" />
+								<label class="control-label margin-right-5" th:text="#{ontology.activeontology}">Active</label>
+							</div>
+							<div class="col-md-12 col-xs-12">
+								<input id="public" class="margin-right-10" name="public" type="checkbox" th:checked="${entity.public}" disabled="disabled" />
+								<label class="control-label margin-right-5" th:text="#{ontology.publicontology}">Public</label>
+							</div>						
+						</div>
 					</div>
 				</div>
+			</div>
+			<div class="col-md-6 col-sm-6 col-xs-12">
 				<div class="each-general-data">
-					<h6 th:text="#{documentation.tabs.entities.userRelations}">
-						Estadisticas de uso</h6>
-					<div>
-						<form>
-							<div class="each-general-inputs">
-
-								<div>
-									<label th:text="#{documentation.tabs.entities.newRegisters }" class="">Registros
-										nuevos (30 dias)</label>
-									<div class="">
-										<input type="text" readonly th:value="${entity.newRegistries}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
+					<h6 th:text="#{documentation.tabs.entities.statistics}">Estadisticas de uso</h6>
+					<div class="margin-top-30">
+						<div class="dashboard-stat-documentation medium">
+							<div class="display">
+								<div class="icon">
+									<i class="la la-plus font-hg" style="font-size:25px"></i>
 								</div>
-								<div>
-									<label th:text="#{documentation.tabs.entities.operationNumber}" class="">Numero de
-										operaciones
-										realizadas(30 dias)</label>
-									<div class="">
-										<input type="text" readonly th:value="${entity.operationNumber}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.entities.registryCount}" class="">Numero de
-										registros
-										realizadas(30 dias)</label>
-									<div class="">
-										<input type="text" readonly th:value="${entity.registryCount}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
+								<div class="number">
+									<h3 class="font-blue-sharp">
+										<span th:text="${entity.newRegistries}"></span>
+									</h3>							
 								</div>
 							</div>
-						</form>
+							<div class="display" >
+								<span class="title" th:text="#{documentation.tabs.entities.newRecords}"></span>
+							</div>
+						</div>
+						<div class="dashboard-stat-documentation medium">
+							<div class="display">
+								<div class="icon">
+									<i class="la la-database font-hg" style="font-size:25px"></i>
+								</div>
+								<div class="number">
+									<h3 class="font-blue-sharp">
+										<span th:text="${entity.operationNumber}"></span>
+									</h3>
+								</div>
+							</div>
+							<div class="display" >
+								<span class="title" th:text="#{documentation.tabs.entities.operationNumber}"></span>
+							</div>
+						</div>
+						<div class="dashboard-stat-documentation medium">
+							<div class="display">
+								<div class="icon">
+									<i class="la la-calculator font-hg" style="font-size:25px"></i>
+								</div>
+								<div class="number">
+									<h3 class="font-blue-sharp">
+										<span th:text="${entity.registryCount}"></span>
+									</h3>
+								</div>
+							</div>
+							<div class="display">
+								<span class="title" th:text="#{documentation.tabs.entities.recordCount}"></span>
+							</div>
+						</div>							
 					</div>
 				</div>
-				<h6 th:text="#{documentation.tabs.entities.relations}">
-					Relaciones con otros elementos</h6>
-				<div class="boxes-data">
-					<div class="panel panel-default">
-
-						<div th:text="#{documentation.tabs.entities.autoricedUsers }" class="panel-heading">Usuarios
-							autorizados</div>
-						<div th:text="#{documentation.tabs.noEntries}"
-							th:if="${ #lists.isEmpty(entity.userAuthorization)}" class="boxes-no-data">No entries</div>
+			</div>
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<h6 th:text="#{documentation.tabs.entities.relations}">Relaciones con otros elementos</h6>
+				<div class="row boxes">
+					<div class="panel panel-default boxes-data xsmall">
+						<div th:text="#{documentation.tabs.entities.authorizedUsers}" class="panel-heading-small"></div>
+						<div th:if="${ #lists.isEmpty(entity.userAuthorization)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data"></div>
 						<div th:if="${ not #lists.isEmpty(entity.userAuthorization)}" class="boxes-data-info-box">
-
 							<table class="table table-bordered">
 								<tbody>
 									<tr th:each="p : ${entity.userAuthorization}" class="boxes-table-tr">
@@ -424,14 +393,10 @@
 							</table>
 						</div>
 					</div>
-					<div class="panel panel-default">
-						<div th:text="#{documentation.tabs.authoricedDigitalClients}" class="panel-heading">Aplicaciones
-							autorizadas</div>
-
-						<div th:text="#{documentation.tabs.noEntries}" th:if="${ #lists.isEmpty(entity.applicationAuthorization)}
-							" class="boxes-no-data">No entries</div>
-						<div th:if="${ not #lists.isEmpty(entity.applicationAuthorization)}"
-							class="boxes-data-info-box">
+					<div class="panel panel-default boxes-data xsmall">
+						<div th:text="#{documentation.tabs.authoricedDigitalClients}" class="panel-heading-small"></div>
+						<div th:if="${ #lists.isEmpty(entity.applicationAuthorization)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries</div>
+						<div th:if="${ not #lists.isEmpty(entity.applicationAuthorization)}" class="boxes-data-info-box">
 							<table class="table table-bordered">
 								<tbody>
 									<tr th:each="p : ${entity.applicationAuthorization}" class="boxes-table-tr">
@@ -442,10 +407,9 @@
 							</table>
 						</div>
 					</div>
-					<div class="panel panel-default">
-						<div class="panel-heading">APIS</div>
-						<div th:text="#{documentation.tabs.noEntries}" th:if="${ #lists.isEmpty(entity.dependentsApi)}"
-							class="boxes-no-data">No entries</div>
+					<div class="panel panel-default boxes-data xsmall">
+						<div th:text="#{documentation.tabs.apis}" class="panel-heading-small">APIS</div>
+						<div th:if="${ #lists.isEmpty(entity.dependentsApi)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries</div>
 						<div th:if="${ not #lists.isEmpty(entity.dependentsApi)}" class="boxes-data-info-box">
 							<table class="table table-bordered">
 								<tbody>
@@ -456,10 +420,9 @@
 							</table>
 						</div>
 					</div>
-					<div class="panel panel-default">
-						<div class="panel-heading">Dashboards</div>
-						<div th:text="#{documentation.tabs.noEntries}"
-							th:if="${ #lists.isEmpty(entity.dependentsDashboards)}" class="boxes-no-data">No entries
+					<div class="panel panel-default boxes-data xsmall">
+						<div th:text="#{documentation.tabs.dashboards}" class="panel-heading-small">Dashboards</div>
+						<div th:if="${ #lists.isEmpty(entity.dependentsDashboards)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries
 						</div>
 						<div th:if="${ not #lists.isEmpty(entity.dependentsDashboards)}" class="boxes-data-info-box">
 							<table class="table table-bordered">
@@ -472,11 +435,9 @@
 						</div>
 					</div>
 
-					<div class="panel panel-default">
-						<div class="panel-heading">Flujos</div>
-
-						<div th:text="#{documentation.tabs.noEntries}"
-							th:if="${ #lists.isEmpty(entity.dependentsFlows)}" class="boxes-no-data">No entries</div>
+					<div class="panel panel-default boxes-data xsmall">
+						<div th:text="#{documentation.tabs.flows}" class="panel-heading-small">Flujos</div>
+						<div th:if="${ #lists.isEmpty(entity.dependentsFlows)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries</div>
 						<div th:if="${ not #lists.isEmpty(entity.dependentsFlows)}" class="boxes-data-info-box">
 							<table class="table table-bordered">
 								<tbody>
@@ -487,11 +448,9 @@
 							</table>
 						</div>
 					</div>
-					<div class="panel panel-default">
-						<div class="panel-heading">Dataflows</div>
-
-						<div th:text="#{documentation.tabs.noEntries}"
-							th:if="${ #lists.isEmpty(entity.dependentsDataflows)}" class="boxes-no-data">No entries
+					<div class="panel panel-default boxes-data xsmall">
+						<div th:text="#{documentation.tabs.dataflows}" class="panel-heading-small">Dataflows</div>
+						<div th:if="${ #lists.isEmpty(entity.dependentsDataflows)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries
 						</div>
 						<div th:if="${ not #lists.isEmpty(entity.dependentsDataflows)}" class="boxes-data-info-box">
 							<table class="table table-bordered">

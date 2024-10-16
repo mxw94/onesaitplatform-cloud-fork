@@ -38,6 +38,7 @@ master:
         connection-timeout: 10000
 
 onesaitplatform: #Config onesaitplatform specific
+   bpm.url: http://localhost:8085/bpm-engine
    audit.global.notify: true
    apimanager:
       cacheable: false

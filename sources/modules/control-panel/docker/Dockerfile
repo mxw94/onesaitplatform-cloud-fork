@@ -26,7 +26,8 @@ RUN mkdir -p /usr/local/webprojects && \
     mkdir -p /usr/local/files && \
 	mkdir -p /var/log/platform-logs && \
 	mkdir /application && \
-	mkdir /application/plugins
+	mkdir /application/plugins && \
+	mkdir /.npm
 
 
 WORKDIR /application
@@ -52,10 +53,12 @@ RUN chown -R onesait:onesait /usr/local && \
     chown -R onesait:onesait /opt/maven && \
     chown -R onesait:onesait /var/log/platform-logs && \
     chown -R onesait:onesait /application && \
+    chown -R onesait:onesait /.npm && \
     chmod -R 777 /var/log && \
     chmod -R 777 /usr/local &&\
     chmod -R 777 /application &&\
-    chmod -R 777 /etc/ssl/certs/java
+    chmod -R 777 /etc/ssl/certs/java &&\
+    chmod -R 777 /.npm
 
 # libc6-compat package for GNU libc compatibility
 # needed for execute ocp binary

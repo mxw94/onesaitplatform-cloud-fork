@@ -28,6 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.minsait.onesait.platform.config.services.exceptions.BPMServiceException;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.dto.BpmRequestDTO;
+import com.minsait.onesait.platform.service.BpmService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

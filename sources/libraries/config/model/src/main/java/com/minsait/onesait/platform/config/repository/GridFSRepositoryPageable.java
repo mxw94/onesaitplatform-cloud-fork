@@ -30,22 +30,32 @@ public interface GridFSRepositoryPageable extends PagingAndSortingRepository<Bin
 	
 	@Query("SELECT bf FROM BinaryFile AS bf WHERE "
 	        + "(LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter))")
-
 	List<BinaryFile> findAllPageable(@Param("filter") String filter, Pageable pageable);
 	
 	@Query("select COUNT(bf) from BinaryFile as bf WHERE "
 			+ "(LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter))")
 	Integer countFindAllPageable(@Param("filter") String filter);
-	
+
 
 	@Query("SELECT bf FROM BinaryFile AS bf WHERE "
-	        + "LOWER(bf.fileName) NOT LIKE LOWER('Audit_%') AND (LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter))")
-
+			+ "LOWER(bf.fileName) NOT LIKE LOWER('Audit_%') AND (LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter))")
 	List<BinaryFile> findAllNoAuditPageable(@Param("filter") String filter, Pageable pageable);
 	
 	@Query("select COUNT(bf) from BinaryFile as bf WHERE "
 			   + "LOWER(bf.fileName) NOT LIKE LOWER('Audit_%') AND (LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter))")
 	Integer countFindAllNoAuditPageable(@Param("filter") String filter);
+
+	@Query("select COUNT(bf) from BinaryFile as bf WHERE "
+			+ "LOWER(bf.fileName) NOT LIKE LOWER('Audit_%') AND "
+			+ "(LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter)) AND "
+			+ "LOWER(bf.repository) LIKE LOWER(:repositoryFilter)")
+	Integer countFindAllNoAuditPageableRepositoryType(@Param("filter") String filter, @Param("repositoryFilter") String repositoryFilter);
+
+	@Query("SELECT bf FROM BinaryFile AS bf WHERE "
+			+ "LOWER(bf.fileName) NOT LIKE LOWER('Audit_%') AND "
+			+ "(LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter)) AND "
+			+ "LOWER(bf.repository) LIKE LOWER(:repositoryFilter)")
+	List<BinaryFile> findAllNoAuditPageableRepositoryType(@Param("filter") String filter, @Param("repositoryFilter") String repositoryFilter, Pageable pageable);
 
 	@Query("select bf from BinaryFile as bf WHERE "
 			+ "(LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter)) AND "
@@ -61,7 +71,7 @@ public interface GridFSRepositoryPageable extends PagingAndSortingRepository<Bin
 		    + "(LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter)) AND "
 			+ "(bf.user=:user OR bf.isPublic=TRUE OR bf.id IN (SELECT bfa.binaryFile.id FROM BinaryFileAccess AS bfa WHERE bfa.user=:user)) AND (bf.fileName NOT LIKE 'Audit_%')")
 	List<BinaryFile> findByUserNoAuditPageble(@Param("user") User user,  @Param("filter") String filter, Pageable pageable);
-	
+
 	@Query("select COUNT(bf) from BinaryFile as bf WHERE "
 		    + "(LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter)) AND "
 			+ "(bf.user=:user OR bf.isPublic=TRUE OR bf.id IN (SELECT bfa.binaryFile.id FROM BinaryFileAccess AS bfa WHERE bfa.user=:user)) AND (bf.fileName NOT LIKE 'Audit_%')")
@@ -115,8 +125,11 @@ public interface GridFSRepositoryPageable extends PagingAndSortingRepository<Bin
 		     + "((bf.user=:user OR bf.isPublic=TRUE OR bf.id IN (SELECT bfa.binaryFile.id FROM BinaryFileAccess AS bfa WHERE bfa.user=:user)) AND (LOWER(bf.fileName) LIKE LOWER(:fileName) AND LOWER(bf.identification) LIKE LOWER(:fileId) AND LOWER(bf.fileExtension) LIKE LOWER(:fileExt) AND LOWER(bf.metadata) LIKE LOWER(:metaData)) AND (LOWER(bf.fileName) NOT LIKE LOWER('Audit_%')))")
 			Integer countFindByUserByCriteriaNoAuditPageable(@Param("user") User user, @Param("fileName") String fileName,
 			@Param("fileId") String fileId, @Param("fileExt") String fileExt, @Param("metaData") String metaData, @Param("filter") String filter);
-	
-	
+
+	@Query("SELECT bf FROM BinaryFile AS bf WHERE "
+			+ "LOWER(bf.fileName) NOT LIKE LOWER('Audit_%') AND "
+			+ "(LOWER(bf.id) LIKE LOWER(:filter) OR LOWER(bf.fileName) LIKE LOWER(:filter) OR LOWER(bf.identification) LIKE LOWER(:filter) OR LOWER(bf.fileExtension) LIKE LOWER(:filter) OR LOWER(bf.metadata) LIKE LOWER(:filter) OR LOWER(bf.user.userId) LIKE LOWER(:filter))")
+	List<BinaryFile> findAllNoAudit(@Param("filter") String filter);
 	
 	@Override
 	Page<BinaryFile> findAll(Pageable pageable);

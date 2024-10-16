@@ -80,6 +80,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
 		@ApiResponse(responseCode = "500", description = "Internal server error"),
 		@ApiResponse(responseCode = "403", description = "Forbidden") })
+		@ApiResponse(responseCode = "409", description = "Conflict")
 public class DashboardManagementRestController {
 
 	private static final String PATH = "/dashboard";
@@ -94,7 +95,8 @@ public class DashboardManagementRestController {
 	private static final String FILE_EXTENSION_NOT_ALLOWED = "\"File Extension not allowed\"";
 	private static final String ATTACHMENT_COULDN_T_BE_FOUND = "\"Attachment couldn't be found\"";
 	private static final String MSG_ERROR_5_CHARACTERS = "\"The identifier must have at least 5 characters\"";
-
+	private static final String MSG_DASHBOARD_EXIST = "Dashboard name already exists in Database";
+	
 	@Autowired
 	private DashboardFIQL dashboardFIQL;
 
@@ -387,12 +389,15 @@ public class DashboardManagementRestController {
 			return new ResponseEntity<>("Identification Error: Use alphanumeric characters and '-', '_', ' '",
 					HttpStatus.BAD_REQUEST);
 		}
+		if (dashboardService.dashboardExists(dashboardimportDTO.getIdentification()) && !overwrite) {
+			return new ResponseEntity<>("The imported dashboard already exists", HttpStatus.FORBIDDEN);
+		}
 
 		final DashboardImportResponsetDTO dashboardResutl = dashboardService.importDashboard(dashboardimportDTO,
 				utils.getUserId(), overwrite, importAuthorizations);
 		dashboardResutl.setIdentification(dashboardimportDTO.getIdentification());
 		if(dashboardResutl.getErrorOntologies().size() != 0) {
-		 List<HashMap<String, String>> newArray = new ArrayList<>();
+			List<HashMap<String, String>> newArray = new ArrayList<>();
 	        for (HashMap<String, String> objeto : dashboardResutl.getErrorOntologies()) {
 	        	HashMap<String, String> newObject = new HashMap<>();
 	            for (HashMap.Entry<String, String> entry : objeto.entrySet()) {
@@ -678,6 +683,10 @@ public class DashboardManagementRestController {
 
 			String id = "";
 			final String userId = utils.getUserId();
+			
+			if (dashboardService.dashboardExists(newIdentification)) {
+				return new ResponseEntity<>(String.format(MSG_DASHBOARD_EXIST, newIdentification), HttpStatus.CONFLICT);
+				}
 
 			id = dashboardService.cloneDashboard(dashboardService.getDashboardByIdentification(identification, userId),
 					newIdentification, userId);

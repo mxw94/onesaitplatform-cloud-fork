@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import com.minsait.onesait.platform.serverless.dto.ApplicationCreate;
 import com.minsait.onesait.platform.serverless.dto.ApplicationInfo;
 import com.minsait.onesait.platform.serverless.dto.ApplicationUpdate;
@@ -40,14 +41,16 @@ import com.minsait.onesait.platform.serverless.dto.fn.FnFunction;
 import com.minsait.onesait.platform.serverless.dto.git.GitlabConfiguration;
 import com.minsait.onesait.platform.serverless.exception.ApplicationException;
 import com.minsait.onesait.platform.serverless.exception.ApplicationException.Code;
+import com.minsait.onesait.platform.serverless.exception.UserNotFoundException;
 import com.minsait.onesait.platform.serverless.model.Application;
 import com.minsait.onesait.platform.serverless.model.Function;
 import com.minsait.onesait.platform.serverless.repository.ApplicationRepository;
 import com.minsait.onesait.platform.serverless.service.ApplicationService;
 import com.minsait.onesait.platform.serverless.service.FnService;
-import com.minsait.onesait.platform.serverless.service.GitServiceManager;
+import com.minsait.onesait.platform.serverless.service.GitServiceManagerServerless;
 import com.minsait.onesait.platform.serverless.service.UserService;
 import com.minsait.onesait.platform.serverless.utils.SecurityUtils;
+
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -63,7 +66,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 	@Autowired
 	private FnService fnService;
 	@Autowired
-	private GitServiceManager gitServiceManager;
+	private GitServiceManagerServerless gitServiceManager;
 
 	@Value("${onesaitplatform.serverless.url}")
 	private String baseURL;
@@ -158,7 +161,14 @@ public class ApplicationServiceImpl implements ApplicationService {
 
 	@Override
 	public List<ApplicationInfo> list(String username) {
-		final List<Application> apps = applicationRepository.findByUser(userService.getUser(username));
+		
+		List<Application> apps;
+		try {
+		    apps = applicationRepository.findByUser(userService.getUser(username));
+		} catch (UserNotFoundException e) {
+			log.debug(e.getMessage(), "User not found");
+		    apps = new ArrayList<Application>();
+		}
 		return mergeApps(apps);
 	}
 

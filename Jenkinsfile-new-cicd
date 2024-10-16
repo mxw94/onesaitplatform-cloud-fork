@@ -1,6 +1,6 @@
 def sendEmail(message, result) {
-    sh "echo '##### The compilation was ${result} ##############'"
-    mail bcc: '', body: "${message}", cc: '', from: 'mmoran@minsait.com', replyTo: '', subject: "[${result}] Compilation", to: 'mmoran@minsait.com' 
+    sh "echo '##### The night compilation was ${result} ##############'"
+    mail bcc: '', body: "${message}", cc: '', from: 'plataformasofia2@gmail.com', replyTo: '', subject: "[${result}] Compilation", to: 'cicd@onesaitplatform.com' 
 }
 
 properties(
@@ -46,13 +46,12 @@ podTemplate(name: "imageBuilder",
           mountPath: /var/lib/docker        
       volumes:
         - name: cache
-          hostPath:
-            path: /datadrive/cache
-            type: Directory
+          persistentVolumeClaim:
+            claimName: jenkins-cache-pvc
         - name: m2repo
           persistentVolumeClaim:
             claimName: m2repo-pvc
-      nodeName: onesaitplatform-stable-01                
+      nodeName: onesaitplatform-jenkins-cicd                
       hostAliases:
       - ip: 10.86.1.113
         hostnames:
@@ -142,7 +141,7 @@ podTemplate(name: "imageBuilder",
 
     stage('Sending notification email') {
         script {
-            sendEmail('The compilation has been sucsessful! :)', 'SUCCESS')    
+            sendEmail('The night compilation has been successful! :)', 'SUCCESS')    
         }            
     }
   }

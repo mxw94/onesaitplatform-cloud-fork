@@ -29,8 +29,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
-import jakarta.annotation.PostConstruct;
-
 import org.apache.commons.collections4.IteratorUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -124,6 +122,7 @@ import com.minsait.onesait.platform.config.services.opresource.OPResourceService
 import com.minsait.onesait.platform.config.services.subcategory.SubcategoryService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -339,11 +338,10 @@ public class DashboardServiceImpl implements DashboardService {
 
 	@Override
 	public List<Dashboard> findByUserPermission(User sessionUser) {
-		
+
 		return dashboardRepository.findByUserPermission(sessionUser);
 	}
-	
-	
+
 	@Override
 	public List<DashboardDTO> findDashboardIdentification(String identification, String columName, String order,
 			String user, int page, int limit) {
@@ -498,11 +496,11 @@ public class DashboardServiceImpl implements DashboardService {
 	}
 
 	@Override
-	public List<Dashboard> findAll(){
-		
+	public List<Dashboard> findAll() {
+
 		return dashboardRepository.findAll();
 	}
-	
+
 	@Override
 	public List<String> getAllIdentifications() {
 		final List<Dashboard> dashboards = dashboardRepository.findAllByOrderByIdentificationAsc();
@@ -627,7 +625,8 @@ public class DashboardServiceImpl implements DashboardService {
 			final ArrayList<DashboardForList> ldfl = new ArrayList<>();
 			ldfl.add(dfl);
 			securityService.setSecurityToInputList(ldfl, user, "Dashboard");
-			Boolean accessByDashboard = ldfl.get(0).getAccessType() == null ? false : ldfl.get(0).getAccessType().equals("EDIT");
+			Boolean accessByDashboard = ldfl.get(0).getAccessType() == null ? false
+					: ldfl.get(0).getAccessType().equals("EDIT");
 			return (accessByDashboard || resourceService.hasAccess(userId, id, ResourceAccessType.MANAGE));
 		}
 	}
@@ -650,7 +649,8 @@ public class DashboardServiceImpl implements DashboardService {
 			if (propietary) {
 				return true;
 			}
-			final DashboardUserAccess userAuthorization = dashboardUserAccessRepository.findByDashboardAndUser(d.get(),	user);
+			final DashboardUserAccess userAuthorization = dashboardUserAccessRepository.findByDashboardAndUser(d.get(),
+					user);
 
 			if (userAuthorization != null) {
 				switch (DashboardUserAccessType.Type
@@ -791,7 +791,7 @@ public class DashboardServiceImpl implements DashboardService {
 		if (dashboardExists(identification)) {
 			throw new DashboardServiceException("Dashboard name already exists in Database");
 		}
-		
+
 		try {
 			User user = userRepository.findByUserId(userId);
 			cloneDashboard.setIdentification(identification);
@@ -911,23 +911,6 @@ public class DashboardServiceImpl implements DashboardService {
 		} catch (final Exception e) {
 			log.error("Category or Subcategory not found:");
 			throw new DashboardServiceException(CATEGORY_SUBCATEGORY_NOTFOUND);
-		}
-	}
-
-	private void createInternationalizationRelation(String dashboardId, List<String> i18n, String userId) {
-		i18nRR.deleteAll(i18nRR.findByOPResourceId(dashboardId));
-		for (final String s : i18n) {
-			final Internationalization internationalization = internationalizationService
-					.getInternationalizationByIdentification(s, userId);
-			if (internationalization == null) {
-				log.error(INTERNATIONALIZATION_NOTFOUND + ": " + s);
-				throw new DashboardServiceException(INTERNATIONALIZATION_NOTFOUND + ": " + s);
-			}
-			final OPResource opResource = getDashboardById(dashboardId, null);
-			final I18nResources i18nR = new I18nResources();
-			i18nR.setI18n(internationalization);
-			i18nR.setOpResource(opResource);
-			i18nRR.save(i18nR);
 		}
 	}
 
@@ -1525,7 +1508,18 @@ public class DashboardServiceImpl implements DashboardService {
 			this.createCategoryRelation(dashboardimportDTO, dashboard.getId());
 		}
 		if (dashboardimportDTO.getI18n() != null && dAux.getId() != null) {
-			createInternationalizationRelation(dAux.getId(), dashboardimportDTO.getI18n(), userId);
+			i18nRR.deleteAll(i18nRR.findByOPResourceId(dAux.getId()));
+			for (final String s : dashboardimportDTO.getI18n()) {
+				final Internationalization internationalization = internationalizationService
+						.existInternationalizationByIdentification(s, userId);
+				if (internationalization != null) {
+					final OPResource opResource = getDashboardById(dAux.getId(), null);
+					final I18nResources i18nR = new I18nResources();
+					i18nR.setI18n(internationalization);
+					i18nR.setOpResource(opResource);
+					i18nRR.save(i18nR);
+				}
+			}
 		}
 
 		// include DASH_AUTHS
@@ -2198,8 +2192,7 @@ public class DashboardServiceImpl implements DashboardService {
 
 				if (!result.getStatusCode().equals(HttpStatus.OK)) {
 					log.error("Unable to generate dashboard image for dashboard " + dashboard.getIdentification()
-							+ ". Error saving image: " + result.getStatusCodeValue() + "-"
-							+ result.getStatusCode());
+							+ ". Error saving image: " + result.getStatusCodeValue() + "-" + result.getStatusCode());
 				}
 			} catch (final Exception e) {
 				log.error("Unable to generate dashboard image for dashboard " + dashboard.getIdentification()
@@ -2211,6 +2204,14 @@ public class DashboardServiceImpl implements DashboardService {
 			}
 		};
 	}
+	
+	@Override
+
+	public List<Dashboard> getByUserPermissionOrderByIdentificationAsc(User user) {
+		
+		return dashboardRepository.findByUserPermissionOrderByIdentificationAsc(user);
+	}
+	
 
 	@Override
 	@Modifying

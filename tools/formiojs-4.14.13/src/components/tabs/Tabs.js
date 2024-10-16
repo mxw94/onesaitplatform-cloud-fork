@@ -182,15 +182,18 @@ export default class TabsComponent extends NestedComponent {
 
   executeInitialLogicTabs() {
     var that = this;
+    if (window.attachMode === 'builder') {
+      setTimeout(function() {
+        Array.from(document.getElementsByClassName('nav nav-tabs card-header-tabs')).forEach(elem => elem.style.display = 'flex');
+      }, 1);
+      return;
+    }
+    else {
     setTimeout(function() {
       if (typeof that.component.initialLogic !== 'undefined') {
         const form = that.getRoot();
         const flattened = {};
         const components = {};
-        if (window.attachMode === 'builder') {
-          Array.from(document.getElementsByClassName('nav nav-tabs card-header-tabs')).forEach(elem => elem.style.display = 'flex');
-          return;
-        }
         if (form && typeof that.component !== 'undefined') {
           eachComponent(form.components, (componentWrapper, path) => {
             const component = componentWrapper.component || componentWrapper;
@@ -209,6 +212,7 @@ export default class TabsComponent extends NestedComponent {
       }
       Array.from(document.getElementsByClassName('nav nav-tabs card-header-tabs')).forEach(elem => elem.style.display = 'flex');
     }, 1000);
+  }
   }
 
   beforeFocus(component) {

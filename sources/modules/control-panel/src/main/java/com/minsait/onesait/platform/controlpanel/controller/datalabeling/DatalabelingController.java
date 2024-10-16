@@ -18,13 +18,10 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-
-import jakarta.annotation.PostConstruct;
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -53,6 +50,8 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -212,9 +211,26 @@ public class DatalabelingController {
 		if (bindingResult.hasErrors()) {
 			utils.addRedirectMessage("configuration.validation.error", redirect);
 			log.debug("Missing fields");
-			return "redirect:/cloudstorage/" + cloudStorageDTO.getProject() + "/" + cloudStorageDTO.getType();
+			return "redirect:/datalabeling/cloudstorage/" + cloudStorageDTO.getProject() + "/"
+					+ cloudStorageDTO.getType();
 		}
-
+		final List<CloudStorageDTO> cloudStorages = datalabelingService.findImportStorages(cloudStorageDTO.getProject(),
+				token);
+		if (cloudStorages.size() > 0) {
+			for (Iterator<CloudStorageDTO> iterator = cloudStorages.iterator(); iterator.hasNext();) {
+				CloudStorageDTO cloudStorageDTO2 = (CloudStorageDTO) iterator.next();
+				if (cloudStorageDTO2.getTitle().equals(cloudStorageDTO.getTitle())) {
+					utils.addRedirectMessage("datalabeling.title.source.cloud.storage.error", redirect);
+					return "redirect:/datalabeling/cloudstorage/" + cloudStorageDTO.getProject() + "/"
+							+ cloudStorageDTO.getType();
+				}
+				if (cloudStorageDTO2.getPrefix().equals(cloudStorageDTO.getPrefix())) {
+					utils.addRedirectMessage("datalabeling.prefix.source.cloud.storage.error", redirect);
+					return "redirect:/datalabeling/cloudstorage/" + cloudStorageDTO.getProject() + "/"
+							+ cloudStorageDTO.getType();
+				}
+			}
+		}
 		createPath(cloudStorageDTO);
 		final String result = datalabelingService.createImportStorages(cloudStorageDTO, token);
 
@@ -233,9 +249,26 @@ public class DatalabelingController {
 		if (bindingResult.hasErrors()) {
 			utils.addRedirectMessage("configuration.validation.error", redirect);
 			log.debug("Missing fields");
-			return "redirect:/cloudstorage/" + cloudStorageDTO.getProject() + "/" + cloudStorageDTO.getType();
+			return "redirect:/datalabeling/cloudstorage/" + cloudStorageDTO.getProject() + "/"
+					+ cloudStorageDTO.getType();
 		}
-
+		final List<CloudStorageDTO> cloudStorages = datalabelingService.findExportStorages(cloudStorageDTO.getProject(),
+				token);
+		if (cloudStorages.size() > 0) {
+			for (Iterator<CloudStorageDTO> iterator = cloudStorages.iterator(); iterator.hasNext();) {
+				CloudStorageDTO cloudStorageDTO2 = (CloudStorageDTO) iterator.next();
+				if (cloudStorageDTO2.getTitle().equals(cloudStorageDTO.getTitle())) {
+					utils.addRedirectMessage("datalabeling.title.target.cloud.storage.error", redirect);
+					return "redirect:/datalabeling/cloudstorage/" + cloudStorageDTO.getProject() + "/"
+							+ cloudStorageDTO.getType();
+				}
+				if (cloudStorageDTO2.getPrefix().equals(cloudStorageDTO.getPrefix())) {
+					utils.addRedirectMessage("datalabeling.prefix.target.cloud.storage.error", redirect);
+					return "redirect:/datalabeling/cloudstorage/" + cloudStorageDTO.getProject() + "/"
+							+ cloudStorageDTO.getType();
+				}
+			}
+		}
 		createPath(cloudStorageDTO);
 		datalabelingService.createExportStorages(cloudStorageDTO, token);
 

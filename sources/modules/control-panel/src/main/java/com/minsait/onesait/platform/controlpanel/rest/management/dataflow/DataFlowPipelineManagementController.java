@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.controlpanel.rest.management.dataflow;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Map;
 
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.ClientErrorException;
@@ -42,12 +40,12 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 
 import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
+import com.minsait.onesait.platform.config.services.dataflow.dto.AclDTO;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -162,6 +160,22 @@ public class DataFlowPipelineManagementController {
 		final String identification = URLDecoder.decode(pipelineIdentification, StandardCharsets.UTF_8.name());
 		ResponseEntity<String> response = dataflowService.getPipelineCommittedOffsets(utils.getUserId(), identification);
 		return new ResponseEntity<String>(response.getBody(), response.getStatusCode());
+	}
+	
+	@Operation(summary = "Get pipeline ACLs")
+	@GetMapping(value="/pipelines/{streamsetsId}/acl", produces = "application/json")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Pipeline status obtained", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
+			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
+	public ResponseEntity<AclDTO> pipelineAcl(
+			@Parameter(description = "Dataflow Streamsets identification", required = true) @PathVariable("streamsetsId") String streamsetsId)
+			throws UnsupportedEncodingException {
+		AclDTO response = dataflowService.pipelineAcl(streamsetsId, utils.getUserId());
+		return new ResponseEntity<AclDTO>(response,HttpStatus.OK);
 	}
 
 	/* EXCEPTION HANDLERS */

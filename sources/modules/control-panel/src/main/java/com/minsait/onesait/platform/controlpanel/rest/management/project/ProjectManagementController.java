@@ -828,6 +828,11 @@ public class ProjectManagementController {
 			List<String> resourceTypes = new ArrayList<>();
 			List<String> resourceAccessTypes = new ArrayList<>();
 			Integer version;
+				String idFile = null;
+			
+			if(projectResources.get(0).getResourceType().equals(Resources.BINARYFILE)){
+				idFile = projectResources.get(0).getId();	
+			}
 			projectResources.sort(Comparator.comparing(ProjectResourceRestUserDTO::getResourceType).reversed());
 			for (ProjectResourceRestUserDTO projectResource : projectResources) {
 				userIds.add(projectResource.getUserId());
@@ -842,7 +847,7 @@ public class ProjectManagementController {
 			}
 
 			List<String> created = resourceService.createAuthorizations(projectId, userIds, resources, versions,
-					resourceTypes, resourceAccessTypes, userId);
+					resourceTypes, resourceAccessTypes, userId, idFile);
 
 			Iterator<String> i1 = resources.iterator();
 			Iterator<String> i2 = resourceTypes.iterator();
@@ -877,10 +882,6 @@ public class ProjectManagementController {
 			}
 
 			final String userId = utils.getUserId();
-			final User user = userService.getUser(userId);
-			if (user == null) {
-				return new ResponseEntity<>(String.format("User not found with id %s", userId), HttpStatus.BAD_REQUEST);
-			}
 
 			if (!projectService.isUserAuthorized(project.getId(), userId)
 					&& !projectService.isUserInProject(userId, project.getId())) {
@@ -900,6 +901,11 @@ public class ProjectManagementController {
 			List<String> resourceTypes = new ArrayList<>();
 			List<String> resourceAccessTypes = new ArrayList<>();
 			Integer version;
+			String idFile = null;
+			
+			if(projectResources.get(0).getResourceType().equals(Resources.BINARYFILE)){
+				idFile = projectResources.get(0).getId();	
+			}
 			projectResources.sort(Comparator.comparing(ProjectResourceRestUserDTO::getResourceType).reversed());
 			for (ProjectResourceRestUserDTO projectResource : projectResources) {
 				userIds.add(projectResource.getUserId());
@@ -914,7 +920,7 @@ public class ProjectManagementController {
 			}
 
 			List<String> created = resourceService.createAuthorizations(projectId, userIds, resources, versions,
-					resourceTypes, resourceAccessTypes, userId);
+					resourceTypes, resourceAccessTypes, userId, idFile);
 
 			Iterator<String> i1 = resources.iterator();
 			Iterator<String> i2 = resourceTypes.iterator();
@@ -973,6 +979,11 @@ public class ProjectManagementController {
 			List<String> resourceTypes = new ArrayList<>();
 			List<String> resourceAccessTypes = new ArrayList<>();
 			Integer version;
+			String idFile = null;
+			
+			if(projectResources.get(0).getResourceType().equals(Resources.BINARYFILE)){
+				idFile = projectResources.get(0).getId();	
+			}
 			for (ProjectResourceRestUserDTO projectResource : projectResources) {
 				userIds.add(projectResource.getUserId());
 				resources.add(projectResource.getResource());
@@ -986,7 +997,7 @@ public class ProjectManagementController {
 			}
 
 			List<String> deleted = resourceService.deleteAuthorizations(projectId, userIds, resources, versions,
-					resourceTypes, resourceAccessTypes, userId);
+					resourceTypes, resourceAccessTypes, userId, idFile);
 
 			Iterator<String> i1 = resources.iterator();
 			Iterator<String> i2 = resourceTypes.iterator();
@@ -1044,6 +1055,11 @@ public class ProjectManagementController {
 			List<String> resourceTypes = new ArrayList<>();
 			List<String> resourceAccessTypes = new ArrayList<>();
 			Integer version;
+			String idFile = null;
+			
+			if(projectResources.get(0).getResourceType().equals(Resources.BINARYFILE)){
+				idFile = projectResources.get(0).getId();	
+			}
 			for (ProjectResourceRestUserDTO projectResource : projectResources) {
 				userIds.add(projectResource.getUserId());
 				resources.add(projectResource.getResource());
@@ -1057,7 +1073,7 @@ public class ProjectManagementController {
 			}
 
 			List<String> deleted = resourceService.deleteAuthorizations(projectId, userIds, resources, versions,
-					resourceTypes, resourceAccessTypes, userId);
+					resourceTypes, resourceAccessTypes, userId, idFile);
 
 			Iterator<String> i1 = resources.iterator();
 			Iterator<String> i2 = resourceTypes.iterator();
@@ -1117,6 +1133,12 @@ public class ProjectManagementController {
 			List<String> resourceTypes = new ArrayList<>();
 			List<String> resourceAccessTypes = new ArrayList<>();
 			Integer version;
+			String idFile = null;
+			
+			if(projectResources.get(0).getResourceType().equals(Resources.BINARYFILE)){
+				idFile = projectResources.get(0).getId();	
+			}
+			
 			projectResources.sort(Comparator.comparing(ProjectResourceRestRealmDTO::getResourceType).reversed());
 			for (ProjectResourceRestRealmDTO projectResource : projectResources) {
 				realmIds.add(projectResource.getRealm());
@@ -1132,7 +1154,7 @@ public class ProjectManagementController {
 			}
 
 			List<String> created = resourceService.createRealmAuthorizations(projectId, realmIds, roleIds, resources,
-					versions, resourceTypes, resourceAccessTypes, userId);
+					versions, resourceTypes, resourceAccessTypes, userId, idFile);
 
 			Iterator<String> i1 = resources.iterator();
 			Iterator<String> i2 = resourceTypes.iterator();
@@ -1189,7 +1211,14 @@ public class ProjectManagementController {
 			List<String> versions = new ArrayList<>();
 			List<String> resourceTypes = new ArrayList<>();
 			List<String> resourceAccessTypes = new ArrayList<>();
+			String id;
 			Integer version;
+			String idFile = null;
+			
+			if(projectResources.get(0).getResourceType().equals(Resources.BINARYFILE)){
+				idFile = projectResources.get(0).getId();	
+			}
+			
 			projectResources.sort(Comparator.comparing(ProjectResourceRestRealmDTO::getResourceType).reversed());
 			for (ProjectResourceRestRealmDTO projectResource : projectResources) {
 				String resourceType = projectResource.getResourceType().toString();
@@ -1198,6 +1227,7 @@ public class ProjectManagementController {
 				resources.add(projectResource.getResource());
 				resourceTypes.add(resourceType);
 				version = projectResource.getVersion();
+				id = idFile;
 				if (version == null)
 					versions.add(null);
 				else
@@ -1206,7 +1236,7 @@ public class ProjectManagementController {
 			}
 
 			List<String> created = resourceService.createRealmAuthorizations(projectId, realmIds, roleIds, resources,
-					versions, resourceTypes, resourceAccessTypes, userId);
+					versions, resourceTypes, resourceAccessTypes, userId, idFile);
 
 			Iterator<String> i1 = resources.iterator();
 			Iterator<String> i2 = resourceTypes.iterator();
@@ -1264,13 +1294,20 @@ public class ProjectManagementController {
 			List<String> versions = new ArrayList<>();
 			List<String> resourceTypes = new ArrayList<>();
 			List<String> resourceAccessTypes = new ArrayList<>();
+			String id;
 			Integer version;
+			String idFile = null;
+			
+			if(projectResources.get(0).getResourceType().equals(Resources.BINARYFILE)){
+				idFile = projectResources.get(0).getId();	
+			}
 			for (ProjectResourceRestRealmDTO projectResource : projectResources) {
 				realmIds.add(projectResource.getRealm());
 				roleIds.add(projectResource.getRole());
 				resources.add(projectResource.getResource());
 				resourceTypes.add(projectResource.getResourceType().toString());
 				version = projectResource.getVersion();
+				id = idFile;
 				if (version == null)
 					versions.add(null);
 				else
@@ -1279,7 +1316,7 @@ public class ProjectManagementController {
 			}
 
 			List<String> deleted = resourceService.deleteRealmAuthorizations(projectId, realmIds, roleIds, resources,
-					versions, resourceTypes, resourceAccessTypes, userId);
+					versions, resourceTypes, resourceAccessTypes, userId, idFile);
 
 			Iterator<String> i1 = resources.iterator();
 			Iterator<String> i2 = resourceTypes.iterator();
@@ -1339,13 +1376,20 @@ public class ProjectManagementController {
 			List<String> versions = new ArrayList<>();
 			List<String> resourceTypes = new ArrayList<>();
 			List<String> resourceAccessTypes = new ArrayList<>();
+			String id;
 			Integer version;
+			String idFile = null;
+			
+			if(projectResources.get(0).getResourceType().equals(Resources.BINARYFILE)){
+				idFile = projectResources.get(0).getId();	
+			}
 			for (ProjectResourceRestRealmDTO projectResource : projectResources) {
 				realmIds.add(projectResource.getRealm());
 				roleIds.add(projectResource.getRole());
 				resources.add(projectResource.getResource());
 				resourceTypes.add(projectResource.getResourceType().toString());
 				version = projectResource.getVersion();
+				id = idFile;
 				if (version == null)
 					versions.add(null);
 				else
@@ -1354,7 +1398,7 @@ public class ProjectManagementController {
 			}
 
 			List<String> deleted = resourceService.deleteRealmAuthorizations(projectId, realmIds, roleIds, resources,
-					versions, resourceTypes, resourceAccessTypes, userId);
+					versions, resourceTypes, resourceAccessTypes, userId, idFile);
 
 			Iterator<String> i1 = resources.iterator();
 			Iterator<String> i2 = resourceTypes.iterator();

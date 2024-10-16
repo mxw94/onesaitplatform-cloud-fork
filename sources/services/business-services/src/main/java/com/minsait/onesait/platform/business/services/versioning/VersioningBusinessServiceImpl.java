@@ -51,6 +51,8 @@ import org.springframework.util.FileSystemUtils;
 import org.springframework.util.StringUtils;
 
 import com.minsait.onesait.platform.commons.git.CommitWrapper;
+import com.minsait.onesait.platform.commons.git.GitBranchesDTO;
+import com.minsait.onesait.platform.commons.git.GitConfigDTO;
 import com.minsait.onesait.platform.commons.git.GitOperations;
 import com.minsait.onesait.platform.commons.git.GitServiceManager;
 import com.minsait.onesait.platform.commons.git.GitSyncException;
@@ -360,8 +362,10 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 	public void restoreBundle(RestoreReport report, GitlabConfiguration gitConfig, String folderName) {
 		setMultitenantContext(report);
 		report.setInitTime(System.currentTimeMillis());
+		// final String dir = "C:\\Users\\acasan\\Desktop\\tmp\\import\\" +
+		// UUID.randomUUID().toString().substring(0, 5);
 		final String dir = "/tmp/import/" + UUID.randomUUID().toString().substring(0, 5);
-		initializeGitDir(gitConfig, dir);
+		initializeGitDir(gitConfig, dir, false);
 		try {
 			versioningTxBusinessService.restoreBundle(report, getVersionableClases(), dir, folderName,
 					report.getUserId());
@@ -513,7 +517,7 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 	public void createBundle(GitlabConfiguration gitConfig, @NotNull RestoreReport report, BundleGenerateDTO bundle) {
 		report.setInitTime(System.currentTimeMillis());
 		final String dir = "/tmp/export/" + UUID.randomUUID().toString().substring(0, 5);
-		initializeGitDir(gitConfig, dir);
+		initializeGitDir(gitConfig, dir, true);
 		versioningTxBusinessService.createBundle(report, getVersionableClases(), gitConfig, dir, bundle);
 		if (report.getErrors().isEmpty()) {
 
@@ -552,18 +556,19 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 		return output;
 	}
 
-	private void initializeGitDir(GitlabConfiguration gitConfig, String directory) {
+	private void initializeGitDir(GitlabConfiguration gitConfig, String directory, boolean configureAndInit) {
 		FileSystemUtils.deleteRecursively(new File(directory));
 		new File(directory).mkdirs();
 		gitOperations.cloneRepository(directory, gitConfig.getProjectURL(), gitConfig.getUser(),
 				gitConfig.getPrivateToken(), gitConfig.getBranch(), true);
-		gitOperations.configureGitAndInit(gitConfig.getUser(),
-				gitManager.dispatchService(gitConfig.getProjectURL())
-						.getGitlabConfigurationFromPrivateToken(
-								gitConfig.getProjectURL().substring(0, gitConfig.getProjectURL().indexOf(".com") + 4),
-								gitConfig.getPrivateToken())
-						.getEmail(),
-				directory);
+		if (configureAndInit) {
+			gitOperations.configureGitAndInit(gitConfig.getUser(),
+					gitManager.dispatchService(gitConfig.getProjectURL())
+							.getGitlabConfigurationFromPrivateToken(gitConfig.getProjectURL().substring(0,
+									gitConfig.getProjectURL().indexOf(".com") + 4), gitConfig.getPrivateToken())
+							.getEmail(),
+					directory);
+		}
 		gitOperations.checkout(gitConfig.getBranch(), directory);
 	}
 
@@ -629,9 +634,14 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 		URL url;
 		try {
 			url = new URL(repository);
-			return url.getProtocol() + "://" + url.getHost();
+			String finalURL = url.getProtocol() + "://" + url.getHost();
+			if (url.getPort() != -1) {
+				finalURL = finalURL + ":" + url.getPort();
+			}
+			return finalURL;
 		} catch (final MalformedURLException e) {
-			return repository;
+			log.error("Malformed URL", e);
+			throw new RuntimeException("Malformed URL: " + repository + ", message:" + e.getMessage());
 		}
 	}
 
@@ -693,45 +703,70 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 	@SuppressWarnings("unchecked")
 	@Override
 	public List<VersionableVO> versionablesVO() {
-		final long initTime = System.currentTimeMillis();
-		final List<VersionableVO> versionables = new ArrayList<>();
-		getVersionableClases().keySet().forEach(c -> {
-			try {
-				final Versionable<?> o = (Versionable<?>) Class.forName(c).newInstance();
-				if (!(o instanceof OPResource)) {
-					final JpaRepository<Versionable<?>, Object> repo = versioningRepositoryFacade.getJpaRepository(o);
+	    final long initTime = System.currentTimeMillis();
+	    final List<VersionableVO> versionables = new ArrayList<>();
+	    
+	    getVersionableClases().keySet().forEach(c -> {
+	        try {
+	            final Versionable<?> o = (Versionable<?>) Class.forName(c).newInstance();
+	            if (!(o instanceof OPResource)) {
+	                final JpaRepository<Versionable<?>, Object> repo = versioningRepositoryFacade.getJpaRepository(o);
 
-					final Method findVersionableViews = repo.getClass().getMethod("findVersionableViews");
-					final List<VersionableVO> vos = (List<VersionableVO>) findVersionableViews.invoke(repo);
-					if (o instanceof Project) {
-						vos.forEach(p -> {
-							try {
-								final Method getResources = repo.getClass().getMethod("findProjectResourceAccessesById",
-										String.class);
-								final Set<String> ids = (Set<String>) getResources.invoke(repo, p.getId());
-								p.setResources(ids);
-							} catch (final Exception e) {
-								log.error(
-										"Reflection error while trying to execute findProjectResourceAccessesById for class {}",
-										c, e);
-							}
-						});
+	                final Method findVersionableViews = repo.getClass().getMethod("findVersionableViews");
+	                final List<VersionableVO> vos = (List<VersionableVO>) findVersionableViews.invoke(repo);
 
-					}
-					versionables.addAll(vos);
-				}
-			} catch (final Exception e) {
-				log.error("Reflection error while trying to execute findVersionableViews for class {}", c, e);
-			}
-		});
-		final long secondTime = System.currentTimeMillis();
-		log.info("non op resources loaded in {} ms", secondTime - initTime);
-		opResourceService.getAllResourcesVersionablesVOs().forEach(v -> versionables
-				.add(new VersionableVO(v.getIdentification(), v.getId(), v.getClass().getSimpleName())));
-		log.info("op resources loaded in {} ms", System.currentTimeMillis() - secondTime);
-		return versionables;
+	                if (o instanceof Project) {
+	                    vos.forEach(p -> {
+	                        try {
+	                            final Method getResources = repo.getClass().getMethod("findProjectResourceAccessesById", String.class);
+	                            final Set<String> resourceIds = (Set<String>) getResources.invoke(repo, p.getId());
+	                            p.setResources(resourceIds);
+	                            
+	                            // Lógica para cargar usuarios
+	                            final Method getRealms = repo.getClass().getMethod("findProjectRealmById", String.class);
+	                            final Set<String> realmsIds = (Set<String>) getRealms.invoke(repo, p.getId());
+	                            p.setRealms(realmsIds);
+	                            
+	                            
+	                            String realmId = null;
+	                            if (realmsIds != null && !realmsIds.isEmpty()) {
+	                                // Obtener el primer (o único) realmId
+	                                realmId = realmsIds.iterator().next();
+	                            }
 
+	                            // Cargar usuarios del realm específico usando el realmId
+	                            final Method getRealmUsers = repo.getClass().getMethod("findAppUsersByApp", String.class);
+	                            final Set<String> appUsersIds = (Set<String>) getRealmUsers.invoke(repo, realmId);
+	                            p.setRealmUsers(appUsersIds);
+
+	                            // Lógica para cargar usuarios
+	                            final Method getUsers = repo.getClass().getMethod("findProjectUsersById", String.class);
+	                            final Set<String> userIds = (Set<String>) getUsers.invoke(repo, p.getId());
+	                            p.setUsers(userIds);
+
+	                        } catch (final Exception e) {
+	                            log.error("Reflection error while trying to execute methods for class {}", c, e);
+	                        }
+	                    });
+	                }
+
+	                versionables.addAll(vos);
+	            }
+	        } catch (final Exception e) {
+	            log.error("Reflection error while trying to execute findVersionableViews for class {}", c, e);
+	        }
+	    });
+
+	    final long secondTime = System.currentTimeMillis();
+	    log.info("non op resources loaded in {} ms", secondTime - initTime);
+
+	    opResourceService.getAllResourcesVersionablesVOs().forEach(v -> versionables
+	            .add(new VersionableVO(v.getIdentification(), v.getId(), v.getClass().getSimpleName())));
+
+	    log.info("op resources loaded in {} ms", System.currentTimeMillis() - secondTime);
+	    return versionables;
 	}
+
 
 	@SuppressWarnings("unchecked")
 	@Override
@@ -789,6 +824,15 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 		if (report.getTenantName() != null) {
 			MultitenancyContextHolder.setTenantName(report.getTenantName());
 		}
+	}
+
+	@Override
+	public GitBranchesDTO getBranchesAndTags(GitConfigDTO gitConfig) {
+		final List<String> branches = gitManager.dispatchService(gitConfig.getGitProject())
+				.getBranches(gitConfig.getGitProject(), gitConfig.getGitUser(), gitConfig.getGitToken());
+		final List<String> tags = gitManager.dispatchService(gitConfig.getGitProject())
+				.getTags(gitConfig.getGitProject(), gitConfig.getGitUser(), gitConfig.getGitToken());
+		return GitBranchesDTO.builder().branches(branches).tags(tags).build();
 	}
 
 }

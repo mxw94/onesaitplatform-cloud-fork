@@ -22,7 +22,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 		
 
 		<!-- STYLE SHEETS -->
@@ -182,13 +182,28 @@
 																			<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom" th:attr="onclick='javascript:checkConnection(\''+${datasource.identification}+'\');'"><i class="icon-connect"></i><span class="span-title-three-dots-icons" th:text="#{datasource.check}" > Check connection</span></span>
 																		</li>
 																		<!-- DELETE -->
-																		    <li th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'">
+																		    <li th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' ">
 																		    	<span  class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom" th:attr="onclick='showConfirmDeleteDialog(\''+${datasource.id}+'\');'"><i class="icon-delete"></i><span class="span-title-three-dots-icons" th:text="#{gen.deleteBtn}" >Delete</span></span>
 																	    	</li>
 																	</ul>
 																	</span>
-																	<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"   th:data-original-title="#{gen.checkConection}"  class="btn btn-xs btn-no-border icon-on-table color-blue tooltips"  data-container="body" data-placement="bottom" th:attr="onclick='javascript:checkConnection(\''+${datasource.identification}+'\');'"><i class="icon-connect"></i>
-																	</span>
+																	<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" class="dropdown">
+																	<span   class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>
+																	<ul class="dropdown-menu dropdown-menu-table download-menu">
+																	<span   
+																	th:data-original-title="#{gen.checkConection}"  
+																	class="btn btn-xs btn-no-border btn-circle btn-outline" style="margin-bottom: -5px; margin-top: 2px;" data-container="body" data-placement="bottom" th:attr="onclick='javascript:checkConnection(\''+${datasource.identification}+'\');'">
+																	<i class="icon-connect">
+																	</i><span class="span-title-three-dots-icons"
+																	th:text="#{gen.checkConection}">checkConection</span></span>
+																	
+																	<span  th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR' AND ${#authentication.name} == ${datasource.user.userId}" th:data-original-title="#{gen.deleteBtn}" 
+																	class="btn btn-xs btn-no-border btn-circle btn-outline color-red " 
+																	data-container="body" data-placement="bottom" th:attr="onclick='showConfirmDeleteDialog(\''+${datasource.id}+'\');'">
+																	<i class="icon-delete">
+																	</i><span  class="span-title-three-dots-icons"
+																	th:text="#{gen.deleteBtn}">Delete</span></span>
+																	</ul>
 																</div>
 															</td>
 														</tr>

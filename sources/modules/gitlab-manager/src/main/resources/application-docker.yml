@@ -1,0 +1,16 @@
+     
+# Swagger + Password Encription service config
+center.rest.swaggerhost: ${SERVER_NAME}
+
+# Integration with Onesait Platform Services (Broker, MinIO, Admin services)
+onesaitplatform:
+  controlpanel:
+    url: ${CONTROLPANEL_URL}
+  serverless.server: ${SERVERLESS_URL}
+  authentication:
+      oauth:
+        osp-keycloak: ${USE_KEYCLOAK}
+     
+# Logging Conf
+logging:
+   file.path: /var/log/platform-logs

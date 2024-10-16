@@ -41,16 +41,17 @@ public class DocumentationGadgetTemplateHelper {
 					put("owner", gadgetTemplateObj.getString("owner"));
 					put("description", gadgetTemplateObj.getString("description"));
 					if (gadgetTemplateObj.getBoolean("visible")) {
-						put("owner", "Publico");
+						put("visibility", "Publico");
 					} else {
-						put("owner", "Privado");
+						put("visibility", "Privado");
 					}
 					put("technology", gadgetTemplateObj.getString("technology"));
-					put("date", gadgetTemplateObj.getString("createAt"));
-					put("update", gadgetTemplateObj.getString("updatedAt"));
+					put("date", gadgetTemplateObj.getString("createAt").substring(0, gadgetTemplateObj.getString("createAt").length() - 5));
+					put("update", gadgetTemplateObj.getString("updatedAt").substring(0, gadgetTemplateObj.getString("updatedAt").length() - 5));
 
 					List<Map<String, String>> gadgetsList = new ArrayList<>();
 					Object gadgets = gadgetTemplateObj.get("createdGadgets");
+					Map<String, String> gadget;
 					if (gadgets != null && gadgets != "" && !gadgets.toString().equals("null")) {
 
 						String[] parts = gadgets.toString().split(",");
@@ -62,17 +63,25 @@ public class DocumentationGadgetTemplateHelper {
 							part = part.replace(",", "");
 							part = part.replace("\"", "");
 							gadgetsArray.put(part);
-						}
-						for (int i2 = 0; i2 < gadgetsArray.length(); i2++) {
-							Map<String, String> gadget = new HashMap<String, String>();
-							gadget.put("identification", gadgetsArray.get(i2).toString());
-							gadgetsList.add(gadget);
-						}
-						put("gadgets", gadgetsList);
+						} 
+						if (gadgetsArray.length() > 0 && !(gadgetsArray.length() == 1 && gadgetsArray.getString(0).isEmpty())) {
+							for (int i2 = 0; i2 < gadgetsArray.length(); i2++) {
+							    gadget = new HashMap<String, String>();
+								gadget.put("identification", gadgetsArray.get(i2).toString());
+								gadgetsList.add(gadget);
+							}
+							put("gadgets", gadgetsList);
+						}else {
+						gadget = new HashMap<String, String>();
+						gadget.put("identification", "No hay registros");
+						gadgetsList.add(gadget);
+						put("gadgets", gadgetsList);}
+						
 					}
 
 					List<Map<String, String>> dashboardsList = new ArrayList<>();
 					Object dashboards = gadgetTemplateObj.get("dashboards");
+					Map<String, String> dashboard;
 					if (dashboards != null && dashboards != "" && !dashboards.toString().equals("null")) {
 
 						String[] parts = dashboards.toString().split(",");
@@ -85,13 +94,22 @@ public class DocumentationGadgetTemplateHelper {
 							part = part.replace("\"", "");
 							dashboardsArray.put(part);
 						}
+						if (dashboardsArray.length() > 0 && !(dashboardsArray.length() == 1 && dashboardsArray.getString(0).isEmpty())) {
 						for (int i2 = 0; i2 < dashboardsArray.length(); i2++) {
-							Map<String, String> dashboard = new HashMap<String, String>();
+							dashboard = new HashMap<String, String>();
 							dashboard.put("identification", dashboardsArray.get(i2).toString());
 							dashboardsList.add(dashboard);
 						}
 						put("dashboards", dashboardsList);
+						}else {
+							dashboard = new HashMap<String, String>();
+							dashboard.put("identification","No hay registros");
+							dashboardsList.add(dashboard);
+							put("dashboards", dashboardsList);
+						}
+						
 					}
+
 				}
 			});
 		}
@@ -111,14 +129,28 @@ public class DocumentationGadgetTemplateHelper {
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> countList = new ArrayList<>();
 				JSONArray users = gadgetTemplates.getJSONArray("gadgetsTemplatesUser");
-				for (int i = 0; i < users.length(); i++) {
+				Map<String, String> identification;
+				Map<String, String> count;
+				if(users != null && users.length() > 0) {
+					for (int i = 0; i < users.length(); i++) {
+	
+						 identification = new HashMap<String, String>();
+						 count = new HashMap<String, String>();
+	
+						JSONObject usersObject = users.getJSONObject(i);
+						identification.put("identification", usersObject.getString("identification"));
+						count.put("count", String.valueOf(usersObject.getInt("count")));
+	
+						userList.add(identification);
+						countList.add(count);
+					}
+				}else {
+					identification = new HashMap<String, String>();
+					 count = new HashMap<String, String>();
 
-					Map<String, String> identification = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-
-					JSONObject usersObject = users.getJSONObject(i);
-					identification.put("identification", usersObject.getString("identification"));
-					count.put("count", String.valueOf(usersObject.getInt("count")));
+					
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
 
 					userList.add(identification);
 					countList.add(count);
@@ -129,15 +161,24 @@ public class DocumentationGadgetTemplateHelper {
 				List<Map<String, String>> technologyList = new ArrayList<>();
 				List<Map<String, String>> techCountList = new ArrayList<>();
 				JSONArray tech = gadgetTemplates.getJSONArray("gadgetsTemplatesTechnology");
-				for (int i = 0; i < tech.length(); i++) {
-
-					Map<String, String> identification = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-
-					JSONObject usersObject = tech.getJSONObject(i);
-					identification.put("identification", usersObject.getString("identification"));
-					count.put("count", String.valueOf(usersObject.getInt("count")));
-
+				if (tech != null && tech.length() > 0) {
+					for (int i = 0; i < tech.length(); i++) {
+	
+						 identification = new HashMap<String, String>();
+						 count = new HashMap<String, String>();
+	
+						JSONObject usersObject = tech.getJSONObject(i);
+						identification.put("identification", usersObject.getString("identification"));
+						count.put("count", String.valueOf(usersObject.getInt("count")));
+	
+						technologyList.add(identification);
+						techCountList.add(count);
+					}
+				}else {
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
 					technologyList.add(identification);
 					techCountList.add(count);
 				}

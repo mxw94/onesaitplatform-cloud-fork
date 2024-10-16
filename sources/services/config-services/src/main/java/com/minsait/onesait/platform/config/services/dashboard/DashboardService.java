@@ -144,6 +144,8 @@ public interface DashboardService {
 	List<Dashboard> findByUserPermission(User sessionUser);
 
 	List<Dashboard> findAll();
+
+	List<Dashboard> getByUserPermissionOrderByIdentificationAsc(User userAccessId);
 	
 	
 

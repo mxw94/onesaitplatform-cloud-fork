@@ -289,4 +289,5 @@ public class GadgetTemplateController {
 	public @ResponseBody GadgetTemplateType getTemplateTypeById(@PathVariable("id") String id) {
 		return gadgetTemplateService.getTemplateTypeById(id);
 	}
+	
 }

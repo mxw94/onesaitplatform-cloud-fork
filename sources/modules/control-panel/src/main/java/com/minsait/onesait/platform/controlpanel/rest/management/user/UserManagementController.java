@@ -29,8 +29,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 
-import jakarta.validation.Valid;
-
 import org.apache.commons.io.FileUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -84,6 +82,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Tag(name = "User Management")
@@ -391,7 +390,7 @@ public class UserManagementController {
 			}
 
 			final User userDb = new User();
-			userDb.setUserId(user.getUsername());
+			userDb.setUserId(user.getUsername().toLowerCase());
 			userDb.setActive(true);
 			userDb.setFullName(user.getFullName());
 			userDb.setPassword(user.getPassword());

@@ -21,7 +21,7 @@
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 
 
 		<!-- STYLE SHEETS -->
@@ -102,8 +102,10 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- CANCEL -->											
-									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:FlowDomainCreateController.go(\'' + @{/flows/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
-	
+									<button th:if="(${appId} == null) and (${appWizardId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:FlowDomainCreateController.go(\'' + @{/flows/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>			
+									
 									<!-- RESET -->
 									<button th:if="${domain.identification} == null" id="resetBtn" type="button" class="btn btn-outline-search" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
 									<button th:if="${domain.identification} != null" id="resetBtn" type="button" class="btn btn-outline-search" name="reset"  th:value="#{gen.resetBtn}" disabled="true" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
@@ -238,7 +240,7 @@
 	<!-- MAIN INIT -->
 	<script  th:inline="javascript">
 	
-			
+	function navigateUrl(url){  window.location.href = url;	}
 	var currentLanguage = [[${lang}]];	
 	var flowDomainCreateJson = { 		
 		"close" : [[#{gen.closeBtn}]],		

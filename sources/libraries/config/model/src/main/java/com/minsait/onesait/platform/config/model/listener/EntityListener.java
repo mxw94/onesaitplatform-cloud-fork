@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.converters.JPAHAS256ConverterCustom;
 import com.minsait.onesait.platform.config.converters.MasterUserConverter;
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
 import com.minsait.onesait.platform.config.model.Token;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserToken;
@@ -170,8 +170,8 @@ public class EntityListener {
 						masterUserRepositoryLazy.delete(mUser);
 					}
 				}
-			} else if (object instanceof DigitalTwinDevice) {
-				masterDigitalTwinDeviceTokenRepository.deleteByTokenName(((DigitalTwinDevice) object).getDigitalKey());
+			} else if (object instanceof DigitalTwin) {
+				masterDigitalTwinDeviceTokenRepository.deleteByTokenName(((DigitalTwin) object).getDigitalKey());
 			}
 		}
 	}
@@ -191,8 +191,8 @@ public class EntityListener {
 				createMasterDeviceToken(token);
 				log.debug("Created Master Device Token");
 			}
-		} else if (object instanceof DigitalTwinDevice) {
-			final DigitalTwinDevice device = (DigitalTwinDevice) object;
+		} else if (object instanceof DigitalTwin) {
+			final DigitalTwin device = (DigitalTwin) object;
 			if (masterDigitalTwinDeviceTokenRepository.findByTokenName(device.getDigitalKey()) == null) {
 				createMasterDigitalTwinDeviceToken(device);
 				log.debug("Created Digital Twin device");
@@ -200,7 +200,7 @@ public class EntityListener {
 		}
 	}
 
-	private void createMasterDigitalTwinDeviceToken(DigitalTwinDevice digitalTwinDevice) {
+	private void createMasterDigitalTwinDeviceToken(DigitalTwin digitalTwinDevice) {
 		try {
 			final MasterDigitalTwinDeviceToken token = MasterDigitalTwinDeviceToken.builder()
 					.tokenName(digitalTwinDevice.getDigitalKey()).tenant(getCurrentTenant().getName())

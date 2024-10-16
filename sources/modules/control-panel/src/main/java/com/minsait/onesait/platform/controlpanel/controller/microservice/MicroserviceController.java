@@ -52,6 +52,7 @@ import com.minsait.onesait.platform.config.model.Notebook;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.codeproject.dto.CodeProjectDTO;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
+import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.microservice.MicroserviceService;
 import com.minsait.onesait.platform.config.services.microservice.dto.DeployParameters;
 import com.minsait.onesait.platform.config.services.microservice.dto.GitTemplateMicroservice;
@@ -63,6 +64,7 @@ import com.minsait.onesait.platform.config.services.mstemplates.MicroserviceTemp
 import com.minsait.onesait.platform.config.services.notebook.NotebookService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyDTO;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.gateway.CloudGatewayService;
 import com.minsait.onesait.platform.controlpanel.services.microservice.MicroserviceBusinessService;
@@ -94,7 +96,8 @@ public class MicroserviceController {
 	private OntologyService ontologyService;
 	@Autowired
 	private MicroserviceTemplatesService mstemplateService;
-
+	@Autowired
+	private OPResourceService resourceService;
 	@Autowired
 	private CloudGatewayService cloudGatewayService;
 	@Autowired
@@ -480,13 +483,16 @@ public class MicroserviceController {
 	}
 
 	@DeleteMapping("{id}")
-	public ResponseEntity<String> delete(@PathVariable("id") String id) {
+	public ResponseEntity<?> delete(@PathVariable("id") String id) throws IOException {
 		final Microservice microservice = microserviceService.getById(id);
 		if (!microserviceService.hasUserPermission(microservice, userService.getUser(utils.getUserId()))) {
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 		}
 		if (microservice == null) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		if (resourceService.isResourceSharedInAnyProject(microservice)) {
+			return new ResponseEntity<>(" This Microservice is shared within a Project, revoke access from project prior to deleting", HttpStatus.NOT_FOUND);
 		}
 		microserviceBusinessService.deleteMicroservice(microservice);
 		return new ResponseEntity<>("OK", HttpStatus.OK);

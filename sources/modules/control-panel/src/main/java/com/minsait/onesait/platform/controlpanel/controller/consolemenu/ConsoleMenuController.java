@@ -32,16 +32,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.networknt.schema.JsonSchema;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SpecVersion;
+import com.networknt.schema.ValidationMessage;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.util.Set;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.fge.jackson.JsonLoader;
 import com.github.fge.jsonschema.core.exceptions.ProcessingException;
 import com.github.fge.jsonschema.core.report.ProcessingReport;
-import com.github.fge.jsonschema.main.JsonSchema;
-import com.github.fge.jsonschema.main.JsonSchemaFactory;
 import com.minsait.onesait.platform.config.model.ConsoleMenu;
 import com.minsait.onesait.platform.config.repository.ConsoleMenuRepository;
 import com.minsait.onesait.platform.config.services.menu.MenuServiceImpl;
@@ -215,10 +218,11 @@ public class ConsoleMenuController {
 	@PostMapping(value = "/upload", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	public ResponseEntity<ConsoleMenu> updateConsoleMenu(@RequestParam String menuId, @RequestParam String menuJson,
 			HttpServletRequest request) throws IOException, ProcessingException {
-
+		
+		ObjectMapper mapper = new ObjectMapper();
+		JsonSchemaFactory schemaFactory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V201909);
 		try {
-			final JsonNode menuJsonNode = JsonLoader.fromString(menuJson);
-			final JsonNode jsonSchema = JsonLoader.fromString("{" + CONSTANT_RN + "  \"definitions\": {}," + CONSTANT_RN
+			final String jsonSchema ="{" + CONSTANT_RN + "  \"definitions\": {}," + CONSTANT_RN
 					+ "  \"type\": \"object\"," + CONSTANT_RN + "  \"title\": \"The Root Schema\"," + CONSTANT_RN
 					+ "  \"required\": [" + CONSTANT_RN + "    \"menu\"," + CONSTANT_RN + "    \"rol\"," + CONSTANT_RN
 					+ "    \"noSession\"," + CONSTANT_RN + "    \"navigation\"" + CONSTANT_RN + "  ]," + CONSTANT_RN
@@ -277,13 +281,17 @@ public class ConsoleMenuController {
 					+ "                  \"title\": \"The Url Schema\"," + CONSTANT_RN + CONSTANT_DEFAULT + CONSTANT_RN
 					+ CONSTANT_PATTERN + CONSTANT_RN + "                }" + CONSTANT_RN + "              }"
 					+ CONSTANT_RN + "            }" + CONSTANT_RN + "          }" + CONSTANT_RN + "        }"
-					+ CONSTANT_RN + "      }" + CONSTANT_RN + "    }" + CONSTANT_RN + "  }" + CONSTANT_RN + "}");
-			final JsonSchemaFactory factoryJson = JsonSchemaFactory.byDefault();
-			final JsonSchema schema = factoryJson.getJsonSchema(jsonSchema);
-			final ProcessingReport report = schema.validate(menuJsonNode);
-			if (report != null && !report.isSuccess()) {
-				return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-			}
+					+ CONSTANT_RN + "      }" + CONSTANT_RN + "    }" + CONSTANT_RN + "  }" + CONSTANT_RN + "}";
+			
+				JsonNode menuJsonNode = mapper.readTree(menuJson);
+				JsonNode schemaNode = mapper.readTree(jsonSchema);
+	            JsonSchema schema = schemaFactory.getSchema(schemaNode);
+	            Set<ValidationMessage> validationResult = schema.validate(menuJsonNode);
+
+	            if (!validationResult.isEmpty()) {
+	            	log.error("Error validating Json structure: "+ validationResult.toString());
+	            	return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+	            } 
 		} catch (final RuntimeException e) {
 			log.error("Error validating Json structure: ", e.getMessage());
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

@@ -1,0 +1,291 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<!-- Copyright Indra Sistemas, S.A. 2013-2018 SPAIN -->
+<html xmlns:th="http://www.thymeleaf.org" th:with="lang=${#locale.language}" th:lang="${lang}">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+        <meta http-equiv="Content-Language" th:content="${lang}" />
+        <title th:text="#{name.app}" />
+
+        <!-- STYLE SHEETS -->
+        <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
+        <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
+        <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
+        <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
+        <!-- THEME -->
+        <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+        <!-- PLUGINS STYLE SHEETS: BOOSTRAP-SELECT AND BOOSTRAP-TIMEPICKER  -->
+        <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}" />
+        <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css}" />
+        <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.css}"/>
+    </head>
+
+    <!-- page-sidebar-closed to START WITH MENU COLLAPSED. -->
+    <body class="page-header-fixed  page-content-white page-sidebar-closed">
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+		<div th:insert="~{fragments/header::#headerFragment}"	class="page-header navbar navbar-fixed-top"></div>
+		<div class="clearfix"></div>
+		<div th:insert="~{fragments/menu::#menuFragment}"	class="page-sidebar-wrapper"></div>
+		<div class="page-content-wrapper">
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+				<div class="alert alert-success display-hide">
+					<span th:text="${globalMessage}"></span>
+				</div>
+				<div class="page-bar margin-bottom-20">
+					<ul class="page-breadcrumb">
+						<li><a th:href="@{/mailbox/list}"> <span th:text="#{mailbox.breadcrumb}">Mailboxes Management</span></a><i class="fa fa-angle-right"></i></li>
+						<li>
+							<span th:if="${mailbox.id} == null" th:text="#{mailbox.create}">Create Mailbox</span>
+							<span th:if="${mailbox.id} != null" th:text="#{mailbox.update}">Update Mailbox</span>
+						</li>
+					</ul>
+				</div>
+				<form id="delete_mailbox_form" class="delete-mailbox hide"  th:action="@{'/mailbox/'+${mailbox.id}}"  method="post">
+					<input type="hidden" name="_method" value="DELETE"/>
+					<input id="delete-mailboxId" type="hidden" name="mailboxId" th:value="${mailbox.id}"/>
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+				</form>
+				<form role="form" id="form-mailbox" th:object="${mailbox}" method="post" class="form" enctype="multipart/form-data">
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <input th:if="${mailbox.id} == null" type="hidden" name="action" th:value="@{/mailbox/create}"/>
+                    <input th:if="${mailbox.id} != null" type="hidden"  name="action" th:value="@{'/mailbox/update/'+${mailbox.id}}"/>
+					<input th:if="${mailbox.id} != null" type="hidden" name="_method" value="PUT"/>
+                    <div id="header">
+						<div class="row pageCreateHeader">
+							<div class="col-md-6 col-sm-6 col-xs-12">
+                                <div class="margin-top-4">
+                                    <span th:if="${mailbox.id} == null" class="caption-subject" th:text="#{mailbox.create} "> Create Mailbox</span>
+                                    <span th:if="${mailbox.id} != null" class="caption-subject" th:text="#{mailbox.update} + ': ' + ${mailbox.identification}"> Update Mailbox</span>
+                                </div>
+                                <div class="tools hide">
+                                    <a href="" class="collapse" data-original-title="" title=""></a> 
+                                    <a href="" class="fullscreen" data-original-title="" title=""></a>
+                                </div>
+                                <div class="actions hide">
+                                    <span th:if="${mailbox.id} == null" class="label label-success label-sm uppercase"><i class="fa fa-plus"></i> <span th:text="#{gen.mode.insert}">Insert</span></span>
+                                    <span th:if="${mailbox.id} != null" class="label label-warning label-sm uppercase bold "><i class="fa fa-edit"></i> <span th:text="#{gen.mode.update}">Update</span></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-6 col-xs-12">
+                                <div class="pull-right">
+                               		<!-- DELETE -->
+									<button th:if="(${mailbox.id} != null)" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  th:value="#{gen.deleteBtn}" th:attr="onclick='deleteMailbox(\'' + ${mailbox.id} + '\');'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>														
+                                    <!-- CANCEL  -->
+                                    <button th:if="(${appId} == null) and (${appWizardId} == null)"id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/mailbox/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>                              
+                                    <!-- RESET create -->
+                                    <button th:if="${mailbox.id} == null" id="resetBtn" type="button" class="btn btn-outline-search" name="reset" th:value="#{gen.resetBtn}"><span th:text="#{gen.resetBtn}"> Reset </span></button>
+                                    <button th:if="${mailbox.id} != null" id="resetBtn" type="button" class="btn btn-outline-search" name="reset" th:value="#{gen.resetBtn}" disabled="true" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
+                                    <!-- CREATE / UPDATE-->
+                                    <button id="btn-save" type="submit" class="btn btn-circle btn-outline btn-primary">
+                                        <span th:if="${mailbox.id} == null" th:text="#{gen.createBtn}"> New </span>
+                                        <span th:unless="${mailbox.id} == null" th:text="#{gen.changesBtn}"> Save changes </span>
+                                    </button>         
+                                </div>
+                            </div>
+						</div>
+					</div>
+                    <!-- MAIN ROW -->
+					<div class="mainPanel">
+    					<div class="row main">
+                        	<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
+                                <span th:text="#{gen.generalInformation}">General Information</span>
+                            </div>
+                            <div class="col-md-3 col-sm-3 col-xs-3">
+                               <span class="denotesRequired">* Denotes Required Field</span>
+                            </div>
+						</div>
+						<div class="row main">								
+    						<div class="col-md-3 col-sm-4 col-xs-12">
+    					    	<div class="form-group">
+    					        	<label th:text="#{gen.identification}">Identification</label><span th:if="!*{id}" class="required"> *</span>
+    							    <input th:attrappend="readonly=${mailbox.id}?'true'" id="identification" type="text" name="identification" th:required="true" maxlength="100" th:field="*{identification}" class="form-control " th:placeholder="#{gen.identification}"/>
+   							  	</div>
+   						  	</div>
+   						  	<div class="col-md-2 col-xs-12" style="margin-top: 30px;">
+								<div class="form-group">
+									<input id="public" class="margin-right-10" name="public" type="checkbox" checked="checked" th:field="*{public}" />
+									<label class="control-label margin-right-5" th:text="#{gen.public}">Public</label>
+								</div>
+							</div>
+   						</div>
+   						<div class="row main">			
+   						  	<div class="col-md-6 col-xs-12">
+								<div class="form-group">
+									<label class="control-label" th:text="#{gen.description}">Description </label><span class="required"> *</span>
+									<textarea th:tabindex="3" class="element textarea small form-control" id="description" name="description" maxlength="512" th:field="*{description}" th:required="true" style="resize:vertical; min-height:10%" cols="" rows=""></textarea>
+								</div>
+							</div>
+						</div>
+                        <div class="row main">
+                        	<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
+                                <span th:text="#{mailbox.configuration}">Mailbox Configuration</span>
+                            </div>
+						</div>
+						<div class="row main">								
+    						<div class="col-md-3 col-sm-4 col-xs-12">
+    					    	<div class="form-group">
+    					        	<label th:text="#{mailbox.host}">host</label><span class="required"> *</span>
+    							    <input id="host" type="text" name="host" th:required="true" maxlength="100" th:field="*{host}" class="form-control " th:placeholder="#{mailbox.host}"/>
+   							  	</div>
+   						  	</div>
+   						  	<div class="col-md-1 col-sm-4 col-xs-12">
+    					    	<div class="form-group">
+    					        	<label th:text="#{mailbox.port}">port</label><span class="required"> *</span>
+    							    <input id="port" type="text" name="port" th:required="true" maxlength="100" th:field="*{port}" class="form-control " th:placeholder="#{mailbox.port}"/>
+   							  	</div>
+   						  	</div>
+							<div class="col-md-2 col-sm-4 col-xs-12">
+    					    	<div class="form-group">
+    					        	<label th:text="#{mailbox.from}">Email</label><span class="required"> *</span>
+    							    <input id="mail" type="text" name="mail" th:required="true" maxlength="100" th:field="*{mail}" class="form-control " th:placeholder="#{mailbox.from}"/>
+   							  	</div>
+   						  	</div>
+   						 </div>
+   						 <div class="row main">
+   						  	<div class="col-md-1 col-sm-6 col-xs-12">
+								<div class="form-group">
+									<label th:text="#{mailbox.timeout}">Timeout</label><span class="required"> *</span>
+									<input th:tabindex="1" name="timeout" id="timeout" type="number"  min="0" step="1"  th:required="true" maxlength="50" class="form-control " th:field="*{timeout}" th:placeholder="#{mailbox.timeout}"/>
+								</div>
+							</div>
+							<div class="col-md-2 col-sm-6 col-xs-12">
+								<div class="form-group">
+									<label th:text="#{mailbox.connection.timeout}">Connection Timeout</label><span class="required"> *</span>
+									<input th:tabindex="1" name="connectionTimeout" id="connectionTimeout" type="number"  min="0" step="1"  th:required="true" maxlength="50" class="form-control " th:field="*{connectionTimeout}" th:placeholder="#{mailbox.connection.timeout}"/>
+								</div>
+							</div>
+							<div class="col-md-1 col-sm-6 col-xs-12">
+								<div class="form-group">
+									<label th:text="#{mailbox.write.timeout}">Write Timeout</label><span class="required"> *</span>
+									<input th:tabindex="1" name="writeTimeout" id="writeTimeout"  min="0" step="1" type="number"   th:required="true" maxlength="50" class="form-control " th:field="*{writeTimeout}" th:placeholder="#{mailbox.write.timeout}"/>
+								</div>
+							</div>
+							<div class="col-md-2 col-sm-6 col-xs-12">
+								<div class="form-group" style="margin-top: 30px;">
+									<input id="auth" class="margin-right-10" name="auth" type="checkbox" checked="checked" th:field="*{auth}" />
+									<label class="control-label margin-right-5" th:text="#{mailbox.auth}">Auth</label>
+								</div>
+							</div>
+   						 </div>
+ 						 <div id="authDiv" class="row main hidden">
+ 						 	<div class="col-md-2 col-sm-4 col-xs-12">
+   					    		<div class="form-group">
+	   					        	<label th:text="#{mailbox.user}">User</label>
+	   							    <input id="username" type="text" name="username" th:required="true" maxlength="100" th:field="*{username}" class="form-control " th:placeholder="#{mailbox.user}"/>
+	  							</div>
+	  						</div>
+  							<div id="div-credentials" class="col-md-2 col-sm-4 col-xs-12">
+	   					    	<div class="form-group">
+	   					        	<label th:text="#{mailbox.password}">Password</label>
+	   							    <input id="credentials" type="password" name="credentials" th:required="true" maxlength="100" th:field="*{credentials}" class="form-control " th:placeholder="#{mailbox.password}"/>
+  							  	</div>
+  						  	</div>
+  						  	<div th:if="(${mailbox.id} != null)" class="col-md-2 col-sm-6 col-xs-12">
+								<label id="credentials-text" class="control-label" th:text="#{datasource.credentials}">Credentials</label>
+								<div class="form-group">
+									<div class="switch" style="margin-top: 5px;">
+										<label>
+											<input id="maintainCredentials" type="checkbox" class="form-control" name="maintainCredentials"/>
+											<span class="checkbox-slider round"></span>
+										</label>
+									</div>
+									<label class="control-label margin-right-5" th:text="#{datasource.maintain.credentials}">Maintain Credentials</label>									
+									<i class="la la-info-circle popovers" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{datasource.maintain.credentials.help},data-title=#{datasource.maintain.credentials}"></i>						
+								</div>
+							</div>	
+  						  	<div class="col-md-2 col-sm-4 col-xs-12">
+	   						  	<div class="form-group" style="margin-top: 30px;">
+									<input id="starTtlsEnable" class="margin-right-10" name="starTtlsEnable" type="checkbox" checked="checked" th:field="*{starTtlsEnable}" />
+									<label class="control-label margin-right-5" th:text="#{mailbox.start.ttls.enabled}">starTtlsEnable</label>
+								</div>
+  						  	</div>
+  						  	<input type="hidden" name="credentialsMaintain" id="credentialsMaintain" th:required="true"/>	
+							<input type="hidden" name="oldCredentials" id="oldCredentials" th:value="${oldCredentials}"/>
+   					</div>
+				</div>      
+			 </form>
+		</div>
+	</div>
+</div>
+	<!-- FOOTER INCLUDE -->
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
+	
+	<!-- PLUGINS -->
+	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}" ></script>
+	<script th:src="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker.min.js}" ></script>
+	
+	<!-- LOADING DEFAULT DATES IF NEEDED -->
+	<script th:if="${lang} == 'es'" th:src="@{/static/vendor/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js}" type="text/javascript"></script>
+	<script	th:src="@{/static/vendor/jquery-validation/jquery.validate.min.js}" type="text/javascript"></script>
+	<script	th:src="@{/static/vendor/jquery-validation/additional-methods.min.js}" type="text/javascript"></script>
+
+	<!-- LOADING DEFAULT LANG MESSAGES IF NEEDED -->
+	<script th:if="${lang} == 'es'" th:src="@{/static/vendor/jquery-validation/localization/messages_es.min.js}" type="text/javascript"></script>
+	<script th:src="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.min.js}" type="text/javascript"></script>
+	<script th:src="@{/static/vendor/json/mountable.min.js}" type="text/javascript"></script>
+	
+	<!-- TEMPLATE CONTROLLER -->
+	
+	<!-- INPUTMASK -->
+	<script th:src="@{/static/vendor/jquery-inputmask/dist/min/jquery.inputmask.bundle.min.js}"></script>
+
+	<!-- CORE JS CONTROLLERS -->
+	<script th:src="@{/static/js/app.js}"></script>
+	<script th:src="@{/static/js/layout.js}"></script>	
+	
+	<!-- TEMPLATE CONTROLLER  -->
+	<script th:src="@{/static/js/pages/mailboxCreate.js}"></script>
+	
+	<script th:inline="javascript">
+	//<![CDATA[
+	function navigateUrl(url){  window.location.href = url;	}
+	
+	var mailboxCreateJson = { 	
+			"language" : currentLanguage,
+			"validform": {
+				"emptyfields": [[#{gen.requiredField}]],
+				"minLength": [[#{gen.minLength}]],
+				"mail": [[#{login.pattern.email}]]
+			},
+			"actionMode" : [[${mailbox?.id}]],
+			"auth" : [[${mailbox.auth}]]
+		}; 
+	
+	function deleteMailbox (mailboxId){
+		console.log('deleteMailbox()');
+		deleteMailboxConfirmation(mailboxId);
+	}
+	
+	// DELETE MAILBOX
+	function deleteMailboxConfirmation (mailboxId){
+		console.log('deleteMailboxConfirmation() -> formId: '+ mailboxId);
+
+		console.log('deleteMailboxConfirmation() -> formAction: ' + $('.delete-mailbox').attr('action') + ' ID: ' + $('#delete-mailboxId').attr('mailboxId'));
+
+		// call ontology Confirm at header.
+		HeaderController.showConfirmDialogMailbox('delete_mailbox_form');
+	}
+	
+	</script>
+	
+</body>
+</html>

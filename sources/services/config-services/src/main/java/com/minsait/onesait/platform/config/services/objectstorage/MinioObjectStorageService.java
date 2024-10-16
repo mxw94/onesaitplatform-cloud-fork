@@ -563,6 +563,38 @@ public class MinioObjectStorageService implements ObjectStorageService {
 			throw new ObjectStoreCreatePolicyException("Error setting policy to user");
 		}
 	}
+	
+	@Override
+	public List<String> getPoliciesInGroup(String authToken, String groupName){
+		
+		HttpHeaders headers = this.buildAuthHeader(authToken);
+
+		HttpEntity<Void> entityGetGroup = new HttpEntity<>(headers);
+		
+		ResponseEntity<MinioGetGroupResponse> responseCreateGroup;
+		if(this.isMinioVersion2024(authToken)) {
+			String b64GroupName=Base64.getEncoder().encodeToString(groupName.getBytes());
+			
+			responseCreateGroup = restTemplate.exchange(
+					this.minioAdminUrl + "api/v1/group/" + b64GroupName, HttpMethod.GET, entityGetGroup,
+					MinioGetGroupResponse.class);
+		}else {
+			responseCreateGroup = restTemplate.exchange(
+					this.minioAdminUrl + "api/v1/group?name=" + groupName, HttpMethod.GET, entityGetGroup,
+					MinioGetGroupResponse.class);
+		}
+				
+
+		if (responseCreateGroup.getStatusCode() != HttpStatus.OK || responseCreateGroup.getBody().getPolicy()==null || responseCreateGroup.getBody().getPolicy().length()==0) {
+			log.warn("Error getting users for policy HttpCode: {}", responseCreateGroup.getStatusCode());
+			return new ArrayList<String>();
+
+		}
+		
+		return new ArrayList<String>(Arrays.asList(responseCreateGroup.getBody().getPolicy().split(",")));
+		
+	}
+	
 
 	@Override
 	public void setPoliciesMulti(String authToken, List<String> policiesName, List<String> usersToSetPolicies,
@@ -659,8 +691,23 @@ public class MinioObjectStorageService implements ObjectStorageService {
 		ResponseEntity<Resource> responseGetFile = restTemplateDownload.exchange(
 				this.minioAdminUrl + "api/v1/buckets/" + bucketName + "/objects/download?prefix=" + prefixSearch,
 				HttpMethod.GET, entityGetFile, Resource.class);
+		
+		log.info("ResponseCode {}", responseGetFile.getStatusCode());
 
-		return responseGetFile;
+		//new ResponseEntity to avoid duplication of Transfer-Encoding header
+		HttpHeaders respHeaders=responseGetFile.getHeaders();
+		
+		
+		HttpHeaders headersToInclude=new HttpHeaders();
+		respHeaders.entrySet().forEach(entry->{
+			if(!entry.getKey().equalsIgnoreCase("Transfer-Encoding")) {
+				headersToInclude.addAll(entry.getKey(), entry.getValue());
+			}
+		});
+	
+		ResponseEntity<Resource> cleanResp = ResponseEntity.status(responseGetFile.getStatusCode()).headers(headersToInclude).body(responseGetFile.getBody());
+		
+		return cleanResp;
 
 	}
 

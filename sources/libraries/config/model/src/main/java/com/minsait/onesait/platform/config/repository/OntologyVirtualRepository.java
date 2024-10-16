@@ -14,17 +14,21 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyVirtual;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.versioning.VersionableVO;
 
 public interface OntologyVirtualRepository extends JpaRepository<OntologyVirtual, String> {
 
@@ -57,5 +61,12 @@ public interface OntologyVirtualRepository extends JpaRepository<OntologyVirtual
 	List<OntologyVirtual> findByUser(@Param("user") User user);
 
 	List<OntologyVirtual> findByDatasourceTableName(String datasourceTableName);
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
+
+	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.ontologyId.identification, o.id, 'OntologyVirtual') FROM OntologyVirtual AS o")
+	public List<VersionableVO> findVersionableViews();
 
 }

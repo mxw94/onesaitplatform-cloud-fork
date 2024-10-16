@@ -72,9 +72,21 @@ Rules.Create = (function() {
 			cleanFields('form-rule');
 		});
 		
-	    $('#btn-cancel').off().on('click',function(){
-	    	window.location = window.location.href+ 's';
-	    });
+		$('#btn-cancel').off().on('click', function() {
+		    var currentUrl = window.location.href;
+		    var ruleIndex = currentUrl.indexOf('/rule/');
+		
+		    if (currentUrl.endsWith('/rule')) {
+		        window.location = currentUrl + 's';
+		    } else if (ruleIndex !== -1) {
+		        // Truncar la URL después de /rule y agregar la 's'
+		        var newUrl = currentUrl.substring(0, ruleIndex + 5) + 's';
+		        window.location = newUrl;
+		    }
+		});
+
+
+
 	    
 		// INPUT MASK FOR ontology identification allow only letters, numbers and -_
 		$("#identification").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });

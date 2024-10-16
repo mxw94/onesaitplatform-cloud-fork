@@ -297,27 +297,33 @@ public class FormServiceImpl implements FormService {
 	public FormDTO updateForm(FormCreateDTO form, String code, String userId) {
 		final User u = userService.getUser(userId);
 		Form f = formRepository.findByCode(code).orElse(null);
-		if (u != null && f != null && 
-			(u.getRole().getId().equals(Role.Type.ROLE_ADMINISTRATOR.name()) || resourceService.hasAccess(userId, f.getId(), ResourceAccessType.MANAGE)	|| f.getUser().getUserId().equals(userId))) {
+		if (u != null && f != null
+				&& (u.getRole().getId().equals(Role.Type.ROLE_ADMINISTRATOR.name())
+						|| resourceService.hasAccess(userId, f.getId(), ResourceAccessType.MANAGE)
+						|| f.getUser().getUserId().equals(userId))) {
 			f.setJsonSchema(form.getJsonSchema());
 			f.setConfig(form.getConfig());
 
 			f.setDescription(form.getDescription());
-			if (StringUtils.hasText(form.getEntity())) {
-				Ontology o = ontologyService.getOntologyByIdentification(form.getEntity(), userId);
-				if (o == null) {
-					o = ontologyService.getOntologyById(form.getEntity(), userId);
+			if (u.getRole().getId().equals(Role.Type.ROLE_ADMINISTRATOR.name()) || f.getUser().getUserId().equals(userId)) {
+				if (StringUtils.hasText(form.getEntity())) {
+					Ontology o = ontologyService.getOntologyByIdentification(form.getEntity(), f.getUser().getUserId());
+					if (o == null) {
+						o = ontologyService.getOntologyById(form.getEntity(), userId);
+					}
+					f.setOntology(o);
+				} else {
+					f.setOntology(null);
 				}
-				f.setOntology(o);
-			} else {
-				f.setOntology(null);
 			}
+
 			f = formRepository.save(f);
 
 			createModifyI18nResource(f.getId(), form.getI18n(), userId);
 			return FormDTO.builder().jsonSchema(f.getJsonSchema()).id(f.getId()).dateCreated(f.getCreatedAt())
 					.dateUpdated(f.getUpdatedAt()).name(f.getIdentification()).userId(f.getUserJson())
-					.entity(f.getOntology() != null ? f.getOntology().getIdentification() : null).build();
+					.entity(f.getOntology() != null ? f.getOntology().getIdentification() : null).code(f.getCode())
+					.build();
 		} else {
 			throw new FormServiceException(FormServiceException.ErrorType.NOT_FOUND,
 					"Cannot update form that does not exist");

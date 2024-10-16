@@ -16,25 +16,44 @@ package com.minsait.onesait.platform.libraries.mail;
 
 import java.io.IOException;
 
-import jakarta.mail.MessagingException;
-
 import org.springframework.mail.SimpleMailMessage;
 
+import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.libraries.mail.util.HtmlFileAttachment;
+
+import jakarta.mail.MessagingException;
 
 public interface MailService {
 	void sendMail(String[] to, String subject, String text);
+
 	void sendMail(String to, String subject, String text);
 
 	void sendMailWithTemplate(String[] to, String subject, SimpleMailMessage template, String... templateArgs);
+
 	void sendMailWithTemplate(String to, String subject, SimpleMailMessage template, String... templateArgs);
 
 	void sendHtmlMailWithFile(String[] to, String subject, String text, String attachmentName, String attachment,
 			boolean htmlenable) throws MessagingException;
+
 	void sendHtmlMailWithFile(String to, String subject, String text, String attachmentName, String attachment,
-            boolean htmlenable) throws MessagingException;
-	
-	void sendConfirmationMailMessage(String to, String subject, String htmlText, HtmlFileAttachment... files) throws MessagingException, IOException;
-	
+			boolean htmlenable) throws MessagingException;
+
+	void sendConfirmationMailMessage(String to, String subject, String htmlText, HtmlFileAttachment... files)
+			throws MessagingException, IOException;
+
 	void sendHtmlMail(String to[], String subject, String htmlText) throws MessagingException;
+
+	void sendMail(String[] to, String subject, String text, String mailbox, User user);
+
+	void sendHtmlMailWithFile(String[] to, String supportRequest, String htmlMessage, String attachmentName,
+			byte[] attachment, boolean htmlenable, String mailbox, User user) throws MessagingException;
+
+	void sendHtmlMailWithFile(String[] to, String supportRequest, String htmlMessage, String attachmentName,
+			byte[] attachment, boolean htmlenable) throws MessagingException;
+
+	void sendMailWithTemplate(String[] to, String supportRequest, SimpleMailMessage template, String mailbox, User user,
+			String... templateArgs);
+
+	void sendHtmlMailWithFile(String[] to, String subject, String htmlMessage, String attachName, String attachment,
+			boolean htmlenable, String mailbox, User user) throws MessagingException;
 }

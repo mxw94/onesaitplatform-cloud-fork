@@ -361,6 +361,20 @@ public class APIManagementController {
 
 	}
 
+	@Operation(summary = "Generate new user token for api by userId")
+	@PostMapping(value = "/api/token/{userId}")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	public ResponseEntity<String> generateApiTokenByUserId(
+			@Parameter(description = "User", required = true) @PathVariable(name = "userId") String userId) {
+		try {
+			apiManagerService.generateToken(userId);
+		} catch (final Exception e) {
+			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+		}
+		return getApiToken();
+
+	}
+
 	@Operation(summary = "Generate new user token for api")
 	@PostMapping(value = "/api/token")
 	public ResponseEntity<String> generateApiToken() {
@@ -884,47 +898,48 @@ public class APIManagementController {
 		}
 
 	}
-	
 
 	@Operation(summary = "List Apis Pageable")
 	@PostMapping("/paginated/list-apis")
 	public ResponseEntity<?> listApisPageable(@RequestParam("page") Integer page, @RequestParam("limit") Integer limit,
-			@Parameter(description = "Api state ", required = false) @RequestParam(value="state" ,required = false, defaultValue = "") ApiStates state , @Parameter(description = "Owner user ", required = false) @RequestParam(value="owner" ,required = false, defaultValue = "") String owner,
-			@Parameter(description = "Api Identification", required = false) @RequestParam(value="identification" ,required = false, defaultValue = "") String identification) throws IOException {
-		
+			@Parameter(description = "Api state ", required = false) @RequestParam(value = "state", required = false, defaultValue = "") ApiStates state,
+			@Parameter(description = "Owner user ", required = false) @RequestParam(value = "owner", required = false, defaultValue = "") String owner,
+			@Parameter(description = "Api Identification", required = false) @RequestParam(value = "identification", required = false, defaultValue = "") String identification)
+			throws IOException {
+
 		String filter = "";
-		String columName = null ;
-		String order = null ;
+		String columName = null;
+		String order = null;
 		String stateApi = "";
-		page = (page - 1)  * limit;
+		page = (page - 1) * limit;
 		// CLEANING APP_ID FROM SESSION
-		if(columName == null) {
+		if (columName == null) {
 			columName = "id";
 		}
-		if(order == null) {
+		if (order == null) {
 			order = "ASC";
 		}
-		if(state == null) {
+		if (state == null) {
 			stateApi = "";
 		} else {
 			stateApi = state.toString();
 		}
-		
+
 		if (filter == null || filter.equals("")) {
 			filter = "%%";
 		} else if (filter != "") {
 			filter = "%" + filter + "%";
 		}
-		List<ApiForList>  apisList = null ;
-		apisList = apiManagerService.loadAPISByFilterForListPageable(identification, stateApi, owner, utils.getUserId(), filter, columName, order, page, limit);
+		List<ApiForList> apisList = null;
+		apisList = apiManagerService.loadAPISByFilterForListPageable(identification, stateApi, owner, utils.getUserId(),
+				filter, columName, order, page, limit);
 		apisList.stream().filter(a -> a.getGraviteeId() != null).forEach(a -> {
 			a.setSync(graviteeService.isApiSync(a.getGraviteeId()));
 		});
-		
+
 		return new ResponseEntity<>(apisList, HttpStatus.OK);
 
 	}
-	
 
 	@PostMapping(value = "/gravitee/update/swagger", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	public ResponseEntity<String> updateGraviteeSwagger(@RequestParam(name = "apiId") String apiId,

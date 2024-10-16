@@ -106,4 +106,15 @@
 	<queue name="auditQueue">
 		<max-size>100000</max-size>
 	</queue>
+	
+	<!-- the ringbuffer if for the reliable topic with the same name -->
+	<ringbuffer name="changeJsonSchemaRefsConfig">
+        <capacity>10</capacity>
+        <time-to-live-seconds>60</time-to-live-seconds>
+    </ringbuffer>
+	<reliable-topic name="changeJsonSchemaRefsConfig">
+    	<statistics-enabled>true</statistics-enabled>
+ 	    <read-batch-size>10</read-batch-size>
+    	<topic-overload-policy>DISCARD_OLDEST</topic-overload-policy>
+	</reliable-topic>
 </hazelcast>

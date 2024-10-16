@@ -53,6 +53,10 @@ public abstract class GitRestService {
 	public abstract List<String> getRepoDirectories(GitlabConfiguration gitConfiguration, String branch);
 
 	public abstract String getBase64ForFile(GitlabConfiguration gitConfiguration, String branch, String filePath);
+	
+	public abstract List<String> getBranches(String projectURL, String username, String token);
+	
+	public abstract List<String> getTags(String projectURL, String username, String token);
 
 	public String getSiteFromProjectURL(String projectURL) {
 		return projectURL.substring(0, projectURL.indexOf(".com") + 4);

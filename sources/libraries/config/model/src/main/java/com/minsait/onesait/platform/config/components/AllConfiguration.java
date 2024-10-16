@@ -21,7 +21,6 @@ import lombok.Data;
 @Data
 public class AllConfiguration {
 
-	private TwitterConfiguration twitter;
 	private GitlabConfiguration gitlab;
 	private RancherConfiguration rancher;
 	private OpenshiftConfiguration openshift;

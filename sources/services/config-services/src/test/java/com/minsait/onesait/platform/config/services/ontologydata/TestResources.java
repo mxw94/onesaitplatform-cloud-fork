@@ -17,7 +17,7 @@ package com.minsait.onesait.platform.config.services.ontologydata;
 public class TestResources {
 		
 	static final String LONG_SCHEMA_WITH_ENCRYPTED = "{\n" + 
-			"    \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n" + 
+			"    \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n" + 
 			"    \"title\": \"aaaaaa\",\n" + 
 			"    \"type\": \"object\",\n" + 
 			"    \"required\": [\n" + 
@@ -25,10 +25,10 @@ public class TestResources {
 			"    ],\n" + 
 			"    \"properties\": {\n" + 
 			"        \"Feed\": {\n" + 
-			"            \"type\": \"string\",\n" + 
-			"            \"$ref\": \"#/datos\"\n" + 
+			"            \"$ref\": \"#/$defs/datos\"\n" + 
 			"        }\n" + 
 			"    },\n" + 
+			"    \"$defs\": {\n" +
 			"    \"datos\": {\n" + 
 			"        \"type\": \"object\",\n" + 
 			"        \"required\": [\n" + 
@@ -160,13 +160,13 @@ public class TestResources {
 			"                \"type\": \"object\",\n" + 
 			"                \"oneOf\": [\n" + 
 			"                    {\n" + 
-			"                        \"$ref\": \"#/point\"\n" + 
+			"                        \"$ref\": \"#/$defs/point\"\n" + 
 			"                    },\n" + 
 			"                    {\n" + 
-			"                        \"$ref\": \"#/linestring\"\n" + 
+			"                        \"$ref\": \"#/$defs/linestring\"\n" + 
 			"                    },\n" + 
 			"                    {\n" + 
-			"                        \"$ref\": \"#/polygon\"\n" + 
+			"                        \"$ref\": \"#/$defs/polygon\"\n" + 
 			"                    }\n" + 
 			"                ]\n" + 
 			"            },\n" + 
@@ -218,7 +218,7 @@ public class TestResources {
 			"            },\n" + 
 			"            \"measures\": {\n" + 
 			"                \"type\": \"array\",\n" + 
-			"                \"encrypted\": true,\n" +
+			"                \"encrypted\": true,\n" +  //Encryption of arrays is supported
 			"                \"items\": {\n" + 
 			"                    \"type\": \"object\",\n" + 
 			"                    \"required\": [\n" + 
@@ -281,7 +281,7 @@ public class TestResources {
 			"            \"coordinates\": {\n" + 
 			"                \"type\": \"array\",\n" + 
 			"                \"encrypted\": true, \n" + //Encryption of arrays is supported
-			"                \"items\": [\n" + 
+			"                \"prefixItems\": [\n" + 
 			"                    {\n" + 
 			"                        \"type\": \"number\",\n" + 
 			"                        \"encrypted\": true, \n" +  //Direct Encryption into Array is not supported
@@ -318,7 +318,7 @@ public class TestResources {
 			"                \"type\": \"array\",\n" + 
 			"                \"items\": {\n" + 
 			"                    \"type\": \"array\",\n" + 
-			"                    \"items\": [\n" + 
+			"                    \"prefixItems\": [\n" + 
 			"                        {\n" + 
 			"                            \"type\": \"number\",\n" + 
 			"                            \"maximum\": 180,\n" + 
@@ -355,7 +355,7 @@ public class TestResources {
 			"                \"type\": \"array\",\n" + 
 			"                \"items\": {\n" + 
 			"                    \"type\": \"array\",\n" + 
-			"                    \"items\": [\n" + 
+			"                    \"prefixItems\": [\n" + 
 			"                        {\n" + 
 			"                            \"type\": \"number\",\n" + 
 			"                            \"maximum\": 180,\n" + 
@@ -378,7 +378,8 @@ public class TestResources {
 			"            }\n" + 
 			"        },\n" + 
 			"        \"additionalProperties\": false\n" + 
-			"    },\n" + 
+			"    }\n" + 
+			"    },\n" +
 			"    \"description\": \"aaaaaa\"\n" + 
 			"}";
 	
@@ -474,7 +475,7 @@ public class TestResources {
 	
 	
 	//DATA
-	static final String DATA_FOR_GOOD_JSON = "{\"Command\":{ \"id\":\"string\"}}";
+	static final String DATA_FOR_GOOD_JSON = "{\"Command\":{\"id\":\"string\"}}";
 	static final String DATA_FOR_GOOD_ARRAY_JSON = "[{\"Command\":{ \"id\":\"string\"}},{\"Command\":{ \"id\":\"string\"}}]";
 	
 	static final String DATA_FOR_NONVALID_JSON = "{\"Something\":{ \"id\":\"string\"}}"; //Something is not declared in the schema
@@ -530,4 +531,338 @@ public class TestResources {
 			+ "            }"
 			+ "          ]"
 			+ "     }}";
+	
+	static final String SCHEMA_WITH_DEFAULT_VALUES = "{\n"
+			+ "    \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n"
+			+ "    \"title\": \"testEntityErrors\",\n"
+			+ "    \"type\": \"object\",\n"
+			+ "    \"required\": [\n"
+			+ "        \"testEntityErrors\"\n"
+			+ "    ],\n"
+			+ "    \"properties\": {\n"
+			+ "        \"testEntityErrors\": {\n"
+			+ "            \"type\": \"string\",\n"
+			+ "            \"$ref\": \"#/datos\"\n"
+			+ "        }\n"
+			+ "    },\n"
+			+ "    \"datos\": {\n"
+			+ "        \"description\": \"Properties for DataModel testEntityErrors\",\n"
+			+ "        \"type\": \"object\",\n"
+			+ "        \"required\": [\n"
+			+ "            \"valor1\",\n"
+			+ "            \"valor2\"\n"
+			+ "        ],\n"
+			+ "        \"properties\": {\n"
+			+ "            \"valor1\": {\n"
+			+ "                \"type\": \"string\",\n"
+			+ "                \"default\": \"one value\"\n"
+			+ "            },\n"
+			+ "            \"valor2\": {\n"
+			+ "                \"type\": \"integer\",\n"
+			+ "                \"default\": 50\n"
+			+ "            },\n"
+			+ "            \"valor3\": {\n"
+			+ "                \"type\": \"object\",\n"
+			+ "                \"default\": {"
+			+ "                    \"value\": \"other value\"\n"
+			+ "                }\n"
+			+ "            }\n"
+			+ "        }\n"
+			+ "    },\n"
+			+ "    \"description\": \"this is a test\",\n"
+			+ "    \"entitydclass\": [],\n"
+			+ "    \"additionalProperties\": true\n"
+			+ "}";
+	
+	static final String DATA_FOR_DEFAULT_VALUES_JSON = "{\"testEntityErrors\":{}}";
+	
+	static final String SCHEMA_CLASSES = "{\n"
+			+ "    \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n"
+			+ "    \"title\": \"TestingClasses\",\n"
+			+ "    \"type\": \"object\",\n"
+			+ "    \"required\": [\n"
+			+ "        \"TestingClasses\"\n"
+			+ "    ],\n"
+			+ "    \"properties\": {\n"
+			+ "        \"TestingClasses\": {\n"
+			+ "            \"type\": \"string\",\n"
+			+ "            \"$ref\": \"#/datos\"\n"
+			+ "        }\n"
+			+ "    },\n"
+			+ "    \"datos\": {\n"
+			+ "        \"description\": \"Properties for DataModel TestingClasses\",\n"
+			+ "        \"type\": \"object\",\n"
+			+ "        \"required\": [\n"
+			+ "            \"valorDNI\",\n"
+			+ "            \"age\"\n"
+			+ "        ],\n"
+			+ "        \"properties\": {\n"
+			+ "            \"valorDNI\": {\n"
+			+ "                \"type\": \"string\",\n"
+			+ "                \"propdclass\": [\n"
+			+ "                    \"GeneralDataClass.dniformat\"\n"
+			+ "                ]\n"
+			+ "            },\n"
+			+ "            \"age\": {\n"
+			+ "                \"type\": \"number\"\n"
+			+ "            }\n"
+			+ "        }\n"
+			+ "    },\n"
+			+ "    \"description\": \"this is a test\",\n"
+			+ "    \"entitydclass\": [\n"
+			+ "        \"GeneralDataClass.adultAge\"\n"
+			+ "    ],\n"
+			+ "    \"additionalProperties\": true\n"
+			+ "}";
+	
+	static final String DATA_FOR_ENTITY_WITH_CLASS = "{\n"
+			+ "  \"TestingClasses\": {\n"
+			+ "    \"valorDNI\": \"04205090T\",\n"
+			+ "    \"age\": 18\n"
+			+ "  }\n"
+			+ "}";
+	
+	
+	static final String SCHEMA_V3_VIRTUAL_ONTOLOGY = "{\n"
+			+ "    \"type\": \"object\",\n"
+			+ "    \"$schema\": \"http://json-schema.org/draft-03/schema\",\n"
+			+ "    \"id\": \"ontology\",\n"
+			+ "    \"required\": false,\n"
+			+ "    \"properties\": {\n"
+			+ "        \"active\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/active\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"allow_create_mqtt_topic\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/allow_create_mqtt_topic\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"allow_create_notification_topic\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/allow_create_notification_topic\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"allow_create_topic\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/allow_create_topic\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"allow_cypher_field\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/allow_cypher_field\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"allow_notification_bpm\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/allow_notification_bpm\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"context_data_enabled\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/context_data_enabled\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"created_at\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/created_at\",\n"
+			+ "            \"format\": \"datetime\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"data_model_id\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/data_model_id\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"data_model_version\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/data_model_version\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"description\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/description\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"enable_dataclass\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/enable_dataclass\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"id\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/id\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"identification\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/identification\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"json_schema\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/json_schema\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"jsonld_context\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/jsonld_context\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"metainf\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/metainf\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"ontology_class\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/ontology_class\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"partition_key\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/partition_key\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"public\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/public\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"rtdb_datasource\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/rtdb_datasource\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"rtdbclean_lapse\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/rtdbclean_lapse\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"rtdbclean\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/rtdbclean\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"rtdbhdb_storage\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/rtdbhdb_storage\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"rtdbhdb\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/rtdbhdb\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"supports_jsonld\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"boolean\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/supports_jsonld\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"updated_at\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/updated_at\",\n"
+			+ "            \"format\": \"datetime\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"user_id\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/user_id\",\n"
+			+ "            \"required\": false\n"
+			+ "        },\n"
+			+ "        \"xml_diagram\": {\n"
+			+ "            \"type\": [\n"
+			+ "                \"string\",\n"
+			+ "                \"null\"\n"
+			+ "            ],\n"
+			+ "            \"id\": \"ontology/xml_diagram\",\n"
+			+ "            \"required\": false\n"
+			+ "        }\n"
+			+ "    }\n"
+			+ "}";
 }

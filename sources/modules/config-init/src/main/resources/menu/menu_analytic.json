@@ -76,8 +76,8 @@
 					"id": "ui-tool",
 					"title": {
 						"EN": "UI Generation Tools",
-						"ES": "Herramientas de Generación de UI",
-						"FR": "Outils de Génération d'interface Utilisateur"
+						"ES": "Herramientas de generación de UI",
+						"FR": "Outils de Génération d'UI"
 					},
 					"icon": "",
 					"url": "/controlpanel/low-code/",
@@ -99,18 +99,29 @@
 					"title": {
 						"EN": "Centralized Logs",
 						"ES": "Logs centralizados",
-						"FR": "Journaux centralisés"
+						"FR": "Registres centralisés"
 					},
 					"icon": "",
 					"url": "/controlpanel/logcentralizer/show",
 					"active" : true
 				},
 				{
+					"id": "categorization",
+					"title": {
+						"EN": "Categorization Trees Management",
+						"ES": "Gestión de Árboles de Categorización",
+						"FR": "Gestion des arbres de catégorisation "
+					},
+					"icon": "",
+					"url": "/controlpanel/categorization/list",
+					"active" : true
+				},
+				{
 					"id": "modules",
 					"title": {
-						"EN": "View modules installed",
+						"EN": "Show installed modules",
 						"ES": "Ver módulos instalados",
-						"FR": "Afficher les modules installés"
+						"FR": "Montrer les modules installés"
 					},
 					"icon": "",
 					"url": "/controlpanel/billingmodules/list",
@@ -134,7 +145,7 @@
 					"title": {
 						"EN": "JDBC Database Connections",
 						"ES": "Conexiones JDBC a Base de datos",
-						"FR": "JDBC connexions à la base de données"
+						"FR": "Connexions JDBC au base de données"
 					},
 					"icon": "",
 					"url": "/controlpanel/virtualdatasources/list",
@@ -154,9 +165,9 @@
 				{
 					"id": "load-data-entities",
 					"title": {
-						"EN": "Tool Load Data to Entities",
-						"ES": "Herramienta carga de datos a Entidades",
-						"FR": "Outil Charger des données dans des entités"
+						"EN": "Load Data Tool to Entities",
+						"ES": "Herramienta de carga de datos a Entidades",
+						"FR": "Outil de chargement des données dans des entités"
 					},
 					"icon": "",
 					"url": "/controlpanel/jsontool/tools",
@@ -165,9 +176,9 @@
 				{
 					"id": "centralized-config",
 					"title": {
-						"EN": "Centralized configurations",
-						"ES": "Configuraciones centralizadas",
-						"FR": "Configurations centralisées"
+						"EN": "Centralized Configuration",
+						"ES": "Configuración Centralizada",
+						"FR": "Configuration Centralisée"
 					},
 					"icon": "",
 					"url": "/controlpanel/configurations/list",
@@ -176,9 +187,9 @@
 				{
 					"id": "planner-rest",
 					"title": {
-						"EN": "Planner Invocation REST Services",
+						"EN": "REST Services Invocation Planner",
 						"ES": "Planificaciones de invocación de APIs REST",
-						"FR": "Services REST d’appel du planificateur"
+						"FR": "Planificacion des REST Services Invocation"
 					},
 					"icon": "",
 					"url": "/controlpanel/restplanner/list",
@@ -195,6 +206,17 @@
                     "url": "/controlpanel/emails/list",
 					"active" : true
                 },
+                {
+					"id": "mailboxes",
+                    "title": {
+                        "EN": "Mailboxes Management",
+                        "ES": "Gestión de buzones de correo",
+                        "FR": "Gestion de la messagerie"
+                    },
+                    "icon": "",
+                    "url": "/controlpanel/mailbox/list",
+					"active" : true
+                },
 				{
 					"id": "web-git",
 					"title": {
@@ -209,9 +231,9 @@
 				{
 					"id": "tags",
                     "title": {
-                        "EN": "Tag Platform elements",
+                        "EN": "Platform elements Tags",
                         "ES": "Etiquetas elementos plataforma",
-                        "FR": "Éléments de la plateforme de balises"
+                        "FR": "Tags des éléments de la plateforme"
                     },
                     "icon": "",
                     "url": "/controlpanel/tags",
@@ -245,7 +267,7 @@
 			"title": {
 				"EN": "MAIN CONCEPTS",
 				"ES": "CONCEPTOS PRINCIPALES",
-				"FR": "PRINCIPAUX CONCEPTS"
+				"FR": "CONCEPTS PRINCIPAUX"
 			},
 			"id": "main",
 			"icon": "icon-development",
@@ -257,7 +279,7 @@
 					"title": {
 						"EN": "Reusable Bundles Market",
 						"ES": "Market de Assets reutilizables",
-						"FR": "Marché des paquets réutilisables"
+						"FR": "Market des actifs réutilisables"
 					},
 					"icon": "",
 					"url": "/controlpanel/bundlerepository/list",
@@ -268,7 +290,7 @@
 					"title": {
 						"EN": "My Entities",
 						"ES": "Mis Entidades",
-						"FR": "MesEntités"
+						"FR": "Mes Entités"
 					},
 					"icon": "",
 					"url": "/controlpanel/ontologies/list",
@@ -278,7 +300,7 @@
 							"title": {
 								"EN": "View Elements Lineage",
 								"ES": "Visualizar Linaje de Elementos",
-								"FR": "Visualiser la lignée des éléments"
+								"FR": "Visualiser le lignage des éléments"
 							}
 						}
 					]
@@ -342,19 +364,19 @@
 				{
 					"id": "digital-twins",
 					"title": {
-						"EN": "My Digital Twins",
-						"ES": "Mis Digital Twins",
-						"FR": "Mes Digital Twins"
+						"EN": "My Digital Twins WoT",
+						"ES": "Mis Digital Twins WoT",
+						"FR": "Mes Digital Twins WoT"
 					},
 					"icon": "",
-					"url": "/controlpanel/digitaltwindevices/list",
+					"url": "/controlpanel/digitaltwins/list",
 					"active" : true,
 					"internalmenu": [
 						{
 							"title": {
-								"EN": "Definition",
-								"ES": "Definición",
-								"FR": "Définition"
+								"EN": "WoT Templates",
+								"ES": "Plantillas WoT",
+								"FR": "Modèles WoT"
 							}
 
 						},
@@ -386,7 +408,7 @@
 					"title": {
 						"EN": "My DataFlows",
 						"ES": "Mis DataFlows",
-						"FR": "Mes Flux de données"
+						"FR": "Mes Dataflows"
 					},
 					"icon": "",
 					"url": "/controlpanel/dataflow/list",
@@ -395,7 +417,7 @@
 				{
 					"id": "traceability",
 					"title": {
-						"EN": "Define Process Traceability",
+						"EN": "Process Traceability Definition",
 						"ES": "Definición trazabilidades de procesos",
 						"FR": "Définir la traçabilité des processus"
 					},
@@ -443,7 +465,7 @@
 					"title": {
 						"EN": "My AutoML Predictors",
 						"ES": "Mis Predictores AutoML",
-						"FR": "Mes AutoML Prédicteurs"
+						"FR": "Mes Prédicteurs AutoML"
 					},
 					"icon": "",
 					"url": "/controlpanel/predictors/list",
@@ -465,7 +487,7 @@
 					"title": {
 						"EN": "Data refiner tool",
 						"ES": "Herramienta data refiner",
-						"FR": "Outil d'affinement des données"
+						"FR": "Outil data refiner"
 					},
 					"icon": "",
 					"url": "/controlpanel/datacleanerui",
@@ -544,7 +566,7 @@
 					"title": {
 						"EN": "My Drools Rules",
 						"ES": "Mis Reglas Drools",
-						"FR": "Mes Drools Règles"
+						"FR": "Mes Règles Drools"
 					},
 					"icon": "",
 					"url": "/controlpanel/rule-domains/list",
@@ -555,7 +577,7 @@
 		{
 			"title": {
 				"EN": "VISUALIZATION",
-				"ES": "VISUALIZATION",
+				"ES": "VISUALIZACION",
 				"FR": "VISUALISATION"
 			},
 			"id": "visualization",
@@ -568,7 +590,7 @@
 					"title": {
 						"EN": "My Dashboards",
 						"ES": "Mis Dashboards",
-						"FR": "Mes Tableaux de Bord"
+						"FR": "Mes Dashboards"
 					},
 					"icon": "",
 					"url": "/controlpanel/dashboards/list",
@@ -597,7 +619,7 @@
                     "title": {
                         "EN": "My Forms",
                         "ES": "Mis Formularios",
-                        "FR": "Mes Formes"
+                        "FR": "Mes Formulaires"
                     },
                     "icon": "",
                     "url": "/controlpanel/forms/list",
@@ -630,7 +652,7 @@
 					"title": {
 						"EN": "My GIS Viewers",
 						"ES": "Mis Visores GIS",
-						"FR": "Mes Visionneuses SIG"
+						"FR": "Mes Viseurs SIG"
 					},
 					"icon": "",
 					"url": "/controlpanel/viewers/list",
@@ -641,7 +663,7 @@
 					"title": {
 						"EN": "My Maps Project ",
 						"ES": "Mis Proyectos Mapas",
-						"FR": "Mes Cartes de gestion de projet"
+						"FR": "Mes projets Cartes"
 					},
 					"icon": "",
 					"url": "/controlpanel/mapsproject/list",
@@ -666,7 +688,7 @@
 					"title": {
 						"EN": "User Keys",
 						"ES": "Tokens de Usuario",
-						"FR": "Jetons utilisateur"
+						"FR": "Clés d'utilisateur"
 					},
 					"icon": "",
 					"url": "/controlpanel/apimanager/token/list?access=MENU",
@@ -712,7 +734,7 @@
                     "title": {
                         "EN": "Bundle generation",
                         "ES": "Generación de paquetes de recursos",
-                        "FR": "Generation de colis"
+                        "FR": "Generation des paquets des ressources"
                     },
                     "icon": "",
                     "url": "/controlpanel/bundles/generate",
@@ -723,7 +745,7 @@
                     "title": {
                         "EN": "Bundle load",
                         "ES": "Carga de paquetes de recursos",
-                        "FR": "Charger des ressources"
+                        "FR": "Charge des paquets des ressources"
                     },
                     "icon": "",
                     "url": "/controlpanel/bundles/load",
@@ -734,7 +756,7 @@
 		{
 			"title": {
 				"EN": "OPEN DATA",
-				"ES": "INFORMACIÓN ABIERTA",
+				"ES": "DATOS ABIERTOS",
 				"FR": "DONNÉES OUVERTES"
 			},
 			"id": "open-data",
@@ -747,7 +769,7 @@
 					"title": {
 						"EN": "Go to Open Data Portal",
 						"ES": "Ir a Portal de Datos Abiertos",
-						"FR": "Accédez au portail de données ouvertes"
+						"FR": "Accéder au portail des données ouvertes"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/access",
@@ -768,8 +790,8 @@
 					"id": "open-data-resources",
 					"title": {
 						"EN": "Open Data Resources",
-						"ES": "Open Data Recursos",
-						"FR": "Open Data Ressources"
+						"ES": "Recursos Open Data",
+						"FR": "Ressources Open Data"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/resources/list",
@@ -779,8 +801,8 @@
 					"id": "open-data-organizations",
 					"title": {
 						"EN": "Open Data Organizations",
-						"ES": "Open Data Organizaciones",
-						"FR": "Open Data organisations"
+						"ES": "Organizaciones Open Data",
+						"FR": "Organisations Open Data"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/organizations/list",

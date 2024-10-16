@@ -1,0 +1,852 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:dt="http://www.thymeleaf.org/dandelion/datatables"
+	th:with="lang=${#locale.language}" th:lang="${lang}">
+
+<head>
+	<meta name="_csrf" th:content="${_csrf.token}" />
+	<meta name="_csrf_header" th:content="${_csrf.headerName}" />
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+	<meta http-equiv="Content-Language" th:content="${lang}" />
+	<title>&#65279;</title>
+	<meta name="description" content="Gadget list template" />
+	<meta name="keywords" content="sofia2,smart,cities,platform,Indra" />
+	<meta name="author" content="Indra Sistemas, S.A." />
+
+	<!-- STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}" />
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}" />
+	<!-- THEME -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+
+	<!-- PLUGINS STYLE SHEETS -->
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}" />
+
+	<!-- PLUGINS STYLE SHEETS: BOOSTRAP-SELECT AND BOOSTRAP-TIMEPICKER  -->
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css}" />
+	<link rel="stylesheet"
+		th:href="@{/static/vendor/jstree/dist/themes/default/style.min.css}" />
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.css}" />
+	<link rel="stylesheet" type="text/css" media="all"
+		th:href="@{/static/vendor/bootstrap-markdown/bootstrap-markdown.min.css}" />
+	<style type="text/css">
+	.jstree-default .jstree-search {
+		color: #286090 !important;
+	}
+	.item-count {
+    background-color: #1168A6;
+    color: white;
+    border-radius: 50%; 
+    padding: 0.4em;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.6em; 
+    font-weight: bold;
+    text-align: center;
+    width: 3em; 
+    height: 3em; 
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); 
+    border: 2px solid #1168A6; 
+}
+
+
+#DocumentJsTree .jstree-icon {
+   padding-top: 6px;
+   align-items: center;
+   justify-content: center;
+}
+	</style>
+</head>
+
+<!-- page-sidebar-closed to start page with collapsed menu -->
+
+<body class="page-header-fixed  page-content-white page-sidebar-closed">
+
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+
+		<!-- BEGIN HEADER INCLUDE -->
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
+		<!-- END HEADER -->
+
+		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
+		<div class="clearfix"></div>
+
+		<!-- BEGIN SIDEBAR -->
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
+		<!-- END SIDEBAR -->
+
+		<!-- BEGIN CONTENT -->
+		<div class="page-content-wrapper">
+
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+				<!-- SEARCH FORM -->
+				
+
+				<!-- BEGIN PAGE HEADER-->
+
+				<!-- BEGIN PAGE BAR AND BREADCRUM -->
+				<div class="page-bar margin-bottom-20">
+					<ul class="page-breadcrumb">
+						<!--<li><a th:href="@{/}">Home</a><i class="fa fa-angle-right"></i></li>-->
+						<li><a th:href="@{/documentation/my-documents}"><spanth:text="#{documentation.myList.title}">My documents</span></a><i class="fa fa-angle-right"></i></li>
+
+						<li><a th:if="${documentConfig.projectId} == null" ><span th:text="#{documentation.generate.title}">Created	documentation </span></a></li>
+						<li><a th:if="${documentConfig.projectId} != null" ><span th:text="#{documentation.update.title}">Updated documentation </span></a></li>
+					</ul>
+				</div>
+				<!-- END PAGE BAR -->
+
+				<!-- BEGIN PAGE TITLE-->
+				<h1 class="page-title hide ">
+					<span th:text="#{name.app}"> onesait platform Control Panel</span>
+				</h1>
+				<!-- END PAGE TITLE-->
+				
+				<!-- END PAGE TITLE-->
+
+
+				<div id="header">
+					<div class="row pageCreateHeader">
+						
+						<div class="col-md-6 col-sm-6 col-xs-12">
+							
+
+							<div class="margin-top-4"></div>
+							<span th:if="${documentConfig.projectId} == null" th:text="#{documentation.create.title} "> New Documentation</span>
+								<span th:if="${documentConfig.projectId} != null" th:text="${documentConfig.identification}"> UpdateDocumentIdenti</span>
+							<div class="tools hide">
+								<a href="" class="collapse" data-original-title="" title=""></a>
+								<a href="" class="fullscreen" data-original-title="" title=""></a>
+							</div>
+						</div>
+						<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="pull-right">
+								<!-- CANCEL  -->
+								<button th:if="${appId==null}" th:attr="onclick='javascript:navigateUrlBack();'" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}" value="cancel"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+								<button th:if="${appId!=null}" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/show/} + ${appId} + '\');'" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}" value="cancel"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+								
+								<!-- RESET -->			
+								<button th:if="${documentConfig.projectId} == null" id="reset_document" type="button" class="btn btn-outline-search" name="reset_document" th:value="#{gen.resetBtn}"><span th:text="#{gen.resetBtn}"> Reset</span></button>
+								<button th:if="${documentConfig.projectId} != null" id="reset_document" type="button" class="btn btn-outline-search" name="reset_document" th:value="#{gen.resetBtn}" disabled="true"><span th:text="#{gen.resetBtn}"> Reset</span></button>
+
+								<!-- CREATE / UPDATE-->
+							
+								<button th:if="${documentConfig.projectId} == null" type="button" id="generate-button" th:attr="onclick='generateConfirmation();'" th:text="#{documentation.tabs.create}" value="Search" class="btn btn-primary" disabled>create</button>
+								<button th:if="${documentConfig.projectId} != null" type="button" id="generate-button" th:attr="onclick='updateDocument();'" th:text="#{documentation.tabs.savechanges}" value="Search" class="btn btn-primary" disabled>save changes</button>
+							
+						</div>
+					</div>
+				</div>
+
+				<!-- MAIN ROW -->
+				<div class="mainPanel">
+					<div id="pulsepanel" style="position: absolute;top: 50%;left: 50%;transform: translate(-50%, -50%); z-index: 3;">
+						<div class="hide" id="pulse">
+							<div class="pulsating-circle"></div>
+						</div>
+					</div>
+					<div class="row main">
+						<div class="col-md-4 col-sm-4 col-xs-4 panelHeader">
+							<div>
+								<span th:text="#{documentacion.tabs.selectResources}">Selection of
+									resources</span>
+								<div class="pull-right">
+									<!-- UNCHECK  -->
+									<!--  <button th:attr="onclick='$(\'#DocumentJsTree\').jstree().uncheck_all(true);'" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" value="cancel"><span th:text="#{versioning.uncheck.all}"> Uncheck all </span>
+	                                    </button> -->
+
+									<!-- CHECK-->
+									<button th:attr="onclick='checkAll()'" id="btn-check	"
+										type="button" class="btn btn-circle btn-outline btn-primary">
+										<span th:text="#{versioning.check.all}"> Check </span>
+									</button>
+									<!-- EXPAND/COLLAPSE -->
+									<button th:attr="onclick='expandAll()'" id="btn-check	"
+										type="button" class="btn btn-circle btn-outline btn-primary">
+										<span th:text="#{versioning.expand.all}"> Expand </span>
+									</button>
+								</div>
+							</div>
+
+						</div>
+
+					</div>
+					<div class="row main">
+						<div class="col-md-4 col-sm-4 col-xs-4">
+							<div class="input-icon">
+								<i class="icon-search font-grey-mint"></i> <input
+									id="querySearchResource"
+									th:placeholder="#{tag.resource.search.placeholder}"
+									name="querySearchResource" class="form-control" type="text"
+									maxlength="50" value="" />
+							</div>
+						</div>
+					</div>
+					
+					<div class="row main">
+						<div class="col-md-4 col-sm-4 col-xs-4">
+							<div id="DocumentJsTree"></div>
+						</div>
+							<form role="form" id="form-document" th:object="${documentConfig}" method="post" class="form">
+							<!-- FORM ACTIONS FOR INSERT-->
+							<input th:if="${documentConfig.projectId} == null" type="hidden" name="action" th:value="@{/documentation/saveDocument}" />
+							<!-- FORM ACTIONS FOR UPDATE -->
+							<input th:if="${documentConfig.projectId} != null" type="hidden" name="action" th:value="@{/documentation/update}" /> 
+							<input th:if="${documentConfig.projectId} != null" type="hidden" name="_method" value="PUT" />
+							<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+							<div class="col-md-8 col-sm-8 col-xs-8">
+								<div class="form-group">
+									<div>
+										<label class="mt-checkbox popovers font-sm"
+											data-trigger="hover" data-placement="top"
+											data-container="body" 
+											th:attr="data-content=#{documentation.info.content},data-title=#{documentation.info.title}"><i
+											class="la la-lightbulb-o font-md" ></i>
+											<div class="inline font-xs"
+												th:text="#{documentation.myList.associateApp}">App?</div> <input
+											id="checkbox-application" class="form-control no-remove"  th:field="*{isApplicationChecked}"
+											type="checkbox"/> <span></span> </label>
+									</div>
+								</div>
+							</div>
+							<div>
+								<div class="col-md-5 col-sm-4 col-xs-12 form-group">
+									<label th:text="#{gen.identification}">Identification </label><span class="required"> *</span> <input
+										id="identificationDocument" type="text" 
+										class="form-control "  th:field="*{identification}"
+										th:placeholder="#{gen.identification}" required/> <span
+										id="identificationDocument-error" class="help-block help-block-error">This field is required, enter at least 5 letters</span>
+								</div>
+								<div id="applicationContainer" class="col-md-3 col-sm-4 col-xs-12 form-group hide">
+								    <label th:text="#{documentation.myList.aplication}">Application</label><span class="required"> *</span>
+								    <select id="applicationDocument" class="selectpicker form-control"  th:field="*{projectId}" data-live-search="true" disabled>
+								         <option th:each="app :${applications}" th:value="${app.id}" th:text="${app.identification}"></option>
+    								</select>
+    								<input type="hidden"  th:field="*{projectId}" />
+								</div>
+								<div class="col-md-5 col-sm-6 col-xs-12 form-group">
+									<label th:text="#{documentation.myList.docuTitle}">Title </label><span
+										class="required"> *</span> <input id="titleDocument"
+										type="text" name="title"  th:field="*{title}"
+										class="form-control "th:placeholder="#{documentation.myList.docuTitle}" /> <span
+										id="titleDocument-error" class="help-block help-block-error">This field is required, enter at least 5 letters</span>
+								</div>
+								<div class="col-md-3 col-sm-4 col-xs-12 form-group">
+									<label th:text="#{documentation.myList.date}">Date</label>
+									<input id="dateDocument" name="dateDocument" type="text" maxlength="50"  th:field="*{dateDocument}" class="form-control datetime"/>
+								   
+								</div>
+							</div>
+							<div class="col-md-8 col-sm-6 no-padding-both">
+								<div class="col-md-12 col-sm-4 col-xs-12" id="project-name-input">
+									<div class="form-group">
+										<label th:text="#{documentation.myList.docuSubTitle}">SubTitle</label>
+											<input id="subTitle" type="text"  th:field="*{subtitle}"
+											name="title" maxlength="60" class="form-control "
+											th:placeholder="#{documentation.myList.docuSubTitle}"
+											th:required="true" /> 
+									</div>
+								</div>
+								<div class="col-md-12 col-sm-4 col-xs-12" id="project-name-input">
+									<div class="form-group">
+										<label th:text="#{documentation.myList.shortDescrip}">ShortDesc</label>
+										<spanclass="required"> *</span> 
+										<input id="shortDesc" type="text" name="shortDesc"  th:field="*{shortDescription}"
+											maxlength="200" th:required="true" class="form-control "
+											th:placeholder="#{documentation.myList.shortDescrip}" />
+											<span id="shortDesc-error"
+											class="help-block help-block-error">This field is required, enter at least 5 letters.</span>
+									</div>
+									 
+								</div>
+							
+								<div class="col-md-12 col-sm-8 col-xs-8">
+								<div class="form-group">
+									<label th:text="#{documentation.myList.intro}"></label>
+									<textarea
+										th:placeholder="#{documentation.myList.intro}"  th:field="*{introduction}"
+										class="element textarea small form-control" id="introduction"
+										data-provide="markdown" data-iconlibrary="fa" rows="15"></textarea>
+								</div>	
+							</div>
+						
+							<input id="inclusions" type="hidden" name="inclusions"
+								class="form-control " value="{}" /> <input id="associateApp"
+								type="hidden" name="associateApp" value="true" />
+						</form>
+					</div>
+					<!-- END PORTLET BASIC LIGHT -->
+				</div>
+			</div>
+				<!-- END MAIN ROW -->
+			</div>
+			<!-- END CONTENT BODY -->
+		</div>
+		<!-- END CONTENT page-content-wrapper -->
+	</div>
+	<!-- END MAIN PAGE WRAPPER -->
+</div>
+	<!-- FOOTER-INCLUDE -->
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
+
+	<!-- CORE CONTROLLERS -->
+	<script th:src="@{/static/js/app.js}"></script>
+	<script th:src="@{/static/js/layout.js}"></script>
+
+	<!-- PLUGINS -->
+	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
+	<script th:src="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker.min.js}"></script>
+	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
+	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
+	<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}"></script>
+	<!-- JSTREE -->
+	<script th:src="@{/static/vendor/jstree/dist/jstree.min.js}"></script>
+	<!-- MARKDOWN -->
+	<script th:src="@{/static/vendor/bootstrap-markdown/markdown.js}" type="text/javascript"></script>
+	<script th:src="@{/static/vendor/bootstrap-markdown/bootstrap-markdown.js}" type="text/javascript"></script>
+
+	<!-- MARKDOWN LOADING DEFAULT LANG MESSAGES IF NEEDED -->
+	<script th:if="${lang} == 'es'" th:src="@{/static/vendor/bootstrap-markdown/locale/bootstrap-markdown.es.js}" type="text/javascript"></script>
+
+	<!-- INPUTMASK -->
+	<script th:src="@{/static/vendor/jquery-inputmask/dist/min/jquery.inputmask.bundle.min.js}"></script>
+
+	<script th:inline="javascript">
+		var documentConfig = [[${documentConfig}]];
+		var reader = new FileReader();
+	
+	// REDIRECT
+	function navigateUrl(url){  window.location.href = url;	}
+	
+	function navigateUrlBack(){ 
+		if(documentConfig.projectId == null) {
+			location.href = '../documentation/my-documents';	
+		} else{
+			 location.href = '/controlpanel/documentation/my-documents';
+		}}
+	// DATATABLES LANGUAJE FROM PROPERTIES.
+	datatable_lang = [[#{ datatables_lang }]];
+	var languageJson = JSON.parse(datatable_lang);
+	if (languageJson) {
+		$.extend(true, $.fn.dataTable.defaults, { language: languageJson });
+	}
+
+	</script>
+
+	<script type="text/javascript" th:inline="javascript">
+		var documentationURL = /*[[@{/documentation}]]*/;
+		var projectURL = /*[[@{/projects}]]*/;
+		var apps = /*[[${modeType}]]*/ 'defaultanyvalue';
+		const appId = /*[[${appId}]]*/
+		const csrf_value = $("meta[name='_csrf']").attr("content");
+		const csrf_header = $("meta[name='_csrf_header']").attr("content");
+		$("#identificationDocument").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+		//<![CDATA[
+		function navigateUrl(url) { window.location.href = url; }
+		function navigateUrlBlank(url) { window.open(url, '_blank'); };
+	
+		var checkAll = () =>{
+			if ($('#DocumentJsTree a.jstree-checked').length > 0){
+				$('#DocumentJsTree').jstree().uncheck_all(true);
+			} else {
+				$('#DocumentJsTree').jstree().check_all(true);
+			}
+		}
+		
+		var expandAll = () => {
+			if($('#DocumentJsTree li.jstree-open').length > 0){
+				$("#DocumentJsTree").jstree("close_all");
+			} else {
+				$("#DocumentJsTree").jstree("open_all");
+			}
+		}
+		
+		currentFormat = (currentLanguage == 'es') ? 'dd/mm/yyyy' : 'mm/dd/yyyy';	
+		var dd = $("#dateDocument").datepicker({dateFormat: currentFormat, showButtonPanel: true,  orientation: "bottom auto", todayHighlight: true, todayBtn: "linked", clearBtn: true, language: currentLanguage});
+
+		dd.on('changeDate', function(e){				
+			selectedDate = dd.data('datepicker').getFormattedDate(currentFormat);			
+			 validateForm();
+		});
+		
+		function updateTree(data) {
+		    data.sort((a, b) => a.identification.localeCompare(b.identification));
+		    var json = [];
+		    data.forEach(item => {
+		        var itemCount = item.keyValues.length;
+		        json.push({
+		            "id": `${item.identification}-class`,
+		            "parent": "#",
+		            "text": `<span class="item-count">${itemCount}</span> ${capitalizeFirstLetter(item.identification)}`
+		        });
+		        item.keyValues.sort((a, b) => a.identification.localeCompare(b.identification));
+		        item.keyValues.forEach(kv => {
+		            json.push({
+		                "id": kv.id,
+		                "identification": kv.identification,
+		                "parent": `${item.identification}-class`,
+		                "text": kv.identification,
+		                "icon": "flaticon-interface-5",
+		                "state": { "checked": false }
+		            });
+		        });
+		    });
+		    refreshTree(json);
+		}
+
+		// MAIN WHEN READY
+		$(document).ready(function () {
+		
+			$('#reset_document').on('click',function(){
+				 navigateUrl('/controlpanel/documentation/getInformationDocument');
+	
+			});
+			
+			$('input, textarea, select').on('input change', () => {
+	        	validateForm();
+	   		
+	   		});
+   		
+			$('#applicationDocument').change(function() {
+				$('#pulse').attr('class', 'col-md-12');
+		        var selectedValue = $(this).val();	
+		        $.ajax({
+		            url: documentationURL + '/generate/document/' + selectedValue, 
+		            type: 'POST',
+		            headers: {
+						[csrf_header]: csrf_value
+					},
+		            success: function(data) { 
+		                updateTree(data);
+		               $('#pulse').attr('class', 'col-md-12 hide');
+		            },
+		            error: function(xhr, status, error) {
+		                console.error('Error en la solicitud:', status, error);
+		            }
+		        });
+		        
+		    });
+			
+			$('#querySearchResource').off().on('keyup', function(e){
+				//$('#DocumentJsTree').jstree('search',$('#querySearchResource').val())
+				if (e.keyCode === 13) {
+					filterSearch();
+				}
+				
+			});
+		
+			generateJson();
+			
+			$('input').on('keyup', function(e){
+				if($(this).attr('id') == 'project-name'){
+					if ($('#project-name').val().length>=5){
+						$('#project-name').closest('.form-group').removeClass('has-error');
+						$('#identification-error').addClass('hide');
+					}else{
+						$('#project-name').closest('.form-group').addClass('has-error');
+						$('#identification-error').removeClass('hide');
+					}
+				}
+				
+				if($(this).attr('id') == 'identificationDocument'){
+					if ($('#identificationDocument').val().length>=5){
+						$('#identificationDocument').closest('.form-group').removeClass('has-error');
+						$('#identificationDocument-error').addClass('hide');
+					}else{
+						$('#identificationDocument').closest('.form-group').addClass('has-error');
+						$('#identificationDocument-error').removeClass('hide');
+					}
+				}
+					
+				if($(this).attr('id') == 'applicationDocument'){
+					if ($('#applicationDocument').val().length>=5){
+						$('#applicationDocument').closest('.form-group').removeClass('has-error');
+						$('#applicationDocument-error').addClass('hide');
+							
+					}else{
+						$('#applicationDocument').closest('.form-group').addClass('has-error');
+						$('#applicationDocument-error').removeClass('hide');
+					}
+				}	
+				
+				if($(this).attr('id') == 'titleDocument'){
+					if ($('#titleDocument').val().length>=5){
+						$('#titleDocument').closest('.form-group').removeClass('has-error');
+						$('#titleDocument-error').addClass('hide');					
+					}else{
+						$('#titleDocument').closest('.form-group').addClass('has-error');
+							$('#titleDocument-error').removeClass('hide');
+					}
+				}	
+				
+				if($(this).attr('id') == 'shortDesc'){
+					if ($('#shortDesc').val().length>=5){
+						$('#shortDesc').closest('.form-group').removeClass('has-error');
+						$('#shortDesc-error').addClass('hide');
+					}else{
+						$('#shortDesc').closest('.form-group').addClass('has-error');
+						$('#shortDesc-error').removeClass('hide');
+					}
+				}
+				
+			});
+			
+			validateForm();
+			
+			if (documentConfig.projectId == null && appId!=null && appId!=""){
+				disableAppCheck();
+			}
+		});
+		
+		function disableAppCheck(){
+			$('#checkbox-application').prop( "checked", true );
+			$('#checkbox-application').trigger('change');
+			$('#checkbox-application').prop("disabled", true);
+		}
+		
+
+		if(documentConfig.projectId != null) {
+			
+			if(documentConfig.isApplicationChecked == true){
+				$('#applicationContainer').removeClass('hide');	
+			}
+			$('#checkbox-application').prop('disabled', true);
+			$('#identificationDocument').prop('disabled', true);
+		}
+
+		$('#checkbox-application').off().on('change', function(){
+				
+	    	let checked = $('#checkbox-application').is(':checked');
+	    	
+	    	if(checked){
+				 $('#applicationContainer').removeClass('hide');
+	    		var projectId = $('#applicationDocument').val();
+	    		$('#associateApp').val('true');
+	    		$('.btn-group.bootstrap-select.disabled select').prop('disabled', false);
+	    		$('.btn.dropdown-toggle.disabled').removeClass('disabled');
+	    		$('#titleDocument').prop('required',false);
+	    		$('#dateDocument').prop('required',false);
+	    		$('#pulse').attr('class', 'col-md-12');
+	    	
+	    		var selectedValue = $('#applicationDocument').val();
+	    		if(selectedValue == ""){
+					selectedValue = "ALL";
+				}
+	    		
+	    		$.ajax({
+	           		url: documentationURL +'/generate/document/' + selectedValue, 
+	            	type: 'POST',
+	            	headers: {
+						[csrf_header]: csrf_value
+					},
+	           		success: function(data) { 
+	                	updateTree(data);
+	               		$('#pulse').attr('class', 'col-md-12 hide');
+	           
+	           		},
+	            	error: function(xhr, status, error) {
+	                	console.error('Error en la solicitud:', status, error);
+	            	}
+	        	});
+	    	} else {
+	    		$('#applicationContainer').addClass('hide');
+	    		$('#associateApp').val('false');
+	    		$('.btn.dropdown-toggle').addClass('disabled');
+	    		$('.btn-group.bootstrap-select.disabled select').prop('disabled', true);
+	    		$('#titleDocument').prop('required',true);
+	    		$('#dateDocument').prop('required',true);
+	    		var firstValue = $('#applicationDocument option:eq(0)').val();
+    			$('#applicationDocument').val(firstValue);
+    			$('#applicationDocument').selectpicker('refresh');
+    			$('#pulse').attr('class', 'col-md-12');
+    			
+    			selectedValue = 'ALL';
+    			$.ajax({
+		            url: documentationURL + '/generate/document/' + selectedValue, 
+		            type: 'POST',
+		            headers: {
+						[csrf_header]: csrf_value
+					},
+		            success: function(data) { 
+		                 updateTree(data);
+		             	 $('#pulse').attr('class', 'col-md-12 hide');
+		             	 
+		            },
+		            error: function(xhr, status, error) {
+		                console.error('Error en la solicitud:', status, error);
+		            }
+	        	});
+	    	}
+	    });
+		
+		var filterSearch = () => {
+		    let searchString = $('#querySearchResource').val().trim();
+		
+		    if (searchString !== '') {
+		        // Realizar la búsqueda en el árbol JSTree
+		        $('#DocumentJsTree').jstree('search', searchString);
+		    } else {
+		        // Si no hay término de búsqueda, limpiar la búsqueda y mostrar todos los elementos
+		        $('#DocumentJsTree').jstree('clear_search');
+		    }
+		};
+
+		var refreshTree = (data) =>{
+			$('#DocumentJsTree').jstree(true).settings.core.data = data;
+			$("#DocumentJsTree").jstree("close_all");
+			$('#DocumentJsTree').jstree().uncheck_all(true);
+			$('#DocumentJsTree').jstree(true).refresh();		
+		}
+		
+		var validateForm = () => {
+		    const isApplicationChecked = $('#checkbox-application').is(':checked');
+		    const hasError = (
+		        $('#identificationDocument').val().length <= 4 ||
+		        $('#titleDocument').val().length <= 4 ||
+		        $('#shortDesc').val().length <= 4
+		    );
+		
+		    const isValid = !hasError && (
+		        !isApplicationChecked || ($('#applicationDocument').val().length > 4));
+		
+		    $("#generate-button").prop("disabled", !isValid);
+		    
+		    return isValid;
+		};
+	    
+	    function capitalizeFirstLetter(string) {
+			return string.charAt(0).toUpperCase() + string.slice(1);
+		}
+		
+		var classes = [[${modulesDocu}]];
+		classes.sort((a, b) => a.identification.localeCompare(b.identification));
+		var json = [];
+		var generateJson = () =>{
+			classes.forEach(item => {
+			    var itemCount = item.keyValues.length;
+			    json.push({
+			        "id": `${item.identification}-class`,
+			        "parent": "#",
+			       "text": `<span class="item-count">${itemCount}</span> ${capitalizeFirstLetter(item.identification)}`
+			    });
+				item.keyValues.sort((a, b) => a.identification.localeCompare(b.identification));
+			    item.keyValues.forEach(kv => {
+			        json.push({
+			            "id": kv.id,
+			            "identification": kv.identification,
+			            "parent": `${item.identification}-class`,
+			            "text": kv.identification,
+			            "icon": "flaticon-interface-5",
+			            "state": { "checked": false }
+				});
+			});
+		});
+			
+		$('#DocumentJsTree').jstree({
+			    "checkbox": {
+			        "keep_selected_style": true,
+			        "tie_selection": false
+			    },
+			    'core': {
+			        'data': json
+			    },
+			    "search": {
+			        "case_insensitive": true
+			    },
+			    "plugins": [
+			         "changed", "checkbox", "search"
+			    ]
+			}).on('loaded.jstree', function() {		
+	    		checkMatchingItems();
+	   		});
+		};
+
+		const checkMatchingItems = () => {
+		    if (documentConfig.projectId != null) {
+				for (let i = 0; i < documentConfig.dataSelectedTotalTree.length; i++) {
+		    		const selectedItem = documentConfig.dataSelectedTotalTree[i];
+	
+		    		for (let j = 0; j < documentConfig.totalTree.length; j++) {
+		        		const totalItem = documentConfig.totalTree[j];
+		        		if (totalItem.identification === selectedItem.identification) {
+		         
+		            		for (let k = 0; k < selectedItem.keyValues.length; k++) {
+		                		const selectedValue = selectedItem.keyValues[k];
+		                		for (let m = 0; m < totalItem.keyValues.length; m++) {
+		                    		const totalValue = totalItem.keyValues[m];
+		                    		if (selectedValue.id === totalValue.id) {
+		                        		$('#DocumentJsTree').jstree('check_node', selectedValue.id);
+		                    		}
+		                		}
+		            		}
+		               	break;
+		        		}
+		    		}
+				}
+			}
+		}
+		
+		var checkedSelect = {};
+		var setCheckedDocument = () => {
+			var rootElements = $('#DocumentJsTree').jstree(true).get_node('#').children;
+
+			rootElements.forEach(function(nodeId) {
+				let currentClassName = nodeId.substring(0, nodeId.indexOf('-class'));
+				var ids = $('#DocumentJsTree').jstree(true).get_checked(true)
+					.filter(node => $('#DocumentJsTree').jstree(true).get_node(nodeId).children.includes(node.id))
+	            	.map(node => node.id);
+             	checkedSelect[currentClassName] = ids; 
+            
+			});
+
+		};
+		
+		function generateConfirmation() {
+			var id =  /*[[${idproject}]]*/
+			showConfirmGenerate(id);
+		}
+		
+		function showConfirmGenerate(id) {
+			setCheckedDocument()
+		    var isApplicationChecked = document.getElementById('checkbox-application').checked;
+		    var data = {
+		        "identification": document.getElementById('identificationDocument').value,
+		        "title": document.getElementById('titleDocument').value,
+		        "dateDocument": document.getElementById('dateDocument').value,
+		        "shortDescription": document.getElementById('shortDesc').value,
+		        "Subtitle": document.getElementById('subTitle').value,
+		        "introduction": document.getElementById('introduction').value,
+		        "documentationData": JSON.stringify(checkedSelect),
+		        "isApplicationChecked": isApplicationChecked,
+		         "projectId": id
+		    };
+		
+		    if (isApplicationChecked) {
+		        data.projectId = document.getElementById('applicationDocument').value;
+		    }
+		    
+		    if(validateForm()){
+				$('#pulse').attr('class', 'col-md-12 ');
+		    	$('#generate-button').prop('disabled', true);
+					$.ajax({
+						url: documentationURL + `/saveDocument`,
+						headers: {
+							[csrf_header]: csrf_value
+						},
+						async: true,
+						type: 'POST',
+						data: data,
+						dataType: "json",
+						success: function (result) {
+							toastr.success(/*[[#{documentation.tabs.saveSuccess}]]*/);
+							
+							 $('#pulse').attr('class', 'col-md-12 hide');
+							 
+							 if (appId!=null && appId!=""){
+								 navigateUrl(projectURL + '/show/' + appId);
+							 } else {
+							 	navigateUrl(documentationURL + '/my-documents');
+							 }
+						},
+						error: function (response) {
+							if(response.responseText == "identification already exists"){
+								toastr.error(/*[[#{documentation.version.error.ident}]]*/);
+							} else {
+								toastr.error(/*[[#{documentation.version.error}]]*/);
+							}	
+							$('#pulse').attr('class', 'col-md-12 hide');
+						}
+					});		
+			} else {
+				toastr.info(messagesForms.operations.genOpError,`${allFieldsError}`);
+			}
+		}
+	
+		function updateDocument() {
+			var entityId =  /*[[${entityId}]]*/
+			updateConfirmGenerate(entityId);
+		}
+		
+		function updateConfirmGenerate(entityId) {
+			setCheckedDocument()
+		    var isApplicationChecked = document.getElementById('checkbox-application').checked;
+		    var data = {
+		        "identification": document.getElementById('identificationDocument').value,
+		        "title": document.getElementById('titleDocument').value,
+		        "dateDocument": document.getElementById('dateDocument').value,
+		        "shortDescription": document.getElementById('shortDesc').value,
+		        "Subtitle": document.getElementById('subTitle').value,
+		        "introduction": document.getElementById('introduction').value,
+		        "documentationData": JSON.stringify(checkedSelect),
+		        "isApplicationChecked": isApplicationChecked,
+		        "projectId": documentConfig.projectId,
+		        "createdAt": documentConfig.createdAt,
+		        "entityId": entityId
+		    };
+		
+		    if (isApplicationChecked) {
+		        data.projectId = document.getElementById('applicationDocument').value;
+		    }
+			    
+		    if(validateForm()){
+				$('#pulse').attr('class', 'col-md-12 ');
+		    	$('#generate-button').prop('disabled', true);
+					$.ajax({
+						url: documentationURL + `/updateDocument`,
+						headers: {
+							[csrf_header]: csrf_value
+						},
+						async: true,
+						type: 'POST',
+						data: data,
+						dataType: "json",
+						success: function (result) {
+							toastr.success(/*[[#{documentation.tabs.saveSuccess}]]*/);
+								
+							 $('#pulse').attr('class', 'col-md-12 hide');
+							 
+							 if (appId!=null && appId!=""){
+							 	navigateUrl(projectURL + '/show/' + appId);
+							 } else {
+								navigateUrl(documentationURL + '/my-documents');
+							 }
+						},
+						error: function () {
+							toastr.error(/*[[#{documentation.tabs.saveError}]]*/);
+						}
+					});		
+				} else {
+					toastr.info(messagesForms.operations.genOpError,`${allFieldsError}`);
+				}
+			}
+	//]]>
+	</script>
+
+</body>
+
+</html>

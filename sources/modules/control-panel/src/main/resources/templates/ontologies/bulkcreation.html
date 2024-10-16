@@ -24,7 +24,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 		<meta name="viewport" 	content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 		<meta http-equiv="Content-Language" th:content="${lang}" />		
-		<title th:text="#{name.app}" />	
+		<title>&#65279;</title>	
 		
 		<!-- STYLE SHEETS -->
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}"/>
@@ -193,7 +193,7 @@
 							<!-- USER SELECTION -->
 								<div class="form-group">
 									<label class="control-label" th:text="#{ontology.user}">User</label>
-									<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
+									<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
 									<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" data-size="10">
 										<option value="" th:text="#{ontology.userselect}"> Select User...</option>
 										<option th:each="user :${users}" th:value="${user.userId}" th:if="${user.active}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>
@@ -291,6 +291,7 @@
 		var entityName = [[#{gen.entity.name}]];
 		var failedToCreate = [[#{gen.op.failed.create}]];
 		var noSelected = [[#{ontology.warning.select}]];
+		var validateNameOntology =  [[#{ontology.name.error}]];
 		var noDatasource = [[#{ontology.warning.datasource}]];
 		var noSchema = [[#{ontology.warning.schema}]];
 		var dataTables;
@@ -678,6 +679,7 @@
 		function generateJson(){
 		
 			var entitiesInfo = [];
+			var validationName = false;
 			$('#contenedor-tabla input:checked').each(function() {
 				var id = $(this).attr('id');
 				if (id != "SelectAllCheckbox"){
@@ -690,6 +692,13 @@
 					entitiesInfo.push(jsonData);
 				}
 		   });
+		   	entitiesInfo.forEach(function(entity) {
+    			var identification = entity.identification;
+    			if (/^(audit_|log_|[0-9]|\d)/i.test(identification)) {
+        			validationName = true;
+    			}
+			});
+			if (!validationName) {
             $("#ontolgiesObject").val(JSON.stringify(entitiesInfo));
             $("#datasourceId").val($("#datasources").val());
             $("#authorizationsObject").val(JSON.stringify(authorizationsArr));
@@ -723,7 +732,10 @@
 					}
 				})
             }
+		}else{
+			toastr.error(validateNameOntology);
 		}
+	}
 		
 		function generateSchema(collection){
 			var csrf_header = $("meta[name='_csrf_header']").attr("content");

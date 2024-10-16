@@ -14,212 +14,181 @@
     limitations under the License.
 
 -->
-<div class="container">
-	<h5>Indicadores generales</h5>
-
+<div class="summary-container">
+	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-
-		<div class="main-data">
-
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${flows.flowCount}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newFlows}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${flows.flowCount}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-check-circle font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${flows.newActiveFlows}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newActive}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newFlows}"></span>
 				</div>
 			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-times-circle font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${flows.newInactiveFlows}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newInactive}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-check-circle font-hg" style="font-size:25px"></i>
 					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${flows.newActiveFlows}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newActive}"></span>
+				</div>
+			</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-times-circle font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${flows.newInactiveFlows}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newInactive}"></span>
 				</div>
 			</div>
 		</div>
 	</div>
+	
 	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${flows.count}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${flows.count}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
+				</div>
 			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${flows.newFlows}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${flows.newFlows}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-check-circle font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${flows.activeFlows}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.actives}"></span>
-							</div>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.news}"></span>
+				</div>
+			</div>			
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-check-circle font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${flows.activeFlows}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-times-circle font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${flows.stoppedFlows}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.inactives}"></span>
-							</div>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.actives}"></span>
+				</div>
+			</div>				
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-times-circle font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${flows.stoppedFlows}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-
-		</div>
-
-
-		<div class="boxes-data">
-
-			<div class="panel panel-default ">
-				<div th:text='#{documentation.tabs.flows.numberUser}' class="panel-heading">
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.inactives}"></span>
 				</div>
-				<div th:text="#{documentation.tabs.noEntries}" th:if="${ #lists.isEmpty(flows.flowsUser)}"
-					class="boxes-no-data"></div>
+			</div>				
+
+		</div>
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.flows.numberUser}" class="panel-heading-small"></div>
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${#lists.isEmpty(flows.flowsUser)}"	class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(flows.flowsUser)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${flows.flowsUser}" class="boxes-table-tr">
+						<tbody th:each="p : ${flows.flowsUser}">
+							<tr class="boxes-table-tr">
 								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
-
 			</div>
 		</div>
-
 	</div>
+	
+	<h5 th:text="#{documentation.tabs.flows}">Flujos</h5>
+	
 	<div>
-		<h5 th:text='#{documentation.tabs.flows}'>Flujos</h5>
-
-		<div class='each-main' th:id="'each-main-flows-' + ${flow.id}" th:each="flow :  ${flows.flowDomainItemInfo}">
-			<h6 th:text='${flow.identification}'></h6>
-			<div>
-				<div class='each-general-data'>
+		<div class="row each-main" th:id="'each-main-flows-' + ${flow.id}" th:each="flow :  ${flows.flowDomainItemInfo}">
+			<h5 th:text="${flow.identification}"></h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<div class="each-general-data">
 					<h6 th:text='#{documentation.tabs.generalData}'></h6>
 					<div>
-						<form>
-							<div class="each-general-inputs">
+						<div class="row main">
+							<div class="col-md-6 col-sm-12 col-xs-12" >
 								<div>
-									<label th:text='#{documentation.tabs.owner}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${flow.owner}">
-
-									</div>
-								</div>
-
-								<div>
-									<label th:text='#{documentation.tabs.initDate}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${flow.createAt}">
-
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.modification}"></label>
-									<div>
-										<input type="text" readonly th:value="${flow.updatedAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.actualStatus}"></label>
-									<div>
-										<input type="text" readonly
-											th:value="#{${flow.status != 'STOP'} ? documentation.tabs.active  : documentation.tabs.innactive}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block" th:text="${flow.owner}">owner</p>
 								</div>
 							</div>
-						</form>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${flow.createAt}">Created At</p>
+								</div>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${flow.updatedAt}">Updated At</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-6 col-sm-12 col-xs-12" >
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.actualStatus}">Status</label>
+									<p class="form-control-static-block" th:text="#{${flow.status != 'STOP'} ? documentation.tabs.active  : documentation.tabs.innactive}">status</p>
+								</div>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>

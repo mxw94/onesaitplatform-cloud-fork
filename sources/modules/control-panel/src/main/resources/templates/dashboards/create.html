@@ -21,7 +21,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 <meta http-equiv="Content-Language" th:content="${lang}" />
-<title th:text="#{name.app}" />
+<title>&#65279;</title>
 
 
 
@@ -335,7 +335,7 @@
 										<div class="form-group">
 											<div class="form-group">
 																<label class="control-label" th:text="#{dashboards.user}">User</label>
-																<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>
+																<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>
 																<select id="users" class="selectpicker form-control" data-size="5" data-live-search="true" data-width="100%" >
 																	<option value="" th:text="#{dashboards.userselect}"> Select User...</option>
 																	<option th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName +'('+user.userId+')'}" ></option>														
@@ -609,9 +609,15 @@
 	
 	function searchUsers(value) {
 			 var apiFilterURL = '/controlpanel/users/custom/filter/username';
-				 
+				
+				var csrf_header = $("meta[name='_csrf_header']").attr("content");
+				var csrf_value = $("meta[name='_csrf']").attr("content");
+				
 			    $.ajax({
 			        url: apiFilterURL,
+			        headers: {
+						[csrf_header]: csrf_value
+			    	},
 			        type: 'POST',
 			        data: {
 			            type: "DASHBOARD",
@@ -621,13 +627,13 @@
 			        },
 			        dataType: 'json',
 			        success: function(r) {
-		            $('#users').empty();
-		            $.each(r, function(index, u) {
-		                $('#users').append(`<option value="${u.userId}">${u.fullName}(${u.userId})</option>`);
-		            });
-		            $('#users').selectpicker('refresh');
-		            addListenerToUsersSearch();
-		        },
+			            $('#users').empty();
+			            $.each(r, function(index, u) {
+			                $('#users').append(`<option value="${u.userId}">${u.fullName}(${u.userId})</option>`);
+			            });
+			            $('#users').selectpicker('refresh');
+			            addListenerToUsersSearch();
+			        },
 			        error: function(jqXHR, textStatus, errorThrown) {
 			            console.error('Error:', textStatus, errorThrown);
 			        }

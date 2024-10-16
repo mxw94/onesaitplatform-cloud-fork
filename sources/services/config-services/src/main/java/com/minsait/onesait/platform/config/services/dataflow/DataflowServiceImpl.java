@@ -62,10 +62,12 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.commons.metrics.MetricsManager;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
 import com.minsait.onesait.platform.config.dto.PipelineForList;
+import com.minsait.onesait.platform.config.model.AppUser;
 import com.minsait.onesait.platform.config.model.DataflowInstance;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.PipelineUserAccess;
 import com.minsait.onesait.platform.config.model.PipelineUserAccessType;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.DataflowInstanceRepository;
@@ -75,10 +77,14 @@ import com.minsait.onesait.platform.config.repository.PipelineUserAccessTypeRepo
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.dataflow.beans.InstanceBuilder;
 import com.minsait.onesait.platform.config.services.dataflow.configuration.DataflowServiceConfiguration;
+import com.minsait.onesait.platform.config.services.dataflow.dto.AclDTO;
 import com.minsait.onesait.platform.config.services.dataflow.dto.DuplicatePipelineResponseDTO;
+import com.minsait.onesait.platform.config.services.dataflow.dto.Permission;
+import com.minsait.onesait.platform.config.services.dataflow.dto.Permission.Action;
 import com.minsait.onesait.platform.config.services.generic.security.SecurityService;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
@@ -93,12 +99,13 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class DataflowServiceImpl implements DataflowService {
 
-	private static final String AUTHORIZATION = "Authorization";
+	// private static final String AUTHORIZATION = "Authorization";
 	private static final String DATAFLOW_HEADER = "X-Streamsets-ID";
 	private static final String UTF8_STR = "UTF-8";
 	private static final String PIPELINEID = "pipelineId";
-	private static final String BASIC = "Basic ";
+	// private static final String BASIC = "Basic ";
 	private static final String UPDATE_URL = "/rest/v1/pipeline/";
+	private static final String X_USER_AUTH_TOKEN = "X-SS-User-Auth-Token";
 
 	public enum RemoveInstanceAction {
 		EXPORT, REMOVE, HARD_REMOVE
@@ -139,6 +146,9 @@ public class DataflowServiceImpl implements DataflowService {
 	@Autowired
 	private SecurityService securityService;
 
+	@Autowired
+	private UserTokenService userTokenService;
+
 	private final ObjectMapper mapper = new ObjectMapper();
 	private DataflowInstance defaultinstance;
 
@@ -169,14 +179,14 @@ public class DataflowServiceImpl implements DataflowService {
 	// Only accessible when administrator
 	@Override
 	public ResponseEntity<String> sendHttpWithInstance(HttpServletRequest requestServlet, HttpMethod httpMethod,
-			Object body, String instanceId) {
+			Object body, String instanceId, String userId) {
 		final String url = requestServlet.getServletPath()
 				+ (requestServlet.getQueryString() != null ? "?" + requestServlet.getQueryString() : "");
 		final String contentType = requestServlet.getContentType() == null ? MediaType.APPLICATION_JSON_UTF8_VALUE
 				: requestServlet.getContentType();
 
 		final DataflowInstance instance = getDataflowInstanceById(instanceId);
-		final HttpHeaders headers = getAuthorizationHeadersForInstance(instance);
+		final HttpHeaders headers = getAuthorizationHeadersForInstance(instance, getUserById(userId));
 		headers.setContentType(MediaType.parseMediaType(contentType));
 
 		return sendHttp(url, httpMethod, body, headers, instance);
@@ -213,11 +223,11 @@ public class DataflowServiceImpl implements DataflowService {
 	// Only accessible when administrator
 	@Override
 	public ResponseEntity<String> sendHttpFileWithInstance(HttpServletRequest requestServlet, MultipartFile file,
-			String instanceId) {
+			String instanceId, String userId) {
 		final String url = requestServlet.getServletPath()
 				+ (requestServlet.getQueryString() != null ? "?" + requestServlet.getQueryString() : "");
 		final DataflowInstance instance = getDataflowInstanceById(instanceId);
-		final HttpHeaders headers = getAuthorizationHeadersForInstance(instance);
+		final HttpHeaders headers = getAuthorizationHeadersForInstance(instance, getUserById(userId));
 		headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
 		try {
@@ -292,7 +302,7 @@ public class DataflowServiceImpl implements DataflowService {
 	private HttpHeaders getAuthorizationHeadersForUser(User user) {
 		final HttpHeaders httpHeaders = new HttpHeaders();
 		final String credentials = getCredentials(user);
-		httpHeaders.add(AUTHORIZATION, credentials);
+		httpHeaders.add(X_USER_AUTH_TOKEN, credentials);
 		return httpHeaders;
 	}
 
@@ -300,44 +310,45 @@ public class DataflowServiceImpl implements DataflowService {
 	public HttpHeaders getAuthorizationHeadersForPipelineAndUser(Pipeline pipeline, User user) {
 		final HttpHeaders httpHeaders = new HttpHeaders();
 		final String credentials = getCredentials(user, pipeline);
-		httpHeaders.add(AUTHORIZATION, credentials);
+		httpHeaders.add(X_USER_AUTH_TOKEN, credentials);
 		return httpHeaders;
 	}
 
 	// Only accessible by admins
-	private HttpHeaders getAuthorizationHeadersForInstance(DataflowInstance instance) {
+	private HttpHeaders getAuthorizationHeadersForInstance(DataflowInstance instance, User user) {
+		// now there is only user credentials, not per instance, so admin user is
+		// required
 		final HttpHeaders httpHeaders = new HttpHeaders();
-		httpHeaders.add(AUTHORIZATION, BASIC + instance.getAdminCredentials());
+		final String credentials = getCredentials(user);
+		httpHeaders.add(X_USER_AUTH_TOKEN, credentials);
 		return httpHeaders;
 	}
 
 	private String getCredentials(User user) {
+
 		final String credentials;
-		final DataflowInstance instance = getDataflowInstanceForUser(user);
-		if (user.isAdmin()) {
-			credentials = instance.getAdminCredentials();
-		} else if (userService.isUserAnalytics(user)) {
-			credentials = instance.getUserCredentials();
+		if (userService.isUserAnalytics(user) || userService.isUserAdministrator(user)) {
+			credentials = userTokenService.getToken(user).getToken();
 		} else {
 			// Other roles can't create resources
 			throw new NotAuthorizedException("User " + user.getUserId() + " have no rights over this resource");
 		}
-		return BASIC + credentials;
+		return credentials;
 	}
 
 	private String getCredentials(User user, Pipeline pipeline) {
 		final String credentials;
-		final DataflowInstance instance = pipeline.getInstance();
+		// final DataflowInstance instance = pipeline.getInstance();
 		if (user.isAdmin()) {
-			credentials = instance.getAdminCredentials();
+			credentials = userTokenService.getToken(user).getToken();
 		} else if (hasUserEditPermission(pipeline, user)) {
-			credentials = instance.getUserCredentials();
+			credentials = userTokenService.getToken(user).getToken();
 		} else if (hasUserViewPermission(pipeline, user)) {
-			credentials = instance.getGuestCredentials();
+			credentials = userTokenService.getToken(user).getToken();
 		} else {
 			throw new NotAuthorizedException("User " + user.getUserId() + " have no rights over this resource");
 		}
-		return BASIC + credentials;
+		return credentials;
 	}
 
 	@Override
@@ -685,9 +696,9 @@ public class DataflowServiceImpl implements DataflowService {
 		}
 	}
 
-	
 	@Override
-	public Pipeline renamePipeline(final String pipelineId, final String userId, final String newIdentification) throws JsonMappingException, JsonProcessingException {
+	public Pipeline renamePipeline(final String pipelineId, final String userId, final String newIdentification)
+			throws JsonMappingException, JsonProcessingException {
 		final Pipeline newPipeline = pipelineRepository.findByIdentification(newIdentification);
 		if (newPipeline != null) {
 			return null;
@@ -695,13 +706,13 @@ public class DataflowServiceImpl implements DataflowService {
 			final Pipeline pipeline = getPipelineById(pipelineId);
 			final User user = getUserById(userId);
 			final String pipelineStreamsetsId = pipeline.getIdstreamsets();
-			
+
 			checkUserEditPipelineAccess(pipeline, user);
 			pipeline.setIdentification(newIdentification);
-			
+
 			final HttpHeaders headers = getAuthorizationHeadersForPipelineAndUser(pipeline, user);
 			ResponseEntity<String> export = exportPipeline(pipeline, headers);
-			
+
 			JsonNode tree = null;
 			ObjectNode objectNode = null;
 
@@ -710,18 +721,18 @@ public class DataflowServiceImpl implements DataflowService {
 			ObjectNode pipelineConfig = (ObjectNode) objectNode.get("pipelineConfig");
 			pipelineConfig.put("title", newIdentification);
 			objectNode = pipelineConfig;
-			
+
 			HttpMethod http = null;
 			HttpMethod post = http.POST;
 			DataflowInstance dataflowInstance = getDataflowInstanceById(pipeline.getInstance().getId());
 			String credentials = getCredentials(user, pipeline);
-			
+
 			HttpHeaders headersForStreamsetsApi = getAuthorizationHeadersForPipelineAndUser(pipeline, user);
 			headersForStreamsetsApi.add("Content-Type", "application/json;charset=UTF-8");
 			String url = dataflowInstance.getUrl() + UPDATE_URL + pipelineStreamsetsId;
-			
+
 			sendHttp(url, post, objectNode, headersForStreamsetsApi, dataflowInstance);
-			Pipeline pipelineResponse =  pipelineRepository.save(pipeline);
+			Pipeline pipelineResponse = pipelineRepository.save(pipeline);
 			return pipelineResponse;
 		}
 	}
@@ -787,7 +798,7 @@ public class DataflowServiceImpl implements DataflowService {
 		if (user.isAdmin()) {
 			final List<DataflowInstance> instances = getAllDataflowInstances();
 			for (final DataflowInstance instance : instances) {
-				final HttpHeaders headers = getAuthorizationHeadersForInstance(instance);
+				final HttpHeaders headers = getAuthorizationHeadersForInstance(instance, user);
 				setStatusToResult(user, headers, result, instance);
 			}
 		} else {
@@ -796,7 +807,7 @@ public class DataflowServiceImpl implements DataflowService {
 
 			for (final DataflowInstance instance : instances) {
 				// Although this action is performed as admin, later the permissions are checked
-				final HttpHeaders headers = getAuthorizationHeadersForInstance(instance);
+				final HttpHeaders headers = getAuthorizationHeadersForInstance(instance, user);
 				setStatusToResult(user, headers, result, instance);
 			}
 		}
@@ -1340,12 +1351,6 @@ public class DataflowServiceImpl implements DataflowService {
 		final DataflowInstance instanceFromCreate = instanceBuilder.buildInstance();
 		getUserById(instanceFromCreate.getUser().getUserId()); // Check user exist
 
-		// Check credentials are set on create
-		if (instanceFromCreate.getAdminCredentials() == null || instanceFromCreate.getUserCredentials() == null
-				|| instanceFromCreate.getGuestCredentials() == null) {
-			throw new BadRequestException("All user credentials must be set on create");
-		}
-
 		// Set default instance
 		if (instanceFromCreate.isDefaultInstance()) {
 			updateDefaultDataflowInstance(instanceFromCreate);
@@ -1362,17 +1367,6 @@ public class DataflowServiceImpl implements DataflowService {
 
 		instance.setIdentification(instanceFromUpdate.getIdentification());
 		instance.setUrl(instanceFromUpdate.getUrl());
-
-		// Don't update instance credentials if they are null
-		if (instanceFromUpdate.getAdminCredentials() != null) {
-			instance.setAdminCredentials(instanceFromUpdate.getAdminCredentials());
-		}
-		if (instanceFromUpdate.getUserCredentials() != null) {
-			instance.setUserCredentials(instanceFromUpdate.getUserCredentials());
-		}
-		if (instanceFromUpdate.getGuestCredentials() != null) {
-			instance.setGuestCredentials(instanceFromUpdate.getGuestCredentials());
-		}
 
 		// Set default instance
 		if (instanceFromUpdate.isDefaultInstance()) {
@@ -1420,8 +1414,9 @@ public class DataflowServiceImpl implements DataflowService {
 			final List<Pipeline> pipelines = getPipelinesForInstance(dataflowInstance);
 			switch (action) {
 			case EXPORT:
-				final HttpHeaders headersFrom = getAuthorizationHeadersForInstance(dataflowInstance);
-				final HttpHeaders headersDefault = getAuthorizationHeadersForInstance(getDefaultDataflowInstance());
+				final HttpHeaders headersFrom = getAuthorizationHeadersForInstance(dataflowInstance, user);
+				final HttpHeaders headersDefault = getAuthorizationHeadersForInstance(getDefaultDataflowInstance(),
+						user);
 
 				for (final Pipeline pipeline : pipelines) {
 					final String newStreamsetsId = movePipelineInInstances(pipeline, headersFrom, headersDefault);
@@ -1485,9 +1480,9 @@ public class DataflowServiceImpl implements DataflowService {
 	}
 
 	@Override
-	public ResponseEntity<String> restartDataflowInstance(final String instanceId) {
+	public ResponseEntity<String> restartDataflowInstance(final String instanceId, String userId) {
 		final DataflowInstance instance = getDataflowInstanceById(instanceId);
-		final HttpHeaders headers = getAuthorizationHeadersForInstance(instance);
+		final HttpHeaders headers = getAuthorizationHeadersForInstance(instance, getUserById(userId));
 		return StreamsetsApiWrapper.restartInstance(rt, headers, instance.getUrl());
 	}
 
@@ -1576,6 +1571,114 @@ public class DataflowServiceImpl implements DataflowService {
 
 		}
 
+	}
+
+	@Override
+	public AclDTO pipelineAcl(String streamsetsId, String userId) {
+		AclDTO response = new AclDTO();
+		Pipeline pipeline = null;
+		try {
+			pipeline = getPipelineByIdStreamsets(streamsetsId);
+		} catch (NotFoundException e) {
+			log.debug("ACL request. Pipeline {} not foud .", streamsetsId);
+			return response;
+		}
+		if (pipeline != null) {
+			// get permissions by authorizations
+			// Should I get a pipeline only if accessible by applications???
+			response.setLastModifiedBy(pipeline.getUser().getUserId());
+			response.setLastModifiedOn(pipeline.getUpdatedAt().getTime());
+			response.setResourceCreatedTime(pipeline.getCreatedAt().getTime());
+			response.setResourceId(streamsetsId);
+			response.setResourceOwner(pipeline.getUser().getUserId());
+			response.setResourceType("PIPELINE");
+			Map<String, Permission> permissions = new HashMap<>();
+			//add owner permission
+			Permission owner = new Permission();
+			owner.setSubjectId(pipeline.getUser().getUserId());
+			List<Action> allActions = new ArrayList<>();
+			allActions.add(Action.READ);
+			allActions.add(Action.WRITE);
+			allActions.add(Action.EXECUTE);
+			owner.setActions(allActions);
+			permissions.put(pipeline.getUser().getUserId(), owner);
+			//add pipeline shared users
+			pipeline.getPipelineAccesses().stream().forEach(access -> {
+				Permission permission = new Permission();
+				permission.setSubjectId(access.getUser().getUserId());
+				List<Action> actions = new ArrayList<>();
+				switch (access.getPipelineUserAccessType().getName()) {
+				// this is EDIT or VIEW
+				case "VIEW":
+					actions.add(Action.READ);
+					break;
+				case "EDIT":
+					actions.add(Action.READ);
+					actions.add(Action.WRITE);
+					actions.add(Action.EXECUTE);
+					break;
+				}
+				permission.setActions(actions);
+				permissions.put(access.getUser().getUserId(), permission);
+			});
+			// this permissions are temporary, and could be replaced with
+			// the ones from applications
+
+			// get permissions by applications/projects
+
+			List<ProjectResourceAccess> resourceAccesses = resourceService.getProjectsByResource(pipeline);
+			List<Permission> appPermissions = new ArrayList<>();
+			for (ProjectResourceAccess access : resourceAccesses) {
+				// Get users from access in 2 ways
+				// 1.- Direct user access
+				// 2.- Realm
+				if (access.getUser() != null) {
+					// user based
+					Permission perm = new Permission();
+					perm.setSubjectId(access.getUser().getUserId());
+					List<Action> actions = new ArrayList<>();
+					actions.add(Action.READ);
+					if (access.getAccess() == ResourceAccessType.MANAGE) {
+						actions.add(Action.WRITE);
+						actions.add(Action.EXECUTE);
+					}
+					perm.setActions(actions);
+					appPermissions.add(perm);
+				} else {
+					// Realm based
+					Set<AppUser> users = access.getAppRole().getAppUsers();
+					for (AppUser appUser : users) {
+						Permission perm = new Permission();
+						perm.setSubjectId(appUser.getUser().getUserId());
+						List<Action> actions = new ArrayList<>();
+						actions.add(Action.READ);
+						if (access.getAccess() == ResourceAccessType.MANAGE) {
+							actions.add(Action.WRITE);
+							actions.add(Action.EXECUTE);
+						}
+						perm.setActions(actions);
+						appPermissions.add(perm);
+					}
+				}
+			}
+
+			// compare one by one to share permissions
+			for (Permission permission : appPermissions) {
+				Permission prevPermission = permissions.get(permission.getSubjectId());
+				if (prevPermission != null) {
+					// previuos permission exists for user
+					if(!prevPermission.getActions().contains(Action.WRITE) && !prevPermission.getActions().contains(Action.EXECUTE)) {
+						//previous only contained READ
+						permissions.put(permission.getSubjectId(), permission);
+					}
+				} else {
+					permissions.put(permission.getSubjectId(), permission);
+				}
+			}
+
+			response.setPermissions(new ArrayList<Permission>(permissions.values()));
+		}
+		return response;
 	}
 
 }

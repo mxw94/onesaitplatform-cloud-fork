@@ -60,16 +60,22 @@ public class VersioningUtils {
 	}
 
 	public static void zipFolder(File srcFolder, File destZipFile) throws Exception {
+		log.info("Zipping folder: " + srcFolder.getPath() + " to " + destZipFile.getPath());
 		try (FileOutputStream fileWriter = new FileOutputStream(destZipFile);
-				ZipOutputStream zip = new ZipOutputStream(fileWriter)) {
+			 ZipOutputStream zip = new ZipOutputStream(fileWriter)) {
 
 			addFolderToZip(srcFolder, srcFolder, zip);
+			log.info("Successfully zipped folder: " + srcFolder.getPath());
+		} catch (Exception e) {
+			log.error("Error while zipping folder: " + srcFolder.getPath(), e);
+			throw e;
 		}
 	}
 
-	private static void addFileToZip(File rootPath, File srcFile, ZipOutputStream zip) throws Exception {
 
+	private static void addFileToZip(File rootPath, File srcFile, ZipOutputStream zip) throws Exception {
 		if (srcFile.isDirectory()) {
+			log.info("Entering directory: " + srcFile.getPath());
 			addFolderToZip(rootPath, srcFile, zip);
 		} else {
 			final byte[] buf = new byte[1024];
@@ -77,19 +83,29 @@ public class VersioningUtils {
 			try (FileInputStream in = new FileInputStream(srcFile)) {
 				String name = srcFile.getPath();
 				name = name.replace(rootPath.getPath(), "");
+				name = name.startsWith(File.separator) ? name.substring(1) : name;
+				log.info("Adding file to ZIP: " + name);
 				zip.putNextEntry(new ZipEntry(name));
 				while ((len = in.read(buf)) > 0) {
 					zip.write(buf, 0, len);
 				}
+				zip.closeEntry();
+				log.info("File added to ZIP: " + srcFile.getPath());
 			} catch (final Exception e) {
-				log.error("Could not add file {}, message:{}", srcFile.toString(), e.getMessage());
+				log.error("Could not add file to ZIP: " + srcFile.toString(), e);
 			}
 		}
 	}
 
 	private static void addFolderToZip(File rootPath, File srcFolder, ZipOutputStream zip) throws Exception {
-		for (final File fileName : srcFolder.listFiles()) {
-			addFileToZip(rootPath, fileName, zip);
+		File[] files = srcFolder.listFiles();
+		if (files != null && files.length > 0) {
+			for (final File fileName : files) {
+				log.info("Adding file/folder to ZIP: " + fileName.getPath());
+				addFileToZip(rootPath, fileName, zip);
+			}
+		} else {
+			log.warn("No files found in the folder to zip: " + srcFolder.getPath());
 		}
 	}
 

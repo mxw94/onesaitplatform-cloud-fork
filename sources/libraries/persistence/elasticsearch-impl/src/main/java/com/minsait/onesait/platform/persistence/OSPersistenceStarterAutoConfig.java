@@ -18,10 +18,10 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.hc.core5.http.HttpHost;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.UsernamePasswordCredentials;
-import org.apache.http.client.CredentialsProvider;
-import org.apache.http.impl.client.BasicCredentialsProvider;
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
+import org.apache.hc.client5.http.auth.CredentialsProvider;
+import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.opensearch.client.json.jackson.JacksonJsonpMapper;
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.transport.OpenSearchTransport;
@@ -71,9 +71,13 @@ public class OSPersistenceStarterAutoConfig {
 
 		if (!"".equals(username) && !"".equals(password)) {
 			log.info("Setting OpenDistro basic authentication paramateres");
-			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider();
-			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(username, password));
+			final BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+			credentialsProvider.setCredentials(
+					new AuthScope(null, -1), //replace deprecated AuthScope.ANY
+					new UsernamePasswordCredentials(username, password.toCharArray())
+				);
 			final OpenSearchTransport transport = ApacheHttpClient5TransportBuilder.builder(nodes)
+					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider((CredentialsProvider) credentialsProvider))
 					.setMapper(new JacksonJsonpMapper()).build();
 			return new OpenSearchClient(transport);
 

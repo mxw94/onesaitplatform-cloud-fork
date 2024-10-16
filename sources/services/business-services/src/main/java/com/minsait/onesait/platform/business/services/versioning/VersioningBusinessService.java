@@ -20,9 +20,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.validation.constraints.NotNull;
-
 import com.minsait.onesait.platform.commons.git.CommitWrapper;
+import com.minsait.onesait.platform.commons.git.GitBranchesDTO;
+import com.minsait.onesait.platform.commons.git.GitConfigDTO;
 import com.minsait.onesait.platform.commons.git.GitlabConfiguration;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
@@ -31,6 +31,8 @@ import com.minsait.onesait.platform.config.versioning.BundleGenerateDTO;
 import com.minsait.onesait.platform.config.versioning.RestorePlatformDTO;
 import com.minsait.onesait.platform.config.versioning.RestoreReport;
 import com.minsait.onesait.platform.config.versioning.VersionableVO;
+
+import jakarta.validation.constraints.NotNull;
 
 public interface VersioningBusinessService {
 
@@ -87,5 +89,7 @@ public interface VersioningBusinessService {
 	void loadBundleZip(RestoreReport report, InputStream file, String fileName);
 
 	List<VersionableVO> versionablesVOForUser(String userId);
+
+	GitBranchesDTO getBranchesAndTags(GitConfigDTO gitConfig);
 
 }

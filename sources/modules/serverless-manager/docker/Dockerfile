@@ -30,13 +30,9 @@ RUN /install.sh
 
 ADD *.jar /app.jar
 
-RUN mkdir -p /var/log/platform-logs
-
-RUN chown -R onesait:onesait /usr/local && \
-    chown -R onesait:onesait /var/log/platform-logs && \
-    chown onesait:onesait app.jar && \
-    chmod -R 777 /var/log && \
-    chmod -R 777 /usr/local
+RUN mkdir -p /var/log/platform-logs &&\
+    mkdir /application && \
+	mkdir /application/plugins
 
 VOLUME ["/tmp", "/var/log/platform-logs"]
 

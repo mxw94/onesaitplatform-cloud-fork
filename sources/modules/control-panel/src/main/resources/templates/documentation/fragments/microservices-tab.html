@@ -14,281 +14,230 @@
     limitations under the License.
 
 -->
-<div class="container" th:unless="${modeType == 'compare'}">
-	<h5 th:text="#{documentation.tabs.generalIndicators}">
-	</h5>
-
-	<div class="main-data">
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-plus font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.newMicroservices}">0</span>
-							</h3>
-							<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-						</div>
+<div class="summary-container">
+	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	
+	<!--NORMAL MODE-->
+	<div th:unless="${modeType == 'compare'}">
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${microservices.count}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-		</div>
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-wifi font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.totalIOTClient}"></span>
-							</h3>
-							<span class="control-label">Total IOT_Client</span>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
+				</div>
+			</div>	
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${microservices.newMicroservices}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.news}"></span>
+				</div>
 			</div>
-		</div>
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-calculator font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.count}"></span>
-							</h3>
-							<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-wifi font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${microservices.totalIOTClient}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.microservices.totalIOT}"></span>
+				</div>
 			</div>
-		</div>
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-cogs font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.totalMLFlow}"></span>
-							</h3>
-							<span class="control-label">Total ML Flow</span>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-cogs font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${microservices.totalMLFlow}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-		</div>
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-copy font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.totalMLModel}"></span>
-							</h3>
-							<span class="control-label">Total Digital Twin</span>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.microservices.totalMLFlows}"></span>
+				</div>
+			</div>		
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-copy font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${microservices.totalMLModel}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-		</div>
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-arrows-h font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.totalMLFlow}">0</span>
-							</h3>
-							<span class="control-label">Total ML Flow</span>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.microservices.totalMLModel}"></span>
+				</div>
+			</div>			
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-book font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${microservices.totalNotebook}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.microservices.totalNotebook}"></span>
+				</div>
 			</div>
-		</div>
-
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-book font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.totalNotebook}">0</span>
-							</h3>
-							<span class="control-label">Total Notebook</span>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-building font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${microservices.totalArchitecture}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.microservices.archiTotal}"></span>
+				</div>
 			</div>
-		</div>
-
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-building font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.totalArchitecture}"></span>
-							</h3>
-							<span class="control-label" th:text="#{documentation.tabs.microservices.archiTotal}"></span>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-code-branch font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${microservices.totalGit}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.microservices.gitTotal}"></span>
+				</div>
 			</div>
-		</div>
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-code-branch font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.totalGit}"></span>
-							</h3>
-							<span class="control-label" th:text="#{documentation.tabs.microservices.gitTotal}"></span>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-file-archive font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${microservices.totalZip}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-		</div>
-		<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-			<div class="nav-link nav-toggle nav-hover">
-				<div class="dashboard-stat2">
-					<div class="display">
-						<div class="number minstyle">
-							<div class="icon">
-								<i class="la la-file-archive font-hg" style="font-size:25px"></i>
-							</div>
-							<h3 class="font-blue-sharp">
-								<span th:text="${microservices.totalZip}"></span>
-							</h3>
-							<span class="control-label" th:text="#{documentation.tabs.microservices.uploadzip }"></span>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.microservices.uploadzip}"></span>
 				</div>
-			</div>
+			</div>	
 		</div>
-
-
-	</div>
-	<div class="boxes-data">
-		<div class="panel panel-default">
-			<div class="panel panel-default">
-				<div th:text="#{documentation.tabs.microservices.microUser}" class="panel-heading">
-
-				</div>
-
-				<div th:text="#{documentation.tabs.noEntries}"
-					th:if="${  #lists.isEmpty(microservices.microservicesUser)}" class="boxes-no-data"></div>
+		
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.microservices.microUser}" class="panel-heading-small"></div>
+				<div th:if="${#lists.isEmpty(microservices.microservicesUser)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(microservices.microservicesUser)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${microservices.microservicesUser}" class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.identification}">
-								</td>
+						<tbody th:each="p : ${microservices.microservicesUser}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 			</div>
-
 		</div>
-	</div>
+	</div>	
+		
+	<h5 th:text="#{documentation.tabs.microservices.microservice}">Microservices</h5>
+
 	<div>
-		<h5 th:text="#{documentation.tabs.microservices.microservice}">
-		</h5>
-
-		<div class="each-main" th:id="'each-main-microservices-' + ${microservice.id}"
-			th:each="microservice : ${microservices.microserviceItemInfo}">
-			<h6 th:text="${microservice.identification}"></h6>
-			<div>
-				<div class="each-general-data">
-					<h6 th:text="#{documentation.tabs.generalData}"></h6>
+		<div class="row each-main" th:id="'each-main-microservices-' + ${microservice.id}"th:each="microservice : ${microservices.microserviceItemInfo}">
+			<h5 th:text="${microservice.identification}"></h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<div class='each-general-data'>
+					<h6 th:text='#{documentation.tabs.generalData}'></h6>
 					<div>
-						<form>
-							<div class="each-general-inputs">
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div>
-									<label th:text="#{documentation.tabs.owner}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${microservice.owner}" />
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.initDate}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${microservice.createAt}" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.modification}"></label>
-									<div>
-										<input type="text" readonly th:value="${bpm.updatedAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label>Context Path</label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${microservice.contextPath}" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.type}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${microservice.type}" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.ontology}"></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${microservice.ontology}" />
-									</div>
-								</div>
-								<div>
-									<label>Notebook</label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${microservice.notebook}" />
-									</div>
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block " th:text="${microservice.owner}">owner</p>
 								</div>
 							</div>
-						</form>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${microservice.createAt}">Created At</p>
+								</div>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${microservice.updatedAt}">Updated At</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{microservice.contextpath}">Context Path</label>
+									<p class="form-control-static-block " th:text="${microservice.contextPath}">Context Path</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.type}">Type</label>
+									<p class="form-control-static-block " th:text="${microservice.type}">type</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.entity}">Entity</label>
+									<p class="form-control-static-block " th:text="${microservice.ontology}">entity</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.notebook}">Notebook</label>
+									<p class="form-control-static-block " th:text="${microservice.notebook}">notebook</p>
+								</div>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>

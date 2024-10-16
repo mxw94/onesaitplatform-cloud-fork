@@ -38,6 +38,7 @@ public class ProjectResourceRestRealmDTO {
 	@NotNull
 	private Resources resourceType;
 	private Integer version;
+	private String id;
 	@Schema(required = true)
 	@NotNull
 	private String realm;
@@ -47,4 +48,5 @@ public class ProjectResourceRestRealmDTO {
 	@Schema(required = true)
 	@NotNull
 	private ResourceAccessType accessType;
+	
 }

@@ -23,7 +23,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 	    <meta name="description" content="Dashboard list template"/>
 		<meta name="keywords" content="sofia2,smart,cities,platform,Indra"/>
 		<meta name="author" content="Indra Sistemas, S.A."/>
@@ -136,6 +136,9 @@
 
 
 		function getOntologyFromQuery(query){
+			if (rtdb === 'TIMESCALE') {
+				return $("#ontologyIdentification").val();
+			}
 			query = query.replace(/(\r\n\t|\n|\r\t|\r|\t)/gm," ");
 			query = query.replace(/  +/g, ' ');
 			var list = query.split(/from /i);
@@ -385,6 +388,7 @@
 		<script th:inline="javascript">
 
 		var datasourceConfig = [[${datasource.config}]]
+		var rtdb = [[${rtdb}]]
 
 		// DELETE DATASOURCE
 		var deleteDatasourceConfirmation = function(datasourceId){

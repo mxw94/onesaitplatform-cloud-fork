@@ -14,22 +14,30 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.OntologyPrestoDatasource;
 import com.minsait.onesait.platform.config.model.OntologyPrestoDatasource.PrestoDatasourceType;
+import com.minsait.onesait.platform.config.model.User;
 
 public interface OntologyPrestoDatasourceRepository extends JpaRepository<OntologyPrestoDatasource, String> {
 
+	@Override
 	Optional<OntologyPrestoDatasource> findById(String id);
-	
+
 	OntologyPrestoDatasource findByIdentification(String identification);
 
+	List<OntologyPrestoDatasource> findByUser(User user);
+
+	@Override
 	List<OntologyPrestoDatasource> findAll();
 
 	List<OntologyPrestoDatasource> findByIsPublicTrue();
@@ -63,4 +71,7 @@ public interface OntologyPrestoDatasourceRepository extends JpaRepository<Ontolo
 	List<OntologyPrestoDatasource> findAllByIdentificationLikeAndTypeAndIsPublicTrueOrderByIdentificationAsc(
 			@Param("identification") String identification, @Param("type") PrestoDatasourceType type);
 
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
 }

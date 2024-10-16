@@ -73,6 +73,8 @@ public interface GadgetDatasourceService {
 	public String getMaxValuesFromQuery(String query);
 
 	public List<String> getGadgetsUsingDatasource(String id);
+	
+	public List<String> getGadgetsTemplatesUsingDatasource(String id);
 
 	List<String> getAllIdentificationsByUser(String userId);
 

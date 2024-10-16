@@ -109,6 +109,7 @@ public class OntologyConfiguration {
 	private String mqttTopicName;
 	private String bpmNotifications;
 	private String bucket;
+	
 
 	public OntologyConfiguration(HttpServletRequest request) {
 		// rest ontology

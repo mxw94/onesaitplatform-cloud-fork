@@ -38,6 +38,8 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.business.services.ontology.graph.NebulaGraphBusinessService;
 import com.minsait.onesait.platform.business.services.ontology.graph.NebulaGraphEntity;
+import com.minsait.onesait.platform.business.services.ontology.timeseries.TimeSerieOntologyBusinessServiceException;
+import com.minsait.onesait.platform.business.services.ontology.timeseries.TimeSeriesOntologyBusinessService;
 import com.minsait.onesait.platform.business.services.presto.datasource.PrestoDatasourceConfigurationService;
 import com.minsait.onesait.platform.commons.metrics.MetricsManager;
 import com.minsait.onesait.platform.config.model.Ontology;
@@ -70,8 +72,6 @@ import com.minsait.onesait.platform.persistence.presto.object.storage.PrestoObje
 import com.minsait.onesait.platform.persistence.services.BasicOpsPersistenceServiceFacade;
 import com.minsait.onesait.platform.persistence.services.util.OntologyLogicService;
 import com.minsait.onesait.platform.persistence.services.util.OntologyLogicServiceException;
-import com.minsait.onesait.platform.config.model.OntologyPresto;
-import com.minsait.onesait.platform.config.repository.OntologyPrestoRepository;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -112,7 +112,7 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 
 	@Autowired
 	private OntologyTimeSeriesService ontologyTimeSeriesService;
-	
+
 	@Autowired
 	private OntologyPrestoRepository ontologyPrestoRepository;
 
@@ -141,6 +141,9 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 	@Autowired
 	private BPMNotificationService bpmNotificationService;
 	ObjectMapper mapper = new ObjectMapper();
+
+	@Autowired
+	private TimeSeriesOntologyBusinessService timeseriesBusinessService;
 
 	@Override
 	public void createOntology(Ontology ontology, String userId, OntologyConfiguration config)
@@ -325,14 +328,15 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		clone.setContextDataEnabled(ontology.isContextDataEnabled());
 		clone.setEnableDataClass(ontology.isEnableDataClass());
 		clone.setAllowsCreateMqttTopic(ontology.isAllowsCreateMqttTopic());
-		
-		if(ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
-			
-			OntologyPresto ontologyPresto = ontologyPrestoRepository.findOntologyPrestoByOntologyIdentification(ontology.getIdentification());
+
+		if (ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
+
+			OntologyPresto ontologyPresto = ontologyPrestoRepository
+					.findOntologyPrestoByOntologyIdentification(ontology.getIdentification());
 			config.setDatasourceTableName(ontologyPresto.getDatasourceTableName());
 			config.setDatasourceCatalog(ontologyPresto.getDatasourceCatalog());
 			config.setDatasourceSchema(ontologyPresto.getDatasourceSchema());
-			if(null != ontologyPresto.getBucket()) {
+			if (null != ontologyPresto.getBucket()) {
 				config.setBucket(ontologyPresto.getBucket().getIdentification());
 			}
 		}
@@ -342,7 +346,7 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		} catch (OntologyBusinessServiceException e) {
 			log.error("Error", e);
 		}
-		
+
 		ontologyService.createOntology(clone, config);
 
 		// if its Nebula clone to Nebula
@@ -363,7 +367,7 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 	}
 
 	@Override
-	@Transactional(propagation=Propagation.REQUIRES_NEW)
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void cloneOntology(String id, String identification, String userId, OntologyConfiguration config)
 			throws OntologyBusinessServiceException {
 		final Ontology ontology = ontologyService.getOntologyById(id, userId);
@@ -390,9 +394,15 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 				}
 				cloneOntologyVirtual(ontology, identification, user, config);
 			}
-
 		} else {
-			ontologyTimeSeriesService.cloneOntologyTimeSeries(identification, ontology, user, config);
+			try {
+				timeseriesBusinessService.cloneOntology(identification, ontology, user, config);
+			} catch (TimeSerieOntologyBusinessServiceException | JsonProcessingException e) {
+				log.error("Error cloning entity {}. Cause: {}, Message: {}.", ontology.getIdentification(),
+						e.getCause(), e.getMessage());
+				throw new OntologyBusinessServiceException(OntologyBusinessServiceException.Error.ILLEGAL_ARGUMENT,
+						"Error cloning entity Timeseries " + ontology.getIdentification());
+			}
 		}
 	}
 
@@ -671,11 +681,12 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 		if (catalog != null && prestoDatasourceConfigurationService.isHistoricalCatalog(catalog)) {
 			try {
 				prestoManageDBRepository.removeTable4Ontology(identification, deleteData);
-			}catch(Exception e) {
+			} catch (Exception e) {
 				log.error("Error", e);
 			}
-			OntologyPresto ontologyPresto = ontologyPrestoRepository.findOntologyPrestoByOntologyIdentification(identification);
-			if( null!= ontologyPresto) {
+			OntologyPresto ontologyPresto = ontologyPrestoRepository
+					.findOntologyPrestoByOntologyIdentification(identification);
+			if (null != ontologyPresto) {
 				ontologyPrestoRepository.delete(ontologyPresto);
 			}
 

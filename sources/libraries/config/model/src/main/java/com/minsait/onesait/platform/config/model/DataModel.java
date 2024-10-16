@@ -45,7 +45,7 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 
 	public enum MainType {
 		IOT, SMART_CITIES, GENERAL, SOCIAL_MEDIA, SMART_HOME, SMART_ENERGY, SMART_RETAIL, SMART_INDUSTRY, GSMA,
-		FIWARE_DATA_MODEL, SYSTEM_ONTOLOGY, JSON_LD
+		FIWARE_DATA_MODEL, SYSTEM_ONTOLOGY, JSON_LD, SMART_DATA_MODELS
 	}
 
 	@Column(name = "JSON_SCHEMA", nullable = false)

@@ -41,7 +41,7 @@ public class QueryParsers {
 		final StringBuffer stringBuffer = new StringBuffer();
 		try {
 			// Get all now()
-			Pattern pattern = Pattern.compile("(now|NOW)\\((\\w|\\s|.|'|\"|\\\\|/|:|-|\\+|,)*\\)");
+			Pattern pattern = Pattern.compile("(now|NOW)\\((\\w|\\s|.|'|\"|\\\\|/|:|-|\\+|,)*?\\)");
 			Matcher matcher = pattern.matcher(query);
 
 			// treat each occurrence

@@ -19,6 +19,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +42,7 @@ import com.minsait.onesait.platform.config.repository.GridFSRepositoryPageable;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 
+@Slf4j
 @Service
 public class BinaryFileServiceImpl implements BinaryFileService {
 
@@ -171,37 +173,31 @@ public class BinaryFileServiceImpl implements BinaryFileService {
 			return binaryFileRepository.findByUserNoAudit(user);
 		}
 	}
-	
-	public List<BinaryFile> getAllFilesPageable(User user, Boolean showAuditFiles, String filter,
-			String columName, String order, Integer page, Integer limit) {
-		
-		int offset = page;
-		if(page != 0) {
-			offset = (page / limit);
-		}
-		
+
+	public List<BinaryFile> getAllFilesPageable(User user, Boolean showAuditFiles, String filter, String columName, String order, Integer page, Integer limit) {
+		List<BinaryFile> result;
 		if (userService.isUserAdministrator(user)) {
 			if (showAuditFiles) {
-				return gridFSRepositoryPageable.findAllPageable(filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+				result = gridFSRepositoryPageable.findAllPageable(filter, PageRequest.of(page, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
 			} else {
-				return gridFSRepositoryPageable.findAllNoAuditPageable(filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+				result = gridFSRepositoryPageable.findAllNoAuditPageableRepositoryType(filter, BinaryFile.RepositoryType.MONGO_GRIDFS.toString(), PageRequest.of(page, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			}
+		} else {
+			if (showAuditFiles) {
+				result = gridFSRepositoryPageable.findByUserPageable(user, filter, PageRequest.of(page, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			} else {
+				result = gridFSRepositoryPageable.findByUserNoAuditPageble(user, filter, PageRequest.of(page, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
 			}
 		}
-		if (showAuditFiles) {
-			return gridFSRepositoryPageable.findByUserPageable(user, filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
-		} else {
-			return gridFSRepositoryPageable.findByUserNoAuditPageble(user, filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
-		}
+		return result;
 	}
 
 	public Integer countFilesPageable(User user, Boolean showAuditFiles, String filter) {
-		
-		
 		if (userService.isUserAdministrator(user)) {
 			if (showAuditFiles) {
 				return gridFSRepositoryPageable.countFindAllPageable(filter);
 			} else {
-				return gridFSRepositoryPageable.countFindAllNoAuditPageable(filter);
+				return gridFSRepositoryPageable.countFindAllNoAuditPageableRepositoryType(filter, BinaryFile.RepositoryType.MONGO_GRIDFS.toString());
 			}
 		}
 		if (showAuditFiles) {

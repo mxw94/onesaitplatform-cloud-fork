@@ -45,7 +45,7 @@ import com.minsait.onesait.platform.config.model.security.UserPrincipal;
 import com.minsait.onesait.platform.config.repository.FlowDomainRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.client.ClientPlatformService;
-import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinDeviceService;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinService;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.user.MasterUserAmplified;
 import com.minsait.onesait.platform.config.services.user.UserAmplified;
@@ -111,7 +111,7 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 	@Autowired
 	private ClientPlatformService deviceService;
 	@Autowired
-	private DigitalTwinDeviceService digitalTwinDeviceService;
+	private DigitalTwinService digitalTwinDeviceService;
 	@Autowired
 	private UserRepository userRepository;
 

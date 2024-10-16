@@ -1,0 +1,548 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<div th:fragment="documentationFragment" id="documentationFragment">
+	<div class="row main padding-top-10">
+		<div class="panelHeader padding-left-15" style="display: inline">
+			<span th:text="#{documentation.myList.documentations}">Documentations</span>
+		</div>
+		<div class="caption" style="display: inline; float: none; padding-left: 5px">
+			<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon"><i
+					class="icon-search margin-left-10"></i></a>
+		</div>
+		<div id="search-on-title-documentation" class="hide input-icon search-icon"
+			style="display: inline; float: none">
+			<a class="input-icon" onclick="$('.search-icon').toggleClass('hide')"><i
+					class="icon-search" style="display: inline"></i></a>
+		</div>
+		<div class="tools hide">
+			<a href="" class="collapse" data-original-title="" title="">
+			</a> <a href="" class="fullscreen" data-original-title="" title="">
+			</a>
+		</div>
+		<div class="pull-right btn-group btn-title-group" id="divcreate">
+			<button type="button" id="compare-button" value="Search"
+				class="btn btn-link btn-loading" th:title="#{documentation.myList.compareText}"
+				th:text="#{documentation.myList.compareTitle}" disabled>
+			</button>
+
+			<button style="margin-left: 14px " id="generate-button" value="Search" type="button" class="btn btn-primary button-plus-create"  
+				 th:attr="onclick='javascript:navigateUrl(\'' + @{/documentation/getInformationDocument}+ '\');'" ><a><i class="icon-new" style="color:white;"></i></a>
+			 </button>
+		</div>
+	</div>
+	<div class="portlet-body" style="display: block; height: auto;">	
+		<div class="row main">
+			<div class="col-md-12">
+				<div id="contenedor-tabla-outside" class="contiene hidden">
+					<div>
+						<!-- DATATABLE DANDELION CONF. -->
+						<table id="projects" class="table table-hover table-striped" dt:table="true" dt:paginationtype="full">
+							<thead>
+								<tr class="cabecera-tabla">
+									<th></th>
+									<th class="titulo-columnas" dt:sortInitOrder="0" dt:sortInitDirection="asc" th:text="#{gen.id}" ></th>
+									<th class="titulo-columnas" dt:sortInitOrder="0" dt:sortInitDirection="asc" style="display:none"></th>
+									<th class="titulo-columnas" dt:sortInitOrder="0" dt:sortInitDirection="asc" th:text="#{gen.identification}"></th>
+									<th dt:sortInitDirection="asc" dt:sortInitOrder="0" class="titulo-columnas" th:text="#{documentation.myList.owner}"></th>
+									<th dt:sortInitDirection="asc" dt:sortInitOrder="0" class="titulo-columnas" th:text="#{documentation.myList.docuTitle}"></th>
+									<th dt:sortInitDirection="asc" dt:sortInitOrder="0" class="titulo-columnas" th:text="#{documentation.myList.shortDescrip}"></th>
+									<th dt:sortInitDirection="asc" dt:sortInitOrder="0"class="titulo-columnas" th:text="#{gen.created}"></th>
+									<th dt:sortInitDirection="asc" dt:sortInitOrder="0"class="titulo-columnas" th:text="#{gen.updated}"></th>
+									<th th:text="#{gen.options}" class="text-left"></th>
+								</tr>
+							</thead>
+	
+							<tbody th:remove="all-but-first">
+								<tr th:each="p : ${documentations}" pages:paginate="5">
+									<!-- Checkbox -->
+									<td style="width: 5px;"><input type="checkbox" th:id="${p.id}" class="checkbox" onchange="checkRow(this)" /></td>
+									<!-- EntityId -->
+									<td class="text-left" th:text="${p.id}"></td>
+									<!-- projectId -->
+									<td class="text-left " style="display:none" th:text="${p.projectId}"></td>
+									<!-- IDENTIFICATION -->
+									<td class="text-left" th:text="${p.identification}"></td>
+									<!-- USER -->
+									<td class="text-left " th:text="${p.owner}"></td>
+									<!-- TITLE -->
+									<td class="text-left" th:text="${p.title}"></td>
+									<!-- DESCRIPTION -->
+									<td class="text-left " style="width: 500px;" th:text="${p.shortDescription}"></td>
+									
+									<!-- CREATEAT -->
+									<td class="text-left"><span th:text="${#dates.format(p.createdAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(p.createdAt,'dd/MM/yyyy')}" ></span></td>
+									<!-- UPDATEAT -->
+									<td class="text-left"><span th:text="${#dates.format(p.updatedAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(p.updatedAt,'dd/MM/yyyy')}" ></span> </td>
+
+	
+									<!-- OPTIONS -->
+									<td class="icon text-center"
+										style="white-space: nowrap;width: 50px">
+										<div class="grupo-iconos text-center">
+											
+			
+											<!-- View -->
+											<span
+												class="btn btn-xs btn-no-border icon-on-table color-blue tooltips"
+												data-container="body" data-placement="bottom"
+												th:title="#{gen.view}"
+												th:data-original-title="#{gen.view}"
+												th:attr="onclick='javascript:navigateUrl(\'' + @{|/documentation/my-documents/view/${p.id}/|} + '\');'">
+												<i class="la la-eye font-hg"></i>
+											</span>
+			
+													<!-- Edit -->
+												
+												<!-- Versión sin el atributo -->
+											<span class="btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body"
+											      data-placement="bottom" th:attr="onclick='javascript:navigateUrl(\'' + @{|/documentation/update/information-document/${p.id}|} + '\');'" th:title="#{gen.edit}" th:data-original-title="#{gen.edit}">
+											  <i class="icon-edit"></i>
+											</span>
+											
+									
+											<!-- DROPDOWN -->											 
+							            <span class="dropdown">
+								            <span class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body"
+								              data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true"><i
+								                class="icon-overflow"></i></span>
+								            	<ul class="dropdown-menu dropdown-menu-table download-menu">
+											
+											<!-- DOWNLOAD -->
+													<li>
+													<span th:title="#{gen.download}"
+															class="btn btn-xs btn-no-border tooltips btn-circle btn-outline"
+															th:data-original-title="#{gen.download}"
+															th:attr="onclick='javascript:navigateUrl(\'' + @{|/documentation/my-documents/download-document/${p.id}/doc|} + '\');'">
+															<i class="la la-download font-hg"></i><span
+																class="span-title-three-dots-icons"
+																th:text="#{documentation.export.doc}">Export
+																Doc</span></span>
+													</li>
+												
+												
+												<!-- VERSION -->
+													<li>
+													<span style="margin-top: 4px;" th:title="#{documentation.version.title}"
+															class="btn btn-xs btn-no-border tooltips btn-circle btn-outline"
+															th:data-original-title="#{documentation.version.title}"
+															th:attr="onclick='newVersionDoc(\'' + ${p.id} + '\', \'' + ${p.identification} + '\');'">
+															<i style="margin-left: 2px;"  class="icon-reload font-hg"></i><span
+																class="span-title-three-dots-icons"
+																th:text="#{documentation.version.title}">Version
+																</span></span>
+													</li>	
+													<!-- DELETE -->
+													<li>
+														<span  sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')"
+															class="btn btn-xs btn-no-border  btn-circle tooltips color-red"
+															data-container="body" data-placement="bottom"
+															th:data-original-title="#{gen.delete}"
+															th:attr="onclick='deleteDocumentationConfirmation(\''+${p.id}+'\');'">
+															<i style="margin-left: 2px;" class="icon-delete"></i><span style="margin-left: 2px;" 
+															class="span-title-three-dots-icons"	
+															th:text="#{gen.delete}" >Delete</span></span>
+													</li>
+												</ul>
+											</span>
+										</div>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						<!-- TABLE COLUMNS CONTAINER SHOW/HIDE -->
+						<div id="dataTable-vis-toggle" class="btn-group  hide">
+							<a class="dropdown-togglebtn btn-primary button-dropdown-table-columns"
+								data-toggle="dropdown" aria-expanded="false"> <i
+									class="icon-show-columns"></i></a>
+							<div id="column_toggler" data-container="body"
+								class="dropdown-menu hold-on-click pull-right">
+								<span class="checkbox-column"> <input class="toggle-vis" type="checkbox" data-column="1" checked />
+									<label th:text="#{gen.id}"> Id </label>
+								</span>
+								<span class="checkbox-column"> <input class="toggle-vis" type="checkbox" data-column="3" checked />
+									<label th:text="#{gen.identification}"> Identification </label>
+								</span>
+								<span class="checkbox-column"> <input class="toggle-vis" type="checkbox" data-column="4" checked />
+									<label th:text="#{documentation.myList.owner}"> owner </label>
+								</span> 
+								<span class="checkbox-column"> <input class="toggle-vis" type="checkbox" data-column="5" checked />
+									<label th:text="#{documentation.myList.docuTitle}"> Aplication </label>
+								</span>
+								<span class="checkbox-column"> <input class="toggle-vis" type="checkbox" data-column="6" checked />
+									<label th:text="#{documentation.myList.shortDescrip}"> Title </label>
+								</span> 
+								<span class="checkbox-column"> <input class="toggle-vis" type="checkbox" data-column="7" checked />
+									<label th:text="#{gen.created}"> Description </label>
+								</span> 
+								<span class="checkbox-column"> <input class="toggle-vis" type="checkbox" data-column="8" checked />
+									<label th:text="#{gen.updated}"> created </label>
+								</span> 
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div id="pulsepanel" style="position: absolute;top: 50%;left: 50%;transform: translate(-50%, -50%); z-index: 3;">
+			<div class="hide" id="pulse">
+				<div class="pulsating-circle"></div>
+			</div>
+		</div>
+	</div>
+
+
+	<script type="text/javascript" th:inline="javascript">
+		
+		var appId = [[${projectObj.id}]];
+		
+		var projectURL = [[@{/projects}]];
+		var documentationURL = [[@{/documentation}]];
+		
+		const inputChecked = [];
+		
+		var compareButton = $('#compare-button');
+		
+		function navigateUrl(url) { window.location.href = url; }
+		
+		function compareDocument() {
+			disableButtons()
+
+			var compareButton = document.getElementById("compare-button");
+			compareButton.innerHTML = '<i class="fa fa-spinner fa-spin fa-2x" style="margin-right:5px"></i>';
+		}
+		
+		var deleteDocumentationConfirmation = function (id) {
+
+			showDocumentationConfirmDeleteDialog(id);
+		}
+		
+		function disableButtons() {
+			document.getElementById("generate-button").disabled = true;
+			document.getElementById("compare-button").disabled = true;
+		}
+		
+		compareButton.click(function () {
+			disableButtons()
+			var compareButton = document.getElementById("compare-button");
+			compareButton.innerHTML = '<i class="fa fa-spinner fa-spin fa-2x" style="margin-right:5px"></i>';
+			var selectedIds = [];
+			inputChecked.forEach(el => {
+				var id = el.getAttribute("id");
+				selectedIds.push(id);
+			})
+			if (selectedIds.length < 2) {
+				return;
+			}
+
+			var id1 = selectedIds[0];
+			var id2 = selectedIds[1];
+			window.location.href = documentationURL +'/generate/document-list/comparation/' + id1 + '/' + id2;
+		});
+		
+		function checkRow(row) {
+			let helperRow = null
+			let owner = null
+			if (row) {
+				helperRow = row
+				owner = row.parentNode.parentNode.cells[3].innerHTML;
+				if (helperRow.checked !== false) {
+					inputChecked.push(row)
+				} else {
+					inputChecked.pop(row)
+				}
+			} else {
+				if (inputChecked.length){
+					helperRow = inputChecked[0]
+				}
+				owner = inputChecked[0]?.parentNode.parentNode.cells[3].innerHTML;
+			}
+			var checkboxes = document.getElementsByClassName("checkbox");
+			const checkboxesChecked = document.querySelectorAll('.checkbox:checked');
+			const generateButton = document.querySelector('#compare-button');
+
+			generateButton.disabled = false;
+			for (var i = 0; i < checkboxes.length; i++) {
+				if (owner && inputChecked.length) {
+					if (checkboxes[i].parentNode.parentNode.cells[3].innerHTML == owner) {
+						checkboxes[i].disabled = false;
+
+					} else {
+						checkboxes[i].disabled = true;
+						checkboxes[i].checked = false;
+					}
+				} else {
+					checkboxes[i].disabled = false;
+				}
+				if (inputChecked.length === 2) {
+					generateButton.disabled = false;
+					!checkboxes[i].checked ? checkboxes[i].disabled = true : checkboxes[i].disabled = false
+				} else {
+
+					generateButton.disabled = true;
+				}
+			}
+		}
+		
+		var showDocumentationConfirmDeleteDialog = function (id) {
+
+			//i18 labels
+			var Close = headerReg.btnCancelar;
+			var Remove = headerReg.btnEliminar;
+			var Content = [[#{ documentation.delete.text }]];
+			var Title = [[#{ documentation.delete.title }]];
+
+			// jquery-confirm DIALOG SYSTEM.
+			$.confirm({
+				title: Title,
+				theme: 'light',
+				columnClass: 'medium',
+				content: Content,
+				draggable: true,
+				dragWindowGap: 100,
+				backgroundDismiss: true,
+				buttons: {
+					close: {
+						text: Close,
+						btnClass: 'btn btn-outline blue dialog',
+						action: function () { } //GENERIC CLOSE.		
+					},
+					remove: {
+						text: Remove,
+						btnClass: 'btn btn-primary',
+						action: function () {
+							console.log(id);
+							var csrf_value = $("meta[name='_csrf']").attr("content");
+							var csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+							$.ajax({
+								url: documentationURL + '/deleteById/' + id,
+								headers: {
+									[csrf_header]: csrf_value
+								},
+								type: 'DELETE',
+								success: function (result) {
+									navigateUrl(projectURL + '/show/' + appId);
+								}
+							});
+						}
+					}
+				}
+			});
+		}
+		
+		var newVersionDoc = function (id, identificationDoc) {
+ 			
+			var csrf_value = $("meta[name='_csrf']").attr("content");
+			var csrf_header = $("meta[name='_csrf_header']").attr("content");
+				
+			//i18 labels
+			var Close = headerReg.btnCancelar;
+			var Confirm = [[#{gen.confirmBtn}]];
+			var Title = [[#{documentation.version.title}]];
+			var MinLen = [[#{dashboards.minLen}]];
+			var contenText =  [[#{ documentation.version.text }]];
+			var identification =  [[#{gen.identification}]];
+			var messageErrorName =[[#{ontology.index.nameError}]];
+		  	var totalIdentification =  [[${documentations}]];
+		 	const regex = /-V(\d+)$/;
+		 	var cleanIdentificationDoc = identificationDoc.replace(regex, '');
+		 	var newArray = totalIdentification.map(doc => doc.identification);
+			var maxVersion = 0;
+			for (var i = 0; i < newArray.length; i++) {
+			    if (newArray[i].includes(cleanIdentificationDoc + '-')) {
+	 				var match = newArray[i].match(regex);
+        			if (match) {
+            			var currentVersion = parseInt(match[1], 10);
+            			if (currentVersion > maxVersion) {
+                		maxVersion = currentVersion;
+           				}
+        			}
+			    }
+			}
+
+			var nextVersion = maxVersion + 1;
+			var identificationVersion = cleanIdentificationDoc + '-V' + nextVersion;
+		  
+			$.confirm({
+				title: Title,
+				theme: 'light',
+				columnClass: 'medium',
+				content: "<div> "+contenText+"</div></br><label text="+identification+">Identification </label><div class='form-group'><input class='col-md-12 form-control' type='text' id='cloneIdentification' placeholder='" + identificationVersion + "'></input>  <spam id='nameError' class='help-block'></spam></div>",
+				draggable: true,
+				dragWindowGap: 100,
+				backgroundDismiss: true,
+				onContentReady: function () {
+					$("#cloneIdentification").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+					$("#cloneIdentification").val(identificationVersion);
+				},
+				buttons: {
+					close: {
+						text: Close,
+						btnClass: 'btn btn-outline blue dialog',
+						action: function () { } //GENERIC CLOSE.		
+					},
+					Ok: {
+						text: Confirm,
+						btnClass: 'btn btn-primary',
+						action: function(){ 
+								
+								var csrf_value = $("meta[name='_csrf']").attr("content");
+								var csrf_header = $("meta[name='_csrf_header']").attr("content");
+								if($("#cloneIdentification").val()=="" || !$("#cloneIdentification").val() || $("#cloneIdentification").val().length < 5){
+				               		toastr.error(messageErrorName);
+				               
+								}else {
+									
+									$('#pulse').attr('class', 'col-md-12');
+									$.ajax({
+										url: documentationURL + '/newVersion/information-document/' + id + '/'+$("#cloneIdentification").val(),
+										headers: {
+											[csrf_header]: csrf_value
+										},
+										type: 'POST',
+										success: function (result) {
+											 $('#pulse').attr('class', 'col-md-12 hide');
+											toastr.success(/*[[#{documentation.version.success}]]*/);
+											navigateUrl(projectURL + '/show/' + appId);
+										},
+										error: function (response) {
+											if(response.responseText == "identification already exists"){
+												toastr.error(/*[[#{documentation.version.error.ident}]]*/);
+											}else{
+											  	toastr.error(/*[[#{documentation.version.error}]]*/);
+											}	
+										 $('#pulse').attr('class', 'col-md-12 hide');									
+										}
+									});
+								}
+						}
+					}
+				}
+			});
+		}
+		
+		
+		$( document ).ready(function() {
+			$('input.toggle-vis').on('change', function (e) {
+				e.preventDefault();
+				// Get the column API object
+
+
+				var column = $('#projects').DataTable().column($(this).attr('data-column'));
+				// Toggle the visibility
+				column.visible(!column.visible());
+				// toggle Text
+				//$(this).toggleClass('text-muted line-through');			
+			});
+
+			// SEARCH FORM RESET
+			$('#reset_project').on('click', function () {
+				$('#project-name').val('');
+				$('#projects').DataTable().column(3).search('').draw();
+			});
+
+			// SEARCH FORM
+			$('#search_project').on('click', function () {
+				$('#projects').DataTable().column(3).search($('#project-name').val()).draw();
+			});
+			var selectDocumentationOne = document.getElementById('selectDocumentationOne');
+			var selectDocumentationTwo = document.getElementById('selectDocumentationTwo');
+
+			function populateSelectDocumentationTwo() {
+
+				var selectedApp = document.getElementById("selectDocumentationOne").value;
+				selectDocumentationTwo.innerHTML = '';
+				apps.forEach(function (documentation) {
+					console.log(selectedApp, documentation)
+
+					if (documentation.owner === selectedApp) {
+						var option = document.createElement('option');
+						option.value = documentation.identification;
+						option.text = documentation.identification;
+						selectDocumentationTwo.appendChild(option);
+					}
+				});
+
+			}
+			$('.formSelects').change(function () {
+
+				var empty = false;
+				$('.formSelects').each(function () {
+					if ($(this).val() == '') {
+						empty = true;
+					}
+				});
+				if (empty) {
+					$('#buttonCompare').attr('disabled', 'disabled');
+				} else {
+					$('#buttonCompare').removeAttr('disabled');
+				}
+			});
+			
+			var oTable = $('#projects').dataTable({
+				"bAutoWidth": false
+			});
+			
+			//TABLE STYLES
+			$('#divcreate').prepend($('#dataTable-vis-toggle'));
+			$('#dataTable-vis-toggle').removeClass('hide');
+			$('.dataTables_info').addClass('col-md-6 col-sm-6');
+			$('.dataTables_length').addClass('col-md-6 col-sm-6');
+			$('#projects_wrapper > div:nth-child(3)').addClass('table-scrollable table-scrollable-borderless');
+			$('#projects_wrapper > div:nth-child(3) > div.col-md-5.col-sm-5').append($('.dataTables_length'));
+	
+			$('#search-on-title-documentation').append($('.dataTables_filter > label > input'));
+			$('#search-on-title-documentation > input').removeClass('input-xsmall')
+			$('#projects_wrapper > div:nth-child(1)').hide();
+	
+			$('.dataTables_paginate').attr('style', 'float:right !important');
+			$('.download-menu').parent().on('shown.bs.dropdown', function () {
+				 var $menu = $("ul", this);
+		         offset = $menu.offset();
+		         position = $menu.position();
+		         $('body').append($menu);
+		         $menu.show();
+		         $menu.css('position', 'absolute');
+		         $menu.css('top', (offset.top) +'px');
+		         $menu.css('left',(offset.left) +'px');
+		         $menu.css('min-width', '100px');
+		        $(this).data("myDropdownMenu", $menu);
+	    	 });
+			$('.download-menu').parent().on('hide.bs.dropdown', function () {
+		         $(this).append($(this).data("myDropdownMenu"));
+		         $(this).data("myDropdownMenu").removeAttr('style');
+			});
+		     
+			$('#column_toggler').find("input[type='checkbox']").prop('checked', true);
+			$.each([1],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
+
+			$("#contenedor-tabla-outside").removeClass("hidden");
+			document.querySelector("#projects_paginate").addEventListener('click', () => checkRow())
+			var checkboxes = document.getElementsByClassName("checkbox");
+			
+			for (var i = 0; i < checkboxes.length; i++) {
+				checkboxes[i].checked = false;
+			}
+			
+			var deleteDocumentation = function (id) {
+				console.log('deleteDocumentation() -> formId: ' + id);
+				HeaderController.showConfirmDeleteDialogDocumentation(deleteUrl + id);
+			}
+		
+		});
+	</script>
+</div>

@@ -39,17 +39,15 @@ import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.statement.select.Select;
 import net.sf.jsqlparser.util.TablesNamesFinder;
 
-
 @Slf4j
 public class JSONTimescaleResultsetExtractor implements ResultSetExtractor<List<String>> {
-
 
 	private String statement;
 
 	public JSONTimescaleResultsetExtractor(String statement) {
 		this.statement = statement;
 	}
-	
+
 	@Override
 	public List<String> extractData(ResultSet rs) throws SQLException, DataAccessException {
 		Select statement = null;
@@ -64,7 +62,7 @@ public class JSONTimescaleResultsetExtractor implements ResultSetExtractor<List<
 		if (rs != null) {
 			List<String> resultJson = new ArrayList<String>();
 			ResultSetMetaData rsmd = rs.getMetaData();
-			
+
 			while (rs.next()) {
 				int numColumns = rsmd.getColumnCount();
 				JSONObject obj = new JSONObject();
@@ -99,7 +97,7 @@ public class JSONTimescaleResultsetExtractor implements ResultSetExtractor<List<
 
 		} else if (rowType == java.sql.Types.NUMERIC || rowType == java.sql.Types.BIGINT) {
 
-			Double dValue = rs.getDouble(columnName);
+			Double dValue = rs.getObject(columnName) != null ? rs.getDouble(columnName) : null;
 			if (dValue != null) {
 				if ((dValue == Math.floor(dValue)) && !Double.isInfinite(dValue) && Integer.MAX_VALUE >= dValue
 						&& Integer.MIN_VALUE <= dValue) {
@@ -108,14 +106,18 @@ public class JSONTimescaleResultsetExtractor implements ResultSetExtractor<List<
 				} else {
 					getRecurrence(columnName, obj, dValue.doubleValue(), false);
 				}
+			} else {
+				getRecurrence(columnName, obj, dValue, false);
 			}
 		} else if (rowType == java.sql.Types.INTEGER || rowType == java.sql.Types.SMALLINT) {
 			Integer value = rs.getObject(columnName) != null ? rs.getInt(columnName) : null;
 			getRecurrence(columnName, obj, value, false);
 		} else if (rowType == java.sql.Types.DOUBLE) {
-			getRecurrence(columnName, obj, rs.getDouble(columnName), false);
+			Double value = rs.getObject(columnName) != null ? rs.getDouble(columnName) : null;
+			getRecurrence(columnName, obj, value, false);
 		} else if (rowType == java.sql.Types.FLOAT) {
-			getRecurrence(columnName, obj, rs.getFloat(columnName), false);
+			Float value = rs.getObject(columnName) != null ? rs.getFloat(columnName) : null;
+			getRecurrence(columnName, obj, value, false);
 		} else if (rowType == java.sql.Types.DATE) {
 			Date value = rs.getDate(columnName);
 			getRecurrence(columnName, obj, value, false);
@@ -123,9 +125,10 @@ public class JSONTimescaleResultsetExtractor implements ResultSetExtractor<List<
 			String value = null;
 			Timestamp t = rs.getTimestamp(columnName);
 			if (t != null) {
-				//value = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").format(new Date(t.getTime()));
+				// value = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").format(new
+				// Date(t.getTime()));
 				value = t.toInstant().toString();
-				//value = t.toString();
+				// value = t.toString();
 			}
 			getRecurrence(columnName, obj, value, true);
 		} else if (rowType == java.sql.Types.CLOB) {
@@ -179,8 +182,8 @@ public class JSONTimescaleResultsetExtractor implements ResultSetExtractor<List<
 		JSONObject o = new JSONObject();
 
 		if (value != null && isDate) {
-			//JSONObject aux = new JSONObject().put("$date", value);
-			//o2 = new JSONObject().put(columnName, aux);
+			// JSONObject aux = new JSONObject().put("$date", value);
+			// o2 = new JSONObject().put(columnName, aux);
 			o2.put(columnName, value);
 		} else if (value != null) {
 			o2.put(columnName, value);

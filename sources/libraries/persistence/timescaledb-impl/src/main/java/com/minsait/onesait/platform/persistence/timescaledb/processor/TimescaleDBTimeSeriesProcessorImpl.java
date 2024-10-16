@@ -135,14 +135,16 @@ public class TimescaleDBTimeSeriesProcessorImpl implements TimescaleDBTimeSeries
 		keyList = holder.getKeyList();
 
 		if (keyList != null && !keyList.isEmpty()) {
-			
+
 			for (int i = 0; i < affected; i++) {
-				final TimeSeriesResult singleReslt= new TimeSeriesResult();
+				final TimeSeriesResult singleReslt = new TimeSeriesResult();
 				singleReslt.setOk(true);
 				result.add(singleReslt);
 			}
-			/*return IntStream.range(0, affected).mapToObj(num -> new DBResult().setOk(true))
-					.collect(Collectors.toList());*/
+			/*
+			 * return IntStream.range(0, affected).mapToObj(num -> new
+			 * DBResult().setOk(true)) .collect(Collectors.toList());
+			 */
 		}
 
 		return result;
@@ -224,7 +226,8 @@ public class TimescaleDBTimeSeriesProcessorImpl implements TimescaleDBTimeSeries
 			String formattedDate = (String) timestamp.get(SDATE);
 			// TODO: Round date to frequency
 			if (timeseriesOntology.getTimeSeriesTimescaleProperties().getFrecuencyUnit() != FrecuencyUnit.NONE
-					&& timeseriesOntology.getTimeSeriesTimescaleProperties().getFrecuencyUnit() != FrecuencyUnit.NODUPS) {
+					&& timeseriesOntology.getTimeSeriesTimescaleProperties()
+							.getFrecuencyUnit() != FrecuencyUnit.NODUPS) {
 
 				final SimpleDateFormat sdfSeconds = new SimpleDateFormat(FORMAT_WINDOW_SECONDS);
 				final Calendar calendar = Calendar.getInstance();
@@ -244,8 +247,8 @@ public class TimescaleDBTimeSeriesProcessorImpl implements TimescaleDBTimeSeries
 			try {
 				if (log.isDebugEnabled()) {
 					log.debug("Process TimescaleDB timeserie for ontology {}",
-						timeseriesOntology.getOntology().getIdentification());
-				}				
+							timeseriesOntology.getOntology().getIdentification());
+				}
 				DateTime dateTime = new DateTime(formattedDate);
 				params.put(TIMESTAMP_PROPERTY + index, new Timestamp(dateTime.getMillis()));
 				params.putAll(generateValueClauseForInstance(tags, fields, formattedDate, instanceData, index));
@@ -331,12 +334,15 @@ public class TimescaleDBTimeSeriesProcessorImpl implements TimescaleDBTimeSeries
 		}
 		for (OntologyTimeSeriesProperty field : fields) {
 			StringBuilder key = new StringBuilder().append(field.getPropertyName()).append(index);
-			params.put(key.toString(), instanceData.get(field.getPropertyName()).toString());
+			if (instanceData.isNull(field.getPropertyName())) {
+				params.put(key.toString(), null);
+			} else {
+				params.put(key.toString(), instanceData.get(field.getPropertyName()).toString());
+			}
 		}
 
 		return params;
 	}
-
 
 	private String getSignalConflictAggregationFunction(String tableName, OntologyTimeSeriesProperty field) {
 		StringBuilder result = new StringBuilder();

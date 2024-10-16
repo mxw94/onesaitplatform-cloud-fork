@@ -14,27 +14,40 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyPresto;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.versioning.VersionableVO;
 
 public interface OntologyPrestoRepository extends JpaRepository<OntologyPresto, String> {
 
 	@Query("SELECT op FROM OntologyPresto AS op WHERE op.ontologyId.identification=:ontologyId")
 	OntologyPresto findOntologyPrestoByOntologyIdentification(@Param("ontologyId") String ontologyId);
-	
+
 	OntologyPresto findByOntologyId(Ontology ontology);
 
+	@Override
 	List<OntologyPresto> findAll();
-	
-	@Query("SELECT op FROM OntologyPresto AS op WHERE op.ontologyId.user=:user")	
-	List <OntologyPresto> findByUser(@Param("user") User user);
-		
+
+	@Query("SELECT op FROM OntologyPresto AS op WHERE op.ontologyId.user=:user")
+	List<OntologyPresto> findByUser(@Param("user") User user);
+
 	List<OntologyPresto> findOntologyPrestoByDatasourceCatalog(@Param("catalog") String catalog);
+
+	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.ontologyId.identification, o.id, 'OntologyPresto') FROM OntologyPresto AS o")
+	public List<VersionableVO> findVersionableViews();
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
+
 }

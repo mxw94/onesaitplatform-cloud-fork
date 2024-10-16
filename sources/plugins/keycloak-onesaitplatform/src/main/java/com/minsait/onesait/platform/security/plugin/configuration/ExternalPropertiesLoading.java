@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.security.plugin.configuration;
 
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
@@ -23,6 +24,7 @@ import com.minsait.onesait.platform.security.plugin.condition.FilePropertySource
 @Configuration
 @Conditional(FilePropertySourceCondition.class)
 @PropertySource(value = "file:${PLUGIN_PROPERTIES}")
+@ComponentScan("com.minsait.onesait")
 public class ExternalPropertiesLoading {
 
 }

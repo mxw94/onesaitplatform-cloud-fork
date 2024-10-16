@@ -20,6 +20,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONArray;
@@ -327,6 +328,7 @@ public class GadgetServiceImpl implements GadgetService {
 	@Override
 	public Gadget createGadget(GadgetDTO gadgetdto, String gadgetDatasourceIds, String jsonMeasures, User user) {
 		Gadget g = gadgetDTO2Gadget(gadgetdto);
+		g.setId(UUID.randomUUID().toString());
 		return saveGadgetAndMeasures(g, gadgetDatasourceIds, jsonMeasures, user, gadgetdto);
 	}
 

@@ -692,7 +692,13 @@ export default class SelectComponent extends ListComponent {
     else {
       if ( this.component.filterDatasource && this.component.filterDatasource.length > 0 && this.component.refreshOn ) {
         var filters = [];
-        var valueFilter = this.getDataFromPath( this.parent.submission.data,this.component.refreshOn );
+        var valueFilter ;
+        if (this.parent.submission) {
+          valueFilter = this.getDataFromPath( this.parent.submission.data,this.component.refreshOn );
+        }
+        else {
+          valueFilter = this.getDataFromPath( this.data,this.component.refreshOn );
+        }
         if ( !valueFilter || valueFilter.length === 0 ) {
           customItems = this.evaluate(`from('${this.component.datasource}').exec().then(function( msg ) {instance.setItems(msg); });`, {
             values: []
@@ -1017,13 +1023,45 @@ export default class SelectComponent extends ListComponent {
 
     if (Choices) {
       this.choices = new Choices(input, choicesOptions);
-
+      if (typeof window.Formio.tempfield === 'undefined') {
+        window.Formio.tempfield={};
+      }
+      window.Formio.tempfield[this.component.key] = this.choices;
+      window.Formio.tempfield[`${this.component.key}controller`] = this;
       if (this.selectOptions && this.selectOptions.length) {
         this.choices.setChoices(this.selectOptions, 'value', 'label', true);
       }
-
       if (this.component.multiple) {
         this.focusableElement = this.choices.input.element;
+        // if (!this.component.disabled) {
+          var btnAddAll = document.getElementById(`${this.component.key}selectall`);
+          window.Formio.tempfield[this.component.key].showDropdown();
+          setTimeout(function() {
+            const key = btnAddAll.getAttribute('key');
+            window.Formio.tempfield[key].hideDropdown();
+          }, 1);
+          btnAddAll.onclick = function() {
+            const key = btnAddAll.getAttribute('key');
+            window.Formio.tempfield[key].removeActiveItems();
+            // Add the currently selected choices if they don't already exist.
+            const currentChoices = window.Formio.tempfield[key]._currentState.choices.map((x) => x.value);
+            window.Formio.tempfield[`${key}controller`].data[key]=[];
+            for (var i = 0; i < currentChoices.length; i++) {
+              window.Formio.tempfield[key].setChoiceByValue(currentChoices[i]);
+              window.Formio.tempfield[`${key}controller`].data[key].push(currentChoices[i]);
+            }
+            window.Formio.tempfield[key].clearInput();
+            window.Formio.tempfield[`${key}controller`].triggerUpdate();
+          };
+
+          var btnRemAll = document.getElementById(`${this.component.key}unselectall`);
+          btnRemAll.onclick = function() {
+            const key = btnRemAll.getAttribute('key');
+            window.Formio.tempfield[`${key}controller`].data[key]=[];
+            window.Formio.tempfield[key].removeActiveItems();
+            window.Formio.tempfield[`${this.component.key}controller`].triggerUpdate();
+          };
+       // }
       }
       else {
         this.focusableElement = this.choices.containerInner.element;

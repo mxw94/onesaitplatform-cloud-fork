@@ -324,6 +324,8 @@
   max-width: 100%;
   padding: 4px 0 4px 2px;
 }
+
+
 [dir="rtl"] .choices__input {
   padding-right: 2px;
   padding-left: 0;
@@ -3566,7 +3568,7 @@ html.formio-dialog-open {
   display: block;
 }
 .formio-choices.form-group {
-  margin-bottom: 0;
+  margin: 0 0 0.5rem 0!important;
 }
 .formio-choices[data-type="select-multiple"] .form-control {
   height: auto;
@@ -4771,4 +4773,25 @@ span[role="link"] {
 
 .ace_scrollbar {
 	overflow: hidden;
+}
+
+.btn-select-min{
+  border: none;
+  border-radius: 2px;
+  outline: none;
+  margin-left: 5px;
+  margin-top: 5px;
+}
+
+div.choices.form-group.formio-choices.is-disabled > div.form-control.ui.fluid.selection.dropdown > input {
+  display:none;
+}
+div.choices.form-group.formio-choices.is-disabled > div.form-control.ui.fluid.selection.dropdown{
+  min-height: 36px;
+}
+.datagrid-col-width {
+  min-width: 220px;
+}
+.formio-button-remove-row {
+  margin-top: 8px;
 }

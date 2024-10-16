@@ -19,7 +19,7 @@
     {% ctx.rows.forEach(function(row) { %}
     <tr>
       {% ctx.columns.forEach(function(col) { %}
-        <td ref="{{ctx.datagridKey}}">
+        <td ref="{{ctx.datagridKey}}" class="datagrid-col-width">
           {{row[col.key]}}
         </td>
       {% }) %}

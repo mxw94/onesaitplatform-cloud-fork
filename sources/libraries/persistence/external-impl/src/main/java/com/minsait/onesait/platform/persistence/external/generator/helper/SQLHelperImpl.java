@@ -452,4 +452,7 @@ public class SQLHelperImpl implements SQLHelper {
 		return query;
 	}
 
+	public String parseObjectFields(String query, String ontology) throws JSQLParserException {
+		return query;
+	}
 }

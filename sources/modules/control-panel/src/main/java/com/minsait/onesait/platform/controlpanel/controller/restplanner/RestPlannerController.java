@@ -17,9 +17,6 @@ package com.minsait.onesait.platform.controlpanel.controller.restplanner;
 import java.util.HashMap;
 import java.util.Map;
 
-import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -34,6 +31,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.minsait.onesait.platform.audit.bean.OPAuditEvent;
 import com.minsait.onesait.platform.audit.bean.OPAuditEvent.EventType;
@@ -53,6 +51,8 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -102,10 +102,13 @@ public class RestPlannerController {
 	}
 
 	@GetMapping(value = "/create", produces = "text/html")
-	public String create(Model model) {
+	public String create(Model model, RedirectAttributes ra) {
 		final RestPlanner restPlanner = new RestPlanner();
 		model.addAttribute(REST_PLANNER, restPlanner);
 		model.addAttribute("methods", HttpMethod.values());
+		if (model.asMap().get("error") != null) {
+			model.addAttribute("message", model.asMap().get("error"));
+		}
 		return CREATE_URL;
 	}
 
@@ -136,7 +139,7 @@ public class RestPlannerController {
 	}
 
 	@PostMapping(value = "/create")
-	public String createRestPlanner(Model model, @Valid RestPlanner restPlanner) {
+	public String createRestPlanner(Model model, @Valid RestPlanner restPlanner, RedirectAttributes ra) {
 		try {
 			if (restPlannerService.getRestPlannerByIdentification(restPlanner.getIdentification()) != null) {
 				log.error("There is already a Rest planner with the same Identification");
@@ -147,7 +150,8 @@ public class RestPlannerController {
 			restPlannerService.createRestPlannerService(restPlanner, user);
 		} catch (Exception e) {
 			log.error("Could not create the Rest Planner Service");
-			return E403;
+			ra.addFlashAttribute("error", e.getMessage());
+			return "redirect:/restplanner/create";
 		}
 		return "redirect:/restplanner/list";
 	}

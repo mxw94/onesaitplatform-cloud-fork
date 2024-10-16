@@ -10,7 +10,7 @@
 	<name>onesaitplatform-parent</name>
 	<description>onesait Platform is the Digital Platform of Minsait, aka Open Platform</description>
 	<properties>
-		<revision>6.0.2-vegas</revision>
+		<revision>6.1.0-ce</revision>
 		<docker.image.username>onesaitplatform</docker.image.username>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -47,7 +47,6 @@
 		<jsqlparser.version>4.6</jsqlparser.version>
 		<sql-to-mongo.version>5.0.1</sql-to-mongo.version>
 		<mongo-driver.version>5.0.0</mongo-driver.version>
-		<mockito.version>2.22.0</mockito.version>
 		<tika.version>2.9.1</tika.version>
 		<onesaitplatform.quartzURL>jdbc:mysql://localhost:3306/onesaitplatform_scheduler?useUnicode=true&amp;characterEncoding=UTF-8&amp;allowMultiQueries=true&amp;useSSL=false&amp;autoReconnect=true</onesaitplatform.quartzURL>
 		<onesaitplatform.client.version>3.2.0-RELEASE</onesaitplatform.client.version>
@@ -79,6 +78,7 @@
 		<properties.maven.version>1.0.0</properties.maven.version>
 		<jolokia.version>2.0.1</jolokia.version>
 		<eclipselink.version>4.0.2</eclipselink.version>
+		<json-schema-validator>1.4.0</json-schema-validator>
 	</properties>
 	<dependencyManagement>
 		<dependencies>
@@ -211,11 +211,6 @@
 				<artifactId>gson</artifactId>
 				<version>${gson.version}</version>
 			</dependency>
-			<dependency>
-				<groupId>org.mockito</groupId>
-				<artifactId>mockito-core</artifactId>
-				<version>${mockito.version}</version>
-			</dependency>
 			<!-- Zookeeper SPI -->
 			<dependency>
 				<groupId>org.apache.curator</groupId>
@@ -339,6 +334,11 @@
 				<artifactId>camunda-engine-rest-client-openapi-springboot</artifactId>
 				<version>${camunda.restapi.version}</version>
 			</dependency>
+			<dependency>
+				<groupId>com.networknt</groupId>
+				<artifactId>json-schema-validator</artifactId>
+				<version>${json-schema-validator}</version>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
 	<repositories>
@@ -427,6 +427,7 @@
 		<module>services/router/router-services</module>
 		<module>services/router/router-crud</module>
 		<module>services/router/router-digitaltwin</module>
+		<module>services/bpm-engine-services</module>
 		<!--MODULES -->
 		<module>modules/config-init</module>
 		<module>libraries/iot-broker-plugable</module>
@@ -451,6 +452,7 @@
 		<module>modules/serverless-manager</module>
 		<module>modules/analytics-engine-launcher-manager</module>
 		<module>modules/plugin-manager</module>
+		<module>modules/gitlab-manager</module>
 		<!--<module>modules/scripting-engine</module -->
 		<!--<module>modules/streaming-twitter</module> -->
 		<!--THEMES -->
@@ -581,7 +583,7 @@
 			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>0.8.0</version>
+				<version>0.8.12</version>
 				<executions>
 					<execution>
 						<id>pre-unit-test</id>
@@ -631,7 +633,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
-				<version>2.21.0</version>
+				<version>3.2.5</version>
 				<configuration>
 					<argLine>${surefireArgLine}</argLine>
 					<skipTests>${skip.unit.tests}</skipTests>
@@ -676,7 +678,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
-				<version>2.21.0</version>
+				<version>3.2.5</version>
 				<executions>
 					<execution>
 						<id>integration-tests</id>
@@ -890,7 +892,7 @@
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-surefire-report-plugin</artifactId>
-						<version>2.21.0</version>
+						<version>3.2.5</version>
 					</plugin>
 					<plugin>
 						<groupId>org.owasp</groupId>

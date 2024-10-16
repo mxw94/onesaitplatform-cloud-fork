@@ -20,7 +20,7 @@
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
         <meta http-equiv="Content-Language" th:content="${lang}" />
-        <title th:text="#{name.app}" />
+        <title>&#65279;</title>
 
         <!-- STYLE SHEETS -->
         <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
@@ -172,163 +172,266 @@
 	<script th:src="@{/static/js/app.js}"></script>
 	<script th:src="@{/static/js/layout.js}"></script>	
 	
-	<script th:inline="javascript">
-	//<![CDATA[
-		
-		var currentLanguage = [[${lang}]];
-		var backUrl = [[@{/}]];
-		var baseUrl = [[@{/versioning/git-config/tag-valid}]]
-		var executionURL = [[@{/versioning/execution/}]]
-		function navigateUrl(url){  window.location.href = url;	}
-		function navigateUrlBack(){  window.location.href = backUrl;	}
-		var csrfHeader = headerJson.csrfHeaderName;
-		var csrfToken = headerJson.csrfToken;
-		var headersObj = {};
-		headersObj[csrfHeader] = csrfToken;
-		var invalidTagName = [[#{versinonig.git.invalidtag}]]
-		var Close = headerJson.btnCancelar;
-		var executionId = [[${executionId}]]
-		var fillTagName = [[#{versioning.snapshot.tagandexclusions}]]
-		var intervalFunc;
-		
-		var checkExecution = (execution) =>{
-			fetch(`${executionURL}${executionId}`)
-			.then( r => {
-				if (r.status !== 200 ) {
-					throw Error(response.statusText);
-				}
-				$('#pulse').attr('class', 'col-md-12 hide');
-				clearInterval(intervalFunc);
-		 		return r.json();
-			})
-			.then( r => {
-					if(r.operationResult === 'SUCCESS')
-						toastr.info(messagesForms.operations.genOpSuccess,`${r.resultMessage}. Time taken: ${r.timeTaken} ms`);
-					else
-						toastr.info(messagesForms.operations.genOpError,`${r.resultMessage}. Time taken: ${r.timeTaken} ms`);
-				}
-			)
-			.catch(e => console.debug("Waiting for background execution to finish"))
-		}
-		
-		$(document).ready(function(){
-			generateJson();
-			$('#btn-save').on('click', function(e){
-				e.preventDefault();
-				let tagName = $('#tag-name').val();
-				setUncheckedVersionables();
-				if(tagName !== ""){
-					fetch(baseUrl, 
-					{
-						method: 'POST',
-						body: tagName,
-						headers: headersObj
-				
-					})
-					.then(r => {
-						if (!r.ok) {
-					        throw Error(response.statusText);
-					    }
-					    return r;
-					})
-					.then(rsp => {
-						$('#exclusions').val(JSON.stringify(unchecked));
-						$('#form-git-config').submit()
-					})
-					.catch(e => {
-						$.confirm({
-							title: 'Error',
-							theme: 'light',
-							content: invalidTagName,
-							draggable: true,
-							dragWindowGap: 100,
-							backgroundDismiss: true,
-							buttons: {				
-								close: {
-									text: Close,
-									btnClass: 'btn btn-outline blue dialog',
-									action: function (){} //GENERIC CLOSE.		
-								}
-							}
-						});
-					})
-				}else{
-					if(Object.keys(unchecked).length > 0){
-						toastr.info(messagesForms.operations.genOpError, fillTagName);
-					}else{
-						$('#form-git-config').submit()
-					}
-				}
-			})
-			
-			if(executionId != null){
-				$('#pulse').attr('class', 'col-md-12');
-				intervalFunc = window.setInterval(checkExecution, 5000, executionId);
+<script th:inline="javascript">
+//<![CDATA[
+
+	var currentLanguage = [[${lang}]];
+	var backUrl = [[@{/}]];
+	var baseUrl = [[@{/versioning/git-config/tag-valid}]];
+	var executionURL = [[@{/versioning/execution/}]];
+	function navigateUrl(url){ window.location.href = url; }
+	function navigateUrlBack(){ window.location.href = backUrl; }
+	var csrfHeader = headerJson.csrfHeaderName;
+	var csrfToken = headerJson.csrfToken;
+	var headersObj = {};
+	headersObj[csrfHeader] = csrfToken;
+	var invalidTagName = [[#{versinonig.git.invalidtag}]];
+	var Close = headerJson.btnCancelar;
+	var executionId = [[${executionId}]];
+	var fillTagName = [[#{versioning.snapshot.tagandexclusions}]];
+	var intervalFunc;
+
+	var checkExecution = (execution) => {
+		fetch(`${executionURL}${executionId}`)
+		.then(r => {
+			if (r.status !== 200) {
+				throw Error(response.statusText);
 			}
-			 
+			$('#pulse').attr('class', 'col-md-12 hide');
+			clearInterval(intervalFunc);
+			return r.json();
 		})
-		
-		var classes = [[${classes}]];
-		var versionables = [[${versionables}]];
-		var relatedResources = {}
-		var generateJson = () =>{
-			  var json = [];
-			  classes.forEach((item, i) => {
-			    json.push({"id":`${item}-class`, "parent":"#" , "text": item});
-			  });
+		.then(r => {
+			if (r.operationResult === 'SUCCESS')
+				toastr.info(messagesForms.operations.genOpSuccess, `${r.resultMessage}. Time taken: ${r.timeTaken} ms`);
+			else
+				toastr.info(messagesForms.operations.genOpError, `${r.resultMessage}. Time taken: ${r.timeTaken} ms`);
+		})
+		.catch(e => console.debug("Waiting for background execution to finish"));
+	}
 
-			  versionables.forEach(function(v){
-			      var r = {"id" : v.id , "identification": v.name, "parent" : `${v.className}-class`, "text": v.name, "icon": "flaticon-interface-5", state: {checked: true}};
-			      if(v.resources !== null && v.resources.length > 0){
-			    	  relatedResources[v.id] = v.resources;
-			      }
-			      json.push(r);
-			  });
-
-			  $('#versionablesJsTree').jstree({
-			    "checkbox" : {
-			      "keep_selected_style" : true,
-			      "tie_selection": false
-			    },
-			    'core' : {
-			        'data' : json
-			    },
-			    "plugins" : [
-			        "state", "changed", "checkbox"
-			    ]
-			  })
-			  .on("check_node.jstree uncheck_node.jstree", function(e, data) {
-				  let nodeId = data.node.id;
-				  if(typeof relatedResources[nodeId] !== 'undefined'){
-					  relatedResources[nodeId].forEach(function(i){
-						  if(data.node.state.checked){
-							  $('#versionablesJsTree').jstree('check_node',i);
-						  }else{
-							  $('#versionablesJsTree').jstree('uncheck_node',i);
-						  }
-					  });
-				  }
-				  
-				  console.log( + ' ' + data.node.text +
-				        (data.node.state.checked ? ' CHECKED': ' NOT CHECKED'))
+	$(document).ready(function(){
+		generateJson();
+		$('#btn-save').on('click', function(e){
+			e.preventDefault();
+			let tagName = $('#tag-name').val();
+			setUncheckedVersionables();
+			if(tagName !== ""){
+				fetch(baseUrl, 
+				{
+					method: 'POST',
+					body: tagName,
+					headers: headersObj
+				})
+				.then(r => {
+					if (!r.ok) {
+						throw Error(response.statusText);
+					}
+					return r;
+				})
+				.then(rsp => {
+					$('#exclusions').val(JSON.stringify(unchecked));
+					$('#form-git-config').submit();
+				})
+				.catch(e => {
+					$.confirm({
+						title: 'Error',
+						theme: 'light',
+						content: invalidTagName,
+						draggable: true,
+						dragWindowGap: 100,
+						backgroundDismiss: true,
+						buttons: {				
+							close: {
+								text: Close,
+								btnClass: 'btn btn-outline blue dialog',
+								action: function (){} //GENERIC CLOSE.		
+							}
+						}
+					});
 				});
+			} else {
+				if (Object.keys(unchecked).length > 0) {
+					toastr.info(messagesForms.operations.genOpError, fillTagName);
+				} else {
+					$('#form-git-config').submit();
+				}
+			}
+		});
 
+		if (executionId != null) {
+			$('#pulse').attr('class', 'col-md-12');
+			intervalFunc = window.setInterval(checkExecution, 5000, executionId);
 		}
-		var unchecked = {};
-		var setCheckedVersionables = () =>{
-			var rootElements = $('#versionablesJsTree').jstree(true).get_node('#').children;
 
-			rootElements.forEach(function(nodeId) {
-				let currentClassName = nodeId.substring(0, nodeId.indexOf('-class'));
-				var ids = $('#versionablesJsTree').jstree(true).get_checked(true)
-					.filter(node => $('#versionablesJsTree').jstree(true).get_node(nodeId).children.includes(node.id))
-	            	.map(node => node.id);
-             	unchecked[currentClassName] = ids; 
-			});
-		}
-		
-	//]]>
-	</script>
+	});
+
+	var classes = [[${classes}]];
+	var versionables = [[${versionables}]];
+	var relatedResources = {};
+	var relatedRealms = {};
+	var relatedUsers = {};
+	var relatedRealmUsers = {};
+
+	var generateJson = () => {
+		var json = [];
+		classes.forEach((item, i) => {
+			json.push({"id": `${item}-class`, "parent": "#", "text": item});
+		});
+
+		versionables.forEach(function(v) {
+			var r = {
+				"id": v.id,
+				"identification": v.name,
+				"parent": `${v.className}-class`,
+				"text": v.name,
+				"icon": "flaticon-interface-5",
+				state: {checked: true}
+			};
+
+			// Agregar recursos relacionados
+			if (v.resources !== null && v.resources.length > 0) {
+				relatedResources[v.id] = v.resources;
+			}
+
+			// Agregar realms relacionados
+			if (v.realms !== null && v.realms.length > 0) {
+				relatedRealms[v.id] = v.realms;
+			}
+
+			// Agregar usuarios de realms relacionados
+			if (v.realmUsers !== null && v.realmUsers.length > 0) {
+				relatedRealmUsers[v.id] = v.realmUsers;
+			}
+
+			// Agregar usuarios relacionados
+			if (v.users !== null && v.users.length > 0) {
+				relatedUsers[v.id] = v.users;
+			}
+
+			json.push(r);
+		});
+
+		$('#versionablesJsTree').jstree({
+			"checkbox": {
+				"keep_selected_style": true,
+				"tie_selection": false
+			},
+			'core': {
+				'data': json
+			},
+			"plugins": [
+				"state", "changed", "checkbox"
+			]
+		})
+		.on("check_node.jstree uncheck_node.jstree", function(e, data) {
+			let nodeId = data.node.id;
+
+			// Manejar recursos relacionados
+			if (typeof relatedResources[nodeId] !== 'undefined') {
+				relatedResources[nodeId].forEach(function(i) {
+					let stillRelated = false;
+					
+					Object.keys(relatedResources).forEach(function(appId) {
+						if (appId !== nodeId && relatedResources[appId].includes(i) && $('#versionablesJsTree').jstree('is_checked', appId)) {
+							stillRelated = true;
+						}
+					});
+
+					if (!stillRelated) {
+						if (!data.node.state.checked) {
+							$('#versionablesJsTree').jstree('uncheck_node', i);
+						} else {
+							$('#versionablesJsTree').jstree('check_node', i);
+						}
+					}
+				});
+			}
+
+			// Manejar realms relacionados
+			if (typeof relatedRealms[nodeId] !== 'undefined') {
+				relatedRealms[nodeId].forEach(function(i) {
+					if (data.node.state.checked) {
+						$('#versionablesJsTree').jstree('check_node', i);
+					} else {
+						$('#versionablesJsTree').jstree('uncheck_node', i);
+					}
+				});
+			}
+
+			// Manejar usuarios de realms relacionados
+			if (typeof relatedRealmUsers[nodeId] !== 'undefined') {
+				relatedRealmUsers[nodeId].forEach(function(i) {
+					let stillRelated = false;
+
+					Object.keys(relatedRealmUsers).forEach(function(appId) {
+						if (appId !== nodeId && relatedRealmUsers[appId].includes(i) && $('#versionablesJsTree').jstree('is_checked', appId)) {
+							stillRelated = true;
+						}
+					});
+					
+					Object.keys(relatedUsers).forEach(function(appId) {
+						if (appId !== nodeId && relatedUsers[appId].includes(i) && $('#versionablesJsTree').jstree('is_checked', appId)) {
+							stillRelated = true;
+						}
+					});
+
+					if (!stillRelated) {
+						if (!data.node.state.checked) {
+							$('#versionablesJsTree').jstree('uncheck_node', i);
+						} else {
+							$('#versionablesJsTree').jstree('check_node', i);
+						}
+					}
+				});
+			}
+
+			// Manejar usuarios relacionados
+			if (typeof relatedUsers[nodeId] !== 'undefined') {
+				relatedUsers[nodeId].forEach(function(i) {
+					let stillRelated = false;
+
+					Object.keys(relatedUsers).forEach(function(appId) {
+						if (appId !== nodeId && relatedUsers[appId].includes(i) && $('#versionablesJsTree').jstree('is_checked', appId)) {
+							stillRelated = true;
+						}
+					});
+
+					Object.keys(relatedRealmUsers).forEach(function(appId) {
+						if (appId !== nodeId && relatedRealmUsers[appId].includes(i) && $('#versionablesJsTree').jstree('is_checked', appId)) {
+							stillRelated = true;
+						}
+					});
+
+					if (!stillRelated) {
+						if (!data.node.state.checked) {
+							$('#versionablesJsTree').jstree('uncheck_node', i);
+						} else {
+							$('#versionablesJsTree').jstree('check_node', i);
+						}
+					}
+				});
+			}
+
+			console.log(data.node.text + (data.node.state.checked ? ' CHECKED' : ' NOT CHECKED'));
+		});
+	}
+
+	var unchecked = {};
+	var setUncheckedVersionables = () => {
+		var rootElements = $('#versionablesJsTree').jstree(true).get_node('#').children;
+
+		rootElements.forEach(function(nodeId) {
+			let currentClassName = nodeId.substring(0, nodeId.indexOf('-class'));
+			var ids = $('#versionablesJsTree').jstree(true).get_unchecked(true)
+				.filter(node => $('#versionablesJsTree').jstree(true).get_node(nodeId).children.includes(node.id))
+				.map(node => node.id);
+			unchecked[currentClassName] = ids;
+		});
+	}
+
+//]]>
+</script>
 	
 </body>
 </html>

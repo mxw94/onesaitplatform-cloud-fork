@@ -65,8 +65,6 @@ onesaitplatform:
       base: http://localhost:15500/keycloak-manager
       advice: http://localhost:15500/keycloak-manager/api/notification
       admin: http://localhost:8080/auth/admin/
-    edge:
-      base: https://iothub02.onesaitplatform.com
     minio:
       base: http://localhost:9000
     presto:

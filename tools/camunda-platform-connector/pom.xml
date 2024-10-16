@@ -1,6 +1,6 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.minsait.onesait.platform</groupId>
@@ -16,88 +16,95 @@
     <java.version>8</java.version>
   </properties>
 
-  <dependencyManagement>
-    <dependencies>
-	  <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-dependencies</artifactId>
-        <version>${spring-boot.version}</version>
-        <scope>import</scope>
-        <type>pom</type>
-      </dependency>
-    </dependencies>
-  </dependencyManagement>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${spring-boot.version}</version>
+				<scope>import</scope>
+				<type>pom</type>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 
-  <dependencies>
-    <dependency>
-      <groupId>org.camunda.bpm.springboot</groupId>
-      <artifactId>camunda-bpm-spring-boot-starter-rest</artifactId>
-      <version>${camunda.spring-boot.version}</version>
-    </dependency>
+	<dependencies>
+		<dependency>
+			<groupId>org.camunda.bpm.springboot</groupId>
+			<artifactId>camunda-bpm-spring-boot-starter-rest</artifactId>
+			<version>${camunda.spring-boot.version}</version>
+		</dependency>
 
-    <dependency>
-      <groupId>org.camunda.bpm.springboot</groupId>
-      <artifactId>camunda-bpm-spring-boot-starter-webapp</artifactId>
-      <version>${camunda.spring-boot.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.minsait.onesait.platform</groupId>
-      <artifactId>onesaitplatform-java-client</artifactId>
-      <version>${onesaitplatform-java-client}</version>
-    </dependency>
-	
-    <dependency>
-      <groupId>com.h2database</groupId>
-      <artifactId>h2</artifactId>
-    </dependency>
+		<dependency>
+			<groupId>org.camunda.bpm.springboot</groupId>
+			<artifactId>camunda-bpm-spring-boot-starter-webapp</artifactId>
+			<version>${camunda.spring-boot.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.minsait.onesait.platform</groupId>
+			<artifactId>onesaitplatform-java-client</artifactId>
+			<version>${onesaitplatform-java-client}</version>
+		</dependency>
 
-    <dependency>
-      <groupId>org.projectlombok</groupId>
-      <artifactId>lombok</artifactId>
-    </dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+		</dependency>
 
-    <dependency>
-      <groupId>com.fasterxml.jackson.core</groupId>
-      <artifactId>jackson-databind</artifactId>
-    </dependency>
-	<dependency>
-	    <groupId>org.camunda.spin</groupId>
-	    <artifactId>camunda-spin-dataformat-json-jackson</artifactId>
-	    <version>1.22.0</version>
-	</dependency>
-  </dependencies>
-  	<profiles>
-	    <profile>
-	      <id>releases</id>
-	      <activation>
-		      <activeByDefault>false</activeByDefault>
-	      </activation>      
-	      <distributionManagement>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.camunda.spin</groupId>
+			<artifactId>camunda-spin-dataformat-json-jackson</artifactId>
+			<version>1.22.0</version>
+		</dependency>
+		<dependency>
+			<groupId>org.json</groupId>
+			<artifactId>json</artifactId>
+			<version>20090211</version>
+		</dependency>
+	</dependencies>
+	<profiles>
+		<profile>
+			<id>releases</id>
+			<activation>
+				<activeByDefault>false</activeByDefault>
+			</activation>
+			<distributionManagement>
 				<repository>
 					<id>releases</id>
-					<url>https://nexus.onesaitplatform.com/nexus/repository/releases/</url>
-				</repository>	      
-	      </distributionManagement>
-	    </profile>
-	    
-	    <profile>
-	      <id>snapshots</id>
-	      <activation>
-		      <activeByDefault>false</activeByDefault>
-	      </activation>      
-	      <distributionManagement>
+					<url>
+						https://nexus.onesaitplatform.com/nexus/repository/releases/</url>
+				</repository>
+			</distributionManagement>
+		</profile>
+
+		<profile>
+			<id>snapshots</id>
+			<activation>
+				<activeByDefault>false</activeByDefault>
+			</activation>
+			<distributionManagement>
 				<repository>
 					<id>snapshots</id>
-					<url>https://nexus.onesaitplatform.com/nexus/repository/snapshots/</url>
-				</repository>	      
-	      </distributionManagement>
-	    </profile>	    
-	</profiles>	
-  <repositories>
-	<repository>
-		<id>onesait platform releases</id>
-		<url>https://nexus.onesaitplatform.com/nexus/repository/releases/</url>
-	</repository>
-  </repositories>
+					<url>
+						https://nexus.onesaitplatform.com/nexus/repository/snapshots/</url>
+				</repository>
+			</distributionManagement>
+		</profile>
+	</profiles>
+	<repositories>
+		<repository>
+			<id>onesait platform releases</id>
+			<url>https://nexus.onesaitplatform.com/nexus/repository/releases/</url>
+		</repository>
+	</repositories>
 
 </project>

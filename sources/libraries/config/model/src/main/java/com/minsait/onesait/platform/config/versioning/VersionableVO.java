@@ -27,6 +27,9 @@ public class VersionableVO {
 	private String className;
 	private String userId;
 	private Set<String> resources;
+	private Set<String> realms;
+	private Set<String> users; 
+	private Set<String> realmUsers; 
 
 	public VersionableVO(String name, String id) {
 		this.name = name;
@@ -45,5 +48,35 @@ public class VersionableVO {
 		this.className = className;
 		this.userId = userId;
 	}
+	
+	public VersionableVO(String name, String id, String className, String userId, Set<String> resources, Set<String> realms) {
+        this.name = name;
+        this.id = id;
+        this.className = className;
+        this.userId = userId;
+        this.resources = resources;
+        this.realms = realms;
+    }
+	
+	public VersionableVO(String name, String id, String className, String userId, Set<String> resources, Set<String> realms, Set<String> users) {
+        this.name = name;
+        this.id = id;
+        this.className = className;
+        this.userId = userId;
+        this.resources = resources;
+        this.realms = realms;
+        this.users = users;
+    }
+	
+	public VersionableVO(String name, String id, String className, String userId, Set<String> resources, Set<String> realms, Set<String> users, Set<String> realmUsers) {
+        this.name = name;
+        this.id = id;
+        this.className = className;
+        this.userId = userId;
+        this.resources = resources;
+        this.realms = realms;
+        this.users = users;
+        this.realmUsers = realmUsers;
+    }
 
 }

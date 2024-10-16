@@ -14,8 +14,8 @@
  */
 package com.minsait.onesait.platform.simulator.job;
 
-import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
 
 import java.io.IOException;
 
@@ -24,7 +24,7 @@ import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.experimental.categories.Category;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -35,7 +35,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,7 +47,7 @@ import com.minsait.onesait.platform.simulator.service.FieldRandomizerService;
 import com.minsait.onesait.platform.simulator.service.FieldRandomizerServiceImpl;
 import com.minsait.onesait.platform.simulator.service.IoTBrokerClient;
 
-@RunWith(SpringRunner.class)
+@ExtendWith(SpringExtension.class)
 @Category(IntegrationTest.class)
 public class DeviceSimulatorTest {
 

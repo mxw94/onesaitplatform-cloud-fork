@@ -21,11 +21,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
 import org.apache.http.NameValuePair;
 import org.apache.http.message.BasicNameValuePair;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -42,7 +37,14 @@ import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.multitenant.util.VerticalResolver;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+
 @Configuration
+@Slf4j
 public class TenantFilter {
 
 	private static final String VERTICAL_PARAMETER = "vertical";
@@ -64,6 +66,7 @@ public class TenantFilter {
 				if (auth != null && auth.getPrincipal() instanceof UserPrincipal) {
 					MultitenancyContextHolder
 							.setVerticalSchema(((UserPrincipal) auth.getPrincipal()).getVerticalSchema());
+					
 					MultitenancyContextHolder.setTenantName(((UserPrincipal) auth.getPrincipal()).getTenant());
 
 				}

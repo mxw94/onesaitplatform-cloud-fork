@@ -22,8 +22,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import jakarta.servlet.http.HttpSession;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
@@ -54,6 +52,7 @@ import com.minsait.onesait.platform.config.services.project.ProjectService;
 import com.minsait.onesait.platform.controlpanel.services.rules.BusinessRuleService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -148,7 +147,7 @@ public class DomainRuleController {
 		} catch (final Exception e) {
 			utils.addRedirectException(e, ra);
 			ra.addFlashAttribute("rule", rule);
-			return REDIRECT_RULEDOMAINS + id + "/rule/" + identification;
+			return REDIRECT_RULEDOMAINS + id + "/rules";
 
 		}
 		return REDIRECT_RULEDOMAINS + id + "/rules";

@@ -20,6 +20,10 @@
 	<script th:src="@{/static/js/pages/diagrams/architectureComponents.js}"></script>
 
 	<style>
+		
+		
+		dhx_diagram_item dhx_diagram_shape dhx_diagram_flow_item 
+		
 		.dhx_diagram,
 		.dhx_sample-controls {
 			background: #FFF;
@@ -33,29 +37,41 @@
 		.dhx_sample-widget {
 			height: 100%;
 		}
+		
+		.dhx_diagram_group__header {
+			background-color: #0e668c !important;
+		}
 
 		.icon-container svg {
 			fill: #ff0000;
+			max-width: 30px;
 		}
 
 		.diagram-card {
 			display: flex;
 			flex-direction: initial;
-
 			justify-content: space-evenly;
 			align-items: center;
 			width: 100%;
-			height: 100%;
+			height: 90%;
 			background-repeat: no-repeat;
 			background-size: contain;
 
 		}
 
 		.diagram-card__text {
-			font-size: 1.3rem;
+			font-size: 10px;
 			overflow: hidden;
-			/* padding: 0 0.2rem; */
-			padding-top: 3px;
+			white-space: break-spaces;
+			text-align: center;
+			white-space: nowrap;
+			overflow: hidden !important;
+			text-overflow: ellipsis;
+		}
+		
+		.diagram-card__identifier {
+			font-size: 12px;
+			overflow: hidden;
 			white-space: break-spaces;
 			text-align: center;
 			white-space: nowrap;
@@ -115,11 +131,8 @@
 		}
 
 		.diagram-icons {
-			max-width: 75px;
-
 			display: flow-root;
 			text-align: center;
-			place-self: end;
 		}
 
 		#diagram-container {
@@ -139,7 +152,7 @@
 	</style>
 </head>
 
-<div class="container">
+<div class="margin-bottom-10" style="float:right;">
 	<div class="btn-group">
 		<button id="zoom-in-button" class="btn btn-default">
 			<i class="fa fa-search-plus" aria-hidden="true"></i> Zoom In
@@ -153,13 +166,10 @@
 </div>
 <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
 	<div class="modal-dialog modal-dialog-centered" role="document">
-		<div class="modal-content">
-			<div id="modal-header" class="modal-header">
-
-
+		<div class="modal-content padding-bottom-20">
+			<div id="modal-header" class="modal-header no-padding-bottom">
 			</div>
-			<div id="modal-body" class="modal-body">
-
+			<div id="modal-body" class="modal-body no-padding-top">
 				<p>Id: <span id="modal-item-id"></span></p>
 				<p>Identificación: <span id="modal-item-identificacion"></span></p>
 			</div>

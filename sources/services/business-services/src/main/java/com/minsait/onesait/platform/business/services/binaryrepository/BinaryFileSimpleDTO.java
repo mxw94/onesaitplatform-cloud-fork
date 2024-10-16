@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.business.services.binaryrepository;
 import java.io.Serializable;
 
 import com.minsait.onesait.platform.config.model.BinaryFile;
+import com.minsait.onesait.platform.config.model.BinaryFile.RepositoryType;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -48,6 +49,10 @@ public class BinaryFileSimpleDTO implements Serializable {
 	@Getter
 	@Setter
 	private Boolean owned;
+	
+	@Getter
+	@Setter
+	private RepositoryType repositoryType;
 
 	public BinaryFileSimpleDTO(BinaryFile binaryFile, String urlBase) {
 		id = binaryFile.getId();
@@ -55,5 +60,6 @@ public class BinaryFileSimpleDTO implements Serializable {
 		metadata = binaryFile.getMetadata();
 		contentType = binaryFile.getMime();
 		link = urlBase + binaryFile.getId();
+		this.repositoryType=binaryFile.getRepository();
 	}
 }

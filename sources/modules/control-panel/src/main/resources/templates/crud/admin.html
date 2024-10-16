@@ -526,7 +526,8 @@ var ids = []
         theme : 'bootstrap3',
 	    iconlib:'fontawesome4',
 	    disable_properties:true,
-	    show_errors:'change'
+	    show_errors:'change',
+	    ajax: true // needed to follow external refs
     });
     window.jsoneditor = jsoneditor;
 
@@ -584,7 +585,7 @@ var ids = []
 				
 				$dataSetMapped = map_IdFromDataSet(dataSet);
 				for(var i =0; i<$dataSetMapped.length;i++){
-					var espacio = '<div class="check"><input type="checkbox" onchange="checkBoxOnClick(this)" id="multiCheck" name="multibox" data-placement="bottom" data-container="body"></div>';
+					var espacio = '<div class="check"><input type="checkbox" onchange="checkBoxOnClick(this)" id="multiCheck" name="multibox" value="' + $dataSetMapped[i].id + '" data-placement="bottom" data-container="body"></div>';
 					var buttons = '<div class="grupo-iconos">'+
 					'<span  class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" onclick="editRecord(\''+$dataSetMapped[i].id+'\')" data-placement="bottom" th:title="#{gen.edit}" th:data-original-title="#{gen.edit}" ><i class="icon-edit"></i></span>'+
 					'<span  class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" onclick="deleteRecord(\''+$dataSetMapped[i].id+'\')" data-placement="bottom" th:title="#{gen.deleteBtn} " th:data-original-title="#{gen.deleteBtn}" ><i class="icon-delete"></i></span>'+
@@ -646,35 +647,20 @@ var ids = []
 	}
 
 	//Delete de varios registros
-	function deleteMultiple(){
+	function deleteMultiple() {
+    	var selectedIds = [];
+    	var checkboxes = document.querySelectorAll("input[name='multibox']:checked");
 
-		var params = createParametersMap();
-		if(params!==undefined && params.where !== undefined && params.where.length>0 ){
-			for(var i=0;i<params.where.length;i++){
-				if(params.where[i].operator==="&#60;"){
-					params.where[i].operator="<";
-				}else if(params.where[i].operator==="&#60;="){
-					params.where[i].operator="<=";
-				}
-			}
-		}
-		
-		var csrf_value = $("meta[name='_csrf']").attr("content");
-		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+    	checkboxes.forEach(function(checkbox) {
+        	selectedIds.push(checkbox.value);
+        	console.log("Selected ID:", checkbox.value);
+    	});
 
-		$.ajax({
-			url: '/controlpanel/crud/queryParams',
-			headers: {
-				[csrf_header]: csrf_value
-		    },
-			type: 'POST',
-			contentType: "application/json",
-			data: JSON.stringify(params),
-			success: function(dataSet) {
-				$dataSetMapped = map_IdFromDataSet(dataSet);
-				showConfirmMultipleDeleteDialog(ids);
-			}
-		})
+    	if (selectedIds.length === 0) {
+        	alert("No records selected for deletion.");
+        	return;
+    	}
+    	showConfirmMultipleDeleteDialog(selectedIds);
 	}
 
 	function recursiveTitle(data,stack){
@@ -753,40 +739,38 @@ var ids = []
 		showConfirmMultipleDeleteDialog(ids);
 	}
 
-	var showConfirmMultipleDeleteDialog = function(ids){
-		var close = headerReg.btnCancelar;
-		var remove = headerReg.btnEliminar;
+	var showConfirmMultipleDeleteDialog = function(ids) {
+    	var close = headerReg.btnCancelar;
+    	var remove = headerReg.btnEliminar;
 
-		
-		var content = 'You are going to delete '+ ids.length +' records.' +'<br><br>'+  [[#{crud.confirm.delete.sure}]];
-		var title = headerReg.crudDelete;
+    	var content = 'You are going to delete ' + ids.length + ' records.' + '<br><br>' + [[#{crud.confirm.delete.sure}]];
+    	var title = headerReg.crudDelete;
 
-		$.confirm({
-			title: title,
-			theme: 'light',
-			columnClass: 'medium',
-			content: content,
-			draggable: true,
-			dragWindowGap: 100,
-			backgroundDismiss: true,
-			buttons: {
-				close: {
-					text: close,
-					btnClass: 'btn btn-outline blue dialog',
-					action: function (){} //GENERIC CLOSE.
-				},
-				remove: {
-					text: remove,
-					btnClass: 'btn btn-primary',
-					action: function(){
-						ids.forEach(id => {
-							deleteForId(id);
-						});
-					}
-				}
-
-			}
-		});
+    	$.confirm({
+        	title: title,
+        	theme: 'light',
+        	columnClass: 'medium',
+        	content: content,
+        	draggable: true,
+        	dragWindowGap: 100,
+        	backgroundDismiss: true,
+        	buttons: {
+            	close: {
+                	text: close,
+                	btnClass: 'btn btn-outline blue dialog',
+                	action: function (){} //GENERIC CLOSE.
+            	},
+            	remove: {
+                	text: remove,
+                	btnClass: 'btn btn-primary',
+                	action: function(){
+                    	ids.forEach(function(id) {
+                       		deleteForId(id);
+                    	});
+                	}
+            	}
+        	}
+    	});
 	}
 
 	function deleteRecord(id){

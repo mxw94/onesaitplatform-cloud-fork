@@ -21,7 +21,7 @@
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 
 
 		<!-- STYLE SHEETS -->
@@ -220,6 +220,11 @@
 					</div>
 
 					<!-- MAIN ROW -->
+						<div id="pulsepanel" style="position: absolute;top: 50%;left: 50%;transform: translate(-50%, -50%); z-index: 3;">
+						<div class="hide" id="pulse">
+							<div class="pulsating-circle"></div>
+						</div>
+					</div>
 					<div class="row equal flex-container">
 						<div th:if="${projectObj.id != null}" class="tabContainer flex-tabs-left">
 							<div id="tab-datos" class="option active">
@@ -311,16 +316,17 @@
 									</div>
 									<div class="row main hide" id="createRealmAppModel">
 										<div class="col-md-3 col-sm-6 col-xs-12">
-	                                        <div class="form-group">
-	                                            <label class="control-label" th:text="#{ontology.realm}">Realm Name</label><span class="required"> *</span>
-												<input id="realmname" type="text" th:required="true" maxlength="50" class="form-control" th:placeholder="#{ontology.realm}" />
-	                                        </div>
-	                                        <div class="form-group">
-												<label class="control-label" th:text="#{app.description}">description</label><span class="required"> *</span>
-												<input id="realm-description" type="text" name="realm-description" th:required="true" maxlength="255" class="form-control " th:placeholder="#{app.description}"	/>
+											<div class="form-group">
+												<label class="control-label" th:text="#{ontology.realm}">Realm Name</label><span class="required"> *</span>
+												<input id="realmname" name="realmname" type="text" th:required="true" minlength="5" maxlength="50" class="form-control" th:placeholder="#{ontology.realm}" />
 											</div>
-	                                   </div>
-	                                   <div class="col-md-9 col-sm-6 col-xs-12">
+											<div class="form-group">
+												<label class="control-label" th:text="#{app.description}">Description</label><span class="required"> *</span>
+												<input id="realm-description" name="realm-description" type="text" th:required="true" minlength="5" maxlength="255" class="form-control" th:placeholder="#{app.description}" />
+											</div>
+										</div>
+
+										<div class="col-md-9 col-sm-6 col-xs-12">
 		                                   <div class="row main pageCreateHeader no-margin-left padding-left-10 ">
 												<label class="no-padding-bottom" th:text=="'+'"></label>
 												<label class="no-padding-bottom" style="font-weight: bold;" th:text="' ' + #{app.role.add}"></label>
@@ -469,31 +475,36 @@
 					            					<label class="font-sm" style="font-weight:bold" th:text="#{microservice.gitlab.configuration}">Gitlab Configuration</label>
 					            				</div>
 					            			</div>
-					            			<div id="gitlab-configuration">
-					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
-					            					<label th:text="#{microservice.gitlab.site}">Git Site URL</label><span class="required"> *</span>
-					            					<input id="gitlab-site" type="text" name="gitlabSite"  class="form-control " placeholder="Git URL" required="required"/>
-					            				</div>
-					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
-					            					<label th:text="#{mstemplate.gitUser}" >Git User </label><span class="required"> *</span>
-					            					<input id="gitlab-user" type="text" name="gitlabUser" class="form-control " placeholder="User" required="required"/>
-					            				</div>
-					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
-					            					<label th:text="#{microservice.gitlab.privatetoken}">Git Private Token</label><span class="required"> *</span>
-					            					<input id="gitlab-private-token" type="text" name="privateToken" class="form-control " placeholder="Token" required="required"/>
-					            				</div>
-					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
-					            					<label th:text="#{versioning.gitconfig.projectname}">Project Name</label><span class="required"> *</span>
-					            					<input id="gitlab-project" type="text" name="projectName" class="form-control " placeholder="ProjectName" required="required"/>
-					            				</div>
-					            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
-					            					<label th:text="#{versioning.bundle.gitBranch}">Git Branch</label><span class="required"> *</span>
-					            					<input id="gitlab-branch" type="text" name="branch" class="form-control " placeholder="Branch" required="required"/>
-					            				</div>
-					            			</div>
-					            			<!-- 
-					            			Div de languages oculto ya que la plantilla del proyecto web solo soporta Español e Ingles
-					            			 -->
+											<div id="gitlab-configuration">
+												<div class="row">
+													<div class="col-md-4 col-sm-6 col-xs-12 form-group">
+														<label th:text="#{microservice.gitlab.site}">Git Site URL</label><span class="required"> *</span>
+														<input id="gitlab-site" type="text" name="gitlabSite" class="form-control" minlength="5" placeholder="Git URL" required="required"/>
+													</div>
+													<div class="col-md-4 col-sm-6 col-xs-12 form-group">
+														<label th:text="#{mstemplate.gitUser}">Git User</label><span class="required"> *</span>
+														<input id="gitlab-user" type="text" name="gitlabUser" class="form-control" minlength="5" placeholder="User" required="required"/>
+													</div>
+													<div class="col-md-4 col-sm-6 col-xs-12 form-group">
+														<label th:text="#{microservice.gitlab.privatetoken}">Git Private Token</label><span class="required"> *</span>
+														<input id="gitlab-private-token" type="text" name="privateToken" class="form-control" minlength="5" placeholder="Token" required="required"/>
+													</div>
+												</div>
+												<div class="row">
+													<div class="col-md-4 col-sm-6 col-xs-12 form-group">
+														<label th:text="#{versioning.gitconfig.projectname}">Project Name</label><span class="required"> *</span>
+														<input id="gitlab-project" type="text" name="projectName" class="form-control" minlength="5" placeholder="ProjectName" required="required"/>
+													</div>
+													<div class="col-md-4 col-sm-6 col-xs-12 form-group">
+														<label th:text="#{versioning.bundle.gitBranch}">Git Branch</label><span class="required"> *</span>
+														<input id="gitlab-branch" type="text" name="branch" class="form-control" minlength="5" placeholder="Branch" required="required"/>
+													</div>
+												</div>
+											</div>
+
+											<!--
+                                            Div de languages oculto ya que la plantilla del proyecto web solo soporta Español e Ingles
+                                             -->
 					            			<div class="col-sm-12 col-md-12" style="display: none">
 					            				<div class="form-group" style="margin-top:10px; margin-bottom:0px">
 					            					<label class="font-sm" style="font-weight:bold" th:text="#{project.wizard.languages}">Languages</label>
@@ -754,6 +765,7 @@
         	var csrfParameter = [[${_csrf.parameterName}]];
 			var csrfValue = [[${_csrf.token}]];
         	var projectCreateJson = { 
+				
         		"validation_dates" : [[#{app.valid.dateDeleted}]],
         		"close" : [[#{gen.closeBtn}]],		
         		"language" : currentLanguage,
@@ -772,8 +784,34 @@
         			"selectUser" : [[#{project.validation.userselect}]],
         			"selectWebProject" : [[#{project.validation.webprojectselect}]],
         			"selectAccessAndUser" : [[#{project.validation.acccessselect}]],
-        			"existingRole":[[#{app.valid.existingRole}]]
+        			"existingRole":[[#{app.valid.existingRole}]],
+        			"authUserRole":[[#{app.valid.existingUserRole}]],
+        			"messageInfoCreate": [[#{app.valid.infoCreated}]],
+        			"messageSuccessCreate": [[#{app.valid.SuccessCreated}]]
         		},
+        		"typeName":{
+					"API":"API",
+					"BINARYFILE":"BINARYFILE",
+					"CLIENTPLATFORM":"CLIENTPLATFORM",
+					"CONFIGURATION":"CONFIGURATION",
+					"DATAFLOW": "DATAFLOW",
+					"DASHBOARD": "DASHBOARD",
+					"DIGITALTWIN": "DIGITALTWIN",
+					"DIGITALTWINTEMPLATE": "DIGITALTWINTEMPLATE",
+					"ONTOLOGY":[[#{gen.ontology}]],
+					"ONTOLOGYVIRTUALDATASOURCE": [[#{datasource.breadcrumb.list}]],
+					"FLOWDOMAIN": "FLOWDOMAIN",
+					"GADGET": "GADGET",
+					"GADGETDATASOURCE": "GADGETDATASOURCE",
+					"GADGETTEMPLATE": "GADGETTEMPLATE",
+					"NOTEBOOK": "NOTEBOOK",
+					"FORM":"FORM",
+					"REPORT": "REPORT",
+					"MICROSERVICE" : "MICROSERVICE",
+					"VIRTUALBUCKET": "VIRTUALBUCKET",
+					"BPMDIAGRAM": "BPMDIAGRAM",
+					"MAILBOX": "MAILBOX"
+				},
         		"confirm":{
         			"unlinkRealm" : [[#{project.confirm.unlinkrealm}]],
         			"unlinkRealmTitle" : [[#{project.confirm.unlinkrealm.title}]],
@@ -785,7 +823,8 @@
         		"resourceIdentificationAdded" : [[${resourceIdentificationAdded}]],
         		"userRole" : userRole,
         		"appWizardCreated": [[${appWizardCreated}]],
-        		"appWizardResources": [[${appWizardResources}]]
+        		"appWizardResources": [[${appWizardResources}]],
+        		"resourceIdAdded": [[${resourceIdAdded}]]
         	};
         	
     function getQueryExecutedFragment() {

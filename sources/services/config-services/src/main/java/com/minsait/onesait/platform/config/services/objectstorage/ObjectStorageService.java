@@ -98,4 +98,6 @@ public interface ObjectStorageService {
 
 	public ResponseEntity<Resource> getBuckets(String authToken);
 
+	public List<String> getPoliciesInGroup(String authToken, String groupName);
+
 }

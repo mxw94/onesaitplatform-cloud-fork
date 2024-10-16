@@ -21,10 +21,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -54,6 +50,9 @@ import com.minsait.onesait.platform.multitenant.config.model.Vertical;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -79,6 +78,9 @@ public class DefaultController {
 
 	@Value("${onesaitplatform.authentication.provider}")
 	private String provider;
+
+	@Value("${onesaitplatform.authentication.oauth.enabled:false}")
+	private Boolean oauthEnabled;
 
 	@Value("${splash.enable}")
 	private boolean splashEnable;
@@ -201,6 +203,8 @@ public class DefaultController {
 			request.getSession().removeAttribute(LOGIN_LOCALE);
 		}
 		if (provider.equals(CAS)) {
+			return "redirect:/";
+		} else if (oauthEnabled) {
 			return "redirect:/";
 		} else {
 			return "login";

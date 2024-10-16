@@ -52,6 +52,16 @@ public interface GadgetTemplateRepository extends JpaRepository<GadgetTemplate, 
 
 	@Query("SELECT o FROM GadgetTemplate AS o WHERE (o.user.userId LIKE %:userId% ) OR o.isPublic=TRUE ORDER BY o.identification ASC")
 	List<GadgetTemplate> findGadgetTemplateByUserAndIsPublicTrue(@Param("userId") String userId);
+	
+	@Query("SELECT DISTINCT gt FROM GadgetTemplate gt " +
+		       "JOIN Gadget g ON g.type = gt " +
+		       "JOIN GadgetMeasure gm ON gm.gadget = g " +
+		       "WHERE gm.datasource.id = :datasource")
+	List<GadgetTemplate> findGadgetTemplatesByDatasourceId(@Param("datasource") String datasource);
+
+
+	@Query("SELECT o FROM GadgetTemplate AS o WHERE (o.user.userId LIKE %:userId% ) ORDER BY o.identification ASC")
+	List<GadgetTemplate> findGadgetTemplateByUser(@Param("userId") String userId);
 
 	@Query("SELECT o FROM GadgetTemplate AS o WHERE ((o.user.userId LIKE %:userId% ) OR o.isPublic=TRUE) AND o.type = :type ORDER BY o.identification ASC")
 	List<GadgetTemplate> findGadgetTemplateByUserAndIsPublicTrueAndType(@Param("userId") String userId,

@@ -29,11 +29,11 @@ import org.springframework.test.context.junit4.SpringRunner;
 
 import com.minsait.onesait.platform.config.ConfigDBMasterConfig;
 import com.minsait.onesait.platform.config.converters.MasterUserConverter;
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
 import com.minsait.onesait.platform.config.model.Token;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserToken;
-import com.minsait.onesait.platform.config.repository.DigitalTwinDeviceRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinRepository;
 import com.minsait.onesait.platform.config.repository.TokenRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.repository.UserTokenRepository;
@@ -78,7 +78,7 @@ public class InitConfigAMultitenantUpdate {
 	@Autowired
 	private MasterDeviceTokenRepository masterDeviceTokenRepository;
 	@Autowired
-	private DigitalTwinDeviceRepository digitalTwinDeviceRepository;
+	private DigitalTwinRepository digitalTwinDeviceRepository;
 	@Autowired
 	private MasterDigitalTwinDeviceTokenRepository masterDigitalTwinRepository;
 
@@ -171,7 +171,7 @@ public class InitConfigAMultitenantUpdate {
 
 	private void migrateDigitalTwinTokens() {
 		log.debug("Migrating digital twins tokens to master...");
-		final List<DigitalTwinDevice> devices = digitalTwinDeviceRepository.findAll();
+		final List<DigitalTwin> devices = digitalTwinDeviceRepository.findAll();
 
 		devices.stream()
 				.map(d -> MasterDigitalTwinDeviceToken.builder().tokenName(d.getDigitalKey())

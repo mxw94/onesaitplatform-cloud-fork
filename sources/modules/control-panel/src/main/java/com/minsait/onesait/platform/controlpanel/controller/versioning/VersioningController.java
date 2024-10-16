@@ -23,8 +23,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,6 +46,9 @@ import com.minsait.onesait.platform.business.services.versioning.RestoreRequestD
 import com.minsait.onesait.platform.business.services.versioning.SaveFileToEntityDTO;
 import com.minsait.onesait.platform.business.services.versioning.VersioningBusinessService;
 import com.minsait.onesait.platform.commons.git.CommitWrapper;
+import com.minsait.onesait.platform.commons.git.GitBranchesDTO;
+import com.minsait.onesait.platform.commons.git.GitConfigDTO;
+import com.minsait.onesait.platform.commons.git.GitException;
 import com.minsait.onesait.platform.commons.git.GitlabConfiguration;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
@@ -60,6 +61,7 @@ import com.minsait.onesait.platform.controlpanel.interceptor.VersioningCommitSet
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -346,6 +348,17 @@ public class VersioningController {
 			@PathVariable("versionable") SpecialVersionable versionable, @RequestBody String commitMessage) {
 		versioningBusinessService.commitSpecialVersionable(versionable, id, commitMessage);
 		return ResponseEntity.ok().build();
+	}
+
+	@PostMapping("restore/platform/branches")
+	public ResponseEntity<GitBranchesDTO> getBranchesAndTags(@RequestBody GitConfigDTO gitConfig) {
+		try {
+			final GitBranchesDTO dto = versioningBusinessService.getBranchesAndTags(gitConfig);
+			return ResponseEntity.ok(dto);
+		} catch (final GitException e) {
+			log.error("Error getting branches and tags", e);
+			return ResponseEntity.internalServerError().build();
+		}
 	}
 
 }

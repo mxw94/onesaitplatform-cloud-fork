@@ -14,211 +14,179 @@
     limitations under the License.
 
 -->
-<style>
-	.digital-info-align {
-		display: grid;
-		margin-top: 4rem;
-		text-align: center;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 1rem;
-	}
-</style>
-<div class="container">
-	<h5 th:text='#{documentation.tabs.generalIndicators}'></h5>
+<div class="summary-container">
+	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-
-		<div class="main-data">
-
-			<div class="col-md-6 col-sm-6 col-xs-6 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${digitalClients.digitalClientCount}'>0</span>
-								</h3>
-								<span class="control-label"
-									th:text="#{documentation.tabs.compare.newDigitalClient}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
 					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${digitalClients.digitalClientCount}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newDigitalClient}"></span>
 				</div>
 			</div>
 		</div>
 	</div>
 
+	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-
-		<div class="main-data">
-			<div class="col-md-6 col-sm-6 col-xs-6 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${digitalClients.count}'>0</span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${digitalClients.count}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-6 col-sm-6 col-xs-6 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${digitalClients.newDigitalClients}'>0</span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
 				</div>
 			</div>
-
-
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${digitalClients.newDigitalClients}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.digitalClients.new30}"></span>
+				</div>
+			</div>			
 		</div>
-		<div class="boxes-data">
-			<div class="panel panel-default">
-				<div th:text='#{documentation.tabs.digitalClients.number}' class="panel-heading"></div>
-
-				<div th:text="#{documentation.tabs.noEntries}"
-					th:if="${  #lists.isEmpty(digitalClients.digitalClientsUsers)}" class="boxes-no-data">
-				</div>
+		
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.digitalClients.number}" class="panel-heading-small"></div>
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${#lists.isEmpty(digitalClients.digitalClientsUsers)}" class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(digitalClients.digitalClientsUsers)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${digitalClients.digitalClientsUsers}" class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.identification}">
-								</td>
+						<tbody th:each="p : ${digitalClients.digitalClientsUsers}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 			</div>
-
-			<div class="panel panel-default">
-				<div th:text='#{documentation.tabs.lastConnectionTable}' class="panel-heading"></div>
-
-				<div th:text="#{documentation.tabs.noEntries}"
-					th:if="${  #lists.isEmpty(digitalClients.lastConectionTable)}" class="boxes-no-data">
-				</div>
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.lastConnectionTable}" class="panel-heading-small"></div>
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${#lists.isEmpty(digitalClients.lastConectionTable)}" class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(digitalClients.lastConectionTable)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${digitalClients.lastConectionTable}" class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.identification}">
-								</td>
+						<tbody th:each="p : ${digitalClients.lastConectionTable}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.updateAt}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 			</div>
-
 		</div>
 	</div>
 
+	<h5 th:text="#{documentation.tabs.digitalClients}">Digital Clients</h5>
 
 	<div>
-		<h5>Digital Clients</h5>
-
-		<div class='each-main' th:id="'each-main-digitalClients-' + ${digitalClient.id}"
-			th:each="digitalClient: ${digitalClients.DigitalClientItemInfo}">
-			<h6 th:text='${digitalClient.identification}'></h6>
-			<div>
+		<div class='row each-main' th:id="'each-main-digitalClients-' + ${digitalClient.id}" th:each="digitalClient: ${digitalClients.DigitalClientItemInfo}">
+			<h5 th:text='${digitalClient.identification}'></h5>
+			<div class="col-md-6 col-sm-6 col-xs-12">
 				<div class='each-general-data'>
-
-					</h6>
+					<h6 th:text="#{documentation.tabs.generalData}"></h6>
 					<div>
-						<form>
-							<div>
-								<label th:text='#{documentation.tabs.description}'></label>
-								<div>
-									<textarea style='margin-bottom: 1rem;' type="text" readonly
-										class="formSelects formSelects selectpicker form-control accessLevel"
-										th:text='${digitalClient.description}'> </textarea>
+						<div class="row main">
+							<div class="col-md-12 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.description}">Description</label>
+									<p class="form-control-static-block" th:text="${digitalClient.description}"> description </p>
 								</div>
 							</div>
-							<div class="each-general-inputs">
-								<div>
-									<label th:text='#{documentation.tabs.owner}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value='${digitalClient.owner}'>
-
-									</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-6 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block" th:text="${digitalClient.owner}"> Owner </p>
 								</div>
-
-								<div>
-									<label th:text='#{documentation.tabs.initDate}'>
-									</label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value='${digitalClient.createAt}'>
-
-									</div>
-								</div>
-								<div>
-									<label th:text='#{documentation.tabs.modification}'>
-									</label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value='${digitalClient.updatedAt}'>
-
-									</div>
-								</div>
-								<div>
-									<label th:text='#{documentation.tabs.lastConnection}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${digitalClient.lastUpdated == null || digitalClient.lastUpdated.isEmpty() ? #messages.msg('documentation.tabs.noConnections') : digitalClient.lastUpdated}">
-
-
-									</div>
-
-								</div>
-
-								<div>
-									<label th:text='#{documentation.tabs.activeTokens}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value='${digitalClient.activeTokens}'>
-
-									</div>
-								</div>
-								<div>
-									<label th:text='#{documentation.tabs.inactiveTokens}'>
-									</label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value='${digitalClient.inactiveTokens}'>
-
-									</div>
-								</div>
-
 							</div>
-						</form>
+						</div>						
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${digitalClient.createAt}">Created At</p>
+								</div>
+							</div>	
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${digitalClient.updatedAt}">Updated At</p>
+								</div>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.lastConnection}">Updated At</label>
+									<p class="form-control-static-block" th:text="${digitalClient.lastUpdated == null || digitalClient.lastUpdated.isEmpty() ? #messages.msg('documentation.tabs.noConnections') : digitalClient.lastUpdated}">Updated At</p>
+								</div>
+							</div>
+						</div>							
 					</div>
+				</div>
+			</div>
+			<div class="col-md-6 col-sm-6 col-xs-12">
+				<div class="each-general-data">
+					<h6 th:text="#{documentation.tabs.entities.statistics}">Estadisticas de uso</h6>
+					<div class="margin-top-30">
+						<div class="dashboard-stat-documentation medium">
+							<div class="display">
+								<div class="icon">
+									<i class="la la-check-circle font-hg" style="font-size:25px"></i>
+								</div>
+								<div class="number">
+									<h3 class="font-blue-sharp">
+										<span th:text="${digitalClient.activeTokens}"></span>
+									</h3>							
+								</div>
+							</div>
+							<div class="display" >
+								<span class="title" th:text="#{documentation.tabs.activeTokens}"></span>
+							</div>
+						</div>
+						<div class="dashboard-stat-documentation medium">
+							<div class="display">
+								<div class="icon">
+									<i class="la la-times-circle font-hg" style="font-size:25px"></i>
+								</div>
+								<div class="number">
+									<h3 class="font-blue-sharp">
+										<span th:text="${digitalClient.inactiveTokens}"></span>
+									</h3>							
+								</div>
+							</div>
+							<div class="display" >
+								<span class="title" th:text="#{documentation.tabs.inactiveTokens}"></span>
+							</div>
+						</div>
+					</div>					
 				</div>
 			</div>
 		</div>

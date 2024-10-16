@@ -15,6 +15,7 @@
 package com.minsait.onesait.platform.config.services.gadget;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -30,12 +31,15 @@ import com.minsait.onesait.platform.config.dto.GadgetDatasourceForList;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
 import com.minsait.onesait.platform.config.model.GadgetDatasource;
 import com.minsait.onesait.platform.config.model.GadgetMeasure;
+import com.minsait.onesait.platform.config.model.GadgetTemplate;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.GadgetDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.GadgetMeasureRepository;
+import com.minsait.onesait.platform.config.repository.GadgetRepository;
+import com.minsait.onesait.platform.config.repository.GadgetTemplateRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.exceptions.GadgetDatasourceServiceException;
 import com.minsait.onesait.platform.config.services.gadget.dto.GadgetDatasourceDTOForList;
@@ -85,6 +89,10 @@ public class GadgetDatasourceServiceImpl implements GadgetDatasourceService {
 	private ProjectService projectService;
 	@Autowired
 	SecurityService securityService;
+	@Autowired
+	private GadgetTemplateRepository gadgetTemplateRepository;
+	@Autowired
+	private GadgetRepository gadgetRepository;
 
 	@Override
 	public List<GadgetDatasource> findAllDatasources() {
@@ -493,6 +501,25 @@ public class GadgetDatasourceServiceImpl implements GadgetDatasourceService {
 		List<String> identificatinoList = new ArrayList<>(gadgetsIdentification.keySet());
 		return identificatinoList;
 	}
+	
+	public List<String> getGadgetsTemplatesUsingDatasource(String id) {
+        List<GadgetTemplate> gadgetTemplateList = Collections.emptyList();
+        try {
+            gadgetTemplateList = gadgetTemplateRepository.findGadgetTemplatesByDatasourceId(id);
+        } catch (Exception e) {
+            e.printStackTrace(); // Utiliza un logger en producción
+            // Maneja el error o lanza una excepción personalizada
+        }
+
+        HashMap<String, String> gadgetsIdentification = new HashMap<>();
+        for (GadgetTemplate gadgetTemplate : gadgetTemplateList) {
+           
+          gadgetsIdentification.put(gadgetTemplate.getIdentification(), gadgetTemplate.getIdentification());
+            
+        }
+        List<String> identificatinoList = new ArrayList<>(gadgetsIdentification.keySet());
+        return identificatinoList;
+    }
 
 	@Override
 	public List<OPResourceDTO> getDtoByUserAndPermissions(String userId, String identification, String description) {

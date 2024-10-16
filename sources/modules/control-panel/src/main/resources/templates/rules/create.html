@@ -20,7 +20,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
 <meta http-equiv="Content-Language" th:content="${lang}" />
-<title th:text="#{name.app}" />
+<title>&#65279;</title>
 
 
 
@@ -88,7 +88,7 @@
 
 					<!-- FORM ACTIONS FOR UPDATE -->
 					<input th:if="${rule.id} != null" type="hidden" name="action" th:value="@{/rule-domains/} + ${domainId + '/rule/' + rule.id}+ '?' + ${_csrf.parameterName} + '=' + ${_csrf.token}"/>
-					<input th:if="${rule.id} != null" type="hidden" name="_method" value="PUT"/>
+					<input th:if="${rule.id} != null" type="hidden" name="_method" value="POST"/>
 					
 					<input th:if="${rule.id} != null" type="hidden" id="rule-save-id" name="id" th:field="*{id}" />
 

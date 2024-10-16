@@ -68,8 +68,19 @@ public class BundleBusinessServiceImpl implements BundleBusinessService {
 
 	private static final Long PULL_TIMER = 300000L;
 
-	private static final String DIR = "/tmp/bundles";
-	private static final String TMP_DIR = "/tmp";
+	private static final String DIR;
+	private static final String TMP_DIR;
+
+	static {
+		String os = System.getProperty("os.name").toLowerCase();
+		if (os.contains("win")) {
+			DIR = "C:/tmp/bundles";
+			TMP_DIR = "C:/tmp";
+		} else {
+			DIR = "/tmp/bundles";
+			TMP_DIR = "/tmp";
+		}
+	}
 
 	@Override
 	public List<BundleDTO> getBundles() {
@@ -207,18 +218,26 @@ public class BundleBusinessServiceImpl implements BundleBusinessService {
 
 			if (conf != null) {
 				try {
+					log.info("Cloning or pulling repo...");
 					cloneOrPullRepo(DIR, conf);
 					final File output = new File(TMP_DIR + File.separator + bundleIdHolder.getRootFolder() + ".zip");
 					if (output.exists()) {
+						log.info("Deleting existing zip file: " + output.getPath());
 						output.delete();
 					}
-					VersioningUtils
-							.zipFolder(new File(DIR + File.separator + getBundleRepoId(bundleIdHolder.getProjectURL())
-									+ File.separator + bundleIdHolder.getRootFolder()), output);
+					log.info("Creating zip file at: " + output.getPath());
+					VersioningUtils.zipFolder(new File(DIR + File.separator + getBundleRepoId(bundleIdHolder.getProjectURL())
+							+ File.separator + bundleIdHolder.getRootFolder()), output);
+
+					if (output.exists()) {
+						log.info("Zip file created successfully: " + output.getPath());
+					} else {
+						log.error("Failed to create zip file at: " + output.getPath());
+					}
 					return output;
 				} catch (final Exception e) {
-					log.error("Error ziping files", e);
-					throw new GenericOPException("Error ziping files");
+					log.error("Error zipping files", e);
+					throw new GenericOPException("Error zipping files", e);
 				}
 			} else {
 				log.warn("No bundle found using configuration");
@@ -228,7 +247,6 @@ public class BundleBusinessServiceImpl implements BundleBusinessService {
 			log.warn("No configurations found for bundles");
 			throw new GenericOPException("No configurations found for bundles");
 		}
-
 	}
 
 	@Override
@@ -369,9 +387,26 @@ public class BundleBusinessServiceImpl implements BundleBusinessService {
 	}
 
 	private BundleIdHolder getBundleIdHolder(String bundleId) {
-		final String[] args = new String(Base64.getDecoder().decode(bundleId.getBytes()), StandardCharsets.UTF_8)
-				.split("\\+\\+\\+");
-		return BundleIdHolder.builder().id(bundleId).projectURL(args[0]).gitBranch(args[1]).rootFolder(args[2]).build();
+		try {
+			// Decodificar el bundleId
+			String decodedString = new String(Base64.getDecoder().decode(bundleId.getBytes()), StandardCharsets.UTF_8);
+			log.debug("Decoded bundleId: {}", decodedString);
 
+			// Separar los componentes usando el delimitador "+++"
+			final String[] args = decodedString.split("\\+\\+\\+");
+			if (args.length != 3) {
+				log.error("Invalid format for bundleId: {}", bundleId);
+				throw new IllegalArgumentException("Invalid bundleId format");
+			}
+
+			// Construir y retornar el BundleIdHolder
+			return BundleIdHolder.builder().id(bundleId).projectURL(args[0]).gitBranch(args[1]).rootFolder(args[2]).build();
+		} catch (IllegalArgumentException e) {
+			log.error("Error parsing bundleId: {}", e.getMessage());
+			throw e;
+		} catch (Exception e) {
+			log.error("Unexpected error: {}", e.getMessage(), e);
+			throw new RuntimeException("Failed to parse bundleId", e);
+		}
 	}
 }

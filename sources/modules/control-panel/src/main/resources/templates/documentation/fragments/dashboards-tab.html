@@ -14,304 +14,243 @@
     limitations under the License.
 
 -->
-<style>
-	.dash-main-data {
-		display: grid;
-		margin-top: 6rem;
-		text-align: center;
-		grid-template-columns: repeat(auto-fit, minmax(20%, 0fr));
-		margin-bottom: 4rem;
-		grid-gap: rem(8);
-	}
-</style>
-<div class="container">
+<div class="summary-container">
 	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-		<div class="main-data">
-
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dashboards.dashboardCount}"></span>
-								</h3>
-								<span class="control-label"
-									th:text="#{documentation.tabs.compare.newDashboards}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dashboards.dashboardCount}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-lock font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dashboards.newPrivate}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newPrivate}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newDashboards}"></span>
 				</div>
 			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-globe font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dashboards.newPublic}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newPublic}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-lock font-hg" style="font-size:25px"></i>
 					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dashboards.newPrivate}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newPrivate.dashboard}"></span>
+				</div>
+			</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-globe font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dashboards.newPublic}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newPublic.dashboard}"></span>
 				</div>
 			</div>
 		</div>
 	</div>
 
+	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-		<div class="main-data">
-
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dashboards.newDashboards}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dashboards.newDashboards}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dashboards.newDashboards}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
+				</div>
+			</div>			
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dashboards.newDashboards}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-database font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dashboards.count}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.instanceNumber}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.news}"></span>
 				</div>
 			</div>
-
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-lock font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dashboards.privateDashboards}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.private}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-database font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dashboards.count}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-globe font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dashboards.publicDashboards}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.public}"></span>
-							</div>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.instanceNumber}"></span>
+				</div>
+			</div>			
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-lock font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dashboards.privateDashboards}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-
-
-
-
-
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.private}"></span>
+				</div>
+			</div>				
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-globe font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dashboards.publicDashboards}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.public}"></span>
+				</div>
+			</div>				
 		</div>
-
-		<div>
-			<div class="boxes-data">
-				<div class="panel panel-default">
-					<div th:text="#{documentation.tabs.dashboards.numberUser}" class="panel-heading"></div>
-
-					<div th:text="#{documentation.tabs.noEntries}"
-						th:if="${  #lists.isEmpty(dashboards.dashboardsUser)}" class="boxes-no-data">
-					</div>
-					<div th:if="${ not #lists.isEmpty(dashboards.dashboardsUser)}" class="boxes-data-info-box">
-						<table class="table table-bordered">
-							<tbody th:each="p : ${dashboards.dashboardsUser}">
-								<tr class="boxes-table-tr">
-									<td class="boxes-table-td" th:text="${p.identification}">
-									</td>
-									<td class="boxes-table-td" th:text="${p.count}"></td>
-								</tr>
-
-							</tbody>
-						</table>
-					</div>
-
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.dashboards.numberUser}" class="panel-heading-small"></div>
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${#lists.isEmpty(dashboards.dashboardsUser)}"	class="boxes-no-data">No entries</div>
+				<div th:if="${ not #lists.isEmpty(dashboards.dashboardsUser)}" class="boxes-data-info-box">
+					<table class="table table-bordered">
+						<tbody th:each="p : ${dashboards.dashboardsUser}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
+								<td class="boxes-table-td" th:text="${p.count}"></td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 			</div>
-		</div>
+		</div>		
 	</div>
 
-	<h5>Dashboards</h5>
-
-	<div class="each-main" th:id="'each-main-dashboards-' + ${dashboard.id}"
-		th:each="dashboard :  ${dashboards.dashboardItemInfo}">
-		<h6 th:text="${dashboard.identification}"></h6>
-		<div>
-			<div class="each-general-data">
-				<h6 th:text="#{documentation.tabs.generalData}"></h6>
-				<div>
-					<form>
-						<div>
-							<label th:text="#{documentation.tabs.description}"></label>
-							<div>
-								<textarea style="margin-bottom: 1rem" type="text" readonly
-									class="formSelects formSelects selectpicker form-control accessLevel"
-									th:text="${dashboard.description}">
-                  </textarea>
-							</div>
-						</div>
-						<div class="each-general-inputs">
-							<div>
-								<label th:text="#{documentation.tabs.owner}"></label>
-								<div>
-									<input type="text" readonly
-										class="formSelects formSelects selectpicker form-control accessLevel"
-										th:value="${dashboard.owner}" />
+	<h5 th:text="#{documentation.tabs.dashboards}">Dashboards</h5>
+	
+	<div>
+		<div class="row each-main" th:id="'each-main-dashboards-' + ${dashboard.id}" th:each="dashboard :  ${dashboards.dashboardItemInfo}">
+			<h5 th:text="${dashboard.identification}"></h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<div class="each-general-data">
+					<h6 th:text="#{documentation.tabs.generalData}"></h6>
+					<div>
+						<div class="row main">
+							<div class="col-md-12 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.description}">Description</label>
+									<p class="form-control-static-block" th:text="${dashboard.description}"> description </p>
 								</div>
 							</div>
-
-							<div>
-								<label th:text="#{documentation.tabs.initDate}">
-								</label>
+						</div>					
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div>
-									<input type="text" readonly
-										class="formSelects formSelects selectpicker form-control accessLevel"
-										th:value="${dashboard.createAt}" />
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block " th:text="${dashboard.owner}">owner</p>
 								</div>
 							</div>
-							<div>
-								<label th:text="#{documentation.tabs.modification}"></label>
+						</div>					
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div>
-									<input type="text" readonly
-										class="formSelects formSelects selectpicker form-control accessLevel"
-										th:value="${dashboard.updatedAt}" />
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${dashboard.createAt}">Created At</p>
+								</div>
+							</div>	
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${dashboard.updatedAt}">Updated At</p>
 								</div>
 							</div>
-							<div>
-								<label th:text="#{documentation.tabs.visibility}"></label>
-								<div>
-									<input type="text" readonly
-										th:value="#{${dashboard.isVisible} ? documentation.tabs.public  : documentation.tabs.private}"
-										class="formSelects formSelects selectpicker form-control accessLevel" />
-								</div>
-							</div>
-						</div>
-					</form>
+						</div>				
+						<div class="row main">
+							<div class="col-md-12 col-xs-12">
+								<input id="public" class="margin-right-10" name="public" type="checkbox" th:checked="${dashboard.isVisible}" disabled="disabled" />
+								<label class="control-label margin-right-5" th:text="#{documentation.tabs.entities.public}">Public</label>
+							</div>						
+						</div>				
+					</div>
 				</div>
 			</div>
-		</div>
-
-		<div class="boxes-data">
-			<div class="panel panel-default">
-				<div th:text="#{documentation.tabs.entities.autoricedUsers}" class="panel-heading"></div>
-
-				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(dashboard.authoricedUsers)}"
-					class="boxes-no-data">
-				</div>
-				<div th:if="${ not #lists.isEmpty(dashboard.authoricedUsers)}" class="boxes-data-info-box">
-					<table class="table table-bordered">
-						<tbody th:each="p : ${dashboard.authoricedUsers}">
-							<tr class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.user}"></td>
-								<td class="boxes-table-td" th:text="${p.authorization}"></td>
-							</tr>
-						</tbody>
-					</table>
-
-				</div>
-			</div>
-			<div class="panel panel-default">
-				<div th:text="#{documentation.tabs.dataAccess}" class="panel-heading"></div>
-
-
-				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(dashboard.accesedOntologies)}"
-					class="boxes-no-data">
-				</div>
-				<div th:if="${ not #lists.isEmpty(dashboard.accesedOntologies)}" class="boxes-data-info-box">
-					<table class="table table-bordered">
-						<thead class="center">
-							<tr>
-								<th class="text-center">Ontology</th>
-								<th class="text-center">Gadget</th>
-								<th class="text-center">Datasource</th>
-							</tr>
-						</thead>
-						<tbody th:each="p : ${dashboard.accesedOntologies}">
-							<tr class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.ontology}">
-								</td>
-								<td class="boxes-table-td" th:text="${p.gadget}">
-								</td>
-								<td class="boxes-table-td" th:text="${p.datasource}"></td>
-							</tr>
-						</tbody>
-					</table>
+			
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<div class="row boxes">
+					<div class="panel panel-default boxes-data xsmall">
+						<div th:text="#{documentation.tabs.entities.authorizedUsers}" class="panel-heading-small"></div>
+						<div th:if="${ #lists.isEmpty(dashboard.authoricedUsers)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data"></div>
+						<div th:if="${ not #lists.isEmpty(dashboard.authoricedUsers)}" class="boxes-data-info-box">
+							<table class="table table-bordered">
+								<tbody>
+									<tr th:each="p : ${dashboard.authoricedUsers}" class="boxes-table-tr">
+										<td class="boxes-table-td" th:text="${p.user}">Cell</td>
+										<td class="boxes-table-td" th:text="${p.authorization}">Cell</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+					<div class="panel panel-default boxes-data xxxlarge">
+						<div th:text="#{documentation.tabs.dataAccess}" class="panel-heading-small"></div>
+						<div th:if="${ #lists.isEmpty(dashboard.accesedOntologies)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data"></div>
+						<div th:if="${ not #lists.isEmpty(dashboard.accesedOntologies)}" class="boxes-data-info-box">
+							<table class="table table-bordered">
+								<thead class="center">
+									<tr>
+										<th class="text-center" th:text="#{documentation.tabs.entity}">Entity</th>
+										<th class="text-center" th:text="#{documentation.tabs.gadget}">Gadget</th>
+										<th class="text-center" th:text="#{documentation.tabs.gadgetDatasource}">Datasource</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="p : ${dashboard.accesedOntologies}" class="boxes-table-tr">
+										<td class="boxes-table-td" th:text="${p.ontology}"></td>
+										<td class="boxes-table-td" th:text="${p.gadget}"></td>
+										<td class="boxes-table-td" th:text="${p.datasource}"></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>

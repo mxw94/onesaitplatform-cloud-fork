@@ -27,9 +27,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import com.minsait.onesait.platform.config.model.PropertyDigitalTwinType;
-import com.minsait.onesait.platform.config.repository.DigitalTwinTypeRepository;
-import com.minsait.onesait.platform.config.repository.PropertyDigitalTwinTypeRepository;
+import com.minsait.onesait.platform.config.model.PropertyDigitalTwinTemplate;
+import com.minsait.onesait.platform.config.repository.DigitalTwinTemplateRepository;
+import com.minsait.onesait.platform.config.repository.PropertyDigitalTwinTemplateRepository;
 import com.minsait.onesait.platform.persistence.mongodb.MongoBasicOpsDBRepository;
 import com.minsait.onesait.platform.router.service.app.model.DigitalTwinCompositeModel;
 import com.minsait.onesait.platform.router.service.app.model.DigitalTwinModel;
@@ -62,10 +62,10 @@ public class RouterDigitalTwinOpsServiceImpl implements RouterDigitalTwinService
 	private MongoBasicOpsDBRepository mongoRepo;
 
 	@Autowired
-	private PropertyDigitalTwinTypeRepository propertyDigitalTwinTypeRepo;
+	private PropertyDigitalTwinTemplateRepository propertyDigitalTwinTypeRepo;
 
 	@Autowired
-	private DigitalTwinTypeRepository digitalTwinTypeRepository;
+	private DigitalTwinTemplateRepository digitalTwinTypeRepository;
 
 	@Autowired
 	@Qualifier("routerServiceImpl")
@@ -174,17 +174,17 @@ public class RouterDigitalTwinOpsServiceImpl implements RouterDigitalTwinService
 		instance.put("type", model.getType());
 		instance.put(TIMESTAMP_STR, timestamp);
 
-		List<PropertyDigitalTwinType> properties = propertyDigitalTwinTypeRepo
-				.findByTypeId(digitalTwinTypeRepository.findByIdentification(model.getType()));
+		List<PropertyDigitalTwinTemplate> properties = propertyDigitalTwinTypeRepo
+				.findByTemplateId(digitalTwinTypeRepository.findByIdentification(model.getType()));
 
 		JSONObject status = new JSONObject(model.getStatus());
 		Iterator<String> keys = status.keys();
 		String property = keys.next();
 
-		Map<String, PropertyDigitalTwinType> mOntologyProperties = new HashMap<>();
+		Map<String, PropertyDigitalTwinTemplate> mOntologyProperties = new HashMap<>();
 		boolean ontologyProperties = false;
-		for (PropertyDigitalTwinType prop : properties) {
-			if (prop.getName().equals(property) && prop.getType().equalsIgnoreCase("ontology")) {
+		for (PropertyDigitalTwinTemplate prop : properties) {
+			if (prop.getName().equals(property) && prop.getType().name().equalsIgnoreCase("ontology")) {
 				ontologyProperties = true;
 				mOntologyProperties.put(prop.getName(), prop);
 			}
@@ -195,7 +195,7 @@ public class RouterDigitalTwinOpsServiceImpl implements RouterDigitalTwinService
 			Iterator<String> itKeys = status.keys();
 			while (itKeys.hasNext()) {
 				String key = itKeys.next();
-				PropertyDigitalTwinType ontologyProperty = mOntologyProperties.get(key);
+				PropertyDigitalTwinTemplate ontologyProperty = mOntologyProperties.get(key);
 				Object data = status.get(key);
 
 				if (null != ontologyProperty && null != data && JSONObject.NULL != data) {

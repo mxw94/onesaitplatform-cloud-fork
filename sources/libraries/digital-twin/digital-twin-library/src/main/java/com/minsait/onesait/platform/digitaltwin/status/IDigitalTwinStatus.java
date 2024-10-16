@@ -19,12 +19,13 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 import com.minsait.onesait.platform.digitaltwin.exception.DigitaltwinException;
-import com.minsait.onesait.platform.digitaltwin.property.controller.OperationType;
 
 @Component
 public interface IDigitalTwinStatus {
 
-	Boolean validate(OperationType operationType, String property);
+	Boolean isWriteOnly(String property);
+
+	Boolean isReadOnly(String property);
 
 	Object getProperty(String property) throws DigitaltwinException;
 

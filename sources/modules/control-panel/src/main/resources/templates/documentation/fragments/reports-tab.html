@@ -14,150 +14,119 @@
     limitations under the License.
 
 -->
-<style>
-	.digital-info-align {
-		display: grid;
-		margin-top: 4rem;
-		text-align: center;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 1rem;
-	}
-</style>
-<div class="container">
-	<h5 th:text='#{documentation.tabs.generalIndicators}'></h5>
+<div class="summary-container">
+	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${reports.reportCount}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newReports}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
 					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${reports.reportCount}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newReports}"></span>
 				</div>
 			</div>
 		</div>
 	</div>
+	
+	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${reports.count}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${reports.count}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${reports.newReports}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
 				</div>
 			</div>
-
-
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${reports.newReports}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.news}"></span>
+				</div>
+			</div>			
 		</div>
-		<div class='boxes-data'>
-			<div class="panel panel-default ">
-				<div th:text='#{documentation.tabs.reports.numberUser}' class="panel-heading"></div>
-				<div th:text="#{documentation.tabs.noEntries}" th:if="${ #lists.isEmpty(reports.reportsUsers)}"
-					class="boxes-no-data"></div>
+		
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.reports.numberUser}" class="panel-heading-small"></div>
+				<div th:if="${#lists.isEmpty(reports.reportsUsers)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(reports.reportsUsers)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${reports.reportsUsers}" class="boxes-table-tr">
-
-								<td class='boxes-table-td' th:text="${p.identification}"></td>
-								<td class='boxes-table-td' th:text="${p.count}"></td>
+						<tbody th:each="p : ${reports.reportsUsers}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
+								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
-
 			</div>
-		</div>
-
+		</div>		
 	</div>
+	
+	<h5 th:text="#{documentation.tabs.reports}">Reports</h5>
+	
 	<div>
-		<h5>Reports</h5>
-
-		<div class='each-main' th:id="'each-main-reports-' + ${report.id}"
-			th:each="report :  ${reports.reportItemInfo}">
-			<h6 th:text='${report.identification}'></h6>
-			<div>
+		<div class='row each-main' th:id="'each-main-reports-' + ${report.id}" th:each="report :  ${reports.reportItemInfo}">
+			<h5 th:text='${report.identification}'></h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<div class='each-general-data'>
 					<h6 th:text='#{documentation.tabs.generalData}'></h6>
 					<div>
-						<form>
-
-							<div class="each-general-inputs">
+						<div class="row main">
+							<div class="col-md-12 col-sm-6 col-xs-12">
 								<div>
-									<label th:text='#{documentation.tabs.description}'></label>
-									<div>
-										<textarea style='margin-bottom: 1rem;' type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:text="${report.description}"> </textarea>
-									</div>
-								</div>
-
-								<div>
-									<label th:text='#{documentation.tabs.initDate}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${report.createAt}">
-
-									</div>
-								</div>
-								<div>
-									<label th:text='#{documentation.tabs.modification}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${report.updatedAt}">
-
-									</div>
-								</div>
-								<div>
-									<label th:text='#{documentation.tabs.visibility}'></label>
-									<div>
-										<input type="text" readonly
-											th:value="#{${report.isActive} ? documentation.tabs.public  : documentation.tabs.private}"
-											class="formSelects formSelects selectpicker form-control accessLevel">
-									</div>
+									<label class="control-label" th:text="#{documentation.tabs.description}">Description</label>
+									<p class="form-control-static-block " th:text="${report.description}">description</p>
 								</div>
 							</div>
-						</form>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${report.createAt}">Created At</p>
+								</div>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${report.updatedAt}">Updated At</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-12 col-xs-12">
+								<input id="public" class="margin-right-10" name="public" type="checkbox" th:checked="${report.isActive}" disabled="disabled" />
+								<label class="control-label margin-right-5" th:text="#{documentation.tabs.entities.public}">Public</label>
+							</div>						
+						</div>						
 					</div>
 				</div>
 			</div>

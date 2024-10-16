@@ -22,7 +22,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 
 
 
@@ -142,7 +142,7 @@
 								<a href="" class="collapse" data-original-title="" title=""> </a>
 								<a href="" class="fullscreen" data-original-title="" title=""> </a>
 							</div>
-							<div class="mt-checkbox-list" style="height: 0px; display:inline-block; padding-left:20px; padding-top: 18px;">
+							<div th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_USER'" class="mt-checkbox-list" style="height: 0px; display:inline-block; padding-left:20px; padding-top: 18px;">
 								<div class="switch">
 									<label>
 										<input id="owned" class="form-control no-remove" th:checked="${showOwned}" type="checkbox" onclick="toggleValue(this, 'showOwned')"></input>

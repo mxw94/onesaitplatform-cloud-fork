@@ -109,7 +109,7 @@ public class TagServiceImpl implements TagService {
 				throw new TagServiceException("El tag ya existe");
 			} else {
 				final Tag t = new Tag();
-				t.setName(tn);
+				t.setName(tn.trim());
 				tagRepository.save(t);
 			}
 		}

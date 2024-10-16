@@ -20,8 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -29,13 +27,13 @@ import org.springframework.stereotype.Service;
 import com.minsait.onesait.platform.api.cache.ApiCacheContent;
 import com.minsait.onesait.platform.api.cache.ApiCacheKey;
 import com.minsait.onesait.platform.api.cache.ApiCacheService;
-import com.minsait.onesait.platform.api.rest.api.APiRestServiceImpl;
 import com.minsait.onesait.platform.api.service.Constants;
 import com.minsait.onesait.platform.api.service.impl.ApiServiceImpl.ChainProcessingStatus;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.OntologyDataAccess;
 import com.minsait.onesait.platform.config.repository.OntologyDataAccessRepository;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -56,6 +54,7 @@ public class ApiCacheServiceImpl implements ApiCacheService {
 		
 		if (api.getOntology()!=null) {
 			dataAccesses =  ontologyDataAccessRepository.findUserAccessByUser(data.get(Constants.USER).toString());
+			dataAccesses.addAll(ontologyDataAccessRepository.findUserAccessByUserRole(data.get(Constants.USER).toString()));
 		}
 		
 		ApiCacheKey apiKey;
@@ -91,6 +90,7 @@ public class ApiCacheServiceImpl implements ApiCacheService {
 		
 		if (api.getOntology()!=null) {
 			dataAccesses =  ontologyDataAccessRepository.findUserAccessByUser(data.get(Constants.USER).toString());
+			dataAccesses.addAll(ontologyDataAccessRepository.findUserAccessByUserRole(data.get(Constants.USER).toString()));
 		}
 		
 		ApiCacheKey apiKey;

@@ -82,7 +82,7 @@
 	<div th:if="${projectObj.app ==null}" th:classappend="${projectObj.app == null ? '' : 'hide'}" class="col-md-3 col-sm-6 col-xs-12 padding-top-10 padding-right-20 border-right" style="min-height: calc(100vh - 340px);" id="platform-users">
 		<div class="form-group">
 			<label class="control-label" th:text="#{project.users.platform}">Users</label>
-			<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>
+			<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>
 			<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >			
 				<option value="" th:text="#{app.userselect}"> Select User...</option>									
 				<option th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName}  +' ('+ ${user.userId} +')'" ></option>

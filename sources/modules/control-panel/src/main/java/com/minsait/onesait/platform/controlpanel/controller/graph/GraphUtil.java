@@ -23,8 +23,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-import jakarta.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -36,7 +34,7 @@ import com.minsait.onesait.platform.config.model.Api.ApiType;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
 import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
 import com.minsait.onesait.platform.config.model.Dashboard;
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
 import com.minsait.onesait.platform.config.model.FlowDomain;
 import com.minsait.onesait.platform.config.model.Gadget;
 import com.minsait.onesait.platform.config.model.Microservice;
@@ -52,7 +50,7 @@ import com.minsait.onesait.platform.config.repository.GadgetRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
 import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
-import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinDeviceService;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinService;
 import com.minsait.onesait.platform.config.services.flowdomain.FlowDomainService;
 import com.minsait.onesait.platform.config.services.microservice.MicroserviceService;
 import com.minsait.onesait.platform.config.services.notebook.NotebookService;
@@ -65,6 +63,7 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -102,7 +101,7 @@ public class GraphUtil {
 	@Autowired
 	private FlowDomainService flowService;
 	@Autowired
-	private DigitalTwinDeviceService digitalTwinDeviceService;
+	private DigitalTwinService digitalTwinDeviceService;
 	@Autowired
 	private NotebookService notebookService;
 	@Autowired
@@ -131,7 +130,7 @@ public class GraphUtil {
 		urlOntology = url + "/ontologies/";
 		urlApis = url + "/apimanager/";
 		urlFlows = url + "/flows/";
-		urlDigitalTwin = url + "/digitaltwindevices/";
+		urlDigitalTwin = url + "/digitaltwins/";
 		urlWebProjects = url + "/webprojects/";
 		urlNotebook = url + "/notebooks/";
 		urlDataflow = url + "/dataflow/";
@@ -321,7 +320,7 @@ public class GraphUtil {
 		return arrayLinks;
 	}
 
-	public List<GraphDTO> constructGraphWithDigitalTwins(List<DigitalTwinDevice> twins, User user) {
+	public List<GraphDTO> constructGraphWithDigitalTwins(List<DigitalTwin> twins, User user) {
 		final List<GraphDTO> arrayLinks = new LinkedList<>();
 		final String name = utils.getMessage("name.digitaltwin", "DIGITAL TWINS");
 		final String description = utils.getMessage("tooltip_digitaltwin", null);

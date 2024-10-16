@@ -39,8 +39,8 @@ public class DocumentationDashboardHelper {
 
 					put("identification", dashboardObj.getString("identification"));
 					put("description", dashboardObj.getString("description"));
-					put("date", dashboardObj.getString("createAt"));
-					put("update", dashboardObj.getString("updatedAt"));
+					put("date", dashboardObj.getString("createAt").substring(0, dashboardObj.getString("createAt").length() - 5));
+					put("update", dashboardObj.getString("updatedAt").substring(0, dashboardObj.getString("updatedAt").length() - 5));
 					put("owner", dashboardObj.getString("owner"));
 					if(dashboardObj.getBoolean("visible")) {
 						put("visible", "Publico");
@@ -51,14 +51,28 @@ public class DocumentationDashboardHelper {
 					List<Map<String, String>> authorizedUser = new ArrayList<>();
 					List<Map<String, String>> authorizationList = new ArrayList<>();
 					JSONArray users = dashboardObj.getJSONArray("authoricedUsers");
-					for (int i = 0; i < users.length(); i++) {
+					Map<String, String> identification ;
+					Map<String, String> authorization ;
+					if (users != null && users.length() > 0) {
+						for (int i = 0; i < users.length(); i++) {
+	
+							identification = new HashMap<String, String>();
+							authorization = new HashMap<String, String>();
+	
+							JSONObject databaseObject = users.getJSONObject(i);
+							identification.put("identification", databaseObject.getString("user"));
+							authorization.put("auth", String.valueOf(databaseObject.getString("authorization")));
+	
+							authorizedUser.add(identification);
+							authorizationList.add(authorization);
+						}
+					} else {
+						identification = new HashMap<String, String>();
+						authorization = new HashMap<String, String>();
 
-						Map<String, String> identification = new HashMap<String, String>();
-						Map<String, String> authorization = new HashMap<String, String>();
-
-						JSONObject databaseObject = users.getJSONObject(i);
-						identification.put("identification", databaseObject.getString("user"));
-						authorization.put("auth", String.valueOf(databaseObject.getString("authorization")));
+						
+						identification.put("identification", "No hay registros");
+						authorization.put("auth", "No hay registros");
 
 						authorizedUser.add(identification);
 						authorizationList.add(authorization);
@@ -70,17 +84,33 @@ public class DocumentationDashboardHelper {
 					List<Map<String, String>> gadgetList = new ArrayList<>();
 					List<Map<String, String>> datasourceList = new ArrayList<>();
 					JSONArray access = dashboardObj.getJSONArray("accesedOntologies");
-					
-					for (int i = 0; i < access.length(); i++) {
+					Map<String, String> ontology ;
+					Map<String, String> gadget;
+					Map<String, String> datasource;
+					if (access != null && access.length() > 0) {
+						for (int i = 0; i < access.length(); i++) {
+							
+							ontology = new HashMap<String, String>();
+							gadget = new HashMap<String, String>();
+							datasource = new HashMap<String, String>();
+							
+							JSONObject accessObj = access.getJSONObject(i);
+							ontology.put("identificationO", accessObj.getString("ontology"));
+							gadget.put("identificationG", accessObj.getString("gadget"));
+							datasource.put("identificationD", accessObj.getString("datasource"));
+							
+							ontologyList.add(ontology);
+							gadgetList.add(gadget);
+							datasourceList.add(datasource);
+						}
+					} else {
+						ontology = new HashMap<String, String>();
+						gadget = new HashMap<String, String>();
+						datasource = new HashMap<String, String>();
 						
-						Map<String, String> ontology = new HashMap<String, String>();
-						Map<String, String> gadget = new HashMap<String, String>();
-						Map<String, String> datasource = new HashMap<String, String>();
-						
-						JSONObject accessObj = access.getJSONObject(i);
-						ontology.put("identificationO", accessObj.getString("ontology"));
-						gadget.put("identificationG", accessObj.getString("gadget"));
-						datasource.put("identificationD", accessObj.getString("datasource"));
+						ontology.put("identificationO", "No hay registros");
+						gadget.put("identificationG", "No hay registros");
+						datasource.put("identificationD", "No hay registros");
 						
 						ontologyList.add(ontology);
 						gadgetList.add(gadget);
@@ -110,15 +140,25 @@ public class DocumentationDashboardHelper {
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> countList = new ArrayList<>();
 				JSONArray user = dashboard.getJSONArray("dashboardsUser");
-
-				for (int i = 0; i < user.length(); i++) {
-					Map<String, String> identification = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-
-					JSONObject userObject = user.getJSONObject(i);
-					identification.put("identification", userObject.getString("identification"));
-					count.put("count", String.valueOf(userObject.getInt("count")));
-
+				Map<String, String> identification;
+				Map<String, String> count;
+				if (user != null && user.length() > 0) {
+					for (int i = 0; i < user.length(); i++) {
+						identification = new HashMap<String, String>();
+						count = new HashMap<String, String>();
+	
+						JSONObject userObject = user.getJSONObject(i);
+						identification.put("identification", userObject.getString("identification"));
+						count.put("count", String.valueOf(userObject.getInt("count")));
+	
+						userList.add(identification);
+						countList.add(count);
+					}
+				}else {
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
 					userList.add(identification);
 					countList.add(count);
 				}

@@ -14,6 +14,16 @@
  */
 package com.minsait.onesait.platform.config.model;
 
+import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -23,16 +33,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-
-import org.springframework.beans.factory.annotation.Configurable;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
-import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
-import com.minsait.onesait.platform.config.model.listener.VersioningListener;
-
 import lombok.Getter;
 import lombok.Setter;
 
@@ -41,15 +41,15 @@ import lombok.Setter;
 @Table(name = "VIRTUAL_BUCKET_USER_ACCESS", uniqueConstraints = {
 		@UniqueConstraint(columnNames = { "VIRTUAL_BUCKET_ID", "USER_ID" }) })
 @Configurable
-public class VirtualBucketUserAccess extends AuditableEntityWithUUID{
-	
+public class VirtualBucketUserAccess extends AuditableEntityWithUUID {
+
 	private static final long serialVersionUID = 1L;
 
 	public enum Type {
 		VIEW
 	}
-	
-	@Column(name = "ACCESS_TYPE", nullable = false)	
+
+	@Column(name = "ACCESS_TYPE", nullable = false)
 	@Getter
 	@Setter
 	@Enumerated
@@ -63,7 +63,7 @@ public class VirtualBucketUserAccess extends AuditableEntityWithUUID{
 	private VirtualBucket virtualBucket;
 
 	@ManyToOne
-	//@OnDelete(action = OnDeleteAction.NO_ACTION)
+	// @OnDelete(action = OnDeleteAction.NO_ACTION)
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID", nullable = false)
 	@Getter
 	@Setter
@@ -76,6 +76,11 @@ public class VirtualBucketUserAccess extends AuditableEntityWithUUID{
 			u.setUserId(userId);
 			user = u;
 		}
+	}
+
+	@JsonGetter("user")
+	public String getUserJson() {
+		return user == null ? null : user.getUserId();
 	}
 
 	@Override
@@ -94,6 +99,5 @@ public class VirtualBucketUserAccess extends AuditableEntityWithUUID{
 		sb.append(getBucketUserAccessType());
 		return sb.toString();
 	}
-
 
 }

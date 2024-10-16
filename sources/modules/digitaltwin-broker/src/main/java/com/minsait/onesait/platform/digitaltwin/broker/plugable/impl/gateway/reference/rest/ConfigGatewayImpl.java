@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
-import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinDeviceService;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinService;
 
 @RestController
 @ConditionalOnProperty(prefix = "onesaitplatform.digitaltwin.broker.rest", name = "enable", havingValue = "true")
@@ -33,7 +33,7 @@ import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTw
 public class ConfigGatewayImpl implements ConfigGateway {
 
 	@Autowired
-	private DigitalTwinDeviceService digitalTwinDeviceService;
+	private DigitalTwinService digitalTwinService;
 
 	@Override
 	public ResponseEntity<?> getWot(@RequestHeader(value = "Authorization") String apiKey, @RequestBody JsonNode data) {
@@ -41,8 +41,7 @@ public class ConfigGatewayImpl implements ConfigGateway {
 		if (data.get("id") == null) {
 			return new ResponseEntity<>("id are required", HttpStatus.BAD_REQUEST);
 		}
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").asText());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").asText());
 
 		if (null == device) {
 			return new ResponseEntity<>("Digital Twin not found", HttpStatus.NOT_FOUND);
@@ -50,7 +49,7 @@ public class ConfigGatewayImpl implements ConfigGateway {
 
 		if (apiKey.equals(device.getDigitalKey())) {
 
-			return new ResponseEntity<>(device.getTypeId().getJson(), HttpStatus.OK);
+			return new ResponseEntity<>(device.getThingDescription(), HttpStatus.OK);
 
 		} else {
 			return new ResponseEntity<>("Token not valid", HttpStatus.UNAUTHORIZED);

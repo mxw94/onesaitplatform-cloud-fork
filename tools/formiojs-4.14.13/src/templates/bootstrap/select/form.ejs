@@ -1,3 +1,7 @@
+{% if (ctx.component.multiple && ctx.component.widget !== 'html5' ) { %}
+<button id="{{ctx.component.key}}unselectall" key="{{ctx.component.key}}" class="pull-right btn-xs btn-primary btn-select-min" style="{{ctx.component.disabled ? 'display:none;':''}}">Unselect all</button>
+<button id="{{ctx.component.key}}selectall" key="{{ctx.component.key}}" class="pull-right btn-xs btn-primary btn-select-min" style="{{ctx.component.disabled ? 'display:none;':''}}">Select all</button>
+{% } %}
 <select
   ref="{{ctx.input.ref ? ctx.input.ref : 'selectContainer'}}"
   {{ ctx.input.multiple ? 'multiple' : '' }}
@@ -19,5 +23,6 @@
        autocomplete="{{ctx.input.attr.autocomplete}}"
        {% } %}
        tabindex="-1"
-       aria-label="{{ctx.t('autocomplete')}}"
+       aria-label="{{ctx.t('autocomplete')}}" 
+      
 />

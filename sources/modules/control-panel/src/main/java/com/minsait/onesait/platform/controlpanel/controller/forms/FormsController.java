@@ -29,6 +29,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.minsait.onesait.platform.config.model.I18nResources;
+import com.minsait.onesait.platform.config.model.Ontology;
+import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.repository.I18nResourcesRepository;
 import com.minsait.onesait.platform.config.services.form.FormDTO;
@@ -36,6 +38,7 @@ import com.minsait.onesait.platform.config.services.form.FormService;
 import com.minsait.onesait.platform.config.services.gadget.GadgetDatasourceService;
 import com.minsait.onesait.platform.config.services.internationalization.InternationalizationService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
+import com.minsait.onesait.platform.config.services.ontology.dto.OntologyDTO;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
@@ -163,7 +166,15 @@ public class FormsController {
 
 	@GetMapping("create")
 	public String create(Model model) {
-		model.addAttribute("entities", ontologyService.getOntologiesByUserId(utils.getUserId()));
+		List<Ontology> ontologiesByUser = ontologyService.getOntologiesByUserId(utils.getUserId()); 
+		List<OntologyDTO> ontologiesProject = ontologyService.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
+		for (OntologyDTO projectOntology: ontologiesProject) {
+			Ontology ontology = ontologyService.getOntologyById(projectOntology.getId(), utils.getUserId());
+			if(!ontologiesByUser.contains(projectOntology)) {
+				ontologiesByUser.add(ontology);
+			}
+		}
+		model.addAttribute("entities", ontologiesByUser);
 		model.addAttribute(I18NS, internationalizationService.getByUserIdOrPublic(utils.getUserId()));
 		model.addAttribute("iframe", "");
 		model.addAttribute(DATASOURCES, gadgetDatasourceService.getAllIdentificationsByUser(utils.getUserId()));
@@ -184,8 +195,22 @@ public class FormsController {
 	public String update(Model model, @PathVariable("id") String id) {
 		if (formService.hasUserAccess(utils.getUserId(), id, ResourceAccessType.MANAGE)) {
 			final FormDTO form = formService.getForm(id);
-			model.addAttribute("entities", ontologyService.getOntologiesByUserId(utils.getUserId()));
+			List<Ontology> entities = ontologyService.getOntologiesByUserId(utils.getUserId());
+			
+			if (!utils.isAdministrator() && !form.getUserId().equals(utils.getUserId()) && StringUtils.hasText(form.getEntity())) {
+				Ontology entity = ontologyService.getOntologyByIdentification(form.getEntity(), form.getUserId());
+				if (!entities.contains(entity)) {
+					entities.add(entity);
+				}
+			}
+			
+			model.addAttribute("entities", entities);
 			model.addAttribute(I18NS, internationalizationService.getByUserIdOrPublic(utils.getUserId()));
+			
+			final Object projectId = httpSession.getAttribute(APP_ID);
+			if (projectId != null) {
+				model.addAttribute(APP_ID, projectId.toString());
+			}
 			// find internationalization
 			String i18nR = "";
 			final List<I18nResources> i18nResources = i18nRepository.findByOPResourceId(form.getId());

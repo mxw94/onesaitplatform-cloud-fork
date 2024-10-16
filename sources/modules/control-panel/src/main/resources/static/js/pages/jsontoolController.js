@@ -130,8 +130,8 @@ var JsonToolController = function(){
 	var validOntology = function() {
 		var success = true;
 		
-		
-		if($('#ontologyIdentification').val() == "" || !$('#ontologyIdentification').val().match(RegExPattern)){
+		var identificationMin = $('#ontologyIdentification').val().toLowerCase(); 
+		if($('#ontologyIdentification').val() == "" || !$('#ontologyIdentification').val().match(RegExPattern) || identificationMin.substring(0, 6) == "audit_" || identificationMin.substring(0, 4) == "log_"){
 			$('#ontologyIdentificationerror').removeClass('hide');
 			$('#ontologyIdentification').closest('.form-group').addClass('has-error');
 			toastr.error(messagesForms.operations.genOpError,invalidOnto);

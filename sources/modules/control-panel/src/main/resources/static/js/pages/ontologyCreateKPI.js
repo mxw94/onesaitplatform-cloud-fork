@@ -67,12 +67,13 @@ var OntologyCreateController = function() {
 	var navigateUrl = function(url){
 		window.location.href = url;
 	}
-
+	
 	// VALIDATE TAGSINPUT
 	var validateIdName = function(){
+		var identificationMin = $('#name').val().toLowerCase();
 		var error1 = $('.alert-danger');
 		var name = $('#name').val();
-		if (name.match(/^[0-9]/)!=null || name.trim().length < 0) {
+		if (name.match(/^[0-9]/)!=null || name.trim().length < 0 || identificationMin.substring(0, 6) == "audit_" || identificationMin.substring(0, 4) == "log_") {
 			error1.show();
 			$('#nameerror').removeClass('hide').addClass(' font-red');
 			$('#name').closest('.form-group').addClass('has-error')

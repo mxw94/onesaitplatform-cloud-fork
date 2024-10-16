@@ -40,54 +40,52 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.business.services.crud.CrudService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationApiService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationBpmsService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationDashboardService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationDataFlowService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationDiagramService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationDigitalClientService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationDigitalTwinService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationEntityService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationFlowsService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationGadgetService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationGadgetTemplateService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationNotebookService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationReportService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationRulesService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationServerlessService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationViewerService;
-import com.minsait.onesait.platform.business.services.documentation.DocumentationWebProjectService;
-import com.minsait.onesait.platform.business.services.documentation.dto.ApiDTO;
-import com.minsait.onesait.platform.business.services.documentation.dto.ApplicationsDTO;
-import com.minsait.onesait.platform.business.services.documentation.dto.BPMsInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.DashboardsInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.DataFlowsInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.DigitalClientsInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.DigitalTwinDevicesInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.DocumentationSaveDTO;
-import com.minsait.onesait.platform.business.services.documentation.dto.DocumentationSearch;
-import com.minsait.onesait.platform.business.services.documentation.dto.DocumentationSelectionDTO;
-import com.minsait.onesait.platform.business.services.documentation.dto.ElementsToDocumentRequestDTO;
-import com.minsait.onesait.platform.business.services.documentation.dto.EntitiesInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.FlowDomainsInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.GISInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.GadgetTemplatesInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.GadgetsInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.NotebooksInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.ReportsInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.RulesInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.ServerlessInfo;
-import com.minsait.onesait.platform.business.services.documentation.dto.WebProjectsInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.DocumentationService;
+import com.minsait.onesait.platform.business.services.documentation.service.apimanager.DocumentationApiService;
+import com.minsait.onesait.platform.business.services.documentation.service.apimanager.dto.ApiDTO;
+import com.minsait.onesait.platform.business.services.documentation.service.bpm.DocumentationBpmsService;
+import com.minsait.onesait.platform.business.services.documentation.service.bpm.dto.BPMsInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.client.DocumentationDigitalClientService;
+import com.minsait.onesait.platform.business.services.documentation.service.client.dto.DigitalClientsInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.dashboard.DocumentationDashboardService;
+import com.minsait.onesait.platform.business.services.documentation.service.dashboard.dto.DashboardsInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.dataflow.DocumentationDataFlowService;
+import com.minsait.onesait.platform.business.services.documentation.service.dataflow.dto.DataFlowsInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.diagram.DocumentationDiagramService;
+import com.minsait.onesait.platform.business.services.documentation.service.digitaltwin.DocumentationDigitalTwinService;
+import com.minsait.onesait.platform.business.services.documentation.service.digitaltwin.dto.DigitalTwinDevicesInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.dto.ApplicationsDTO;
+import com.minsait.onesait.platform.business.services.documentation.service.dto.DocumentationSaveDTO;
+import com.minsait.onesait.platform.business.services.documentation.service.dto.DocumentationSearch;
+import com.minsait.onesait.platform.business.services.documentation.service.dto.DocumentationSelectionDTO;
+import com.minsait.onesait.platform.business.services.documentation.service.dto.ElementsToDocumentRequestDTO;
+import com.minsait.onesait.platform.business.services.documentation.service.flow.DocumentationFlowsService;
+import com.minsait.onesait.platform.business.services.documentation.service.flow.dto.FlowDomainsInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.gadget.DocumentationGadgetService;
+import com.minsait.onesait.platform.business.services.documentation.service.gadget.dto.GadgetsInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.gadgettemplate.DocumentationGadgetTemplateService;
+import com.minsait.onesait.platform.business.services.documentation.service.gadgettemplate.dto.GadgetTemplatesInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.gis.viewer.DocumentationViewerService;
+import com.minsait.onesait.platform.business.services.documentation.service.gis.viewer.dto.GISInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.notebook.DocumentationNotebookService;
+import com.minsait.onesait.platform.business.services.documentation.service.notebook.dto.NotebooksInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.ontology.DocumentationEntityService;
+import com.minsait.onesait.platform.business.services.documentation.service.ontology.dto.EntitiesInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.report.DocumentationReportService;
+import com.minsait.onesait.platform.business.services.documentation.service.report.dto.ReportsInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.rules.DocumentationRulesService;
+import com.minsait.onesait.platform.business.services.documentation.service.rules.dto.RulesInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.serverless.DocumentationServerlessService;
+import com.minsait.onesait.platform.business.services.documentation.service.serverless.dto.ServerlessInfo;
+import com.minsait.onesait.platform.business.services.documentation.service.webproject.DocumentationWebProjectService;
+import com.minsait.onesait.platform.business.services.documentation.service.webproject.dto.WebProjectsInfo;
 import com.minsait.onesait.platform.config.model.ApiOperation;
-import com.minsait.onesait.platform.config.model.ApiOperation.Type;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.User;
@@ -103,6 +101,7 @@ import com.minsait.onesait.platform.router.service.app.service.RouterService;
 
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -110,7 +109,10 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("/documentation")
 public class DocumentationController {
 
-	private final String PLATFORM_DOCUMENTATION = "PlatformDocumentation";
+	private static final String PLATFORM_DOCUMENTATION = "PlatformDocumentation";
+	private static final String USER_ADMINISTRATOR = "administrator";
+	private static final String APP_ID = "appId";
+	private static final String DOC_ID = "docId";
 
 	@Value("${onesaitplatform.document.generate.files.path}")
 	private String path;
@@ -190,16 +192,13 @@ public class DocumentationController {
 
 	@Autowired
 	private CrudService crudService;
-	
-	final String ONTOLOGY_PLATFORMDOCUMENTATION = "PlatformDocumentation";
-	
-	final String ADMIN_USER = "administrator";
-	
-	final String ONTOLOGY_JSON_SCHEMA = "documentationOntologySchema/OntologySchema_Documentation.json";
 
 	@Autowired
 	@Qualifier("routerServiceImpl")
 	private RouterService routerService;
+	
+	@Autowired
+	private HttpSession httpSession;
 
 	class ModuleExample {
 
@@ -218,8 +217,7 @@ public class DocumentationController {
 		final User sessionUser = userService.getUser(utils.getUserId());
 		String userId = sessionUser.getUserId();
 
-		List<DocumentationSelectionDTO> documentationSelectionList = documentationService.getResources(projectId,
-				userId);
+		List<DocumentationSelectionDTO> documentationSelectionList = documentationService.getResources(projectId, userId);
 		model.addAttribute("modulesDocu", documentationSelectionList);
 		model.addAttribute("idproject", projectId);
 		ModuleExample[] arr;
@@ -231,125 +229,111 @@ public class DocumentationController {
 	@DeleteMapping("/deleteById/{id}")
 	public @ResponseBody String deleteDocumentationById(@PathVariable("id") String oid) {
 		try {
-			return crudService.processQuery("", PLATFORM_DOCUMENTATION, ApiOperation.Type.DELETE, "", oid,
-					utils.getUserId());
+			final Object appId = httpSession.getAttribute(APP_ID);
+			if (appId != null) {
+				httpSession.setAttribute(DOC_ID, DOC_ID);
+			}	
+			String user = utils.getUserId();
+			String delteDocument = documentationService.processQueryDelete(oid, user);
+			return delteDocument;
 		} catch (final Exception e) {
 			return null;
 		}
 	}
-
-	@GetMapping("generate/document-list/{modeType}/{id}")
-	public String generateApplicationDocuments(Model model, @PathVariable("id") String projectId,
-			@PathVariable("modeType") String modeType) {
+	
+	@PostMapping("generate/document/{projectId}")
+	@ResponseBody
+	public List<DocumentationSelectionDTO> generateAppDocuments(Model model, @PathVariable("projectId") String projectId) {
 		final User sessionUser = userService.getUser(utils.getUserId());
-		String userId = sessionUser.getUserId();
-
-		List<DocumentationSelectionDTO> documentationSelectionList = documentationService.getResources(projectId,
-				userId);
-		model.addAttribute("modulesDocu", documentationSelectionList);
-		model.addAttribute("idproject", projectId);
-		model.addAttribute("modeType", modeType);
-		return "documentation/generate-documentation/appDocumentList";
-	}
-
-	@GetMapping("generate/application-list")
-	public String generateApplicationList(Model model) {
-		final User sessionUser = userService.getUser(utils.getUserId());
-
-		List<Project> allProject = documentationService.getAllProject();
-		List<ApplicationsDTO> applicationList = documentationService.getApplicationDto(allProject, sessionUser);
-		String modeType = "application";
-		model.addAttribute("modeType", modeType);
-		model.addAttribute("applications", applicationList);
-		return "documentation/generate-documentation/appList";
-	}
-
-	@GetMapping("generate/concept-list")
-	public String generateConceptList(Model model) {
-
-		final User sessionUser = userService.getUser(utils.getUserId());
-		String modeType = "concept";
+	    String userId = sessionUser.getUserId();
+		
+	    if (!projectId.equals("ALL")) {
+	    List<DocumentationSelectionDTO> documentationSelectionList = documentationService.getResources(projectId, userId);
+	    return documentationSelectionList;	
+	    
+		}else {
 		List<DocumentationSelectionDTO> conceptItems = new ArrayList<DocumentationSelectionDTO>();
-
-		if (sessionUser.getUserId().equals("administrator") || sessionUser.getUserId().equals("developer")
-				|| sessionUser.getUserId().equals("analytics")) {
+		if (sessionUser.getUserId().equals("administrator") || sessionUser.getUserId().equals("developer") || sessionUser.getUserId().equals("analytics")) {
 			conceptItems = documentationService.getConceptItems(sessionUser);
 		}
-		model.addAttribute("modeType", modeType);
-		model.addAttribute("modulesDocu", conceptItems);
 		model.addAttribute("idproject", utils.getUserId());
-
-		return "documentation/generate-documentation/appDocumentList";
+		return conceptItems;	
+		}
+	   
 	}
 
-	@GetMapping("generate")
-	public String chooseMode(Model model) {
+	@GetMapping("getInformationDocument")
+	public String getInformationDocument(Model model) {
+		final User sessionUser = userService.getUser(utils.getUserId());
+		List<DocumentationSelectionDTO> conceptItems = new ArrayList<DocumentationSelectionDTO>();
+		
+		List<Project> allProject = new ArrayList<Project>();
+		
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			httpSession.setAttribute(DOC_ID, DOC_ID);
+			model.addAttribute(APP_ID, projectId.toString());
+			allProject.add(projectService.getById(projectId.toString()));
+		} else {
+			allProject = documentationService.getAllProject();
+		}
 
-		return "documentation/generate-documentation/chooseMode";
+		if (utils.isAdministrator() || utils.isDeveloper() || utils.isAnalytics()) {
+			conceptItems = documentationService.getConceptItems(sessionUser);
+		}
+		
+		List<ApplicationsDTO> applicationList = documentationService.getApplicationDto(allProject, sessionUser);
+		
+		model.addAttribute("documentConfig", new DocumentationSaveDTO());
+		model.addAttribute("applications", applicationList);
+		model.addAttribute("modulesDocu", conceptItems);
+		model.addAttribute("idproject", utils.getUserId());
+		return "documentation/generate-documentation/generateDocument";
+	}
+	
+	@GetMapping("update/information-document/{id}")
+	public String updateInformationDocument(Model model,  @PathVariable("id") String id) {
+		
+		List<Project> allProject = new ArrayList<Project>();
+		
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			httpSession.setAttribute(DOC_ID, DOC_ID);
+			model.addAttribute(APP_ID, projectId.toString());
+			allProject.add(projectService.getById(projectId.toString()));
+		} else {
+			allProject = documentationService.getAllProject();
+		}
+		
+		final User sessionUser = userService.getUser(utils.getUserId());
+	
+		Ontology ontology = ontologyService.getOntologyByIdentification(PLATFORM_DOCUMENTATION,	USER_ADMINISTRATOR);
+		
+		List<ApplicationsDTO> applicationList = documentationService.getApplicationDto(allProject, sessionUser);
+		
+		DocumentationSaveDTO documentation = documentationService.getInfoDocumentationById(ontology.getId(), sessionUser , id);
+		
+		model.addAttribute("documentConfig", documentation);
+		model.addAttribute("modulesDocu", documentation.getTotalTree());
+		model.addAttribute("applications", applicationList);
+		model.addAttribute("entityId", id);
+
+		return "documentation/generate-documentation/generateDocument";
 	}
 	
 	@GetMapping("my-documents")
 	public String getApplicationList(Model model) {
 		
+		httpSession.removeAttribute(APP_ID);
+		
 		final User sessionUser = userService.getUser(utils.getUserId());
-		Ontology ontology = ontologyService.getOntologyByIdentification(PLATFORM_DOCUMENTATION,
-				sessionUser.getUserId());
+		Ontology ontology = ontologyService.getOntologyByIdentification(PLATFORM_DOCUMENTATION,	USER_ADMINISTRATOR);
 		
 		if (ontology == null) {
-			
-			User admin = userService.getUser(ADMIN_USER);
-			
-			ontology = new Ontology();
-			ontology.setId(ONTOLOGY_PLATFORMDOCUMENTATION);
-			ontology.setIdentification(ONTOLOGY_PLATFORMDOCUMENTATION);
-			ontology.setJsonSchema(templateDocumentation.loadFromResources(ONTOLOGY_JSON_SCHEMA));
-			ontology.setDescription("Ontology used to store the saved documentation results");
-			ontology.setActive(true);
-			ontology.setPublic(true);
-			ontology.setUser(admin);
-			ontologyService.createOntology(ontology, null);			
+			documentationService.createDocumentationOntology();
 		}
-
-		String documentationString = crudService.processQuery("SELECT * FROM PlatformDocumentation", ontology.getId(),
-				ApiOperation.Type.GET, "", "", sessionUser.getUserId());
-
-		JSONArray documentationArray = new JSONArray(documentationString);
-		List<DocumentationSearch> documentationSearchList = new ArrayList<DocumentationSearch>();
-
-		for (int i = 0; i < documentationArray.length(); i++) {
-
-			try {
-				JSONObject jsonObject = documentationArray.getJSONObject(i);
-
-				if (jsonObject.has("PlatformDocumentation")) {
-
-					DocumentationSearch documentationSearch = new DocumentationSearch();
-
-					JSONObject documentationJson = new JSONObject(
-							jsonObject.getJSONObject("PlatformDocumentation").toString());
-
-					Project project = projectService.getById(documentationJson.getString("project"));
-
-					JSONObject id = new JSONObject(jsonObject.get("_id").toString());
-
-					if (project != null) {
-						documentationSearch.setProjectId(documentationJson.getString("project"));
-						documentationSearch.setProjectIdentification(project.getIdentification());
-					} else {
-						documentationSearch.setProjectId(documentationJson.getString("user"));
-						documentationSearch.setProjectIdentification("-");
-					}
-					documentationSearch.setId(id.get("$oid").toString());
-					documentationSearch.setIdentification(documentationJson.get("identification").toString());
-					documentationSearch.setDate(documentationJson.get("date").toString());
-					documentationSearch.setOwner(documentationJson.get("user").toString());
-					documentationSearchList.add(documentationSearch);
-				}
-
-			} catch (Exception e) {
-				log.error("Error: " + e);
-			}
-		}
+		
+		List<DocumentationSearch> documentationSearchList = documentationService.findDocumentationbyId("" , sessionUser);
 
 		model.addAttribute("documentations", documentationSearchList);
 
@@ -367,38 +351,304 @@ public class DocumentationController {
 
 		return "documentation/prueba";
 	}
+	
+	public String generateJSONStringDocument (Model model,@Valid DocumentationSaveDTO documentationSave) {
+		
+		String jsonString = null;
+		try {
+			ObjectMapper mapper = new ObjectMapper();
 
-	@PostMapping("/save")
-	public ResponseEntity<String> downloadDocumentation(@Valid DocumentationSaveDTO documentationSave) {
+			ElementsToDocumentRequestDTO elementsToDocumentRequest;
+
+			elementsToDocumentRequest = mapper.readValue(documentationSave.getDocumentationData(), ElementsToDocumentRequestDTO.class);
+
+			final User sessionUser = userService.getUser(utils.getUserId());
+			String userId = sessionUser.getId().toString();
+
+			List<String> apisIdentification = elementsToDocumentRequest.getApis();
+			ApiDTO apis = documentationApiService.getApiData(apisIdentification, sessionUser);
+
+			List<DocumentationSelectionDTO> documentationSelectionList = new ArrayList<DocumentationSelectionDTO>();
+			if (documentationSave.getIsApplicationChecked()) {
+				documentationSelectionList = documentationService.getSpecificResources(documentationSave.getProjectId(), userId);
+
+			}
+			List<String> entitiesIdentification = elementsToDocumentRequest.getEntities();
+
+			EntitiesInfo entities = documentationEntityService.getEntityData(entitiesIdentification, sessionUser,
+					documentationSelectionList);
+			// ------------------------- modulos y sus respectivos nombres------------------
+
+			DigitalClientsInfo digitalClients = new DigitalClientsInfo();
+			List<String> digitalClientsId = elementsToDocumentRequest.getDigitalClients();
+			digitalClients = documentationDigitalClientService.getDigitalClients(digitalClientsId);
+
+			DataFlowsInfo dataFlow = new DataFlowsInfo();
+			List<String> dataFlowId = elementsToDocumentRequest.getDataflows();
+			dataFlow = documentationDataFlowService.getDataFlow(dataFlowId);
+
+			DashboardsInfo dashboard = new DashboardsInfo();
+			List<String> dashboardId = elementsToDocumentRequest.getDashboards();
+			dashboard = documentationDashboardService.getDashboardInfo(dashboardId, userId);
+
+			GadgetsInfo gadgets = new GadgetsInfo();
+			List<String> gadgetsId = elementsToDocumentRequest.getGadgets();
+			gadgets = documentationGadgetService.getGadgetsInfo(gadgetsId, userId, sessionUser);
+
+			DigitalTwinDevicesInfo digitalTwin = new DigitalTwinDevicesInfo();
+			List<String> digitalTwinId = elementsToDocumentRequest.getDigitalTwins();
+			digitalTwin = documentationDigitalTwinService.getDigitalTwinInfo(digitalTwinId, sessionUser);
+
+			FlowDomainsInfo flows = new FlowDomainsInfo();
+			List<String> flowsId = elementsToDocumentRequest.getFlows();
+			flows = documentationFlowsService.getFlowInfo(flowsId);
+
+			NotebooksInfo notebooks = new NotebooksInfo();
+			List<String> notebookIds = elementsToDocumentRequest.getNotebook();
+			notebooks = documentationNotebookService.getNotebooksInfo(notebookIds, userId);
+
+			ReportsInfo reports = new ReportsInfo();
+			List<String> reportId = elementsToDocumentRequest.getReports();
+			reports = documentationReportService.getReportInfo(reportId);
+
+			RulesInfo rules = new RulesInfo();
+			List<String> rulesId = elementsToDocumentRequest.getRules();
+			rules = documentationRulesService.getRulesInfo(rulesId);
+
+			GISInfo viewer = new GISInfo();
+			List<String> viewerId = elementsToDocumentRequest.getVisoresGIS();
+			viewer = documentationViewerService.getViewerInfo(viewerId, userId);
+
+			GadgetTemplatesInfo gadgetTemplates = new GadgetTemplatesInfo();
+			List<String> gadgetsTemplatetId = elementsToDocumentRequest.getGadgetTemplates();
+			gadgetTemplates = documentationGadgetTemplateService.getGadgetTemplateInfo(gadgetsTemplatetId, userId,
+					sessionUser);
+
+			BPMsInfo bpms = new BPMsInfo();
+			List<String> bpmsId = elementsToDocumentRequest.getBpms();
+			bpms = documentationBpmsService.getBpmInfo(bpmsId, userId);
+
+			ServerlessInfo serverless = new ServerlessInfo();
+			if (!documentationSave.getIsApplicationChecked()) {
+
+				List<String> serverlessId = elementsToDocumentRequest.getServerless();
+				if(serverlessId!=null) {
+					serverless = documentationServerlessService.getServerlessInfo(serverlessId);
+				}
+			}
+
+			WebProjectsInfo webProjects = new WebProjectsInfo();
+
+			List<String> webProjectIdList = elementsToDocumentRequest.getWebProject();
+			if (documentationSave.getIsApplicationChecked()) {
+				WebProject webProject = projectService.getById(documentationSave.getProjectId()).getWebProject();
+
+				List<String> webProjectId = new ArrayList<String>();
+				if (webProject != null) {
+					if (webProjectIdList.contains(webProject.getId())) {
+						webProjectId.add(webProject.getId());
+					}
+				}
+				webProjects = documentationWebProjectService.getWebProject(webProjectId, userId);
+			} else {
+				List<String> webProjectId = new ArrayList<String>();
+				for (String id : webProjectIdList) {
+					WebProjectDTO webProject = webProjectService.getWebProjectById(id, userId);
+					webProjectId.add(webProject.getId());
+				}
+				webProjects = documentationWebProjectService.getWebProject(webProjectId, userId);
+			}
+
+			ObjectMapper objectMapper = new ObjectMapper();
+			JSONObject documentationJson = new JSONObject();
+			JSONArray documentationJsonArray = new JSONArray();
+
+			JSONObject object = new JSONObject();
+			JSONObject objectMapperJson = new JSONObject(objectMapper.writeValueAsString(entities));
+			object.put("entities", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(gadgets));
+			object.put("gadget", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(digitalClients));
+			object.put("digitalClient", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(dataFlow));
+			object.put("dataFlow", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(digitalTwin));
+			object.put("digitalTwin", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(dashboard));
+			object.put("dashboard", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(flows));
+			object.put("flows", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(notebooks));
+			object.put("notebooks", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(reports));
+			object.put("reports", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(rules));
+			object.put("rules", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(gadgetTemplates));
+			object.put("gadgetTemplate", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(bpms));
+			object.put("bpms", objectMapperJson);
+			documentationJsonArray.put(object);
+			if (!documentationSave.getIsApplicationChecked()) {
+				object = new JSONObject();
+				objectMapperJson = new JSONObject(objectMapper.writeValueAsString(serverless));
+				object.put("serverless", objectMapperJson);
+				documentationJsonArray.put(object);
+			}
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(apis));
+			object.put("apis", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(viewer));
+			object.put("viewer", objectMapperJson);
+			documentationJsonArray.put(object);
+			object = new JSONObject();
+
+			try {
+				objectMapperJson = new JSONObject(objectMapper.writeValueAsString(webProjects));
+				object.put("webProject", objectMapperJson);
+				documentationJsonArray.put(object);
+			} catch (Exception e) {
+				log.info("Project without WebProject");
+			}
+			if (!documentationSave.getIsApplicationChecked()) {
+				model.addAttribute("idproject", sessionUser.getUserId());
+			} else {
+				model.addAttribute("idproject", documentationSave.getProjectId());
+			}
+			model.addAttribute("entities", entities);
+			model.addAttribute("gadgets", gadgets);
+			model.addAttribute("digitalClients", digitalClients);
+			model.addAttribute("dataFlows", dataFlow);
+			model.addAttribute("digitalTwins", digitalTwin);
+			model.addAttribute("dashboards", dashboard);
+			model.addAttribute("flows", flows);
+			model.addAttribute("notebooks", notebooks);
+			model.addAttribute("reports", reports);
+			model.addAttribute("rules", rules);
+			model.addAttribute("gadgetTemplates", gadgetTemplates);
+			model.addAttribute("bpms", bpms);
+			if (!documentationSave.getIsApplicationChecked()) {
+				model.addAttribute("serverless", serverless);
+			}
+			model.addAttribute("webProjects", webProjects);
+			model.addAttribute("GISInfo", viewer);
+			model.addAttribute("APIs", apis);
+			JSONArray array = documentationDiagramService.createDiagrama(model);
+			JSONObject diagramObject = new JSONObject();
+			diagramObject.put("diagram", array);
+			documentationJsonArray.put(diagramObject);
+
+			documentationJson.put("resource", documentationJsonArray);
+			jsonString = documentationJson.toString();
+		} catch (JsonMappingException e) {
+			e.printStackTrace();
+		} catch (JsonProcessingException e) {
+			e.printStackTrace();
+		} 
+		return jsonString;
+	}
+	
+	@PostMapping("/saveDocument")
+	public ResponseEntity<String> saveDocumentation(Model model,@Valid DocumentationSaveDTO documentationSave) {
+		final User sessionUser = userService.getUser(utils.getUserId());
+		
+		Boolean identificationExist = documentationService.existIdentification(documentationSave.getIdentification(), sessionUser);
+		  
+		if(identificationExist) {
+			return new ResponseEntity<String>("identification already exists", HttpStatus.CONFLICT);
+		}
+		
+		String jsonString =  this.generateJSONStringDocument(model,documentationSave);
 
 		JSONObject objectBody = new JSONObject();
-		JSONObject objectDocumentation = new JSONObject(documentationSave.getDocumentationData());
+		JSONObject objectDocumentation = new JSONObject(jsonString);
+		objectBody.put("documentation", objectDocumentation);
+
+		objectBody.put("user", sessionUser.getUserId());
+		SimpleDateFormat formatDay = new SimpleDateFormat("dd/MM/yyyy");
+		Date date = new Date();
+		objectBody.put("isApplicationChecked", documentationSave.getIsApplicationChecked());
+		objectBody.put("date", documentationSave.getDateDocument());
+		objectBody.put("project", documentationSave.getProjectId());
+		objectBody.put("identification", documentationSave.getIdentification());
+		objectBody.put("shortDescription", documentationSave.getShortDescription());	
+		objectBody.put("title", documentationSave.getTitle());
+		objectBody.put("subtitle", documentationSave.getSubtitle());
+		objectBody.put("introduction", documentationSave.getIntroduction());
+		objectBody.put("createdAt", formatDay.format(date));
+		objectBody.put("updatedAt", formatDay.format(date));
+		
+		JSONObject platformDocumentation = new JSONObject();
+		platformDocumentation.put("PlatformDocumentation", objectBody);
+		
+		String createDocument = documentationService.processQueryCreate(platformDocumentation.toString(2), sessionUser);
+		return new ResponseEntity<String>(createDocument.toString(), HttpStatus.OK);
+	}
+	
+	@PostMapping("/updateDocument")
+	public ResponseEntity<String> updateDocument(Model model,@Valid DocumentationSaveDTO documentationSave) {
+		
+		String jsonString =  this.generateJSONStringDocument(model,documentationSave);
+		
+		JSONObject objectBody = new JSONObject();
+		JSONObject objectDocumentation = new JSONObject(jsonString);
 		objectBody.put("documentation", objectDocumentation);
 
 		final User sessionUser = userService.getUser(utils.getUserId());
 		objectBody.put("user", sessionUser.getUserId());
-
-		SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		SimpleDateFormat formatDay = new SimpleDateFormat("dd/MM/yyyy");
 		Date date = new Date();
-		objectBody.put("date", format.format(date));
-
+		objectBody.put("isApplicationChecked", documentationSave.getIsApplicationChecked());
+		objectBody.put("date", documentationSave.getDateDocument());
 		objectBody.put("project", documentationSave.getProjectId());
-
 		objectBody.put("identification", documentationSave.getIdentification());
-
-		final ApiOperation.Type method = Type.POST;
+		objectBody.put("shortDescription", documentationSave.getShortDescription());	
+		objectBody.put("title", documentationSave.getTitle());
+		objectBody.put("subtitle", documentationSave.getSubtitle());
+		objectBody.put("introduction", documentationSave.getIntroduction());
+		objectBody.put("createdAt", documentationSave.getCreatedAt());
+		objectBody.put("updatedAt", formatDay.format(date));
 
 		JSONObject platformDocumentation = new JSONObject();
 		platformDocumentation.put("PlatformDocumentation", objectBody);
-
-		String response = crudService.processQuery("", PLATFORM_DOCUMENTATION, method, platformDocumentation.toString(2), "",
-				sessionUser.getUserId());
-		return new ResponseEntity<String>(response.toString(), HttpStatus.OK);
+		String updateDocument = documentationService.processQueryUpdate(platformDocumentation.toString(2), sessionUser, documentationSave.getEntityId());
+		return new ResponseEntity<String>(updateDocument.toString(), HttpStatus.OK);
 	}
+	
 
 	@GetMapping("generate/document-list/comparation/{id1}/{id2}")
 	public String compareDocumentation(Model model, @PathVariable("id1") String id1, @PathVariable("id2") String id2) {
 
+		final Object appId = httpSession.getAttribute(APP_ID);
+		if (appId != null) {
+			httpSession.setAttribute(DOC_ID, DOC_ID);
+			model.addAttribute(APP_ID, appId.toString());
+		}		
+		
 		final User sessionUser = userService.getUser(utils.getUserId());
 
 		JSONObject documentation1 = new JSONObject();
@@ -408,9 +658,9 @@ public class DocumentationController {
 		String date2 = null;
 
 		Ontology ontology = ontologyService.getOntologyByIdentification(PLATFORM_DOCUMENTATION,
-				sessionUser.getUserId());
+				USER_ADMINISTRATOR);
 		String documentationString = crudService.processQuery("SELECT * FROM PlatformDocumentation", ontology.getId(),
-				ApiOperation.Type.GET, "", "", sessionUser.getUserId());
+				ApiOperation.Type.GET, "", "", USER_ADMINISTRATOR);
 		JSONArray documentationArray = new JSONArray(documentationString);
 
 		for (int i = 0; i < documentationArray.length(); i++) {
@@ -419,14 +669,15 @@ public class DocumentationController {
 			if (jsonObject.has("PlatformDocumentation")) {
 				JSONObject documentationJson = new JSONObject(
 						jsonObject.getJSONObject("PlatformDocumentation").toString());
-
-				projectId = documentationJson.getString("project");
+				
 				JSONObject idJSON = new JSONObject(jsonObject.get("_id").toString());
 				if (idJSON.get("$oid").toString().equals(id1)) {
+					projectId = documentationJson.getString("project");
 					documentation1 = documentationJson;
 					date1 = documentationJson.getString("date");
 
 				} else if (idJSON.get("$oid").toString().equals(id2)) {
+					projectId = documentationJson.getString("project");
 					documentation2 = documentationJson;
 					date2 = documentationJson.getString("date");
 				}
@@ -490,12 +741,15 @@ public class DocumentationController {
 	@GetMapping("my-documents/view/{documentationId}")
 	private String getDocumentationById(Model model, @PathVariable("documentationId") String id) {
 
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			httpSession.setAttribute(DOC_ID, id);
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+		
 		final User sessionUser = userService.getUser(utils.getUserId());
-
-		Ontology ontology = ontologyService.getOntologyByIdentification(PLATFORM_DOCUMENTATION,
-				sessionUser.getUserId());
-		String documentationString = crudService.processQuery("SELECT * FROM PlatformDocumentation", ontology.getId(),
-				ApiOperation.Type.GET, "", "", sessionUser.getUserId());
+		
+		String documentationString =documentationService.getAllDocumentJson(sessionUser);
 
 		JSONArray documentationArray = new JSONArray(documentationString);
 
@@ -609,254 +863,71 @@ public class DocumentationController {
 
 	}
 
-	@PostMapping("generate/document-resume/{modeType}/{id}")
-	public String getResourcesList(Model model, @RequestParam String data, @PathVariable("id") String projectId,
-			@PathVariable("modeType") String modeType) {
 
-		try {
-			ObjectMapper mapper = new ObjectMapper();
+	
+	@PostMapping("newVersion/information-document/{id}/{identification}")
+	public ResponseEntity<String> reloadInformationDocument(Model model,  @PathVariable("id") String id, @PathVariable("identification") String identification) {
+		final User sessionUser = userService.getUser(utils.getUserId());
 
-			ElementsToDocumentRequestDTO elementsToDocumentRequest;
+		Boolean identificationExist = documentationService.existIdentification(identification, sessionUser);
+		
+		if(identificationExist) {
+			return new ResponseEntity<String>("identification already exists", HttpStatus.CONFLICT);
+		}
+		
+		Ontology ontology = ontologyService.getOntologyByIdentification(PLATFORM_DOCUMENTATION,
+				USER_ADMINISTRATOR);
+		DocumentationSaveDTO documentation = documentationService.getInfoDocumentationById(ontology.getId(), sessionUser , id);
+		
+		String compareDoc = documentationService.compareTree(documentation.getDataSelectedTotalTree(), documentation.getTotalTree());
+		documentation.setDocumentationData(compareDoc);
+		String jsonString =  this.generateJSONStringDocument(model,documentation);
+		JSONObject objectBody = new JSONObject();
+		JSONObject objectDocumentation = new JSONObject(jsonString);
+		objectBody.put("documentation", objectDocumentation);
 
-			elementsToDocumentRequest = mapper.readValue(data, ElementsToDocumentRequestDTO.class);
+		objectBody.put("user", sessionUser.getUserId());
+		SimpleDateFormat formatDay = new SimpleDateFormat("dd/MM/yyyy");
+		Date date = new Date();
+		objectBody.put("isApplicationChecked", documentation.getIsApplicationChecked());
+		if(documentation.getDateDocument() == null) {
+			objectBody.put("date", "");
+		}else {
+			objectBody.put("date", documentation.getDateDocument());
+		}
+		objectBody.put("project", documentation.getProjectId());
+		objectBody.put("identification", identification);
+		objectBody.put("shortDescription", documentation.getShortDescription());	
+		objectBody.put("title", documentation.getTitle());
+		objectBody.put("subtitle", documentation.getSubtitle());
+		objectBody.put("introduction", documentation.getIntroduction());
+		objectBody.put("createdAt", documentation.getCreatedAt());
+		objectBody.put("updatedAt", formatDay.format(date));
 
-			final User sessionUser = userService.getUser(utils.getUserId());
-			String userId = sessionUser.getId().toString();
-
-			List<String> apisIdentification = elementsToDocumentRequest.getApis();
-			ApiDTO apis = documentationApiService.getApiData(apisIdentification, sessionUser);
-
-			List<DocumentationSelectionDTO> documentationSelectionList = new ArrayList<DocumentationSelectionDTO>();
-			if (modeType.equals("application")) {
-				documentationSelectionList = documentationService.getSpecificResources(projectId, userId);
-
-			}
-			List<String> entitiesIdentification = elementsToDocumentRequest.getEntities();
-
-			EntitiesInfo entities = documentationEntityService.getEntityData(entitiesIdentification, sessionUser,
-					documentationSelectionList);
-			// ------------------------- modulos y sus respectivos nombres------------------
-
-			DigitalClientsInfo digitalClients = new DigitalClientsInfo();
-			List<String> digitalClientsId = elementsToDocumentRequest.getDigitalClients();
-			digitalClients = documentationDigitalClientService.getDigitalClients(digitalClientsId);
-
-			DataFlowsInfo dataFlow = new DataFlowsInfo();
-			List<String> dataFlowId = elementsToDocumentRequest.getDataflows();
-			dataFlow = documentationDataFlowService.getDataFlow(dataFlowId);
-
-			DashboardsInfo dashboard = new DashboardsInfo();
-			List<String> dashboardId = elementsToDocumentRequest.getDashboards();
-			dashboard = documentationDashboardService.getDashboardInfo(dashboardId, userId);
-
-			GadgetsInfo gadgets = new GadgetsInfo();
-			List<String> gadgetsId = elementsToDocumentRequest.getGadgets();
-			gadgets = documentationGadgetService.getGadgetsInfo(gadgetsId, userId, sessionUser);
-
-			DigitalTwinDevicesInfo digitalTwin = new DigitalTwinDevicesInfo();
-			List<String> digitalTwinId = elementsToDocumentRequest.getDigitalTwins();
-			digitalTwin = documentationDigitalTwinService.getDigitalTwinInfo(digitalTwinId, sessionUser);
-
-			FlowDomainsInfo flows = new FlowDomainsInfo();
-			List<String> flowsId = elementsToDocumentRequest.getFlows();
-			flows = documentationFlowsService.getFlowInfo(flowsId);
-
-			NotebooksInfo notebooks = new NotebooksInfo();
-			List<String> notebookIds = elementsToDocumentRequest.getNotebook();
-			notebooks = documentationNotebookService.getNotebooksInfo(notebookIds, userId);
-
-			ReportsInfo reports = new ReportsInfo();
-			List<String> reportId = elementsToDocumentRequest.getReports();
-			reports = documentationReportService.getReportInfo(reportId);
-
-			RulesInfo rules = new RulesInfo();
-			List<String> rulesId = elementsToDocumentRequest.getRules();
-			rules = documentationRulesService.getRulesInfo(rulesId);
-
-			GISInfo viewer = new GISInfo();
-			List<String> viewerId = elementsToDocumentRequest.getVisoresGIS();
-			viewer = documentationViewerService.getViewerInfo(viewerId, userId);
-
-			GadgetTemplatesInfo gadgetTemplates = new GadgetTemplatesInfo();
-			List<String> gadgetsTemplatetId = elementsToDocumentRequest.getGadgetTemplates();
-			gadgetTemplates = documentationGadgetTemplateService.getGadgetTemplateInfo(gadgetsTemplatetId, userId,
-					sessionUser);
-
-			BPMsInfo bpms = new BPMsInfo();
-			List<String> bpmsId = elementsToDocumentRequest.getBpms();
-			bpms = documentationBpmsService.getBpmInfo(bpmsId, userId);
-
-			ServerlessInfo serverless = new ServerlessInfo();
-			if (modeType.equals("concept")) {
-
-				List<String> serverlessId = elementsToDocumentRequest.getServerless();
-				if(serverlessId!=null) {
-					serverless = documentationServerlessService.getServerlessInfo(serverlessId);
-				}
-			}
-
-			WebProjectsInfo webProjects = new WebProjectsInfo();
-
-			List<String> webProjectIdList = elementsToDocumentRequest.getWebProject();
-			if (modeType.equals("application")) {
-				WebProject webProject = projectService.getById(projectId).getWebProject();
-
-				List<String> webProjectId = new ArrayList<String>();
-				if (webProject != null) {
-					if (webProjectIdList.contains(webProject.getId())) {
-						webProjectId.add(webProject.getId());
-					}
-				}
-				webProjects = documentationWebProjectService.getWebProject(webProjectId, userId);
-			} else {
-				List<String> webProjectId = new ArrayList<String>();
-				for (String id : webProjectIdList) {
-					WebProjectDTO webProject = webProjectService.getWebProjectById(id, userId);
-					webProjectId.add(webProject.getId());
-				}
-				webProjects = documentationWebProjectService.getWebProject(webProjectId, userId);
-			}
-
-			ObjectMapper objectMapper = new ObjectMapper();
-			JSONObject documentationJson = new JSONObject();
-			JSONArray documentationJsonArray = new JSONArray();
-
-			JSONObject object = new JSONObject();
-			JSONObject objectMapperJson = new JSONObject(objectMapper.writeValueAsString(entities));
-			object.put("entities", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(gadgets));
-			object.put("gadget", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(digitalClients));
-			object.put("digitalClient", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(dataFlow));
-			object.put("dataFlow", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(digitalTwin));
-			object.put("digitalTwin", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(dashboard));
-			object.put("dashboard", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(flows));
-			object.put("flows", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(notebooks));
-			object.put("notebooks", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(reports));
-			object.put("reports", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(rules));
-			object.put("rules", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(gadgetTemplates));
-			object.put("gadgetTemplate", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(bpms));
-			object.put("bpms", objectMapperJson);
-			documentationJsonArray.put(object);
-			if (modeType.equals("concept")) {
-				object = new JSONObject();
-				objectMapperJson = new JSONObject(objectMapper.writeValueAsString(serverless));
-				object.put("serverless", objectMapperJson);
-				documentationJsonArray.put(object);
-			}
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(apis));
-			object.put("apis", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-			objectMapperJson = new JSONObject(objectMapper.writeValueAsString(viewer));
-			object.put("viewer", objectMapperJson);
-			documentationJsonArray.put(object);
-			object = new JSONObject();
-
-			try {
-				objectMapperJson = new JSONObject(objectMapper.writeValueAsString(webProjects));
-				object.put("webProject", objectMapperJson);
-				documentationJsonArray.put(object);
-			} catch (Exception e) {
-				log.info("Project without WebProject");
-			}
-			if (modeType.equals("concept")) {
-				model.addAttribute("idproject", sessionUser.getUserId());
-			} else {
-				model.addAttribute("idproject", projectId);
-			}
-
-			model.addAttribute("modeType", modeType);
-			model.addAttribute("entities", entities);
-			model.addAttribute("gadgets", gadgets);
-			model.addAttribute("digitalClients", digitalClients);
-			model.addAttribute("dataFlows", dataFlow);
-			model.addAttribute("digitalTwins", digitalTwin);
-			model.addAttribute("dashboards", dashboard);
-			model.addAttribute("flows", flows);
-			model.addAttribute("notebooks", notebooks);
-			model.addAttribute("reports", reports);
-			model.addAttribute("rules", rules);
-			model.addAttribute("gadgetTemplates", gadgetTemplates);
-			model.addAttribute("bpms", bpms);
-			if (modeType.equals("concept")) {
-				model.addAttribute("serverless", serverless);
-			}
-			model.addAttribute("webProjects", webProjects);
-			model.addAttribute("GISInfo", viewer);
-			model.addAttribute("APIs", apis);
-			JSONArray array = documentationDiagramService.createDiagrama(model);
-			JSONObject diagramObject = new JSONObject();
-			diagramObject.put("diagram", array);
-			documentationJsonArray.put(diagramObject);
-
-			documentationJson.put("resource", documentationJsonArray);
-			String jsonString = documentationJson.toString();
-			model.addAttribute("JSONMapper", jsonString);
-
-			model.addAttribute("Diagram", array.toString());
-
-		} catch (JsonMappingException e) {
-			e.printStackTrace();
-		} catch (JsonProcessingException e) {
-			e.printStackTrace();
-		} 
-		return "documentation/generate-documentation/documentationResume";
+		JSONObject platformDocumentation = new JSONObject();
+		platformDocumentation.put("PlatformDocumentation", objectBody);
+		
+		String createDocument = documentationService.processQueryCreate(platformDocumentation.toString(2), sessionUser);
+		
+		return new ResponseEntity<String>(createDocument.toString(), HttpStatus.OK);
 
 	}
-
-	@GetMapping("/my-documents/download/{documentationId}/{fileType}")
+	
+	
+	@GetMapping("/my-documents/download-document/{documentationId}/{fileType}")
 	@ApiResponses(@ApiResponse(response = String.class, code = 200, message = "OK"))
-	public ResponseEntity<InputStreamResource> generateDocument(@PathVariable("documentationId") String Id,
+	public ResponseEntity<InputStreamResource> downloadDocumentation(@PathVariable("documentationId") String Id,
 			@PathVariable("fileType") String fileType) {
 
 		final User sessionUser = userService.getUser(utils.getUserId());
-
-		Ontology ontology = ontologyService.getOntologyByIdentification(PLATFORM_DOCUMENTATION,
-				sessionUser.getUserId());
-		String documentationString = crudService.processQuery("SELECT * FROM PlatformDocumentation", ontology.getId(),
-				ApiOperation.Type.GET, "", "", sessionUser.getUserId());
+		String documentationString = documentationService.getDocumentJsonById(sessionUser, Id);
 
 		if (documentationString.equals("") || documentationString.equals(null)) {
 			log.error("Empty documentation");
 		} else {
 			JSONArray documentationArray = new JSONArray(documentationString);
-
-			for (int i = 0; i < documentationArray.length(); i++) {
 				try {
-					JSONObject jsonObject = documentationArray.getJSONObject(i);
+					JSONObject jsonObject = documentationArray.getJSONObject(0);
 
 					if (jsonObject.has("PlatformDocumentation")) {
 
@@ -866,35 +937,10 @@ public class DocumentationController {
 						String identification = documentationJson.getString("identification");
 
 						if (idJSON.get("$oid").toString().equals(Id)) {
-							JSONObject resources = documentationJson.getJSONObject("documentation");
-
-							String wordPath = templateDocumentation.getDocumentationTemplate(resources);
-
-							if (fileType.equals("pdf")) {
-
-								String pdfPath = templateDocumentation.convertToPdf(wordPath);
-								ResponseEntity<InputStreamResource> response = templateDocumentation
-										.dowloadFile(pdfPath, identification);
+							
+							String wordPath = templateDocumentation.getDocumentationTemplate(documentationJson);
 								
-								
-								String header = response.getHeaders().toString();
-								//contenttype - pdf
-								String[] parts = header.split("\"");
-								String fileName;
-								for (String part : parts) {
-									if (part.startsWith("attachment;filename=")) {
-										
-										fileName = part.replace("attachment;filename=", "");
-										Path filePath = Paths.get(path, fileName);
-										Files.deleteIfExists(filePath);
-									}
-								}
-
-								return response;
-
-							} else {
-
-								ResponseEntity<InputStreamResource> response = templateDocumentation
+							ResponseEntity<InputStreamResource> response = templateDocumentation
 										.dowloadFile(wordPath, identification);
 								
 								String header = response.getHeaders().toString();
@@ -908,14 +954,13 @@ public class DocumentationController {
 									}
 								}
 								return response;
-							}
 						}
 					}
 
 				} catch (Exception e) {
 					log.error("Error: " + e);
 				}
-			}
+			
 		}
 		return null;
 	}

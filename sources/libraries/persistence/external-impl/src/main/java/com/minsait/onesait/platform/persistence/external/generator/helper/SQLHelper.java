@@ -126,22 +126,24 @@ public interface SQLHelper {
 							final SelectExpressionItem se = (SelectExpressionItem) s;
 							final ExpressionList list = ((Function) se.getExpression()).getParameters();
 							if (list == null) {
-								return ExpandReplacement.builder()
-										.statement(originalStatement.toLowerCase().replaceAll(EXPAND_A_Z_A_Z, "*"))
+								return ExpandReplacement.builder().statement(
+										originalStatement.replace("EXPAND", "expand").replaceAll(EXPAND_A_Z_A_Z, "*"))
 										.hasColumnsToExpand(false).build();
 							}
 							final List<String> listString = list.getExpressions().stream().map(Expression::toString)
 									.toList();
 							if (list.getExpressions().size() == 1 && listString.get(0).contains("*")) {
 								return ExpandReplacement.builder()
-										.statement(originalStatement.toLowerCase().replaceAll(EXPAND_A_Z_A_Z,
-												((Function) se.getExpression()).getParameters().toString()))
+										.statement(
+												originalStatement.replace("EXPAND", "expand").replaceAll(EXPAND_A_Z_A_Z,
+														((Function) se.getExpression()).getParameters().toString()))
 										.hasColumnsToExpand(false).build();
 							} else if (list.getExpressions().size() > 1
 									|| (list.getExpressions().size() == 1 && !listString.contains("*"))) {
 
 								return ExpandReplacement.builder()
-										.statement(originalStatement.toLowerCase().replaceAll(EXPAND_A_Z_A_Z, "*"))
+										.statement(originalStatement.replace("EXPAND", "expand")
+												.replaceAll(EXPAND_A_Z_A_Z, "*"))
 										.hasColumnsToExpand(true)
 										.columnsToExpand(list.getExpressions().stream().map(e -> e.toString()).toList())
 										.build();
@@ -157,4 +159,7 @@ public interface SQLHelper {
 		}
 		throw new NoSuchElementException("No expand found on query");
 	}
+
+	String parseObjectFields(String statement, String ontology) throws JSQLParserException;
+
 }

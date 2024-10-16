@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
@@ -35,7 +36,7 @@ import lombok.Setter;
 @Entity
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "ONTOLOGY_PRESTO_DATASOURCE")
-public class OntologyPrestoDatasource extends OPResource {
+public class OntologyPrestoDatasource extends OPResource implements Versionable<OntologyPrestoDatasource> {
 
 	/**
 	 *
@@ -72,5 +73,18 @@ public class OntologyPrestoDatasource extends OPResource {
 	@Getter
 	@Setter
 	private boolean isPublic;
+	
+	@Override
+	public String fileName() {
+		return getIdentification() + "_" + getId() + ".yaml";
+	}
+	
+	@Override
+	public void setOwnerUserId(String userId) {
+		final User u = new User();
+		u.setUserId(userId);
+		setUser(u);
+		
+	}
 
 }
