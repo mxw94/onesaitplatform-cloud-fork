@@ -58,16 +58,27 @@ public class DigitalTwinStatus implements IDigitalTwinStatus{
 	}
 
 	@Override
-	public Boolean validate(OperationType operationType, String property) {
+	public Boolean isReadOnly(String property) {
 		try {
 			Class cls = this.getClass();
-			Method method = cls.getDeclaredMethod("getOperation"+property.substring(0, 1).toUpperCase() + property.substring(1), null);
-			OperationType operation = (OperationType) method.invoke(this,null);
+			Method method = cls.getDeclaredMethod("getIsRead"+property.substring(0, 1).toUpperCase() + property.substring(1), null);
+			Boolean isRead = (Boolean) method.invoke(this,null);
 			
-			if(operation.equals(operationType) || operation.equals(OperationType.IN_OUT)) {
-				return true;
-			}
+			return isRead;
+		}catch (Exception e) {
+			log.error("Validation of property "+ property + " failed.", e);
 			return false;
+		} 
+	}
+	
+		@Override
+	public Boolean isWriteOnly(String property) {
+		try {
+			Class cls = this.getClass();
+			Method method = cls.getDeclaredMethod("getIsWrite"+property.substring(0, 1).toUpperCase() + property.substring(1), null);
+			Boolean isWrite = (Boolean) method.invoke(this,null);
+			
+			return isWrite;
 		}catch (Exception e) {
 			log.error("Validation of property "+ property + " failed.", e);
 			return false;

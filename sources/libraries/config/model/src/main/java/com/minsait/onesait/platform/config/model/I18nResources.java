@@ -17,13 +17,16 @@ package com.minsait.onesait.platform.config.model;
 import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.springframework.util.StringUtils;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
+import com.minsait.onesait.platform.config.versioning.VersioningIOService;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -42,7 +45,6 @@ public class I18nResources extends AuditableEntityWithUUID implements Versionabl
 
 	private static final long serialVersionUID = 1L;
 
-	@JsonIgnore
 	@ManyToOne(fetch = FetchType.EAGER)
 //    @OnDelete(action = OnDeleteAction.CASCADE)
 	@CascadeOnDelete
@@ -51,7 +53,6 @@ public class I18nResources extends AuditableEntityWithUUID implements Versionabl
 	@Setter
 	private Internationalization i18n;
 
-	@JsonIgnore
 	@ManyToOne
 //    @OnDelete(action = OnDeleteAction.CASCADE)
 	@CascadeOnDelete
@@ -68,6 +69,36 @@ public class I18nResources extends AuditableEntityWithUUID implements Versionabl
 	@Override
 	public String getUserJson() {
 		return null;
+	}
+
+	@JsonGetter("i18n")
+	public String getI18nJson() {
+		return i18n != null ? i18n.getId() : null;
+	}
+
+	@JsonGetter("opResource")
+	public String getOpResourceJson() {
+		return opResource == null ? null : opResource.getId() + "@" + opResource.getClass().getSimpleName();
+	}
+
+	@JsonSetter("i18n")
+	public void setI18nJson(String id) {
+		if (StringUtils.hasText(id)) {
+			final Internationalization internationalization = new Internationalization();
+			internationalization.setId(id);
+			this.i18n = internationalization;
+		}
+	}
+
+	@JsonSetter("opResource")
+	public void setOpResourceJson(String id) throws Exception {
+		if (StringUtils.hasText(id)) {
+			final String[] parts = id.split("@");
+			final OPResource p = (OPResource) Class.forName(VersioningIOService.CONFIG_MODEL_CLASS_PREFIX + parts[1])
+					.newInstance();
+			p.setId(parts[0]);
+			opResource = p;
+		}
 	}
 
 	@Override

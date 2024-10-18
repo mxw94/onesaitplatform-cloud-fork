@@ -33,7 +33,8 @@ import com.minsait.onesait.platform.config.model.Dashboard;
 import com.minsait.onesait.platform.config.model.DashboardConf;
 import com.minsait.onesait.platform.config.model.DataModel;
 import com.minsait.onesait.platform.config.model.DataflowInstance;
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
+import com.minsait.onesait.platform.config.model.DigitalTwinTemplate;
 import com.minsait.onesait.platform.config.model.DroolsRule;
 import com.minsait.onesait.platform.config.model.FlowDomain;
 import com.minsait.onesait.platform.config.model.Form;
@@ -46,6 +47,7 @@ import com.minsait.onesait.platform.config.model.GadgetTemplateType;
 import com.minsait.onesait.platform.config.model.I18nResources;
 import com.minsait.onesait.platform.config.model.Internationalization;
 import com.minsait.onesait.platform.config.model.Layer;
+import com.minsait.onesait.platform.config.model.Mailbox;
 import com.minsait.onesait.platform.config.model.MapsLayer;
 import com.minsait.onesait.platform.config.model.MapsMap;
 import com.minsait.onesait.platform.config.model.MapsProject;
@@ -56,7 +58,10 @@ import com.minsait.onesait.platform.config.model.Notebook;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyAI;
 import com.minsait.onesait.platform.config.model.OntologyKPI;
+import com.minsait.onesait.platform.config.model.OntologyPresto;
+import com.minsait.onesait.platform.config.model.OntologyPrestoDatasource;
 import com.minsait.onesait.platform.config.model.OntologyTimeSeries;
+import com.minsait.onesait.platform.config.model.OntologyVirtual;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.Project;
@@ -77,7 +82,8 @@ import com.minsait.onesait.platform.config.repository.DashboardConfRepository;
 import com.minsait.onesait.platform.config.repository.DashboardRepository;
 import com.minsait.onesait.platform.config.repository.DataModelRepository;
 import com.minsait.onesait.platform.config.repository.DataflowInstanceRepository;
-import com.minsait.onesait.platform.config.repository.DigitalTwinDeviceRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinTemplateRepository;
 import com.minsait.onesait.platform.config.repository.DroolsRuleRepository;
 import com.minsait.onesait.platform.config.repository.FlowDomainRepository;
 import com.minsait.onesait.platform.config.repository.FormRepository;
@@ -90,6 +96,7 @@ import com.minsait.onesait.platform.config.repository.GadgetTemplateTypeReposito
 import com.minsait.onesait.platform.config.repository.I18nResourcesRepository;
 import com.minsait.onesait.platform.config.repository.InternationalizationRepository;
 import com.minsait.onesait.platform.config.repository.LayerRepository;
+import com.minsait.onesait.platform.config.repository.MailboxRepository;
 import com.minsait.onesait.platform.config.repository.MapsLayerRepository;
 import com.minsait.onesait.platform.config.repository.MapsMapRepository;
 import com.minsait.onesait.platform.config.repository.MapsProjectRepository;
@@ -99,9 +106,12 @@ import com.minsait.onesait.platform.config.repository.MicroserviceTemplateReposi
 import com.minsait.onesait.platform.config.repository.NotebookRepository;
 import com.minsait.onesait.platform.config.repository.OntologyAIRepository;
 import com.minsait.onesait.platform.config.repository.OntologyKPIRepository;
+import com.minsait.onesait.platform.config.repository.OntologyPrestoDatasourceRepository;
+import com.minsait.onesait.platform.config.repository.OntologyPrestoRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.config.repository.OntologyTimeSeriesRepository;
 import com.minsait.onesait.platform.config.repository.OntologyVirtualDatasourceRepository;
+import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
 import com.minsait.onesait.platform.config.repository.PipelineRepository;
 import com.minsait.onesait.platform.config.repository.ProjectRepository;
 import com.minsait.onesait.platform.config.repository.ReportRepository;
@@ -198,7 +208,17 @@ public class VersioningRepositoryFacade {
 	@Autowired
 	private VirtualBucketRepository virtualBucketRepository;
 	@Autowired
-	private DigitalTwinDeviceRepository digitalTwinDeviceRepository;
+	private DigitalTwinRepository digitalTwinDeviceRepository;
+	@Autowired
+	private DigitalTwinTemplateRepository digitalTwinTemplateRepository;
+	@Autowired
+	private MailboxRepository mailboxRepository;
+	@Autowired
+	private OntologyPrestoDatasourceRepository ontologyPrestoDatasourceRepository;
+	@Autowired
+	private OntologyPrestoRepository ontologyPrestoRepository;
+	@Autowired
+	private OntologyVirtualRepository ontologyVirtualRepository;
 
 	private static final String USER = "User";
 	private static final String DASHBOARD = "Dashboard";
@@ -242,7 +262,12 @@ public class VersioningRepositoryFacade {
 	private static final String FORM = "Form";
 	private static final String BPM_DIAGRAM = "BpmDiagram";
 	private static final String VIRTUAL_BUCKET = "VirtualBucket";
-	private static final String DIGITAL_TWIN_DEVICE = "DigitalTwinDevice";
+	private static final String DIGITAL_TWIN = "DigitalTwin";
+	private static final String DIGITAL_TWIN_TEMPLATE = "DigitalTwinTemplate";
+	private static final String MAILBOX = "Mailbox";
+	private static final String ONTOLOGY_PRESTO_DATASOURCE = "OntologyPrestoDatasource";
+	private static final String ONTOLOGY_PRESTO = "OntologyPresto";
+	private static final String ONTOLOGY_VIRTUAL = "OntologyVirtual";
 
 	public static final List<String> PRIORITY_PROCESSING;
 	static {
@@ -251,6 +276,7 @@ public class VersioningRepositoryFacade {
 		list.add(DATA_MODEL);
 		list.add(ONTOLOGY);
 		list.add(ONTOLOGY_VIRTUAL_DATASOURCE);
+		list.add(ONTOLOGY_VIRTUAL);
 		list.add(DATAFLOW_INSTANCE);
 		list.add(GADGET_TEMPLATE);
 		list.add(GADGET_DATASOURCE);
@@ -258,11 +284,13 @@ public class VersioningRepositoryFacade {
 		list.add(CLIENT_PLATFORM);
 		list.add(FLOW_DOMAIN);
 		list.add(API);
+		list.add(DASHBOARD);
 		list.add(APP);
 		list.add(BINARY_FILE);
 		list.add(LAYER);
 		list.add(INTERNATIONALIZATION);
 		list.add(I18N_RESOURCES);
+		list.add(VIRTUAL_BUCKET);
 		PRIORITY_PROCESSING = Collections.unmodifiableList(list);
 	}
 
@@ -353,8 +381,18 @@ public class VersioningRepositoryFacade {
 			return (R) bpmDiagramRepository;
 		case VIRTUAL_BUCKET:
 			return (R) virtualBucketRepository;
-		case DIGITAL_TWIN_DEVICE:
+		case DIGITAL_TWIN:
 			return (R) digitalTwinDeviceRepository;
+		case DIGITAL_TWIN_TEMPLATE:
+			return (R) digitalTwinTemplateRepository;
+		case MAILBOX:
+			return (R) mailboxRepository;
+		case ONTOLOGY_PRESTO_DATASOURCE:
+			return (R) ontologyPrestoDatasourceRepository;
+		case ONTOLOGY_PRESTO:
+			return (R) ontologyPrestoRepository;
+		case ONTOLOGY_VIRTUAL:
+			return (R) ontologyVirtualRepository;
 		default:
 			throw new VersioningException(
 					"Entity of type " + versionable.getClass().getSimpleName() + " not configured");
@@ -449,8 +487,18 @@ public class VersioningRepositoryFacade {
 			return (S) bpmDiagramRepository.save((BpmDiagram) versionable);
 		case VIRTUAL_BUCKET:
 			return (S) virtualBucketRepository.save((VirtualBucket) versionable);
-		case DIGITAL_TWIN_DEVICE:
-			return (S) digitalTwinDeviceRepository.save((DigitalTwinDevice) versionable);
+		case DIGITAL_TWIN:
+			return (S) digitalTwinDeviceRepository.save((DigitalTwin) versionable);
+		case DIGITAL_TWIN_TEMPLATE:
+			return (S) digitalTwinTemplateRepository.save((DigitalTwinTemplate) versionable);
+		case MAILBOX:
+			return (S) mailboxRepository.save((Mailbox) versionable);
+		case ONTOLOGY_PRESTO_DATASOURCE:
+			return (S) ontologyPrestoDatasourceRepository.save((OntologyPrestoDatasource) versionable);
+		case ONTOLOGY_PRESTO:
+			return (S) ontologyPrestoRepository.save((OntologyPresto) versionable);
+		case ONTOLOGY_VIRTUAL:
+			return (S) ontologyVirtualRepository.save((OntologyVirtual) versionable);
 		default:
 			throw new VersioningException(
 					"Entity of type " + versionable.getClass().getSimpleName() + " not configured");

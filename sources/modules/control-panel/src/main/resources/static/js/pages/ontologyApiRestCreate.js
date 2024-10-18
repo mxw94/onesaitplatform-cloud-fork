@@ -595,20 +595,25 @@ var OntologyCreateController = function() {
              	
             	 
             	// VALIDATE TAGSINPUT
+            	validateIdentification = validateIdName();
 				validMetaInf = validateTagsInput();
-				if (validMetaInf) {
-					// form.submit();
-					form1.ajaxSubmit({type: 'post', success : function(data){
-						toastr.success(messagesForms.operations.genOpSuccess,'');
-						if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
-							$('#modal-created').modal('show');
-						} else {
-							navigateUrl(data.redirect);
-						}						
-						}, error: function(data){
-							toastr.error(messagesForms.operations.genOpError,data.responseJSON.cause);
-						}
-					})					
+				if(validateIdentification){
+					if (validMetaInf) {
+						// form.submit();
+						form1.ajaxSubmit({type: 'post', success : function(data){
+							toastr.success(messagesForms.operations.genOpSuccess,'');
+							if (ontologyCreateJson.appId==null && ontologyCreateJson.appWizardId == null){
+								$('#modal-created').modal('show');
+							} else {
+								navigateUrl(data.redirect);
+							}						
+							}, error: function(data){
+								toastr.error(messagesForms.operations.genOpError,data.responseJSON.cause);
+							}
+						})					
+					} 	
+				}else{
+					toastr.error(ontologyCreateJson.validateNameOntology);
 				}
 			}
         });
@@ -1087,7 +1092,16 @@ var OntologyCreateController = function() {
 		console.log('JSON SCHEMA VALIDATION: ' + isValid);
 		return isValid;
 	}	
-	
+	var validateIdName = function(){
+		var identificationMin = $('#identification').val().toLowerCase(); 
+		if ($('#identification').val().match(/^[0-9]/) || identificationMin.substring(0, 6) == "audit_" || identificationMin.substring(0, 4) == "log_") { 
+			$('#identificationerror').removeClass('hide'); 
+			return false; 
+		} else {
+			$('#identificationerror').addClass('hide'); 
+			return true;
+		}
+	}
 	
 	// VALIDATE TAGSINPUT
 	var validateTagsInput = function(){		

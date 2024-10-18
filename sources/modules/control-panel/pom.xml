@@ -520,6 +520,11 @@
 			<artifactId>opentelemetry-exporter-otlp</artifactId>	
 			<version>1.23.1</version>	
 		</dependency>-->
+		<dependency>
+			<groupId>com.minsait.onesait.platform</groupId>
+			<artifactId>onesaitplatform-bpm-engine-services</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 	<!--<dependencyManagement>
 		<dependencies>
@@ -562,6 +567,7 @@
 					<exclude>*.jks</exclude>
 					<exclude>*.p12</exclude>
 					<exclude>app-wizard/webapp.zip</exclude>
+					<exclude>i18n/messages_fr.properties</exclude>
 				</excludes>
 			</resource>
 			<resource>
@@ -573,6 +579,8 @@
 					<include>*.jks</include>
 					<include>*.p12</include>
 					<include>app-wizard/webapp.zip</include>
+					<include>i18n/messages_fr.properties</include>
+					
 				</includes>
 			</resource>
 		</resources>

@@ -39,8 +39,8 @@ public class DocumentationFlowHelper {
 				{
 					put("identification", flowObj.getString("identification"));
 					put("owner", flowObj.getString("owner"));
-					put("date", flowObj.getString("createAt"));
-					put("update", flowObj.getString("updatedAt"));
+					put("date", flowObj.getString("createAt").substring(0, flowObj.getString("createAt").length() - 5));
+					put("update", flowObj.getString("updatedAt").substring(0, flowObj.getString("updatedAt").length() - 5));
 					put("state", flowObj.getString("status"));
 				}
 			});
@@ -64,16 +64,26 @@ public class DocumentationFlowHelper {
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> userCountList = new ArrayList<>();
 				JSONArray users = flows.getJSONArray("flowsUser");
-				
-				for (int i = 0; i < users.length(); i++) {
-					
-					Map<String, String> identification = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-					
-					JSONObject userObject = users.getJSONObject(i);
-					identification.put("identification", userObject.getString("identification"));
-					count.put("count", String.valueOf(userObject.getInt("count")));
-					
+				Map<String, String> identification;
+				Map<String, String> count;
+				if(users != null && users.length() > 0) {
+					for (int i = 0; i < users.length(); i++) {
+						
+						identification = new HashMap<String, String>();
+						count = new HashMap<String, String>();
+						
+						JSONObject userObject = users.getJSONObject(i);
+						identification.put("identification", userObject.getString("identification"));
+						count.put("count", String.valueOf(userObject.getInt("count")));
+						
+						userList.add(identification);
+						userCountList.add(count);
+					}
+				}else {
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
 					userList.add(identification);
 					userCountList.add(count);
 				}

@@ -17,17 +17,12 @@ package com.minsait.onesait.platform.controlpanel.rest.management.mail;
 import static com.minsait.onesait.platform.controlpanel.rest.management.mail.MailManagementUrl.OP_MAIL;
 import static com.minsait.onesait.platform.controlpanel.rest.management.mail.MailManagementUrl.OP_TEMPLATE;
 
-import java.io.ByteArrayInputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-
-import jakarta.mail.MessagingException;
-import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,6 +30,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -49,9 +45,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.google.common.net.HttpHeaders;
 import com.minsait.onesait.platform.config.dto.email.EmailDTO;
 import com.minsait.onesait.platform.config.model.Email;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.SupportRequest;
 import com.minsait.onesait.platform.config.model.User;
-import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.repository.SupportRepository;
 import com.minsait.onesait.platform.config.services.email.EmailService;
 import com.minsait.onesait.platform.config.services.templates.poi.PoiTemplatesUtil;
@@ -66,19 +62,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.annotations.ApiOperation;
-
-
+import jakarta.mail.MessagingException;
 import lombok.extern.slf4j.Slf4j;
-
-
-
-
 
 @Tag(name = "Mail Management")
 @RestController
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
-		@ApiResponse(responseCode = "500", description = "Internal server error"), @ApiResponse(responseCode = "403", description = "Forbidden") })
+		@ApiResponse(responseCode = "500", description = "Internal server error"),
+		@ApiResponse(responseCode = "403", description = "Forbidden") })
 @Slf4j
 @RequestMapping("api" + OP_MAIL)
 public class MailManagementController {
@@ -93,7 +84,7 @@ public class MailManagementController {
 
 	@Autowired
 	EmailService emailService;
-	
+
 	@Autowired
 	private AppWebUtils utils;
 	@Autowired
@@ -105,11 +96,11 @@ public class MailManagementController {
 	@Autowired
 	private PoiTemplatesUtil poiTemplatesUtil;
 
-
 	@Operation(summary = "Send mail to support")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendSupport")
-	public ResponseEntity<String> sendSupport(@RequestParam("message") String message) {
+	@Deprecated
+	public ResponseEntity<String> sendSupportDeprecated(@RequestParam("message") String message) {
 		final User user = userService.getUserByIdentification(utils.getUserId());
 		final String supportRequest;
 		supportRequest = "User: " + user.getUserId() + "\nEmail: " + user.getEmail() + "\nText:\n    " + message;
@@ -124,8 +115,9 @@ public class MailManagementController {
 	}
 
 	@Operation(summary = "Send html mail to support")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendHtmlSupport")
+	@Deprecated
 	public ResponseEntity<String> sendSupportHtml(@RequestParam("htmlMessage") String htmlMessage,
 			String attachmentName, @RequestBody String attachment) {
 		try {
@@ -140,8 +132,9 @@ public class MailManagementController {
 	}
 
 	@Operation(summary = "Send mail to support with templates")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendTemplatesSupport")
+	@Deprecated
 	public ResponseEntity<String> sendSupportTemplates(@RequestParam("template") SimpleMailMessage template,
 			@RequestParam("templateArgs") String templateArgs) {
 		try {
@@ -155,8 +148,9 @@ public class MailManagementController {
 
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Operation(summary = "Send mail")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendMultiple")
+	@Deprecated
 	public ResponseEntity<String> send(@RequestParam("to") String[] to, @RequestParam("message") String message,
 			String subject) {
 		final User user = userService.getUserByIdentification(utils.getUserId());
@@ -173,8 +167,9 @@ public class MailManagementController {
 
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Operation(summary = "Send mail")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/send")
+	@Deprecated
 	public ResponseEntity<String> sendToOne(@RequestParam("to") String to, @RequestParam("message") String message,
 			String subject) {
 		return send(toArray(to), message, subject);
@@ -182,8 +177,9 @@ public class MailManagementController {
 
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Operation(summary = "Send html mail")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendHtmlMultiple")
+	@Deprecated
 	public ResponseEntity<String> sendHtml(@RequestParam("to") String[] to,
 			@RequestParam("htmlMessage") String htmlMessage, String attachmentName, @RequestBody String attachment,
 			String subject) {
@@ -198,8 +194,9 @@ public class MailManagementController {
 
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Operation(summary = "Send html mail")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendHtml")
+	@Deprecated
 	public ResponseEntity<String> sendHtmlToOne(@RequestParam("to") String to,
 			@RequestParam("htmlMessage") String htmlMessage, String attachmentName, @RequestBody String attachment,
 			String subject) {
@@ -208,8 +205,9 @@ public class MailManagementController {
 
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Operation(summary = "Send mail with file")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendMailWithFileMultiple")
+	@Deprecated
 	public ResponseEntity<String> sendMailWithFile(@RequestParam("to") String[] to,
 			@RequestParam("Message") String message, String attachmentName, @RequestBody String attachment,
 			String subject) {
@@ -224,8 +222,9 @@ public class MailManagementController {
 
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Operation(summary = "Send mail with file")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendMailWithFile")
+	@Deprecated
 	public ResponseEntity<String> sendMailWithFileToOne(@RequestParam("to") String to,
 			@RequestParam("Message") String message, String attachmentName, @RequestBody String attachment,
 			String subject) {
@@ -234,8 +233,9 @@ public class MailManagementController {
 
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Operation(summary = "Send mail with templates")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendTemplatesMultiple")
+	@Deprecated
 	public ResponseEntity<String> sendTemplates(@RequestParam("to") String[] to,
 			@RequestParam("template") SimpleMailMessage template, @RequestParam("templateArgs") String templateArgs,
 			String subject) {
@@ -250,8 +250,9 @@ public class MailManagementController {
 
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Operation(summary = "Send mail with templates")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendTemplates")
+	@Deprecated
 	public ResponseEntity<String> sendTemplatesToOne(@RequestParam("to") String to,
 			@RequestParam("template") SimpleMailMessage template, @RequestParam("templateArgs") String templateArgs,
 			String subject) {
@@ -261,6 +262,7 @@ public class MailManagementController {
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	@Operation(summary = "Send support Request mail")
 	@PostMapping(OP_MAIL + "/sendSupportRequest")
+	@Deprecated
 	public ResponseEntity<String> sendEmail(@RequestParam("supportRequestId") String supportRequestId,
 			@RequestParam("message") String message) {
 
@@ -279,11 +281,12 @@ public class MailManagementController {
 
 		return new ResponseEntity<>(STATUS_OK, HttpStatus.OK);
 	}
-	
+
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
-	@Operation(summary = "Send mail with html body")	
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=MailService.class)), responseCode = "200", description = "OK"))
+	@Operation(summary = "Send mail with html body")
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = MailService.class)), responseCode = "200", description = "OK"))
 	@PostMapping(OP_MAIL + "/sendHtmlBodyEmail")
+	@Deprecated
 	public ResponseEntity<String> sendHtmlBodyEmail(@RequestParam("to") String[] to, @RequestBody String message,
 			String subject) {
 		try {
@@ -294,7 +297,7 @@ public class MailManagementController {
 		}
 		return new ResponseEntity<>(STATUS_OK, HttpStatus.OK);
 	}
-	
+
 	@Operation(summary = "Create new email template")
 	@ApiResponse(responseCode = "201", description = "CREATED")
 	@PostMapping(value = OP_TEMPLATE + "/newEmailTemplate", consumes = { "multipart/form-data" })
@@ -334,7 +337,7 @@ public class MailManagementController {
 	@Operation(summary = "Update email by ID")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK"),
 			@ApiResponse(responseCode = "404", description = "Not found") })
-	@PutMapping(value = OP_TEMPLATE+"/{id}", consumes = { "multipart/form-data" })
+	@PutMapping(value = OP_TEMPLATE + "/{id}", consumes = { "multipart/form-data" })
 	@Transactional
 	public ResponseEntity<Object> updateWithPostEmail(
 			@Parameter(description = "Email ID or Name", required = true) @PathVariable("id") String id,
@@ -376,7 +379,7 @@ public class MailManagementController {
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "OK", content = @Content(schema = @Schema(implementation = String.class))),
 			@ApiResponse(responseCode = "404", description = "Not found") })
-	@GetMapping( OP_TEMPLATE+"/{id}/file")
+	@GetMapping(OP_TEMPLATE + "/{id}/file")
 	public ResponseEntity<Object> getFileOfEmail(
 			@Parameter(description = "Email ID or Name", required = true) @PathVariable("id") String id) {
 
@@ -400,7 +403,7 @@ public class MailManagementController {
 	@Operation(summary = "Delete email by ID")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "DELETED"),
 			@ApiResponse(responseCode = "404", description = "Not found") })
-	@DeleteMapping(OP_TEMPLATE+"/{id}")
+	@DeleteMapping(OP_TEMPLATE + "/{id}")
 	public ResponseEntity<Object> deleteEmail(
 			@Parameter(description = "email ID or Name", required = true) @PathVariable("id") String id) {
 		final Email entity = emailService.findByIdentificationOrId(id);
@@ -421,7 +424,7 @@ public class MailManagementController {
 	@ApiResponses(value = {
 			@ApiResponse(content = @Content(schema = @Schema(implementation = EmailDTO.class)), responseCode = "200", description = "OK"),
 			@ApiResponse(responseCode = "404", description = "Not found") })
-	@GetMapping(OP_TEMPLATE+"/{id}")
+	@GetMapping(OP_TEMPLATE + "/{id}")
 	public ResponseEntity<EmailDTO> getEmailById(
 			@Parameter(description = "Email ID or Name", required = true) @PathVariable("id") String id) {
 
@@ -447,7 +450,7 @@ public class MailManagementController {
 
 	@Operation(summary = "Get all email templates")
 	@ApiResponse(content = @Content(schema = @Schema(implementation = EmailDTO[].class)), responseCode = "200", description = "OK")
-	@GetMapping( OP_TEMPLATE + "/allEmails")
+	@GetMapping(OP_TEMPLATE + "/allEmails")
 	public ResponseEntity<List<EmailDTO>> getEmails() {
 
 		final List<Email> emails = utils.isAdministrator() ? emailService.findAllEmails(utils.getUserId())
@@ -471,14 +474,12 @@ public class MailManagementController {
 	@Operation(summary = "Send email by ID")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK"),
 			@ApiResponse(responseCode = "404", description = "Not found") })
-	@PostMapping(value =  OP_TEMPLATE + "/sendEmail/{id}")
-	public ResponseEntity<?> sendEmail(
-			@PathVariable("id") String id,
-			@RequestParam("to") String[] to, @RequestParam("subject") String subject, @RequestParam("parameters") String params){
+	@PostMapping(value = OP_TEMPLATE + "/sendEmail/{id}")
+	public ResponseEntity<?> sendEmail(@PathVariable("id") String id, @RequestParam("to") String[] to,
+			@RequestParam("subject") String subject, @RequestParam("parameters") String params) {
 
 		Email email = emailService.findByIdentificationOrId(id);
-		
-		
+
 		try {
 			String path = poiTemplatesUtil.generateReport(params, email.getFile());
 			InputStream is = new FileInputStream(path);
@@ -489,36 +490,32 @@ public class MailManagementController {
 			return new ResponseEntity<>("Error sending the email", HttpStatus.INTERNAL_SERVER_ERROR);
 
 		}
-		
-		
+
 		return new ResponseEntity<>("Email Sent", HttpStatus.OK);
 
 	}
-	
+
 	@Operation(summary = "Get HTML for email template")
 	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK"),
 			@ApiResponse(responseCode = "404", description = "Not found") })
-	@PostMapping(value =  OP_TEMPLATE + "/getHtml/{id}")
-	public ResponseEntity<?> getEmailHtml(
-			@PathVariable("id") String id,@RequestParam("parameters") String params){
+	@PostMapping(value = OP_TEMPLATE + "/getHtml/{id}")
+	public ResponseEntity<?> getEmailHtml(@PathVariable("id") String id, @RequestParam("parameters") String params) {
 
 		Email email = emailService.findByIdentificationOrId(id);
-		
-		String html="";
+
+		String html = "";
 		try {
 			String path = poiTemplatesUtil.generateReport(params, email.getFile());
 			InputStream is = new FileInputStream(path);
-			 html = emailService.createEmailContent(is);
+			html = emailService.createEmailContent(is);
 		} catch (IOException e) {
 			return new ResponseEntity<>("Error sending the email", HttpStatus.INTERNAL_SERVER_ERROR);
 
 		}
-		
-		
+
 		return new ResponseEntity<>(html, HttpStatus.OK);
 
 	}
-	
 
 	private String[] toArray(String address) {
 		final String[] array = new String[1];

@@ -95,8 +95,8 @@ onesaitplatform: #Config onesait Platform specific
       enabled: true
    authentication:
       oauth:
-        enabled: false
-        osp-keycloak: false
+        enabled: true
+        osp-keycloak: true
       configdb:
         acl:
           enabled: false

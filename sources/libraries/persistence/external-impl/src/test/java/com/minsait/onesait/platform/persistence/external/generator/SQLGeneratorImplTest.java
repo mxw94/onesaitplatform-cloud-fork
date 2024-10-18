@@ -24,13 +24,13 @@ import com.minsait.onesait.platform.persistence.external.generator.model.stateme
 import com.minsait.onesait.platform.persistence.external.virtual.VirtualDatasourcesManager;
 
 import net.sf.jsqlparser.statement.create.table.ColDataType;
-
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 
 import static org.mockito.Mockito.when;
 
@@ -40,7 +40,7 @@ import java.util.List;
 
 import static org.mockito.Mockito.any;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class SQLGeneratorImplTest {
 	
 	@InjectMocks
@@ -56,14 +56,14 @@ public class SQLGeneratorImplTest {
 	private final static String EXPECTED_MARIA_CREATE = "CREATE TABLE ontology (campo1 VARCHAR(255) COMMENT 'ontology/campo1', campo2 VARCHAR(255) COMMENT 'ontology/campo2')";
 	private final static String EXPECTED_ORACLE_CREATE = "CREATE TABLE ontology (campo1 CHAR(255) COMMENT 'ontology/campo1', campo2 CHAR(255) COMMENT 'ontology/campo2')";
 	private final static String EXPECTED_SQLSERVER_CREATE = "CREATE TABLE ontology (campo1 VARCHAR(255) COMMENT 'ontology/campo1', campo2 VARCHAR(255) COMMENT 'ontology/campo2')";
-	private final static String EXPECTED_POSTGRESQL_CREATE = "CREATE TABLE \"ontology\" (campo1 VARCHAR(255) , campo2 VARCHAR(255) )";
+	private final static String EXPECTED_POSTGRESQL_CREATE = "CREATE TABLE \"ontology\" (campo1 VARCHAR(255), campo2 VARCHAR(255))";
 	
 	/** EXPECTED CREATE **/
-	private final static String EXPECTED_MYSQL_CREATE_STATEMENT = "CREATE TABLE ontology (campo1 VARCHAR(255) COMMENT 'ontology/campo1', campo2 VARCHAR(255) COMMENT 'ontology/campo2', PRIMARY KEY (campo1))";
-	private final static String EXPECTED_MARIA_CREATE_STATEMENT = "CREATE TABLE ontology (campo1 VARCHAR(255) COMMENT 'ontology/campo1', campo2 VARCHAR(255) COMMENT 'ontology/campo2', PRIMARY KEY (campo1))";
-	private final static String EXPECTED_ORACLE_CREATE_STATEMENT = "CREATE TABLE ontology (campo1 CHAR(255) COMMENT 'ontology/campo1', campo2 CHAR(255) COMMENT 'ontology/campo2', PRIMARY KEY (campo1))";
-	private final static String EXPECTED_SQLSERVER_CREATE_STATEMENT = "CREATE TABLE ontology (campo1 VARCHAR(255) COMMENT 'ontology/campo1', campo2 VARCHAR(255) COMMENT 'ontology/campo2', PRIMARY KEY (campo1))";
-	private final static String EXPECTED_POSTGRESQL_CREATE_STATEMENT = "CREATE TABLE \"ontology\" (campo1 VARCHAR(255) , campo2 VARCHAR(255) , PRIMARY KEY (campo1))";
+	private final static String EXPECTED_MYSQL_CREATE_STATEMENT = "CREATE TABLE ontology (campo1 VARCHAR(255) COMMENT 'ontology/campo1', campo2 VARCHAR(255) COMMENT 'ontology/campo2', PRIMARY KEY  (campo1))";
+	private final static String EXPECTED_MARIA_CREATE_STATEMENT = "CREATE TABLE ontology (campo1 VARCHAR(255) COMMENT 'ontology/campo1', campo2 VARCHAR(255) COMMENT 'ontology/campo2', PRIMARY KEY  (campo1))";
+	private final static String EXPECTED_ORACLE_CREATE_STATEMENT = "CREATE TABLE ontology (campo1 CHAR(255) COMMENT 'ontology/campo1', campo2 CHAR(255) COMMENT 'ontology/campo2', PRIMARY KEY  (campo1))";
+	private final static String EXPECTED_SQLSERVER_CREATE_STATEMENT = "CREATE TABLE ontology (campo1 VARCHAR(255) COMMENT 'ontology/campo1', campo2 VARCHAR(255) COMMENT 'ontology/campo2', PRIMARY KEY  (campo1))";
+	private final static String EXPECTED_POSTGRESQL_CREATE_STATEMENT = "CREATE TABLE \"ontology\" (campo1 VARCHAR(255), campo2 VARCHAR(255), PRIMARY KEY  (campo1))";
 	
 	private final static String EXAMPLE_SIMPLE_SCHEMA =  "{" + 
 			"    \"$schema\": \"http://json-schema.org/draft-03/schema\"," + 
@@ -143,48 +143,42 @@ public class SQLGeneratorImplTest {
 	public void testGetSqlTableDefinitionFromSchema() {
 		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.MYSQL));
 		String mysqlDefinition = generator.getSqlTableDefinitionFromSchema(generateOntology());
-		Assert.assertEquals("Generation table SQL definition for MYSQL is not passing test", EXPECTED_MYSQL_CREATE, mysqlDefinition);
+		assertEquals(EXPECTED_MYSQL_CREATE, mysqlDefinition, "Generation table SQL definition for MYSQL is not passing test");
 		
 		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.MARIADB));
 		String mariaDefinition = generator.getSqlTableDefinitionFromSchema(generateOntology());
-		Assert.assertEquals("Generation table SQL definition for MARIADB is not passing test", EXPECTED_MARIA_CREATE, mariaDefinition);
+		assertEquals(EXPECTED_MARIA_CREATE, mariaDefinition, "Generation table SQL definition for MARIADB is not passing test");
 	
 		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.ORACLE));
 		String oracleDefinition = generator.getSqlTableDefinitionFromSchema(generateOntology());
-		Assert.assertEquals("Generation table SQL definition for ORACLE is not passing test", EXPECTED_ORACLE_CREATE, oracleDefinition);
+		assertEquals(EXPECTED_ORACLE_CREATE, oracleDefinition, "Generation table SQL definition for ORACLE is not passing test");
 		
 		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.SQLSERVER));
 		String sqlserverDefinition = generator.getSqlTableDefinitionFromSchema(generateOntology());
-		Assert.assertEquals("Generation table SQL definition for SQLSERVER is not passing test", EXPECTED_SQLSERVER_CREATE, sqlserverDefinition);
+		assertEquals(EXPECTED_SQLSERVER_CREATE, sqlserverDefinition, "Generation table SQL definition for SQLSERVER is not passing test");
 		
 		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.POSTGRESQL));
 		String postgreDefinition = generator.getSqlTableDefinitionFromSchema(generateOntology());
-		Assert.assertEquals("Generation table SQL definition for POSTGRESQL is not passing test", EXPECTED_POSTGRESQL_CREATE, postgreDefinition);
+		assertEquals(EXPECTED_POSTGRESQL_CREATE, postgreDefinition, "Generation table SQL definition for POSTGRESQL is not passing test");
 			
 	}
 	
 	@Test
 	public void testGetSQLCreateTable() {
-		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.MYSQL));
 		String mysqlDefinition = generator.getSQLCreateTable(generateCreateStatement(), VirtualDatasourceType.MYSQL).getStatement();
-		Assert.assertEquals("Generation table SQL definition for MYSQL is not passing test", EXPECTED_MYSQL_CREATE_STATEMENT, mysqlDefinition);
-		
-		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.MARIADB));
+		assertEquals(EXPECTED_MYSQL_CREATE_STATEMENT, mysqlDefinition, "Generation table SQL definition for MYSQL is not passing test");
+
 		String mariaDefinition = generator.getSQLCreateTable(generateCreateStatement(), VirtualDatasourceType.MARIADB).getStatement();
-		Assert.assertEquals("Generation table SQL definition for MARIADB is not passing test", EXPECTED_MARIA_CREATE_STATEMENT, mariaDefinition);
-		
-		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.ORACLE));
+		assertEquals(EXPECTED_MARIA_CREATE_STATEMENT, mariaDefinition, "Generation table SQL definition for MARIADB is not passing test");
+
 		String oracleDefinition = generator.getSQLCreateTable(generateCreateStatement(), VirtualDatasourceType.ORACLE).getStatement();
-		Assert.assertEquals("Generation table SQL definition for ORACLE is not passing test", EXPECTED_ORACLE_CREATE_STATEMENT, oracleDefinition);
-		
-		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.SQLSERVER));
+		assertEquals(EXPECTED_ORACLE_CREATE_STATEMENT, oracleDefinition, "Generation table SQL definition for ORACLE is not passing test");
+
 		String sqlserverDefinition = generator.getSQLCreateTable(generateCreateStatement(), VirtualDatasourceType.SQLSERVER).getStatement();
-		Assert.assertEquals("Generation table SQL definition for SQLSERVER is not passing test", EXPECTED_SQLSERVER_CREATE_STATEMENT, sqlserverDefinition);
+		assertEquals(EXPECTED_SQLSERVER_CREATE_STATEMENT, sqlserverDefinition, "Generation table SQL definition for SQLSERVER is not passing test");
 		
-		when(virtualDatasourcesManager.getDatasourceForOntology(any())).thenReturn(generateDataSource(VirtualDatasourceType.POSTGRESQL));
 		String postgreDefinition = generator.getSQLCreateTable(generateCreateStatement(), VirtualDatasourceType.POSTGRESQL).getStatement();
-		Assert.assertEquals("Generation table SQL definition for POSTGRESQL is not passing test", EXPECTED_POSTGRESQL_CREATE_STATEMENT, postgreDefinition);
-			
+		assertEquals(EXPECTED_POSTGRESQL_CREATE_STATEMENT, postgreDefinition, "Generation table SQL definition for POSTGRESQL is not passing test");
 	}
 
 }

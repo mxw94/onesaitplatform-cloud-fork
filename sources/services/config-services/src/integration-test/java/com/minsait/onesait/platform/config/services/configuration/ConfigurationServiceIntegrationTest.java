@@ -19,7 +19,6 @@ import java.io.OutputStreamWriter;
 import java.io.StringReader;
 import java.io.Writer;
 import java.util.HashMap;
-import java.util.Map;
 
 import org.junit.Assert;
 import org.junit.FixMethodOrder;
@@ -36,9 +35,7 @@ import com.github.mustachejava.DefaultMustacheFactory;
 import com.github.mustachejava.Mustache;
 import com.github.mustachejava.MustacheFactory;
 import com.minsait.onesait.platform.commons.testing.IntegrationTest;
-import com.minsait.onesait.platform.config.components.TwitterConfiguration;
 import com.minsait.onesait.platform.config.components.Urls;
-import com.minsait.onesait.platform.config.model.Configuration;
 
 @Category(IntegrationTest.class)
 @RunWith(SpringRunner.class)
@@ -48,36 +45,6 @@ public class ConfigurationServiceIntegrationTest {
 
 	@Autowired
 	ConfigurationService service;
-
-	@Test
-	@Transactional
-	public void given_AValidConfigurationYAML_When_ItIsValidated_Then_ValuesCanBeCorrectlyObtained() {
-		final String yaml = "" + "twitter:\n"
-				+ "      accessToken: 74682827-D6cX2uurqpxy6yWlg6wioRl49f9Rtt2pEXUu6YNUy\n"
-				+ "      accessTokenSecret: Cmd9XOX9N8xMRvlYUz3Wg49ZCGFnanMJvJPI9QMfTXix2\n"
-				+ "      consumerKey: PWgCyepuon5U8X9HqfUtNpntq\n"
-				+ "      consumerSecret: zo6rbSh6J470t7CCz4ZtXhHEFhpt36TMPKYolJgIiLOpEW9oc4\n";
-		Assert.assertTrue(service.isValidYaml(yaml));
-		final Map<?, ?> values = service.fromYaml(yaml);
-		final Map<?, ?> value = (Map<?, ?>) values.get("twitter");
-		Assert.assertEquals(value.get("accessToken"), "74682827-D6cX2uurqpxy6yWlg6wioRl49f9Rtt2pEXUu6YNUy");
-	}
-
-	@Test
-	@Transactional
-	public void given_OneConfiguration_When_TwitterPropertiesAreRequested_TheCorrectValuesAreObtained() {
-		final Configuration config = service.getConfiguration(Configuration.Type.TWITTER, "default", "lmgracia");
-		final Map<?, ?> values = service.fromYaml(config.getYmlConfig());
-		final Map<?, ?> value = (Map<?, ?>) values.get("twitter");
-		Assert.assertEquals(value.get("accessToken"), "74682827-D6cX2uurqpxy6yWlg6wioRl49f9Rtt2pEXUu6YNUy");
-	}
-
-	@Test
-	@Transactional
-	public void given_OneConfiguration_When_TwitterWholeConfigurationIsRequested_ItIsObtained() {
-		final TwitterConfiguration config = service.getTwitterConfiguration("default", "lmgracia");
-		Assert.assertEquals(config.getAccessToken(), "74682827-D6cX2uurqpxy6yWlg6wioRl49f9Rtt2pEXUu6YNUy");
-	}
 
 	@Test
 	@Transactional

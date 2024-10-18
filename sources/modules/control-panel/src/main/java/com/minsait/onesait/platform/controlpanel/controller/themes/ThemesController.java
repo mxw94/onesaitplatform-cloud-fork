@@ -19,9 +19,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
-
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -44,6 +41,8 @@ import com.minsait.onesait.platform.config.repository.ThemesRepository;
 import com.minsait.onesait.platform.config.services.themes.ThemesServiceImpl;
 import com.minsait.onesait.platform.config.services.themes.dto.ThemesDTO;
 
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -56,11 +55,13 @@ public class ThemesController {
 
 	@Autowired
 	private ThemesRepository themesRepository;
-	
-	@Autowired 
+
+	@Autowired
 	private HttpSession httpSession;
 
 	private static final String LOGIN_TITLE = editItems.LOGIN_TITLE.toString();
+	private static final String APP_TITLE = editItems.APP_TITLE.toString();
+	private static final String APP_TITLE_ES = editItems.APP_TITLE_ES.toString();
 	private static final String LOGIN_IMG = editItems.LOGIN_IMAGE.toString();
 	private static final String HEADER_IMG = editItems.HEADER_IMAGE.toString();
 	private static final String LOGIN_BACKGROUND_COLOR = editItems.LOGIN_BACKGROUND_COLOR.toString();
@@ -109,10 +110,10 @@ public class ThemesController {
 	@GetMapping(value = "/list", produces = "text/html")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	public String show(Model model) {
-		//CLEANING APP_ID FROM SESSION
-		httpSession.removeAttribute(APP_ID);	
+		// CLEANING APP_ID FROM SESSION
+		httpSession.removeAttribute(APP_ID);
 		httpSession.removeAttribute(APP_WIZARD_ID);
-		
+
 		model.addAttribute("themes", themesRepository.findAll());
 		return "themes/list";
 	}
@@ -213,9 +214,6 @@ public class ThemesController {
 		return new ResponseEntity<>("{}", HttpStatus.OK);
 	}
 
-	
-	
-	
 	private void populateJsonTheme(ThemesDTO theme) {
 		final JSONObject json = new JSONObject();
 		theme.setJson(json);
@@ -223,6 +221,8 @@ public class ThemesController {
 		try {
 			theme.getJson().put(LOGIN_TITLE, theme.getLoginTitle());
 			theme.getJson().put(LOGIN_TITLE_ES, theme.getLoginTitleEs());
+			theme.getJson().put(APP_TITLE, theme.getAppTitle());
+			theme.getJson().put(APP_TITLE_ES, theme.getAppTitleEs());
 			theme.getJson().put(LOGIN_BACKGROUND_COLOR, theme.getBackgroundColor());
 			theme.getJson().put(FOOTER_TEXT, theme.getFooterText());
 			theme.getJson().put(FOOTER_TEXT_ES, theme.getFooterTextEs());
@@ -241,9 +241,9 @@ public class ThemesController {
 			} else {
 				theme.getJson().put(HEADER_IMG, theme.getHeaderImage64());
 			}
-			theme.getJson().put(CSS,theme.getCss());
-			theme.getJson().put(JS,theme.getJs());
-			
+			theme.getJson().put(CSS, theme.getCss());
+			theme.getJson().put(JS, theme.getJs());
+
 		} catch (final Exception e) {
 			log.error("Error creating Json Object: " + e.getMessage());
 		}
@@ -267,6 +267,12 @@ public class ThemesController {
 					break;
 				case LOGIN_TITLE_ES:
 					themeDTO.setLoginTitleEs(json.get(LOGIN_TITLE_ES).toString());
+					break;
+				case APP_TITLE:
+					themeDTO.setAppTitle(json.get(APP_TITLE).toString());
+					break;
+				case APP_TITLE_ES:
+					themeDTO.setAppTitleEs(json.get(APP_TITLE_ES).toString());
 					break;
 				case LOGIN_IMAGE:
 					themeDTO.setImage64(json.get(LOGIN_IMG).toString());

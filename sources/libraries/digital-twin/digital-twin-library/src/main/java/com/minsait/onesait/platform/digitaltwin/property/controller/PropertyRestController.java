@@ -16,7 +16,6 @@ package com.minsait.onesait.platform.digitaltwin.property.controller;
 
 import java.util.HashMap;
 
-import jakarta.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
 
@@ -34,6 +33,7 @@ import com.minsait.onesait.platform.digitaltwin.event.manager.EventManager;
 import com.minsait.onesait.platform.digitaltwin.status.IDigitalTwinStatus;
 import com.minsait.onesait.platform.digitaltwin.transaction.TransactionManager;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
@@ -53,7 +53,7 @@ public class PropertyRestController {
 	@RequestMapping(value = "/{propertyName}", method = RequestMethod.GET)
 	public Response getProperty(@PathVariable("propertyName") String propertyName) {
 		try {
-			if (digitalTwinStatus.validate(OperationType.OUT, propertyName)) {
+			if (digitalTwinStatus.isReadOnly(propertyName)) {
 				return Response.ok(digitalTwinStatus.getProperty(propertyName).toString()).build();
 			} else {
 				return Response.status(Status.UNAUTHORIZED).build();
@@ -67,7 +67,7 @@ public class PropertyRestController {
 	public Response setProperty(@PathVariable("propertyName") String propertyName, @RequestBody String property,
 			HttpServletRequest request) {
 
-		if (digitalTwinStatus.validate(OperationType.IN, propertyName)) {
+		if (digitalTwinStatus.isWriteOnly(propertyName)) {
 			try {
 				String idTransaction = request.getHeader("Transaction-Id");
 				JSONObject propJSON = new JSONObject(property);

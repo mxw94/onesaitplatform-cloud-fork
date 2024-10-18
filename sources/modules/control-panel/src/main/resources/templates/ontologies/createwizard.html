@@ -21,7 +21,7 @@
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 
 
 		<!-- STYLE SHEETS -->
@@ -247,7 +247,7 @@
 								</a>
 							</div>
 							<div id="tab-autorizaciones" class="option"  th:if="${ontology.id != null}">
-								<a href="#tab_2" data-toggle="tab" th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:classappend="${ontology?.id} == null ? disabled : ''" aria-expanded="true">
+								<a href="#tab_2" data-toggle="tab"  th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:classappend="${ontology?.id} == null ? disabled : ''" aria-expanded="true">
 									<span th:text="#{ontology.authorizations}" >AUTORIZACIONES </span>
 								</a>
 							</div>
@@ -256,7 +256,7 @@
 									<span th:text="#{ontology.kpisettings}" >KPI Settings </span>
 								</a>
 							</div>
-							<div id="tab-data" class="option"  th:if="${ontology.id != null}">
+							<div id="tab-data" class="option" th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:if="${ontology.id != null}">
 								<a href="#tab_data" data-toggle="tab" th:classappend="${ontology?.id} == null ? disabled : ''" aria-expanded="true">
 									<span th:text="#{ontology.dataaccess}" >Data Access Settings </span>
 								</a>
@@ -1036,7 +1036,7 @@
 									<!-- USER SELECTION -->
 										<div class="form-group">
 											<label class="control-label" th:text="#{ontology.user}">User</label>
-											<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
+											<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
 											<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 												<option value="" th:text="#{ontology.userselect}"> Select User...</option>
 												<option th:each="user :${users}" th:value="${user.userId}" th:if="${user.active}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>
@@ -1202,6 +1202,7 @@
 									<div class="col-md-3 col-sm-6 col-xs-12 padding-top-10 padding-right-20 border-right" style="min-height: calc(40vh);">
 										<div class="form-group">
 											<label class="control-label" th:text="#{ontology.user}">User</label>
+											<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>
 											<select id="usersdata" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 												<option value="" th:text="#{ontology.userselect}"> Select User...</option>
 												<option th:each="user :${users}" th:value="${user.userId}" th:if="${user.active}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>
@@ -1349,37 +1350,37 @@
 									<div>
 									
 									<table id="listIndex" class="table table-hover table-striped" dt:table="true" dt:paginationtype="full">
-													<thead>
-															<tr class="cabecera-tabla">
-															<th id="name" class="titulo-columnas" th:text="#{gen.index.name}" >Name Index</th>
-															<th id="name" class="titulo-columnas" th:text="#{ontology.index.property}" >Property</th>
-															<th class="titulo-columnas "> TTL </th>
-															<th id="name" class="titulo-columnas" >Sparse</th>
-															<th id="name" class="titulo-columnas" >Unique</th>
-															<th id="name" class="titulo-columnas" >background</th>
-															<th id="name" class="titulo-columnas" th:text="#{ontology.index.ordination}" >Ordination</th>
-															<th class="titulo-columnas" th:text="#{gen.options}" > Options</th>
-														</tr>
-													</thead>
-													<tbody th:remove="all-but-first">
-														<tr th:each="index : ${listIndex}">
-															
-															<td th:text="${index.property}"  style="padding: 4px;" ></td>
-															<td th:text="${index.key}"  style="padding: 4px;" ></td>
-														
-															<td  th:text="${index.ttl}"  ></td>
-																<td><input  th:checked="${index.sparse}" type="checkbox" class="checkbox" data-row="1" name="row1" disabled></td>
-																<td><input  th:checked="${index.unique}" type="checkbox" class="checkbox" data-row="1" name="row1" disabled></td>
-																<td><input  th:checked="${index.background}" type="checkbox" class="checkbox" data-row="1" name="row1" disabled></td>
-															
-															<td  th:text="${index.ordenation}"  ></td>
-															<td width="150px" class="no-wrap text-center">
-																<button   th:disabled="${index.key == '_id'}"  type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips btn-mountable-authorization-remove" style="background-color:transparent;" th:attr="onclick='dropIndex(\'' + ${index.property} + '\',\'' + ${index.key} + '\' );'" > <i class="icon-delete"></i></button>
-															</td>
-														
-														</tr>
-													</tbody>
-												</table>
+										<thead>
+												<tr class="cabecera-tabla">
+												<th id="name" class="titulo-columnas" th:text="#{gen.index.name}" >Name Index</th>
+												<th id="name" class="titulo-columnas" th:text="#{ontology.index.property}" >Property</th>
+												<th class="titulo-columnas "> TTL </th>
+												<th id="name" class="titulo-columnas" >Sparse</th>
+												<th id="name" class="titulo-columnas" >Unique</th>
+												<th id="name" class="titulo-columnas" >background</th>
+												<th id="name" class="titulo-columnas" th:text="#{ontology.index.ordination}" >Ordination</th>
+												<th class="titulo-columnas" th:text="#{gen.options}" > Options</th>
+											</tr>
+										</thead>
+										<tbody th:remove="all-but-first">
+											<tr th:each="index : ${listIndex}">
+												
+												<td th:text="${index.property}"  style="padding: 4px;" ></td>
+												<td th:text="${index.key}"  style="padding: 4px;" ></td>
+											
+												<td  th:text="${index.ttl}"  ></td>
+													<td><input  th:checked="${index.sparse}" type="checkbox" class="checkbox" data-row="1" name="row1" disabled></td>
+													<td><input  th:checked="${index.unique}" type="checkbox" class="checkbox" data-row="1" name="row1" disabled></td>
+													<td><input  th:checked="${index.background}" type="checkbox" class="checkbox" data-row="1" name="row1" disabled></td>
+												
+												<td  th:text="${index.ordenation}"  ></td>
+												<td width="150px" class="no-wrap text-center">
+													<button   th:disabled="${index.key == '_id'}"  type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips btn-mountable-authorization-remove" style="background-color:transparent;" th:attr="onclick='dropIndex(\'' + ${index.property} + '\',\'' + ${index.key} + '\' );'" > <i class="icon-delete"></i></button>
+												</td>
+											
+											</tr>
+										</tbody>
+									</table>
 									
 									</div>
 									<div class=" no-padding-both" style="margin-top: -3px; overflow:auto">
@@ -1742,21 +1743,26 @@
 	function addListenerToUsersSearch(){
 		$('#users').closest('div').find('input').off().on('keydown',function(event){
 			if (event.keyCode === 13) {
-				searchUsers(event.target.value);
+				searchUsers("users", event.target.value);
 			}
-		})
+		});
+		$('#usersdata').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsers("usersdata",event.target.value);
+			}
+		});
 		
 	}
 	
-	function searchUsers(value){
+	
+	function searchUsers(component, value){
 		var apiUsersURL = [[@{/api/users/username/like/}]]
 		fetch(apiUsersURL+value)
 		.then(r => r.json())
 		.then(r =>{
-			$('#users').empty();
-			$('#users').append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
-			$('#users').selectpicker('refresh')
-			addListenerToUsersSearch()
+			$("#" + component).empty();
+			$("#" + component).append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
+			$("#" + component).selectpicker('refresh')
 		})
 	}
 
@@ -2028,6 +2034,8 @@
 			loadCodeMirror();
 		}
 		
+		
+		
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content");
 		$("#indexName").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
@@ -2046,8 +2054,8 @@
 			if(dataTypeSelect.val() === "Simple"){
 				$("td input[type='number']").each(function() {
     
-    $(this).val('');
-});
+				    $(this).val('');
+				});
 				$('.selectOrdenation').prop('disabled', true);
 				$("#listProperties td.occult").addClass("hide");
 				 $("thead tr.order th:last").addClass("hide");

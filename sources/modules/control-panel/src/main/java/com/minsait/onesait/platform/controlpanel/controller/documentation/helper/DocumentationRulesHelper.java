@@ -39,8 +39,8 @@ public class DocumentationRulesHelper {
 					{
 						put("identification", rule.getString("identification"));
 						put("owner", rule.getString("owner"));
-						put("date", rule.getString("createAt"));
-						put("update", rule.getString("updatedAt"));
+						put("date", rule.getString("createAt").substring(0, rule.getString("createAt").length() - 5));
+						put("update", rule.getString("updatedAt").substring(0, rule.getString("updatedAt").length() - 5));
 						if (rule.getBoolean("status")) {
 							put("state", "Activo");
 						} else {
@@ -50,15 +50,28 @@ public class DocumentationRulesHelper {
 						List<Map<String, String>> userList = new ArrayList<>();
 						List<Map<String, String>> userCountList = new ArrayList<>();
 						JSONArray users = rule.getJSONArray("rulesTable");
+						Map<String, String> identification ;
+						Map<String, String> count;
 
-						for (int i = 0; i < users.length(); i++) {
+						if(users != null && users.length() > 0) {
+							for (int i = 0; i < users.length(); i++) {
+	
+								identification = new HashMap<String, String>();
+								count = new HashMap<String, String>();
+	
+								JSONObject userObject = users.getJSONObject(i);
+								identification.put("identification", userObject.getString("user"));
+								count.put("authorization", userObject.getString("authorization"));
+	
+								userList.add(identification);
+								userCountList.add(count);
+							}
+						}else {
+							identification = new HashMap<String, String>();
+							count = new HashMap<String, String>();
 
-							Map<String, String> identification = new HashMap<String, String>();
-							Map<String, String> count = new HashMap<String, String>();
-
-							JSONObject userObject = users.getJSONObject(i);
-							identification.put("identification", userObject.getString("user"));
-							count.put("authorization", userObject.getString("authorization"));
+							identification.put("identification", "No hay registros");
+							count.put("authorization", "No hay registros");
 
 							userList.add(identification);
 							userCountList.add(count);
@@ -88,12 +101,13 @@ public class DocumentationRulesHelper {
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> userCountList = new ArrayList<>();
 				JSONArray users = rules.optJSONArray("rulesByUser");
-
-				if (users != null) {
+				Map<String, String> identification;
+				Map<String, String> count;
+				if (users != null && users.length() > 0) {
 					for (int i = 0; i < users.length(); i++) {
 
-						Map<String, String> identification = new HashMap<String, String>();
-						Map<String, String> count = new HashMap<String, String>();
+						identification = new HashMap<String, String>();
+						count = new HashMap<String, String>();
 
 						JSONObject userObject = users.getJSONObject(i);
 						identification.put("identification", userObject.getString("identification"));
@@ -102,6 +116,15 @@ public class DocumentationRulesHelper {
 						userList.add(identification);
 						userCountList.add(count);
 					}
+				} else {
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
+
+					userList.add(identification);
+					userCountList.add(count);
 				}
 				put("userIdentification", userList);
 				put("userCount", userCountList);

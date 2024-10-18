@@ -54,7 +54,7 @@
 					"title": {
 						"EN": "Tenants Management",
 						"ES": "Gestión de Tenants",
-						"FR": "Utilisateurs locataires"
+						"FR": "Gestion des Tenants"
 					},
 					"icon": "",
 					"url": "/controlpanel/multitenancy/tenants",
@@ -76,7 +76,7 @@
 					"title": {
 						"EN": "Users Management",
 						"ES": "Gestión de Usuarios",
-						"FR": "Gérer les utilisateurs"
+						"FR": "Gestion des utilisateurs"
 					},
 					"icon": "",
 					"url": "/controlpanel/users/list",
@@ -87,7 +87,7 @@
 					"title": {
 						"EN": "Data Models Management",
 						"ES": "Gestión de Plantillas (Data Models)",
-						"FR": "Gestion des modèles de données"
+						"FR": "Gestion des modèles (Data Models)"
 					},
 					"icon": "",
 					"url": "/controlpanel/datamodels/list",
@@ -211,7 +211,7 @@
 					"title": {
 						"EN": "UI Generation Tools",
 						"ES": "Herramientas de generación de UI",
-						"FR": "Outils de Génération d'interface Utilisateur"
+						"FR": "Outils de Génération d'UI"
 					},
 					"icon": "",
 					"url": "/controlpanel/low-code/",
@@ -243,7 +243,7 @@
 					"title": {
 						"EN": "Monitoring UI",
 						"ES": "Consola de Monitorización",
-						"FR": "Interface Utilisateur de Surveillance"
+						"FR": "UI du surveillance"
 					},
 					"icon": "",
 					"url": "/controlpanel/monitoringui",
@@ -254,7 +254,7 @@
 					"title": {
 						"EN": "Stress Tool",
 						"ES": "Herramienta de Carga",
-						"FR": "Outil d'effort"
+						"FR": "Stress outil"
 					},
 					"icon": "",
 					"url": "/controlpanel/scalability/index.html",
@@ -276,7 +276,7 @@
 					"title": {
 						"EN": "Centralized Logs",
 						"ES": "Logs centralizados",
-						"FR": "Journaux centralisés"
+						"FR": "Registres centralisés"
 					},
 					"icon": "",
 					"url": "/controlpanel/logcentralizer/show",
@@ -318,9 +318,9 @@
 				{
 					"id": "modules",
 					"title": {
-						"EN": "View modules installed",
+						"EN": "Show installed modules",
 						"ES": "Ver módulos instalados",
-						"FR": "Afficher les modules installés"
+						"FR": "Montrer les modules installés"
 					},
 					"icon": "",
 					"url": "/controlpanel/billingmodules/list",
@@ -344,7 +344,7 @@
 					"title": {
 						"EN": "JDBC Database Connections",
 						"ES": "Conexiones JDBC a Base de datos",
-						"FR": "JDBC connexions à la base de données"
+						"FR": "Connexions JDBC au base de données"
 					},
 					"icon": "",
 					"url": "/controlpanel/virtualdatasources/list",
@@ -355,7 +355,7 @@
 					"title": {
 						"EN": "Internationalization configuration",
 						"ES": "Configuración internacionalizaciones",
-						"FR": "Configurations d'internationalisations"
+						"FR": "Configuration d'internationalisations"
 					},
 					"icon": "",
 					"url": "/controlpanel/internationalizations/list",
@@ -364,9 +364,9 @@
 				{
 					"id": "load-data-entities",
 					"title": {
-						"EN": "Tool Load Data to Entities",
-						"ES": "Herramienta carga de datos a Entidades",
-						"FR": "Outil Charger des données dans des entités"
+						"EN": "Load Data Tool to Entities",
+						"ES": "Herramienta de carga de datos a Entidades",
+						"FR": "Outil de chargement des données dans des entités"
 					},
 					"icon": "",
 					"url": "/controlpanel/jsontool/tools",
@@ -386,9 +386,9 @@
 				{
 					"id": "planner-rest",
 					"title": {
-						"EN": "Planner Invocation REST Services",
+						"EN": "REST Services Invocation Planner",
 						"ES": "Planificaciones de invocación de APIs REST",
-						"FR": "Services REST d’appel du planificateur"
+						"FR": "Planificacion des REST Services Invocation"
 					},
 					"icon": "",
 					"url": "/controlpanel/restplanner/list",
@@ -406,6 +406,17 @@
 					"active" : true
                 },
                 {
+					"id": "mailboxes",
+                    "title": {
+                        "EN": "Mailboxes Management",
+                        "ES": "Gestión de buzones de correo",
+                        "FR": "Gestion de la messagerie"
+                    },
+                    "icon": "",
+                    "url": "/controlpanel/mailbox/list",
+					"active" : true
+                },
+                {
                 	"id": "web-git",
 					"title": {
 						"EN": "Web Git UI",
@@ -419,9 +430,9 @@
 				{
 					"id": "tags",
                     "title": {
-                        "EN": "Tag Platform elements",
+                        "EN": "Platform elements Tags",
                         "ES": "Etiquetas elementos plataforma",
-                        "FR": "Éléments de la plateforme de balises"
+                        "FR": "Tags des éléments de la plateforme"
                     },
                     "icon": "",
                     "url": "/controlpanel/tags",
@@ -523,7 +534,7 @@
 					"title": {
 						"EN": "Reusable Bundles Market",
 						"ES": "Market de Assets reutilizables",
-						"FR": "Marché des paquets réutilisables"
+						"FR": "Market des actifs réutilisables"
 					},
 					"icon": "",
 					"url": "/controlpanel/bundlerepository/list",
@@ -544,7 +555,7 @@
 							"title": {
 								"EN": "View Elements Lineage",
 								"ES": "Visualizar Linaje de Elementos",
-								"FR": "Visualiser la lignée des éléments"
+								"FR": "Visualiser le lignage des éléments"
 							}
 						}
 					]
@@ -608,19 +619,19 @@
 				{
 					"id": "digital-twins",
 					"title": {
-						"EN": "Digital Twins Management",
-						"ES": "Gestión de Digital Twins",
-						"FR": "Gestion des Digital Twins"
+						"EN": "Digital Twins WoT Management",
+						"ES": "Gestión de Digital Twins WoT",
+						"FR": "Gestion des Digital Twins WoT"
 					},
 					"icon": "",
-					"url": "/controlpanel/digitaltwindevices/list",
+					"url": "/controlpanel/digitaltwins/list",
 					"active" : true,
 					"internalmenu": [
 						{
 							"title": {
-								"EN": "Definition",
-								"ES": "Definición",
-								"FR": "Définition"
+								"EN": "WoT Templates",
+								"ES": "Plantillas WoT",
+								"FR": "Modèles WoT"
 							}
 
 						},
@@ -661,9 +672,9 @@
 				{
 					"id": "traceability",
 					"title": {
-						"EN": "Define Process Traceability",
+						"EN": "Process Traceability Definition",
 						"ES": "Definición trazabilidades de procesos",
-						"FR": "Définir la traçabilité des processus"
+						"FR": "Définition de la traçabilité des processus"
 					},
 					"icon": "",
 					"url": "/controlpanel/process/list",
@@ -709,7 +720,7 @@
 					"title": {
 						"EN": "AutoML Predictors Management",
 						"ES": "Gestión de Predictores AutoML",
-						"FR": "Gestion des AutoML prédicteurs"
+						"FR": "Gestion des prédicteurs AutoML"
 					},
 					"icon": "",
 					"url": "/controlpanel/predictors/list",
@@ -720,7 +731,7 @@
 					"title": {
 						"EN": "Data Labeling Tool",
 						"ES": "Herramienta De Etiquetado De Datos",
-						"FR": "Outil D'étiquetage De Données"
+						"FR": "Outil d'étiquetage de données"
 					},
 					"icon": "",
 					"url": "/controlpanel/datalabeling/list",
@@ -731,7 +742,7 @@
 					"title": {
 						"EN": "Data refiner tool",
 						"ES": "Herramienta data refiner",
-						"FR": "Outil d'affinement des données"
+						"FR": "Outil data refiner"
 					},
 					"icon": "",
 					"url": "/controlpanel/datacleanerui",
@@ -810,7 +821,7 @@
 					"title": {
 						"EN": "Drools Rules Management",
 						"ES": "Gestión de Reglas Drools",
-						"FR": "Gestion des Drools Règles"
+						"FR": "Gestion des Règles Drools"
 					},
 					"icon": "",
 					"url": "/controlpanel/rule-domains/list",
@@ -834,7 +845,7 @@
 					"title": {
 						"EN": "Dashboards Management",
 						"ES": "Gestión de Dashboards",
-						"FR": "Gestion des Tableaux de Bord"
+						"FR": "Gestion des Dashboards"
 					},
 					"icon": "",
 					"url": "/controlpanel/dashboards/list",
@@ -863,7 +874,7 @@
                     "title": {
                         "EN": "Forms Management",
                         "ES": "Gestión de Formularios",
-                        "FR": "Gestion des Formes"
+                        "FR": "Gestion des Formulaires"
                     },
                     "icon": "",
                     "url": "/controlpanel/forms/list",
@@ -896,7 +907,7 @@
 					"title": {
 						"EN": "GIS Viewers Management",
 						"ES": "Gestión de Visores GIS",
-						"FR": "Gestion de la visionneuse SIG"
+						"FR": "Gestion des viseurs GIS"
 					},
 					"icon": "",
 					"url": "/controlpanel/viewers/list",
@@ -907,7 +918,7 @@
 					"title": {
 						"EN": "Maps Project Management",
 						"ES": "Gestión Proyectos Mapas",
-						"FR": "Cartes de gestion de projet"
+						"FR": "Gestion des projets Cartes"
 					},
 					"icon": "",
 					"url": "/controlpanel/mapsproject/list",
@@ -931,7 +942,7 @@
 					"title": {
 						"EN": "User Keys",
 						"ES": "Tokens de Usuario",
-						"FR": "Jetons utilisateur"
+						"FR": "Clés d'utilisateur"
 					},
 					"icon": "",
 					"url": "/controlpanel/apimanager/token/list?access=MENU",
@@ -940,7 +951,7 @@
 				{
 					"id": "security-realms",
 					"title": {
-						"EN": "Security Realms",
+						"EN": "Security Domains",
 						"ES": "Dominios de Seguridad",
 						"FR": "Domaines de Sécurité"
 					},
@@ -954,7 +965,7 @@
 			"title": {
 				"EN": "VERSION CONTROL",
 				"ES": "CONTROL DE VERSIONES",
-				"FR": "CONTRÔLE DE VERSION"
+				"FR": "CONTRÔLE DES VERSIONS"
 			},
 			"id": "version",
 			"icon": "icon-github",
@@ -966,7 +977,7 @@
 					"title": {
 						"EN": "Configuration",
 						"ES": "Configuración",
-						"FR": "Réglage"
+						"FR": "Configuration"
 					},
 					"icon": "",
 					"url": "/controlpanel/versioning/git-config",
@@ -977,7 +988,7 @@
 					"title": {
 						"EN": "Create Snapshot & Git Tag",
 						"ES": "Crear Snapshot y Tag de Git",
-						"FR": "Créer un instantané et une étiquette Git"
+						"FR": "Créer un Snapshot et un Tag Git"
 					},
 					"icon": "",
 					"url": "/controlpanel/versioning/snapshot/platform",
@@ -1010,7 +1021,7 @@
                     "title": {
                         "EN": "Bundle generation",
                         "ES": "Generación de paquetes de recursos",
-                        "FR": "Generation de colis"
+                        "FR": "Generation des paquets des ressources"
                     },
                     "icon": "",
                     "url": "/controlpanel/bundles/generate",
@@ -1021,7 +1032,7 @@
                     "title": {
                         "EN": "Bundle load",
                         "ES": "Carga de paquetes de recursos",
-                        "FR": "Charger des ressources"
+                        "FR": "Charge des paquets des ressources"
                     },
                     "icon": "",
                     "url": "/controlpanel/bundles/load",
@@ -1032,7 +1043,7 @@
 		{
 			"title": {
 				"EN": "OPEN DATA",
-				"ES": "INFORMACIÓN ABIERTA",
+				"ES": "DATOS ABIERTOS",
 				"FR": "DONNÉES OUVERTES"
 			},
 			"id": "open-data",
@@ -1045,7 +1056,7 @@
 					"title": {
 						"EN": "Go to Open Data Portal",
 						"ES": "Ir a Portal de Datos Abiertos",
-						"FR": "Accédez au portail de données ouvertes"
+						"FR": "Accéder au portail des données ouvertes"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/access",
@@ -1066,8 +1077,8 @@
 					"id": "open-data-resources",
 					"title": {
 						"EN": "Open Data Resources",
-						"ES": "Open Data Recursos",
-						"FR": "Open Data Ressources"
+						"ES": "Recursos Open Data",
+						"FR": "Ressources Open Data"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/resources/list",
@@ -1077,8 +1088,8 @@
 					"id": "open-data-organizations",
 					"title": {
 						"EN": "Open Data Organizations",
-						"ES": "Open Data Organizaciones",
-						"FR": "Open Data organisations"
+						"ES": "Organizaciones Open Data",
+						"FR": "Organisations Open Data"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/organizations/list",

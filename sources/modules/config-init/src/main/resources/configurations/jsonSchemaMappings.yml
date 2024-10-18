@@ -1,0 +1,31 @@
+refs:
+   http://onesaitplatform.com/schema/GENERAL/Alarm: Alarm
+   http://onesaitplatform.com/schema/GSMA/GSMA-AirQualityStation: GSMA-AirQualityStation		
+   http://onesaitplatform.com/schema/GSMA/GSMA-AirQualityThresholdGSMA: GSMA-AirQualityThresholdGSMA
+   http://onesaitplatform.com/schema/GSMA/GSMA-Device: GSMA-Device
+   http://onesaitplatform.com/schema/GSMA/GSMA-KPI: GSMA-KPI
+   http://onesaitplatform.com/schema/GSMA/GSMA-OFFstreetParking: GSMA-OFFstreetParking
+   http://onesaitplatform.com/schema/GSMA/GSMA-Road: GSMA-Road
+   http://onesaitplatform.com/schema/GSMA/GSMA-StreetLight: GSMA-StreetLight
+   http://onesaitplatform.com/schema/GSMA/GSMA-Vehicle: GSMA-Vehicle
+   http://onesaitplatform.com/schema/GSMA/GSMA-WastedContainer: GSMA-WastedContainer
+   http://onesaitplatform.com/schema/GSMA/GSMA-WeatherObserved: GSMA-WeatherObserved
+   http://onesaitplatform.com/schema/GENERAL/Audit: Audit
+   http://onesaitplatform.com/schema/GSMA/GSMA-WeatherStation: GSMA-WeatherStation
+   http://onesaitplatform.com/schema/GENERAL/Request: Request
+   http://onesaitplatform.com/schema/GENERAL/Response: Response
+   http://onesaitplatform.com/schema/IOT/MobileElement: MobileElement
+   http://onesaitplatform.com/schema/GENERAL/Log: Log
+   http://onesaitplatform.com/schema/GENERAL/Issue: Issue
+   http://onesaitplatform.com/schema/SYSTEM_ONTOLOGY/AuditPlatform: AuditPlatform
+   http://onesaitplatform.com/schema/IOT/VideoResult: VideoResult
+   http://onesaitplatform.com/schema/SMART_CITIES/AssetType: AssetType
+   http://onesaitplatform.com/schema/GSMA/GSMA-BikeStation: GSMA-BikeStation
+   http://onesaitplatform.com/schema/SYSTEM_ONTOLOGY/DeviceLog: DeviceLog
+   http://onesaitplatform.com/schema/IOT/TimeSerie: TimeSerie
+   http://onesaitplatform.com/schema/SMART_DATA_MODELS/SAREF4BLDG - Building: SAREF4BLDG - Building
+   http://onesaitplatform.com/schema/IOT/Device: Device
+   http://onesaitplatform.com/schema/GENERAL/EmptyBase: EmptyBase
+   http://onesaitplatform.com/schema/IOT/Feed: Feed
+   http://onesaitplatform.com/schema/IOT/BasicSensor: BasicSensor
+   http://onesaitplatform.com/schema/GSMA/GSMA-AirQualityObserved: GSMA-AirQualityObservedd

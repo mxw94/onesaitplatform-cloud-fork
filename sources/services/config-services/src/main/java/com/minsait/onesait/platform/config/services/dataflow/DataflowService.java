@@ -29,6 +29,7 @@ import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.PipelineUserAccess;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.dataflow.beans.InstanceBuilder;
+import com.minsait.onesait.platform.config.services.dataflow.dto.AclDTO;
 import com.minsait.onesait.platform.config.services.dataflow.dto.DuplicatePipelineResponseDTO;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,12 +45,12 @@ public interface DataflowService {
 	ResponseEntity<String> sendHttp(HttpServletRequest requestServlet, HttpMethod httpMethod, Object body, String user);
 
 	ResponseEntity<String> sendHttpWithInstance(HttpServletRequest requestServlet, HttpMethod httpMethod, Object body,
-			String instanceId);
+			String instanceId, String userId);
 
 	ResponseEntity<String> sendHttpFile(HttpServletRequest requestServlet, MultipartFile file, String userId);
 
 	ResponseEntity<String> sendHttpFileWithInstance(HttpServletRequest requestServlet, MultipartFile file,
-			String instance);
+			String instance, String userId);
 
 	ResponseEntity<byte[]> getyHttpBinary(HttpServletRequest requestServlet, String body, String user);
 
@@ -129,7 +130,7 @@ public interface DataflowService {
 
 	void deleteDataflowInstance(String id, String action, String userId);
 
-	ResponseEntity<String> restartDataflowInstance(String instanceId);
+	ResponseEntity<String> restartDataflowInstance(String instanceId, String userId);
 
 	List<User> getFreeAnalyticsUsers();
 
@@ -156,4 +157,6 @@ public interface DataflowService {
 			List<String> instances);
 
 	List<Pipeline> getPipelinesByInstance(DataflowInstance dataflowInstance);
+	
+	AclDTO pipelineAcl(String streamsetsId, String user);
 }

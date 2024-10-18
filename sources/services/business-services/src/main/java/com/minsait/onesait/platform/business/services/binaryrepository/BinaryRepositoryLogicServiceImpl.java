@@ -21,6 +21,7 @@ import java.util.UUID;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -33,6 +34,8 @@ import com.minsait.onesait.platform.config.model.BinaryFile;
 import com.minsait.onesait.platform.config.model.BinaryFile.RepositoryType;
 import com.minsait.onesait.platform.config.model.BinaryFileAccess;
 import com.minsait.onesait.platform.config.services.binaryfile.BinaryFileService;
+import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
@@ -54,6 +57,9 @@ public class BinaryRepositoryLogicServiceImpl implements BinaryRepositoryLogicSe
 	private BinaryFileService binaryFileService;
 	@Autowired
 	private MultitenancyService multitenancyService;
+	@Autowired
+	@Lazy
+	private OPResourceService resourceService;
 
 	@Value("${onesaitplatform.binary-repository.filepath:/usr/local/files/}")
 	private String filePath;
@@ -121,6 +127,11 @@ public class BinaryRepositoryLogicServiceImpl implements BinaryRepositoryLogicSe
 				userService.getUser(SecurityContextHolder.getContext().getAuthentication().getName()))) {
 			try {
 				final BinaryFile file = binaryFileService.getFile(fileId);
+				
+				if (resourceService.isResourceSharedInAnyProject(file)) {
+					throw new BinaryRepositoryException(
+							"This File is shared within a Project, revoke access from project prior to deleting");
+				}
 				// changeTenant for file
 				final String currentTenat = MultitenancyContextHolder.getTenantName();
 				multitenancyService.findUser(file.getUser().getUserId())

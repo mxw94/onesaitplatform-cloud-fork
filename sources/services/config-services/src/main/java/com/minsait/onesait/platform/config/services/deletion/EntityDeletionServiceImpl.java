@@ -45,6 +45,7 @@ import com.minsait.onesait.platform.config.model.MapsStyle;
 import com.minsait.onesait.platform.config.model.NotebookUserAccess;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyDataAccess;
+import com.minsait.onesait.platform.config.model.OntologyElastic;
 import com.minsait.onesait.platform.config.model.OntologyKPI;
 import com.minsait.onesait.platform.config.model.OntologyTimeSeries;
 import com.minsait.onesait.platform.config.model.OntologyVirtual;
@@ -52,7 +53,6 @@ import com.minsait.onesait.platform.config.model.PipelineUserAccess;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.Token;
-import com.minsait.onesait.platform.config.model.TwitterListening;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserApi;
 import com.minsait.onesait.platform.config.model.base.OPResource;
@@ -74,6 +74,7 @@ import com.minsait.onesait.platform.config.repository.LineageRelationsRepository
 import com.minsait.onesait.platform.config.repository.NotebookUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.OPResourceRepository;
 import com.minsait.onesait.platform.config.repository.OntologyDataAccessRepository;
+import com.minsait.onesait.platform.config.repository.OntologyElasticRepository;
 import com.minsait.onesait.platform.config.repository.OntologyKPIRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRestHeadersRepository;
@@ -87,7 +88,6 @@ import com.minsait.onesait.platform.config.repository.ProjectRepository;
 import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
 import com.minsait.onesait.platform.config.repository.QueryTemplateRepository;
 import com.minsait.onesait.platform.config.repository.TokenRepository;
-import com.minsait.onesait.platform.config.repository.TwitterListeningRepository;
 import com.minsait.onesait.platform.config.repository.UserApiRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.repository.UserTokenRepository;
@@ -131,8 +131,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 
 	@Autowired
 	private ClientPlatformOntologyRepository clientPlatformOntologyRepository;
-	@Autowired
-	private TwitterListeningRepository twitterListeningRepository;
+
 	@Autowired
 	private ClientPlatformInstanceSimulationRepository deviceSimulationRepository;
 	@Autowired
@@ -233,6 +232,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	private ApiManagerService apiManagerService;
 	@Autowired
 	private DataflowService dataflowService;
+	@Autowired
+	private OntologyElasticRepository ontologyElasticRepository;
 
 	@Override
 	public void deleteOntology(String id, String userId, Boolean isHardDeleted) {
@@ -275,9 +276,6 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 					isShared = true;
 			}
 
-			if (!twitterListeningRepository.findByOntology(ontology).isEmpty()) {
-				twitterListeningRepository.deleteByOntology(ontology);
-			}
 			
 			if (!deviceSimulationRepository.findByOntology(ontology).isEmpty()) {
 				if (!isHardDeleted)
@@ -321,6 +319,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			final List<OntologyKPI> kpi = kpiRepository.findByOntology(ontology);
 			final List<OntologyTimeSeries> timeSeries = ontologyTimeSeriesRepository.findByOntology(ontology);
 			final OntologyVirtual virtual = ontologyVirtualRepository.findByOntologyId(ontology);
+			final OntologyElastic elastic = ontologyElasticRepository.findByOntologyId(ontology);
 			if (isShared && isHardDeleted) {
 				// If ontology is shared on hard delete user option, change the ontology owner
 				// to administrator
@@ -353,6 +352,14 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 						ontologyRepository.deleteById(stats.getId());
 
 					}
+				} else if(elastic != null){
+					ontologyElasticRepository.deleteByOntologyId(ontology);
+					final Ontology stats = ontologyRepository
+							.findByIdentification(elastic.getOntologyId().getIdentification());
+					ontologyRepository.deleteById(id);
+					if (stats != null) {
+						ontologyRepository.deleteById(stats.getId());
+					}
 				} else {
 					ontologyRepository.deleteById(id);
 				}
@@ -364,11 +371,6 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 
 	}
 
-	@Override
-	@Transactional
-	public void deleteTwitterListening(TwitterListening twitterListening) {
-		twitterListeningRepository.deleteById(twitterListening.getId());
-	}
 
 	@Override
 	@Transactional

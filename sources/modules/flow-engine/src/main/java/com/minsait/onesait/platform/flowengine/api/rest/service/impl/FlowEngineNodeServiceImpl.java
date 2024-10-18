@@ -39,24 +39,29 @@ import com.minsait.onesait.platform.audit.notify.EventRouter;
 import com.minsait.onesait.platform.commons.model.InsertResult;
 import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
-import com.minsait.onesait.platform.config.model.DigitalTwinType;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
+import com.minsait.onesait.platform.config.model.DigitalTwinTemplate;
 import com.minsait.onesait.platform.config.model.FlowDomain;
+import com.minsait.onesait.platform.config.model.Mailbox;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.client.ClientPlatformService;
-import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinDeviceService;
-import com.minsait.onesait.platform.config.services.digitaltwin.type.DigitalTwinTypeService;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinService;
+import com.minsait.onesait.platform.config.services.digitaltwin.type.DigitalTwinTemplateService;
 import com.minsait.onesait.platform.config.services.flowdomain.FlowDomainService;
+import com.minsait.onesait.platform.config.services.mailbox.MailboxService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.dto.BpmEventMessageDto;
+import com.minsait.onesait.platform.dto.BpmProcessInstanceDto;
+import com.minsait.onesait.platform.flowengine.api.rest.pojo.BPMStartRequest;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.DataflowDTO;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.DecodedAuthentication;
-import com.minsait.onesait.platform.flowengine.api.rest.pojo.DigitalTwinDeviceDTO;
-import com.minsait.onesait.platform.flowengine.api.rest.pojo.DigitalTwinTypeDTO;
+import com.minsait.onesait.platform.flowengine.api.rest.pojo.DigitalTwinDTO;
+import com.minsait.onesait.platform.flowengine.api.rest.pojo.DigitalTwinTemplateDTO;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.FlowEngineInsertRequest;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.FlowEngineInvokeRestApiOperationRequest;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.FlowEngineQueryRequest;
@@ -70,6 +75,7 @@ import com.minsait.onesait.platform.flowengine.api.rest.service.FlowEngineNodeSe
 import com.minsait.onesait.platform.flowengine.api.rest.service.FlowEngineValidationNodeService;
 import com.minsait.onesait.platform.flowengine.api.rest.service.impl.apis.FlowEngineApiService;
 import com.minsait.onesait.platform.flowengine.api.rest.service.impl.apis.FlowEngineControlPanelApiService;
+import com.minsait.onesait.platform.flowengine.api.rest.service.impl.bpm.FlowEngineBPMService;
 import com.minsait.onesait.platform.flowengine.api.rest.service.impl.dataflow.FlowEngineDataflowService;
 import com.minsait.onesait.platform.flowengine.api.rest.service.impl.deployment.FlowEngineDeploymentProcessorService;
 import com.minsait.onesait.platform.flowengine.api.rest.service.impl.notebook.FlowEngineNotebookService;
@@ -112,9 +118,9 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 	@Autowired
 	private FlowEngineValidationNodeService flowEngineValidationNodeService;
 	@Autowired
-	private DigitalTwinTypeService digitalTwinTypeService;
+	private DigitalTwinTemplateService digitalTwinTemplateService;
 	@Autowired
-	private DigitalTwinDeviceService digitalTwinDeviceService;
+	private DigitalTwinService digitalTwinDeviceService;
 	@Autowired
 	private OPResourceService resourceService;
 	@Autowired
@@ -132,7 +138,11 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 	@Autowired
 	private FlowEngineControlPanelApiService flowengineControlPanelApiService;
 	@Autowired
+	private FlowEngineBPMService flowengineBPMService;
+	@Autowired
 	private EventRouter eventRouter;
+	@Autowired
+	private MailboxService mailboxService;
 
 	@Autowired
 	private MasterUserRepository masterUserRepository;
@@ -183,6 +193,26 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 			response.addAll(resourceService.getResourcesForUserAndType(user, Ontology.class.getSimpleName()).stream()
 					.map(OPResource::getIdentification).collect(Collectors.toSet()));
 
+		}
+
+		return response;
+	}
+
+	@Override
+	public Set<String> getMailboxByUser(String authentication) {
+
+		final Set<String> response = new TreeSet<>();
+		final DecodedAuthentication decodedAuth = flowEngineValidationNodeService.decodeAuth(authentication);
+		final User user = flowEngineValidationNodeService.validateUser(decodedAuth.getUserId());
+
+		if (userService.isUserAdministrator(user)) {
+			response.addAll(mailboxService.getMailboxesByUser(user).stream().map(Mailbox::getIdentification)
+					.collect(Collectors.toSet()));
+		} else {
+			response.addAll(mailboxService.getMailboxesByUser(user).stream().map(Mailbox::getIdentification)
+					.collect(Collectors.toSet()));
+			response.addAll(resourceService.getResourcesForUserAndType(user, Mailbox.class.getSimpleName()).stream()
+					.map(OPResource::getIdentification).collect(Collectors.toSet()));
 		}
 
 		return response;
@@ -385,31 +415,31 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 	}
 
 	@Override
-	public List<DigitalTwinTypeDTO> getDigitalTwinTypes(String authentication) {
+	public List<DigitalTwinTemplateDTO> getDigitalTwinTypes(String authentication) {
 
-		final List<DigitalTwinTypeDTO> response = new ArrayList<>();
+		final List<DigitalTwinTemplateDTO> response = new ArrayList<>();
 		final DecodedAuthentication decodedAuth = flowEngineValidationNodeService.decodeAuth(authentication);
 		flowEngineValidationNodeService.validateUser(decodedAuth.getUserId());
 
-		final List<DigitalTwinType> digitalTwinTypes = digitalTwinTypeService.getAll();
+		final List<DigitalTwinTemplate> digitalTwinTemplates = digitalTwinTemplateService.getAll();
 
-		for (final DigitalTwinType digitalTwinType : digitalTwinTypes) {
-			final DigitalTwinTypeDTO type = new DigitalTwinTypeDTO();
-			type.setName(digitalTwinType.getIdentification());
-			type.setJson(digitalTwinType.getJson());
-			final List<DigitalTwinDevice> devices = digitalTwinDeviceService
-					.getAllDigitalTwinDevicesByTypeId(digitalTwinType.getIdentification());
-			final List<DigitalTwinDeviceDTO> devicesDTO = new ArrayList<>();
+		for (final DigitalTwinTemplate digitalTwinTemplate : digitalTwinTemplates) {
+			final DigitalTwinTemplateDTO template = new DigitalTwinTemplateDTO();
+			template.setName(digitalTwinTemplate.getIdentification());
+			template.setJson(digitalTwinTemplate.getThingModel());
+			final List<DigitalTwin> devices = digitalTwinDeviceService
+					.getAllDigitalTwinByTemplateId(digitalTwinTemplate.getIdentification());
+			final List<DigitalTwinDTO> devicesDTO = new ArrayList<>();
 			if (devices != null) {
-				for (final DigitalTwinDevice device : devices) {
-					final DigitalTwinDeviceDTO deviceDTO = new DigitalTwinDeviceDTO();
+				for (final DigitalTwin device : devices) {
+					final DigitalTwinDTO deviceDTO = new DigitalTwinDTO();
 					deviceDTO.setDevice(device.getIdentification());
 					deviceDTO.setDigitalKey(device.getDigitalKey());
 					devicesDTO.add(deviceDTO);
 				}
 			}
-			type.setDevices(devicesDTO);
-			response.add(type);
+			template.setDevices(devicesDTO);
+			response.add(template);
 		}
 		response.sort((o1, o2) -> o1.getName().compareTo(o2.getName()));
 		response.forEach(t -> t.getDevices().sort((o1, o2) -> o1.getDevice().compareTo(o2.getDevice())));
@@ -435,8 +465,14 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 		}
 
 		try {
-			mailService.sendHtmlMailWithFile(mail.getTo(), mail.getSubject(), mail.getBody(), mail.getFilename(),
-					mail.getFiledata(), mail.isHtmlenable());
+			if (mail.isMailboxDefault()) {
+				mailService.sendHtmlMailWithFile(mail.getTo(), mail.getSubject(), mail.getBody(), mail.getFilename(),
+						mail.getFiledata(), mail.isHtmlenable());
+			} else {
+				mailService.sendHtmlMailWithFile(mail.getTo(), mail.getSubject(), mail.getBody(), mail.getFilename(),
+						mail.getFiledata(), mail.isHtmlenable(), mail.getMailbox(), domain.getUser());
+			}
+
 		} catch (final MessagingException e) {
 
 			log.error("Mail sending error", e.getMessage());
@@ -492,6 +528,22 @@ public class FlowEngineNodeServiceImpl implements FlowEngineNodeService {
 	@FlowEngineAuditable
 	public ResponseEntity<String> startDataflow(DataflowDTO dataflowData) {
 		return flowengineDataflowService.startDataflow(dataflowData);
+	}
+
+	@Override
+	public List<BpmProcessInstanceDto> getBPMProcessesByUser(String authentication) {
+		return flowengineBPMService.getBPMProcessesByUser(authentication);
+	}
+
+	@Override
+	public List<BpmEventMessageDto> getBPMProcessInputsByUser(String bpmProcessName, String authentication) {
+		return flowengineBPMService.getBPMProcessInputsByUser(bpmProcessName, authentication);
+	}
+
+	@Override
+	@FlowEngineAuditable
+	public ResponseEntity<String> startBPM(BPMStartRequest startBPMRequest) throws JsonProcessingException {
+		return flowengineBPMService.startBPM(startBPMRequest);
 	}
 
 	@Override

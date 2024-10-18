@@ -1,5 +1,88 @@
 [
     {
+        "name": "Onesait Platform Centralized Config",
+        "id": "onesait-platform-centralized-config",
+        "description": "Get Centralized Data",
+        "version": 1,
+        "appliesTo": [
+            "bpmn:Task"
+        ],
+        "elementType": {
+            "value": "bpmn:ServiceTask"
+        },
+        "groups": [
+            {
+                "id": "platform-configuration",
+                "label": "Platform Configuration"
+            }
+        ],
+        "properties": [
+            {
+                "label": "Implementation Type",
+                "group": "platform-configuration",
+                "type": "String",
+                "value": "com.minsait.onesait.platform.camunda.connector.CentralizedConfigurationDelegate",
+                "editable": false,
+                "binding": {
+                    "type": "property",
+                    "name": "camunda:class"
+                }
+            },
+            {
+                "label": "Platform environment",
+                "group": "platform-configuration",
+                "description": "Platform environment endpoint",
+                "type": "String",
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "platformUrl"
+                }
+            },
+            {
+                "label": "X-OP-APIKey",
+                "group": "platform-configuration",
+                "description": "Platform X-OP-APIKey",
+                "type": "String",
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "apikey"
+                }
+            },
+            {
+                "label": "Configuration Identification",
+                "group": "platform-configuration",
+                "description": "Centralized Configuration Identification",
+                "type": "String",
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "configuration"
+                }
+            },
+            {
+                "label": "Configuration Format",
+                "group": "platform-configuration",
+                "description": "Centralized Configuration Format",
+                "value": "JSON",
+                "editable": false,
+                "type": "String",
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "configurationFormat"
+                }
+            },
+            {
+                "label": "Timeout (ms)",
+                "group": "platform-configuration",
+                "description": "Timeout for node, empty is 30 seconds",
+                "type": "String",
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "timeout"
+                }
+            }
+        ]
+    },
+    {
         "name": "Onesait Platform Query",
         "id": "onesait-platform-query",
         "description": "Get Entity data",
@@ -76,6 +159,77 @@
                 "binding": {
                     "type": "camunda:inputParameter",
                     "name": "query"
+                }
+            }
+        ]
+    },
+    {
+        "name": "Onesait Platform Dataflow Status",
+        "id": "onesait-platform-status",
+        "description": "Get Dataflow status",
+        "version": 1,
+        "appliesTo": [
+            "bpmn:Task"
+        ],
+        "elementType": {
+            "value": "bpmn:ServiceTask"
+        },
+        "groups": [
+            {
+                "id": "platform-configuration",
+                "label": "Platform Configuration"
+            }
+        ],
+        "properties": [
+            {
+                "label": "Implementation Type",
+                "group": "platform-configuration",
+                "type": "String",
+                "value": "com.minsait.onesait.platform.camunda.connector.CheckDataflowStatusDelegate",
+                "editable": false,
+                "binding": {
+                    "type": "property",
+                    "name": "camunda:class"
+                }
+            },
+            {
+                "label": "Platform environment",
+                "group": "platform-configuration",
+                "description": "Platform environment endpoint",
+                "type": "String",
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "platformUrl"
+                }
+            },
+            {
+                "label": "X-OP-APIKey",
+                "group": "platform-configuration",
+                "description": "Platform X-OP-APIKey",
+                "type": "String",
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "apikey"
+                }
+            },
+            {
+                "label": "Dataflow Identification",
+                "group": "platform-configuration",
+                "description": "Dataflow Identification",
+                "type": "String",
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "dataflow"
+                }
+            },
+            {
+                "label": "Timeout (ms)",
+                "group": "platform-configuration",
+                "description": "Timeout for node, empty is 30 seconds",
+                "type": "String",
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "timeout"
                 }
             }
         ]
@@ -218,6 +372,26 @@
                 "binding": {
                     "type": "camunda:inputParameter",
                     "name": "dataflow"
+                }
+            },
+            {
+                "label": "Reset Origin",
+                "group": "platform-configuration",
+                "type": "Dropdown",
+                "value": "false",
+                "choices": [
+                    {
+                        "name": "false",
+                        "value": "false"
+                    },
+                    {
+                        "name": "true",
+                        "value": "true"
+                    }
+                ],
+                "binding": {
+                    "type": "camunda:inputParameter",
+                    "name": "resetOrigin"
                 }
             },
             {

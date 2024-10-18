@@ -73,7 +73,7 @@ export default class TablePagServerComponent extends Component {
     const p = path.split('.');
     let elem = JSON.parse(JSON.stringify(data));
     for (var i = 0; i < p.length; i++) {
-      if ( elem[p[i]] ) {
+      if ( elem[p[i]] || typeof elem[p[i]] ==='boolean') {
         elem = elem[p[i]];
       }
       else {
@@ -120,6 +120,12 @@ export default class TablePagServerComponent extends Component {
             value = Number(value);
           }
         }
+        value = value.replaceAll('&#39;',"'");
+        value = value.replaceAll('&quot;','"');
+        value = value.replaceAll('&amp;','&');
+        value = value.replaceAll('&#x2F;','/');
+        value = value.replaceAll('&gt;','>');
+        value = value.replaceAll('&lt;','<');
         const filter = { 'field': field, 'op': this.component.filters[i].filterOperator, 'exp': value };
         filters.push(filter);
       }
@@ -145,12 +151,18 @@ export default class TablePagServerComponent extends Component {
     if (this.component.dsParameters && this.component.typedatasource === 'datasource') {
       for (let i = 0; i < this.component.dsParameters.length; i++) {
         const field = this.component.dsParameters[i].param;
-        const value = this.component.dsParameters[i].value ? this.interpolate(this.component.dsParameters[i].value, {
+        let value = this.component.dsParameters[i].value ? this.interpolate(this.component.dsParameters[i].value, {
           metadata: submission.metadata || {},
           submission: submission,
           data: this.rootValue,
           row: this.data
         }) : '';
+        value = value.replaceAll('&#39;',"'");
+        value = value.replaceAll('&quot;','"');
+        value = value.replaceAll('&amp;','&');
+        value = value.replaceAll('&#x2F;','/');
+        value = value.replaceAll('&gt;','>');
+        value = value.replaceAll('&lt;','<');
         const param = { 'field': field, 'value': value };
         params.push(param);
       }
@@ -168,6 +180,7 @@ export default class TablePagServerComponent extends Component {
       });
    }
   }
+
   emitRedirect(formcod, oid) {
     var message = { formcode: formcod, dataoid: oid };
     this.emit('redirect', message);
@@ -204,7 +217,28 @@ export default class TablePagServerComponent extends Component {
       let tdoptions = '';
       const rowData = {};
       for (let j = 0; j < that.component.attrs.length; j++) {
-        tddata = `${tddata}<td>${that.getDataFromPath(data[i], that.component.attrs[j].value)}</td>`;
+        const val = that.getDataFromPath(data[i], that.component.attrs[j].value);
+        if (that.component.attrs[j].replaceBooleanValue === true) {
+          if (val) {
+            tddata = `${tddata}<td>${that.t(that.component.attrs[j].valueTrue)}</td>`;
+          }
+          else {
+            tddata = `${tddata}<td>${that.t(that.component.attrs[j].valueFalse)}</td>`;
+          }
+        }
+        else {
+          if (typeof val === 'boolean') {
+            if (val) {
+              tddata = `${tddata}<td><a style="color: green;text-decoration: none;font-size: medium;"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-success-alert"></i></a></td>`;
+            }
+            else {
+              tddata = `${tddata}<td><a style="color: red;text-decoration: none;font-size: medium;"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-circle"></i></a></td>`;
+            }
+          }
+          else {
+            tddata = `${tddata}<td>${that.getDataFromPath(data[i], that.component.attrs[j].value)}</td>`;
+          }
+        }
         const pathtemp = that.component.attrs[j].value.split('.');
         const rowDat = {};
         pathtemp.reduce(function(rowDat, path, index) {
@@ -223,6 +257,15 @@ export default class TablePagServerComponent extends Component {
           const icon = that.component.options[j].icon.trim().length > 0 ? that.component.options[j].icon : 'edit';
           const color = that.component.options[j].iconcolor.trim().length > 0 ? that.component.options[j].iconcolor : '#1168A6';
           var hidedisable = that.showhideicons(that, data, i, j);
+          let onClickValue = '';
+          if (that.component.options[j].onclick && that.component.options[j].onclick.trim().length > 0) {
+              onClickValue = that.interpolate(that.component.options[j].onclick, {
+              metadata: submission.metadata || {},
+              submission: submission,
+              data: that.rootValue,
+              row: rowData
+            });
+          }
           if (that.component.options[j].path && that.component.options[j].path.trim().length > 0) {
             let path = this.component.options[j].path.includes('http') ? this.component.options[j].path : window.appbase + this.component.options[j].path;
               path = this.interpolate(path, {
@@ -231,11 +274,11 @@ export default class TablePagServerComponent extends Component {
               data: this.rootValue,
               row: rowData
             });
-            tdoptions = `${tdoptions}<a style="color: ${color};text-decoration: none;font-size: medium;${hidedisable}" href="${path}"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></a>`;
+            tdoptions = `${tdoptions}<a style="color: ${color};text-decoration: none;font-size: medium;${hidedisable}" href="${path}" onclick="${onClickValue};return true;"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></a>`;
           }
           else if (that.component.options[j].isdelete && that.component.options[j].idPathButton && that.component.options[j].idPathButton.trim().length > 0) {
             const message = (that.component.options[j].deleteMessage && that.component.options[j].deleteMessage.trim().length > 0) ? that.t(that.component.options[j].deleteMessage) : that.t('Do you want to delete this record?');
-            tdoptions = `${tdoptions}<button  style="padding-inline: 0px;color: ${color};font-size: medium;border:none;background:none;${hidedisable}" onclick="deleteRecordFromForm('${window.formId}','${that.getDataFromPath(data[i], that.component.options[j].idPathButton)}','${that.t('Delete')}','${message}');"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></button>`;
+            tdoptions = `${tdoptions}<button  style="padding-inline: 0px;color: ${color};font-size: medium;border:none;background:none;${hidedisable}" onclick="${onClickValue};deleteRecordFromForm('${window.formId}','${that.getDataFromPath(data[i], that.component.options[j].idPathButton)}','${that.t('Delete')}','${message}');"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></button>`;
           }
           else if (that.component.options[j].isclone && that.component.options[j].cloneIdentification && that.component.options[j].cloneIdentification.trim().length > 0) {
             const message = (that.component.options[j].cloneMessage && that.component.options[j].cloneMessage.trim().length > 0) ? that.t(that.component.options[j].cloneMessage) : that.t('Enter a new value for the parameter');
@@ -243,23 +286,28 @@ export default class TablePagServerComponent extends Component {
             tdoptions = `${tdoptions}<button  style="padding-inline: 0px;color: ${color};font-size: medium;border:none;background:none;${hidedisable}" onclick="cloneRecordFromForm('${window.formId}','${that.getDataFromPath(data[i], that.component.options[j].idPathButton)}','${that.component.options[j].cloneIdentification}','${title}','${message}');"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></button>`;
           }
           else if (that.component.options[j].idPathButton && that.component.options[j].idPathButton.trim().length > 0 && that.component.options[j].formCodeButton && that.component.options[j].formCodeButton.trim().length > 0) {
-            var url = `${base}/${that.component.options[j].formCodeButton}`;
-            var redi = `${url}/${that.getDataFromPath(data[i], that.component.options[j].idPathButton)}`;
+            const url = `${base}/${that.component.options[j].formCodeButton}`;
+            const redi = `${url}/${that.getDataFromPath(data[i], that.component.options[j].idPathButton)}`;
             //redirect by event or by url for href
             if (window.redirectBy && window.redirectBy === 'events') {
-              tdoptions = `${tdoptions}<a style="color: ${color};text-decoration: none;font-size: medium;${hidedisable}" onclick="window.listThat.emitRedirect('${that.component.options[j].formCodeButton}','${that.getDataFromPath(data[i], that.component.options[j].idPathButton)}');"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></a>`;
+              tdoptions = `${tdoptions}<a style="color: ${color};text-decoration: none;font-size: medium;${hidedisable}" onclick="${onClickValue};window.listThat.emitRedirect('${that.component.options[j].formCodeButton}','${that.getDataFromPath(data[i], that.component.options[j].idPathButton)}');"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></a>`;
             }
             else {
-              tdoptions = `${tdoptions}<a style="color: ${color};text-decoration: none;font-size: medium;${hidedisable}" href="${redi}"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></a>`;
+              tdoptions = `${tdoptions}<a style="color: ${color};text-decoration: none;font-size: medium;${hidedisable}" href="${redi}" onclick="${onClickValue};return true;"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></a>`;
+            }
+          }
+          else if ( typeof that.component.options[j].idPathButton !== 'undefined' && that.component.options[j].idPathButton.trim().length === 0 && that.component.options[j].formCodeButton && that.component.options[j].formCodeButton.trim().length > 0) {
+            const url = `${base}/${that.component.options[j].formCodeButton}`;
+            const redi = `${url}/`;
+            //redirect by event or by url for href
+            if (window.redirectBy && window.redirectBy === 'events') {
+              tdoptions = `${tdoptions}<a style="color: ${color};text-decoration: none;font-size: medium;${hidedisable}" onclick="${onClickValue};window.listThat.emitRedirect('${that.component.options[j].formCodeButton}',null);"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></a>`;
+            }
+            else {
+              tdoptions = `${tdoptions}<a style="color: ${color};text-decoration: none;font-size: medium;${hidedisable}" href="${redi}" onclick="${onClickValue};return true;"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></a>`;
             }
           }
           else if (that.component.options[j].onclick && that.component.options[j].onclick.trim().length > 0) {
-            const onClickValue = that.interpolate(that.component.options[j].onclick, {
-              metadata: submission.metadata || {},
-              submission: submission,
-              data: that.rootValue,
-              row: rowData
-            });
             tdoptions = `${tdoptions}<button style="padding-inline: 0px;color: ${color};font-size: medium;border:none;background:none;${hidedisable}" onclick="${onClickValue}"><i style="padding-left: 10px; padding-right: 10px;" class="op-icon-${icon}"></i></button>`;
           }
           else {
@@ -280,7 +328,7 @@ export default class TablePagServerComponent extends Component {
     const tpag = ` <span style="padding: 8px;font-style:italic; font-size: 10px;"> ${that.t('Elements per page') || 'Elements per page'} </span><span  style="padding: 8px;font-size: 11px;border-right:1px solid #d7dadc">${that.component.elementsPerPage}</span>`;
     var result = `<table class="table tablepag">${ths}<tbody>${trdata}</tbody></table><div class="formio-table-footer"  ><div style="display: inherit;">${tpag}<nav aria-label="Page navigation"  style="margin-top:0px;">  <ul class="pagination pagination-sm" style="border-right:1px solid #d7dadc;border-radius: 0;"><li class="page-item">  <a class="page-link" style="color:rgb(255, 255, 255); background-color: rgb(17, 104, 166);border: none; border-top-left-radius: 0;  border-bottom-left-radius: 0;  border-top-right-radius: 0;    border-bottom-right-radius: 0;    padding-top: 8px;    padding-bottom: 8px;font-size:11px;">${window.listThat.pagSelected}</a> </li></ul></nav></div><div style="display: inherit;margin-left:auto;"><button  style="max-height: 32px;border-left:1px solid #d7dadc;border-right:1px solid #d7dadc;${noDataStyle}" class="btn" onclick='window.listThat.selectPag(${window.listThat.pagSelected - 1})'><i  class="op-icon-chevron-left-small" ></i></button></li><button style="max-height: 32px;${noDataStyle}" class="btn" onclick='window.listThat.selectPag(${window.listThat.pagSelected + 1})'><i  class="op-icon-chevron-right-small"></i></button></div></div>`;
     document.getElementById(`listpag${that.id}`).innerHTML = result;
-    that.parent.refresh();
+    // that.parent.refresh();
   }
 
   selectPag(selection) {
@@ -340,17 +388,37 @@ export default class TablePagServerComponent extends Component {
   }
 
   showhideicons(that, data, i, j) {
-    var hidedisable = '';
-    if (that.component.options[j].disablebutton && that.component.options[j].disablebutton.option && that.component.options[j].disablebutton.option !== 'no') {
-      if ((String(that.getDataFromPath(data[i], that.component.options[j].disablebutton.when)) === String(that.component.options[j].disablebutton.eq) === that.component.options[j].disablebutton.show === true)) {
-        if (that.component.options[j].disablebutton.option === 'disable') {
-          hidedisable = ' pointer-events: none; opacity: .45; ';
+    var resultHide = null;
+    var resultDisabled = null;
+    if (that.component.options[j].disabledbutton) {
+      for (var x = 0; x < that.component.options[j].disabledbutton.length; x++) {
+        const condition = that.component.options[j].disabledbutton[x];
+        if (condition.disabledbutton.option === 'disable') {
+          const tempDisable = (String(that.getDataFromPath(data[i], condition.disabledbutton.when)) === String(condition.disabledbutton.eq) === condition.disabledbutton.show === true);
+          if (condition.disabledbutton.operator === 'and') {
+            resultDisabled = resultDisabled === null ? tempDisable : tempDisable && resultDisabled;
+          }
+          else {
+            resultDisabled = resultDisabled === null ? tempDisable : tempDisable || resultDisabled;
+          }
         }
         else {
-          hidedisable = ' display:none; ';
+          const tempHide = (String(that.getDataFromPath(data[i], condition.disabledbutton.when)) === String(condition.disabledbutton.eq) === condition.disabledbutton.show === true);
+          if (condition.disabledbutton.operator === 'and') {
+            resultHide = resultHide === null ? tempHide : tempHide && resultHide;
+          }
+          else {
+            resultHide = resultHide === null ? tempHide : tempHide || resultHide;
+          }
         }
       }
+      if (resultHide) {
+        return ' display:none; ';
+      }
+      if (resultDisabled) {
+        return ' pointer-events: none; opacity: .45; ';
+      }
     }
-    return hidedisable;
+    return '';
   }
 }

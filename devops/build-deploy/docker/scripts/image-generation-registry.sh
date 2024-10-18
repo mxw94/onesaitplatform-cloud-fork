@@ -323,6 +323,10 @@ if [[ "$MODULE_PLUGIN_MANAGER" = true && "$(docker images -q $USERNAME/plugin-ma
 	buildImage $homepath/../../../../sources/modules/plugin-manager plugin-manager $MODULE_TAG
 fi
 
+if [[ "$MODULE_GITLAB_MANAGER" = true && "$(docker images -q $USERNAME/gitlab-manager 2> /dev/null)" == "" ]]; then
+	buildImage $homepath/../../../../sources/modules/gitlab-manager gitlab-manager $MODULE_TAG
+fi
+
 #####################################################
 # Persistence image generation
 #####################################################
@@ -508,6 +512,11 @@ if [[ "$INFRA_STREAMSETS3231" = true && "$(docker images -q $USERNAME/streamsets
    buildImage2 $homepath/../dockerfiles/streamsets3231 streamsets $INFRA_TAG Dockerfile
 fi
 
+if [[ "$INFRA_STREAMSETS3233" = true && "$(docker images -q $USERNAME/streamsets 2> /dev/null)" == "" ]]; then
+   echo "Streamsets image generation with Docker CLI: "
+   buildImage2 $homepath/../dockerfiles/streamsets3233 streamsets $INFRA_TAG Dockerfile
+fi
+
 if [[ "$INFRA_DASHBOARDEXPORTER" = true && "$(docker images -q $USERNAME/dashboardexporter 2> /dev/null)" == "" ]]; then
    echo "Dashboard Exporter image generation with Docker CLI: "
    buildImage2 $homepath/../dockerfiles/dashboardexporter dashboardexporter $INFRA_TAG Dockerfile
@@ -689,6 +698,7 @@ if [ "$PUSH2GCPREGISTRY" = true ]; then
 	pushImage2GCPRegistry serverless-manager $MODULE_TAG
 	pushImage2GCPRegistry analytics-engine-launcher-manager $MODULE_TAG
 	pushImage2GCPRegistry plugin-manager $MODULE_TAG
+	pushImage2GCPRegistry gitlab-manager $MODULE_TAG
 
 	pushImage2GCPRegistry baseimage $BASEIMAGE_TAG
 
@@ -755,6 +765,7 @@ if [ "$PUSH2DOCKERHUBREGISTRY" = true ]; then
 	pushImage2Registry serverless-manager $MODULE_TAG
 	pushImage2Registry analytics-engine-launcher-manager $MODULE_TAG
 	pushImage2Registry plugin-manager $MODULE_TAG
+	pushImage2Registry gitlab-manager $MODULE_TAG
 
 	pushImage2Registry baseimage $BASEIMAGE_TAG
 
@@ -823,6 +834,7 @@ if [ "$PUSH2PRIVREGISTRY" = true ]; then
 	pushImage2Registry serverless-manager $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry analytics-engine-launcher-manager $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry plugin-manager $MODULE_TAG $PRIVATE_REGISTRY/
+	pushImage2Registry gitlab-manager $MODULE_TAG $PRIVATE_REGISTRY/
 
 	pushImage2Registry baseimage $BASEIMAGE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry loadbalancer $INFRA_TAG $PRIVATE_REGISTRY/

@@ -151,12 +151,12 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.virtual.bucket.VirtualBucketService;
 import com.minsait.onesait.platform.controlpanel.controller.ontology.model.sql.CreateStatementDTO;
 import com.minsait.onesait.platform.controlpanel.controller.ontology.model.sql.HistoricalOptionsDTO.FileFormat;
-import com.minsait.onesait.platform.controlpanel.helper.bpm.BpmEventMessageDto;
-import com.minsait.onesait.platform.controlpanel.helper.bpm.BpmHelper;
-import com.minsait.onesait.platform.controlpanel.helper.bpm.BpmProcessInstanceDto;
 import com.minsait.onesait.platform.controlpanel.rest.management.ontology.model.OntologyVirtualDataSourceDTO;
 import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.ResourcesInUseService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.dto.BpmEventMessageDto;
+import com.minsait.onesait.platform.dto.BpmProcessInstanceDto;
+import com.minsait.onesait.platform.helper.BpmHelper;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
 import com.minsait.onesait.platform.persistence.external.virtual.VirtualRelationalOntologyManageDBRepository;
@@ -471,14 +471,6 @@ public class OntologyController {
 		Map<String, List<String>> virtualIndexConfigMap = new HashMap<>();
 		List<OntologyPropertiesIndexConfDTO> listProperties = new ArrayList<OntologyPropertiesIndexConfDTO>();
 
-		if (ontology.getRtdbDatasource().name() == "VIRTUAL") {
-			final OntologyVirtual ontologyVirtual = ontologyConfigService.getOntologyVirtualByOntologyId(ontology);
-			virtualIndexConfigMap = virtualRelationalOntologyManageDBRepository
-					.getListIndexes(ontologyVirtual.getDatasourceTableName(), ontology.getIdentification());
-			listProperties = ontologyConfigService.getPropertiesOntologyVirtual(ontology, virtualIndexConfigMap);
-
-		}
-
 		model.addAttribute(ONTOLOGYPROPINDEXCONFSDTO, listProperties);
 		model.addAttribute(ONTOLOGYTSDTO, ontology);
 		model.addAttribute("listIndexTrue", listIndexTrue);
@@ -527,15 +519,6 @@ public class OntologyController {
 					}
 				}
 			}
-			// if(ontology.getRtdbDatasource().name() == "VIRTUAL"){
-			// if(state == true) {
-			// final OntologyVirtual ontologyVirtual =
-			// ontologyConfigService.getOntologyVirtualByOntologyId(ontology);
-			// virtualRelationalOntologyManageDBRepository.createIndex(ontologyVirtual.getDatasourceTableName(),
-			// ontology.getIdentification(),name);
-			// response = new ResponseEntity<>("Create Index successfully",HttpStatus.OK);
-			// }
-			// }
 
 			return response;
 		} else {
@@ -1296,7 +1279,10 @@ public class OntologyController {
 						dataAccessesDTO.add(new OntologyDataAccessDTO(dataAccess));
 					}
 				}
+				
+				final List<App> realms = appService.getAppsByUser(ontology.getUser().getUserId(), null);
 
+				model.addAttribute(REALMS, realms);
 				model.addAttribute(DATAACCESSES, dataAccessesDTO);
 				model.addAttribute(AUTHORIZATIONS, authorizationsDTO);
 				model.addAttribute(ONTOLOGY_STR, ontology);
@@ -1699,7 +1685,8 @@ public class OntologyController {
 	@GetMapping("/getBpmProcessInstances")
 	public @ResponseBody List<BpmProcessInstanceDto> getBpmProcessInstances() {
 		try {
-			return bpmHelper.getProcessInstance();
+			
+			return bpmHelper.getProcessInstance(userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken());
 		} catch (final OntologyServiceException e) {
 			return new ArrayList<BpmProcessInstanceDto>();
 		}
@@ -1708,7 +1695,8 @@ public class OntologyController {
 	@GetMapping("/getBpmMessageEvents/{process}")
 	public @ResponseBody List<BpmEventMessageDto> getBpmMesagessEvents(@PathVariable("process") String process) {
 		try {
-			return bpmHelper.getEventMessages(process);
+			String token = userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken();
+			return bpmHelper.getEventMessages(process, token);
 		} catch (final OntologyServiceException e) {
 			return new ArrayList<BpmEventMessageDto>();
 		}
@@ -2743,6 +2731,7 @@ public class OntologyController {
 					messageSource.getMessage("service.presto.down", null, LocaleContextHolder.getLocale()));
 			return "redirect:/ontologies/create";
 		}
+		model.addAttribute("users", new ArrayList<>());
 		model.addAttribute(ONTOLOGY_STR, new Ontology());
 		model.addAttribute(HISTORICAL, true);
 		model.addAttribute(EXTERNALS3, false);

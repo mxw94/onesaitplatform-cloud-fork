@@ -16,6 +16,8 @@ package com.minsait.onesait.platform.controlpanel.rest.management.project;
 
 import javax.validation.constraints.NotNull;
 
+import com.minsait.onesait.platform.commons.git.GitConfigDTO;
+
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;

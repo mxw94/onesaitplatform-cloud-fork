@@ -26,7 +26,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
@@ -77,15 +76,13 @@ public class AppRole extends AppRoleParent {
 	private Set<AppUser> appUsers = new HashSet<>();
 
 	@JsonSetter("appUsers")
-	public void setAppUsersJson(Set<ObjectNode> appUsers) {
+	public void setAppUsersJson(Set<AppUser> appUsers) {
 		appUsers.forEach(au -> {
-			final AppUser appUser = new AppUser();
-			appUser.setId(au.get("id").asText());
 			final User u = new User();
-			u.setUserId(au.get("user").asText());
-			appUser.setUser(u);
-			appUser.setRole(this);
-			this.appUsers.add(appUser);
+			u.setUserId(au.getUser().getUserId());
+			au.setUser(u);
+			au.setRole(this);
+			this.appUsers.add(au);
 		});
 	}
 

@@ -19,8 +19,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import jakarta.annotation.PostConstruct;
-
 import org.apache.commons.collections4.CollectionUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -47,6 +45,7 @@ import com.minsait.onesait.platform.config.services.exceptions.OPResourceService
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -142,16 +141,15 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 		final Internationalization internationalization = internationalizationRepository
 				.findById(internationalizationId).orElse(null);
 		if (internationalization != null) {
-			if (resourceService.isResourceSharedInAnyProject(internationalization))
+			if (resourceService.isResourceSharedInAnyProject(internationalization)) {
 				throw new OPResourceServiceException(
 						"This Internationalization is shared within a Project, revoke access from project prior to deleting");
-			final I18nResources i18nR = i18nRRepository.findById(internationalization.getId()).orElse(null);
-			if (i18nR != null) {
-				i18nRRepository.delete(i18nR);
 			}
+			i18nRRepository.deleteByInternazionalitationId(internationalizationId);
 			internationalizationRepository.delete(internationalization);
 		} else {
-			throw new InternationalizationServiceException("Cannot delete internationalization that does not exist", InternationalizationServiceException.Error.NOT_FOUND);
+			throw new InternationalizationServiceException("Cannot delete internationalization that does not exist",
+					InternationalizationServiceException.Error.NOT_FOUND);
 		}
 
 	}
@@ -161,16 +159,18 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 		final Internationalization internationalization = internationalizationRepository
 				.findInternationalizationByIdentification(internationalizationId);
 		if (internationalization != null) {
-			if (resourceService.isResourceSharedInAnyProject(internationalization))
+			if (resourceService.isResourceSharedInAnyProject(internationalization)) {
 				throw new OPResourceServiceException(
 						"This Internationalization is shared within a Project, revoke access from project prior to deleting");
+			}
 			final I18nResources i18nR = i18nRRepository.findById(internationalization.getId()).orElse(null);
 			if (i18nR != null) {
 				i18nRRepository.delete(i18nR);
 			}
 			internationalizationRepository.delete(internationalization);
 		} else {
-			throw new InternationalizationServiceException("Cannot delete internationalization that does not exist", InternationalizationServiceException.Error.NOT_FOUND);
+			throw new InternationalizationServiceException("Cannot delete internationalization that does not exist",
+					InternationalizationServiceException.Error.NOT_FOUND);
 		}
 
 	}
@@ -181,7 +181,7 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 		if (userService.isUserAdministrator(user)) {
 			return true;
 		} else {
-			Internationalization inter = internationalizationRepository.findByIdentificationOrId(identification,
+			final Internationalization inter = internationalizationRepository.findByIdentificationOrId(identification,
 					identification);
 			if (inter == null) {
 				return false;
@@ -228,6 +228,12 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 						"The internationalization doesn't exist."));
 	}
 
+	@Override
+	public Internationalization existInternationalizationByIdentification(String identification, String userId) {
+		return (Internationalization) internationalizationRepository
+				.findByIdentificationAndUser(identification, userRepository.findByUserId(userId)).orElse(null);
+	}
+
 	private Internationalization getNewInternationalization(Internationalization internationalization, String userId,
 			boolean restapi) {
 		log.debug("Internationalization no exist, creating...");
@@ -248,7 +254,8 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 				}
 			} catch (final JSONException e) {
 				throw new InternationalizationServiceException(e.getMessage()
-						+ "\n Json must be like this:  \"jsoni18n\":\"{\\\"languages\\\":{\\\"ES\\\":{\\\"Hi\\\":\\\"Hola\\\"}, \\\"EN\\\":{\\\"Hi\\\":\\\"Hello\\\"}}, \\\"default\\\":\\\"ES\\\"}\"" , InternationalizationServiceException.Error.JSON_ERROR);
+						+ "\n Json must be like this:  \"jsoni18n\":\"{\\\"languages\\\":{\\\"ES\\\":{\\\"Hi\\\":\\\"Hola\\\"}, \\\"EN\\\":{\\\"Hi\\\":\\\"Hello\\\"}}, \\\"default\\\":\\\"ES\\\"}\"",
+						InternationalizationServiceException.Error.JSON_ERROR);
 			}
 		} else {
 			d.setJsoni18n(jsoni18n);
@@ -265,22 +272,25 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 	@Override
 	public String createNewInternationalization(Internationalization internationalization, String userId,
 			boolean restapi) {
-		if (internationalizationExists(internationalization.getIdentification()))
-			throw new InternationalizationServiceException("Internationalization already exists in Database", InternationalizationServiceException.Error.DUPLICATED_INTERNATIONALIZATION);
+		if (internationalizationExists(internationalization.getIdentification())) {
+			throw new InternationalizationServiceException("Internationalization already exists in Database",
+					InternationalizationServiceException.Error.DUPLICATED_INTERNATIONALIZATION);
+		}
 
 		final Internationalization dAux = getNewInternationalization(internationalization, userId, restapi);
 
 		return dAux.getId();
 
 	}
-	
+
 	@Override
-	public String createNewInternationalization(String internationalization, String userId,
-			boolean restapi) {
-		Gson gson = new Gson();
-		Internationalization i = gson.fromJson(internationalization,Internationalization.class);
-		if (internationalizationExists(i.getIdentification()))
-			throw new InternationalizationServiceException("Internationalization already exists in Database", InternationalizationServiceException.Error.DUPLICATED_INTERNATIONALIZATION);
+	public String createNewInternationalization(String internationalization, String userId, boolean restapi) {
+		final Gson gson = new Gson();
+		final Internationalization i = gson.fromJson(internationalization, Internationalization.class);
+		if (internationalizationExists(i.getIdentification())) {
+			throw new InternationalizationServiceException("Internationalization already exists in Database",
+					InternationalizationServiceException.Error.DUPLICATED_INTERNATIONALIZATION);
+		}
 
 		final Internationalization dAux = getNewInternationalization(i, userId, restapi);
 
@@ -294,7 +304,8 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 		final Optional<Internationalization> opt = internationalizationRepository
 				.findById(internationalization.getId());
 		if (!opt.isPresent()) {
-			throw new InternationalizationServiceException(JSON18N_NOT_EXIST, InternationalizationServiceException.Error.NOT_FOUND);
+			throw new InternationalizationServiceException(JSON18N_NOT_EXIST,
+					InternationalizationServiceException.Error.NOT_FOUND);
 		} else {
 			final Internationalization d = opt.get();
 			d.setDescription(internationalization.getDescription());
@@ -332,7 +343,8 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 			return internationalizationRepository.findById(id).orElse(null);
 		}
 		throw new InternationalizationServiceException(
-				"Cannot view Internationalization that does not exist or don't have permission", InternationalizationServiceException.Error.NOT_FOUND);
+				"Cannot view Internationalization that does not exist or don't have permission",
+				InternationalizationServiceException.Error.NOT_FOUND);
 	}
 
 	@Override
@@ -358,8 +370,9 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 	public boolean hasUserViewPermission(String id, String userId) {
 		final User user = userRepository.findByUserId(userId);
 		final Optional<Internationalization> opt = internationalizationRepository.findById(id);
-		if (!opt.isPresent())
+		if (!opt.isPresent()) {
 			return false;
+		}
 		if (opt.get().isPublic()) {
 			return true;
 		} else if (userId.equals(ANONYMOUSUSER) || user == null) {
@@ -389,16 +402,19 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 
 	@Override
 	public String clone(String id, String newname, String userId, boolean restapi) {
-		if (internationalizationExists(newname))
-			throw new InternationalizationServiceException("Internationalization already exists in Database", InternationalizationServiceException.Error.DUPLICATED_INTERNATIONALIZATION);
-		
-		Internationalization i = findByIdentificationOrId(id);
-		
-		if (i==null) {
+		if (internationalizationExists(newname)) {
+			throw new InternationalizationServiceException("Internationalization already exists in Database",
+					InternationalizationServiceException.Error.DUPLICATED_INTERNATIONALIZATION);
+		}
+
+		final Internationalization i = findByIdentificationOrId(id);
+
+		if (i == null) {
 			throw new InternationalizationServiceException(
-					"Internationalization does not exist or don't have permission", InternationalizationServiceException.Error.NOT_FOUND);
-		} 
-		
+					"Internationalization does not exist or don't have permission",
+					InternationalizationServiceException.Error.NOT_FOUND);
+		}
+
 		i.setIdentification(newname);
 		final Internationalization dAux = getNewInternationalization(i, userId, restapi);
 

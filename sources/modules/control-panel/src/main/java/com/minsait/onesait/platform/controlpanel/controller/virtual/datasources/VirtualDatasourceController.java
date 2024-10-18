@@ -50,6 +50,7 @@ import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource.Virtu
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.VirtualDatasourceServiceException;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
@@ -264,6 +265,11 @@ public class VirtualDatasourceController {
 					utils.addRedirectMessage("External Database Connections cannot be removed, as it is associated with an entity", redirect);
 					return REDIRECT_VIRT_DS_LIST;	
 				} else {
+					if (resourceService.isResourceSharedInAnyProject(datasource)) {
+						
+						utils.addRedirectMessage("\"This JDBC Database Connections is shared within a Project, revoke access from project prior to deleting\"", redirect);
+						return REDIRECT_VIRT_DS_LIST;							
+					}
 					virtualDatasourceService.deleteDatasource(datasource);
 				}
 			} catch (final Exception e) {

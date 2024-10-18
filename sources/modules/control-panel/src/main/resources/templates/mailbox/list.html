@@ -1,0 +1,608 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2023 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:dt="http://www.thymeleaf.org/dandelion/datatables"
+	th:with="lang=${#locale.language}" th:lang="${lang}">
+<head>
+<meta name="_csrf" th:content="${_csrf.token}"/>
+<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+<meta http-equiv="Content-Language" th:content="${lang}" />
+<title th:text="#{name.app}" />
+
+
+
+<!-- STYLE SHEETS -->
+<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/css/bootstrap.min.css}" />
+<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/css/components.css}" />
+<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/css/plugins.css}" />
+<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/css/layout.css}" />
+
+<!-- THEME -->
+<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}" />
+
+<!-- PLUGINS STYLE SHEETS -->
+<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/vendor/datatable/datatables.bootstrap.css}" />
+<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/vendor/datatable/features/filtering/jquery.dataTables.yadcf.css}" />
+<link rel="stylesheet" type="text/css" media="all"	th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}" />
+
+</head>
+
+<!-- page-sidebar-closed to start page with collapsed menu -->
+<body class="page-header-fixed  page-content-white page-sidebar-closed">
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+
+		<!-- BEGIN HEADER INCLUDE -->
+		<div th:insert="~{fragments/header::#headerFragment}"
+			class="page-header navbar navbar-fixed-top"></div>
+		<!-- END HEADER -->
+
+		<!-- BEGIN HEADER AND CONTENT DIVIDER -->
+		<div class="clearfix"></div>
+
+		<!-- BEGIN SIDEBAR -->
+		<div th:insert="~{fragments/menu::#menuFragment}"
+			class="page-sidebar-wrapper"></div>
+		<!-- END SIDEBAR -->
+
+		<!-- BEGIN CONTENT -->
+		<div class="page-content-wrapper">
+			
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+				<div id="searchFilter"  class="row" style="margin-top:16px">
+					<form id="form_mailbox" class="" role="form" method="get">
+						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+						<div class="col-md-2 col-sm-4 col-xs-12">
+							<div class="input-icon">
+								<i class="icon-search font-grey-mint"></i>
+								<input id="identification" th:placeholder="#{gen.identification}" name="identification" class="form-control" type="text" maxlength="50" value=""/>
+							</div>
+						</div>
+						<div class="col-md-4 col-sm-4 col-xs-12">
+							<div class="input-icon">
+								<i class="icon-search font-grey-mint"></i>
+								<input id="description" th:placeholder="#{gen.description}" name="description" class="form-control" type="text" maxlength="100" value=""/>
+							</div>
+						</div>
+						<div class="col-md-6 col-sm-4  col-xs-12">
+							<div class="pull-right">
+								<button type="button" id="reset_mailbox" name="reset_mailbox" value="Reset" class="btn btn-outline-search"  th:text="#{gen.resetBtn}">Reset</button>
+								<button type="button" id="search_mailbox" name="search_mailbox" class="btn btn-primary btn-primary-search" th:text="#{gen.search}">Search</button>
+							</div>
+						</div>
+					</form>
+					<form id="delete_mailbox_form" class="delete-mailbox hide" method="post">
+						<input type="hidden" name="_method" value="DELETE"/>
+						<input id="delete-mailboxId" type="hidden" name="mailboxId"/>
+						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+					</form>
+				</div>
+				<!-- BEGIN PAGE HEADER-->
+
+				<!-- BEGIN PAGE BAR AND BREADCRUM -->
+				<div class="page-bar margin-bottom-20">
+					<ul class="page-breadcrumb">
+						<!--<li><a th:href="@{/}">Home</a><i class="fa fa-angle-right"></i></li>-->
+						<li><a th:href="@{/mailbox/list}"> 
+							<span th:text="#{mailbox.breadcrumb}">mailbox</span>
+						</a></li>
+					</ul>
+				</div>
+				<!-- END PAGE BAR -->
+
+				<!-- BEGIN PAGE TITLE-->
+				<h1 class="page-title hide ">
+					<span th:text="#{mailbox.list}">Mailboxes</span>
+				</h1>
+				<!-- END PAGE TITLE-->
+
+				<!-- MAIN ROW -->
+				<div class="row">
+					<div class="portlet light ">
+						<div class="portlet-title">
+							<div class="caption">
+								 <span class="caption-subject" th:text="#{mailbox.list}"> Mailboxes</span>
+							</div>
+							<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon" style="padding: 8px;margin-top: 14px;display: inline-block;margin-left: 12px;"><i class="icon-search"></i></a>
+                               <div id="search-on-title" class="hide input-icon search-icon" style="     margin-left: 10px;">
+                                   <a class ="input-icon" onclick="$('.search-icon').toggleClass('hide')"><i class="icon-search"></i></a>
+                               </div>	
+							<div class="tools hide">
+								<a href="" class="collapse" data-original-title="" title="">
+								</a> <a href="" class="fullscreen" data-original-title="" title="">
+								</a>
+							</div>	
+							<div class="pull-right btn-title-group">
+								<span class="btn color-blue" data-container="body" data-placement="bottom" onclick="$('#mailboxfilter').toggleClass('hide');turnFirstOptionToGrey();" style="margin-top:10px;padding:0" ><i class="icon-filter"></i></span>
+								<span id="mailboxfilter" class="hide" style="display:inline-block" > </span>
+								<span class="separator"></span>					
+								<div class="pull-right btn-group " id="divcreate" style="margin-left:30px;" >											
+									<button type="button" class="btn btn-primary button-plus-create"	onclick="location.href='../mailbox/create'"><a><i class="icon-new" style="color:white;"></i></a></button>																	
+								</div>
+							</div>			
+						</div>
+						<div class="portlet-body" style="display: block; height: auto;">
+							<div class="row main" style="margin-top: 0px;">
+								<!-- MAILBOX LIST -->
+								<div class="col-md-12">
+									<div id="contenedor-tabla-outside" class="contiene hidden">
+										<div>
+											<table id="mailboxTable" class="table table-hover table-striped" dt:table="true"  	dt:paginationtype="full">
+												<thead>													
+													<tr class="cabecera-tabla">
+														<th class="titulo-columnas text-left"><span th:text="#{gen.id}">id</span></th>
+														<th dt:filterable="true" dt:filterCssClass="input-small" dt:selector="mailboxFilter" class="titulo-columnas text-left"> <span th:text="#{gen.identification}">Identification</span></th>
+														<th class="titulo-columnas text-left"><span th:text="#{gen.owner}">Owner</span></th>
+														<th class="titulo-columnas text-left"><span th:text="#{gen.description}">Description</span></th>
+														<th class="titulo-columnas text-left" th:text="#{gen.public}">Public</th>
+														<th class="titulo-columnas text-left"><span	th:text="#{gen.created}">Created At</span></th>
+														<th class="titulo-columnas text-left"> <span th:text="#{gen.updated}">Updated At</span></th>
+														<th class="titulo-columnas text-center" style="width:85px;" dt:sortable="false" > <span th:text="#{gen.options}">Options</span></th>
+													</tr>
+												</thead>
+											</table>
+											<!-- TABLE TOOLBAR -->
+											<div id="dataTable-vis-toggle"
+												class="btn-group margin-right-10 hide">
+												<!-- COLUMNS TOGGLE -->
+												 <a  class="dropdown-togglebtn btn-primary button-dropdown-table-columns"  data-toggle="dropdown" aria-expanded="false"  > <i class="icon-show-columns" ></i></a>
+												<div id="column_toggler" data-container="body"
+													class="dropdown-menu hold-on-click pull-right">
+													<span class="checkbox-column">
+														<input class="toggle-vis" type="checkbox" data-column="0"/>
+														<label 	th:text="#{gen.id}"> Id</label>
+													</span>
+													<span class="checkbox-column">
+														<input class="toggle-vis" type="checkbox" data-column="1" checked/>
+														<label 	th:text="#{gen.identification}"> Identification</label>
+													</span>
+													<span class="checkbox-column">
+														<input class="toggle-vis" type="checkbox" data-column="2" checked/>
+														<label 	th:text="#{gen.owner}"> owner</label>
+													</span>
+													<span class="checkbox-column">
+														<input class="toggle-vis" type="checkbox" data-column="3" checked/>
+														<label 	th:text="#{gen.description}"> Description</label>
+													</span>
+													<span class="checkbox-column">
+														<input class="toggle-vis" type="checkbox" data-column="4" checked/>
+														<label 	th:text="#{gen.public}"> Public</label>
+													</span>
+													
+													<span class="checkbox-column">
+														<input class="toggle-vis" type="checkbox" data-column="5" checked/>
+														<label 	th:text="#{device.dateCreated}"> Created At</label>
+													</span>
+													<span class="checkbox-column">
+														<input class="toggle-vis" type="checkbox" data-column="6" checked/>
+														<label 	th:text="#{device.dateUpdated}"> Updated At</label>
+													</span>															 
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- END PORTLET BASIC LIGHT -->
+				</div>
+				<!-- END MAIN ROW -->
+			</div>
+			<!-- END CONTENT BODY -->
+		</div>
+		<!-- END CONTENT page-content-wrapper -->
+	</div>
+	<!-- END MAIN PAGE WRAPPER -->
+
+	<!-- FOOTER-INCLUDE -->
+	<footer th:insert="~{fragments/footer::#footerFragment}"
+		class="page-footer"> </footer>
+
+	<!-- CORE CONTROLLERS -->
+	<script th:src="@{/static/js/app.js}" ></script>
+	<script th:src="@{/static/js/layout.js}" ></script>
+
+	<!-- PLUGINS -->
+	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}" ></script>
+	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}" ></script>
+	<script th:src="@{/static/vendor/datatable/features/filtering/jquery.dataTables.yadcf.js}" ></script>
+	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}" ></script>
+	<script th:src="@{/static/vendor/moment/v2.18.1/moment.min.js}"></script>
+
+	<script th:inline="javascript">	
+	
+	// TEMPLATE SEARCH FORM
+	var identification = [[${param.identification}]] || '';	
+	var description = [[${param.description}]] || '';
+	var viewConfUrl = [[@{|/mailbox/show/|}]];
+	var editConfUrl = [[@{|/mailbox/update/|}]];
+	var deleteTitle = [[#{gen.deleteBtn}]];
+	var private = [[#{gen.private}]];
+	var public = [[#{gen.public}]];
+	var view = [[#{gen.view}]];
+	var edit = [[#{gen.edit}]];
+	var deleteConfUrl = [[@{|/mailbox/|}]];
+	
+	//GET SEARCH DATA
+	identification ? $('#identification').val(identification) : identification = '';
+	description ? $('#description').val(description) : description = '';
+	
+
+	console.log('SEARCHING ... [ Identification: ' + identification +  ' description: ' +  description + ']');
+	// OPEN SEARCH FORM IF SEARCH DATA EXISTS.
+	if ((  identification!= '')  || (description != '') ) { $('#search-toggle').trigger('click'); }
+	
+	// DATATABLES LANGUAJE FROM PROPERTIES.
+	datatable_lang = [[#{datatables_lang}]];	
+	var languageJson = JSON.parse(datatable_lang);
+	if ( languageJson ){ $.extend( true, $.fn.dataTable.defaults, { language: languageJson }); }
+
+	</script>
+
+	<script type="text/javascript" th:inline="javascript"> 
+	var optionName = 'MAILBOX';
+	
+	//<![CDATA[
+	function navigateUrl(url){  window.location.href = url;	}
+	
+	var deleteMailboxConfirmation = function(id) {
+
+		// i18 labels
+		var Close = headerReg.btnCancelar;
+		var Remove = headerReg.btnEliminar;
+		var Content = headerReg.deviceConfirm;
+		var Title = headerReg.deviceDelete;
+
+		var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+		
+		// jquery-confirm DIALOG SYSTEM.
+		$.confirm({
+			title : Title,
+			theme : 'light',
+			columnClass : 'medium',
+			content : Content,
+			draggable : true,
+			dragWindowGap : 100,
+			backgroundDismiss : true,
+			buttons : {
+				close : {
+					text : Close,
+					btnClass : 'btn btn-outline blue dialog',
+					action : function() {
+					} // GENERIC CLOSE.
+				},
+				remove : {
+					text : Remove,
+					btnClass : 'btn btn-primary',
+					action : function() {
+						console.log(id);
+						$.ajax({
+							url : '/controlpanel/mailbox/' + id,
+							headers: {
+								[csrf_header]: csrf_value
+						    },
+							type : 'DELETE',
+							success : function(result) {
+								console.log(result.responseText);
+								navigateUrl('/controlpanel/mailbox/list');
+							},
+						    error: function(result){
+						    	console.log(result.responseText);
+						    	$.alert({
+									title : 'Error',
+									theme : 'light',
+									content : result.responseText
+								});
+						    }
+						});
+					}
+				}
+				
+			}
+		});
+	}
+	
+	
+	var showConfirmDeleteDialog = function(id){	
+
+		//i18 labels
+		var Close = headerReg.btnCancelar;
+		var Remove = headerReg.btnEliminar;
+		var Content = [[#{device.delete.confirm}]];
+		var Title = headerReg.deviceDelete;
+
+		// jquery-confirm DIALOG SYSTEM.
+		$.confirm({
+			title: Title,
+			theme: 'light',
+			columnClass: 'medium',
+			content: Content,
+			draggable: true,
+			dragWindowGap: 100,
+			backgroundDismiss: true,
+			buttons: {
+				close: {
+					text: Close,
+					btnClass: 'btn btn-outline blue dialog',
+					action: function (){} //GENERIC CLOSE.		
+				},
+				remove: {
+					text: Remove,
+					btnClass: 'btn btn-primary',
+					action: function(){ 
+						console.log(id);
+						var csrf_value = $("meta[name='_csrf']").attr("content");
+						var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+						$.ajax({
+						    url: '/controlpanel/mailbox/'+id,
+						    headers: {
+								[csrf_header]: csrf_value
+						    },
+						    type: 'DELETE',						  
+						    success: function(result) {
+						    	
+						    	console.log(result);
+						    	navigateUrl(result);
+						    }
+						});
+					}											
+				}
+			}
+		});
+	}	
+	
+	function turnFirstOptionToGrey(){
+		$(".yadcf-filter").css('color','grey');
+		$(".yadcf-filter option").css('color','black');
+	}
+	
+	// MAIN WHEN READY
+	$( document ).ready(function() {
+		var csrf = {};
+		csrf[headerJson.csrfHeaderName] = headerJson.csrfToken;
+	
+		//SHOW/HIDE DATATABLE COLUMNS HANDLER
+		$('input.toggle-vis').on( 'change', function (e) {
+			e.preventDefault(); 
+			// Get the column API object
+			var column = $('#mailboxTable').DataTable().column( $(this).attr('data-column') ); 
+			// Toggle the visibility
+			column.visible( ! column.visible() );
+			// Toggle visibility on filtering row
+			if ($('#filtering')){
+				$('#filtering th').eq($(this).attr('data-column')).toggle();
+			}
+			// toggle Text
+			$(this).toggleClass('text-muted line-through');			
+		});	
+		
+					
+		// SEARCH FORM RESET
+		$('#reset_mailbox').on('click',function(){
+			$('#form_mailbox')[0].reset();
+			$('#form_mailbox')[0].submit();
+		});
+		
+		// SEARCH FORM
+		$('#search_mailbox').on('click',function(){ 
+			 var filters = {
+				        identificationFilter: $('#identification').val(),
+						descriptionFilter: $('#description').val(),	
+				        start: $('#mailboxTable').DataTable().page.info().start,
+				        length:  $('#mailboxTable').DataTable().page.info().length,
+				        draw: $('#mailboxTable').DataTable().ajax.params().draw + 1  ,
+				        orderColumnIndex: $('#mailboxTable').DataTable().ajax.params().order[0].column,
+				        orderDir: $('#mailboxTable').DataTable().ajax.params().order[0].dir
+				    };
+		    
+				    $.ajax({
+				        url: "/controlpanel/mailbox/listmailboxpageable",
+				        type: "POST",
+				        data: filters,
+				         headers: csrf,
+				        success: function(response) {
+				       		$('#mailboxTable').DataTable().clear().rows.add(response.aaData).draw();
+				        },
+				        error: function(xhr, status, error) {
+				            // Manejar errores
+				            console.error(error);
+				        }
+				    });
+		});
+		
+		
+		oTable = $('#mailboxTable').DataTable({
+		       
+			"bAutoWidth": false,
+			"processing": true,
+		    "serverSide": true,
+		    "lengthChange": false,
+		    
+		    "ajax": {
+	              "url": "/controlpanel/mailbox/listmailboxpageable",
+	              "type": "POST",
+	              headers: csrf,
+	              "data": function ( d ) {
+			            d.identificationFilter = $('#identification').val();
+			            d.descriptionFilter = $('#description').val();			       		           
+			        }
+			    },
+				          
+	          "columns": [
+	                { "data": "id" , "name": "id"},
+                    { "data": "identification", "name": "identification" },
+                    { "data": "user", "name": "user" },
+                    { "data": "description", "name": "description" },
+                    { "data": "public", "name": "isPublic" },
+                    { "data": "createdAt", "name": "createdAt" },
+                    { "data": "updatedAt", "name": "updatedAt" }               
+                ],
+		    
+		     columnDefs:[
+               				// <!-- ID, IDENTIFICATION--> 
+			                {targets:[0,1], render:function(data, type, row){
+
+							return '<div class="text-left no-wrap" ><td >'+data+'</td></div>'
+
+					        }},
+					       	//<!-- USER -->
+					       	{targets:2, render:function(data, type, row){
+								   console.log(data);
+							return '<div class="text-left" ><td >'+data+'</td></div>'
+		
+					        }},
+					        //<!-- DESCRIPTION -->
+					        {targets:3, render:function(data, type, row){
+								return '<div class="text-left text-truncate-xxs" ><td >'+data+'</td></div>'
+								
+					        }},
+					        //<!-- PUBLIC -->
+					        {targets:4, render:function(data, type, row){
+								if (data == true){
+            						return '<i class="text-left" ><span text="1" style="display:none" ></span><i class="badge badge-empty-success"> </i><span style="color: #2E6B33;"></span><td >'+"  "+public +'</td>';
+          						}else{ 
+									return '<i class="text-left" ><span text="0" style="display:none" ></span><i class="badge badge-empty-error"> </i><span style="color:  #A73535;">'+"  "+private +'</span>';
+								}
+					        }},
+					          //<!-- CREATED UPDATED -->
+					         {targets:[5,6], render:function(data, type, row){
+								 if(data != null){
+									 return '<div class="text-left"><td>'+moment(data).format('DD/MM/YYYY')+'</td></div>'
+								 }else {
+									 return '<div class="text-left"><td > --- </td></div>'
+								 }
+					        }},
+   							//<!-- OPTIONS -->
+					        {targets:7, render:function(data, type, row){
+
+								
+								var mailboxTable= "";								
+								mailboxTable = mailboxTable + '<div class="grupo-iconos text-center" style="white-space: nowrap"> ';
+									
+								//<!-- VIEW -->							
+								mailboxTable = mailboxTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+view+'" onclick="javascript:navigateUrl(\'' +viewConfUrl + row.id+ '\');" ><i class="la la-eye font-hg"></i></a>';					
+
+								// <!-- EDIT -->								
+								mailboxTable = mailboxTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+edit+'" onclick="javascript:navigateUrl(\'' +editConfUrl + row.id+ '\');" ><i class="icon-edit"></i></a> ';					
+
+								// <!-- DELETE -->								
+								mailboxTable = mailboxTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+deleteTitle+'" onclick="deleteMailbox(\'' + row.id+ '\');" ><i class="icon-delete"></i></a> ';														
+								
+							return mailboxTable;	
+							}}]		
+						}); 
+		
+		
+		
+		
+		
+		
+		// TOGGLE SELECTION DATATABLES
+		$('#BtnToggleSel').on('click', function(){
+			var defaultSelection = $('.dataTable').DataTable().rows().nodes();			
+			
+			$.each(defaultSelection,function(gIdx,gObj){
+				$(gObj).hasClass('success') ? $(gObj).removeClass('success') : $(gObj).addClass('success');
+			});
+			
+			var dtElements = '';
+			var btnObj = $('#BtnRemoveSel');
+								
+
+			// get elements Ids, marked with internalId on success rows
+			$('.dataTable tr.success td.internalId').each(function(i, internalIdObj){						
+				dtElements += $(internalIdObj).text() + ',';
+			});
+			
+			if (dtElements) {
+				btnObj.removeClass('disabled red-sunglo').addClass('purple-plum');
+				btnObj.attr('data-elements',dtElements);
+				console.log('SelectedElements: ' + btnObj.attr('data-elements'));
+			}
+			else {
+				dtElements = '';
+				btnObj.attr('data-elements',dtElements); console.log('SelectedElements: ' + btnObj.attr('data-elements')); 
+				btnObj.removeClass('purple-plum').addClass('disabled red-sunglo');					
+			}			
+		});
+		
+		// SHOW/HIDE DATATABLES COLUMN INIT 		
+		//$.each([ 0 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
+		$('.dataTables_filter').append($('#dataTable-vis-toggle'));		
+		//TABLE STYLES
+		$('#divcreate').prepend($('#dataTable-vis-toggle'));
+		$('#dataTable-vis-toggle').removeClass('hide');
+		
+		$('.dataTables_info').addClass('col-md-6 col-sm-6');
+		$('.dataTables_length').addClass('col-md-6 col-sm-6');
+		$('#mailboxTable_wrapper > div:nth-child(3)').addClass('table-scrollable table-scrollable-borderless');
+		$('#mailboxTable_wrapper > div:nth-child(3) > div.col-md-5.col-sm-5').append($('.dataTables_length'));
+		$('#mailboxTable_wrapper > div:nth-child(1)').hide();
+		$('#search-on-title').append($('.dataTables_filter > label > input'));
+		$('#search-on-title > input').removeClass('input-xsmall')
+		$('.dataTables_paginate').attr('style', 'float:right !important');
+		$("#form_mailbox > div:nth-child(2) > div > div > button > span.filter-option.pull-left").attr('style', 'padding-left: 30px;');
+		
+		// RESET ALL FILTERS BTN
+		$('#clearFilters').on('click', function(){			
+			yadcf.exResetAllFilters(oTable);		
+		});	
+		 
+		// HIDE COLUMNS (DeESCRIPTION, DATAMODEL AND CREATEDAT)		
+		
+
+	       var filtersResets = $('.yadcf-filter-reset-button');
+		     filtersResets.html('<i class="icon-delete"></i>');
+		     filtersResets.addClass("btn color-blue");
+		     filtersResets.on('click',function(e){
+		     	$('#mailboxfilter').toggleClass('hide');
+		     });
+
+		    turnFirstOptionToGrey();
+			$(".yadcf-filter").on("change",function(e){
+				if ($(".yadcf-filter option[value='-1']").is(":selected")){
+					turnFirstOptionToGrey();
+				} else {
+					$(".yadcf-filter").css('color','black');
+				}
+			});
+		 $("#contenedor-tabla-outside").removeClass("hidden");
+		 $('#column_toggler').find("input[type='checkbox']").prop('checked', true);
+  		 $.each([ 0 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
+
+	});
+	
+	// DELETE MAILBOX
+	function deleteMailbox (mailboxId){
+		console.log('deleteMailboxConfirmation() -> formId: '+ mailboxId);
+
+		console.log('deleteMailboxConfirmation() -> formAction: ' + $('.delete-mailbox').attr('action') + ' ID: ' + $('#delete-mailboxId').attr('mailboxId'));
+
+		// call ontology Confirm at header.
+		HeaderController.showConfirmDialogMailboxList('delete_mailbox_form', mailboxId);
+	}
+	
+	//]]>
+	</script>
+
+</body>
+</html>

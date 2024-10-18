@@ -79,4 +79,10 @@ public interface SQLGeneratorOps {
 	PreparedStatement getStandardUpsert(UpsertStatement upsertStatement, VirtualDatasourceType virtualDatasourceType,
 			Map<String, Integer> tableColumnTypes, boolean withParams);
 
+	PreparedStatement getPostgreSQLInsert(InsertStatement insertStatement, VirtualDatasourceType virtualDatasourceType,
+			Map<String, Integer> tableColumnTypes, boolean withParams);
+
+	PreparedStatement getPostgreSQLUpdate(UpdateStatement updateStatement, VirtualDatasourceType virtualDatasourceType,
+			Map<String, Integer> tableColumnTypes, boolean withParams);
+
 }

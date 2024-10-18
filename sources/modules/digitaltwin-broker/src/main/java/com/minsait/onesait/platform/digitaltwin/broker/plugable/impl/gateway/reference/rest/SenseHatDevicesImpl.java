@@ -27,10 +27,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
-import com.minsait.onesait.platform.config.model.DigitalTwinType;
-import com.minsait.onesait.platform.config.repository.DigitalTwinDeviceRepository;
-import com.minsait.onesait.platform.config.repository.DigitalTwinTypeRepository;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
+import com.minsait.onesait.platform.config.model.DigitalTwinTemplate;
+import com.minsait.onesait.platform.config.repository.DigitalTwinRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinTemplateRepository;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -40,18 +40,18 @@ import lombok.extern.slf4j.Slf4j;
 public class SenseHatDevicesImpl implements SenseHatDevices {
 
 	@Autowired
-	private DigitalTwinDeviceRepository deviceRepo;
+	private DigitalTwinRepository deviceRepo;
 
 	@Autowired
-	private DigitalTwinTypeRepository typeRepo;
+	private DigitalTwinTemplateRepository typeRepo;
 
 	@Override
 	public ResponseEntity<?> getSensehatDevices() {
 		try {
-			DigitalTwinType type = typeRepo.findByIdentification("sensehat");
-			List<DigitalTwinDevice> devices = deviceRepo.findByTypeId(type);
+			DigitalTwinTemplate type = typeRepo.findByIdentification("sensehat");
+			List<DigitalTwin> devices = deviceRepo.findByTemplateId(type);
 			JSONArray array = new JSONArray();
-			for (DigitalTwinDevice device : devices) {
+			for (DigitalTwin device : devices) {
 				JSONObject obj = new JSONObject();
 				obj.put("identification", device.getIdentification());
 				obj.put("digitalKey", device.getDigitalKey());

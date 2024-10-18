@@ -285,7 +285,7 @@ public class JSONResultsetExtractor implements ResultSetExtractor<List<String>> 
 
 		} else if (rowType == java.sql.Types.NUMERIC || rowType == java.sql.Types.BIGINT) {
 
-			final Double dValue = rs.getDouble(rowIndex);
+			final Double dValue = rs.getObject(columnName) != null ? rs.getDouble(columnName) : null;
 			if (dValue != null) {
 				if ((dValue == Math.floor(dValue)) && !Double.isInfinite(dValue) && Integer.MAX_VALUE >= dValue
 						&& Integer.MIN_VALUE <= dValue) {
@@ -294,14 +294,18 @@ public class JSONResultsetExtractor implements ResultSetExtractor<List<String>> 
 				} else {
 					getRecurrence(table, columnName, obj, dValue.doubleValue(), false);
 				}
+			} else {
+				getRecurrence(table, columnName, obj, dValue, false);				
 			}
 		} else if (rowType == java.sql.Types.INTEGER || rowType == java.sql.Types.SMALLINT) {
 			final Integer value = rs.getObject(rowIndex) != null ? rs.getInt(rowIndex) : null;
 			getRecurrence(table, columnName, obj, value, false);
 		} else if (rowType == java.sql.Types.DOUBLE) {
-			getRecurrence(table, columnName, obj, rs.getDouble(rowIndex), false);
+			final Double value = rs.getObject(rowIndex) != null ? rs.getDouble(rowIndex) : null;
+			getRecurrence(table, columnName, obj, value, false);
 		} else if (rowType == java.sql.Types.FLOAT) {
-			getRecurrence(table, columnName, obj, rs.getFloat(rowIndex), false);
+			final Float value = rs.getObject(rowIndex) != null ? rs.getFloat(rowIndex) : null;
+			getRecurrence(table, columnName, obj, value, false);
 		} else if (rowType == java.sql.Types.DATE) {
 			final Date value = rs.getDate(rowIndex);
 			getRecurrence(table, columnName, obj, value, false);

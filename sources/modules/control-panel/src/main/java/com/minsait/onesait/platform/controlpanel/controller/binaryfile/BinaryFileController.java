@@ -281,10 +281,9 @@ public class BinaryFileController {
 	@PostMapping(value = "/paginated/list-files-gridfs")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_USER')")
 	@Transactional
-	public @ResponseBody BinaryFileGridfsPaginationDTO listFilesGridfsPageable(HttpServletRequest request,
-			Model model) {
+	public @ResponseBody BinaryFileGridfsPaginationDTO listFilesGridfsPageable(HttpServletRequest request, Model model) {
 
-		final Integer page = Integer.valueOf(request.getParameter("start"));
+		final Integer start = Integer.valueOf(request.getParameter("start"));
 		final Integer limit = Integer.valueOf(request.getParameter("length"));
 		final Integer draw = Integer.valueOf(request.getParameter("draw"));
 		String filter = request.getParameter("search[value]");
@@ -306,35 +305,35 @@ public class BinaryFileController {
 		}
 		if (filter == null || filter.equals("")) {
 			filter = "%%";
-		} else if (filter != "") {
+		} else {
 			filter = "%" + filter + "%";
 		}
 
 		if (fileName == null || fileName.equals("")) {
 			fileName = "%%";
-		} else if (fileName != "") {
+		} else {
 			fileName = "%" + fileName + "%";
 		}
 
 		if (fileId == null || fileId.equals("")) {
 			fileId = "%%";
-		} else if (fileId != "") {
+		} else {
 			fileId = "%" + fileId + "%";
 		}
 
 		if (fileExt == null || fileExt.equals("")) {
 			fileExt = "%%";
-		} else if (fileExt != "") {
+		} else {
 			fileExt = "%" + fileExt + "%";
 		}
 		if (metaData == null || metaData.equals("")) {
 			metaData = "%%";
-		} else if (metaData != "") {
+		} else {
 			metaData = "%" + metaData + "%";
 		}
 		if (owner == null || owner.equals("")) {
 			owner = "%%";
-		} else if (owner != "") {
+		} else {
 			owner = "%" + owner + "%";
 		}
 
@@ -342,16 +341,13 @@ public class BinaryFileController {
 		List<BinaryFile> listGridfs = null;
 		Integer countGridfsList = 0;
 
-		if (fileName == "%%" && fileId == "%%" && fileExt == "%%" && metaData == "%%" && owner == "%%") {
+		if (fileName.equals("%%") && fileId.equals("%%") && fileExt.equals("%%") && metaData.equals("%%") && owner.equals("%%")) {
 			log.debug("No params for filtering, loading all files");
 
 			countGridfsList = binaryFileService.countFilesPageable(userlogged, showAuditFiles, filter);
 
-			listGridfs = binaryFileService
-					.getAllFilesPageable(userlogged, showAuditFiles, filter, columName, order, page, limit).stream()
-					.filter(bf -> (bf.getRepository() != RepositoryType.MINIO_S3
-							&& bf.getRepository() != RepositoryType.GCP))
-					.collect(Collectors.toList());
+			listGridfs = new ArrayList<>(binaryFileService
+                    .getAllFilesPageable(userlogged, showAuditFiles, filter, columName, order, start / limit, limit));
 
 			final Map<String, String> accessMap = new HashMap<>();
 			final List<BinaryFile> filteredList = listGridfs.stream()
@@ -368,7 +364,7 @@ public class BinaryFileController {
 
 			listGridfs = binaryFileService
 					.getAllFilesFilteredPageable(userlogged, fileName, fileId, fileExt, metaData, owner, true, filter,
-							columName, order, page, limit)
+							columName, order, start / limit, limit)
 					.stream().filter(bf -> (bf.getRepository() != RepositoryType.MINIO_S3
 							&& bf.getRepository() != RepositoryType.GCP))
 					.collect(Collectors.toList());
@@ -381,7 +377,6 @@ public class BinaryFileController {
 					accessMap.put(bf.getId(), bfa.getAccessType().name());
 				}
 			}));
-
 		}
 
 		final Object projectId = httpSession.getAttribute(APP_ID);
@@ -395,11 +390,14 @@ public class BinaryFileController {
 
 		final BinaryFileGridfsPaginationDTO listGridfsTable = new BinaryFileGridfsPaginationDTO();
 		listGridfsTable.setITotalRecords(countGridfsList);
-		listGridfsTable.setITotalDisplayRecords(countGridfsList);
+		listGridfsTable.setITotalDisplayRecords(countGridfsList);//19
 		listGridfsTable.setDraw(draw);
-		listGridfsTable.setAaData(listGridfs);
+		listGridfsTable.setAaData(listGridfs);//3
 		return listGridfsTable;
 	}
+
+
+
 
 	@PostMapping("gridfs")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
@@ -425,16 +423,18 @@ public class BinaryFileController {
 				throw new BinarySizeException("The file size is larger than max allowed");
 			}
 
-			binaryFactory.getInstance(RepositoryType.MONGO_GRIDFS).addBinary(file, metadata, repository, null);
+			String id = binaryFactory.getInstance(RepositoryType.MONGO_GRIDFS).addBinary(file, metadata, repository, null);
 
 			if (appID != null) {
 				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.BINARYFILE.toString());
 				httpSession.setAttribute("resourceIdentificationAdded", file.getOriginalFilename());
+				httpSession.setAttribute("resourceIdAdded", id);
 				return REDIRECT_PROJECT_SHOW + appID;
 			}
 			if (appWizardID != null) {
 				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.BINARYFILE.toString());
 				httpSession.setAttribute("resourceIdentificationAdded", file.getOriginalFilename());
+				httpSession.setAttribute("resourceIdAdded", id);
 				return REDIRECT_PROJECT_WIZARD;
 			}
 
@@ -778,6 +778,7 @@ public class BinaryFileController {
 	public ResponseEntity<Resource> getBinaryMinio(@PathVariable("id") String fileId,
 			@RequestParam(value = "disposition", required = false) String disposition) {
 		try {
+			log.info("Receive request to download file from MinIO");
 			final String requesterUser = webUtils.getUserId();
 			final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
 			String objectStoreAuthToken = null;
@@ -787,6 +788,7 @@ public class BinaryFileController {
 				log.error("Error loing with superuser in MinIO", e);
 				throw e;
 			}
+
 
 			final String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
 					requesterUserToken, objectStoreAuthToken);
@@ -799,7 +801,7 @@ public class BinaryFileController {
 			} else {
 				filePath = this.objectStorageService.decodeTemporalId(fileId);
 			}
-
+			log.info("Send request to MinIO console API, {}, {}", userToken, filePath);
 			return this.objectStorageService.downloadFile(userToken, filePath);
 
 		} catch (final IOException e) {
@@ -944,7 +946,7 @@ public class BinaryFileController {
 			String newUserToken, BinaryFileAccess.Type accessType)
 			throws ObjectStoreCreatePolicyException, ObjectStoreBucketCreateException, ObjectStoreCreateUserException {
 
-		final String policyName = "Allow_" + accessType.name() + "_" + pathToFile.replace('/', '_').replace('.', '_');
+		final String policyName = "Allow_" + accessType.name() + "_" + pathToFile.replace('/', '_').replace('.', '_').replace(' ', '_');
 
 		// Consulta si existe la politica y si no la crea
 		if (!this.objectStorageService.existPolicy(authToken, policyName)) { // La politica no existe, se crea
@@ -1082,8 +1084,12 @@ public class BinaryFileController {
 					binaryFileService.updateUpdateTime(tempfile.get(0).getId());
 				}
 			}
-
+			
+			
+			String originalBucketName=null;
 			if (filePath.indexOf('/') > 0) {
+				originalBucketName = filePath.substring(0, filePath.indexOf('/'));
+				
 				filePath = filePath.substring(filePath.indexOf('/') + 1);// Elimina el Bucket
 				if (filePath.indexOf('/') > 0) {// Elimina el nombre del fichero
 					filePath = filePath.substring(0, filePath.lastIndexOf('/') + 1);
@@ -1091,9 +1097,14 @@ public class BinaryFileController {
 					filePath = "/";
 				}
 			}
-
-			this.objectStorageService.uploadObject(userToken,
-					this.objectStorageService.getUserBucketName(requesterUser), filePath, file);
+			
+			if(originalBucketName != null && originalBucketName.trim().length()>0) {
+				this.objectStorageService.uploadObject(userToken,
+						originalBucketName, filePath, file);
+			}else {
+				this.objectStorageService.uploadObject(userToken,
+						this.objectStorageService.getUserBucketName(requesterUser), filePath, file);
+			}
 
 			return REDIRECT_MINIO_FILES_LIST;
 
@@ -1242,10 +1253,14 @@ public class BinaryFileController {
 		if (!this.objectStorageService.existPolicy(objectStoreAuthToken, policyName)) {
 			this.objectStorageService.createPolicyToReadFile(objectStoreAuthToken, policyName, filePath);
 		}
+		
+		//Check current policies in public group
+		List<String> currentPolicies = this.objectStorageService.getPoliciesInGroup(objectStoreAuthToken, MinioObjectStorageService.ONESAIT_PLATFORM_PUBLIC_FILES_GROUP);
+		currentPolicies.add(policyName);
 
 		// Set the policy to the group of all users to share public files
 		this.objectStorageService.setPoliciesMulti(objectStoreAuthToken,
-				new ArrayList<>(Arrays.asList(new String[] { policyName })), new ArrayList<String>(), new ArrayList<>(
+				currentPolicies, new ArrayList<String>(), new ArrayList<>(
 						Arrays.asList(new String[] { MinioObjectStorageService.ONESAIT_PLATFORM_PUBLIC_FILES_GROUP })));
 	}
 
@@ -1334,16 +1349,18 @@ public class BinaryFileController {
 				throw new BinarySizeException("The file size is larger than max allowed");
 			}
 
-			binaryFactory.getInstance(RepositoryType.GCP).addBinary(file, metadata, repository, filePath);
+			String id = binaryFactory.getInstance(RepositoryType.GCP).addBinary(file, metadata, repository, filePath);
 
 			if (appID != null) {
 				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.BINARYFILE.toString());
 				httpSession.setAttribute("resourceIdentificationAdded", file.getOriginalFilename());
+				httpSession.setAttribute("resourceIdAdded", id);
 				return REDIRECT_PROJECT_SHOW + appID;
 			}
 			if (appWizardID != null) {
 				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.BINARYFILE.toString());
 				httpSession.setAttribute("resourceIdentificationAdded", file.getOriginalFilename());
+				httpSession.setAttribute("resourceIdAdded", id);
 				return REDIRECT_PROJECT_WIZARD;
 			}
 

@@ -42,11 +42,11 @@ public interface OntologyDataAccessRepository extends JpaRepository<OntologyData
 	@Query("SELECT o FROM OntologyDataAccess AS o WHERE (o.ontology=:ontology AND o.appRole =:role)")
 	public OntologyDataAccess findByOntologyAndRole(@Param("ontology") Ontology ontology, @Param("role") AppRole role);
 	
-	@Query("SELECT o FROM OntologyDataAccess AS o WHERE (o.ontology.identification=:ontology AND (o.user.userId =:user OR o.appRole.id IN (SELECT au.role.id FROM AppUser au WHERE au.user.userId =:user)))")
-	public List<OntologyDataAccess> findUserAccessByOntologyAndUser(@Param("ontology") String ontology, @Param("user") String user);
-
-	@Query("SELECT o FROM OntologyDataAccess AS o WHERE (o.user.userId =:user OR o.appRole.id IN (SELECT au.role.id FROM AppUser au WHERE au.user.userId =:user))")
+	@Query("SELECT o FROM OntologyDataAccess AS o WHERE o.user.userId =:user")
 	public List<OntologyDataAccess> findUserAccessByUser(@Param("user") String user);
+	
+	@Query("SELECT o FROM OntologyDataAccess AS o WHERE o.appRole.id IN (SELECT au.role.id FROM AppUser au WHERE au.user.userId =:user)")
+	public List<OntologyDataAccess> findUserAccessByUserRole(@Param("user") String user);
 	
 	public List<OntologyDataAccess> findAllByOntologyAndUser(String ontology, String user);
 	

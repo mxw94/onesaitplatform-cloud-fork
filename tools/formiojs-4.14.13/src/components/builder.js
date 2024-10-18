@@ -44,6 +44,7 @@ import WellForm from './well/Well.form';
 import HTMLtable from './htmltable/HTMLtable.form';
 import TablePag from './tablepag/TABLEPAG.form';
 import TablePagServer from './tablepagserver/TABLEPAGserver.form';
+import BPMButton from './bpmbutton/BPMButton.form';
 
 Components.address.editForm = AddressForm;
 Components.button.editForm = ButtonForm;
@@ -90,4 +91,5 @@ Components.well.editForm = WellForm;
 Components.htmltable.editForm = HTMLtable;
 Components.tablepag.editForm = TablePag;
 Components.tablepagserver.editForm = TablePagServer;
+Components.bpmbutton.editForm = BPMButton;
 export default Components;

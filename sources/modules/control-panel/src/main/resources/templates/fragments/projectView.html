@@ -927,7 +927,6 @@
 							cardPanel += '</div>'
 							cardPanel += '</div>'
 
-
 							var itemsArray = [
 								{name: "Api", count: 0, type: "API"},
 								{name: "Forms", count: 0, type: "FORM"},
@@ -939,6 +938,51 @@
 								{name: "Reports", count: 0, type: "REPORT"},
 								{name: "Binaryfiles", count: 0, type: "BINARYFILE"}
 							];
+
+							let apiCount = 0;
+							let dataflowCount = 0;
+							let microserviceCount = 0;
+							let formCount = 0;
+							let dashboardCount = 0;
+							let reportCount = 0;
+							let notebookCount = 0;
+							let entityCount = 0;
+							let binaryFileCount = 0;
+							
+							let resources = data.aaData[i].resources;
+							
+							for (i2 = 0; i2 < resources.length; i2++){
+								switch(resources[i2].resourceType) {
+							        case 'API':
+							            apiCount = apiCount +1;
+							            break;
+							        case 'FORM':
+							            formCount = formCount +1;
+							            break;
+							        case 'NOTEBOOK':
+							            notebookCount = notebookCount +1;
+							            break;
+							        case 'DATAFLOW':
+							            dataflowCount = dataflowCount +1;
+							            break;
+							        case 'DASHBOARD':
+							            dashboardsCount = dashboardsCount +1;
+							            break;
+							        case 'ONTOLOGY':
+							            entityCount = entityCount +1;
+							            break;
+							        case 'MICROSERVICE':
+							            microserviceCount = microserviceCount +1;
+							            break;
+							        case 'REPORT':
+							            reportCount = reportCount +1;
+							            break;
+							        case 'BINARYFILE':
+							            binaryfileCount = binaryfileCount +1;
+							            break;
+							    	}
+							}
+							
 							data.aaData[i].resources.forEach(function (resource) {
 								var resourceName = resource.resourceType.toUpperCase();
 

@@ -1908,14 +1908,14 @@ Utilities
 .margin-top-34 { margin-top: 34px !important; }
 .margin-top-40 { margin-top: 40px !important; }
 
-.no-margin-left { margin-left: 0px !important; }  
+.no-margin-right { margin-right: 0px !important; }
 .margin-right-5  { margin-right:  5px !important; }
 .margin-right-10 { margin-right: 10px !important; }
 .margin-right-20 { margin-right: 20px !important; }
 .margin-right-30 { margin-right: 30px !important; }
 .margin-right-40 { margin-right: 40px !important; }
 
-.no-margin-right { margin-right: 0px !important; }
+.no-margin-left { margin-left: 0px !important; }  
 .margin-left-5  { margin-left:  5px !important; }
 .margin-left-10 { margin-left: 10px !important; }
 .margin-left-15 { margin-left: 15px !important; }
@@ -1936,6 +1936,9 @@ Utilities
 .padding-top-5 { padding-top: 5px !important; }
 .padding-top-8 { padding-top: 8px !important; }
 .padding-top-10 { padding-top: 10px !important; }
+
+.no-padding-bottom { padding-bottom: 0px !important; }
+.padding-bottom-20 { padding-bottom: 20px !important; }
 
 .no-padding-right { padding-right: 0px !important; }
 .padding-right-5 { padding-right: 5px !important; }
@@ -13694,6 +13697,14 @@ Dashboard Stats
       margin-bottom: 0px; }
 
 /***
+Documentation
+***/
+
+.summary-container{
+	width: 100%;
+}
+
+/***
 Dashboard Stats 2
 ***/
 .dashboard-stat2 {
@@ -13705,7 +13716,6 @@ Dashboard Stats 2
   background: #fff;
   padding: 16px 0px 16px 0px;
 }
-.dashboard-stat2:hover{}
   .dashboard-stat2.bordered {
     border: 0px solid #e7ecf1; }
   .dashboard-stat2 .display {
@@ -13753,6 +13763,168 @@ Dashboard Stats 2
       .dashboard-stat2 .progress-info .status .status-number {
         float: right;
         display: inline-block; }
+        
+ /***
+Dashboard Stats 2
+***/
+.dashboard-stat-documentation {
+  -webkit-border-radius: 5px;
+  -moz-border-radius: 5px;
+  -ms-border-radius: 5px;
+  -o-border-radius: 5px;
+  border-radius: 5px;
+  background: #fff;
+  padding: 16px 16px 16px 16px;
+  border: 1px solid #e7ecf1;
+  margin: 10px 10px 10px 10px;
+  display:inline;
+  float:left;
+}
+
+.dashboard-stat-documentation.small {
+  min-width: 120px;
+  max-width: 120px;
+  min-height: 120px
+}
+
+.dashboard-stat-documentation.medium {
+  min-width: 150px;
+  max-width: 150px;
+  min-height: 140px
+}
+
+  .dashboard-stat-documentation.bordered {
+    border: 0px solid #e7ecf1; }
+  .dashboard-stat-documentation .display {
+    margin-bottom: 10px; }
+  .dashboard-stat-documentation .display:before,
+  .dashboard-stat-documentation .display:after {
+    content: " ";
+    display: table; }
+  .dashboard-stat-documentation .display:after {
+    clear: both; }
+  .dashboard-stat-documentation .display .number {
+	width:50%;
+	float:right;
+    text-align: right;
+    position:relative; }
+  .dashboard-stat-documentation .display .number h3 {
+    margin: 5px 0 2px 0;
+    padding: 0;
+    font-size: 22px;
+    font-weight: 350; }
+  .dashboard-stat-documentation .display .number h3 > small {
+    font-size: 23px; }
+  .dashboard-stat-documentation .display .icon {
+	width:50%;
+	float:left;
+	position:relative;
+	padding-top: 4px;
+	padding-bottom: 4px;}
+   .dashboard-stat-documentation .display .icon > i {
+     color: #cbd4e0;
+        font-size: 20px; }
+  .dashboard-stat-documentation .display .title {
+	  width:100%;
+	  float:right;
+      text-align: right;
+      font-size: 12px;
+	}
+  
+	.boxes .boxes-data {
+		min-height: 100px;
+		max-height: 200px;
+		margin-bottom: 15px;
+  		display:inline;
+  		float:left;
+	}
+	
+	.boxes .boxes-data.xxxlarge {
+		width: 48%;
+		margin-left: 15px;
+	}	
+	.boxes .boxes-data.xxlarge {
+		width: 40%;
+		margin-left: 15px;
+	}	
+	.boxes .boxes-data.large {
+		width: 32%;
+		margin-left: 15px;
+	}
+	.boxes .boxes-data.medium {
+		width: 24%;
+		margin-left: 15px;
+	}
+	.boxes .boxes-data.xsmall {
+		width: 16%;
+		margin-left: 10px;
+	}
+	.boxes-data-info-box {
+		min-height: 160px;
+		max-height: 160px;
+		overflow-x: auto;
+	}
+	.boxes-no-data {
+		max-height: 180px;
+		display: flex;
+		place-items: center;
+		min-height: 160px;
+		overflow-x: auto;
+		overflow-y: scroll;
+		place-content: center;
+	}
+	.boxes-table-td {
+		height: 20px
+	}
+	.boxes-table-tr {
+		height: 30px;
+		text-align: center
+	}
+	
+	.boxes .panel-heading {
+		display: flex;
+		place-content: center;
+		background-color: transparent !important;
+	}
+
+	.boxes .panel-body {
+		max-height: 100px;
+		overflow-x: auto;
+	}
+	
+	.each-main {
+		padding: 1rem;
+		border: 1px solid #ddd;
+		border-radius: 5px;
+		margin-left: 15px;
+	}
+
+	.boxes-table-api-parameters-tr {
+		height: 24px !important;
+		text-align: center
+	}
+	
+	.boxes-table-api-parameters-td {
+		height: 18px;
+		text-align: left;
+		font-size: x-small !important;
+	}
+	
+	.boxes-data-small-info-box {
+		min-height: 100px;
+		max-height: 160px;
+		overflow-x: auto;
+	}
+	
+	.panel-heading-small {
+		height: 30px !important;
+		display: flex;
+		place-content: center;
+		padding-top: 6px;
+		background-color: #0e668c !important;
+		color: rgb(255, 255, 255) !important;
+	}
+
 
 /***
 Text Stats

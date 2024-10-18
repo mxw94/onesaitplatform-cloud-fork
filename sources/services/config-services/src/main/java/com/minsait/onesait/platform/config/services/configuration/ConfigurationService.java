@@ -26,11 +26,11 @@ import com.minsait.onesait.platform.config.components.CaasConfiguration;
 import com.minsait.onesait.platform.config.components.GlobalConfiguration;
 import com.minsait.onesait.platform.config.components.GoogleAnalyticsConfiguration;
 import com.minsait.onesait.platform.config.components.JenkinsConfiguration;
+import com.minsait.onesait.platform.config.components.JsonSchemaRefsOnesaitPlatform;
 import com.minsait.onesait.platform.config.components.MailConfiguration;
 import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.components.OpenshiftConfiguration;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
-import com.minsait.onesait.platform.config.components.TwitterConfiguration;
 import com.minsait.onesait.platform.config.components.Urls;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.User;
@@ -58,8 +58,6 @@ public interface ConfigurationService {
 	Configuration getConfiguration(Configuration.Type configurationType, String suffix);
 
 	MailConfiguration getMailConfiguration(String environment);
-
-	TwitterConfiguration getTwitterConfiguration(String environment, String suffix);
 
 	GitlabConfiguration getGitlabConfiguration(String id);
 
@@ -117,5 +115,7 @@ public interface ConfigurationService {
 	Configuration createConfiguration(JSONObject configuration);
 
 	void deleteConfigurationByIdentification(String identification);
+	
+	JsonSchemaRefsOnesaitPlatform getJsonSchemaRefs(String identification);
 
 }

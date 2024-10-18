@@ -412,13 +412,22 @@ export default [
     },
   },
   {
-    type: 'textfield',
+    type: 'select',
     input: true,
+    dataSrc: 'url',
+    data: {
+      url: '../api/gadgetdatasources'
+    },
+    searchEnabled: false,
+    widget: 'choicesjs',
+    disableLimit: true,
+    template: '<span>{{ item.identification }}</span>',
+    valueProperty: 'identification',
+    label: 'Data is loaded from the Datasource',
     key: 'datasource',
     weight: 12,
-    label: 'Datasource',
-    placeholder: 'Datasource name',
-    tooltip: 'write the name of the datasource with which the selector data will be loaded.',
+    lazyLoad: false,
+    refreshOn: 'dataSrc',
     conditional: {
       json: { '===': [{ var: 'data.dataSrc' }, 'datasource'] },
     },

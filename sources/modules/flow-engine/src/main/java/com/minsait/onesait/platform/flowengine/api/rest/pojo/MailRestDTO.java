@@ -49,4 +49,10 @@ public class MailRestDTO {
 	@Getter
 	@Setter
 	private String verticalSchema;
+	@Getter
+	@Setter
+	private boolean mailboxDefault;
+	@Getter
+	@Setter
+	private String mailbox;
 }

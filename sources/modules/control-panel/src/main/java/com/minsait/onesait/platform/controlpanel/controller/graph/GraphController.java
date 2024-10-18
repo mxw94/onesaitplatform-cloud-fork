@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
 import com.minsait.onesait.platform.config.model.Dashboard;
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
 import com.minsait.onesait.platform.config.model.FlowDomain;
 import com.minsait.onesait.platform.config.model.Gadget;
 import com.minsait.onesait.platform.config.model.Microservice;
@@ -117,8 +117,8 @@ public class GraphController {
 		arrayLinks.addAll(graphUtil.constructGraphWithAPIs(
 				resources.stream().filter(r -> r instanceof Api).map(r -> (Api) r).collect(Collectors.toList()), null));
 		arrayLinks.addAll(
-				graphUtil.constructGraphWithDigitalTwins(resources.stream().filter(r -> r instanceof DigitalTwinDevice)
-						.map(r -> (DigitalTwinDevice) r).collect(Collectors.toList()), null));
+				graphUtil.constructGraphWithDigitalTwins(resources.stream().filter(r -> r instanceof DigitalTwin)
+						.map(r -> (DigitalTwin) r).collect(Collectors.toList()), null));
 		arrayLinks.addAll(graphUtil.constructGraphWithFlows(resources.stream().filter(r -> r instanceof FlowDomain)
 				.map(r -> (FlowDomain) r).collect(Collectors.toList()), null));
 

@@ -51,7 +51,7 @@ public class OntologyDataAccess extends AuditableEntityWithUUID {
 	@Setter
 	private Ontology ontology;
 
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.EAGER)
 //	@OnDelete(action = OnDeleteAction.CASCADE)
 	@CascadeOnDelete
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID")

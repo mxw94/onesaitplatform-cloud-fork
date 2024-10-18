@@ -89,7 +89,7 @@
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'FLOWDOMAIN'"   
 									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
 									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
-									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/flowDomain/show/${resource.id}/|} + '\');'">
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/flows/show/${resource.id}/|} + '\');'">
 									<i class="la la-link font-hg"></i>
 								</span>
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'REPORT'"   
@@ -110,10 +110,28 @@
 									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/dataflow/app/collector/pipeline/${resource.id}/|} + '\');'">
 									<i class="la la-link font-hg"></i>
 								</span>
-								<span th:if="${#strings.toUpperCase(resource.type)} == 'DIGITALTWINDEVICE'"   
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'DIGITALTWIN'"   
 									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
 									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
-									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/digitaltwindevices/show/${resource.id}/|} + '\');'">
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/digitaltwins/show/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'DIGITALTWINTEMPLATE'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/digitaltwintemplates/show/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'MAILBOX'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/mailbox/show/${resource.id}/|} + '\');'">
+									<i class="la la-link font-hg"></i>
+								</span>
+								<span th:if="${#strings.toUpperCase(resource.type)} == 'VIRTUALBUCKET'"   
+									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/virtualbuckets/show/${resource.id}/|} + '\');'">
 									<i class="la la-link font-hg"></i>
 								</span>
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'CONFIGURATION'"   
@@ -125,8 +143,7 @@
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'BINARYFILE'"   
 									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
 									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
-									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/files/list/|} + '\');'">
-									<i class="la la-link font-hg"></i>
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/files/gridfs/${resource.id}/|} + '\');'">									<i class="la la-link font-hg"></i>
 								</span>
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'ONTOLOGYVIRTUALDATASOURCE'"   
 									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
@@ -135,10 +152,10 @@
 									<i class="la la-link font-hg"></i>
 								</span>
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'FORM'"   
-									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
-									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
-									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/forms/show/${resource.id}/|} + '\');'">
-									<i class="la la-link font-hg"></i>
+								      class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
+								      data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
+								      th:attr="onclick='getFormInfo(' + '\'' + ${resource.id} + '\', \'update\');'">
+								    <i class="la la-link font-hg"></i>
 								</span>
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'MICROSERVICE'"   
 									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
@@ -149,7 +166,7 @@
 								<span th:if="${#strings.toUpperCase(resource.type)} == 'BPMDIAGRAM'"   
 									  class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips" 
 									  data-container="body" data-placement="bottom" th:title="#{tag.url}" data-original-title="#{tag.url}" 
-									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/bpm/view/${resource.id}/|} + '\');'">
+									  th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/bpm/bpm-diagram/update/${resource.id}/|} + '\');'">
 									<i class="la la-link font-hg"></i>
 								</span>
 								<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"  type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" th:title="#{tag.resource.delete.button}" style="background-color:transparent;" th:attr="onclick='javascript:TagCreateController.removeResourceTag(\''+|${resource.id}|+'\', \''+|${tag.id}|+'\')'"><i class="icon-delete"></i></button>
@@ -169,5 +186,27 @@
 		
 	});
 			
+	</script>
+		<script th:inline="javascript">
+	    function getFormInfo(id, mode) {
+	        const resources = [[${objResources}]];
+	
+	        const csrf_value = $("meta[name='_csrf']").attr("content");
+	        const csrf_header = $("meta[name='_csrf_header']").attr("content");
+	        $.ajax({
+	            url: '/controlpanel/api/forms/getFormById/' + id,
+	            method: 'GET',
+	            headers: {
+	                [csrf_header]: csrf_value
+	            },
+	            success: function (data) {
+	                let changedUrl = '/controlpanel/forms/' + mode + '/' + data.code;
+	                window.open(changedUrl, '_blank');
+	            },
+	            error: function (error) {
+	                console.error('Error al realizar la llamada:', error);
+	            }
+	        });
+	    }
 	</script>
 </div>

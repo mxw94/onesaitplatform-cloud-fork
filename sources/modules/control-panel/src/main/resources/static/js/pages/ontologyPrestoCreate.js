@@ -221,10 +221,12 @@ var OntologyCreateController = function() {
 	
 	// VALIDATE IDENTIFICATION
 	var validateIdName = function(){
-		if ($('#identification').val().match(/^[0-9]/)) { 
-			$('#identificationerror').removeClass('hide').addClass('help-block-error font-red'); 
+		var identificationMin = $('#identification').val().toLowerCase(); 
+		if ($('#identification').val().match(/^[0-9]/) || identificationMin.substring(0, 6) == "audit_" || identificationMin.substring(0, 4) == "log_") { 
+			$('#identificationerror').removeClass('hide'); 
 			return false; 
 		} else {
+			$('#identificationerror').addClass('hide'); 
 			return true;
 		}
 	}

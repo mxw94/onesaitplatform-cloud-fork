@@ -16,7 +16,6 @@ package com.minsait.onesait.platform.router.service.processor;
 
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -26,9 +25,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -53,7 +49,9 @@ import com.minsait.onesait.platform.libraries.nodered.auth.NoderedAuthentication
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
 import com.minsait.onesait.platform.persistence.models.ErrorResult;
-import com.minsait.onesait.platform.router.bpm.BpmNotificationManager;
+import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
+import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
+import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 import com.minsait.onesait.platform.router.service.app.model.AdviceNotificationModel;
 import com.minsait.onesait.platform.router.service.app.model.NotificationCompositeModel;
 import com.minsait.onesait.platform.router.service.app.model.NotificationModel;
@@ -71,7 +69,10 @@ import com.minsait.onesait.platform.router.service.app.service.RouterCrudService
 import com.minsait.onesait.platform.router.service.app.service.RulesEngineNotificationService;
 import com.minsait.onesait.platform.router.service.app.service.advice.AdviceServiceImpl;
 import com.minsait.onesait.platform.router.subscription.SubscriptionManager;
+import com.minsait.onesait.platform.service.BpmNotificationManager;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 
 @Service("routerFlowManagerService")
@@ -141,6 +142,9 @@ public class RouterFlowManagerService {
 
 	@Autowired
 	private UserService userService;
+
+	@Autowired
+	private IntegrationResourcesService resourcesService;
 
 	private final ObjectMapper objectMapper = new ObjectMapper();
 	private ExecutorService noderedNotificatorExecutor;
@@ -246,14 +250,15 @@ public class RouterFlowManagerService {
 				if (e.getCause() instanceof DBPersistenceException) {
 
 					final DBPersistenceException dbex = (DBPersistenceException) e.getCause();
-					if (!dbex.getErrorsResult().isEmpty())
+					if (!dbex.getErrorsResult().isEmpty()) {
 						output.setMessage(ERROR_MESSAGE_STR + dbex.getDetailedMessage() + "\", \"errors\" : "
 								+ (new Gson()).toJson(dbex.getErrorsResult()) + " }}");
-					else if (dbex.getCause() != null)
+					} else if (dbex.getCause() != null) {
 						output.setMessage(ERROR_MESSAGE_STR + dbex.getDetailedMessage() + "\", \"errors\" : ["
 								+ (new Gson()).toJson(new ErrorResult(dbex.getCause().getMessage())) + "] }}");
-					else
+					} else {
 						output.setMessage(ERROR_MESSAGE_STR + dbex.getDetailedMessage() + "\", \"errors\" : [] }}");
+					}
 
 				} else {
 					output.setMessage(e.getCause().getMessage());
@@ -335,24 +340,24 @@ public class RouterFlowManagerService {
 		final String ontologyName = model.getOntologyName();
 		String messageType = model.getOperationType().name();
 		if (model.getQueryType() != null && model.getQueryType().equals(QueryType.SQL) && model.getBody() != null) {
-			if (model.getBody().trim().toUpperCase().startsWith(OperationType.DELETE.name()))
+			if (model.getBody().trim().toUpperCase().startsWith(OperationType.DELETE.name())) {
 				messageType = OperationType.DELETE.name();
-			if (model.getBody().trim().toUpperCase().startsWith(OperationType.UPDATE.name()))
+			}
+			if (model.getBody().trim().toUpperCase().startsWith(OperationType.UPDATE.name())) {
 				messageType = OperationType.UPDATE.name();
+			}
 		}
 
 		final List<AdviceNotificationModel> listNotifications = new ArrayList<>();
 
-		final Iterator<Entry<String, AdviceNotificationService>> iterator = adviceNotificationServiceBeans.entrySet()
-				.iterator();
 		try {
-			while (iterator.hasNext()) {
-				final Entry<String, AdviceNotificationService> item = iterator.next();
+			for (Entry<String, AdviceNotificationService> item : adviceNotificationServiceBeans.entrySet()) {
 				final AdviceNotificationService service = item.getValue();
 				final List<AdviceNotificationModel> list = service.getAdviceNotificationModel(ontologyName,
 						messageType);
-				if (list != null && !list.isEmpty())
+				if (list != null && !list.isEmpty()) {
 					listNotifications.addAll(list);
+				}
 			}
 		} catch (final Exception e) {
 			log.error("Error while obtaining node red notifications {}", e.getMessage());
@@ -394,36 +399,36 @@ public class RouterFlowManagerService {
 	}
 
 	private void notifyBpmProcess(NotificationCompositeModel model) {
-		String operationType = model.getNotificationModel().getOperationModel().getOperationType().name();
-		if (operationType == OperationType.POST.name() || operationType == OperationType.INSERT.name()) {
-			final Ontology ontology = ontologyService
-					.getOntologyByIdentification(model.getNotificationModel().getOperationModel().getOntologyName());
-			List<BpmNotification> notifications = bpmNotificationService.getNotificationsByOntology(ontology);
-			if (!notifications.isEmpty()) {
-				log.info("There are {} BPM process notifications for the ontology {}", notifications.size(),
-						model.getNotificationModel().getOperationModel().getOntologyName());
-				final String vertical = MultitenancyContextHolder.getVerticalSchema();
-				final String tenant = MultitenancyContextHolder.getTenantName();
-				for (final BpmNotification bpmNotification : notifications) {
-					subscriptionNotificatorExecutor.execute(() -> {
-						try {
-							MultitenancyContextHolder.setTenantName(tenant);
-							MultitenancyContextHolder.setVerticalSchema(vertical);
-							log.debug("notifyBPM Processes: Begin");
+		final String operationType = model.getNotificationModel().getOperationModel().getOperationType().name();
+		final Ontology ontology = ontologyService
+				.getOntologyByIdentification(model.getNotificationModel().getOperationModel().getOntologyName());
+		final List<BpmNotification> notifications = bpmNotificationService.getNotificationsByOntology(ontology);
+		if (!notifications.isEmpty()) {
+			log.info("There are {} BPM process notifications for the ontology {}", notifications.size(),
+					model.getNotificationModel().getOperationModel().getOntologyName());
+			final String vertical = MultitenancyContextHolder.getVerticalSchema();
+			final String tenant = MultitenancyContextHolder.getTenantName();
+			for (final BpmNotification bpmNotification : notifications) {
+				subscriptionNotificatorExecutor.execute(() -> {
+					try {
+						MultitenancyContextHolder.setTenantName(tenant);
+						MultitenancyContextHolder.setVerticalSchema(vertical);
+						log.debug("notifyBPM Processes: Begin");
+						final String bpmServer = resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.BASE);
+						bpmNotificationManager.notifyBpmWithMessage(bpmNotification.getMessageName(),
+								objectMapper.readTree(model.getNotificationModel().getOperationModel().getBody()),
+								userService.getUser(model.getNotificationModel().getOperationModel().getUser()),
+								bpmServer, operationType);
 
-							bpmNotificationManager.notifyBpm(bpmNotification,
-									objectMapper.readTree(model.getNotificationModel().getOperationModel().getBody()),
-									userService.getUser(model.getNotificationModel().getOperationModel().getUser()));
+						MultitenancyContextHolder.clear();
+						log.debug("notifyBPM Processes: END");
+					} catch (final Exception e) {
+						log.error("Error Notifing Bpm Process Message Event. {}", e);
+					}
 
-							MultitenancyContextHolder.clear();
-							log.debug("notifyBPM Processes: END");
-						} catch (final Exception e) {
-							log.error("Error Notifing Bpm Process Message Event. {}", e);
-						}
-
-					});
-				}
+				});
 			}
+
 		}
 	}
 
@@ -432,9 +437,9 @@ public class RouterFlowManagerService {
 		// check if necesary to send
 		if (Boolean.TRUE.equals(compositeModel.getDiscardAfterElapsedTimeEnabled())) {
 			// compare timestamps
-			Date now = new Date();
-			Date notifCreationTS = compositeModel.getOriginalNotificationTimestamp();
-			Integer timeElapsed = Math.toIntExact((now.getTime() - notifCreationTS.getTime()) / 1000);
+			final Date now = new Date();
+			final Date notifCreationTS = compositeModel.getOriginalNotificationTimestamp();
+			final Integer timeElapsed = Math.toIntExact((now.getTime() - notifCreationTS.getTime()) / 1000);
 			if (timeElapsed > compositeModel.getMaxRetryElapsedTime()) {
 				// discard message
 				if (log.isDebugEnabled()) {
@@ -457,7 +462,7 @@ public class RouterFlowManagerService {
 					compositeModel.getDomainOwner(), compositeModel.getDomainIdentification()));
 			adviceServiceImpl.execute(compositeModel);
 			MultitenancyContextHolder.clear();
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			// If not successfully, requeue
 			log.error("Error sending NodeRED Notification");
 			if (Boolean.TRUE.equals(compositeModel.getRetryOnFaialureEnabled())) {
@@ -507,7 +512,7 @@ public class RouterFlowManagerService {
 					}
 					compositeModelTemp.setHeaderAuthKey(entity.getUrlAuthkey());
 					compositeModelTemp.setHeaderAuthValue(entity.getUrlAuthValue());
-					Date originalNotificationTimestamp = new Date();// current date
+					final Date originalNotificationTimestamp = new Date();// current date
 					compositeModelTemp.setOriginalNotificationTimestamp(originalNotificationTimestamp);
 					compositeModelTemp.setMaxRetryElapsedTime(entity.getMaxRetryElapsedTime());
 					compositeModelTemp.setRetryOnFaialureEnabled(entity.getRetryOnFaialureEnabled());
@@ -568,11 +573,7 @@ public class RouterFlowManagerService {
 		final Map<String, KafkaTopicKsqlNotificationService> ksqlMap = applicationContext
 				.getBeansOfType(KafkaTopicKsqlNotificationService.class);
 
-		final Iterator<Entry<String, KafkaTopicKsqlNotificationService>> ksqlIterator = ksqlMap.entrySet().iterator();
-
-		while (ksqlIterator.hasNext()) {
-			final Entry<String, KafkaTopicKsqlNotificationService> item = ksqlIterator.next();
-
+		for (Entry<String, KafkaTopicKsqlNotificationService> item : ksqlMap.entrySet()) {
 			kafkaNotificatorExecutor.execute(() -> {
 				final KafkaTopicKsqlNotificationService service = item.getValue();
 				final List<String> list = service.getKafkaTopicKsqlNotification(ontologyName);
@@ -592,11 +593,7 @@ public class RouterFlowManagerService {
 		final Map<String, KafkaTopicOntologyNotificationService> kafkaMap = applicationContext
 				.getBeansOfType(KafkaTopicOntologyNotificationService.class);
 
-		final Iterator<Entry<String, KafkaTopicOntologyNotificationService>> kafkaIterator = kafkaMap.entrySet()
-				.iterator();
-
-		while (kafkaIterator.hasNext()) {
-			final Entry<String, KafkaTopicOntologyNotificationService> item = kafkaIterator.next();
+		for (Entry<String, KafkaTopicOntologyNotificationService> item : kafkaMap.entrySet()) {
 			final String vertical = MultitenancyContextHolder.getVerticalSchema();
 			final String tenant = MultitenancyContextHolder.getTenantName();
 			kafkaNotificatorExecutor.execute(() -> {
@@ -608,10 +605,10 @@ public class RouterFlowManagerService {
 					log.debug("Sendign KSQL/kafka notification for Kafka topic{}", kafkaTopic);
 				}
 				// TODO REMOVE THIS TRACE!!
-				for (Entry<String, Object> op : kafkaTemplate.getProducerFactory().getConfigurationProperties()
+				for (final Entry<String, Object> op : kafkaTemplate.getProducerFactory().getConfigurationProperties()
 						.entrySet()) {
 					if (op.getValue().getClass() == String.class) {
-						String propertyVal = (String) op.getValue();
+						final String propertyVal = (String) op.getValue();
 						if (log.isDebugEnabled()) {
 							log.debug("KafkaTemplate Producer -- {}: {}", op.getKey(), propertyVal);
 						}

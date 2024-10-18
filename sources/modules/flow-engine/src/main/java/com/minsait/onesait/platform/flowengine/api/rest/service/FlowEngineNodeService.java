@@ -20,8 +20,11 @@ import java.util.Set;
 import org.springframework.http.ResponseEntity;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.minsait.onesait.platform.dto.BpmEventMessageDto;
+import com.minsait.onesait.platform.dto.BpmProcessInstanceDto;
+import com.minsait.onesait.platform.flowengine.api.rest.pojo.BPMStartRequest;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.DataflowDTO;
-import com.minsait.onesait.platform.flowengine.api.rest.pojo.DigitalTwinTypeDTO;
+import com.minsait.onesait.platform.flowengine.api.rest.pojo.DigitalTwinTemplateDTO;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.FlowEngineInsertRequest;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.FlowEngineInvokeRestApiOperationRequest;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.FlowEngineQueryRequest;
@@ -52,12 +55,11 @@ public interface FlowEngineNodeService {
 
 	public String submitQuery(FlowEngineQueryRequest queryRequest) throws JsonProcessingException, NotFoundException;
 
-	public String submitInsert(FlowEngineInsertRequest insertRequest)
-			throws JsonProcessingException, NotFoundException;
+	public String submitInsert(FlowEngineInsertRequest insertRequest) throws JsonProcessingException, NotFoundException;
 
 	public void submitAudit(String data, String domainName) throws JsonProcessingException, NotFoundException;
 
-	public List<DigitalTwinTypeDTO> getDigitalTwinTypes(String authentication);
+	public List<DigitalTwinTemplateDTO> getDigitalTwinTypes(String authentication);
 
 	public ResponseEntity<String> invokeRestApiOperation(FlowEngineInvokeRestApiOperationRequest invokeRequest);
 
@@ -86,4 +88,11 @@ public interface FlowEngineNodeService {
 	public ResponseEntity<String> invokeManagementRestApiOperation(
 			FlowEngineInvokeRestApiOperationRequest invokeRequest);
 
+	public Set<String> getMailboxByUser(String authentication);
+
+	public List<BpmProcessInstanceDto> getBPMProcessesByUser(String authentication);
+
+	public List<BpmEventMessageDto> getBPMProcessInputsByUser(String bpmProcessName, String authentication);
+
+	public ResponseEntity<String> startBPM(BPMStartRequest startBPMRequest) throws JsonProcessingException;
 }

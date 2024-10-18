@@ -32,7 +32,7 @@ export default class FormComponent extends Component {
       icon: 'wpforms',
       group: 'advanced',
       documentation: '/userguide/forms/basic-components#nested-form',
-      weight: 1,
+      weight: 2,
       schema: FormComponent.schema()
     };
   }

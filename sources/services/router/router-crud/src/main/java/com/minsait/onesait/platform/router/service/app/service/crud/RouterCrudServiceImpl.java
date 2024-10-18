@@ -212,6 +212,10 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 							insertResult.setData(insertResultData);
 
 							output = insertResult.toString();
+						} else if (rtdbDatasource.equals(RtdbDatasource.NO_PERSISTENCE)) {
+							insertResultData.setCount(results.size());
+							insertResult.setData(insertResultData);
+							output = insertResult.toString();
 						}
 
 					} else if (data.getType() == ComplexWriteResultType.TIME_SERIES) {
@@ -223,7 +227,7 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 				}
 			}
 		} catch (final DataSchemaValidationException e) {
-			log.error("Error validating Schema of the Ontology", e);
+			log.error("Error validating Schema of the Ontology: {}", e.getMessage());
 			result.setResult(ERROR_STR);
 			result.setStatus(false);
 			result.setMessage("Error validating schema of the ontology:" + e.getMessage());

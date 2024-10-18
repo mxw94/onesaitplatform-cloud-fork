@@ -65,8 +65,6 @@ onesaitplatform:
       base: http://keycloakmanager:15500/keycloak-manager
       advice: http://keycloakmanager:15500/keycloak-manager/api/notification
       admin: https://${SERVER_NAME}/auth/admin
-    edge:
-      base: https://${EDGE_SERVER_NAME}
     minio:
       base: http://minioservice:9000
     presto:

@@ -14,151 +14,129 @@
     limitations under the License.
 
 -->
-<style></style>
-<div class="container">
-	<h5 th:text="#{documentation.tabs.generalIndicators}">
-	</h5>
+<div class="summary-container">
+	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-		<div class="main-data">
-
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${webProjects.webProjectCount}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newWeb}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${webProjects.webProjectCount}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newWeb}"></span>
+				</div>
 			</div>
-
 		</div>
 	</div>
+	
+	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-		<div class="main-data">
-			<div th:if="${modeType == 'compare'}">
-				<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-					<div class="nav-link nav-toggle nav-hover">
-						<div class="dashboard-stat2">
-							<div class="display">
-								<div class="number minstyle">
-									<div class="icon">
-										<i class="la la-calculator font-hg" style="font-size:25px"></i>
-									</div>
-									<h3 class="font-blue-sharp">
-										<span th:text="${webProjects.count}"></span>
-									</h3>
-									<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-								</div>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${webProjects.count}"></span>
+						</h3>							
 					</div>
 				</div>
-				<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-					<div class="nav-link nav-toggle nav-hover">
-						<div class="dashboard-stat2">
-							<div class="display">
-								<div class="number minstyle">
-									<div class="icon">
-										<i class="la la-plus font-hg" style="font-size:25px"></i>
-									</div>
-									<h3 class="font-blue-sharp">
-										<span th:text="${webProjects.newWebProjects}"></span>
-									</h3>
-									<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-								</div>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
 				</div>
-
 			</div>
-			<div class="boxes-data">
-				<div class="panel panel-default">
-					<div class="panel panel-default">
-						<div th:text="#{documentation.tabs.webProjects.userNumber}" class="panel-heading">
-						</div>
-						<div th:text="#{documentation.tabs.noEntries}"
-							th:if="${  #lists.isEmpty(webProjects.webProjectsByUser)}" class="boxes-no-data">
-						</div>
-						<div th:if="${ not #lists.isEmpty(webProjects.webProjectsByUser)}" class="boxes-data-info-box">
-							<table class="table table-bordered">
-								<tbody>
-									<tr th:each="p : ${webProjects.webProjectsByUser}" class="boxes-table-tr">
-										<td class="boxes-table-td" th:text="${p.identification}">
-										</td>
-										<td class="boxes-table-td" th:text="${p.count}"></td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
 					</div>
-
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${webProjects.newWebProjects}"></span>
+						</h3>							
+					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.news}"></span>
+				</div>
+			</div>
+		</div>	
 
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.webProjects.userNumber}" class="panel-heading-small"></div>
+				<div th:if="${#lists.isEmpty(webProjects.webProjectsByUser)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries</div>
+				<div th:if="${ not #lists.isEmpty(webProjects.webProjectsByUser)}" class="boxes-data-info-box">
+					<table class="table table-bordered">
+						<tbody th:each="p : ${notebooks.notebooksUser}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
+								<td class="boxes-table-td" th:text="${p.count}"></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 			</div>
 		</div>
 	</div>
+	
+	<h5 th:text="#{documentation.tabs.webProject}">Proyectos web</h5>
+	
 	<div>
-		<h5>Proyectos web</h5>
-
-		<div class="each-main" th:id="'each-main-webProjects-' + ${webProject.id}"
-			th:each="webProject: ${webProjects.webProjectsItemInfo}">
-			<h6 th:text="${webProject.identification}"></h6>
-			<div>
-				<div class="each-general-data">
-					<h6 th:text="#{documentation.tabs.generalData}"></h6>
+		<div class="row each-main" th:id="'each-main-webProjects-' + ${webProject.id}" th:each="webProject: ${webProjects.webProjectsItemInfo}">
+			<h5 th:text="${webProject.identification}"></h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
+				<div class='each-general-data'>
+					<h6 th:text='#{documentation.tabs.generalData}'></h6>
 					<div>
-						<form>
-							<div>
-								<label th:text="#{documentation.tabs.description}"></label>
-								<div>
-									<textarea th:text="${webProject.description}" style="margin-bottom: 1rem"
-										type="text" readonly
-										class="formSelects formSelects selectpicker form-control accessLevel" id="">
-                  </textarea>
+						<div class="row main">
+							<div class="col-md-12 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.description}">Description</label>
+									<p class="form-control-static-block" th:text="${webProject.description}"> description </p>
 								</div>
 							</div>
-							<div class="each-general-inputs">
+						</div>						
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div>
-									<label th:text="#{documentation.tabs.owner}"></label>
-									<div>
-										<input type="text" readonly th:value="${webProject.owner}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.initDate}"></label>
-									<div>
-										<input type="text" readonly th:value="${webProject.createAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.modification}"></label>
-									<div>
-										<input type="text" readonly th:value="${webProject.updatedAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-
-								<div>
-									<label>Url</label>
-									<div>
-										<input type="text" readonly th:value="${webProject.Url}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block " th:text="${webProject.owner}">owner</p>
 								</div>
 							</div>
-						</form>
+						</div>						
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${webProject.createAt}">Created At</p>
+								</div>
+							</div>
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${webProject.updatedAt}">Updated At</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.API.url}">URL</label>
+									<p class="form-control-static-block " th:text="${webProject.Url}">URL</p>
+								</div>
+							</div>
+						</div>	
 					</div>
 				</div>
 			</div>

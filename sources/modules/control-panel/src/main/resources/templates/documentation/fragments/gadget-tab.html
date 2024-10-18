@@ -14,166 +14,140 @@
     limitations under the License.
 
 -->
-<style>
-	.gadget-info-align {
-		display: grid;
-		margin-top: 4rem;
-		text-align: center;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 1rem;
-	}
-</style>
-<div class="container">
+<div class="summary-container">
 	<h5 th:text="#{documentation.tabs.generalIndicators}">Datos generales</h5>
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${gadgets.gadgetsCount}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newGadgets}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
 					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${gadgets.gadgetsCount}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newGadgets}"></span>
 				</div>
 			</div>
 		</div>
 	</div>
+	
+	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${gadgets.count}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${gadgets.count}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${gadgets.newGadgets}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
 				</div>
 			</div>
-
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${gadgets.newGadgets}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.digitalClients.new30}"></span>
+				</div>
+			</div>
 		</div>
-		<div class="boxes-data">
-			<div class="panel panel-default">
-				<div th:text="#{documentation.tabs.gadgets.gadgetsNumber}" class="panel-heading">
-
-				</div>
-
-				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(gadgets.gadgetsUsers)}"
-					class="boxes-no-data">
-				</div>
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.gadgets.gadgetsNumber}" class="panel-heading-small"></div>
+				<div th:text="#{documentation.tabs.noEntries}" th:if="${#lists.isEmpty(gadgets.gadgetsUsers)}" class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(gadgets.gadgetsUsers)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${gadgets.gadgetsUsers}" class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.identification}">
-								</td>
+						<tbody th:each="p : ${gadgets.gadgetsUsers}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 			</div>
-
 		</div>
 	</div>
+	
+	<h5 th:text="#{documentation.tabs.gadgets}">Gadgets</h5>
+	
 	<div>
-		<h5>Gadgets</h5>
-
-		<div class="each-main" th:id="'each-main-gadgets-' + ${gadget.id}" th:each="gadget: ${gadgets.gadgetItemInfo}">
-			<h6 th:text="${gadget.identification}"></h6>
-			<div>
+		<div class="row each-main" th:id="'each-main-gadgets-' + ${gadget.id}" th:each="gadget: ${gadgets.gadgetItemInfo}">
+			<h5 th:text="${gadget.identification}"></h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<div class="each-general-data">
 					<h6 th:text="#{documentation.tabs.generalData}"></h6>
 					<div>
-						<form>
-							<div>
-								<label th:text="#{documentation.tabs.description}"></label>
-								<div>
-									<textarea th:text="${gadget.description}" style="margin-bottom: 1rem" type="text"
-										readonly class="formSelects formSelects selectpicker form-control accessLevel">
-                  </textarea>
+						<div class="row main">
+							<div class="col-md-12 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.description}">Description</label>
+									<p class="form-control-static-block" th:text="${gadget.description}"> description </p>
 								</div>
 							</div>
-							<div class="each-general-inputs">
-								<div>
-									<label th:text="#{documentation.tabs.owner}"></label>
-									<div>
-										<input type="text" readonly th:value="${gadget.owner}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.initDate}">Fecha creación</label>
-									<div>
-										<input type="text" readonly th:value="${gadget.createAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.modification}"></label>
-									<div>
-										<input type="text" readonly th:value="${gadget.updatedAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.visibility}"></label>
-									<div>
-										<input type="text" readonly
-											th:value="#{${gadget.isVisible} ? documentation.tabs.public  : documentation.tabs.private}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.gadgets.associedDatasource }"></label>
-									<div>
-										<input type="text" readonly th:value="${gadget.associatedDatasource}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.gadgets.ontology }"></label>
-									<div>
-										<input type="text" readonly th:value="${gadget.associatedOntology}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
+						</div>						
+						<div class="row main">
+							<div class="col-md-6 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block" th:text="${gadget.owner}"> Owner </p>
 								</div>
 							</div>
-						</form>
+						</div>	
+						<div class="row main">													
+							<div class="col-md-5 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${gadget.createAt}">Created At</p>
+								</div>
+							</div>	
+							<div class="col-md-5 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${gadget.updatedAt}">Updated At</p>
+								</div>
+							</div>
+						</div>							
+						<div class="row main">													
+							<div class="col-md-5 col-sm-12 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.gadgets.associedDatasource}">Created At</label>
+									<p class="form-control-static-block" th:text="${gadget.associatedDatasource}">Created At</p>
+								</div>
+							</div>	
+							<div class="col-md-7 col-sm-12 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.gadgets.ontology}">Updated At</label>
+									<p class="form-control-static-block" th:text="${gadget.associatedOntology}">Updated At</p>
+								</div>
+							</div>
+						</div>							
+						<div class="row main">	
+							<div class="col-md-3 col-xs-12 margin-top-30">
+								<input id="public" class="margin-right-10" name="public" type="checkbox" th:checked="${gadget.isVisible}" disabled="disabled" />
+								<label class="control-label margin-right-5" th:text="#{documentation.tabs.entities.public}">Public</label>
+							</div>						
+						</div>
 					</div>
 				</div>
 			</div>

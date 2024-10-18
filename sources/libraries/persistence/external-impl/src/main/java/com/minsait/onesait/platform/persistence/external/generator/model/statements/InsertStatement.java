@@ -176,9 +176,6 @@ public class InsertStatement implements SQLStatement {
 	}
 
 	private String getValueForJsonElement(JsonElement jsonElement) {
-		if (jsonElement.isJsonObject() || jsonElement.isJsonArray()) {
-			throw new IllegalArgumentException("Nested arrays or object not supported in relational databases");
-		} else {
 			if (jsonElement.isJsonPrimitive()) {
 				final JsonPrimitive tempPrimitive = jsonElement.getAsJsonPrimitive();
 				if (tempPrimitive.isBoolean()) {
@@ -187,9 +184,8 @@ public class InsertStatement implements SQLStatement {
 					return tempPrimitive.getAsString();
 				}
 			} else {
-				return null;
+				return jsonElement.toString();
 			}
-		}
 	}
 
 	@Override

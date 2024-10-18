@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.minsait.onesait.platform.config.model.Ontology;
@@ -22,4 +23,7 @@ import com.minsait.onesait.platform.config.model.OntologyElastic;
 public interface OntologyElasticRepository extends JpaRepository<OntologyElastic, String> {
 
 	OntologyElastic findByOntologyId(Ontology ontology);
+	
+	@CacheEvict(cacheNames = { "OntologyRepositoryByIdentification" }, allEntries = true, beforeInvocation = true)
+	void deleteByOntologyId(Ontology ontology);
 }

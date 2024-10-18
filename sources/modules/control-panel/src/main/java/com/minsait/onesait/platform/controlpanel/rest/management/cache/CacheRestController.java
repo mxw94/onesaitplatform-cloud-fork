@@ -197,7 +197,11 @@ public class CacheRestController {
         
         try {
             String value = cacheBS.getFromMap(identification, user, key);
-            return ResponseEntity.ok().body(value);
+            if (value != null) {
+            	return ResponseEntity.ok().body(value);
+            } else {
+            	return ResponseEntity.notFound().build();
+            }
         } catch (CacheBusinessServiceException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }

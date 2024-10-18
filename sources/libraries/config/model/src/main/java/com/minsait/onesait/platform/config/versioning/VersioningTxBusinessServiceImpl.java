@@ -389,7 +389,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 				versioningRepositoryFacade.save(v);
 				if (v instanceof Project) {
 					// DON'T NEED WITH ECLIPSELINK
-//					postProcessVersionable(versionables, v);
+					postProcessVersionable(versionables, v);
 				}
 			} catch (final Exception e) {
 				log.error("Could not save versionable with id {}", v.getId(), e);
@@ -471,6 +471,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 					.filter(va -> va instanceof App && p.getApp().getId().equals(((App) va).getId())).findFirst();
 			if (appOpt.isPresent()) {
 				final App app = (App) appOpt.get();
+				p.setApp(app);
 				app.setProject(p);
 				versioningRepositoryFacade.save(appOpt.get());
 			}

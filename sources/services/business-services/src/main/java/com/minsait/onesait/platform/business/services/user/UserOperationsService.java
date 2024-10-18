@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.business.services.user;
 import java.util.HashMap;
 import java.util.Map;
 
-import jakarta.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -38,6 +36,7 @@ import com.minsait.onesait.platform.config.services.utils.ServiceUtils;
 import com.minsait.onesait.platform.persistence.services.ManageDBPersistenceServiceFacade;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -126,7 +125,8 @@ public class UserOperationsService {
 		return ServiceUtils.getAuditCollectionName(userId);
 	}
 
-	public void createAuditOntology(String userId) {
+	public synchronized void createAuditOntology(String userId) {
+		log.debug("Creating audit ontology for user {}", userId);
 		final User user = userService.getUser(userId);
 		if (user != null) {
 			createPostOperationsUser(user);

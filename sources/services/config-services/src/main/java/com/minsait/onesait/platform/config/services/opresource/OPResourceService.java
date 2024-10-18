@@ -60,12 +60,14 @@ public interface OPResourceService {
 	public boolean isUserAuthorized(String userId, String resourceId);
 
 	OPResource getResourceByIdentificationAndType(String identification, Resources type);
+	
+	OPResource  getResourceFileByIdentificationAndTypeandId(String identification, Resources type, String FileId);
 
 	List<String> createAuthorizations(String projectName, List<String> userIds, List<String> resources,
-			List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes, String currentUser);
+			List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes, String currentUser, String idFile);
 
 	List<String> deleteAuthorizations(String projectName, List<String> userIds, List<String> resources,
-			List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes, String currentUser);
+			List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes, String currentUser, String idFile);
 
 	void deleteUserAccess(ProjectResourceAccess projectUserAcc, Project project);
 
@@ -73,11 +75,11 @@ public interface OPResourceService {
 
 	public List<String> createRealmAuthorizations(String projectId, List<String> realmIds, List<String> roleIds,
 			List<String> resources, List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes,
-			String currentUser);
+			String currentUser, String idFile);
 
 	public List<String> deleteRealmAuthorizations(String projectId, List<String> realmIds, List<String> roleIds,
 			List<String> resources, List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes,
-			String currentUser);
+			String currentUser, String idFile);
 
 	public Collection<OPResource> getResourcesByType(String userId, String type);
 	

@@ -209,6 +209,9 @@ public class SQLGenerator implements SQLGeneratorInt {
 				if (virtualDataSourceType.equals(VirtualDatasourceType.ORACLE)
 						|| virtualDataSourceType.equals(VirtualDatasourceType.ORACLE11)) {
 					insert = sqlGeneratorOps.getOracleInsertSQL(insertStatement, metaData, withParams);
+				} else if (virtualDataSourceType.equals(VirtualDatasourceType.POSTGRESQL)) {
+					insert = sqlGeneratorOps.getPostgreSQLInsert(insertStatement, virtualDataSourceType, metaData,
+							withParams);
 				} else {
 					insert = sqlGeneratorOps.getStandardInsert(insertStatement, virtualDataSourceType, metaData,
 							withParams);
@@ -266,8 +269,12 @@ public class SQLGenerator implements SQLGeneratorInt {
 				final VirtualDatasourceType virtualDataSourceType = virtualDataSource.getSgdb();
 				final Map<String, Integer> metaData = this.getTableMetadataForOntology(virtualDataSource,
 						ontologyVirtualDatabase, ontologyVirtualSchema, ontologyVirtualTable);
-
-				return sqlGeneratorOps.getStandardUpdate(updateStatement, virtualDataSourceType, metaData, withParams);
+				if (virtualDataSourceType.equals(VirtualDatasourceType.POSTGRESQL)) {
+					return sqlGeneratorOps.getPostgreSQLUpdate(updateStatement, virtualDataSourceType, metaData,
+							withParams);
+				} else {
+					return sqlGeneratorOps.getStandardUpdate(updateStatement, virtualDataSourceType, metaData, withParams);
+				}
 			} else {
 				return sqlGeneratorOps.getStandardUpdate(updateStatement, withParams);
 			}

@@ -14,91 +14,72 @@
     limitations under the License.
 
 -->
-<style>
-	.digital-twins-info-align {
-		display: grid;
-		margin-top: 4rem;
-		text-align: center;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 1rem;
-	}
-</style>
-<div class="container">
+<div class="summary-container">
 	<h5 th:text='#{documentation.tabs.generalIndicators}'></h5>
-
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-		<div class="main-data">
-
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${digitalTwins.digitalTwinCount}'></span>
-								</h3>
-								<span class="control-label"
-									th:text="#{documentation.tabs.compare.newDigitalTwins}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
 					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${digitalTwins.digitalTwinCount}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newDigitalTwins}"></span>
 				</div>
 			</div>
 		</div>
 	</div>
+	
+	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${digitalTwins.count}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${digitalTwins.count}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text='${digitalTwins.newDigitalTwins}'></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
-					</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
 				</div>
 			</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${digitalTwins.newDigitalTwins}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.news}"></span>
+				</div>
+			</div>			
 		</div>
-
-		<div class="boxes-data">
-
-			<div class="panel panel-default">
-				<div th:text='#{documentation.tabs.digitalTwins.number}' class="panel-heading"></div>
-
-				<div th:text="#{documentation.tabs.noEntries}"
-					th:if="${ #lists.isEmpty(digitalTwins.digitalTwinsUsers)}" class="boxes-no-data">No entries
-				</div>
+		
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.digitalTwins.number}" class="panel-heading-small"></div>
+				<div th:if="${#lists.isEmpty(digitalTwins.digitalTwinsUsers)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(digitalTwins.digitalTwinsUsers)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${digitalTwins.digitalTwinsUsers}" class="boxes-table-tr">
+						<tbody th:each="p : ${digitalTwins.digitalTwinsUsers}">
+							<tr class="boxes-table-tr">
 								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
@@ -106,17 +87,13 @@
 					</table>
 				</div>
 			</div>
-			<div class="panel panel-default">
-				<div th:text='#{documentation.tabs.lastConnectionTable}' class="panel-heading">
-				</div>
-
-				<div th:text="#{documentation.tabs.noEntries}"
-					th:if="${ #lists.isEmpty(digitalTwins.lastConectionTable)}" class="boxes-no-data">
-				</div>
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.lastConnectionTable}" class="panel-heading-small"></div>
+				<div th:if="${#lists.isEmpty(digitalTwins.lastConectionTable)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(digitalTwins.lastConectionTable)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${digitalTwins.lastConectionTable}" class="boxes-table-tr">
+						<tbody th:each="p : ${digitalTwins.lastConectionTable}">
+							<tr class="boxes-table-tr">
 								<td class="boxes-table-td" th:text="${p.user}"></td>
 								<td class="boxes-table-td" th:text="${p.authorization}"></td>
 							</tr>
@@ -127,55 +104,45 @@
 		</div>
 	</div>
 
+	<h5 th:text="#{documentation.tabs.digitalTwins}">Digital Twins</h5>
+
 	<div>
-		<h5>Digital Twins</h5>
-
-
-		<div class='each-main' th:id="'each-main-digitalTwins-' + ${digitalTwin.id}"
-			th:each="digitalTwin :  ${digitalTwins.digitalTwinDeviceInfo}">
-			<h6 th:text='${digitalTwin.identification}'></h6>
-			<div>
+		<div class='row each-main' th:id="'each-main-digitalTwins-' + ${digitalTwin.id}" th:each="digitalTwin :  ${digitalTwins.digitalTwinDeviceInfo}">
+			<h5 th:text='${digitalTwin.identification}'></h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<div class='each-general-data'>
-					<h6 th:text='#{documentation.tabs.generalData}'>Datos
-						generales</h6>
+					<h6 th:text='#{documentation.tabs.generalData}'>Datos generales</h6>
 					<div>
-						<form>
-							<div class="each-general-inputs">
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div>
-									<label th:text='#{documentation.tabs.owner}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${digitalTwin.owner}">
-									</div>
-								</div>
-								<div>
-									<label th:text='#{documentation.tabs.initDate}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${digitalTwin.createAt}">
-									</div>
-								</div>
-								<div>
-									<label th:text='#{documentation.tabs.modification}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${digitalTwin.updatedAt}">
-
-									</div>
-								</div>
-								<div>
-									<label th:text='#{documentation.tabs.lastConnection}'></label>
-									<div>
-										<input type="text" readonly
-											class="formSelects formSelects selectpicker form-control accessLevel"
-											th:value="${digitalTwin.lastConnection == null || digitalTwin.lastConnection.isEmpty() ? #messages.msg('documentation.tabs.noConnections') : digitalTwin.lastConnection}">
-									</div>
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block " th:text="${digitalTwin.owner}">owner</p>
 								</div>
 							</div>
-						</form>
+						</div>
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${digitalTwin.createAt}">Created At</p>
+								</div>
+							</div>	
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${digitalTwin.updatedAt}">Updated At</p>
+								</div>
+							</div>
+						</div>
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.lastConnection}">Last Connection</label>
+									<p class="form-control-static-block " th:text="${digitalTwin.lastConnection == null || digitalTwin.lastConnection.isEmpty() ? #messages.msg('documentation.tabs.noConnections') : digitalTwin.lastConnection}">last conection</p>
+								</div>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>

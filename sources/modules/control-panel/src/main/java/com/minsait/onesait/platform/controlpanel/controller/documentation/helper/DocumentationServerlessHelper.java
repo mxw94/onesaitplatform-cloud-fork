@@ -41,24 +41,34 @@ public class DocumentationServerlessHelper {
 						put("owner", serverless.getString("owner"));
 						put("identification", serverless.getString("identification"));
 						put("totalFunction", String.valueOf("totalFunction"));
-						put("date", serverless.getString("createAt"));
-						put("update", serverless.getString("updatedAt"));
+						put("date", serverless.getString("createAt").substring(0, serverless.getString("createAt").length() - 5));
+						put("update", serverless.getString("updatedAt").substring(0, serverless.getString("updatedAt").length() - 5));
 
 						List<Map<String, String>> identificationList = new ArrayList<>();
 						List<Map<String, String>> contextPathList = new ArrayList<>();
 						JSONArray function = serverless.getJSONArray("functionsTable");
+						Map<String, String> identification;
+						Map<String, String> contextPath;
+						if(function != null && function.length() > 0) {
+							for (int i = 0; i < function.length(); i++) {
 
-						for (int i = 0; i < function.length(); i++) {
-
-							Map<String, String> identification = new HashMap<String, String>();
-							Map<String, String> contextPath = new HashMap<String, String>();
+							identification = new HashMap<String, String>();
+							contextPath = new HashMap<String, String>();
 							JSONObject functionObject = function.getJSONObject(i);
 
 							identification.put("identification", functionObject.getString("identification"));
 							contextPath.put("contextPath", functionObject.getString("contextPath"));
 							identificationList.add(identification);
 							contextPathList.add(contextPath);
-						}
+							} 
+						}else {
+							identification = new HashMap<String, String>();
+							contextPath = new HashMap<String, String>();
+							identification.put("identification", "No hay registros");
+							contextPath.put("contextPath", "No hay registros");
+							identificationList.add(identification);
+							contextPathList.add(contextPath);
+							}
 						put("functionIdentification", identificationList);
 						put("contextPathList", contextPathList);
 					}
@@ -86,11 +96,14 @@ public class DocumentationServerlessHelper {
 				List<Map<String, String>> applicationList = new ArrayList<>();
 
 				JSONArray users = serverless.optJSONArray("functionsPerUserAndApp");
-				if (users != null) {
+				Map<String, String> user ;
+				Map<String, String> count ;
+				Map<String, String> application;
+				if (users != null && users.length() > 0) {
 					for (int i2 = 0; i2 < users.length(); i2++) {
-						Map<String, String> user = new HashMap<String, String>();
-						Map<String, String> count = new HashMap<String, String>();
-						Map<String, String> application = new HashMap<String, String>();
+						 user = new HashMap<String, String>();
+						 count = new HashMap<String, String>();
+						 application = new HashMap<String, String>();
 
 						JSONObject userObject = users.getJSONObject(i2);
 						user.put("user", userObject.getString("user"));
@@ -101,6 +114,16 @@ public class DocumentationServerlessHelper {
 						countList.add(count);
 						applicationList.add(application); 
 					}
+				}else {
+					user = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					application = new HashMap<String, String>();
+					user.put("user", "No hay registros");
+					count.put("count", "No hay registros");
+					application.put("application","No hay registros");
+					userList.add(user);
+					countList.add(count);
+					applicationList.add(application); 
 				}
 
 				put("userList", userList);

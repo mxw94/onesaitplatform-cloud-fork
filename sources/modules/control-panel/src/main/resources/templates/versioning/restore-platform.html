@@ -20,7 +20,7 @@
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
         <meta http-equiv="Content-Language" th:content="${lang}" />
-        <title th:text="#{name.app}" />
+        <title>&#65279;</title>
 
         <!-- STYLE SHEETS -->
         <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}" />
@@ -122,25 +122,11 @@
                                <span class="denotesRequired">* Denotes Required Field</span>
                              </div>
                         </div>					
-                        <div class="row main">	
+                        <div class="row main">
                         	<div class="col-md-4 col-sm-4 col-xs-12 form-group">
             					<label th:text="#{versioning.restore.source.project}">Gitlab Site URL</label><span class="required"> *</span>
             					<input id="gitlab-site" type="text" name="gitlabSite"  th:field="*{sourceProject}" class="form-control " placeholder="Source project URL" required/>
             				</div>
-            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
-								<div id="resource-type" class="form-group">
-									<label class="control-label" th:text="#{versioning.restore.type}">Restore mode</label>
-									<select th:field="*{restoreType}" id="storage" class="selectpicker form-control" data-live-search="true" data-width="100%" name="restore-type" >
-										<option th:each="type : ${restoreTypes}" th:value="${type}" th:text="${type}"/>													
-									</select>
-								</div>
-							</div>
-            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
-            					<label th:text="#{versioning.restore.source.branch}">Gitlab Tag/branch</label><span  class="required"> *</span>
-            					<input id="git-token" type="text" name="privateToken"  th:field="*{sourceBranchTag}" class="form-control " placeholder="Branch/Tag" th:required="true"/>
-            				</div>
-                        </div>
-                        <div class="row main">
                        		<div class="col-md-4 col-sm-4 col-xs-12 form-group">
             					<label th:text="#{versioning.restore.source.user}">Gitlab User </label><span class="required"> *</span>
             					<input id="git-username" type="text" name="gitUsername"  th:field="*{sourceUser}" class="form-control " placeholder="Username" th:required="true"/>
@@ -150,6 +136,23 @@
             					<input id="git-token" type="text" name="privateToken"  th:field="*{sourceToken}" class="form-control " placeholder="Token" th:required="true"/>
             				</div>
                         </div>	
+                        <div class="row main">	
+            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+								<div id="resource-type" class="form-group">
+									<label class="control-label" th:text="#{versioning.restore.type}">Restore mode</label><span  class="required"> *</span>
+									<select th:field="*{restoreType}" id="restore-from" class="selectpicker form-control" data-live-search="true" data-width="100%" name="restore-type" disabled>
+										<option value=""></option>		
+										<option th:each="type : ${restoreTypes}" th:value="${type}" th:text="${type}"/>													
+									</select>
+								</div>
+							</div>
+            				<div class="col-md-4 col-sm-4 col-xs-12 form-group">
+            					<label th:text="#{versioning.restore.source.branch}">Gitlab Tag/branch</label><span  class="required"> *</span>
+            					<select  th:field="*{sourceBranchTag}" id="git-branch" class="selectpicker form-control" data-live-search="true" data-width="100%" name="restore-type" disabled th:required="true">
+									<option value=""></option>													
+								</select>
+            				</div>
+                        </div>
                         
                 </div>		
                 <input id="incremental" type="hidden" th:field="*{incremental}" value="false"/>		
@@ -210,7 +213,8 @@
 				deleteFunction: [[#{serverless.function.delete}]],
 				deleteFunctionInfo: [[#{serverless.function.delete.info}]],
 				syncContent: [[#{versioning.sync.repo.content}]],
-				syncTitle: [[#{versioning.sync.repo.title}]]
+				syncTitle: [[#{versioning.sync.repo.title}]],
+				loadBranchesMsg: [[#{versioning.load.branches.err}]]
 				
 			};
 		var baseUrl = [[@{/versioning}]]
@@ -280,7 +284,81 @@
 				$('#pulse').attr('class', 'col-md-12');
 				intervalFunc = window.setInterval(checkExecution, 5000, executionId);
 			}
+		    
+		    $('#gitlab-site').off().on('change',function(){
+		    	enableRestoreFrom();
+		    })
+		    $('#git-username').off().on('change',function(){
+		    	enableRestoreFrom();
+		    })
+		    $('#git-token').off().on('change',function(){
+		    	enableRestoreFrom();
+		    })
+		    $('#restore-from').on('change', function(){
+		    	if($('#restore-from').val() !== '')
+		    		loadBranchesAndTags();
+		    })
 		});
+		
+		var loadBranchesAndTags = () =>{
+			let site = $('#gitlab-site').val();
+			let username = $('#git-username').val();
+			let token = $('#git-token').val();
+			let payload = {'gitProject':site,'gitUser': username, 'gitToken':token}
+
+			fetch('/controlpanel/versioning/restore/platform/branches',
+				{	
+				
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						csrfHeader: csrfToken
+					},
+					body: JSON.stringify(payload)
+				}		
+			)
+			.then(r => r.json())
+			.then(r => {
+				let mode = $('#restore-from').val()
+				if(mode === 'TAG'){
+					loadOptions(r.tags)
+				}else if(mode === 'BRANCH'){
+					loadOptions(r.branches)
+				}
+			})
+			.catch(e => {
+				toastr.info(messagesForms.operations.genOpError,`${constants.loadBranchesMsg}`);
+				console.log(e)
+			})
+			
+		}
+		
+		var loadOptions = (options) => {
+			$('#git-branch').empty()
+			$.each(options, function (i, option) {
+			    $('#git-branch').append($('<option>', { 
+			        value: option,
+			        text : option 
+			    }));
+			});
+			$('#git-branch').removeAttr("disabled");
+			$('#git-branch').selectpicker('refresh');
+			
+		}
+		
+		var enableRestoreFrom = () =>{
+			let site = $('#gitlab-site').val();
+			let username = $('#git-username').val();
+			let token = $('#git-token').val();
+			if(site !== '' && username !== '' && token!=''){
+				if(typeof $('#restore-from').attr("disabled") === 'undefined' ){
+					loadBranchesAndTags();
+				}else{
+					$('#restore-from').removeAttr("disabled");
+					$('#restore-from').selectpicker('refresh');
+				}
+			}
+		}
 		
 		var syncGit = () =>{
 			$.confirm({

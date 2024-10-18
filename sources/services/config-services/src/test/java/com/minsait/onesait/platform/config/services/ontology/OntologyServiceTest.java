@@ -14,81 +14,101 @@
  */
 package com.minsait.onesait.platform.config.services.ontology;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyUserAccess;
 import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.config.repository.OntologyUserAccessRepository;
+import com.minsait.onesait.platform.config.services.ontology.dto.OntologyPropertiesIndexConfDTO;
+import com.minsait.onesait.platform.config.services.ontologydata.OnesaitPlatformJsonSchemaFactory;
+import com.minsait.onesait.platform.config.services.ontologydata.OnesaitPlatformJsonSchemaKeywords;
+import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SpecVersion.VersionFlag;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class OntologyServiceTest {
 
 	@Mock
 	private OntologyRepository ontologyRepository;
 	@Mock
 	private OntologyUserAccessRepository ontologyUserAccessRepository;
+	@Mock
+	private OntologyDataService ontologyDataService;
 
 	@InjectMocks
 	OntologyServiceImpl service;
 
 	@Mock
 	private UserService userService;
+	
+	@Mock
+	private OnesaitPlatformJsonSchemaFactory jsonSchemaFactory;
 
+	private ObjectMapper objectMapper = new ObjectMapper();
+	
+	private JsonSchemaFactory internalFactory =  JsonSchemaFactory.getInstance(VersionFlag.V202012, builder -> {
+		builder.metaSchemas(OnesaitPlatformJsonSchemaKeywords.getMetadatas());
+		builder.jsonMapper(objectMapper);
+	});
+	
+	private static final String ID = "1";
+
+	private Ontology createOntology() {
+		final Ontology ontology = new Ontology();
+		ontology.setId(ID);
+		return ontology;
+	}
+	
 	@Test
 	public void given_OneOntologyWithNullUserAccesses_When_IsRequestedIfItHasAnyUserAccess_Then_FalseIsReturned() {
-		final String id = "1";
-		final Ontology ontology = new Ontology();
-		ontology.setId(id);
-		when(ontologyRepository.findById(id)).thenReturn(Optional.ofNullable(ontology));
+		Ontology ontology = createOntology();
+		when(ontologyRepository.findById(ID)).thenReturn(Optional.ofNullable(ontology));
 		when(ontologyUserAccessRepository.findByOntology(ontology)).thenReturn(null);
-		assertFalse(service.hasOntologyUsersAuthorized("1"));
+		assertFalse(service.hasOntologyUsersAuthorized(ID));
 	}
 
 	@Test
 	public void given_OneOntologyWithEmptyListOfUserAccesses_When_IsRequestedIfItHasAnyUserAccess_Then_FalseIsReturned() {
-		final String id = "1";
-		final Ontology ontology = new Ontology();
-		ontology.setId(id);
-		when(ontologyRepository.findById(id)).thenReturn(Optional.ofNullable(ontology));
+		final Ontology ontology = createOntology();
+		when(ontologyRepository.findById(ID)).thenReturn(Optional.ofNullable(ontology));
 		when(ontologyUserAccessRepository.findByOntology(ontology)).thenReturn(new ArrayList<OntologyUserAccess>(1));
-		assertFalse(service.hasOntologyUsersAuthorized("1"));
+		assertFalse(service.hasOntologyUsersAuthorized(ID));
 	}
 
 	@Test
 	public void given_OneOntologyWithOneUserAccesses_When_IsRequestedIfItHasAnyUserAccess_Then_TrueIsReturned() {
-		final String id = "1";
-		final Ontology ontology = new Ontology();
-		ontology.setId(id);
+		final Ontology ontology = createOntology();
 		final OntologyUserAccess ontologyUserAccess = new OntologyUserAccess();
-		ontologyUserAccess.setId("1");
+		ontologyUserAccess.setId(ID);
 		final ArrayList<OntologyUserAccess> authorizies = new ArrayList<>(1);
 		authorizies.add(ontologyUserAccess);
-		when(ontologyRepository.findById(id)).thenReturn(Optional.ofNullable(ontology));
+		when(ontologyRepository.findById(ID)).thenReturn(Optional.ofNullable(ontology));
 		when(ontologyUserAccessRepository.findByOntology(ontology)).thenReturn(authorizies);
-		assertTrue(service.hasOntologyUsersAuthorized("1"));
+		assertTrue(service.hasOntologyUsersAuthorized(ID));
 	}
 
 	@Test
 	public void given_OneOntologyIsPublic_When_AnyUserAsksForQueryAccess_Then_TrueItIsReturned() {
-		final String id = "1";
 		final User ontologyUser = createUser("owner", "normal");
-		final Ontology ontology = new Ontology();
-		ontology.setId(id);
+		final Ontology ontology = createOntology();
 		ontology.setPublic(true);
 		ontology.setUser(ontologyUser);
 
@@ -96,8 +116,7 @@ public class OntologyServiceTest {
 
 		when(userService.isUserAdministrator(sessionUser)).thenReturn(false);
 
-		assertTrue("Any user should have query access to a public ontology",
-				service.hasUserPermissionForQuery(sessionUser, ontology));
+		assertTrue(service.hasUserPermissionForQuery(sessionUser, ontology), "Any user should have query access to a public ontology");
 	}
 
 	private User createUser(String userId, String roleId) {
@@ -109,6 +128,21 @@ public class OntologyServiceTest {
 		user.setRole(role);
 
 		return user;
+	}
+	
+	@Test
+	public void given_OneEntity_When_PropertiesOfEntityAreRequested_Then_ListOfPropertiesIsReturned() {
+		service.setObjectMapper(objectMapper);
+		
+		Ontology ontology = createOntology();
+		ontology.setJsonSchema(TestResources.oldJsonSchema);
+		when(jsonSchemaFactory.getJsonSchemaFactory()).thenReturn(internalFactory);
+		
+		List<String> indexes = new ArrayList<>();
+		List<OntologyPropertiesIndexConfDTO> propertiesOntology = service.getPropertiesOntology(ontology, indexes);
+		
+		assertTrue(propertiesOntology.get(0).getProperty().equals("Command"));
+		assertTrue(propertiesOntology.get(1).getProperty().equals("Command.id"));
 	}
 
 }

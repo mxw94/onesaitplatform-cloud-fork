@@ -20,11 +20,11 @@ import com.minsait.onesait.platform.config.model.Internationalization;
 
 public interface InternationalizationService {
 
-	List<Internationalization> findInternationalizationWithIdentificationAndDescription(String identification, String description,
-			String user);
+	List<Internationalization> findInternationalizationWithIdentificationAndDescription(String identification,
+			String description, String user);
 
 	List<String> getAllIdentifications();
-	
+
 	List<Internationalization> getAllInternationalizations();
 
 	void deleteInternationalization(String id, String userId);
@@ -32,36 +32,39 @@ public interface InternationalizationService {
 	void saveInternationalization(String id, Internationalization internationalization, String userId);
 
 	Internationalization getInternationalizationById(String id, String userId);
-	
+
 	Internationalization findByIdentificationOrId(String id);
-	
-	String createNewInternationalization(Internationalization internationalizationCreate, String userId, boolean restApi);
+
+	String createNewInternationalization(Internationalization internationalizationCreate, String userId,
+			boolean restApi);
 
 	boolean hasUserPermission(String id, String userId);
 
 	boolean internationalizationExists(String identification);
 
 	String updatePublicInternationalization(Internationalization internationalization, String userId);
-	
+
 	List<Internationalization> getByUserIdOrPublic(String userId);
 
 	List<Internationalization> getByUserId(String userId);
 
 	Internationalization getInternationalizationByIdentification(String identification, String userId);
 
-    boolean hasUserEditPermission(String id, String userId);
+	boolean hasUserEditPermission(String id, String userId);
 
-    Internationalization getInternationalizationEditById(String id, String userId);
+	Internationalization getInternationalizationEditById(String id, String userId);
 
-    String getCredentialsString(String userId);
+	String getCredentialsString(String userId);
 
-    boolean hasUserViewPermission(String id, String userId);
+	boolean hasUserViewPermission(String id, String userId);
 
 	void deleteInternationalizationByIdentification(String internationalizationId, String userId);
-	
+
 	List<Internationalization> getInternationalizationsByResourceId(String resourceId);
 
 	String clone(String id, String newname, String userId, boolean restapi);
 
 	String createNewInternationalization(String internationalization, String userId, boolean restapi);
+
+	Internationalization existInternationalizationByIdentification(String identification, String userId);
 }

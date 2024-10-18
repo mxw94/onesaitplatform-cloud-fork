@@ -415,6 +415,7 @@ var AppCreateController = function() {
 				
 				// MOUNTING AUTHORIZATIONS ARRAY
 				var authid_update, role_update , userid_update , authorizationUpdate , authorizationIdUpdate = '';
+				authorizationsIds = [];
 				$.each( authorizationsJson, function (key, object){			
 					
 					authid_update 		= object.id; 

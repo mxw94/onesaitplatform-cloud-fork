@@ -48,7 +48,7 @@ import com.minsait.onesait.platform.config.components.CaasConfiguration;
 import com.minsait.onesait.platform.config.components.JenkinsConfiguration;
 import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.model.Microservice.CaaS;
 import com.minsait.onesait.platform.config.model.Microservice.TemplateType;
@@ -192,7 +192,7 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 	}
 
 	@Override
-	public Microservice createMicroserviceFromDigitalTwin(DigitalTwinDevice device, File file,
+	public Microservice createMicroserviceFromDigitalTwin(DigitalTwin device, File file,
 			GitlabConfiguration configuration, String sources, String docker) {
 		final MicroserviceDTO microservice = MicroserviceDTO.builder().name(device.getIdentification().toLowerCase())
 				.contextPath(device.getContextPath()).port(device.getPort())
@@ -262,6 +262,17 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 				microservice.getJenkinsConfiguration().getJenkinsUrl(),
 				microservice.getJenkinsConfiguration().getUsername(), microservice.getJenkinsConfiguration().getToken(),
 				microservice.getJobName());
+		if (!StringUtils.hasText(microservice.getGitlabConfiguration().getUser())) {
+			try {
+				microservice
+						.setGitlabConfiguration(gitServiceManager.dispatchService(microservice.getGitlabConfiguration())
+								.getGitlabConfigurationFromPrivateToken(microservice.getGitlabConfiguration().getSite(),
+										microservice.getGitlabConfiguration().getPrivateToken()));
+				microserviceService.save(microservice);
+			} catch (final GitlabException e1) {
+				log.error("Could not get user from git token", e1);
+			}
+		}
 		return map.entrySet().stream()
 				.map(e -> JenkinsParameter.builder().name(e.getKey())
 						.value(assignParameterValue(e.getKey(), e.getValue(), microservice)).build())

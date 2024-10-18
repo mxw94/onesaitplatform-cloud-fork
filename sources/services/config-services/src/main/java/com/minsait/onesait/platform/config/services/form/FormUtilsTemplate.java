@@ -37,7 +37,19 @@ public class FormUtilsTemplate {
 			boolean disabled) {
 
 		if (ofDTO.getType().equals("string")) {
-			if (ofDTO.getFormat() != null && ofDTO.getFormat().equals("date")) {
+			if (ofDTO.getFormat() != null && ofDTO.getFormat().equals("email")) {
+				final JsonNode component = mapper.createObjectNode();
+				((ObjectNode) component).put("disabled", disabled);
+				((ObjectNode) component).put("label", ofDTO.getPath());
+				((ObjectNode) component).put("tableView", true);
+				((ObjectNode) component).put("key", ofDTO.getPath());
+				((ObjectNode) component).put("type", "email");
+				((ObjectNode) component).put("input", true);
+				if (ofDTO.getDescription() != null && ofDTO.getDescription().length() > 0) {
+					((ObjectNode) component).put("tooltip", ofDTO.getDescription());
+				}
+				components.add(component);
+			} else if (ofDTO.getFormat() != null && ofDTO.getFormat().equals("date")) {
 				final JsonNode component = mapper.createObjectNode();
 				((ObjectNode) component).put("disabled", disabled);
 				((ObjectNode) component).put("label", ofDTO.getPath());

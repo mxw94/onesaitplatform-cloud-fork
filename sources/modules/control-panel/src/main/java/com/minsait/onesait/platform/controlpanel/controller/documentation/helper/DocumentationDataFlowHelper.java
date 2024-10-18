@@ -39,30 +39,52 @@ public class DocumentationDataFlowHelper {
 					put("identification", dataflow.getString("identification"));
 					put("description", dataflow.getString("description"));
 					put("owner", dataflow.getString("owner"));
-					put("date", dataflow.getString("createAt"));
-					put("update", dataflow.getString("updatedAt"));
+					put("date", dataflow.getString("createAt").substring(0, dataflow.getString("createAt").length() - 5));
+					put("update", dataflow.getString("updatedAt").substring(0, dataflow.getString("updatedAt").length() - 5));
 					put("state", dataflow.getString("status"));
 
 					List<Map<String, String>> timestampList = new ArrayList<>();
 					List<Map<String, String>> severityList = new ArrayList<>();
 					List<Map<String, String>> messageList = new ArrayList<>();
+					
+					 JSONArray logs;
+  
+			        if (dataflow.has("lastLogs") && !dataflow.isNull("lastLogs")) {
+			            logs = dataflow.getJSONArray("lastLogs");
+			        } else {
+			            logs = new JSONArray();
+			        }
+					Map<String, String> timestamp;
+					Map<String, String> severity;
+					Map<String, String> message;
+					if (logs != null && logs.length() > 0) {
+						for (int i2 = 0; i2 < logs.length(); i2++) {
+	
+							timestamp = new HashMap<String, String>();
+							severity = new HashMap<String, String>();
+							message = new HashMap<String, String>();
+							JSONObject logObject = logs.getJSONObject(i2);
+	
+							timestamp.put("timestamp", logObject.getString("timestamp"));
+							timestampList.add(timestamp);
+							severity.put("severity", logObject.getString("severity"));
+							severityList.add(severity);
+							message.put("message", logObject.getString("message"));
+							messageList.add(message);
+						}
+					}else {
+						timestamp = new HashMap<String, String>();
+						severity = new HashMap<String, String>();
+						message = new HashMap<String, String>();
+						
 
-					JSONArray logs = dataflow.getJSONArray("lastLogs");
-					for (int i2 = 0; i2 < logs.length(); i2++) {
-
-						Map<String, String> timestamp = new HashMap<String, String>();
-						Map<String, String> severity = new HashMap<String, String>();
-						Map<String, String> message = new HashMap<String, String>();
-						JSONObject logObject = logs.getJSONObject(i2);
-
-						timestamp.put("timestamp", logObject.getString("timestamp"));
+						timestamp.put("timestamp", "No hay registros");
 						timestampList.add(timestamp);
-						severity.put("severity", logObject.getString("severity"));
+						severity.put("severity", "No hay registros");
 						severityList.add(severity);
-						message.put("message", logObject.getString("message"));
+						message.put("message", "No hay registros");
 						messageList.add(message);
 					}
-
 					put("timestampList", timestampList);
 					put("severityList", severityList);
 					put("messageList", messageList);
@@ -86,17 +108,27 @@ public class DocumentationDataFlowHelper {
 
 				List<Map<String, String>> users = new ArrayList<>();
 				List<Map<String, String>> userCountList = new ArrayList<>();
-
+				Map<String, String> user;
+				Map<String, String> count;
 				JSONArray usersObj = dataflow.getJSONArray("dataFlowsPerUser");
-				for (int i2 = 0; i2 < usersObj.length(); i2++) {
-					Map<String, String> user = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-
-					JSONObject userObject = usersObj.getJSONObject(i2);
-					user.put("identification", userObject.getString("identification"));
+				if (usersObj != null && usersObj.length() > 0) {
+					for (int i2 = 0; i2 < usersObj.length(); i2++) {
+						user = new HashMap<String, String>();
+						count = new HashMap<String, String>();
+	
+						JSONObject userObject = usersObj.getJSONObject(i2);
+						user.put("identification", userObject.getString("identification"));
+						users.add(user);
+	
+						count.put("authorization", String.valueOf(userObject.getInt("count")));
+						userCountList.add(count);
+					}
+				}else {
+					user = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					user.put("identification", "No hay registros");
 					users.add(user);
-
-					count.put("authorization", String.valueOf(userObject.getInt("count")));
+					count.put("authorization", "No hay registros");
 					userCountList.add(count);
 				}
 				put("users", users);
@@ -104,17 +136,26 @@ public class DocumentationDataFlowHelper {
 
 				List<Map<String, String>> instances = new ArrayList<>();
 				List<Map<String, String>> instanceCountList = new ArrayList<>();
-
+				Map<String, String> instance ;
 				JSONArray instacneObj = dataflow.getJSONArray("instancedDataFlows");
-				for (int i2 = 0; i2 < instacneObj.length(); i2++) {
-					Map<String, String> instance = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-
-					JSONObject userObject = instacneObj.getJSONObject(i2);
-					instance.put("identification", userObject.getString("identification"));
+				if (instacneObj != null && instacneObj.length() > 0) {
+					for (int i2 = 0; i2 < instacneObj.length(); i2++) {
+						instance = new HashMap<String, String>();
+						 count = new HashMap<String, String>();
+	
+						JSONObject userObject = instacneObj.getJSONObject(i2);
+						instance.put("identification", userObject.getString("identification"));
+						instances.add(instance);
+	
+						count.put("count", String.valueOf(userObject.getInt("count")));
+						instanceCountList.add(count);
+					}
+				}else {
+					instance = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					instance.put("identification", "No hay registros");
 					instances.add(instance);
-
-					count.put("count", String.valueOf(userObject.getInt("count")));
+					count.put("count", "No hay registros");
 					instanceCountList.add(count);
 				}
 				put("instanceList", instances);

@@ -168,8 +168,6 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 	private RtdbToHdbStorage rtdbToHdbStorage = RtdbToHdbStorage.MONGO_GRIDFS;
 
 	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null default false")
-//	@JdbcTypeCode(SqlTypes.BOOLEAN)
-//	@ColumnDefault("false")
 	@NotNull
 	@Getter
 	@Setter

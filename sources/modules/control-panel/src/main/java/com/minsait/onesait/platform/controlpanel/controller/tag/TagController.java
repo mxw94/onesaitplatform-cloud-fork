@@ -55,14 +55,14 @@ public class TagController {
 
 	@GetMapping
 	public String listTags(Model model) {
-		model.addAttribute("tags", tagService.getAllTags());	
+		model.addAttribute("tags", tagService.getAllTags());
 		model.addAttribute("tagNames", tagService.getTagNames());
 		model.addAttribute("resourceTypes", Resources.values());
 		model.addAttribute("resourcesMatch", new ArrayList<>());
 		model.addAttribute("urlsMap", getUrlsMap());
 		return "tags/create";
 	}
-	
+
 	@PostMapping("/name")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	public String createTag(Model model, @RequestParam("name") String name) {
@@ -82,7 +82,7 @@ public class TagController {
 		model.addAttribute("resourcesMatch", getAllResourcesDTO2(identification, resource));
 		return "tags/fragments/resources-modal";
 	}
-	
+
 	@DeleteMapping
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	public String deleteTag(Model model, @RequestParam("name") String name) {
@@ -102,10 +102,11 @@ public class TagController {
 		model.addAttribute("resourceTypes", Resources.values());
 		return "tags/fragments/resources-tab";
 	}
-	
+
 	@DeleteMapping("/tagId")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
-	public String deleteResourceByResourceIdAndTagId(Model model, @RequestParam("resourceId") String resourceId, @RequestParam("tagId") String tagId) {
+	public String deleteResourceByResourceIdAndTagId(Model model, @RequestParam("resourceId") String resourceId,
+			@RequestParam("tagId") String tagId) {
 		tagService.deleteResourceByResourceIdAndTagId(resourceId, tagId);
 		model.addAttribute("tagNames", tagService.getTagNames());
 		model.addAttribute("tags", tagService.getAllTags());
@@ -113,7 +114,7 @@ public class TagController {
 
 		return "tags/fragments/resources-tab";
 	}
-	
+
 	@DeleteMapping("/unlink")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	public String deleteByTagId(Model model, @RequestParam("tagId") String tagId) {
@@ -123,7 +124,7 @@ public class TagController {
 		model.addAttribute("resourceTypes", Resources.values());
 		return "tags/fragments/resources-tab";
 	}
-	
+
 	private List<ProjectResourceDTO> getAllResourcesDTO2(String identification, Resources type) {
 		String type_resource;
 		if (type.name().equals("DATAFLOW")) {
@@ -155,7 +156,7 @@ public class TagController {
 					.collect(Collectors.toList());
 		}
 	}
-	
+
 	private Map<String, String> getUrlsMap() {
 		final Map<String, String> urls = new HashMap<>();
 		urls.put(Resources.API.name(), "apimanager");
@@ -163,7 +164,8 @@ public class TagController {
 		urls.put(Resources.BINARYFILE.name(), "files");
 		urls.put(Resources.DASHBOARD.name(), "dashboards");
 		urls.put(Resources.GADGET.name(), "gadgets");
-		urls.put(Resources.DIGITALTWINDEVICE.name(), "digitaltwindevices");
+		urls.put(Resources.DIGITALTWIN.name(), "digitaltwins");
+		urls.put(Resources.DIGITALTWINTEMPLATE.name(), "digitaltwintemplates");
 		urls.put(Resources.FLOWDOMAIN.name(), "flows");
 		urls.put(Resources.NOTEBOOK.name(), "notebooks");
 		urls.put(Resources.ONTOLOGY.name(), "ontologies");
@@ -175,6 +177,8 @@ public class TagController {
 		urls.put(Resources.REPORT.name(), "reports");
 		urls.put(Resources.FORM.name(), "forms");
 		urls.put(Resources.MICROSERVICE.name(), "microservices");
+	    urls.put(Resources.VIRTUALBUCKET.name(), "virtualbuckets");
+	    urls.put(Resources.MAILBOX.name(), "mailbox");
 		return urls;
 	}
 }

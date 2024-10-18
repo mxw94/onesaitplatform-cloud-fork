@@ -225,6 +225,7 @@
 						<!-- USER SELECTION -->
 							<div class="form-group">
 								<label class="control-label" th:text="#{notebook.user}">User</label>
+								<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>	
 								<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 									<option value="" th:text="#{notebook.selectuser}"> Select User...</option>
 									<option th:each="user :${users}" th:value="${user.userId}" th:if="${user.active}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>

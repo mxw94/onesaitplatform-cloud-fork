@@ -219,9 +219,6 @@ public interface OntologyService {
 
 	List<OntologyPropertiesIndexConfDTO> getPropertiesOntology(Ontology ontology, List<String> indexList);
 
-	List<OntologyPropertiesIndexConfDTO> getPropertiesOntologyVirtual(Ontology ontology,
-			Map<String, List<String>> indexList);
-
 	List<OntologyListIndexMongoConfDTO> getIndexTrue(String getindexMongoDB);
 
 	OntologyPresto getOntologyPrestoByOntologyId(Ontology ontology);
@@ -261,4 +258,6 @@ public interface OntologyService {
 	Ontology findByIdNoCache(String id);
 
 	List<ClientPlatformOntology> findByOntologyIdNoCache(Ontology ontology);
+
+	void updateOntologyDigitalTwinTemplate(Ontology ontology, String sessionUserId, OntologyConfiguration config);
 }

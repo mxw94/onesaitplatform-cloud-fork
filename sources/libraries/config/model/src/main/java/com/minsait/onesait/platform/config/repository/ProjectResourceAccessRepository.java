@@ -90,9 +90,12 @@ public interface ProjectResourceAccessRepository extends JpaRepository<ProjectRe
 			+ "IN (SELECT prar FROM ProjectResourceAccessVersioning prar JOIN prar.appRole.appUsers au WHERE au.user.userId= :userId OR prar.accessAll = TRUE ) )")
 	public List<ProjectResourceAccessVersioning> findByUserIdVersioning(@Param("userId") String userId);
 
-	@Query("SELECT pra FROM ProjectResourceAccessList pra WHERE pra.project.id= :projectId AND pra.resource.id= :resourceId AND (pra.user.userId= :userId OR pra.accessAll=TRUE)")
-	public ProjectResourceAccessList findByResourceListAndProjectAndUserId(@Param("resourceId") String resourceId,
+	@Query("SELECT pra FROM ProjectResourceAccess pra WHERE pra.project.id= :projectId AND pra.resource.id= :resourceId AND (pra.user.userId= :userId OR pra.access_all=TRUE)")
+	public ProjectResourceAccess findByResourceListAndProjectAndUserId(@Param("resourceId") String resourceId,
 			@Param("projectId") String projectId, @Param("userId") String userId);
+	
+	@Query("SELECT pra FROM ProjectResourceAccess pra WHERE pra.project.id= :projectId AND pra.resource.id= :resourceId")
+	public ProjectResourceAccess findByResourcetAndProject(@Param("resourceId") String resourceId, @Param("projectId") String projectId);
 
 	@Query("SELECT pra FROM ProjectResourceAccessList pra WHERE ((pra.user.userId= :userId AND pra.resource.id= :resourceId) OR "
 			+ "(pra IN (SELECT prar FROM ProjectResourceAccessList prar JOIN prar.appRole.appUsers au WHERE (au.user.userId= :userId) AND prar.resource.id= :resourceId)) OR "

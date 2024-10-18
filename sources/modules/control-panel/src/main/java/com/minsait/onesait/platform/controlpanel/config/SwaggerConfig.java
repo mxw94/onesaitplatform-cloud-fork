@@ -446,4 +446,21 @@ public class SwaggerConfig {
 				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
 
 	}
+	
+	@Bean
+	public GroupedOpenApi documentationAPI() {
+		return GroupedOpenApi.builder().group("Documentation")
+				.pathsToMatch("/api/documentation", "/api/documentation/**")
+				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
+
+	}
+	
+	@Bean
+	public GroupedOpenApi digitalTwinAPI() {
+		return GroupedOpenApi.builder().group("Digital Twin")
+				.pathsToMatch("/api/digitaltwin", "/api/digitaltwin/**")
+				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
+
+	}
+
 }

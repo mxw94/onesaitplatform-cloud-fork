@@ -23,7 +23,7 @@ import java.util.Map;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.services.microservice.dto.DeployParameters;
 import com.minsait.onesait.platform.config.services.microservice.dto.JenkinsParameter;
@@ -37,7 +37,7 @@ public interface MicroserviceBusinessService {
 
 	Microservice createMicroservice(MicroserviceDTO microservice, MSConfig config, File file);
 
-	Microservice createMicroserviceFromDigitalTwin(DigitalTwinDevice device, File file,
+	Microservice createMicroserviceFromDigitalTwin(DigitalTwin device, File file,
 			GitlabConfiguration configuration, String sources, String docker);
 
 	String createJenkinsPipeline(Microservice microservice);

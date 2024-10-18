@@ -35,17 +35,16 @@ public class RestPlannerQuartzConfig extends GenericQuartzConfig {
 
 	private static final String SCHEDULER_BEAN_FACTORY_NAME = "restplanner-scheduler-factory";
 
-	@Bean(SCHEDULER_BEAN_FACTORY_NAME)
-	public SchedulerFactoryBean twitterSchedulerFactoryBean(JobFactory jobFactory,
-			PlatformTransactionManager transactionManager) {
-		return getSchedulerFactoryBean(jobFactory, transactionManager, false);
-	}
+    @Bean(SCHEDULER_BEAN_FACTORY_NAME)
+    public SchedulerFactoryBean restPlannerSchedulerFactoryBean(JobFactory jobFactory, PlatformTransactionManager transactionManager) {
+        return getSchedulerFactoryBean(jobFactory, transactionManager, false);
+    }
 
-	@Bean(SchedulerNames.REST_PLANNER_SCHEDULER_NAME)
-	public BatchScheduler twitterScheduler(
-			@Autowired @Qualifier(SCHEDULER_BEAN_FACTORY_NAME) SchedulerFactoryBean schedulerFactoryBean) {
-		return new GenericBatchScheduler(schedulerFactoryBean.getScheduler(), getSchedulerBeanName());
-	}
+    @Bean(SchedulerNames.REST_PLANNER_SCHEDULER_NAME)
+    public BatchScheduler restPlannerScheduler(
+            @Autowired @Qualifier(SCHEDULER_BEAN_FACTORY_NAME) SchedulerFactoryBean schedulerFactoryBean) {
+        return new GenericBatchScheduler(schedulerFactoryBean.getScheduler(), getSchedulerBeanName());
+    }
 
 	@Override
 	public String getSchedulerBeanName() {

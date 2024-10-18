@@ -22,7 +22,7 @@
 	
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 
 
 		<!-- STYLE SHEETS -->
@@ -422,11 +422,11 @@
 										<div class="col-md-3 col-sm-6 col-xs-12 padding-top-10 padding-right-20 border-right" style="min-height: calc(30vh);">
 											<div class="form-group">
 												<label class="control-label" th:text="#{ontology.rest.operation.name}">Name</label><span class="required"> *</span>
-												<input id="nameOperation" type="text"  maxlength="50" class="form-control "  th:placeholder="#{ontology.rest.operation.name}"/>
+												<input id="nameOperation" type="text"  maxlength="512" class="form-control "  th:placeholder="#{ontology.rest.operation.name}"/>
 											</div>
 											<div class="form-group">
 												<label class="control-label" th:text="#{ontology.rest.operation.path}">Path</label><span class="required"> *</span>
-												<input id="pathOperation" type="text"  maxlength="50" class="form-control "  th:placeholder="#{ontology.rest.operation.path}"/>
+												<input id="pathOperation" type="text"  maxlength="512" class="form-control "  th:placeholder="#{ontology.rest.operation.path}"/>
 											</div>
 											<div class="form-group">
 												<label class="control-label" th:text="#{ontology.rest.operation.type}">Type</label><span class="required"> *</span>
@@ -592,7 +592,7 @@
 									<!-- USER SELECTION -->
 										<div class="form-group">
 											<label class="control-label" th:text="#{ontology.user}">User</label>
-											<i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
+											<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
 											<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 												<option value="" th:text="#{ontology.userselect}"> Select User...</option>
 												<option th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>														
@@ -758,6 +758,7 @@
 			
 	var currentLanguage = [[${lang}]];	
 	var ontologyCreateJson = { 		
+		"validateNameOntology" : [[#{ontology.name.error}]],
 		"close" : [[#{gen.closeBtn}]],		
 		"language" : currentLanguage,
 		"actionMode" : [[${ontology?.id}]],

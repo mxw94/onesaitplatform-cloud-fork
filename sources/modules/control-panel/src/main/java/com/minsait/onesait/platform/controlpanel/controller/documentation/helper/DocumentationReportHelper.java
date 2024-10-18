@@ -39,8 +39,8 @@ public class DocumentationReportHelper {
 				{
 					put("identification", reportObj.getString("identification"));
 					put("description", reportObj.getString("description"));
-					put("date", reportObj.getString("createAt"));
-					put("update", reportObj.getString("updatedAt"));
+					put("date", reportObj.getString("createAt").substring(0, reportObj.getString("createAt").length() - 5));
+					put("update", reportObj.getString("updatedAt").substring(0, reportObj.getString("updatedAt").length() - 5));
 					if (reportObj.getBoolean("isActive")) {
 						put("active", "Activo");
 					} else {
@@ -65,15 +65,27 @@ public class DocumentationReportHelper {
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> userCountList = new ArrayList<>();
 				JSONArray users = report.getJSONArray("reportsUsers");
-
-				for (int i = 0; i < users.length(); i++) {
-
-					Map<String, String> identification = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-
-					JSONObject userObject = users.getJSONObject(i);
-					identification.put("identification", userObject.getString("identification"));
-					count.put("count", String.valueOf(userObject.getInt("count")));
+				Map<String, String> identification;
+				Map<String, String> count;
+				if(users != null && users.length() > 0) {
+					
+					for (int i = 0; i < users.length(); i++) {
+	
+						identification = new HashMap<String, String>();
+						count = new HashMap<String, String>();
+	
+						JSONObject userObject = users.getJSONObject(i);
+						identification.put("identification", userObject.getString("identification"));
+						count.put("count", String.valueOf(userObject.getInt("count")));
+	
+						userList.add(identification);
+						userCountList.add(count);
+					}
+				}else {
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
 
 					userList.add(identification);
 					userCountList.add(count);

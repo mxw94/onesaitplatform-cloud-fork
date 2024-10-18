@@ -19,13 +19,10 @@ import java.util.List;
 import com.minsait.onesait.platform.config.model.ClientPlatformInstanceSimulation;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Token;
-import com.minsait.onesait.platform.config.model.TwitterListening;
 
 public interface EntityDeletionService {
 
 	void deleteOntology(String id, String userId, Boolean isHardDeleted);
-
-	void deleteTwitterListening(TwitterListening twitterListening);
 
 	void deleteClient(String id);
 

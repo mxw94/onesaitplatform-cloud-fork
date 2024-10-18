@@ -17,20 +17,19 @@ package com.minsait.onesait.platform.config.services.gadgettemplate;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.apache.commons.lang3.StringUtils;
 import org.jline.utils.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.Category;
 import com.minsait.onesait.platform.config.model.CategoryRelation;
 import com.minsait.onesait.platform.config.model.GadgetTemplate;
 import com.minsait.onesait.platform.config.model.GadgetTemplateType;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.Subcategory;
 import com.minsait.onesait.platform.config.model.User;
-import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.repository.CategoryRelationRepository;
 import com.minsait.onesait.platform.config.repository.GadgetTemplateRepository;
 import com.minsait.onesait.platform.config.repository.GadgetTemplateTypeRepository;
@@ -184,6 +183,12 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 	public List<GadgetTemplate> getUserGadgetTemplate(String userId) {
 		return gadgetTemplateRepository.findGadgetTemplateByUserAndIsPublicTrue(userId);
 	}
+	
+	@Override
+	public List<GadgetTemplate> getGadgetTemplateByUser(String userId) {
+		return gadgetTemplateRepository.findGadgetTemplateByUser(userId);
+	}
+
 
 	@Override
 	public List<GadgetTemplate> getUserGadgetTemplate(String userId, String type) {
@@ -480,5 +485,5 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 			return null;
 		}
 	}
-
+	
 }

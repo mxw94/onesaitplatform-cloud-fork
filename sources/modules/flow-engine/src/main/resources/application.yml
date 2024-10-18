@@ -74,6 +74,7 @@ spring:
          max-request-size: 200MB
    
 onesaitplatform:
+   bpm.url: http://localhost:8085/bpm-engine
    audit.global.notify: true
    router.avoidsslverification: true
    router.alternativeURL: http://localhost:20000/router/router/

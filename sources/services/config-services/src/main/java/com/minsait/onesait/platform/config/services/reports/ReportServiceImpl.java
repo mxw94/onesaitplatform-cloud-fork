@@ -114,7 +114,7 @@ public class ReportServiceImpl implements ReportService {
 			if (userService.isUserAdministrator(user) || user.equals(report.getUser()) || report.getIsPublic())
 				return true;
 			else
-				return resourceService.hasAccess(userId, report.getId(), ResourceAccessType.MANAGE);
+				return resourceService.hasAccess(userId, report.getId(), ResourceAccessType.VIEW);
 
 		}
 		return false;

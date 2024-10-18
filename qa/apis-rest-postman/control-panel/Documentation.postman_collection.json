@@ -1,0 +1,483 @@
+{
+	"info": {
+		"_postman_id": "77b91544-5f2e-48be-acab-db687ee274f8",
+		"name": "Documentation",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "33120682"
+	},
+	"item": [
+		{
+			"name": "GET/Get All Documentation",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/JSONDocumentByIdentification",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					},
+					{
+						"key": "identificatio",
+						"value": "",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": []
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/JSONDocumentByIdentification/PruebaUserDeveloper12",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"JSONDocumentByIdentification",
+						"PruebaUserDeveloper12"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/JSONDocumentById",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/JSONDocumentById/668e49da38271f693a4f57d1",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"JSONDocumentById",
+						"668e49da38271f693a4f57d1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get InfoByIdentification",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/InfoByIdentification/PruebaUserDeveloper12",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"InfoByIdentification",
+						"PruebaUserDeveloper12"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET/Get InfoById",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/InfoById/668e49da38271f693a4f57d1",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"InfoById",
+						"668e49da38271f693a4f57d1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/newVersionIdentification",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/newVersionIdentification/Identification/newidentification",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"newVersionIdentification",
+						"Identification",
+						"newidentification"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/newVersionId",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "{{TOKEN}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/newVersionId/668bd255045b29381c1eef00/pruebaId",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"newVersionId",
+						"668bd255045b29381c1eef00",
+						"pruebaId"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/downloadByIdentification",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/downloadByIdentification/PruebaDeveloper-V1",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"downloadByIdentification",
+						"PruebaDeveloper-V1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/downloadById",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/downloadById/668bd255045b29381c1eef00",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"downloadById",
+						"668bd255045b29381c1eef00"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/create withoutApp",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"identification\": \"Identification12\",\r\n  \"documentationData\": \"{\\\"apis\\\":[],\\\"bpms\\\":[],\\\"dashboards\\\":[],\\\"dataflows\\\":[],\\\"digitalClients\\\":[],\\\"digitalTwins\\\":[],\\\"entities\\\":[],\\\"flows\\\":[],\\\"serverless\\\":[],\\\"gadgets\\\":[],\\\"gadgetTemplates\\\":[],\\\"notebook\\\":[],\\\"reports\\\":[],\\\"rules\\\":[],\\\"visoresGIS\\\":[],\\\"webProject\\\":[]}\",\r\n  \"title\": \"Example Title\",\r\n  \"dateDocument\": \"07/16/2024\",\r\n  \"shortDescription\": \"Example short description\",\r\n  \"subtitle\": \"Example subtitle\",\r\n  \"introduction\": \"Example introduction\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/create/DocumentwithoutApp",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"create",
+						"DocumentwithoutApp"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST/create with App",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"identification\": \"PruebaApp\",\r\n  \"projectId\": \"34446d1f-232d-11ef-b6b4-2c58b9d835ca\",\r\n  \"documentationData\": \"{\\\"apis\\\":[],\\\"bpms\\\":[],\\\"dashboards\\\":[],\\\"dataflows\\\":[],\\\"digitalClients\\\":[],\\\"digitalTwins\\\":[],\\\"entities\\\":[],\\\"flows\\\":[],\\\"serverless\\\":[],\\\"gadgets\\\":[],\\\"gadgetTemplates\\\":[],\\\"notebook\\\":[],\\\"reports\\\":[],\\\"rules\\\":[],\\\"visoresGIS\\\":[],\\\"webProject\\\":[]}\",\r\n  \"title\": \"Example Title\",\r\n  \"dateDocument\": \"07/16/2024\",\r\n  \"shortDescription\": \"Example short description\",\r\n  \"subtitle\": \"Example subtitle\",\r\n  \"introduction\": \"Example introduction\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/create/DocumentwithApp",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"create",
+						"DocumentwithApp"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "PUT/update Document",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"documentationData\": \"{\\\"apis\\\":[],\\\"bpms\\\":[],\\\"dashboards\\\":[],\\\"dataflows\\\":[],\\\"digitalClients\\\":[],\\\"digitalTwins\\\":[],\\\"entities\\\":[],\\\"flows\\\":[],\\\"serverless\\\":[],\\\"gadgets\\\":[],\\\"gadgetTemplates\\\":[],\\\"notebook\\\":[],\\\"reports\\\":[],\\\"rules\\\":[],\\\"visoresGIS\\\":[],\\\"webProject\\\":[]}\",\r\n  \"title\": \"Change Example Title\",\r\n  \"dateDocument\": \"04/22/2024\",\r\n  \"shortDescription\": \"Change Example short description\",\r\n  \"subtitle\": \"Change Example subtitle\",\r\n  \"introduction\": \" ChangeExample introduction\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/updateDocument/668bd255045b29381c1eef00",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"updateDocument",
+						"668bd255045b29381c1eef00"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE/Delete Document By Id",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "X-OP-APIKey",
+						"value": "{{X-OP-APIKey}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{ENVIRONMENT}}/controlpanel/api/documentation/deleteDocument/668fb4b5b25eb1379de095d8",
+					"host": [
+						"{{ENVIRONMENT}}"
+					],
+					"path": [
+						"controlpanel",
+						"api",
+						"documentation",
+						"deleteDocument",
+						"668fb4b5b25eb1379de095d8"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "ENVIRONMENT",
+			"value": "http://localhost:18000",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey",
+			"value": "1f7113876fe94338a008303850db92d8",
+			"type": "string"
+		},
+		{
+			"key": "X-OP-APIKey-developer",
+			"value": "96599494d7604b1daea43d5c0d3d9f7c",
+			"type": "string"
+		},
+		{
+			"key": "TOKEN",
+			"value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJwMTdKUHJJTEpWRXlnTWJlMEw0ckw2Z2QxQ2Q4X0JKSUJacW1xejVZb1Q0In0.eyJleHAiOjE3MjExNjQyMTQsImlhdCI6MTcyMTEyODIxNCwiYXV0aF90aW1lIjoxNzIxMTI4MjE0LCJqdGkiOiIyNTIwODcyYi02YzE2LTQ4MzYtYTNkZC03NGMwZTE5ZTJkZjAiLCJpc3MiOiJodHRwczovL2RldmVsb3BtZW50Lm9uZXNhaXRwbGF0Zm9ybS5jb20vYXV0aC9yZWFsbXMvb25lc2FpdHBsYXRmb3JtIiwic3ViIjoiZjo4NTZmNjczZS0xZTY2LTRiZWYtYWI2MS02YmQ0MzRmOWNhMmY6ZGV2ZWxvcGVyIiwidHlwIjoiQmVhcmVyIiwiYXpwIjoib25lc2FpdHBsYXRmb3JtIiwic2Vzc2lvbl9zdGF0ZSI6ImE5N2FmMDllLWE0OGMtNDRmMS1iYWIyLWI3MDdjMDk0M2IxZiIsInNjb3BlIjoib3BlbmlkIiwic2lkIjoiYTk3YWYwOWUtYTQ4Yy00NGYxLWJhYjItYjcwN2MwOTQzYjFmIiwicHJpbmNpcGFsIjoiZGV2ZWxvcGVyIiwicm9sZSI6IlJPTEVfREVWRUxPUEVSIiwibmFtZSI6ImRldmVsb3BlciIsInZlcnRpY2FsIjoib25lc2FpdHBsYXRmb3JtIiwicHJlZmVycmVkX3VzZXJuYW1lIjoiQSBEZXZlbG9wZXIgb2YgdGhlIFBsYXRmb3JtLiIsInZlcnRpY2FscyI6WyJvbmVzYWl0cGxhdGZvcm0iXSwiZW1haWwiOiJkZXZlbG9wZXJAb25lc2FpdHBsYXRmb3JtLmNvbSIsImF1dGhvcml0aWVzIjpbIlJPTEVfREVWRUxPUEVSIl0sInRlbmFudCI6ImRldmVsb3BtZW50X29uZXNhaXRwbGF0Zm9ybSIsInVzZXJuYW1lIjoiZGV2ZWxvcGVyIiwiYXBwcyI6e319.WDuyrQE0FfwLylna2jQ3XE2nVFp7jOnm-nSQnLyNXkAhs_pDORZ13ErxO7J9tT9k79MbIzA8mO3BJRB0uul0ssvi05VUOiJHlRaRfbzY4RuCWHBStnsT11qvYHpGaTAqfbqKNNYo1BbQ0wvCs9_UKRUkUz5z5dOF2uKFFp0rpLIskQqIyxgI9X6tXq-35BeLs7Y7Ba55FIOE4XRB310Vg4jKXykuhBtQGWM7uJH0nOhcRUSzXsx9YzL3atv1sW6fHE81gpp3Ntt3nv_zPGMzgyZvVMzcV1NPvSM4j9W66-8KBGZ9yk72rQkpBd4pFZ7MjuZ3XvvhNxWfG-g6Rr0i6g",
+			"type": "string"
+		}
+	]
+}

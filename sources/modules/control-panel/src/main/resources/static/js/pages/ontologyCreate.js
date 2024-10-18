@@ -1445,8 +1445,7 @@ var OntologyCreateController = function() {
             submitHandler: function(form) {
 				
                 // VALIDATE JSON SCHEMA
-				validIdName = validateIdName();
-				if (validIdName){
+				
 
 					// VALIDATE JSON SCHEMA
 					if(ontologyCreateReg.rtdbDatasource === 'NEBULA_GRAPH'){
@@ -1460,7 +1459,8 @@ var OntologyCreateController = function() {
 
 						// VALIDATE TAGSINPUT
 						validMetaInf = validateTagsInput();
-						if (validMetaInf) {
+						validIdName = validateIdName();
+						if (validMetaInf && validIdName) {
 							
 							if(myCodeMirrorQueryJs!=null){
 								$('#query').val(myCodeMirrorQueryJs.getValue());
@@ -1504,10 +1504,6 @@ var OntologyCreateController = function() {
 		                	$('#tab-esquema a').click();
 		                }
 					}
-				} else {
-					toastr.error(messagesForms.validation.genFormError,'');
-				}
-
 			}
         });
     }
@@ -2131,7 +2127,14 @@ var OntologyCreateController = function() {
 
 	// VALIDATE IDNAME
 	var validateIdName = function(){
-		if ($('#identification').val().match(/^[0-9]/)) { $('#identificationerror').removeClass('hide').addClass('help-block-error font-red'); App.scrollTo(error1, -200);return false;  } else { return true;}
+		var identificationMin = $('#identification').val().toLowerCase(); 
+		if ($('#identification').val().match(/^[0-9]/) || identificationMin.substring(0, 6) == "audit_" || identificationMin.substring(0, 4) == "log_") { 
+			$('#identificationerror').removeClass('hide'); 
+			return false; 
+		} else {
+			$('#identificationerror').addClass('hide'); 
+			return true;
+		}
 	}
 	// JSON SCHEMA VALIDATION PROCESS
 	var validateJsonSchema = function(){
@@ -2148,8 +2151,8 @@ var OntologyCreateController = function() {
 				toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.schemaprop);
 				isValid = false;
 				return isValid;
-
-			}else if( ontologia.properties == undefined && (ontologia.additionalProperties == null || ontologia.additionalProperties == false)){
+            //additional properties has true as default value in a object where it is not explicity defined
+			}else if( ontologia.properties == undefined && (ontologia.additionalProperties == false)){
 				toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.schemaprop);
 				isValid = false;
 				return isValid;
@@ -2198,13 +2201,15 @@ var OntologyCreateController = function() {
 
 				// Propiedades no definida y additionarProperteis no esta
 				// informado a true
-				}else  if(  (nodo.properties ==undefined || jQuery.isEmptyObject(nodo.properties))  && (nodo.additionalProperties == null || nodo.additionalProperties == false)){
+				//additional properties has true as default value in a object where it is not explicity defined
+				}else  if(  (nodo.properties ==undefined || jQuery.isEmptyObject(nodo.properties))  && (nodo.additionalProperties == false)){
 					toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.noproperties);
 					isValid = false;
 					return isValid;
 				}
 				// Validaciones sobre propiedas y requeridos
-				else if(nodo.required!=undefined && (nodo.additionalProperties == null || nodo.additionalProperties == false)) {
+				//additional properties has true as default value in a object where it is not explicity defined
+				else if(nodo.required!=undefined && (nodo.additionalProperties == false)) {
 
 					var requiredData = nodo.required.length;
 
@@ -3244,35 +3249,38 @@ var OntologyCreateController = function() {
 			}
 		},
 		
-		// INSERT USER DATA AUTHORIZATION
+				// INSERT USER DATA AUTHORIZATION
 		insertUserDataAccess: function(cond){
-			logControl ? console.log(LIB_TITLE + ': insertUserDataAccess()') : '';
-			if ( ontologyCreateReg.actionMode !== null){
-				// UPDATE MODE ONLY AND VALUES on user and accesstype
-				if (($('#usersdata').val() !== '') && ($("#usersdata option:selected").attr('disabled') !== 'disabled') && ($('#userattribute').val() !== '') && ($('#userattribute').val() !== '')){
-
-					// AJAX INSERT (ACTION,ONTOLOGYID,USER,ACCESSTYPE) returns
-					// object with data.
-					
-					//(if rule exist)
-					var rule = '';
-					var ruleItem = accessUserArr.find(function(item) {return item.user == $('#usersdata').val();});
-					
-					if (ruleItem) {
-						rule = ruleItem.rule + ' ' + cond + ' ';
-					}
-					
-					rule = rule + $('#userattribute').val() + ' = ' + $('#userattributevalue').val();
-					
-					dataAccess('insert', ontologyCreateReg.ontologyId, '', '', $('#usersdata').val(), rule, '');
-
-				} else {  
-					toastr.error(messagesForms.operations.genOpError,ontologyCreateReg.validations.authuser);
-				}
-				
-				
-			}
+		    logControl ? console.log(LIB_TITLE + ': insertUserDataAccess()') : '';
+		    if (ontologyCreateReg.actionMode !== null){
+		        // UPDATE MODE ONLY AND VALUES on user and accesstype
+		        if (($('#usersdata').val() !== '') && ($("#usersdata option:selected").attr('disabled') !== 'disabled') && ($('#userattribute').val() !== '') && ($('#userattributevalue').val() !== '')){
+		
+		            // Buscar si ya existe una regla para este usuario
+		            var rule = '';
+		            var ruleItem = accessUserArr.find(function(item) {
+		                return item.userdataaccess == $('#usersdata').val();
+		            });
+		            
+		            // Si ya existe una regla, concatenamos el condicional (AND/OR) con la nueva regla
+		            if (ruleItem) {
+		                rule = ruleItem.rule + ' ' + cond + ' ';
+		            }
+		
+		            // Añadir el nuevo atributo y valor a la regla
+		            rule = rule + $('#userattribute').val() + ' = ' + $('#userattributevalue').val();
+		            
+		            // Llamar a la función de inserción de datos con la regla actualizada
+		            dataAccess('insert', ontologyCreateReg.ontologyId, '', '', $('#usersdata').val(), rule, '');
+		
+		        } else {  
+		            toastr.error(messagesForms.operations.genOpError, ontologyCreateReg.validations.authuser);
+		        }
+		    }
 		},
+
+
+
 		
 		// UPDATE USER DATA AUTHORIZATION
 		updateUserDataAccess: function(obj){

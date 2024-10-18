@@ -596,7 +596,7 @@ Microservice.List = (function() {
 							$.alert({
 								title : 'Error',
 								theme : 'light',
-								content : error
+								content : error.responseText
 							})
 						}).always(function() {
 						});

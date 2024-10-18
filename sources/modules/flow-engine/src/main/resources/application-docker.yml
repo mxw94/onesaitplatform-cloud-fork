@@ -8,6 +8,7 @@ master:
       driver-class-name: ${CONFIGDB_DRIVER}
      
 onesaitplatform:
+   bpm.url: https://${SERVERNAME}/bpm-engine
    flowengine:
       node.path: node
       launcher:

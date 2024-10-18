@@ -38,6 +38,7 @@ public class ProjectResourceRestUserDTO {
 	@NotNull
 	private Resources resourceType;
 	private Integer version;
+	String id;
 	@Schema(required = true)
 	@NotNull
 	private String userId;

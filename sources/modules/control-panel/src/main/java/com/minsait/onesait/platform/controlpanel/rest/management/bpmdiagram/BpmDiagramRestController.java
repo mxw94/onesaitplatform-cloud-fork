@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,17 +36,19 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.BPMTenant;
 import com.minsait.onesait.platform.config.model.BpmDiagram;
+import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramCreateDTO;
 import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramDTO;
 import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramService;
 import com.minsait.onesait.platform.config.services.user.UserService;
-import com.minsait.onesait.platform.controlpanel.rest.management.bpm.BpmService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.service.BpmService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
@@ -71,6 +74,12 @@ public class BpmDiagramRestController {
 	private static final String MSG_ERROR_JSON_RESPONSE = "{\"ERROR\":%s}";
 	private static final String MSG_OK_JSON_RESPONSE = "{\"OK\":%s}";
 	private static final String MSG_ERROR_5_CHARACTERS = "\"The identifier must have at least 5 characters\"";
+	private static final String APP_ID = "appId";
+	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
+	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+	@Autowired
+	private HttpSession httpSession;
 
 	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK"))
 	@Operation(summary = "Create bpm diagram")
@@ -161,6 +170,26 @@ public class BpmDiagramRestController {
 			final String xmlOriginal = new String(b64_to_utf8(bpm.getXmlSchema()));
 			bpm.setXmlSchema(xmlOriginal);
 			final BpmDiagram f = bpmDiagramService.updateBpm(bpm, id, utils.getUserId());
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.DIGITALTWINTEMPLATE.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", bpm.getIdentification());
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				 HttpHeaders headers = new HttpHeaders();
+			        headers.add("Location", REDIRECT_PROJECT_WIZARD);
+			        return new ResponseEntity<>(headers, HttpStatus.FOUND);
+			}
+			
+			final Object projectId = httpSession.getAttribute(APP_ID);
+			if (projectId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.DIGITALTWINTEMPLATE.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", bpm.getIdentification());
+				httpSession.removeAttribute(APP_ID);
+				 HttpHeaders headers = new HttpHeaders();
+			        headers.add("Location", REDIRECT_PROJECT_SHOW + projectId.toString());
+			        return new ResponseEntity<>(headers, HttpStatus.FOUND);
+			}
 			return ResponseEntity.ok(f);
 		} catch (final Exception e) {
 			log.error("Error editing BPM", e);
@@ -202,7 +231,10 @@ public class BpmDiagramRestController {
 			 */
 			bpmDiagramService.deleteBpm(id, utils.getUserId());
 		} catch (final Exception e) {
-			return ResponseEntity.internalServerError().build();
+			 String errorMessage = (e.getMessage() != null && !e.getMessage().isEmpty()) 
+                     ? e.getMessage() 
+                     : "An error occurred";
+			 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorMessage);
 		}
 		return ResponseEntity.ok().build();
 	}

@@ -99,9 +99,27 @@ public interface ClientPlatformRepository extends JpaRepository<ClientPlatform, 
 	@Transactional
 	@CacheEvict(cacheNames = { "ClientPlatformRepository", "ClientPlatformSimplified" }, allEntries = true)
 	default void deleteByIdNotIn(Collection<String> ids) {
+		deleteClientConnectionIdNotIn(ids);
+		deleteClientPlatformInstanceIdNotIn(ids);
+		deleteTokenIdNotIn(ids);
 		deleteClientPlatformOntologyIdNotIn(ids);
 		deleteClientPlatformIdNotIn(ids);
 	}
+
+	@Modifying
+	@Transactional
+	@Query("DELETE FROM ClientConnection AS p WHERE p.clientPlatform.id NOT IN :ids")
+	void deleteClientConnectionIdNotIn(@Param("ids") Collection<String> ids);
+
+	@Modifying
+	@Transactional
+	@Query("DELETE FROM ClientPlatformInstance AS p WHERE p.clientPlatform.id NOT IN :ids")
+	void deleteClientPlatformInstanceIdNotIn(@Param("ids") Collection<String> ids);
+
+	@Modifying
+	@Transactional
+	@Query("DELETE FROM Token AS p WHERE p.clientPlatform.id NOT IN :ids")
+	void deleteTokenIdNotIn(@Param("ids") Collection<String> ids);
 
 	@Modifying
 	@Transactional

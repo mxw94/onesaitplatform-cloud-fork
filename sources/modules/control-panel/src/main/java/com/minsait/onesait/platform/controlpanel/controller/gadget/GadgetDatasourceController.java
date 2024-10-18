@@ -359,9 +359,15 @@ public class GadgetDatasourceController {
 	public @ResponseBody List<String> getGadgetsUsingDatasource(@PathVariable("id") String id) {
 		return this.gadgetDatasourceService.getGadgetsUsingDatasource(id);
 	}
+	
+	@GetMapping(value = "/getGadgetsTemplatesUsingDatasource/{id}", produces = "application/json")
+	public @ResponseBody List<String> getGadgetsTemplatesUsingDatasource(@PathVariable("id") String id) {
+		return this.gadgetDatasourceService.getGadgetsTemplatesUsingDatasource(id);
+	}
 
 	@GetMapping(value = "/getUserGadgetDatasources", produces = "application/json")
 	public @ResponseBody List<GadgetDatasource> getUserGadgetDatasources() {
+		System.err.println(this.gadgetDatasourceService.getUserGadgetDatasources(utils.getUserId()));
 		return this.gadgetDatasourceService.getUserGadgetDatasources(utils.getUserId());
 	}
 
@@ -509,6 +515,7 @@ public class GadgetDatasourceController {
 			if (!gadgetDatasourceService.hasUserViewPermission(id, this.utils.getUserId())) {
 				return ERROR_403;
 			}
+			
 			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),gadgetDatasource.getId());
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
 			
@@ -520,6 +527,13 @@ public class GadgetDatasourceController {
 			model.addAttribute(DATASOURCE_ONT_SEL_STR, ontologyIdentification);
 			model.addAttribute(ONTOLOGIES_STR, getOntologiesDTO());
 			model.addAttribute("accessType", gadgetDatasourceService.getAccessType(id, utils.getUserId()));
+			
+			String rtdbDatasource = "";
+			if (gadgetDatasource.getOntology() != null && gadgetDatasource.getOntology().getRtdbDatasource() != null) {
+				rtdbDatasource = gadgetDatasource.getOntology().getRtdbDatasource().toString();
+			}
+			model.addAttribute("rtdb", rtdbDatasource);
+			
 			return "datasources/show";
 		} else {
 			return "error/404";

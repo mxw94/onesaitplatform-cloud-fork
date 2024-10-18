@@ -240,8 +240,8 @@ public class WebProjectServiceImpl implements WebProjectService {
 			log.info("zipNPM");
 			uploadZip(zipNPM, userId);
 			log.info("uploadZip");
-			updateWebProject(web, userId);
-			log.info("updateWebProject");
+//			updateWebProject(web, userId);
+//			log.info("updateWebProject");
 			deleteFolder(tmpDirectory + SLASH_STRING + web.getIdentification());
 			log.info("deleteFolder");
 		} else {
@@ -784,11 +784,17 @@ public class WebProjectServiceImpl implements WebProjectService {
 	public void cloneGitAndDownload(final WebProjectDTO webProject, RestTemplate template, HttpEntity<?> httpEntity,
 			String url, String urlDelete, String userId) {
 
+		final String vertical = MultitenancyContextHolder.getVerticalSchema();
+		final String tenant = MultitenancyContextHolder.getTenantName();
+		
 		log.debug("cloneGitAndDownload");
 		exService.submit(new Runnable() {
 
 			@Override
 			public void run() {
+				
+				MultitenancyContextHolder.setTenantName(tenant);
+				MultitenancyContextHolder.setVerticalSchema(vertical);
 				try {
 					log.debug("cloneGitAndDownload run");
 					ResponseEntity<Resource> response = template.exchange(url, HttpMethod.POST, httpEntity,

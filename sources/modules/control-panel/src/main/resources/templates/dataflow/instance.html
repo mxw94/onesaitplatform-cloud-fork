@@ -176,66 +176,6 @@
 							</div>
 						</div>
 					</div>
-					<div class="row main">
-						<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
-							<span th:text="#{dataflow.instances.instance.crentialsHeader}">General Information</span>
-							<h6><span th:if="${instance.id}" style="font-style: italic;" th:text="#{dataflow.instances.instance.crentialsSubHeader}">You can left any credentials blank to not update it</span></h6>
-						</div>
-					</div>	
-					<div class="row">
-						<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-							<div class="form-group">
-								<label class="" th:text="#{dataflow.instances.instance.adminUser}">Admin user</label><span class="required instance-update"> *</span>
-								
-									<input th:tabindex="4" id="adminUser" name="adminUser"  type="text"   maxlength="50" class="form-control"  th:placeholder="#{dataflow.instances.instance.adminUserPH}"/>
-								
-							</div>
-						</div>
-						<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-							<div class="form-group">
-								<label class="" th:text="#{dataflow.instances.instance.adminPassword}">Admin password</label><span class="required instance-update"> *</span>
-								
-									<input th:tabindex="5" id="adminPassword" name="adminPassword" type="password"  maxlength="50" class="form-control"  th:placeholder="#{dataflow.instances.instance.adminPasswordPH}"/>
-								
-							</div>
-						</div>
-					</div>
-					<div class="row main">
-						<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-							<div class="form-group">
-								<label class="" th:text="#{dataflow.instances.instance.modUser}">Manager user</label><span class="required instance-update"> *</span>
-								
-									<input th:tabindex="6" id="modUser" name="modUser" type="text"   maxlength="50" class="form-control"  th:placeholder="#{dataflow.instances.instance.modUserPH}"/>
-								
-							</div>
-						</div>
-						<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-							<div class="form-group">
-								<label class="" th:text="#{dataflow.instances.instance.modPassword}">Admin password</label><span class="required instance-update"> *</span>
-
-									<input th:tabindex="7" id="modPassword" name="modPassword" type="password"  maxlength="50" class="form-control"  th:placeholder="#{dataflow.instances.instance.modPasswordPH}"/>
-								
-							</div>
-						</div>
-					</div>
-					<div class="row main">
-						<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-							<div class="form-group">
-								<label class="" th:text="#{dataflow.instances.instance.guestUser}">Guest user</label><span class="required instance-update"> *</span>
-								
-									<input th:tabindex="8" id="guestUser" name="guestUser" type="text"  maxlength="50" class="form-control" th:placeholder="#{dataflow.instances.instance.guestUserPH}"/>
-								
-							</div>
-						</div>
-						<div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-							<div class="form-group">
-								<label class="" th:text="#{dataflow.instances.instance.guestPassword}">Guest password</label><span class="required instance-update"> *</span>
-								
-									<input th:tabindex="9" id="guestPassword" name="guestPassword" type="password"  maxlength="50" class="form-control" th:placeholder="#{dataflow.instances.instance.guestPasswordPH}"/>
-								
-							</div>
-						</div>
-					</div>
 				</div><!-- END MAIN ROW -->				
 				</form>
 			</div><!-- END CONTENT BODY -->
@@ -319,42 +259,8 @@
 			instance.user = user;
 		}
 
-		var credentials = {}
-
-		var adminUser  		= $.trim($("#adminUser").val());
-		var adminPassword 	= $("#adminPassword").val();
-		var modUser 		= $.trim($("#modUser").val());
-		var modPassword 	= $("#modPassword").val();
-		var guestUser 		= $.trim($("#guestUser").val());
-		var guestPassword 	= $("#guestPassword").val();
-
-		if(adminUser.length > 0 && adminPassword.length > 0){
-			credentials.adminCredentials = {
-				user : adminUser,
-				password : adminPassword,
-				type: "ADMINISTRATOR"
-			}
-		}
-
-		if(modUser.length > 0 && modPassword.length > 0){
-			credentials.userCredentials = {
-				user : modUser,
-				password : modPassword,
-				type: "MANAGER"
-			}
-		}
-
-		if(guestUser.length > 0 && guestPassword.length > 0){
-			credentials.guestCredentials = {
-				user : guestUser,
-				password : guestPassword,
-				type: "GUEST"
-			}
-		}
-
 		return {
-			instance: instance,
-			credentials: credentials,
+			instance: instance
 		};
 	}
 

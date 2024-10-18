@@ -27,6 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.minsait.onesait.platform.flowengine.api.rest.pojo.BPMInvocationResponse;
+import com.minsait.onesait.platform.flowengine.api.rest.pojo.BPMStartRequest;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.DataflowDTO;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.FlowEngineAuditRequest;
 import com.minsait.onesait.platform.flowengine.api.rest.pojo.FlowEngineInsertRequest;
@@ -44,7 +46,7 @@ import javassist.NotFoundException;
 public class FlowEngineNodeServicesController {
 
 	@Autowired
-	private FlowEngineNodeService flowEngineNodeService;
+	private FlowEngineNodeService flowEngineNodeService; 
 	ObjectMapper mapper = new ObjectMapper();
 
 	@PostMapping(value = "/deployment", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
@@ -83,6 +85,13 @@ public class FlowEngineNodeServicesController {
 		return callbackName + "(" + response + ")";
 	}
 
+	@GetMapping(value = "/user/mailbox", produces = { "application/javascript", "application/json" })
+	public @ResponseBody String getMailboxesByUser(@RequestParam("authentication") String authentication,
+			@RequestParam("callback") String callbackName) throws JsonProcessingException {
+		String response = mapper.writeValueAsString(flowEngineNodeService.getMailboxByUser(authentication));
+		return callbackName + "(" + response + ")";
+	}
+
 	@GetMapping(value = "/user/client_platforms", produces = { "application/javascript", "application/json" })
 	public @ResponseBody String getClientPlatformsByUser(@RequestParam("authentication") String authentication)
 			throws JsonProcessingException {
@@ -97,8 +106,8 @@ public class FlowEngineNodeServicesController {
 	}
 
 	@GetMapping(value = "/user/all_data", produces = { "application/javascript" })
-	public @ResponseBody String getOntologiesAndClientPlatformsByUser(@RequestParam("authentication") String authentication)
-			throws JsonProcessingException {
+	public @ResponseBody String getOntologiesAndClientPlatformsByUser(
+			@RequestParam("authentication") String authentication) throws JsonProcessingException {
 		String ontologies = mapper.writeValueAsString(flowEngineNodeService.getOntologyByUser(authentication));
 		String clientPlatforms = mapper
 				.writeValueAsString(flowEngineNodeService.getClientPlatformByUser(authentication));
@@ -120,12 +129,12 @@ public class FlowEngineNodeServicesController {
 			throws JsonProcessingException, NotFoundException {
 		return flowEngineNodeService.submitInsert(insertRequest);
 	}
-	
+
 	@PostMapping(value = "/user/audit", produces = { "application/javascript", "application/json" })
 	public @ResponseBody String submitAudit(@RequestBody FlowEngineAuditRequest auditRequest)
 			throws JsonProcessingException, NotFoundException {
-            flowEngineNodeService.submitAudit( auditRequest.getData(),auditRequest.getDomainName());
-            return "{\"result\":\"OK\"}";
+		flowEngineNodeService.submitAudit(auditRequest.getData(), auditRequest.getDomainName());
+		return "{\"result\":\"OK\"}";
 	}
 
 	@GetMapping(value = "/user/digital_twin_ypes", produces = { "application/javascript", "application/json" })
@@ -189,6 +198,27 @@ public class FlowEngineNodeServicesController {
 	public @ResponseBody ResponseEntity<String> stopDataflow(@RequestBody DataflowDTO dataflowData) {
 		return flowEngineNodeService.stopDataflow(dataflowData);
 	}
+	
+	@GetMapping(value = "/user/bpm/processes", produces = { "application/javascript", "application/json" })
+	public @ResponseBody String getBPMProcessesByUser(@RequestParam("authentication") String authentication,
+			@RequestParam("callback") String callbackName) throws JsonProcessingException {
+		String response = mapper.writeValueAsString(flowEngineNodeService.getBPMProcessesByUser(authentication));
+		return callbackName + "(" + response + ")";
+	}
+	
+	@GetMapping(value = "/user/bpm/inputs", produces = { "application/javascript", "application/json" })
+	public @ResponseBody String getBPMProcessInputsByUser(@RequestParam("bpmProcessName") String bpmProcessName,
+			@RequestParam("authentication") String authentication, @RequestParam("callback") String callbackName)
+			throws JsonProcessingException {
+		String response = mapper
+				.writeValueAsString(flowEngineNodeService.getBPMProcessInputsByUser(bpmProcessName, authentication));
+		return callbackName + "(" + response + ")";
+	}
+
+	@PostMapping(value = "/user/bpm/start", produces = { "application/javascript", "application/json" })
+	public @ResponseBody ResponseEntity<String> startBPM(@RequestBody BPMStartRequest startBPMRequest) throws JsonProcessingException{
+		return flowEngineNodeService.startBPM(startBPMRequest);
+	}
 
 	@GetMapping(value = "/user/management/api/rest", produces = { "application/javascript", "application/json" })
 	public @ResponseBody String getControlpanelApis(@RequestParam("authentication") String authentication,
@@ -206,7 +236,7 @@ public class FlowEngineNodeServicesController {
 				.writeValueAsString(flowEngineNodeService.getControlpanelApiOperations(apiName, authentication));
 		return callbackName + "(" + response + ")";
 	}
-	
+
 	@PostMapping(value = "/user/management/invoke_rest_api_operation", produces = MediaType.APPLICATION_JSON_UTF8_VALUE, consumes = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	public @ResponseBody ResponseEntity<String> invokeManagementRestApiOperation(
 			@RequestBody FlowEngineInvokeRestApiOperationRequest invokeRequest) {

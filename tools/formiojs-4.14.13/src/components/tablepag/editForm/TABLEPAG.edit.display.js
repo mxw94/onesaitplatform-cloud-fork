@@ -238,6 +238,27 @@ export default [
         key: 'value',
         input: true,
         type: 'textfield'
+      },
+      {
+        key: 'replaceBooleanValue',
+        label: 'replace boolean value?',
+        tableView: false,
+        type: 'checkbox',
+        tooltip: 'If we mark it as true, the boolean values ​​of this field will be exchanged for the assigned values.',
+        input: true,
+        defaultValue: false
+      },
+      {
+        label: 'text for True',
+        key: 'valueTrue',
+        input: true,
+        type: 'textfield'
+      },
+      {
+        label: 'text for False',
+        key: 'valueFalse',
+        input: true,
+        type: 'textfield'
       }
     ],
     logic: [
@@ -349,20 +370,22 @@ export default [
         input: true
       },
       {
-        type: 'panel',
-        title: 'Disable / Hide',
-        key: 'disablebutton',
-        theme: 'default',
+        type: 'datagrid',
+        input: true,
+        label: 'Disable / Hide',
+        reorder:false,
+        key: 'disabledbutton',
+        tooltip: 'hide or disable the component according to some field in the row:',
+        weight: 72,
         components: [
           {
             type: 'select',
             input: true,
             label: 'hide or disable the component according to some field in the row:',
-            key: 'disablebutton.option',
+            key: 'disabledbutton.option',
             dataSrc: 'values',
             data: {
               values: [
-                { label: 'No', value: 'no' },
                 { label: 'Disable', value: 'disable' },
                 { label: 'Hide', value: 'hide' },
               ]
@@ -372,7 +395,7 @@ export default [
             type: 'select',
             input: true,
             label: 'This button should Display:',
-            key: 'disablebutton.show',
+            key: 'disabledbutton.show',
             dataSrc: 'values',
             data: {
               values: [
@@ -385,16 +408,29 @@ export default [
             type: 'textfield',
             input: true,
             label: 'When the row parameter:',
-            key: 'disablebutton.when',
+            key: 'disabledbutton.when',
           },
           {
             type: 'textfield',
             input: true,
             label: 'Has the value:',
-            key: 'disablebutton.eq'
-          }
+            key: 'disabledbutton.eq'
+          },
+          {
+            type: 'select',
+            input: true,
+            label: 'Select how you want the conditions to be related',
+            key: 'disabledbutton.operator',
+            dataSrc: 'values',
+            data: {
+              values: [
+                { label: 'And', value: 'and' },
+                { label: 'Or', value: 'or' }
+              ]
+            }
+          },
         ]
-      },
+      }
     ],
     defaultValue: []
   },

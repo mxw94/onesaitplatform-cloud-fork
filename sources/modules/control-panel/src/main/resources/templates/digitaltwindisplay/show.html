@@ -21,7 +21,7 @@
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 
 
 		<!-- STYLE SHEETS -->
@@ -211,12 +211,21 @@
 			
 		<!-- BEGIN CONTENT -->
 		<div class="page-content-wrapper">
-			
 			<!-- BEGIN CONTENT BODY -->
-			<div class="page-content">
+			<div class="page-content">	
+				<div id="header">
+					<div class="row tabslistHeader"  >
+						<div class=" tabslistContainer  col-md-12 col-sm-12 col-xs-12">
+							<div class="pull-right btn-title-group">					
+								<button style="margin-bottom: 5px; margin-top: -20px;" sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="location.href='/controlpanel/digitaltwins/list'"><span th:text="#{digitaltwindevice.digitaltwins.wot}">Digital Twins WoT</span></button>
+								<button style="margin-bottom: 5px; margin-top: -20px;" sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="location.href='/controlpanel/digitaltwintemplates/list'"><span th:text="#{digitaltwindevice.type.definitions}">Definitions</span></button>
+							</div>
+						</div>
+					</div>
+				</div>
 				<!-- CREACIÓN DE CONSULTA -->
-					<div id="query-panel" class="row main"  >									
-						<div class="panel panel-white no-shadow"style="    margin-bottom: 0px;">															
+					<div id="query-panel" class="row">									
+						<div class="panel panel-white no-shadow"style="    margin-bottom: 0px;">						
 							<div class="panel-body no-space">	
 								<div class="panel-tools">	
 									<!-- OPCIONES DE CONSULTA -->

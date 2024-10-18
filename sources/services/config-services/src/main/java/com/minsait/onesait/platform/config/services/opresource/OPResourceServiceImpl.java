@@ -47,12 +47,11 @@ import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyUserAccessType;
 import com.minsait.onesait.platform.config.model.Project;
-import com.minsait.onesait.platform.config.model.ProjectList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessList;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessVersioning;
-import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
@@ -129,8 +128,8 @@ public class OPResourceServiceImpl implements OPResourceService {
 	private static final String ERROR_REALM_NOT_FOUND = "Invalid input data: Realm not found";
 	private static final String ERROR_REALM_NOT_IN_PROJECT = "Invalid input data: Realm not in project";
 	private static final String ERROR_NOT_RESOURCE_TYPE = "Invalid operation: User is not authorized to use ";
-	private static final String ERROR_HAS_ACCESS_ALL ="The resource has configured access through the ALL control, remove this access to assign individual authorizations";
-	
+	private static final String ERROR_HAS_ACCESS_ALL = "The resource has configured access through the ALL control, remove this access to assign individual authorizations";
+
 	@Override
 	public Collection<OPResource> getResources(String userId, String identification) {
 		if (identification == null) {
@@ -168,9 +167,9 @@ public class OPResourceServiceImpl implements OPResourceService {
 				.collect(Collectors.toList());
 
 	}
-	
+
 	@Override
-	public List<ProjectResourceDTO> getResourcesByUser(String userId){
+	public List<ProjectResourceDTO> getResourcesByUser(String userId) {
 		final User user = userService.getUser(userId);
 		List<OPResource> res;
 		if (userService.isUserAdministrator(user)) {
@@ -179,44 +178,48 @@ public class OPResourceServiceImpl implements OPResourceService {
 			res = resourceRepository.findByUser(userService.getUser(userId));
 		}
 		List<ProjectResourceDTO> finalRes = new ArrayList<>();
-		
+
 		List<OPResource> api = res.stream().filter(r -> r.getClass().getSimpleName().equalsIgnoreCase("API"))
 				.collect(Collectors.toList());
 		finalRes.addAll(api.stream()
-			.map(r -> ProjectResourceDTO.builder().id(r.getId())
-					.identification(r.getIdentification() + " - V" + ((Api) r).getNumversion())
-					.type(r.getClass().getSimpleName()).build())
-			.collect(Collectors.toList()));
-		
-		List<OPResource> configuration = res.stream().filter(r -> r.getClass().getSimpleName().equalsIgnoreCase("CONFIGURATION"))
+				.map(r -> ProjectResourceDTO.builder().id(r.getId())
+						.identification(r.getIdentification() + " - V" + ((Api) r).getNumversion())
+						.type(r.getClass().getSimpleName()).build())
+				.collect(Collectors.toList()));
+
+		List<OPResource> configuration = res.stream()
+				.filter(r -> r.getClass().getSimpleName().equalsIgnoreCase("CONFIGURATION"))
 				.collect(Collectors.toList());
 		finalRes.addAll(configuration.stream()
-			.filter(r -> (((Configuration) r).getType().equals(Configuration.Type.EXTERNAL_CONFIG)))
-			.map(r -> ProjectResourceDTO.builder().id(r.getId()).identification(r.getIdentification())
-					.type(r.getClass().getSimpleName()).build())
-			.collect(Collectors.toList()));
-		
-		List<OPResource> others = res.stream().filter(r -> r.getClass().getSimpleName().equalsIgnoreCase("BINARYFILE")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("CLIENTPLATFORM")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("DATAFLOW")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("DASHBOARD")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("DIGITALTWINDEVICE")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("ONTOLOGY")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("ONTOLOGYVIRTUALDATASOURCE")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("FLOWDOMAIN")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("GADGET")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("GADGETDATASOURCE")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("GADGETTEMPLATE")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("NOTEBOOK")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("REPORT")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("FORM")
-				|| r.getClass().getSimpleName().equalsIgnoreCase("MICROSERVICE"))
+				.filter(r -> (((Configuration) r).getType().equals(Configuration.Type.EXTERNAL_CONFIG)))
+				.map(r -> ProjectResourceDTO.builder().id(r.getId()).identification(r.getIdentification())
+						.type(r.getClass().getSimpleName()).build())
+				.collect(Collectors.toList()));
+
+		List<OPResource> others = res.stream()
+				.filter(r -> r.getClass().getSimpleName().equalsIgnoreCase("BINARYFILE")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("CLIENTPLATFORM")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("DATAFLOW")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("DASHBOARD")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("DIGITALTWIN")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("DIGITALTWINTEMPLATE")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("MAILBOX")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("ONTOLOGY")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("ONTOLOGYVIRTUALDATASOURCE")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("FLOWDOMAIN")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("GADGET")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("GADGETDATASOURCE")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("GADGETTEMPLATE")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("NOTEBOOK")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("REPORT")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("FORM")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("BPMDIAGRAM")
+						|| r.getClass().getSimpleName().equalsIgnoreCase("MICROSERVICE"))
 				.collect(Collectors.toList());
-		finalRes.addAll(others.stream()
-			.map(r -> ProjectResourceDTO.builder().id(r.getId()).identification(r.getIdentification())
-					.type(r.getClass().getSimpleName()).build())
-			.collect(Collectors.toList()));
-		
+		finalRes.addAll(others.stream().map(r -> ProjectResourceDTO.builder().id(r.getId())
+				.identification(r.getIdentification()).type(r.getClass().getSimpleName()).build())
+				.collect(Collectors.toList()));
+
 		return finalRes;
 	}
 
@@ -248,25 +251,45 @@ public class OPResourceServiceImpl implements OPResourceService {
 		}
 		if (pRA.getAppRole() != null) {
 			pRADB = pRA.getProject().getProjectResourceAccesses().stream()
-					.filter(a -> a.getResource().equals(pRA.getResource()) && a.getAppRole().equals(pRA.getAppRole())
+					.filter(a -> a.getResource().equals(pRA.getResource())
+							&& (a.getAccess_all() || (a.getAppRole() != null && a.getAppRole().equals(pRA.getAppRole())))
 							&& a.getProject().equals(pRA.getProject()))
 					.findFirst().orElse(null);
 		} else {
 			pRADB = pRA.getProject().getProjectResourceAccesses().stream()
-					.filter(a -> a.getResource().equals(pRA.getResource())
-							&& (a.getAccess_all() || (a.getUser()!=null && pRA.getUser()!=null && a.getUser().equals(pRA.getUser())))
+					.filter(a -> a.getResource().equals(pRA.getResource()) && (a.getAccess_all()
+							|| (a.getUser() != null && pRA.getUser() != null && a.getUser().equals(pRA.getUser())))
 							&& a.getProject().equals(pRA.getProject()))
 					.findFirst().orElse(null);
 		}
 
 		if (pRADB != null) {
 			if (log.isDebugEnabled()) {
-				log.debug("Project already had authorization, will replace it: {}", pRADB.toString());
+				log.debug("Project already had authorization, will replace it if not ALL: {}", pRADB.toString());
 			}
-			pRADB.setAccess(pRA.getAccess());
-			pRADB.setUser(pRA.getUser());
-			pRADB.setAccess_all(pRA.getAccess_all());
-			projectService.updateProject(pRADB.getProject());
+
+			if (pRADB.getAccess_all() == null) {
+				pRADB.setAccess(pRA.getAccess());
+				pRADB.setUser(pRA.getUser());
+				pRADB.setAppRole(pRA.getAppRole());
+				pRADB.setAccess_all(pRA.getAccess_all());
+				projectService.updateProject(pRADB.getProject());
+			}
+			if (!pRADB.getAccess_all()) {
+				if (pRA.getUser()!=null) {
+					if (pRA.getUser().equals(pRADB.getUser())) {
+						if (pRA.getAccess().equals(ProjectResourceAccessParent.ResourceAccessType.MANAGE)) {
+							pRADB.setAccess(pRA.getAccess());
+						}
+					}
+				} else {
+					if (pRA.getAppRole().equals(pRADB.getAppRole())) {
+						if (pRA.getAccess().equals(ProjectResourceAccessParent.ResourceAccessType.MANAGE)) {
+							pRADB.setAccess(pRA.getAccess());
+						}
+					}
+				}
+			}
 		} else {
 			if (log.isDebugEnabled()) {
 				log.debug("createUpdateAuthorization() persisting new entity: {}", pRA.toString());
@@ -280,7 +303,6 @@ public class OPResourceServiceImpl implements OPResourceService {
 		if (log.isDebugEnabled()) {
 			pRA.getProject().getProjectResourceAccesses().forEach(ra -> log.debug("{}", ra.toString()));
 		}
-		
 
 	}
 
@@ -304,6 +326,25 @@ public class OPResourceServiceImpl implements OPResourceService {
 				resList = resList.stream().filter(r -> r.getClass().getSimpleName().equalsIgnoreCase(type.toString()))
 						.collect(Collectors.toList());
 			}
+
+			if (resList.size() == 1) {
+				return resList.get(0);
+			} else {
+				return null;
+			}
+		}
+	}
+	
+	@Override
+	public OPResource getResourceFileByIdentificationAndTypeandId(String identification, Resources type, String idFile) {
+		List<OPResource> resList = resourceRepository.findByIdentification(identification);
+		if (resList.isEmpty()) {
+			return null;
+		} else {
+			
+				resList = resList.stream().filter(r -> r.getClass().getSimpleName().equalsIgnoreCase(type.toString()) && r.getId().equals(idFile))
+						.collect(Collectors.toList());
+			
 
 			if (resList.size() == 1) {
 				return resList.get(0);
@@ -345,33 +386,36 @@ public class OPResourceServiceImpl implements OPResourceService {
 		boolean hasAccess = false;
 		switch (access) {
 		case MANAGE:
-			hasAccess = !resourceAccessRepository.findByUserIdAndResourceIdOrALLAndAccessManage(userId, resourceId).isEmpty();
+			hasAccess = !resourceAccessRepository.findByUserIdAndResourceIdOrALLAndAccessManage(userId, resourceId)
+					.isEmpty();
 			break;
 		case VIEW:
 		default:
-			hasAccess = !resourceAccessRepository.findByUserIdAndResourceIdOrALLAndAccessView(userId, resourceId).isEmpty();
+			hasAccess = !resourceAccessRepository.findByUserIdAndResourceIdOrALLAndAccessView(userId, resourceId)
+					.isEmpty();
 		}
 		return hasAccess;
 	}
 
 	@Override
 	public ResourceAccessType getResourceAccess(String userId, String resourceId) {
-		final List<ProjectResourceAccessList> accesses = resourceAccessRepository.findByUserIdAndResourceId(userId, resourceId);
-		
+		final List<ProjectResourceAccessList> accesses = resourceAccessRepository.findByUserIdAndResourceId(userId,
+				resourceId);
+
 		ResourceAccessType resourceAccessType = null;
 		User user = userService.getUser(userId);
-		
+
 		if (accesses.isEmpty()) {
 			return null;
 		} else {
 			for (ProjectResourceAccessList access : accesses) {
-				if (resourceAccessType==null || !resourceAccessType.equals(ResourceAccessType.MANAGE)){
+				if (resourceAccessType == null || !resourceAccessType.equals(ResourceAccessType.MANAGE)) {
 					if (access.getAccessAll()) {
 						Optional<ProjectResourceAccess> praopt = resourceAccessRepository.findById(access.getId());
 						final ProjectResourceAccess pra = praopt.get();
-						if (pra.getProject().getUsers()!=null && pra.getProject().getUsers().contains(user)) {
+						if (pra.getProject().getUsers() != null && pra.getProject().getUsers().contains(user)) {
 							resourceAccessType = access.getAccess();
-						} else if (pra.getProject().getApp()!=null) {
+						} else if (pra.getProject().getApp() != null) {
 							for (AppRole appRole : pra.getProject().getApp().getAppRoles()) {
 								for (AppUser appUser : appRole.getAppUsers()) {
 									if (appUser.getUser().equals(user)) {
@@ -423,7 +467,7 @@ public class OPResourceServiceImpl implements OPResourceService {
 
 	@Override
 	public List<String> createAuthorizations(String projectName, List<String> userIds, List<String> resources,
-			List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes, String currentUser) {
+			List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes, String currentUser, String idFile) {
 		final List<String> created = new ArrayList<>();
 
 		if (!(userIds.size() == resources.size() && resourceTypes.size() == resourceAccessTypes.size())) {
@@ -438,7 +482,7 @@ public class OPResourceServiceImpl implements OPResourceService {
 				final String resourceAccessType = resourceAccessTypes.get(i);
 				final String version = versions.get(i);
 				createResourceAccess(projectName, userId, resource, version, resourceType, resourceAccessType,
-						currentUser);
+						currentUser, idFile);
 				created.add("OK");
 			} catch (final DataIntegrityViolationException e) {
 				created.add(ERROR_ACCESS_EXISTS);
@@ -457,7 +501,7 @@ public class OPResourceServiceImpl implements OPResourceService {
 	@Override
 	public List<String> createRealmAuthorizations(String projectName, List<String> realmIds, List<String> roleIds,
 			List<String> resources, List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes,
-			String currentUser) {
+			String currentUser, String idFile) {
 		final List<String> created = new ArrayList<>();
 
 		if (!(realmIds.size() == resources.size() && resourceTypes.size() == roleIds.size())) {
@@ -473,7 +517,7 @@ public class OPResourceServiceImpl implements OPResourceService {
 				final String resourceAccessType = resourceAccessTypes.get(i);
 				final String version = versions.get(i);
 				createResourceAccessRealm(projectName, realmId, roleId, resource, version, resourceType,
-						resourceAccessType, currentUser);
+						resourceAccessType, currentUser, idFile);
 				created.add("OK");
 			} catch (final DataIntegrityViolationException e) {
 				created.add(ERROR_ACCESS_EXISTS);
@@ -491,7 +535,7 @@ public class OPResourceServiceImpl implements OPResourceService {
 
 	@Override
 	public List<String> deleteAuthorizations(String projectName, List<String> userIds, List<String> resources,
-			List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes, String currentUser) {
+			List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes, String currentUser, String idFile) {
 		final List<String> deleted = new ArrayList<>();
 
 		if (!(userIds.size() == resources.size() && resourceTypes.size() == resourceAccessTypes.size())) {
@@ -506,7 +550,7 @@ public class OPResourceServiceImpl implements OPResourceService {
 				final String resourceAccessType = resourceAccessTypes.get(i);
 				final String version = versions.get(i);
 				deleteResourceAccess(projectName, userId, resource, version, resourceType, resourceAccessType,
-						currentUser);
+						currentUser, idFile);
 				deleted.add("OK");
 			} catch (final DataIntegrityViolationException e) {
 				deleted.add(ERROR_ACCESS_EXISTS);
@@ -525,7 +569,7 @@ public class OPResourceServiceImpl implements OPResourceService {
 	@Override
 	public List<String> deleteRealmAuthorizations(String projectName, List<String> realmIds, List<String> roleIds,
 			List<String> resources, List<String> versions, List<String> resourceTypes, List<String> resourceAccessTypes,
-			String userId) {
+			String userId, String idFile) {
 		final List<String> deleted = new ArrayList<>();
 
 		if (!(realmIds.size() == resources.size() && resourceTypes.size() == roleIds.size())) {
@@ -542,8 +586,8 @@ public class OPResourceServiceImpl implements OPResourceService {
 				final String version = versions.get(i);
 
 				deleteResourceAccessRealm(projectName, realmId, roleId, resource, version, resourceType,
-					resourceAccessType, userId);
-				
+						resourceAccessType, userId, idFile);
+
 				deleted.add("OK");
 			} catch (final DataIntegrityViolationException e) {
 				deleted.add(ERROR_ACCESS_EXISTS);
@@ -578,8 +622,9 @@ public class OPResourceServiceImpl implements OPResourceService {
 					.map(ProjectResourceAccess::getResource).filter(r -> r.getClass().getSimpleName().equals(type))
 					.collect(Collectors.toSet())));
 		}
-		resources.addAll(resourceAccessRepository.findByUserIdentification(user.getUserId()).stream().map(ProjectResourceAccess::getResource)
-				.filter(r -> r.getClass().getSimpleName().equals(type)).collect(Collectors.toSet()));
+		resources.addAll(resourceAccessRepository.findByUserIdentification(user.getUserId()).stream()
+				.map(ProjectResourceAccess::getResource).filter(r -> r.getClass().getSimpleName().equals(type))
+				.collect(Collectors.toSet()));
 		return resources;
 	}
 
@@ -621,13 +666,20 @@ public class OPResourceServiceImpl implements OPResourceService {
 	}
 
 	void createResourceAccess(String projectName, String userId, String resourceId, String version, String resourceType,
-			String resourceAccessType, String currentUserId) {
+			String resourceAccessType, String currentUserId, String idFile) throws GenericOPException {
 		ProjectResourceAccess projectResourceAccess = null;
 
 		if (!projectName.equals("") && !userId.equals("") && !resourceId.equals("") && !resourceType.equals("")) {
 
 			final User user = userRepository.findByUserId(userId);
-			final ProjectList project = projectService.getByNameForList(projectName);
+
+			if (user == null && !userId.equals("ALL")) {
+				log.error(ERROR_USER_NOT_FOUND);
+				throw new OPResourceServiceException(ERROR_USER_NOT_FOUND);
+			}
+
+			final Project project = projectService.getByName(projectName);
+			// final ProjectList project = projectService.getByNameForList(projectName);
 
 			if (resourceType.equals(Resources.API.toString()) && version == null) {
 				log.error(ERROR_NOT_VERSION_API);
@@ -635,10 +687,13 @@ public class OPResourceServiceImpl implements OPResourceService {
 			}
 
 			final OPResource resource;
-			if (Resources.valueOf(resourceType) != Resources.API) {
-				resource = getResourceByIdentificationAndType(resourceId, Resources.valueOf(resourceType));
+			Resources resourceTypeEnum = Resources.valueOf(resourceType);
+			if (resourceTypeEnum == Resources.BINARYFILE) {
+			    resource = getResourceFileByIdentificationAndTypeandId(resourceId, resourceTypeEnum, idFile);
+			} else if (resourceTypeEnum != Resources.API) {
+			    resource = getResourceByIdentificationAndType(resourceId, resourceTypeEnum);
 			} else {
-				resource = apiRepository.findByIdentificationAndNumversion(resourceId, Integer.parseInt(version));
+			    resource = apiRepository.findByIdentificationAndNumversion(resourceId, Integer.parseInt(version));
 			}
 
 			if (resource == null) {
@@ -651,70 +706,140 @@ public class OPResourceServiceImpl implements OPResourceService {
 				throw new OPResourceServiceException(ERROR_LOGGED_USER_NO_AUTH);
 			}
 
-			final ProjectResourceAccessList pRA = checkResourceAccessByUser(project, user, resource, version,
-					resourceType, resourceAccessType, currentUserId);
-
-			if (pRA == null) {
-				projectResourceAccess = new ProjectResourceAccess();
-				projectResourceAccess.setProject(EntitiesCast.castProjectList(project, false));
-				projectResourceAccess.setUser(user);
-				projectResourceAccess.setResource(resource);
-				projectResourceAccess.setAccess(ResourceAccessType.valueOf(resourceAccessType));
-				resourceAccessRepository.save(projectResourceAccess);
-			} else if (pRA.getAccess().name().equals(resourceAccessType)) {
-				log.error(ERROR_ACCESS_EXISTS);
-				throw new OPResourceServiceException(ERROR_ACCESS_EXISTS);
-			} else {
-				pRA.setAccess(ResourceAccessType.valueOf(resourceAccessType));
-				resourceAccessRepository.save(EntitiesCast.castProjectResourceAccessList(pRA));
-			}
-
-			JSONArray elementsJson = new JSONArray();
-			switch (resourceType) {
-			case "GADGETDATASOURCE":
-				elementsJson = new JSONArray(datasourceService.getElementsAssociated(resource.getId()));
-				break;
-			case "GADGET":
-				elementsJson = new JSONArray(gadgetService.getElementsAssociated(resource.getId()));
-				break;
-			case "DASHBOARD":
-				elementsJson = new JSONArray(dashboardService.getElementsAssociated(resource.getId()));
-				break;
-			default:
-				break;
-			}
-
-			for (int i = 0; i < elementsJson.length(); i++) {
-				final JSONObject elementJson = elementsJson.getJSONObject(i);
-
-				final ProjectResourceAccess projectRA = new ProjectResourceAccess();
-				projectRA.setProject(EntitiesCast.castProjectList(project, false));
-				projectRA.setUser(user);
-				final OPResource res = getResourceById(elementJson.get("id").toString());
-				projectRA.setResource(res);
-				projectRA.setAccess(ResourceAccessType.VIEW);
-				final ProjectResourceAccessList prevPRA = resourceAccessRepository
-						.findByResourceListAndProjectAndUserId(res.getId(), project.getId(), user.getUserId());
-				if (prevPRA == null) {
-					resourceAccessRepository.save(projectRA);
+			if (userId.equals("ALL")) {
+				// primero eliminar si tiene algun acceso con un único usuario o varios, para
+				// que no haya info redundante en la tabla
+				List<ProjectResourceAccess> authorizations = project.getProjectResourceAccesses().stream()
+						.filter(pra -> pra.getProject().equals(project) && pra.getResource().equals(resource)
+								&& pra.getAccess().toString().equals(resourceAccessType))
+						.collect(Collectors.toList());
+				for (ProjectResourceAccess auth : authorizations) {
+					if (auth.getUser() != null)
+						deleteResourceAccess(auth.getProject().getIdentification(), userId,
+								resource.getIdentification(), version, resourceType, resourceAccessType, currentUserId, idFile);
 				}
-
+				createResourceAccessSave(project, null, resource, version, resourceType, resourceAccessType,
+						currentUserId);
+			} else {
+				// comprobar si existe un authorization con accessAll previo, error, elimine los
+				// accesos individuales previamente
+				List<ProjectResourceAccess> authorizations = project.getProjectResourceAccesses().stream()
+						.filter(pra -> pra.getProject().equals(project) && pra.getResource().equals(resource)
+								&& pra.getAccess().toString().equals(resourceAccessType) && pra.getAccess_all() != null
+								&& pra.getAccess_all().equals(true))
+						.collect(Collectors.toList());
+				if (!authorizations.isEmpty()) {
+					log.error(ERROR_HAS_ACCESS_ALL);
+					throw new OPResourceServiceException(ERROR_HAS_ACCESS_ALL);
+				} else {
+					createResourceAccessSave(project, user, resource, version, resourceType, resourceAccessType,
+							currentUserId);
+				}
 			}
-		}
-
-		else {
+		} else {
 			log.error(ERROR_MISSING_DATA);
 			throw new OPResourceServiceException(ERROR_MISSING_DATA);
 		}
 	}
 
+	private void createResourceAccessSave(Project project, User user, OPResource resource, String version,
+			String resourceType, String resourceAccessType, String currentUserId) {
+		ProjectResourceAccess projectResourceAccess = null;
+
+		final ProjectResourceAccess pRA = checkResourceAccessByUser(project, user, resource, version, resourceType,
+				resourceAccessType, currentUserId);
+
+		if (pRA == null) {
+			projectResourceAccess = new ProjectResourceAccess();
+			projectResourceAccess.setProject(project);
+			if (user == null) {
+				projectResourceAccess.setAccess_all(true);
+			} else {
+				projectResourceAccess.setAccess_all(false);
+				projectResourceAccess.setUser(user);
+			}
+			projectResourceAccess.setResource(resource);
+			projectResourceAccess.setAccess(ResourceAccessType.valueOf(resourceAccessType));
+			resourceAccessRepository.save(projectResourceAccess);
+		} else if (pRA.getAccess().name().equals(resourceAccessType)) {
+			log.error(ERROR_ACCESS_EXISTS);
+			throw new OPResourceServiceException(ERROR_ACCESS_EXISTS);
+		} else {
+			pRA.setAccess(ResourceAccessType.valueOf(resourceAccessType));
+			resourceAccessRepository.save(pRA);
+		}
+
+		JSONArray elementsJson = new JSONArray();
+		switch (resourceType) {
+		case "GADGETDATASOURCE":
+			elementsJson = new JSONArray(datasourceService.getElementsAssociated(resource.getId()));
+			break;
+		case "GADGET":
+			elementsJson = new JSONArray(gadgetService.getElementsAssociated(resource.getId()));
+			break;
+		case "DASHBOARD":
+			elementsJson = new JSONArray(dashboardService.getElementsAssociated(resource.getId()));
+			break;
+		case "ONTOLOGY":
+			elementsJson = new JSONArray(ontologyService.getElementsAssociated(resource.getId()));
+			break;
+		default:
+			break;
+		}
+
+		for (int i = 0; i < elementsJson.length(); i++) {
+			final JSONObject elementJson = elementsJson.getJSONObject(i);
+
+			final ProjectResourceAccess projectRA = new ProjectResourceAccess();
+			projectRA.setProject(project);
+			if (user == null) {
+				projectRA.setAccess_all(true);
+			} else {
+				projectRA.setAccess_all(false);
+				projectRA.setUser(user);
+			}
+			final OPResource res = getResourceById(elementJson.get("id").toString());
+			projectRA.setResource(res);
+			projectRA.setAccess(ResourceAccessType.VIEW);
+			if (user == null) {
+				ProjectResourceAccessList listPRA = resourceAccessRepository
+						.findByResourceAndProjectAndAccessALL(res.getId(), project.getId());
+				if (listPRA == null) {
+					resourceAccessRepository.save(projectRA);
+					// si se añade un auth con access all, se eliminan los que se hayan creado con
+					// roles para el mismo tipo de acceso
+					List<ProjectResourceAccess> authorizations = project
+							.getProjectResourceAccesses().stream().filter(pra -> pra.getProject().equals(project)
+									&& pra.getResource().equals(res) && pra.getAccess().equals(ResourceAccessType.VIEW))
+							.collect(Collectors.toList());
+					for (ProjectResourceAccess access : authorizations) {
+						if (access.getAccess_all() == null || access.getAccess_all() != true) {
+							resourceAccessRepository.delete(access);
+						}
+					}
+				}
+			} else {
+				ProjectResourceAccessList withAccessAll = resourceAccessRepository
+						.findByResourceAndProjectAndAccessALL(res.getId(), project.getId());
+
+				if (withAccessAll == null) {
+					final ProjectResourceAccess prevPRA = resourceAccessRepository
+							.findByResourceListAndProjectAndUserId(res.getId(), project.getId(), user.getUserId());
+					if (prevPRA == null) {
+						resourceAccessRepository.save(projectRA);
+					}
+				}
+			}
+		}
+	}
+
 	void deleteResourceAccess(String projectName, String userId, String resourceId, String version, String resourceType,
-			String resourceAccessType, String currentUserId) throws GenericOPException {
+			String resourceAccessType, String currentUserId, String idFile) throws GenericOPException {
 
 		if (!projectName.equals("") && !userId.equals("") && !resourceId.equals("") && !resourceType.equals("")) {
 
 			final User user = userRepository.findByUserId(userId);
-			final ProjectList project = projectService.getByNameForList(projectName);
+			final Project project = projectService.getByName(projectName);
 
 			if (resourceType.equals(Resources.API.toString()) && version == null) {
 				log.error(ERROR_NOT_VERSION_API);
@@ -722,10 +847,13 @@ public class OPResourceServiceImpl implements OPResourceService {
 			}
 
 			final OPResource resource;
-			if (Resources.valueOf(resourceType) != Resources.API) {
-				resource = getResourceByIdentificationAndType(resourceId, Resources.valueOf(resourceType));
+			Resources resourceTypeEnum = Resources.valueOf(resourceType);
+			if (resourceTypeEnum == Resources.BINARYFILE) {
+			    resource = getResourceFileByIdentificationAndTypeandId(resourceId, resourceTypeEnum, idFile);
+			} else if (resourceTypeEnum != Resources.API) {
+			    resource = getResourceByIdentificationAndType(resourceId, resourceTypeEnum);
 			} else {
-				resource = apiRepository.findByIdentificationAndNumversion(resourceId, Integer.parseInt(version));
+			    resource = apiRepository.findByIdentificationAndNumversion(resourceId, Integer.parseInt(version));
 			}
 
 			if (resource == null) {
@@ -733,54 +861,61 @@ public class OPResourceServiceImpl implements OPResourceService {
 				throw new OPResourceServiceException(ERROR_RESOURCE_NOT_FOUND);
 			}
 
-			final ProjectResourceAccessList pRA = checkResourceAccessByUser(project, user, resource, version,
-					resourceType, resourceAccessType, currentUserId);
+			if (userId.equals("ALL")) {
+				resourceAccessRepository.deleteByProjectIdAndResourceId(project.getId(), resource.getId());
+			} else {
+				final ProjectResourceAccess pRA = checkResourceAccessByUser(project, user, resource, version,
+						resourceType, resourceAccessType, currentUserId);
 
-			if (pRA == null) {
-				log.error(ERROR_ACCESS_NOT_EXISTS);
-				throw new OPResourceServiceException(ERROR_ACCESS_NOT_EXISTS);
+				if (pRA == null) {
+					log.error(ERROR_ACCESS_NOT_EXISTS);
+					throw new OPResourceServiceException(ERROR_ACCESS_NOT_EXISTS);
+				}
+				deleteUserAccess(pRA.getId());
 			}
-			deleteUserAccess(pRA.getId());
+
 		} else {
 			log.error(ERROR_MISSING_DATA);
 			throw new OPResourceServiceException(ERROR_MISSING_DATA);
 		}
 	}
 
-	private ProjectResourceAccessList checkResourceAccessByUser(ProjectList project, User user, OPResource resource,
+	private ProjectResourceAccess checkResourceAccessByUser(Project project, User user, OPResource resource,
 			String version, String resourceType, String resourceAccessType, String currentUserId) {
 
-		if (user == null) {
-			log.error(ERROR_USER_NOT_FOUND);
-			throw new OPResourceServiceException(ERROR_USER_NOT_FOUND);
-		}
-		if (userService.isUserAdministrator(user)) {
+		if (user != null && userService.isUserAdministrator(user)) {
 			log.error(ERROR_USERACCESS_ROL);
 			throw new OPResourceServiceException(ERROR_USERACCESS_ROL);
 		}
-		if (!projectService.isUserInProjectWithoutOwner(user.getUserId(), project.getId())) {
+		if (user != null && !projectService.isUserInProjectWithoutOwner(user.getUserId(), project.getId())) {
 			log.error(ERROR_USER_NOT_IN_PROJECT);
 			throw new OPResourceServiceException(ERROR_USER_NOT_IN_PROJECT);
 		}
 
-		if (!userService.isUserAnalytics(user) && (resourceType.equals(Resources.DATAFLOW.toString())
+		if (user != null && (!userService.isUserAnalytics(user) && resourceType.equals(Resources.DATAFLOW.toString())
 				|| resourceType.equals(Resources.NOTEBOOK.toString()))) {
 			log.error(ERROR_NOT_RESOURCE_TYPE + resourceType);
 			throw new OPResourceServiceException(ERROR_NOT_RESOURCE_TYPE + resourceType);
 		}
-		if (userService.isUserUser(user) && resourceAccessType.equals(ResourceAccessType.MANAGE.toString())
-				|| userService.isUserUser(user) && !(resourceType.equals(Resources.ONTOLOGY.toString())
-						|| resourceType.equals(Resources.DASHBOARD.toString()))) {
+
+		if (user != null
+				&& (userService.isUserUser(user) && resourceAccessType.equals(ResourceAccessType.MANAGE.toString()))) {
 			log.error(ERROR_NOT_RESOURCE_TYPE + resourceType);
 			throw new OPResourceServiceException(
 					ERROR_NOT_RESOURCE_TYPE + resourceType + " (" + resourceAccessType + ")");
 		}
-		return resourceAccessRepository.findByResourceListAndProjectAndUserId(resource.getId(), project.getId(),
-				user.getUserId());
+
+		if (user != null) {
+			return resourceAccessRepository.findByResourceListAndProjectAndUserId(resource.getId(), project.getId(),
+					user.getUserId());
+		} else {
+			return null;
+		}
 	}
 
 	private void createResourceAccessRealm(String projectName, String realmId, String roleId, String resourceId,
-			String version, String resourceType, String resourceAccessType, String currentUserId) throws GenericOPException {
+			String version, String resourceType, String resourceAccessType, String currentUserId, String idFile)
+			throws GenericOPException {
 
 		if (!projectName.equals("") && !realmId.equals("") && !resourceId.equals("") && !resourceType.equals("")
 				&& !roleId.equals("")) {
@@ -807,12 +942,15 @@ public class OPResourceServiceImpl implements OPResourceService {
 			}
 
 			final OPResource resource;
-			if (Resources.valueOf(resourceType) != Resources.API) {
-				resource = getResourceByIdentificationAndType(resourceId, Resources.valueOf(resourceType));
+			Resources resourceTypeEnum = Resources.valueOf(resourceType);
+			if (resourceTypeEnum == Resources.BINARYFILE) {
+			    resource = getResourceFileByIdentificationAndTypeandId(resourceId, resourceTypeEnum, idFile);
+			} else if (resourceTypeEnum != Resources.API) {
+			    resource = getResourceByIdentificationAndType(resourceId, resourceTypeEnum);
 			} else {
-				resource = apiRepository.findByIdentificationAndNumversion(resourceId, Integer.parseInt(version));
+			    resource = apiRepository.findByIdentificationAndNumversion(resourceId, Integer.parseInt(version));
 			}
-
+			
 			if (resource == null) {
 				log.error(ERROR_RESOURCE_NOT_FOUND);
 				throw new OPResourceServiceException(ERROR_RESOURCE_NOT_FOUND);
@@ -822,35 +960,40 @@ public class OPResourceServiceImpl implements OPResourceService {
 				log.error(ERROR_LOGGED_USER_NO_AUTH);
 				throw new OPResourceServiceException(ERROR_LOGGED_USER_NO_AUTH);
 			}
-			
-		
-			if(roleId.equals("ALL")) {
-				//primero eliminar si tiene algun acceso con un único rol o varios, para que no haya info redundante en la tabla
+
+			if (roleId.equals("ALL")) {
+				// primero eliminar si tiene algun acceso con un único rol o varios, para que no
+				// haya info redundante en la tabla
 				List<ProjectResourceAccess> authorizations = project.getProjectResourceAccesses().stream()
-				.filter(pra -> pra.getProject().equals(project) && pra.getResource().equals(resource) && pra.getAccess().toString().equals(resourceAccessType)).collect(Collectors.toList());
-				for(ProjectResourceAccess auth: authorizations) {
-					if(auth.getAppRole() != null)
-						deleteResourceAccessRealm(auth.getProject().getIdentification(), realmId, auth.getAppRole().getName(), resource.getIdentification(),
-								version, resourceType, resourceAccessType, currentUserId);
+						.filter(pra -> pra.getProject().equals(project) && pra.getResource().equals(resource)
+								&& pra.getAccess().toString().equals(resourceAccessType))
+						.collect(Collectors.toList());
+				for (ProjectResourceAccess auth : authorizations) {
+					if (auth.getAppRole() != null)
+						deleteResourceAccessRealm(auth.getProject().getIdentification(), realmId,
+								auth.getAppRole().getName(), resource.getIdentification(), version, resourceType,
+								resourceAccessType, currentUserId, idFile);
 				}
-			
-				createResourceAccessRealmSave(project, null, resource, version, resourceType,
-							resourceAccessType, currentUserId);
+
+				createResourceAccessRealmSave(project, null, resource, version, resourceType, resourceAccessType,
+						currentUserId);
 			} else {
-				//comprobar si existe un authorization con accessAll previo, error, elimine los accesos individuales previamente
+				// comprobar si existe un authorization con accessAll previo, error, elimine los
+				// accesos individuales previamente
 				List<ProjectResourceAccess> authorizations = project.getProjectResourceAccesses().stream()
-				.filter(pra -> pra.getProject().equals(project) && pra.getResource().equals(resource) && 
-						pra.getAccess().toString().equals(resourceAccessType) && pra.getAccess_all() != null && 
-						pra.getAccess_all().equals(true)).collect(Collectors.toList());
-				if(!authorizations.isEmpty()) {
+						.filter(pra -> pra.getProject().equals(project) && pra.getResource().equals(resource)
+								&& pra.getAccess().toString().equals(resourceAccessType) && pra.getAccess_all() != null
+								&& pra.getAccess_all().equals(true))
+						.collect(Collectors.toList());
+				if (!authorizations.isEmpty()) {
 					log.error(ERROR_HAS_ACCESS_ALL);
 					throw new OPResourceServiceException(ERROR_HAS_ACCESS_ALL);
 				} else {
 					final AppRole rol = appRoleRepository.findAll().stream()
-							.filter(r -> r.getApp().getIdentification().equals(realmId)).filter(r -> r.getName().equals(roleId))
-							.collect(Collectors.toList()).get(0);
-					createResourceAccessRealmSave(project, rol, resource, version, resourceType,
-							resourceAccessType, currentUserId);
+							.filter(r -> r.getApp().getIdentification().equals(realmId))
+							.filter(r -> r.getName().equals(roleId)).collect(Collectors.toList()).get(0);
+					createResourceAccessRealmSave(project, rol, resource, version, resourceType, resourceAccessType,
+							currentUserId);
 				}
 			}
 		} else {
@@ -859,8 +1002,8 @@ public class OPResourceServiceImpl implements OPResourceService {
 		}
 
 	}
-	
-	private void createResourceAccessRealmSave(Project project, AppRole rol, OPResource resource, String version, 
+
+	private void createResourceAccessRealmSave(Project project, AppRole rol, OPResource resource, String version,
 			String resourceType, String resourceAccessType, String currentUserId) {
 		ProjectResourceAccess projectResourceAccess = null;
 		final ProjectResourceAccess pRA = checkResourceAccessByRealm(project, rol, resource, version, resourceType,
@@ -869,9 +1012,10 @@ public class OPResourceServiceImpl implements OPResourceService {
 		if (pRA == null) {
 			projectResourceAccess = new ProjectResourceAccess();
 			projectResourceAccess.setProject(project);
-			if(rol == null) {
+			if (rol == null) {
 				projectResourceAccess.setAccess_all(true);
 			} else {
+				projectResourceAccess.setAccess_all(false);
 				projectResourceAccess.setAppRole(rol);
 			}
 			projectResourceAccess.setResource(resource);
@@ -884,7 +1028,7 @@ public class OPResourceServiceImpl implements OPResourceService {
 			pRA.setAccess(ResourceAccessType.valueOf(resourceAccessType));
 			resourceAccessRepository.save(pRA);
 		}
-		
+
 		JSONArray elementsJson = new JSONArray();
 		switch (resourceType) {
 		case "GADGETDATASOURCE":
@@ -908,33 +1052,39 @@ public class OPResourceServiceImpl implements OPResourceService {
 
 			final ProjectResourceAccess projectRA = new ProjectResourceAccess();
 			projectRA.setProject(project);
-			if(rol == null) {
+			if (rol == null) {
 				projectRA.setAccess_all(true);
 			} else {
+				projectRA.setAccess_all(false);
 				projectRA.setAppRole(rol);
 			}
 			final OPResource res = getResourceById(elementJson.get("id").toString());
 			projectRA.setResource(res);
 			projectRA.setAccess(ResourceAccessType.VIEW);
-			if(rol == null) {
-				ProjectResourceAccessList listPRA =  resourceAccessRepository.findByResourceAndProjectAndAccessALL(res.getId(), project.getId());
+			if (rol == null) {
+				ProjectResourceAccessList listPRA = resourceAccessRepository
+						.findByResourceAndProjectAndAccessALL(res.getId(), project.getId());
 				if (listPRA == null) {
 					resourceAccessRepository.save(projectRA);
-					//si se añade un auth con access all, se eliminan los que se hayan creado con roles para el mismo tipo de acceso
-					List<ProjectResourceAccess> authorizations = project.getProjectResourceAccesses().stream()
-							.filter(pra -> pra.getProject().equals(project) && pra.getResource().equals(res) && pra.getAccess().equals(ResourceAccessType.VIEW)).collect(Collectors.toList());
-					for(ProjectResourceAccess access : authorizations) {
-						if(access.getAccess_all() == null || access.getAccess_all() != true) {
+					// si se añade un auth con access all, se eliminan los que se hayan creado con
+					// roles para el mismo tipo de acceso
+					List<ProjectResourceAccess> authorizations = project
+							.getProjectResourceAccesses().stream().filter(pra -> pra.getProject().equals(project)
+									&& pra.getResource().equals(res) && pra.getAccess().equals(ResourceAccessType.VIEW))
+							.collect(Collectors.toList());
+					for (ProjectResourceAccess access : authorizations) {
+						if (access.getAccess_all() == null || access.getAccess_all() != true) {
 							resourceAccessRepository.delete(access);
 						}
 					}
 				}
 			} else {
-				ProjectResourceAccessList withAccessAll =  resourceAccessRepository.findByResourceAndProjectAndAccessALL(res.getId(), project.getId());
-				
-				if(withAccessAll == null) {
-					final ProjectResourceAccess prevPRA = resourceAccessRepository.findByResourceAndProjectAndAppRole(res,
-							project, rol);
+				ProjectResourceAccessList withAccessAll = resourceAccessRepository
+						.findByResourceAndProjectAndAccessALL(res.getId(), project.getId());
+
+				if (withAccessAll == null) {
+					final ProjectResourceAccess prevPRA = resourceAccessRepository
+							.findByResourceAndProjectAndAppRole(res, project, rol);
 					if (prevPRA == null) {
 						resourceAccessRepository.save(projectRA);
 					}
@@ -944,7 +1094,7 @@ public class OPResourceServiceImpl implements OPResourceService {
 	}
 
 	private void deleteResourceAccessRealm(String projectName, String realmId, String roleId, String resourceId,
-			String version, String resourceType, String resourceAccessType, String currentUserId)
+			String version, String resourceType, String resourceAccessType, String currentUserId, String idFile)
 			throws GenericOPException {
 
 		if (!projectName.equals("") && !realmId.equals("") && !resourceId.equals("") && !resourceType.equals("")
@@ -973,29 +1123,32 @@ public class OPResourceServiceImpl implements OPResourceService {
 			}
 
 			final OPResource resource;
-			if (Resources.valueOf(resourceType) != Resources.API) {
-				resource = getResourceByIdentificationAndType(resourceId, Resources.valueOf(resourceType));
+			Resources resourceTypeEnum = Resources.valueOf(resourceType);
+			if (resourceTypeEnum == Resources.BINARYFILE) {
+			    resource = getResourceFileByIdentificationAndTypeandId(resourceId, resourceTypeEnum, idFile);
+			} else if (resourceTypeEnum != Resources.API) {
+			    resource = getResourceByIdentificationAndType(resourceId, resourceTypeEnum);
 			} else {
-				resource = apiRepository.findByIdentificationAndNumversion(resourceId, Integer.parseInt(version));
+			    resource = apiRepository.findByIdentificationAndNumversion(resourceId, Integer.parseInt(version));
 			}
 
 			if (resource == null) {
 				log.error(ERROR_RESOURCE_NOT_FOUND);
 				throw new OPResourceServiceException(ERROR_RESOURCE_NOT_FOUND);
 			}
-			
+
 			final ProjectResourceAccess pRA;
-			
-			if(roleId.equals("ALL")) {
-				pRA = checkResourceAccessByRealm(project, null, resource, version, resourceType,
-						resourceAccessType, currentUserId);
+
+			if (roleId.equals("ALL")) {
+				pRA = checkResourceAccessByRealm(project, null, resource, version, resourceType, resourceAccessType,
+						currentUserId);
 			} else {
 				final AppRole rol = appRoleRepository.findAll().stream()
-						.filter(r -> r.getApp().getIdentification().equals(realmId)).filter(r -> r.getName().equals(roleId))
-						.collect(Collectors.toList()).get(0);
-	
-				pRA = checkResourceAccessByRealm(project, rol, resource, version, resourceType,
-						resourceAccessType, currentUserId);
+						.filter(r -> r.getApp().getIdentification().equals(realmId))
+						.filter(r -> r.getName().equals(roleId)).collect(Collectors.toList()).get(0);
+
+				pRA = checkResourceAccessByRealm(project, rol, resource, version, resourceType, resourceAccessType,
+						currentUserId);
 			}
 			if (pRA == null) {
 				log.error(ERROR_ACCESS_NOT_EXISTS);
@@ -1003,10 +1156,10 @@ public class OPResourceServiceImpl implements OPResourceService {
 			}
 
 			project.getProjectResourceAccesses().removeIf(p -> p.equals(pRA));
-			if(project.getProjectResourceAccesses().contains(pRA)) {
+			if (project.getProjectResourceAccesses().contains(pRA)) {
 				resourceAccessRepository.deleteById(pRA.getId());
 			}
-			if(resourceAccessRepository.findById(pRA.getId()) != null) {
+			if (resourceAccessRepository.findById(pRA.getId()) != null) {
 				resourceAccessRepository.deleteById(pRA.getId());
 			}
 		} else {
@@ -1021,19 +1174,6 @@ public class OPResourceServiceImpl implements OPResourceService {
 
 		if (rol == null) {
 			return EntitiesCast.castProjectResourceAccessList(resourceAccessRepository.findByResourceAndProjectAndAccessALL(resource.getId(), project.getId()));
-		}
-
-		final Set<AppUser> usersRol = rol.getAppUsers();
-		final List<String> usuarios = new ArrayList<>();
-		final List<String> rolesRol = new ArrayList<>();
-		for (final AppUser appUser : usersRol) {
-			usuarios.add(appUser.getUser().getUserId());
-			rolesRol.add(appUser.getUser().getRole().getId());
-		}
-
-		if (rolesRol.contains(Role.Type.ROLE_ADMINISTRATOR.toString())) {
-			log.error(ERROR_USERACCESS_ROL);
-			throw new OPResourceServiceException(ERROR_USERACCESS_ROL);
 		}
 
 		return resourceAccessRepository.findByResourceAndProjectAndAppRole(resource, project, rol);
@@ -1070,9 +1210,11 @@ public class OPResourceServiceImpl implements OPResourceService {
 		final Set<ProjectResourceAccess> accesses = new HashSet<>();
 		if (project.getApp() != null) {
 			if (authorization.getAuthorizing().equals(ALL_USERS)) {
-				//Remove ALL Previous project resource authorizations
-				
-				List<ProjectResourceAccess> accesstoRemove = project.getProjectResourceAccesses().stream().filter(pra -> pra.getResource().getId().equals(authorization.getResource())).collect(Collectors.toList());
+				// Remove ALL Previous project resource authorizations
+
+				List<ProjectResourceAccess> accesstoRemove = project.getProjectResourceAccesses().stream()
+						.filter(pra -> pra.getResource().getId().equals(authorization.getResource()))
+						.collect(Collectors.toList());
 				resourceAccessRepository.deleteAll(accesstoRemove);
 				project.getProjectResourceAccesses().removeAll(accesstoRemove);
 
@@ -1086,18 +1228,21 @@ public class OPResourceServiceImpl implements OPResourceService {
 			}
 		} else {
 			if (authorization.getAuthorizing().equals(ALL_USERS)) {
-				//Delete ALL Previous project resource authorizations
-				List<ProjectResourceAccess> accesstoRemove = project.getProjectResourceAccesses().stream().filter(pra -> pra.getResource().getId().equals(authorization.getResource())).collect(Collectors.toList());
+				// Delete ALL Previous project resource authorizations
+				List<ProjectResourceAccess> accesstoRemove = project.getProjectResourceAccesses().stream()
+						.filter(pra -> pra.getResource().getId().equals(authorization.getResource()))
+						.collect(Collectors.toList());
 				resourceAccessRepository.deleteAll(accesstoRemove);
 				project.getProjectResourceAccesses().removeAll(accesstoRemove);
-				
+
 				accesses.add(new ProjectResourceAccess(null, authorization.getAccess(),
 						getResourceById(authorization.getResource()), project, null, true));
 				insertAuthorizations(accesses);
 
 			} else {
 				// ADD RESOURCE ACCESS TO USER
-				if (!getResourceById(authorization.getResource()).getUser().equals(userService.getUser(authorization.getAuthorizing()))) {
+				if (!getResourceById(authorization.getResource()).getUser()
+						.equals(userService.getUser(authorization.getAuthorizing()))) {
 					createUpdateAuthorization(new ProjectResourceAccess(
 							userService.getUser(authorization.getAuthorizing()), authorization.getAccess(),
 							getResourceById(authorization.getResource()), project, null, false));
@@ -1106,12 +1251,13 @@ public class OPResourceServiceImpl implements OPResourceService {
 							userService.getUser(authorization.getAuthorizing()), ResourceAccessType.MANAGE,
 							getResourceById(authorization.getResource()), project, null, false));
 				}
-				
+
 				// ADD RESOURCE ACCESS TO APP OWNER
-				if (!userService.getUser(authorization.getAuthorizing()).equals(project.getUser())){
+				if (!userService.getUser(authorization.getAuthorizing()).equals(project.getUser())) {
 					if (!getResourceById(authorization.getResource()).getUser().equals(project.getUser())) {
-						ResourceAccessType access = getResourceAccess(project.getUser().getUserId(), authorization.getResource());
-						if (access==null) {
+						ResourceAccessType access = getResourceAccess(project.getUser().getUserId(),
+								authorization.getResource());
+						if (access == null) {
 							createUpdateAuthorization(new ProjectResourceAccess(
 									userService.getUser(project.getUser().getUserId()), ResourceAccessType.VIEW,
 									getResourceById(authorization.getResource()), project, null, false));
@@ -1126,5 +1272,5 @@ public class OPResourceServiceImpl implements OPResourceService {
 	public ProjectResourceAccessList getAutorizationALL(@NotNull String resourceId, @NotNull String projectId) {
 		return (resourceAccessRepository.findByResourceAndProjectAndAccessALL(resourceId, projectId));
 	}
-	
+
 }

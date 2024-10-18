@@ -58,156 +58,156 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class MainServiceImpl implements MainService {
 
-    @Autowired
-    private UserRepository userRepository;
+	@Autowired
+	private UserRepository userRepository;
 
-    @Autowired
-    private OntologyRepository ontologyRepository;
+	@Autowired
+	private OntologyRepository ontologyRepository;
 
-    @Autowired
-    private UserControlPanelConfigRepository userControlPanelConfigRepository;
-    
-    @Autowired
-    private ClientPlatformRepository deviceRepository;
+	@Autowired
+	private UserControlPanelConfigRepository userControlPanelConfigRepository;
 
-    @Autowired
-    private DashboardRepository dashboardRepository;
+	@Autowired
+	private ClientPlatformRepository deviceRepository;
 
-    @Autowired
-    private ApiRepository apiRepository;
+	@Autowired
+	private DashboardRepository dashboardRepository;
 
-    @Autowired
-    private GadgetRepository gadgetRepository;
+	@Autowired
+	private ApiRepository apiRepository;
 
-    @Autowired
-    private NotebookRepository notebookRepository;
+	@Autowired
+	private GadgetRepository gadgetRepository;
 
-    @Autowired
-    private PipelineRepository dataflowRepository;
+	@Autowired
+	private NotebookRepository notebookRepository;
 
-    @Autowired
-    private ProjectRepository projectRepository;
+	@Autowired
+	private PipelineRepository dataflowRepository;
 
-    @Autowired
-    private FlowDomainRepository iotflowRepository;
+	@Autowired
+	private ProjectRepository projectRepository;
 
-    @Autowired
-    private BinaryFileRepository binaryfilesRepository;
+	@Autowired
+	private FlowDomainRepository iotflowRepository;
 
-    @Autowired
-    private ConfigurationService configurationService;
-    
-    @Autowired
-    private MicroserviceRepository microservicesRepository;
+	@Autowired
+	private BinaryFileRepository binaryfilesRepository;
 
-    @Override
-    public ArrayList<KpisDTO> createKPIs() {
+	@Autowired
+	private ConfigurationService configurationService;
 
-        KpisDTO kpisDTO = null;
-        final ArrayList<KpisDTO> kpisDTOList = new ArrayList<>();
+	@Autowired
+	private MicroserviceRepository microservicesRepository;
 
-        // KPI Ontologies Number
-        kpisDTO = new KpisDTO();
-        final long ontologyNumber = ontologyRepository.count();
-        kpisDTO.setValue(ontologyNumber);
-        kpisDTO.setIdentification("Ontologies");
+	@Override
+	public ArrayList<KpisDTO> createKPIs() {
 
-        kpisDTOList.add(kpisDTO);
+		KpisDTO kpisDTO = null;
+		final ArrayList<KpisDTO> kpisDTOList = new ArrayList<>();
 
-        // KPI Users Number
-        kpisDTO = new KpisDTO();
-        final long usersNumber = userRepository.count();
-        kpisDTO.setValue(usersNumber);
-        kpisDTO.setIdentification("Users");
+		// KPI Ontologies Number
+		kpisDTO = new KpisDTO();
+		final long ontologyNumber = ontologyRepository.count();
+		kpisDTO.setValue(ontologyNumber);
+		kpisDTO.setIdentification("Ontologies");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI Apis Number
-        kpisDTO = new KpisDTO();
-        final long apiNumber = apiRepository.count();
-        kpisDTO.setValue(apiNumber);
-        kpisDTO.setIdentification("Apis");
+		// KPI Users Number
+		kpisDTO = new KpisDTO();
+		final long usersNumber = userRepository.count();
+		kpisDTO.setValue(usersNumber);
+		kpisDTO.setIdentification("Users");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI Dashboards Number
-        kpisDTO = new KpisDTO();
-        final long dashboardNumber = dashboardRepository.count();
-        kpisDTO.setValue(dashboardNumber);
-        kpisDTO.setIdentification("Dashboards");
+		// KPI Apis Number
+		kpisDTO = new KpisDTO();
+		final long apiNumber = apiRepository.count();
+		kpisDTO.setValue(apiNumber);
+		kpisDTO.setIdentification("Apis");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI Gadgets Number
-        kpisDTO = new KpisDTO();
-        final long gadgetNumber = gadgetRepository.count();
-        kpisDTO.setValue(gadgetNumber);
-        kpisDTO.setIdentification("Gadgets");
+		// KPI Dashboards Number
+		kpisDTO = new KpisDTO();
+		final long dashboardNumber = dashboardRepository.count();
+		kpisDTO.setValue(dashboardNumber);
+		kpisDTO.setIdentification("Dashboards");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI Devices Number
-        kpisDTO = new KpisDTO();
-        final long deviceNumber = deviceRepository.count();
-        kpisDTO.setValue(deviceNumber);
-        kpisDTO.setIdentification("Devices");
+		// KPI Gadgets Number
+		kpisDTO = new KpisDTO();
+		final long gadgetNumber = gadgetRepository.count();
+		kpisDTO.setValue(gadgetNumber);
+		kpisDTO.setIdentification("Gadgets");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI Notebooks Number
-        kpisDTO = new KpisDTO();
-        final long notebookNumber = notebookRepository.count();
-        kpisDTO.setValue(notebookNumber);
-        kpisDTO.setIdentification("Notebooks");
+		// KPI Devices Number
+		kpisDTO = new KpisDTO();
+		final long deviceNumber = deviceRepository.count();
+		kpisDTO.setValue(deviceNumber);
+		kpisDTO.setIdentification("Devices");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI DataFlow Number
-        kpisDTO = new KpisDTO();
-        final long dataflowNumber = dataflowRepository.count();
-        kpisDTO.setValue(dataflowNumber);
-        kpisDTO.setIdentification("Dataflows");
+		// KPI Notebooks Number
+		kpisDTO = new KpisDTO();
+		final long notebookNumber = notebookRepository.count();
+		kpisDTO.setValue(notebookNumber);
+		kpisDTO.setIdentification("Notebooks");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI Projects Number
-        kpisDTO = new KpisDTO();
-        final long projectNumber = projectRepository.count();
-        kpisDTO.setValue(projectNumber);
-        kpisDTO.setIdentification("Projects");
+		// KPI DataFlow Number
+		kpisDTO = new KpisDTO();
+		final long dataflowNumber = dataflowRepository.count();
+		kpisDTO.setValue(dataflowNumber);
+		kpisDTO.setIdentification("Dataflows");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI IotFlow Number
-        kpisDTO = new KpisDTO();
-        final long iotflowNumber = iotflowRepository.count();
-        kpisDTO.setValue(iotflowNumber);
-        kpisDTO.setIdentification("IotFlows");
+		// KPI Projects Number
+		kpisDTO = new KpisDTO();
+		final long projectNumber = projectRepository.count();
+		kpisDTO.setValue(projectNumber);
+		kpisDTO.setIdentification("Projects");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI BinaryFiles Number
-        kpisDTO = new KpisDTO();
-        final long binaryfilesNumber = binaryfilesRepository.count();
-        kpisDTO.setValue(binaryfilesNumber);
-        kpisDTO.setIdentification("BinaryFiles");
+		// KPI IotFlow Number
+		kpisDTO = new KpisDTO();
+		final long iotflowNumber = iotflowRepository.count();
+		kpisDTO.setValue(iotflowNumber);
+		kpisDTO.setIdentification("IotFlows");
 
-        kpisDTOList.add(kpisDTO);
-        
-        // KPI Microservices Number
-        kpisDTO = new KpisDTO();
-        //final long microservicesNumber = microservicesRepository.count();
-        final long microservicesNumber = microservicesRepository.findByActiveTrue().size();
-        kpisDTO.setValue(microservicesNumber);
-        kpisDTO.setIdentification("Microservices");
+		kpisDTOList.add(kpisDTO);
 
-        kpisDTOList.add(kpisDTO);
+		// KPI BinaryFiles Number
+		kpisDTO = new KpisDTO();
+		final long binaryfilesNumber = binaryfilesRepository.count();
+		kpisDTO.setValue(binaryfilesNumber);
+		kpisDTO.setIdentification("BinaryFiles");
 
-        return kpisDTOList;
-    }
-    
-    @Override
-    public MainPageResourceDTO createResourceFromProjectAccess(ProjectResourceAccess pra) {
+		kpisDTOList.add(kpisDTO);
+
+		// KPI Microservices Number
+		kpisDTO = new KpisDTO();
+		// final long microservicesNumber = microservicesRepository.count();
+		final long microservicesNumber = microservicesRepository.findByActiveTrue().size();
+		kpisDTO.setValue(microservicesNumber);
+		kpisDTO.setIdentification("Microservices");
+
+		kpisDTOList.add(kpisDTO);
+
+		return kpisDTOList;
+	}
+
+	@Override
+	public MainPageResourceDTO createResourceFromProjectAccess(ProjectResourceAccess pra) {
 
 		String resource = pra.getAccess().name();
 		String id = pra.getResource().getId();
@@ -217,8 +217,8 @@ public class MainServiceImpl implements MainService {
 		MainPageResourceDTO resourceObj = new MainPageResourceDTO(resource, id, resourceType);
 		return resourceObj;
 	}
-    
-    @Override
+
+	@Override
 	public Map<String, String> getUrlsMap() {
 		final Map<String, String> urls = new HashMap<>();
 		urls.put(Resources.API.name(), "apimanager");
@@ -226,7 +226,8 @@ public class MainServiceImpl implements MainService {
 		urls.put(Resources.BINARYFILE.name(), "files");
 		urls.put(Resources.DASHBOARD.name(), "dashboards");
 		urls.put(Resources.GADGET.name(), "gadgets");
-		urls.put(Resources.DIGITALTWINDEVICE.name(), "digitaltwindevices");
+		urls.put(Resources.DIGITALTWIN.name(), "digitaltwins");
+		urls.put(Resources.DIGITALTWINTEMPLATE.name(), "digitaltwintemplates");
 		urls.put(Resources.FLOWDOMAIN.name(), "flows");
 		urls.put(Resources.NOTEBOOK.name(), "notebooks");
 		urls.put(Resources.ONTOLOGY.name(), "ontologies");
@@ -239,157 +240,154 @@ public class MainServiceImpl implements MainService {
 		return urls;
 	}
 
-    @Override
-    public ArrayList<KpisDTO> createKPIsNew() {
-        KpisDTO kpisDTO = null;
-        final ArrayList<KpisDTO> kpisDTOList = new ArrayList<>();
+	@Override
+	public ArrayList<KpisDTO> createKPIsNew() {
+		KpisDTO kpisDTO = null;
+		final ArrayList<KpisDTO> kpisDTOList = new ArrayList<>();
 
-        // KPI Users Number
-        kpisDTO = new KpisDTO();
-        final long usersNumber = userRepository.count();
-        kpisDTO.setValue(usersNumber);
-        kpisDTO.setIdentification("Users");
+		// KPI Users Number
+		kpisDTO = new KpisDTO();
+		final long usersNumber = userRepository.count();
+		kpisDTO.setValue(usersNumber);
+		kpisDTO.setIdentification("Users");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI Users Number
-        kpisDTO = new KpisDTO();
-        final long newUsersNumber = userRepository.countNewUsers();
-        kpisDTO.setValue(newUsersNumber);
-        kpisDTO.setIdentification("NewUsers");
+		// KPI Users Number
+		kpisDTO = new KpisDTO();
+		final long newUsersNumber = userRepository.countNewUsers();
+		kpisDTO.setValue(newUsersNumber);
+		kpisDTO.setIdentification("NewUsers");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI Users Number
-        kpisDTO = new KpisDTO();
-        final long activeUsersNumber = userRepository.countAllActiveUsers();
-        kpisDTO.setValue(activeUsersNumber);
-        kpisDTO.setIdentification("ActiveUsers");
+		// KPI Users Number
+		kpisDTO = new KpisDTO();
+		final long activeUsersNumber = userRepository.countAllActiveUsers();
+		kpisDTO.setValue(activeUsersNumber);
+		kpisDTO.setIdentification("ActiveUsers");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        // KPI Users Number
-        kpisDTO = new KpisDTO();
-        final long inactiveUsersNumber = userRepository.countAllInactiveUsers();
-        kpisDTO.setValue(inactiveUsersNumber);
-        kpisDTO.setIdentification("InactiveUsers");
+		// KPI Users Number
+		kpisDTO = new KpisDTO();
+		final long inactiveUsersNumber = userRepository.countAllInactiveUsers();
+		kpisDTO.setValue(inactiveUsersNumber);
+		kpisDTO.setIdentification("InactiveUsers");
 
-        kpisDTOList.add(kpisDTO);
+		kpisDTOList.add(kpisDTO);
 
-        return kpisDTOList;
-    }
+		return kpisDTOList;
+	}
 
-    @Override
-    public ArrayList<GroupModulesDTO> getGroupModules() {
+	@Override
+	public ArrayList<GroupModulesDTO> getGroupModules() {
 
-        final ArrayList<GroupModulesDTO> groupModules = new ArrayList<>();
-        Configuration configuration = configurationService.getConfiguration(Type.CUSTOM, "ADMIN_PANEL");
-        final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
+		final ArrayList<GroupModulesDTO> groupModules = new ArrayList<>();
+		Configuration configuration = configurationService.getConfiguration(Type.CUSTOM, "ADMIN_PANEL");
+		final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
 
-        try {
-            AdminPanelConfiguration apconf = mapper.readValue(configuration.getYmlConfig(),
-                AdminPanelConfiguration.class);
+		try {
+			AdminPanelConfiguration apconf = mapper.readValue(configuration.getYmlConfig(),
+					AdminPanelConfiguration.class);
 
-            List<String> modules = new ArrayList<>(apconf.getModules().keySet());
-            int i = 1;
-            for (String module : modules) {
-                List<ModuleService> services = apconf.getModules().get(module);
-                boolean moduleState = true;
-                if (services.size() > 0) {
-                    GroupModulesDTO group = new GroupModulesDTO();
-                    group.setId(String.valueOf(i));
-                    if("engine".equals(module)) {
-                        group.setDescription("Engine");
-                    } else if("intelligence".equals(module)) {
-                        group.setDescription("Intelligence");
-                    } else if("things".equals(module)) {
-                        group.setDescription("Things");
-                    } else if("advancedapimanager".equals(module)) {
-                        group.setDescription("Advanced API Manager");
-                    }
-                    group.setIdentification(module);
-                    group.setNumModules(services.size());
-                    group.setState(moduleState);  //el estado depende del estado de los servicios? Editar nivel javascript
-                    groupModules.add(group);
+			List<String> modules = new ArrayList<>(apconf.getModules().keySet());
+			int i = 1;
+			for (String module : modules) {
+				List<ModuleService> services = apconf.getModules().get(module);
+				boolean moduleState = true;
+				if (services.size() > 0) {
+					GroupModulesDTO group = new GroupModulesDTO();
+					group.setId(String.valueOf(i));
+					if ("engine".equals(module)) {
+						group.setDescription("Engine");
+					} else if ("intelligence".equals(module)) {
+						group.setDescription("Intelligence");
+					} else if ("things".equals(module)) {
+						group.setDescription("Things");
+					} else if ("advancedapimanager".equals(module)) {
+						group.setDescription("Advanced API Manager");
+					}
+					group.setIdentification(module);
+					group.setNumModules(services.size());
+					group.setState(moduleState); // el estado depende del estado de los servicios? Editar nivel
+													// javascript
+					groupModules.add(group);
 
-                    i++;
-                }
-            }
-        } catch (final IOException e) {
-            log.error("Could not deserialize Yaml of Master RTDB configuration");
-            return null;
-        }
+					i++;
+				}
+			}
+		} catch (final IOException e) {
+			log.error("Could not deserialize Yaml of Master RTDB configuration");
+			return null;
+		}
 
-        return groupModules;
-    }
-    
-    @Override
-    public ArrayList<GroupServicesDTO> getGroupServices() {
-        final ArrayList<GroupServicesDTO> groupServices = new ArrayList<>();
-        Configuration configuration = configurationService.getConfiguration(Type.CUSTOM, "ADMIN_PANEL");
-        final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
+		return groupModules;
+	}
 
-        try {
-            AdminPanelConfiguration apconf = mapper.readValue(configuration.getYmlConfig(),
-                AdminPanelConfiguration.class);
+	@Override
+	public ArrayList<GroupServicesDTO> getGroupServices() {
+		final ArrayList<GroupServicesDTO> groupServices = new ArrayList<>();
+		Configuration configuration = configurationService.getConfiguration(Type.CUSTOM, "ADMIN_PANEL");
+		final ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
 
-            List<String> modules = new ArrayList<>(apconf.getModules().keySet());
-            for (String module : modules) {
-                List<ModuleService> services = apconf.getModules().get(module);
-                if (services.size() > 0) {
-                    for(ModuleService service : services) {
-                        //Hacer las llamadas a prometheus....
-                        GroupServicesDTO gservice = new GroupServicesDTO();
-                        gservice.setModule(module);
-                        gservice.setName(service.getName());
-                        gservice.setPodName(service.getPod());
-                        gservice.setState(true);
-                        //Esto se añade en el javascript con el nombre de los pods
+		try {
+			AdminPanelConfiguration apconf = mapper.readValue(configuration.getYmlConfig(),
+					AdminPanelConfiguration.class);
+
+			List<String> modules = new ArrayList<>(apconf.getModules().keySet());
+			for (String module : modules) {
+				List<ModuleService> services = apconf.getModules().get(module);
+				if (services.size() > 0) {
+					for (ModuleService service : services) {
+						// Hacer las llamadas a prometheus....
+						GroupServicesDTO gservice = new GroupServicesDTO();
+						gservice.setModule(module);
+						gservice.setName(service.getName());
+						gservice.setPodName(service.getPod());
+						gservice.setState(true);
+						// Esto se añade en el javascript con el nombre de los pods
 //                        List<String> list = new ArrayList<>();
 //                        list.add(service.getNamespace()); //accordion
 //                        gservice.setServices(list);
-                        
-                        //if(!gservice.getState()) moduleState=false; //estado del modulo false si no 
 
-                        groupServices.add(gservice);
-                    }
-                }
-            }
-        } catch (final IOException e) {
-            log.error("Could not deserialize Yaml of Master RTDB configuration");
-            return null;
-        }
-        return groupServices;
-    }
+						// if(!gservice.getState()) moduleState=false; //estado del modulo false si no
 
+						groupServices.add(gservice);
+					}
+				}
+			}
+		} catch (final IOException e) {
+			log.error("Could not deserialize Yaml of Master RTDB configuration");
+			return null;
+		}
+		return groupServices;
+	}
 
-
-	public String getviewPanelUser( User user) {
+	public String getviewPanelUser(User user) {
 		String model;
 		UserControlPanelConfig userControlPanelConfig = userControlPanelConfigRepository.findByUser(user);
-		if(userControlPanelConfig != null) {
+		if (userControlPanelConfig != null) {
 			model = userControlPanelConfig.getType().toString();
-		}else {
+		} else {
 			model = UserControlPanelConfig.ModeType.CLASSICAL_VIEW.toString();
 		}
-		   
-		return model;	
+
+		return model;
 	}
-	
-	public void  updateviewPanelUser(User user, String view) {
-	
+
+	public void updateviewPanelUser(User user, String view) {
+
 		UserControlPanelConfig userControlPanelConfig = userControlPanelConfigRepository.findByUser(user);
-		if(userControlPanelConfig != null) {
-			userControlPanelConfig.setType(UserControlPanelConfig.ModeType.valueOf(view));	
+		if (userControlPanelConfig != null) {
+			userControlPanelConfig.setType(UserControlPanelConfig.ModeType.valueOf(view));
 			userControlPanelConfigRepository.save(userControlPanelConfig);
-		}else {
+		} else {
 			userControlPanelConfig = new UserControlPanelConfig();
 			userControlPanelConfig.setUser(user);
 			userControlPanelConfig.setType(UserControlPanelConfig.ModeType.valueOf(view));
 			userControlPanelConfigRepository.save(userControlPanelConfig);
 		}
-		 	 
-		
-			
+
 	}
 }

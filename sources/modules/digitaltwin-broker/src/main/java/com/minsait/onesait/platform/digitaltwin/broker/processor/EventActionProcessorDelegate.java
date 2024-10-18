@@ -20,17 +20,14 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
-
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
-import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinDeviceService;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinService;
 import com.minsait.onesait.platform.digitaltwin.broker.plugable.impl.gateway.reference.ActionNotifier;
 import com.minsait.onesait.platform.digitaltwin.broker.plugable.impl.gateway.reference.websocket.DigitalTwinWebsocketAPI;
 import com.minsait.onesait.platform.digitaltwin.broker.processor.model.EventResponseMessage;
@@ -40,6 +37,8 @@ import com.minsait.onesait.platform.router.service.app.model.DigitalTwinModel.Ev
 import com.minsait.onesait.platform.router.service.app.model.OperationResultModel;
 import com.minsait.onesait.platform.router.service.app.service.RouterDigitalTwinService;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -51,14 +50,11 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 	private static final String ID_REQUIRED = "id is required";
 	private static final String TOKEN_NOT_VALID = "Token not valid";
 	private static final String DT_NOT_FOUND = "Digital Twin not found";
-	//
-	// @Autowired
-	// private DigitalTwinDeviceRepository deviceRepo;
-	@Autowired
-	private DigitalTwinDeviceService digitalTwinDeviceService;
 
 	@Autowired
-	// @Qualifier("routerDigitalTwinServiceImpl")
+	private DigitalTwinService digitalTwinService;
+
+	@Autowired
 	private RouterDigitalTwinService routerDigitalTwinService;
 
 	@Autowired
@@ -86,8 +82,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		if (data.get("id") == null || data.get("endpoint") == null) {
 			return new EventResponseMessage("id and endpoint are required", HttpStatus.BAD_REQUEST);
 		}
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").toString());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").toString());
 
 		if (null == device) {
 			return new EventResponseMessage(DT_NOT_FOUND, HttpStatus.NOT_FOUND);
@@ -116,7 +111,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 				device.setContextPath(contextPath);
 			}
 
-			digitalTwinDeviceService.save(device);
+			digitalTwinService.save(device);
 
 			// insert the register event
 			final DigitalTwinModel model = new DigitalTwinModel();
@@ -125,7 +120,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			model.setEvent(EventType.REGISTER);
 			model.setDeviceId(device.getId());
 			model.setDeviceName(device.getIdentification());
-			model.setType(device.getTypeId().getIdentification());
+			model.setType(device.getTemplateId().getIdentification());
 			model.setEndpoint(deviceUrl);
 
 			compositeModel.setDigitalTwinModel(model);
@@ -150,8 +145,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			return new EventResponseMessage(ID_REQUIRED, HttpStatus.BAD_REQUEST);
 		}
 
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").toString());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").toString());
 
 		if (null == device) {
 			return new EventResponseMessage(DT_NOT_FOUND, HttpStatus.NOT_FOUND);
@@ -160,7 +154,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		if (apiKey.equals(device.getDigitalKey())) {
 			// Set last updated
 			device.setUpdatedAt(new Date());
-			digitalTwinDeviceService.save(device);
+			digitalTwinService.save(device);
 
 			// insert the ping event
 			final DigitalTwinModel model = new DigitalTwinModel();
@@ -169,7 +163,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			model.setEvent(EventType.PING);
 			model.setDeviceId(device.getId());
 			model.setDeviceName(device.getIdentification());
-			model.setType(device.getTypeId().getIdentification());
+			model.setType(device.getTemplateId().getIdentification());
 
 			compositeModel.setDigitalTwinModel(model);
 			compositeModel.setTimestamp(new Timestamp(System.currentTimeMillis()));
@@ -193,8 +187,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		}
 
 		// Validation apikey
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").toString());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").toString());
 
 		if (null == device) {
 			return new EventResponseMessage(DT_NOT_FOUND, HttpStatus.NOT_FOUND);
@@ -203,7 +196,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		if (apiKey.equals(device.getDigitalKey())) {
 			// Set last updated
 			device.setUpdatedAt(new Date());
-			digitalTwinDeviceService.save(device);
+			digitalTwinService.save(device);
 			// insert trace of log
 			final DigitalTwinModel model = new DigitalTwinModel();
 			final DigitalTwinCompositeModel compositeModel = new DigitalTwinCompositeModel();
@@ -212,7 +205,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			model.setLog(data.get("log").toString());
 			model.setDeviceId(device.getId());
 			model.setDeviceName(device.getIdentification());
-			model.setType(device.getTypeId().getIdentification());
+			model.setType(device.getTemplateId().getIdentification());
 
 			compositeModel.setDigitalTwinModel(model);
 			compositeModel.setTimestamp(new Timestamp(System.currentTimeMillis()));
@@ -236,8 +229,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		}
 
 		// Validation apikey
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").toString());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").toString());
 
 		if (null == device) {
 			return new EventResponseMessage(DT_NOT_FOUND, HttpStatus.NOT_FOUND);
@@ -247,7 +239,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 
 			// Set last updated
 			device.setUpdatedAt(new Date());
-			digitalTwinDeviceService.save(device);
+			digitalTwinService.save(device);
 
 			// insert shadow
 			final DigitalTwinModel model = new DigitalTwinModel();
@@ -257,7 +249,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			model.setStatus(data.get(STATUS_STR).toString());
 			model.setDeviceId(device.getId());
 			model.setDeviceName(device.getIdentification());
-			model.setType(device.getTypeId().getIdentification());
+			model.setType(device.getTemplateId().getIdentification());
 
 			compositeModel.setDigitalTwinModel(model);
 			compositeModel.setTimestamp(new Timestamp(System.currentTimeMillis()));
@@ -285,8 +277,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		}
 
 		// Validation apikey
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").toString());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").toString());
 
 		if (null == device) {
 			return new EventResponseMessage(DT_NOT_FOUND, HttpStatus.NOT_FOUND);
@@ -296,7 +287,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 
 			// Set last updated
 			device.setUpdatedAt(new Date());
-			digitalTwinDeviceService.save(device);
+			digitalTwinService.save(device);
 
 			// insert event
 			final DigitalTwinModel model = new DigitalTwinModel();
@@ -306,7 +297,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			model.setStatus(data.get(STATUS_STR).toString());
 			model.setDeviceId(device.getId());
 			model.setDeviceName(device.getIdentification());
-			model.setType(device.getTypeId().getIdentification());
+			model.setType(device.getTemplateId().getIdentification());
 
 			compositeModel.setDigitalTwinModel(model);
 			compositeModel.setTimestamp(new Timestamp(System.currentTimeMillis()));
@@ -329,8 +320,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		}
 
 		// Validation apikey
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").toString());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").toString());
 
 		if (null == device) {
 			return new EventResponseMessage(DT_NOT_FOUND, HttpStatus.NOT_FOUND);
@@ -340,7 +330,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 
 			// Set last updated
 			device.setUpdatedAt(new Date());
-			digitalTwinDeviceService.save(device);
+			digitalTwinService.save(device);
 
 			// insert event
 			final DigitalTwinModel model = new DigitalTwinModel();
@@ -350,7 +340,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			model.setStatus(data.get(STATUS_STR).toString());
 			model.setDeviceId(device.getId());
 			model.setDeviceName(device.getIdentification());
-			model.setType(device.getTypeId().getIdentification());
+			model.setType(device.getTemplateId().getIdentification());
 
 			compositeModel.setDigitalTwinModel(model);
 			compositeModel.setTimestamp(new Timestamp(System.currentTimeMillis()));
@@ -373,8 +363,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		}
 
 		// Validation apikey
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").toString());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").toString());
 
 		if (null == device) {
 			return new EventResponseMessage(DT_NOT_FOUND, HttpStatus.NOT_FOUND);
@@ -384,7 +373,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 
 			// Set last updated
 			device.setUpdatedAt(new Date());
-			digitalTwinDeviceService.save(device);
+			digitalTwinService.save(device);
 
 			// insert event
 			final DigitalTwinModel model = new DigitalTwinModel();
@@ -394,7 +383,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			model.setStatus(data.get(STATUS_STR).toString());
 			model.setDeviceId(device.getId());
 			model.setDeviceName(device.getIdentification());
-			model.setType(device.getTypeId().getIdentification());
+			model.setType(device.getTemplateId().getIdentification());
 
 			compositeModel.setDigitalTwinModel(model);
 			compositeModel.setTimestamp(new Timestamp(System.currentTimeMillis()));
@@ -417,8 +406,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		}
 
 		// Validation apikey
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").toString());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").toString());
 
 		if (null == device) {
 			return new EventResponseMessage(DT_NOT_FOUND, HttpStatus.NOT_FOUND);
@@ -428,7 +416,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 
 			// Set last updated
 			device.setUpdatedAt(new Date());
-			digitalTwinDeviceService.save(device);
+			digitalTwinService.save(device);
 
 			// insert event
 			final DigitalTwinModel model = new DigitalTwinModel();
@@ -438,7 +426,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			model.setStatus(data.get(STATUS_STR).toString());
 			model.setDeviceId(device.getId());
 			model.setDeviceName(device.getIdentification());
-			model.setType(device.getTypeId().getIdentification());
+			model.setType(device.getTemplateId().getIdentification());
 			model.setEventName(data.get("event").toString());
 
 			compositeModel.setDigitalTwinModel(model);
@@ -465,8 +453,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 		}
 
 		// Validation apikey
-		final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-				data.get("id").toString());
+		final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, data.get("id").toString());
 
 		if (null == device) {
 			return new EventResponseMessage(DT_NOT_FOUND, HttpStatus.NOT_FOUND);
@@ -476,7 +463,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 
 			// Set last updated
 			device.setUpdatedAt(new Date());
-			digitalTwinDeviceService.save(device);
+			digitalTwinService.save(device);
 
 			final DigitalTwinModel model = new DigitalTwinModel();
 			final DigitalTwinCompositeModel compositeModel = new DigitalTwinCompositeModel();
@@ -484,7 +471,7 @@ public class EventActionProcessorDelegate implements EventProcessor, ActionProce
 			model.setActionName(data.getString("name"));
 			model.setDeviceId(device.getId());
 			model.setDeviceName(device.getIdentification());
-			model.setType(device.getTypeId().getIdentification());
+			model.setType(device.getTemplateId().getIdentification());
 			if (data.has(STATUS_STR)) {
 				model.setStatus(data.get(STATUS_STR).toString());
 			}

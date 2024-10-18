@@ -90,7 +90,7 @@ const shapePlatformTemplate = ({ type, img, elementDescription, identifier }) =>
         <p class="diagram-card__text" title="${elementDescription}">${truncateText(elementDescription, maxWidth, maxWords)}</p>
       </div>
       <div style="flex-flow: column;width: 50%;display: flex;">
-        <p class="diagram-card__text" title="${identifier}">${truncateText(identifier, maxWidth, maxWords)}</p>
+        <p class="diagram-card__identifier" title="${identifier}">${truncateText(identifier, maxWidth, maxWords)}</p>
       </div>
     </div>
   `;
@@ -191,7 +191,7 @@ const componentsShapesArchitecture = () => {
         },
       },
     },
-       dataFlow: {
+    dataFlow: {
       identification: "Data Flows",
       template: shapePlatformTemplate,
       defaults: {

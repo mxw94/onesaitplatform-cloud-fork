@@ -92,11 +92,12 @@
 			<groupId>org.json</groupId>
 			<artifactId>json</artifactId>
 		</dependency>
-		<dependency>
-		    <groupId>org.camunda.community</groupId>
-		    <artifactId>camunda-engine-rest-client-openapi-springboot</artifactId>
-		</dependency>
 
+		<dependency>
+			<groupId>com.minsait.onesait.platform</groupId>
+			<artifactId>onesaitplatform-bpm-engine-services</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 
 	<build>

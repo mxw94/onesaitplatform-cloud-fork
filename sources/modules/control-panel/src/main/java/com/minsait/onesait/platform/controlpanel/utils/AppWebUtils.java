@@ -54,6 +54,7 @@ import com.minsait.onesait.platform.config.repository.RoleRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.controlpanel.rest.management.login.LoginManagementController;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
+import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
@@ -76,6 +77,9 @@ public class AppWebUtils {
 
 	@Autowired
 	private PasswordPatternMatcher passwordPatternMatcher;
+	
+	@Autowired(required = false)
+	private PlugableOauthAuthenticator plugableOauthAuthenticator;
 
 	private static final String MESSAGE_STR = "message";
 	private static final String INFO_MESSAGE_STR = "info";
@@ -157,6 +161,13 @@ public class AppWebUtils {
 
 		return role != null && (role.getId().equals(Role.Type.ROLE_DEVELOPER.name()) || role.getRoleParent() != null
 				&& role.getRoleParent().getId().equals(Role.Type.ROLE_DEVELOPER.name()));
+	}
+
+	public boolean isAnalytics() {
+		final Role role = roleRepository.findById(getRole()).orElse(null);
+
+		return role != null && (role.getId().equals(Role.Type.ROLE_DATASCIENTIST.name()) || role.getRoleParent() != null
+				&& role.getRoleParent().getId().equals(Role.Type.ROLE_DATASCIENTIST.name()));
 	}
 
 	public boolean isPlatformAdmin() {
@@ -249,6 +260,15 @@ public class AppWebUtils {
 
 	}
 
+	public Authentication getAuthentication(String oauthToken) {
+		if (plugableOauthAuthenticator != null) {
+			return plugableOauthAuthenticator.loadFullAuthentication(oauthToken);
+		} else {
+			throw new GenericRuntimeOPException(
+					"Authentication Context not compabible with auth method for this Operation. Probably you need Oauth Token due to Keycloak further integration with other System");
+		}
+	}
+
 	public String getCurrentXOpAPIKey() {
 		final Optional<HttpServletRequest> request = getCurrentHttpRequest();
 		if (request.isPresent()) {
@@ -268,10 +288,10 @@ public class AppWebUtils {
 		final ObjectMapper objectMapper = new ObjectMapper();
 		String formattedJson = null;
 		try {
-			JsonNode tree = objectMapper.readValue(json, JsonNode.class);
-			JsonNode favMenu = tree.get(NAVIGATION).get(0);
+			final JsonNode tree = objectMapper.readValue(json, JsonNode.class);
+			final JsonNode favMenu = tree.get(NAVIGATION).get(0);
 			if (favorites != null && favMenu.get(ID).asText().equals(FAVORITES)) {
-				ArrayNode submenuFav = (ArrayNode) favMenu.get(SUBMENU);
+				final ArrayNode submenuFav = (ArrayNode) favMenu.get(SUBMENU);
 				tree.get(NAVIGATION).forEach(m -> {
 					if (m.get(SUBMENU).isEmpty() && m.get(ID).asText().equals(APPLICATIONS)
 							&& favorites.contains(APPLICATIONS)) {
@@ -284,7 +304,7 @@ public class AppWebUtils {
 					});
 				});
 				if (!submenuFav.isEmpty()) {
-					ObjectNode obj = (ObjectNode) favMenu;
+					final ObjectNode obj = (ObjectNode) favMenu;
 					obj.put(ACTIVE, true);
 				}
 			}

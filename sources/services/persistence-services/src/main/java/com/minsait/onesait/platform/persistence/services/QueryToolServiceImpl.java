@@ -228,6 +228,10 @@ public class QueryToolServiceImpl implements QueryToolService {
 			metricsManagerLogControlPanelQueries(user, ontology, "KO");
 			log.error("Error queryNativeAsJson", e);
 			throw e;
+		} catch (final DBPersistenceException e) {
+			metricsManagerLogControlPanelQueries(user, ontology, "KO");
+			log.error("Error queryNativeAsJson", e);
+			throw new DBPersistenceException(e, e.getErrorsResult(), e.getDetailedMessage());
 		} catch (final Exception e) {
 			metricsManagerLogControlPanelQueries(user, ontology, "KO");
 			log.error("Error queryNativeAsJson", e);
@@ -403,6 +407,7 @@ public class QueryToolServiceImpl implements QueryToolService {
 					|| (query.trim().toLowerCase().startsWith("select") && !useQuasar())) {
 				final ObjectMapper mapper = new ObjectMapper();
 				final ObjectNode result = mapper.createObjectNode();
+				query = QueryParsers.parseFunctionNow(query);
 				result.put("sqlQuery", query);
 				try {
 					final String nativeQuery = sql2NativeTool.translateSql(query);

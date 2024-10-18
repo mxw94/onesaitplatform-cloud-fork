@@ -50,7 +50,7 @@ var BinaryFilesController = function() {
 		    	navigateUrl(listPath);
 		    },
 			error: function (err) {
-				toastr.error(messagesForms.operations.genOpError + ':', xhr.responseText);
+				toastr.error(messagesForms.operations.genOpError + ':', err.responseText);
 			}
 		});
 	}

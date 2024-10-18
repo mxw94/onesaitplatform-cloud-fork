@@ -44,11 +44,11 @@ public class Themes extends AuditableEntity {
 
 	public enum editItems {
 		LOGIN_TITLE, LOGIN_IMAGE, HEADER_IMAGE, LOGIN_BACKGROUND_COLOR, LOGIN_TITLE_ES, FOOTER_TEXT, FOOTER_TEXT_ES,
-		CSS, JS
+		CSS, JS, APP_TITLE, APP_TITLE_ES
 	}
 
 	@Id
-	@GeneratedValue(generator = "uuid", strategy=GenerationType.UUID)
+	@GeneratedValue(generator = "uuid", strategy = GenerationType.UUID)
 //	@GenericGenerator(name = "uuid", strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
 	@Column(name = "ID", length = 50)
 	@Getter

@@ -80,6 +80,7 @@ import com.minsait.onesait.platform.config.model.Report;
 import com.minsait.onesait.platform.config.model.Role.Type;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.reports.ReportService;
 import com.minsait.onesait.platform.config.services.templates.poi.PoiTemplatesUtil;
 import com.minsait.onesait.platform.config.services.user.UserService;
@@ -105,6 +106,9 @@ public class ReportController {
 
 	@Autowired
 	private ReportService reportService;
+	
+	@Autowired
+	private OPResourceService resourceService;
 
 	@Autowired
 	private ReportBusinessService reportBusinessService;
@@ -427,9 +431,13 @@ public class ReportController {
 	@DeleteMapping(value = "/delete/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
 	@PreAuthorize("!@securityService.hasAnyRole('ROLE_USER')")
 	@Transactional
-	public ResponseEntity<Boolean> delete(@PathVariable("id") String id) {
-		final Report entity = reportService.findById(id);
+	public ResponseEntity<?> delete(@PathVariable("id") String id) throws UnsupportedEncodingException {
 
+		final Report entity = reportService.findById(id);
+		
+		if (resourceService.isResourceSharedInAnyProject(entity)) {
+			return new ResponseEntity<>(" This report is shared within a Project, revoke access from project prior to deleting", HttpStatus.PRECONDITION_FAILED);
+		}
 		if (entity == null || entity.getFile() == null) {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}

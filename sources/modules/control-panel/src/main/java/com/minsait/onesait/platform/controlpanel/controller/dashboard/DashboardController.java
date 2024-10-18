@@ -22,7 +22,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -33,7 +32,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -58,6 +56,7 @@ import com.minsait.onesait.platform.config.model.Dashboard;
 import com.minsait.onesait.platform.config.model.Dashboard.DashboardType;
 import com.minsait.onesait.platform.config.model.DashboardUserAccess;
 import com.minsait.onesait.platform.config.model.I18nResources;
+import com.minsait.onesait.platform.config.model.Internationalization;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.Subcategory;
 import com.minsait.onesait.platform.config.model.User;
@@ -77,6 +76,7 @@ import com.minsait.onesait.platform.config.services.dashboard.dto.DashboardImpor
 import com.minsait.onesait.platform.config.services.dashboard.dto.DashboardTablePaginationDTO;
 import com.minsait.onesait.platform.config.services.exceptions.DashboardServiceException;
 import com.minsait.onesait.platform.config.services.internationalization.InternationalizationService;
+import com.minsait.onesait.platform.config.services.oauth.JWTService;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.controller.dashboard.dto.EditorDTO;
@@ -85,7 +85,7 @@ import com.minsait.onesait.platform.controlpanel.services.resourcesinuse.Resourc
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
-import com.minsait.onesait.platform.config.services.oauth.JWTService;
+
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -134,12 +134,9 @@ public class DashboardController {
 
 	@Autowired
 	private OPResourceService resourceService;
-	
+
 	@Autowired()
 	private ResourcesInUseService resourcesInUseService;
-	
-	@Autowired(required = false)
-	private JWTService jwtService;
 
 	private static final String BLOCK_PRIOR_LOGIN = "block_prior_login";
 	private static final String DASHBOARD_STR = "dashboard";
@@ -171,13 +168,12 @@ public class DashboardController {
 	private static final String APP_USER_ACCESS = "app_user_access";
 	private static final String OWNER_USER = "owner";
 
-
 	@Value("${onesaitplatform.urls.iotbroker}")
 	private String IOTRBROKERSERVER;
 
 	@Value("${onesaitplatform.multitenancy.enabled:false}")
 	private boolean multitenancyEnabled;
-	
+
 	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
 	private int MAX_USERS_COMBO_BOX;
 
@@ -188,8 +184,9 @@ public class DashboardController {
 	public String list(Model uiModel, HttpServletRequest request,
 			@RequestParam(required = false, name = "name") String identification,
 			@RequestParam(required = false, name = "type") String type) {
-		
-		if( httpSession.getAttribute("activeTab") != null && httpSession.getAttribute("activeTab").equals("tab-synoptics")) {
+
+		if (httpSession.getAttribute("activeTab") != null
+				&& httpSession.getAttribute("activeTab").equals("tab-synoptics")) {
 			uiModel.addAttribute("activeTab", "tab-synoptics");
 		}
 		httpSession.removeAttribute("activeTab");
@@ -375,7 +372,7 @@ public class DashboardController {
 				throw new DashboardServiceException(
 						"Cannot update Dashboard that does not exist or don't have permission");
 			}
-			if(dashboard.getType() == null || dashboard.getType().equals(Dashboard.DashboardType.DASHBOARD)) {
+			if (dashboard.getType() == null || dashboard.getType().equals(Dashboard.DashboardType.DASHBOARD)) {
 				redirect.addFlashAttribute("activeTab", "tab-dashboards");
 			} else {
 				redirect.addFlashAttribute("activeTab", "tab-synoptics");
@@ -396,7 +393,7 @@ public class DashboardController {
 		try {
 			String id = "";
 			final String userId = utils.getUserId();
-			
+
 			id = dashboardService.cloneDashboard(dashboardService.getDashboardById(dashboardId, userId), identification,
 					userId);
 			final Optional<Dashboard> opt = dashboardRepository.findById(id);
@@ -404,7 +401,7 @@ public class DashboardController {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 			}
 			final Dashboard dashboardType = dashboardService.getDashboardById(id, userId);
-			if(dashboardType.getType() != null && dashboardType.getType().equals(Dashboard.DashboardType.SYNOPTIC)) {
+			if (dashboardType.getType() != null && dashboardType.getType().equals(Dashboard.DashboardType.SYNOPTIC)) {
 				httpSession.setAttribute("activeTab", "tab-synoptics");
 			}
 			final Dashboard dashboard = opt.get();
@@ -472,14 +469,13 @@ public class DashboardController {
 
 				dashboardService.createModifyI18nResource(id, dashboard, utils.getUserId());
 				dashboardService.generateDashboardImage(id, utils.getCurrentUserOauthToken());
-				
 
 			} else {
 				throw new DashboardServiceException(
 						"Cannot update Dashboard that does not exist or don't have permission");
 			}
 			resourcesInUseService.removeByUser(id, utils.getUserId());
-			if(dashboard.getType() == null || dashboard.getType().equals(Dashboard.DashboardType.DASHBOARD)) {
+			if (dashboard.getType() == null || dashboard.getType().equals(Dashboard.DashboardType.DASHBOARD)) {
 				redirect.addFlashAttribute("activeTab", "tab-dashboards");
 			} else {
 				redirect.addFlashAttribute("activeTab", "tab-synoptics");
@@ -553,8 +549,9 @@ public class DashboardController {
 					dashBDTO.setSubcategory(subcategory.getIdentification());
 				}
 			}
-			
-			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),dashboard.getId());
+
+			final ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),
+					dashboard.getId());
 
 			model.addAttribute(DASHBOARD_STR, dashBDTO);
 			model.addAttribute(OWNER_USER, dashboard.getUser().getUserId());
@@ -684,32 +681,25 @@ public class DashboardController {
 		// validate the origin
 		if (from.equals(EDITFULL) || from.equals(VIEW) || from.equals(EDITFULLIFRAME) || from.equals(VIEWIFRAME)) {
 			try {
-				// initialization of the variables that grant the permission
-				// TO-DO MIGRATE SB 3.X
-				//OAuth2Authentication info = null;
+
 				boolean hasPermission = false;
 				String userId = "";
-				
-				// if we access with oauth2
-//				if (userToken != null && userToken.length() > 0) {
-//					info = (OAuth2Authentication) jwtService.getAuthentication(userToken);
-//					userId = info.getUserAuthentication().getName();
-//				} else {
-				
+
 				if (userToken != null && userToken.length() > 0) {
-					String auxUser = utils.getAuthentication().getName();
-					
+					final String auxUser = utils.getAuthentication(userToken).getName();
+
 					if (dashboardService.hasUserViewPermission(id, auxUser)) {
 						userId = auxUser;
 					}
-					
-				}else {
-				
-				// if we access with session
-				userId = utils.getUserId();
+
+				} else {
+
+					// if we access with session
+					userId = utils.getUserId();
 				}
 				final Dashboard dashboardType = dashboardService.getDashboardById(id, utils.getUserId());
-				if(dashboardType.getType() != null && dashboardType.getType().equals(Dashboard.DashboardType.SYNOPTIC)) {
+				if (dashboardType.getType() != null
+						&& dashboardType.getType().equals(Dashboard.DashboardType.SYNOPTIC)) {
 					httpSession.setAttribute("activeTab", "tab-synoptics");
 				}
 				// We check the editing and viewing permissions
@@ -824,10 +814,10 @@ public class DashboardController {
 	@DeleteMapping("/{id}")
 	public String delete(Model model, @PathVariable("id") String id, RedirectAttributes ra) {
 		try {
-			Dashboard dashboard = dashboardService.getDashboardById(id, utils.getUserId());
+			final Dashboard dashboard = dashboardService.getDashboardById(id, utils.getUserId());
 			i18nRepository.deleteAll(i18nRepository.findByOPResourceId(id));
 			dashboardService.deleteDashboard(id, utils.getUserId());
-			if(dashboard.getType() != null && dashboard.getType().equals(Dashboard.DashboardType.SYNOPTIC)) {
+			if (dashboard.getType() != null && dashboard.getType().equals(Dashboard.DashboardType.SYNOPTIC)) {
 				httpSession.setAttribute("activeTab", "tab-synoptics");
 			}
 		} catch (final RuntimeException e) {
@@ -943,6 +933,19 @@ public class DashboardController {
 					.getIdentification();
 
 			if (dashboardImport.getErrorOntologies().size() == 0) {
+				if (dashboardimportDTO.getI18n() != null && dashboardimportDTO.getI18n().size() > 0) {
+					for (final String s : dashboardimportDTO.getI18n()) {
+						final Internationalization internationalization = internationalizationService
+								.existInternationalizationByIdentification(s, utils.getUserId());
+						if (internationalization == null) {
+
+							response.put("status", HttpStatus.NOT_FOUND);
+							response.put("message",
+									"It has been created but internationalization must be created and associated with the dashboard");
+							return response.toString();
+						}
+					}
+				}
 				response.put("status", HttpStatus.OK);
 				response.put("message", identification);
 			} else {

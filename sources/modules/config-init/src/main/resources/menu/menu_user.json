@@ -78,7 +78,7 @@
 			"title": {
 				"EN": "MAIN CONCEPTS",
 				"ES": "CONCEPTOS PRINCIPALES",
-				"FR": "PRINCIPAUX CONCEPTS"
+				"FR": "CONCEPTS PRINCIPAUX "
 			},
 			"id": "main",
 			"icon": "icon-development",
@@ -90,7 +90,7 @@
 					"title": {
 						"EN": "Reusable Bundles Market",
 						"ES": "Market de Assets reutilizables",
-						"FR": "Marché des paquets réutilisables"
+						"FR": "Market des actifs réutilisables"
 					},
 					"icon": "",
 					"url": "/controlpanel/bundlerepository/list",
@@ -101,7 +101,7 @@
 					"title": {
 						"EN": "My Entities",
 						"ES": "Mis Entidades",
-						"FR": "MesEntités"
+						"FR": "Mes Entités"
 					},
 					"icon": "",
 					"url": "/controlpanel/ontologies/list",
@@ -111,7 +111,7 @@
 							"title": {
 								"EN": "View Elements Lineage",
 								"ES": "Visualizar Linaje de Elementos",
-								"FR": "Visualiser la lignée des éléments"
+								"FR": "Visualiser le lignage des éléments"
 							}
 						}
 					]
@@ -156,7 +156,7 @@
 		{
 			"title": {
 				"EN": "VISUALIZATION",
-				"ES": "VISUALIZATION",
+				"ES": "VISUALIZACIÓN",
 				"FR": "VISUALISATION"
 			},
 			"id": "visualization",
@@ -169,7 +169,7 @@
 					"title": {
 						"EN": "My Dashboards",
 						"ES": "Mis Dashboards",
-						"FR": "Mes Tableaux de Bord"
+						"FR": "Mes Dashboards"
 					},
 					"icon": "",
 					"url": "/controlpanel/dashboards/list",
@@ -203,7 +203,7 @@
 				"FR": "SÉCURITÉ"
 			},
 			"id": "security",
-			"icon": "icon-visualization",
+			"icon": "icon-lock",
 			"url": "",
 			"active" : true,
 			"submenu": [
@@ -212,7 +212,7 @@
 					"title": {
 						"EN": "User Keys",
 						"ES": "Tokens de Usuario",
-						"FR": "Jetons utilisateur"
+						"FR": "Clés d'utilisateur"
 					},
 					"icon": "",
 					"url": "/controlpanel/apimanager/token/list?access=MENU",
@@ -223,7 +223,7 @@
 		{
 			"title": {
 				"EN": "OPEN DATA",
-				"ES": "INFORMACIÓN ABIERTA",
+				"ES": "DATOS ABIERTOS",
 				"FR": "DONNÉES OUVERTES"
 			},
 			"id": "open-data",
@@ -236,7 +236,7 @@
 					"title": {
 						"EN": "Go to Open Data Portal",
 						"ES": "Ir a Portal de Datos Abiertos",
-						"FR": "Accédez au portail de données ouvertes"
+						"FR": "Accéder au portail des données ouvertes"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/access",
@@ -257,8 +257,8 @@
 					"id": "open-data-resources",
 					"title": {
 						"EN": "Open Data Resources",
-						"ES": "Open Data Recursos",
-						"FR": "Open Data Ressources"
+						"ES": "Recursos Open Data",
+						"FR": "Ressources Open Data"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/resources/list",
@@ -268,8 +268,8 @@
 					"id": "open-data-organizations",
 					"title": {
 						"EN": "Open Data Organizations",
-						"ES": "Open Data Organizaciones",
-						"FR": "Open Data organisations"
+						"ES": "Organizaciones Open Data",
+						"FR": "Organisations Open Data"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/organizations/list",

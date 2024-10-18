@@ -45,6 +45,8 @@ public interface GadgetTemplateService {
 	public void deleteGadgetTemplate(String id, String userId);
 
 	public List<GadgetTemplate> getUserGadgetTemplate(String userId);
+	
+	public List<GadgetTemplate> getGadgetTemplateByUser(String userId);
 
 	public List<GadgetTemplate> getUserGadgetTemplate(String userId, String type);
 

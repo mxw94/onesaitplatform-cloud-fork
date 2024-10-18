@@ -24,26 +24,10 @@ public class InstanceBuilder {
 	@Setter
 	private DataflowInstance instance;
 
-	@NotNull
-	@Setter
-	private InstanceCredentials credentials;
-
 	public InstanceBuilder() {
 	}
 
 	public DataflowInstance buildInstance() {
-		if(credentials.getAdminCredentials() != null){
-			instance.setAdminCredentials(credentials.getAdminCredentials().getEncryptedCredentials());
-		}
-
-		if(credentials.getUserCredentials() != null){
-			instance.setUserCredentials(credentials.getUserCredentials().getEncryptedCredentials());
-		}
-
-		if(credentials.getGuestCredentials() != null){
-			instance.setGuestCredentials(credentials.getGuestCredentials().getEncryptedCredentials());
-		}
-
 		return instance;
 	}
 }

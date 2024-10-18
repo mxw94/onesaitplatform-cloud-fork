@@ -26,11 +26,18 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
+import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Scope;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import com.minsait.onesait.platform.config.components.MailConfiguration;
+import com.minsait.onesait.platform.config.model.Mailbox;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
+import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
+import com.minsait.onesait.platform.config.services.mailbox.MailboxService;
+import com.minsait.onesait.platform.config.services.user.UserService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,6 +49,12 @@ public class MailConfig {
 	@Autowired
 	private ConfigurationService configurationService;
 
+	@Autowired
+	private UserService userService;
+
+	@Autowired
+	public MailboxService mailboxService;
+
 	private static final String DEFAULT_PROFILE = "default";
 
 	@Value("${proxy-mail.host:localhost}")
@@ -50,8 +63,9 @@ public class MailConfig {
 	@Value("${proxy-mail.port:8080}")
 	private int proxyPort;
 
-	@Bean("emailSender")
-	public JavaMailSender getJavaMailSender() {
+	@Bean("emailSenderDefault")
+	@Primary
+	public JavaMailSender getJavaMailSenderDefault() {
 		final JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
 		final MailConfiguration configuration = mailConfigurationOSP();
 		mailSender.setHost(configuration.getHost());
@@ -79,6 +93,57 @@ public class MailConfig {
 
 		if (configuration.getSmtp().getFrom() != null && !configuration.getSmtp().getFrom().isEmpty()) {
 			props.put("mail.smtp.from", configuration.getSmtp().getFrom());
+		}
+
+		if (proxyHost != null && !proxyHost.equals("localhost")) {
+			props.put("mail.smtp.proxy.host", proxyHost);
+			props.put("mail.smtp.proxy.port", proxyPort);
+		}
+
+		return mailSender;
+	}
+
+	@Bean("emailSenderMailbox")
+	@Scope("prototype")
+	public JavaMailSender getJavaMailSender(String mailboxIdentification, String userId) {
+		log.info("get email sender mailbox bean for mailbox: {}", mailboxIdentification);
+		User user = userService.getUser(userId);
+		if (user == null) {
+			log.error("User not found, use emailSenderDefault.");
+			return getJavaMailSenderDefault();
+		}
+		Mailbox mailbox = mailboxService.getMailboxByIdentification(mailboxIdentification, user,
+				ResourceAccessType.VIEW);
+		if (mailbox == null) {
+			log.error("Mailbox not found, use emailSenderDefault.");
+			return getJavaMailSenderDefault();
+		}
+		final JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
+		mailSender.setHost(mailbox.getHost());
+		mailSender.setPort(mailbox.getPort());
+		mailSender.setDefaultEncoding(StandardCharsets.UTF_8.name());
+		mailSender.setUsername(mailbox.getUsername());
+		mailSender.setPassword(mailbox.getCredentials());
+
+		final Properties props = mailSender.getJavaMailProperties();
+		props.put("mail.transport.protocol", "smtp");
+		props.put("mail.smtp.auth", mailbox.isAuth());
+		props.put("mail.smtp.starttls.enable", mailbox.isStarTtlsEnable());
+		props.put("mail.smtp.starttls.required", false);
+		props.put("mail.smtp.timeout", mailbox.getTimeout());
+		props.put("mail.smtp.connectiontimeout", mailbox.getConnectionTimeout());
+		props.put("mail.smtp.writetimeout", mailbox.getWriteTimeout());
+		MailSSLSocketFactory sf;
+		try {
+			sf = new MailSSLSocketFactory();
+			sf.setTrustAllHosts(true);
+			props.put("mail.smtp.ssl.socketFactory", sf);
+		} catch (final GeneralSecurityException e) {
+			log.warn("Could not trust all certificates Mail config");
+		}
+
+		if (mailbox.getMail() != null && !mailbox.getMail().isEmpty()) {
+			props.put("mail.smtp.from", mailbox.getMail());
 		}
 
 		if (proxyHost != null && !proxyHost.equals("localhost")) {

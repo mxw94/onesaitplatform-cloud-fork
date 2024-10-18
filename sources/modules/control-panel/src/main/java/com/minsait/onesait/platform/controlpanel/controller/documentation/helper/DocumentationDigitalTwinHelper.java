@@ -37,9 +37,9 @@ public class DocumentationDigitalTwinHelper {
 			digitalTwinList.add(new HashMap<String, Object>() {
 				{
 					put("identification", digitalTwinObj.getString("identification"));
-					put("date", digitalTwinObj.getString("createAt"));
+					put("date", digitalTwinObj.getString("createAt").substring(0, digitalTwinObj.getString("createAt").length() - 5));
 					put("owner", digitalTwinObj.getString("owner"));
-					put("update", digitalTwinObj.getString("updatedAt"));
+					put("update", digitalTwinObj.getString("updatedAt").substring(0, digitalTwinObj.getString("updatedAt").length() - 5));
 					put("lasConnection", digitalTwinObj.getString("lastConnection"));
 			
 				}
@@ -60,17 +60,31 @@ public class DocumentationDigitalTwinHelper {
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> countList = new ArrayList<>();
 				JSONArray users = digitalTwin.getJSONArray("digitalTwinsUsers");
-				for (int i = 0; i < users.length(); i++) {
+				Map<String, String> identification;
+				Map<String, String> count;
+				if(users != null && users.length() > 0) {
+					for (int i = 0; i < users.length(); i++) {
+						
+					    identification = new HashMap<String, String>();
+						count = new HashMap<String, String>();
+						
+						JSONObject userObject = users.getJSONObject(i);
+						identification.put("identification", userObject.getString("identification"));
+						count.put("count", String.valueOf(userObject.getInt("count")));
+						
+						userList.add(identification);
+						countList.add(count);
+					}
+				} else {
+					 identification = new HashMap<String, String>();
+						count = new HashMap<String, String>();
+						
+						identification.put("identification", "No hay registros");
+						count.put("count", "No hay registros");
+						
+						userList.add(identification);
+						countList.add(count);
 					
-					Map<String, String> identification = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-					
-					JSONObject userObject = users.getJSONObject(i);
-					identification.put("identification", userObject.getString("identification"));
-					count.put("count", String.valueOf(userObject.getInt("count")));
-					
-					userList.add(identification);
-					countList.add(count);
 				}
 				put("userList", userList);
 				put("userCountList", countList);
@@ -78,14 +92,27 @@ public class DocumentationDigitalTwinHelper {
 				List<Map<String, String>> userLcList = new ArrayList<>();
 				List<Map<String, String>> countLcList = new ArrayList<>();
 				JSONArray usersLc = digitalTwin.getJSONArray("digitalTwinsUsers");
-				for (int i = 0; i < usersLc.length(); i++) {
+				Map<String, String> authorization ;
+				if(usersLc != null && usersLc.length() > 0) {
+					for (int i = 0; i < usersLc.length(); i++) {
+						
+						authorization = new HashMap<String, String>();
+						count = new HashMap<String, String>();
+						
+						JSONObject userObject = usersLc.getJSONObject(i);
+						authorization.put("identification", userObject.getString("identification"));
+						count.put("count", String.valueOf(userObject.getInt("count")));
+						
+						userLcList.add(authorization);
+						countLcList.add(count);
+					}
+				}else {
+					authorization = new HashMap<String, String>();
+					count = new HashMap<String, String>();
 					
-					Map<String, String> authorization = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
 					
-					JSONObject userObject = usersLc.getJSONObject(i);
-					authorization.put("identification", userObject.getString("identification"));
-					count.put("count", String.valueOf(userObject.getInt("count")));
+					authorization.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
 					
 					userLcList.add(authorization);
 					countLcList.add(count);

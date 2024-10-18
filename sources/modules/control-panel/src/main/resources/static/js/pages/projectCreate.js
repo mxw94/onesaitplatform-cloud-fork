@@ -60,10 +60,17 @@ var ProjectCreateController = function() {
 			cleanFields('project_create_form');
 		});
 		
+		
+		function closeTabResources() {
+    		$("#resourcelist").removeClass("collapsed in");
+  
+		}
+		
 		// authorization tab control 
 		$(".option a[href='#tab_1']").on("click", function(e) {
 			$('.tabContainer').find('.option').removeClass('active');
 	        $(this).closest("div").addClass('active');
+	        closeTabResources();
 		});
 		
 		$(".option a[href='#tab_2']").on("click", function(e) {
@@ -73,6 +80,7 @@ var ProjectCreateController = function() {
 		  } else {
 	        $('.tabContainer').find('.option').removeClass('active');
 	        $(this).closest("div").addClass('active');
+	        closeTabResources();
 		  }
 		});
 		
@@ -89,10 +97,12 @@ var ProjectCreateController = function() {
 		$(".option a[href='#tab_4']").on("click", function(e) {
 		  if ($(this).hasClass("disabled")) {
 			e.preventDefault();
+			slideDown
 			return false;
 		  } else {
 	        $('.tabContainer').find('.option').removeClass('active');
 	        $(this).closest("div").addClass('active');
+	        closeTabResources();
 		  }
 		});
 		
@@ -204,6 +214,9 @@ var ProjectCreateController = function() {
 		var total = 0;
 		$(".checkbox-filter").each(function() {
 			var countclass ="." + $( this ).attr('id').split("_")[1];		
+			if(countclass == ".DATAFLOW"){
+				countclass = ".PIPELINE";
+			}
 			total = total + $(".resource-row" + countclass).length;
 			$('#count_' + $( this ).attr('id').split("_")[1]).text($(".resource-row" + countclass).length);			
 		})
@@ -221,9 +234,14 @@ var ProjectCreateController = function() {
 		}
 		if (resourceTypeAddedVar!=null) {
 			var resourceIdentificationAddedVar = projectCreateJson.resourceIdentificationAdded;
+			var resourceIdAddedVar =  projectCreateJson.resourceIdAdded; 
 			if(resourceIdentificationAddedVar == null){
 				resourceIdentificationAddedVar = sessionStorage.resourceIdentificationAdded;
 				sessionStorage.removeItem("resourceIdentificationAdded");
+			}
+			if(resourceIdAddedVar == null){
+				resourceIdAddedVar = sessionStorage.resourceIdAdded;
+				sessionStorage.removeItem("resourceIdAdded");
 			}
 			$("#resource-identification-filter").val(resourceIdentificationAddedVar);
 			$("#resource-type-filter").val(resourceTypeAddedVar).change();
@@ -504,6 +522,7 @@ var ProjectCreateController = function() {
 
 	var getResourcesFiltered = function() {
 		var identification = $('#resource-identification-filter').val();
+		var identificationEncoded = encodeURIComponent(identification);
 		var type = $('#resource-type-filter').val();
 		if (projectCreateJson.resourceTypeAdded!=null){
 			type = projectCreateJson.resourceTypeAdded;
@@ -512,7 +531,7 @@ var ProjectCreateController = function() {
 		$('#resources-modal').modal('hide');
 		$('#resources-modal-fragment').load(
 				'/controlpanel/projects/resources?identification='
-						+ identification + '&project='
+						+ identificationEncoded + '&project='
 						+ projectCreateJson.projectId + '&type=' + type,
 				function() {
 					refreshSelectpickers();
@@ -903,6 +922,7 @@ var ProjectCreateController = function() {
 	    }
 	
 	function filterTable(type){
+		
 		if (type == "ALL"){
 			$('.checkbox-filter').attr('checked', false);
 			if ($( "#checkbox_ALL").prop("checked")){
@@ -922,10 +942,16 @@ var ProjectCreateController = function() {
 				$(".resource-combo").closest("li").addClass("invisible");
 			}
 			if ($( "#checkbox_" + type).prop("checked")){
+				if(type == "DATAFLOW"){
+						type = "PIPELINE";
+				}
 				$("." + type).removeClass("invisible");
 				$(".resource-combo." + type).removeClass("invisible");
 				$(".resource-combo." + type).closest("li").removeClass("invisible");
 			} else {
+				if(type == "DATAFLOW"){
+						type = "PIPELINE";
+				}
 				$("." + type).addClass("invisible");
 				$(".resource-combo." + type).addClass("invisible");
 				$(".resource-combo." + type).closest("li").addClass("invisible");

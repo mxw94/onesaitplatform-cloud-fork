@@ -59,6 +59,7 @@ import com.minsait.onesait.platform.config.model.AppList;
 import com.minsait.onesait.platform.config.model.AppRoleListOauth;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
+import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.app.AppService;
 import com.minsait.onesait.platform.config.services.bpm.BPMTenantService;
 import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramService;
@@ -105,7 +106,8 @@ public class BPMController {
 	static final String APP_WIZARD_ID = "appWizardId";
 	private static final ObjectMapper MAPPER = new ObjectMapper();
 	public static final String ROOT_NODE_REALMS = "realms";
-
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
+	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
 	@PostConstruct
 	void initRestTemplate() {
 		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
@@ -229,6 +231,7 @@ public class BPMController {
 				bpmDiagramService.updateBpmProcessId(diagramId, proccessId, userService.getUser(utils.getUserId()));
 
 			}
+			
 		} catch (final HttpClientErrorException | HttpServerErrorException e) {
 			log.error("Error while uploading bpmn file: {}", e.getResponseBodyAsString(), e);
 			return new ResponseEntity<>(e.getResponseBodyAsString(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -338,6 +341,14 @@ public class BPMController {
     public String create(Model model, @PathVariable("mode") String mode, HttpServletRequest request) {
         String currentPath = request.getServletPath();
         model.addAttribute("path", currentPath);
+        final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
         return "bpm/bpm-diagram/create";
     }
 

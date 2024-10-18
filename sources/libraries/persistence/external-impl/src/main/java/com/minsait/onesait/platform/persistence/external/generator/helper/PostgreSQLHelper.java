@@ -33,9 +33,12 @@ import lombok.extern.slf4j.Slf4j;
 import net.sf.jsqlparser.JSQLParserException;
 import net.sf.jsqlparser.expression.Alias;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
+import net.sf.jsqlparser.schema.Column;
 import net.sf.jsqlparser.statement.select.PlainSelect;
 import net.sf.jsqlparser.statement.select.Select;
 import net.sf.jsqlparser.statement.select.SelectItem;
+import net.sf.jsqlparser.statement.update.Update;
+import net.sf.jsqlparser.statement.update.UpdateSet;
 
 @Slf4j
 @Primary
@@ -218,6 +221,37 @@ public class PostgreSQLHelper extends SQLHelperImpl implements SQLHelper {
 
 		}
 
+		return query;
+	}
+	
+	@Override
+	public String parseObjectFields(String query, String ontology) throws JSQLParserException {
+		final Ontology o = ontologyVirtualRepository.findOntology(ontology);
+		final String jsonSchema = o.getJsonSchema();
+		final JSONObject obj = new JSONObject(jsonSchema);
+		final JSONObject columns = obj.getJSONObject("properties");
+		
+		final Update statement = (Update) CCJSqlParserUtil.parse(query);
+		ArrayList<UpdateSet> updateSet = statement.getUpdateSets();
+		for (String key : columns.keySet()) {
+			JSONObject column = columns.getJSONObject(key);
+			Object type = column.get("type");
+			if (type.toString().contains("object")) {
+				for (UpdateSet s : updateSet) {
+					final ArrayList<Column> columnList = s.getColumns();
+					for (int i = 0; i < columnList.size(); i++) {
+						if (columnList.get(i).getColumnName().equals(key)) {
+							StringBuilder str = new StringBuilder(s.getExpressions().get(i).toString());
+							while (str.indexOf("\\\"") != -1) {
+								str.deleteCharAt(str.indexOf("\\\""));
+							}
+							query = query.replace(s.getExpressions().get(i).toString(), str.toString());
+						}
+					}
+				}
+			}
+		}
+		
 		return query;
 	}
 

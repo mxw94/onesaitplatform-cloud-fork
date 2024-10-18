@@ -129,7 +129,7 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 		ontology.setSupportsJsonLd(ontologyTimeSeriesDTO.isSupportsJsonLd());
 		ontology.setJsonLdContext(ontologyTimeSeriesDTO.getJsonLdContext());
 		ontology.setEnableDataClass(ontologyTimeSeriesDTO.isEnableDataClass());
-		
+
 		ontologyService.createOntology(ontology, config);
 
 		final OntologyTimeSeries oTS = new OntologyTimeSeries();
@@ -179,9 +179,9 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 			stats.setRtdbToHdbStorage(RtdbToHdbStorage.MONGO_GRIDFS);
 			stats.setOntologyKPI(null);
 			stats.setIdentification(ontologyTimeSeriesDTO.getIdentification() + STATS_STR);
-	        stats.setSupportsJsonLd(ontologyTimeSeriesDTO.isSupportsJsonLd());
-	        stats.setJsonLdContext(ontologyTimeSeriesDTO.getJsonLdContext());
-	        stats.setEnableDataClass(ontologyTimeSeriesDTO.isEnableDataClass());
+			stats.setSupportsJsonLd(ontologyTimeSeriesDTO.isSupportsJsonLd());
+			stats.setJsonLdContext(ontologyTimeSeriesDTO.getJsonLdContext());
+			stats.setEnableDataClass(ontologyTimeSeriesDTO.isEnableDataClass());
 
 			ontologyService.createOntology(stats, config);
 		}
@@ -243,16 +243,24 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 			oTSW.setOntologyTimeSeries(oTS);
 			oTS.getTimeSeriesWindows().add(oTSW);
 		}
-		
+
 		if (oTS.getTimeSeriesTimescaleProperties() != null && ontologyTimeSeriesDTO.getTimescaleProperties() != null) {
-			oTS.getTimeSeriesTimescaleProperties().setCompressionActive(ontologyTimeSeriesDTO.getTimescaleProperties().isCompressionActive());
-			oTS.getTimeSeriesTimescaleProperties().setCompressionUnit(ontologyTimeSeriesDTO.getTimescaleProperties().getCompressionUnit());
-			oTS.getTimeSeriesTimescaleProperties().setCompressionAfter(ontologyTimeSeriesDTO.getTimescaleProperties().getCompressionAfter());
-			oTS.getTimeSeriesTimescaleProperties().setCompressionQuery(ontologyTimeSeriesDTO.getTimescaleProperties().getCompressionQuery());
-			oTS.getTimeSeriesTimescaleProperties().setRetentionActive(ontologyTimeSeriesDTO.getTimescaleProperties().isRetentionActive());
-			oTS.getTimeSeriesTimescaleProperties().setRetentionUnit(ontologyTimeSeriesDTO.getTimescaleProperties().getRetentionUnit());
-			oTS.getTimeSeriesTimescaleProperties().setRetentionBefore(ontologyTimeSeriesDTO.getTimescaleProperties().getRetentionBefore());		}
-		
+			oTS.getTimeSeriesTimescaleProperties()
+					.setCompressionActive(ontologyTimeSeriesDTO.getTimescaleProperties().isCompressionActive());
+			oTS.getTimeSeriesTimescaleProperties()
+					.setCompressionUnit(ontologyTimeSeriesDTO.getTimescaleProperties().getCompressionUnit());
+			oTS.getTimeSeriesTimescaleProperties()
+					.setCompressionAfter(ontologyTimeSeriesDTO.getTimescaleProperties().getCompressionAfter());
+			oTS.getTimeSeriesTimescaleProperties()
+					.setCompressionQuery(ontologyTimeSeriesDTO.getTimescaleProperties().getCompressionQuery());
+			oTS.getTimeSeriesTimescaleProperties()
+					.setRetentionActive(ontologyTimeSeriesDTO.getTimescaleProperties().isRetentionActive());
+			oTS.getTimeSeriesTimescaleProperties()
+					.setRetentionUnit(ontologyTimeSeriesDTO.getTimescaleProperties().getRetentionUnit());
+			oTS.getTimeSeriesTimescaleProperties()
+					.setRetentionBefore(ontologyTimeSeriesDTO.getTimescaleProperties().getRetentionBefore());
+		}
+
 		ontologyTimeSeriesRepository.save(oTS);
 		return new ResponseEntity<>(response, HttpStatus.ACCEPTED);
 	}
@@ -262,10 +270,11 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 	public OntologyTimeSeriesServiceDTO generateOntologyTimeSeriesDTO(Ontology ontology) {
 		final List<OntologyTimeSeries> ontologyTimeSeriesList = ontologyTimeSeriesRepository.findByOntology(ontology);
 		final OntologyTimeSeries ontologyTimeSeries;
-		if(!ontologyTimeSeriesList.isEmpty()) {
-		    ontologyTimeSeries = ontologyTimeSeriesList.get(0);
+		if (!ontologyTimeSeriesList.isEmpty()) {
+			ontologyTimeSeries = ontologyTimeSeriesList.get(0);
 		} else {
-            throw new OntologyServiceException("There is no time series ontology for the selected ontology", OntologyServiceException.Error.GENERIC_ERROR);
+			throw new OntologyServiceException("There is no time series ontology for the selected ontology",
+					OntologyServiceException.Error.GENERIC_ERROR);
 		}
 		final OntologyTimeSeriesServiceDTO otsDTO = new OntologyTimeSeriesServiceDTO();
 		otsDTO.setActive(ontology.isActive());
@@ -291,14 +300,14 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 				ontologyTimeSeriesPropertyRepository.findByOntologyTimeSeries(ontologyTimeSeries));
 		otsDTO.setTimeSeriesWindow(ontologyTimeSeriesWindowRepository.findByOntologyTimeSeries(ontologyTimeSeries));
 		otsDTO.setSupportsJsonLd(ontology.isSupportsJsonLd());
-        otsDTO.setJsonLdContext(ontology.getJsonLdContext());
-        otsDTO.setEnableDataClass(ontology.isEnableDataClass());
+		otsDTO.setJsonLdContext(ontology.getJsonLdContext());
+		otsDTO.setEnableDataClass(ontology.isEnableDataClass());
 		return otsDTO;
 	}
 
 	@Override
 	@Transactional
-	public void cloneOntologyTimeSeries(String identification, Ontology ontology, User user,
+	public OntologyTimeSeries cloneOntologyTimeSeries(String identification, Ontology ontology, User user,
 			OntologyConfiguration config) {
 		final OntologyTimeSeriesServiceDTO otsDTO = generateOntologyTimeSeriesDTO(ontology);
 		final Ontology clone = new Ontology();
@@ -315,9 +324,9 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 		clone.setRtdbToHdbStorage(ontology.getRtdbToHdbStorage());
 		clone.setRtdbDatasource(ontology.getRtdbDatasource());
 		clone.setAllowsCypherFields(ontology.isAllowsCypherFields());
-        clone.setSupportsJsonLd(ontology.isSupportsJsonLd());
-        clone.setJsonLdContext(ontology.getJsonLdContext());
-        clone.setEnableDataClass(ontology.isEnableDataClass());
+		clone.setSupportsJsonLd(ontology.isSupportsJsonLd());
+		clone.setJsonLdContext(ontology.getJsonLdContext());
+		clone.setEnableDataClass(ontology.isEnableDataClass());
 
 		ontologyService.createOntology(clone, config);
 
@@ -347,8 +356,42 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 			oTSWClone.setOntologyTimeSeries(oTS);
 			oTS.getTimeSeriesWindows().add(oTSWClone);
 		}
-		ontologyTimeSeriesRepository.save(oTS);
+		
+		// if timescale, clone specifics
+				if (ontology.getRtdbDatasource().equals(RtdbDatasource.TIMESCALE)) {
+					final OntologyTimeseriesTimescaleProperties otsDTOtp = otsDTO.getTimeSeriesTimescaleProperties();
+					OntologyTimeseriesTimescaleProperties timescaleProperties = new OntologyTimeseriesTimescaleProperties();
+					timescaleProperties.setChunkInterval(otsDTOtp.getChunkInterval());
+					timescaleProperties.setChunkIntervalUnit(otsDTOtp.getChunkIntervalUnit());
+					timescaleProperties.setCompressionActive(otsDTOtp.isCompressionActive());
+					timescaleProperties.setCompressionAfter(otsDTOtp.getCompressionAfter());
 
+					timescaleProperties.setCompressionUnit(otsDTOtp.getCompressionUnit());
+					timescaleProperties.setFrecuency(otsDTOtp.getFrecuency());
+					timescaleProperties.setFrecuencyUnit(otsDTOtp.getFrecuencyUnit());
+					timescaleProperties.setOntologyTimeSeries(oTS);
+					timescaleProperties.setRetentionActive(otsDTOtp.isRetentionActive());
+					timescaleProperties.setRetentionBefore(otsDTOtp.getRetentionBefore());
+					timescaleProperties.setRetentionUnit(otsDTOtp.getRetentionUnit());
+					// change table definition on hypertable an compression configuration
+
+					final String originalQuery = otsDTOtp.getHypertableQuery();
+					final String newQuery = originalQuery.replaceFirst("'" + ontology.getIdentification() + "'",
+							"'" + identification + "'");
+					timescaleProperties.setHypertableQuery(newQuery);
+					timescaleProperties.setCompressionQuery("");
+					if (otsDTOtp.getCompressionQuery() != null && !otsDTOtp.getCompressionQuery().isEmpty()) {
+						// if it has value, replace hypertable name
+						final String compressionQuery = otsDTOtp.getCompressionQuery().replaceAll(
+								"ALTER([\n\\s]*)TABLE([\n\s]*)" + ontology.getIdentification() + "([\n\s]*)SET",
+								"ALTER TABLE " + identification + " SET");
+						timescaleProperties.setCompressionQuery(compressionQuery);
+					}
+					oTS.setTimeSeriesTimescaleProperties(timescaleProperties);
+				}
+		
+		ontologyTimeSeriesRepository.save(oTS);
+		return oTS;
 	}
 
 	@Override
@@ -363,7 +406,8 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 			if (existingAggregate != null) {
 				Log.error("Continuous aggregates with name {} already exists for TimescaleDB ontology{}",
 						request.getName(), timeSerieOntology.getOntology().getIdentification());
-				throw new OntologyServiceException("Duplicated Aggregate name.", OntologyServiceException.Error.EXISTING_ONTOLOGY);
+				throw new OntologyServiceException("Duplicated Aggregate name.",
+						OntologyServiceException.Error.EXISTING_ONTOLOGY);
 			}
 			OntologyTimeseriesTimescaleAggregates aggregate = new OntologyTimeseriesTimescaleAggregates();
 			aggregate.setName(request.getName());
@@ -383,7 +427,8 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 		} else {
 			Log.error("User {} is not authorized to create continuous aggregates over ontology {}", sessionUserId,
 					timeSerieOntology.getOntology().getIdentification());
-			throw new OntologyServiceException(USER_NOT_AUTHORIZED, OntologyServiceException.Error.USER_ACCESS_NOT_FOUND);
+			throw new OntologyServiceException(USER_NOT_AUTHORIZED,
+					OntologyServiceException.Error.USER_ACCESS_NOT_FOUND);
 		}
 
 	}
@@ -398,7 +443,8 @@ public class OntologyTimeSeriesServiceImpl implements OntologyTimeSeriesService 
 		} else {
 			Log.error("User {} is not authorized to delete continuous aggregates over ontology {}", sessionUserId,
 					timeSerieOntology.getOntology().getIdentification());
-			throw new OntologyServiceException(USER_NOT_AUTHORIZED, OntologyServiceException.Error.USER_ACCESS_NOT_FOUND);
+			throw new OntologyServiceException(USER_NOT_AUTHORIZED,
+					OntologyServiceException.Error.USER_ACCESS_NOT_FOUND);
 		}
 
 	}

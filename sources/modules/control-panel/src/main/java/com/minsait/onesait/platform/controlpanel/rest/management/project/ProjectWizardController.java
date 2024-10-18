@@ -43,6 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.minsait.onesait.platform.commons.ActiveProfileDetector;
+import com.minsait.onesait.platform.commons.git.GitConfigDTO;
 import com.minsait.onesait.platform.config.components.Urls;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
@@ -198,6 +199,7 @@ public class ProjectWizardController {
 		 * REPORTS
 		 * FORMS
 		 * MICROSERVICES
+		 * BPMDIAGRAM
 		*/
 		List<ProjectResourceDTO> resources = new ArrayList<ProjectResourceDTO>();
 		
@@ -261,6 +263,7 @@ public class ProjectWizardController {
 			authorization.put("resourceType", resourceType);
 			authorization.put("realm", resource.getProject().getApp().getIdentification());
 			authorization.put("resource", resource.getResource().getIdentification());
+			authorization.put("id", resource.getResource().getId());
 			if(resourceType.equals("API")) {
 				Api api = apiService.getById(resource.getResource().getId());
 				authorization.put("version", api.getNumversion());

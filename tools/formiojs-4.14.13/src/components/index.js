@@ -49,6 +49,7 @@ import WellComponent from './well/Well';
 import HTMLtableComponent from './htmltable/HTMLtable';
 import TablePagComponent from './tablepag/TABLEPAG';
 import TablePagServerComponent from './tablepagserver/TABLEPAGserver';
+import BPMButtonComponent from './bpmbutton/BPMButton';
 
 export default {
   address: AddressComponent,
@@ -102,5 +103,6 @@ export default {
   well: WellComponent,
   htmltable: HTMLtableComponent,
   tablepag: TablePagComponent,
-  tablepagserver: TablePagServerComponent
+  tablepagserver: TablePagServerComponent,
+  bpmbutton: BPMButtonComponent
 };

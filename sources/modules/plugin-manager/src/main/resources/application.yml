@@ -34,6 +34,7 @@ spring:
         eclipselink:
           format_sql: false
           show_sql: false
+          ddl-auto: create-or-extend-tables
    
    
 onesaitplatform:

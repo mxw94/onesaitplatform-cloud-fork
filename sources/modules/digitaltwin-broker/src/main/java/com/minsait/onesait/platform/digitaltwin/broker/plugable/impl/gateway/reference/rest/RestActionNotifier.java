@@ -16,8 +16,6 @@ package com.minsait.onesait.platform.digitaltwin.broker.plugable.impl.gateway.re
 
 import java.util.concurrent.TimeUnit;
 
-import jakarta.annotation.PostConstruct;
-
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
@@ -33,11 +31,12 @@ import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-import com.minsait.onesait.platform.config.model.DigitalTwinDevice;
-import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinDeviceService;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinService;
 import com.minsait.onesait.platform.digitaltwin.broker.plugable.impl.gateway.reference.ActionNotifier;
 import com.minsait.onesait.platform.digitaltwin.broker.processor.model.ActionMessage;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -49,7 +48,7 @@ public class RestActionNotifier implements ActionNotifier {
 	private RestTemplate restTemplate;
 
 	@Autowired
-	private DigitalTwinDeviceService digitalTwinDeviceService;
+	private DigitalTwinService digitalTwinService;
 
 	@PostConstruct
 	public void init() {
@@ -64,8 +63,7 @@ public class RestActionNotifier implements ActionNotifier {
 			if (message.has("id")) {
 				final String targetTwin = message.get("id").toString();
 
-				final DigitalTwinDevice device = digitalTwinDeviceService.getDigitalTwinDevicebyName(apiKey,
-						targetTwin);
+				final DigitalTwin device = digitalTwinService.getDigitalTwinbyName(apiKey, targetTwin);
 				if (null != device) {
 					final String deviceEndpoint = device.getUrlSchema() + "://" + device.getIp() + ":"
 							+ device.getPort() + device.getContextPath() + "/actions";
@@ -97,7 +95,8 @@ public class RestActionNotifier implements ActionNotifier {
 	}
 
 	private ClientHttpRequestFactory getRestTemplateRequestFactory() {
-		final RequestConfig config = RequestConfig.custom().setConnectionRequestTimeout(Timeout.ofMilliseconds(TIMEOUT)).setResponseTimeout(Timeout.ofMilliseconds(TIMEOUT)).build();
+		final RequestConfig config = RequestConfig.custom().setConnectionRequestTimeout(Timeout.ofMilliseconds(TIMEOUT))
+				.setResponseTimeout(Timeout.ofMilliseconds(TIMEOUT)).build();
 
 		final CloseableHttpClient client = HttpClientBuilder.create().setDefaultRequestConfig(config).build();
 

@@ -184,6 +184,7 @@ public class FilterSecurityConfig {
 							new AntPathRequestMatcher("/metrics"), new AntPathRequestMatcher("/trace"),
 							new AntPathRequestMatcher("/logfile"))
 					.permitAll().requestMatchers(new AntPathRequestMatcher("/nodered/auth/**/**")).permitAll()
+					.requestMatchers(new AntPathRequestMatcher("/streamsets/auth/**")).permitAll()
 					.requestMatchers(new AntPathRequestMatcher("/api/**"),
 							new AntPathRequestMatcher("/dashboards/view/**"),
 							new AntPathRequestMatcher("/dashboards/model/**"),

@@ -14,240 +14,203 @@
     limitations under the License.
 
 -->
-<div class="container">
+<div class="summary-container">
 	<h5 th:text="#{documentation.tabs.generalIndicators}"></h5>
+	<!--COMPARE MODE-->
 	<div th:if="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dataFlows.count}">0</span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.compare.newDataflows}"></span>
-							</div>
-						</div>
+		<div class="row ">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dataFlows.count}"></span>
+						</h3>							
 					</div>
 				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.compare.newDataflows}"></span>
+				</div>
 			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-database font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dataFlows.instanceNumber}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.instanceNumber}"></span>
-							</div>
-						</div>
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-database font-hg" style="font-size:25px"></i>
 					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dataFlows.instanceNumber}"></span>
+						</h3>							
+					</div>
+				</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.instanceNumber}"></span>
 				</div>
 			</div>
 		</div>
 	</div>
+	
+	<!--NORMAL MODE-->
 	<div th:unless="${modeType == 'compare'}">
-		<div class="main-data">
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-calculator font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dataFlows.count}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.total}"></span>
-							</div>
-						</div>
+		<div class="row">
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-calculator font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dataFlows.count}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-plus font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dataFlows.newDataFlows}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.news}"></span>
-							</div>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.total}"></span>
+				</div>
+			</div>			
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-plus font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dataFlows.newDataFlows}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-			<div class="col-md-4 col-sm-4 col-xs-4 no-padding-both">
-				<div class="nav-link nav-toggle nav-hover">
-					<div class="dashboard-stat2">
-						<div class="display">
-							<div class="number minstyle">
-								<div class="icon">
-									<i class="la la-database font-hg" style="font-size:25px"></i>
-								</div>
-								<h3 class="font-blue-sharp">
-									<span th:text="${dataFlows.instanceNumber}"></span>
-								</h3>
-								<span class="control-label" th:text="#{documentation.tabs.instanceNumber}"></span>
-							</div>
-						</div>
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.news}"></span>
+				</div>
+			</div>				
+			<div class="dashboard-stat-documentation small">
+				<div class="display">
+					<div class="icon">
+						<i class="la la-database font-hg" style="font-size:25px"></i>
+					</div>
+					<div class="number">
+						<h3 class="font-blue-sharp">
+							<span th:text="${dataFlows.instanceNumber}"></span>
+						</h3>							
 					</div>
 				</div>
-			</div>
-
-
+				<div class="display" >
+					<span class="title" th:text="#{documentation.tabs.instanceNumber}"></span>
+				</div>
+			</div>	
 		</div>
-		<div class="boxes-data">
-			<div class="panel panel-default">
-				<div th:text="#{documentation.tabs.dataFlows.numberInstance}" class="panel-heading">
-
-				</div>
-
-				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(dataFlows.instancedDataFlows)}"
-					class="boxes-no-data">
-				</div>
+		<div class="row boxes">
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.dataFlows.numberInstance}" class="panel-heading-small"></div>
+				<div th:if="${#lists.isEmpty(dataFlows.instancedDataFlows)}" th:text="#{documentation.tabs.noEntries}" 	class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(dataFlows.instancedDataFlows)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${dataFlows.instancedDataFlows}" class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.identification}">
-								</td>
+						<tbody th:each="p : ${dataFlows.instancedDataFlows}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 			</div>
-
-			<div class="panel panel-default">
-				<div th:text="#{documentation.tabs.dataFlows.numberUser}" class="panel-heading">
-
-				</div>
-
-				<div th:text="#{documentation.tabs.noEntries}" th:if="${  #lists.isEmpty(dataFlows.dataFlowsPerUser)}"
-					class="boxes-no-data">
-				</div>
+			<div class="panel panel-default boxes-data medium">
+				<div th:text="#{documentation.tabs.dataFlows.numberUser}" class="panel-heading-small"></div>
+				<div th:if="${#lists.isEmpty(dataFlows.dataFlowsPerUser)}" th:text="#{documentation.tabs.noEntries}" 	class="boxes-no-data">No entries</div>
 				<div th:if="${ not #lists.isEmpty(dataFlows.dataFlowsPerUser)}" class="boxes-data-info-box">
 					<table class="table table-bordered">
-						<tbody>
-							<tr th:each="p : ${dataFlows.dataFlowsPerUser}" class="boxes-table-tr">
-								<td class="boxes-table-td" th:text="${p.identification}">
-								</td>
+						<tbody th:each="p : ${dataFlows.dataFlowsPerUser}">
+							<tr class="boxes-table-tr">
+								<td class="boxes-table-td" th:text="${p.identification}"></td>
 								<td class="boxes-table-td" th:text="${p.count}"></td>
 							</tr>
 						</tbody>
 					</table>
 				</div>
 			</div>
-
-
-		</div>
+		</div>		
 	</div>
+	
+	<h5 th:text="#{documentation.tabs.dataflows}">Dataflows</h5>
+	
 	<div>
-		<h5>Dataflows</h5>
-
-		<div class="each-main" th:id="'each-main-dataFlows-' + ${dataFlow.id}"
-			th:each="dataFlow: ${dataFlows.dataFlowItemInfo}">
-			<h6 th:text="${dataFlow.identification}">Nombre Dataflows</h6>
-			<div>
+		<div class="row each-main" th:id="'each-main-dataFlows-' + ${dataFlow.id}" th:each="dataFlow: ${dataFlows.dataFlowItemInfo}">
+			<h5 th:text="${dataFlow.identification}">Nombre Dataflows</h5>
+			<div class="col-md-12 col-sm-12 col-xs-12">
 				<div class="each-general-data">
 					<h6 th:text="#{documentation.tabs.generalData}"></h6>
 					<div>
-						<form>
-							<div>
-								<label th:text="#{documentation.tabs.description}"></label>
-								<div>
-									<textarea style="margin-bottom: 1rem" type="text" readonly
-										th:text="${dataFlow.description}"
-										class="formSelects formSelects selectpicker form-control accessLevel">
-                  </textarea>
+						<div class="row main">
+							<div class="col-md-12 col-sm-12 col-xs-12" >
+								<div >
+									<label class="control-label" th:text="#{documentation.tabs.description}">Description</label>
+									<p class="form-control-static-block" th:text="${dataFlow.description}"> description </p>
 								</div>
 							</div>
-							<div class="each-general-inputs">
+						</div>
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div>
-									<label th:text="#{documentation.tabs.owner}"></label>
-									<div>
-										<input type="text" readonly th:value="${dataFlow.owner}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.initDate}"></label>
-									<div>
-										<input type="text" readonly th:value="${dataFlow.createAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-								<div>
-									<label th:text="#{documentation.tabs.modification}"></label>
-									<div>
-										<input type="text" readonly th:value="${dataFlow.updatedAt}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
-								</div>
-
-								<div>
-									<label th:text="#{documentation.tabs.actualStatus}">
-									</label>
-									<div>
-										<input type="text" readonly th:value="${dataFlow.status}"
-											class="formSelects formSelects selectpicker form-control accessLevel" />
-									</div>
+									<label class="control-label" th:text="#{documentation.tabs.owner}">Owner</label>
+									<p class="form-control-static-block " th:text="${dataFlow.owner}">owner</p>
 								</div>
 							</div>
-							<div class="boxes-data" style="grid-template-columns:repeat(auto-fit, minmax(60%, 0fr))">
-								<div class="panel panel-default">
-									<div th:text="#{documentation.tabs.lastLogs}" class="panel-heading"></div>
-									<div th:text="#{documentation.tabs.noEntries}"
-										th:if="${  #lists.isEmpty(dataFlow.lastLogs)}" class="boxes-no-data">
-									</div>
-									<div th:if="${ not #lists.isEmpty(dataFlow.lastLogs)}" class="boxes-data-info-box">
-										<table class="table table-bordered" style="table-layout: unset;">
-											<thead class="center">
-												<tr>
-													<th class="text-center">timestamp</th>
-													<th class="text-center">severity</th>
-													<th class="text-center">message</th>
-												</tr>
-											</thead>
-											<tbody th:each="p : ${dataFlow.lastLogs}">
-												<tr class="boxes-table-tr">
-													<td class="boxes-table-td" style="width: 20%;"
-														th:text="${p.timestamp}">
-													</td>
-													<td class="boxes-table-td" style="width: 20%;"
-														th:text="${p.severity}">
-													</td>
-													<td class="boxes-table-td" style="width: 60%;">
-														<span th:if="${#strings.length(p.message) gt 150}"
-															th:title="${p.message}"
-															th:text="${#strings.substring(p.message, 0, 150) + '...'}"></span>
-														<span th:unless="${#strings.length(p.message) gt 150}"
-															th:title="${p.message}" th:text="${p.message}"></span>
-													</td>
-												</tr>
-											</tbody>
-										</table>
-									</div>
+						</div>						
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.initDate}">Created At</label>
+									<p class="form-control-static-block" th:text="${dataFlow.createAt}">Created At</p>
+								</div>
+							</div>	
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.update}">Updated At</label>
+									<p class="form-control-static-block" th:text="${dataFlow.updatedAt}">Updated At</p>
 								</div>
 							</div>
-						</form>
+						</div>						
+						<div class="row main">													
+							<div class="col-md-4 col-sm-6 col-xs-12">
+								<div>
+									<label class="control-label" th:text="#{documentation.tabs.actualStatus}">Owner</label>
+									<p class="form-control-static-block " th:text="${dataFlow.status}">owner</p>
+								</div>
+							</div>
+						</div>							
 					</div>
 				</div>
+			</div>
+			<div class="col-md-12 col-sm-12 col-xs-12">						
+				<div class="row boxes">
+					<div class="panel panel-default boxes-data xxxlarge">
+						<div th:text="#{documentation.tabs.lastLogs}" class="panel-heading-small"></div>
+						<div th:if="${ #lists.isEmpty(dataFlow.lastLogs)}" th:text="#{documentation.tabs.noEntries}" class="boxes-no-data"></div>
+						<div th:if="${ not #lists.isEmpty(dataFlow.lastLogs)}" class="boxes-data-info-box">
+							<table class="table table-bordered">
+								<thead class="center">
+									<tr>
+										<th th:text="#{documentation.tabs.timestamp}" class="text-center">timestamp</th>
+										<th th:text="#{documentation.tabs.severity}" class="text-center">severity</th>
+										<th th:text="#{documentation.tabs.message}" class="text-center">message</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="p : ${dataFlow.lastLogs}" class="boxes-table-tr">
+										<td class="boxes-table-td" style="width: 20%;" th:text="${p.timestamp}"></td>
+										<td class="boxes-table-td" style="width: 20%;" th:text="${p.severity}"></td>
+										<td class="boxes-table-td" style="width: 60%;">
+											<span th:if="${#strings.length(p.message) gt 150}" th:title="${p.message}" th:text="${#strings.substring(p.message, 0, 150) + '...'}"></span>
+											<span th:unless="${#strings.length(p.message) gt 150}" th:title="${p.message}" th:text="${p.message}"></span>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>						
 			</div>
 		</div>
 	</div>

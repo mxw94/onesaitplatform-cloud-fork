@@ -23,7 +23,7 @@
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 	    <meta name="description" content="Dashboard list template"/>
 		<meta name="keywords" content="sofia2,smart,cities,platform,Indra"/>
 		<meta name="author" content="Indra Sistemas, S.A."/>
@@ -159,7 +159,9 @@
 		
 		
 		function getOntologyFromQuery(query){
-			
+			if (rtdb === 'TIMESCALE') {
+				return $("#ontologyIdentification").val();
+			}
 			query = query.replace(/(\r\n\t|\n|\r\t|\r|\t)/gm," ");
 			query = query.replace(/  +/g, ' ');
 			query = query.replace(/\,/g,' ');
@@ -198,7 +200,7 @@
 			var csrf_value = $("meta[name='_csrf']").attr("content");
 			var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
 			
-			$.ajax({ url: "/controlpanel/querytool/rtdb/" +  $("#selector_ontologias").val(), 
+			$.ajax({ url: "/controlpanel/querytool/rtdb/" +  $("#ontologyIdentification").val(), 
 				headers: {
 					[csrf_header]: csrf_value
 			    },
@@ -207,16 +209,6 @@
 				async : false,
 				success: function (result) {	
 					rtdb=result;
-					//ERROR 
-						$("#typeQuery").removeAttr("disabled");
-					/*
-					if(rtdb!="Mongo"){
-						$("#typeQuery").val("native");
-						$("#typeQuery").attr("disabled", "disabled");
-					}else{
-						$("#typeQuery").removeAttr("disabled");
-					}	
-					*/
 				},
 				error: function(error){
 					alert(error);
@@ -357,9 +349,9 @@
 							</div>	
 								<div class="col-md-1 col-sm-1 col-xs-12">
 								<div class="form-group">
-									<label class="control-label"><span th:text="#{datasources.refresh}">Refresh time</span></label>
-									<input th:if="${datasource.id} != null" id="refresh" type="number" min="0" max="99999" name="refresh" value="240" th:field="*{refresh}" class="form-control" th:placeholder="#{datasources.refresh}"  />
-									<input th:if="${datasource.id} == null" id="refresh" type="number" min="0" max="99999" name="refresh" value="240" th:value="0" class="form-control" th:placeholder="#{datasources.refresh}"  />
+									<label class="control-label"><span th:text="#{datasources.refresh}">Refresh time</span><span class="required"> *</span></label>
+									<input th:if="${datasource.id} != null" id="refresh" type="number" min="0" max="99999" name="refresh" th:required="true" value="240" th:field="*{refresh}" class="form-control" th:placeholder="#{datasources.refresh}"  />
+									<input th:if="${datasource.id} == null" id="refresh" type="number" min="0" max="99999" name="refresh" th:required="true" value="240" th:value="0" class="form-control" th:placeholder="#{datasources.refresh}"  />
 								</div>
 							</div>
 							<div class="col-md-2 col-sm-2 col-xs-12">
@@ -459,9 +451,8 @@
 		
 		function selectOntology(e){
 			if(e!=null && e.options.selectedIndex!=null && e[e.options.selectedIndex].dataset!=null){
-				
 				setMonacoValue('select * from '+e[e.options.selectedIndex].value); 
-			
+				getRtdbFromOntology();
 			}
 		}
 		
@@ -569,6 +560,8 @@
 				});
 
 				setMonacoValue($('#query').val());
+				if (datasourceJson.actionMode !== null) 
+					getRtdbFromOntology();
 				loadConfig();
 			});
 		

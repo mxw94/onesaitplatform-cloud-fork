@@ -32,16 +32,15 @@ package com.minsait.onesait.platform.config.repository;
 import java.util.Collection;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.minsait.onesait.platform.config.model.VirtualBucket;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.model.VirtualBucket;
 
 public interface VirtualBucketRepository extends JpaRepository<VirtualBucket, String> {
-	
+
 	List<VirtualBucket> findByUser(User user);
 
 	List<VirtualBucket> findByUserAndIdentificationContaining(User user, String identification);
@@ -61,9 +60,7 @@ public interface VirtualBucketRepository extends JpaRepository<VirtualBucket, St
 			String description);
 
 	VirtualBucket findByIdentification(String identification);
-	
-	
-	
+
 	@Modifying
 	@Transactional
 	void deleteByIdNotIn(Collection<String> ids);

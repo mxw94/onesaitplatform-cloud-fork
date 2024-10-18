@@ -38,10 +38,12 @@
 						</td>	
 						<td style="min-width: 15%;">
 							<div style="display: flex;">
+								<i th:if="${access.resource.class.simpleName == 'Microservice'}" class="la la-rocket font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'Form'}" class="fa la-wpforms font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'Ontology'}" class="fa flaticon-network font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'Api'}" class="fa flaticon-multimedia font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'DigitalTwinDevice'}" class="fa flaticon-medical font-lg"></i>
+								<i th:if="${access.resource.class.simpleName == 'DigitalTwin'}" class="la flaticon-medical font-lg"></i>
+								<i th:if="${access.resource.class.simpleName == 'DigitalTwinTemplate'}" class="la flaticon-medical font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'ClientPlatform'}" class="fa flaticon-truck font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'Notebook'}" class="fa flaticon-interface-5 font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'FlowDomain'}" class="fa flaticon-analytics font-lg"></i>
@@ -55,6 +57,7 @@
 								<i th:if="${access.resource.class.simpleName == 'BinaryFile'}" class="la la-file font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'GadgetTemplate'}" class="fa flaticon-app font-lg"></i>
 								<i th:if="${access.resource.class.simpleName == 'BpmDiagram'}" class="fa flaticon-cogwheel-2 font-lg"></i>
+								<i th:if="${access.resource.class.simpleName == 'Mailbox'}" class="fa la-wpforms font-lg"></i>
 								<input th:if="${access.resource.class.simpleName != 'Pipeline'} AND ${access.resource.class.simpleName != 'Ontology'} AND ${access.resource.class.simpleName != 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-left-5 no-border" th:value="${access.resource.class.simpleName}" style="width: 90%;"/>
 								<input th:if="${access.resource.class.simpleName == 'Ontology'}" type="text" readonly="readonly" class="no-border" th:value="#{gen.ontology}" style="margin-left-5 width: 90%;"/>
 								<input th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="no-border" th:value="#{datasource.breadcrumb.list}" style="margin-left-5 width: 90%;"/>
@@ -82,10 +85,12 @@
 							<input th:id="'checkbox_delete_' + ${access.id}" class="no-remove checkbox-filter" type="checkbox"/>
 						</td>	
 						<td>
+							<i th:if="${access.resource.class.simpleName == 'Microservice'}" class="la la-rocket font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'Form'}" class="fa la-wpforms font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'Ontology'}" class="fa flaticon-network font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'Api'}" class="fa flaticon-multimedia font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'DigitalTwinDevice'}" class="fa flaticon-medical font-lg"></i>
+							<i th:if="${access.resource.class.simpleName == 'DigitalTwin'}" class="fa flaticon-medical font-lg"></i>
+							<i th:if="${access.resource.class.simpleName == 'DigitalTwinTemplate'}" class="la flaticon-medical font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'ClientPlatform'}" class="fa flaticon-truck font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'Notebook'}" class="fa flaticon-interface-5 font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'FlowDomain'}" class="fa flaticon-analytics font-lg"></i>
@@ -99,6 +104,7 @@
 							<i th:if="${access.resource.class.simpleName == 'BinaryFile'}" class="la la-file font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'GadgetTemplate'}" class="fa flaticon-app font-lg"></i>
 							<i th:if="${access.resource.class.simpleName == 'BpmDiagram'}" class="fa flaticon-cogwheel-2 font-lg"></i>
+							<i th:if="${access.resource.class.simpleName == 'Mailbox'}" class="fa la-wpforms font-lg"></i>
 							<input th:if="${access.resource.class.simpleName != 'Pipeline'} AND ${access.resource.class.simpleName != 'Ontology'} AND ${access.resource.class.simpleName != 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-top-4 no-border" th:value="${access.resource.class.simpleName}"/>
 							<input th:if="${access.resource.class.simpleName == 'Ontology'}" type="text" readonly="readonly" class="margin-top-4 no-border" th:value="#{gen.ontology}"/>
 							<input th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-top-4 no-border" th:value="#{datasource.breadcrumb.list}"/>

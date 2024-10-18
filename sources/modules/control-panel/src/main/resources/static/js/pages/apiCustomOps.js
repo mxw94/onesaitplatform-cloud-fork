@@ -9,6 +9,7 @@ var ApiCustomOpsController = function() {
 	var currentFormat = '' // date format depends on currentLanguage.
 	var internalFormat = 'yyyy/mm/dd';
 	var internalLanguage = 'en';
+	var customsql_queryparam;
 	
 	var name_op_edit_customsql=''
 	
@@ -175,7 +176,9 @@ var ApiCustomOpsController = function() {
 		 	$("#customsql_noparam_div").css({ 'display': "block" });
 		 }
 		 
-		 loadParamsCustomValues(operation.querystrings);
+		 if (operation && operation.querystrings){
+		 	loadParamsCustomValues(operation.querystrings);
+		 }
     }
     
     function isParameterAdded(customsql_queryparam, param) {

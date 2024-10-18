@@ -38,8 +38,8 @@ public class DocumentationBpmsHelper {
 					{
 						put("identification", bpm.getString("identification"));
 						put("owner", bpm.getString("owner"));
-						put("date", bpm.getString("createAt"));
-						put("update", bpm.getString("updatedAt"));
+						put("date", bpm.getString("createAt").substring(0, bpm.getString("createAt").length() - 5));
+						put("update", bpm.getString("updatedAt").substring(0, bpm.getString("updatedAt").length() - 5));
 						put("lastTimeUsed", bpm.getString("lastTimeUsed"));
 					}
 				});
@@ -60,12 +60,13 @@ public class DocumentationBpmsHelper {
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> userCountList = new ArrayList<>();
 				JSONArray users = bpms.optJSONArray("bpmsUsers");
-
-				if (users != null) {
+				Map<String, String> identification;
+				Map<String, String> count ;
+				if (users != null && users.length() > 0) {
 					for (int i = 0; i < users.length(); i++) {
 
-						Map<String, String> identification = new HashMap<String, String>();
-						Map<String, String> count = new HashMap<String, String>();
+						 identification = new HashMap<String, String>();
+						 count = new HashMap<String, String>();
 
 						JSONObject userObject = users.getJSONObject(i);
 						identification.put("identification", userObject.getString("identification"));
@@ -74,9 +75,16 @@ public class DocumentationBpmsHelper {
 						userList.add(identification);
 						userCountList.add(count);
 					}
-					put("userIdentification", userList);
-					put("userCount", userCountList);
+				}else {
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
+					userList.add(identification);
+					userCountList.add(count);					
 				}
+				put("userIdentification", userList);
+				put("userCount", userCountList);
 			}
 		});
 		return generalIndicator;

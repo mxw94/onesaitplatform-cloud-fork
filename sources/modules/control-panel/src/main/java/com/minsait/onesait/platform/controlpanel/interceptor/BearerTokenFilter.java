@@ -74,7 +74,8 @@ public class BearerTokenFilter implements Filter {
 		final HttpServletResponse resp = (HttpServletResponse) response;
 		final String header = req.getHeader(HttpHeaders.AUTHORIZATION);
 		// continue chain
-		if (!StringUtils.hasText(header) || !header.toLowerCase().startsWith("bearer ")) {
+		if (!StringUtils.hasText(header)
+				|| (!header.toLowerCase().startsWith("bearer ") || header.toLowerCase().contains("null"))) {
 			chain.doFilter(request, response);
 			return;
 		}

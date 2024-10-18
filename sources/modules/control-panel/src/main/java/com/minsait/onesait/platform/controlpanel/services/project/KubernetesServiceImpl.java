@@ -310,6 +310,7 @@ public class KubernetesServiceImpl implements MSAService {
 		scaleDeployment(microservice.getIdentification(), 0);
 		unsetVarEnv(microservice, namespace);
 		setVarEnv(microservice.getIdentification(), mapEnv);
+		setImage(microservice.getIdentification(), microservice.getDockerImage());
 		scaleDeployment(microservice.getIdentification(), 1);
 		return null;
 	}
@@ -386,6 +387,19 @@ public class KubernetesServiceImpl implements MSAService {
 			executeAndReadOutput(pb.start());
 		} catch (IOException | InterruptedException e) {
 			log.error("Error stoping service {}", service, e);
+		}
+	}
+
+	private String setImage(String service, String dockerImage) {
+		final ProcessBuilder pb = new ProcessBuilder(KUBECTL, "set", "image", "deployment/" + service,
+				service + "=" + dockerImage);
+
+		pb.redirectErrorStream(true);
+		try {
+			return executeAndReadOutput(pb.start());
+		} catch (IOException | InterruptedException e) {
+			log.error(COULD_NOT_EXECUTE_COMMAND + pb.command());
+			return null;
 		}
 	}
 

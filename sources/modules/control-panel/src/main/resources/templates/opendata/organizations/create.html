@@ -23,7 +23,7 @@
         
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
 		<meta http-equiv="Content-Language" th:content="${lang}"/>
-		<title th:text="#{name.app}"/>
+		<title>&#65279;</title>
 		
 		
 		<!-- STYLE SHEETS -->
@@ -208,7 +208,7 @@
                                                 <i class="fa fa-info-circle"></i><span th:text="#{organizations.auth.user.select}"> </span>
                                             </div>
                                             <label class="control-label" th:text="#{organizations.auth.user}"></label>
-                                            <i th:if="${!#lists.isEmpty(users)} AND ${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
+                                            <i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
                                             <select id="users" th:title="#{organizations.userselect}" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 												<option value="" th:text="#{dashboards.userselect}"> Select User...</option>
                                                 <option th:each="opendataUser :${users}" th:value="${opendataUser.name}" th:text="${opendataUser.display_name + '(' +opendataUser.name +')'}" ></option>                                                        

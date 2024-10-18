@@ -26,30 +26,34 @@
 			<div class="modal-body" style="height: calc(100vh - 300px);overflow-y:auto">
 			<!-- AUTHORIZATION ROLE-USER-TYPE -->
 				<div class="form-group" id="div-resources-results">
-					<div id="resources-results" class="margin-bottom-20">
-						<!-- <input  type="text"  id="filterResources"  onkeyup="ProjectCreateWizardController.filterResources()"  placeholder="Search resource" 
+					<div id="resources-results" style="width:100%;" class="margin-bottom-20">
+						<!-- <input  type="text"  id="filterResources"  onkeyup="ProjectCreateWizardController.()"  placeholder="Search resource" 
 						  title="Search resource"> -->
-						<select id="filterType" data-live-search="true" style="width:40%" onchange="ProjectCreateWizardController.filterResources()">
-							<option value="" class="resource-combo"></option>
+						<select id="filterType" class="selectpicker form-control"  data-size="7" data-live-search="true"  data-width="40%"  onchange="ProjectCreateWizardController.filterResources()">
+							<option value="" class="resource-combo">ALL</option>
 							<option value="API" class="resource-combo API">API</option>
 							<option value="BINARYFILE" class="resource-combo BINARYFILE">BINARYFILE</option>
 							<option value="CLIENTPLATFORM" class="resource-combo CLIENTPLATFORM">CLIENTPLATFORM</option>
 							<option value="CONFIGURATION" class="resource-combo CONFIGURATION">CONFIGURATION</option>
 							<option value="DASHBOARD" class="resource-combo DASHBOARD">DASHBOARD</option>
-							<option value="DATAFLOW" class="resource-combo DATAFLOW">DATAFLOW</option>
+							<option th:if="${#strings.arrayJoin(#authentication.authorities,'')} != ROLE_DEVELOPER" value="DATAFLOW" class="resource-combo DATAFLOW">DATAFLOW</option>
+							<option value="DIGITALTWIN" class="resource-combo DIGITALTWIN">DIGITALTWIN</option>
 							<option value="DIGITALTWINDEVICE" class="resource-combo DIGITALTWINDEVICE">DIGITALTWINDEVICE</option>
 							<option value="FLOWDOMAIN" class="resource-combo FLOWDOMAIN">FLOWDOMAIN</option>
-							<option value="FORM" class="resource-combo _FORM">FORM</option>
-							<option value="GADGET" class="resource-combo GADGET">GADGET</option>
+							<option value="FORM " class="resource-combo _FORM">FORM</option>
+							<option value="GADGET " class="resource-combo GADGET">GADGET</option>
 							<option value="GADGETDATASOURCE" class="resource-combo GADGETDATASOURCE">GADGETDATASOURCE</option>
 							<option value="GADGETTEMPLATE" class="resource-combo GADGETTEMPLATE">GADGETTEMPLATE</option>
 							<option value="MICROSERVICE" class="resource-combo MICROSERVICE">MICROSERVICE</option>
-							<option value="NOTEBOOK" class="resource-combo NOTEBOOK">NOTEBOOK</option>
+							<option th:if="${#strings.arrayJoin(#authentication.authorities,'')} != ROLE_DEVELOPER" value="NOTEBOOK" class="resource-combo NOTEBOOK">NOTEBOOK</option>
 							<option value="ENTITY" class="resource-combo ENTITY">ENTITY</option>
-							<option value="ONTOLOGYVIRTUALDATASOURCE" class="resource-combo ONTOLOGYVIRTUALDATASOURCE">ONTOLOGY VIRTUAL DATASOURCE</option>	
+							<option value="ONTOLOGYVIRTUALDATASOURCE" class="resource-combo ONTOLOGYVIRTUALDATASOURCE">JDBC DATABASE CONNECTIONS</option>	
 							<option value="REPORT" class="resource-combo REPORT">REPORT</option>
+							<option value="BPMDIAGRAM" class="resource-combo BPMDIAGRAM">BPMDIAGRAM</option>
+							<option value="MAILBOX" class="resource-combo MAILBOX">MAILBOX</option>
 						</select>
-						<table class="table" id="resources-results-wizard" dt:table="true" data-loaded="false">
+						<div style="margin-top: 5px;">
+						<table class="table" id="resources-results-wizard"  dt:table="true" data-loaded="false">
 							<thead class="table-header-background">
 								<tr class="cabecera-tabla" role="row" >
 									<th class="titulo-columnas" th:text="#{project.resource.identification}">Identification</th>
@@ -63,6 +67,7 @@
 								
 							</tbody>														
 						</table>
+						</div>
 					</div>
 				</div>
 			</div>

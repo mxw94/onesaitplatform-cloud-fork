@@ -41,8 +41,11 @@ public class Realm extends RealmCreate {
 		super(app);
 		users = new HashSet<>();
 		app.getAppRoles().forEach(r -> users.addAll(r.getAppUsers().stream()
-				.map(u -> RealmUser.builder().avatar(u.getUser().getAvatar()).extraFields(u.getUser().getExtraFields())
-						.fullName(u.getUser().getFullName()).mail(u.getUser().getEmail())
+				.map(u -> RealmUser.builder().avatar(u.getUser().getAvatar())
+						.extraFields(u.getUser().getExtraFields())
+						.fullName(u.getUser().getFullName())
+						.mail(u.getUser().getEmail())
+						.active(u.getUser().isActive())
 						.role(appUserRepository.findById(u.getId()).orElse(null).getRole().getName())
 						.username(u.getUser().getUserId()).build())
 				.collect(Collectors.toSet())));

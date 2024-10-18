@@ -348,8 +348,12 @@ public class VirtualRelationalOntologyOpsDBRepository implements VirtualOntology
 			Assert.hasLength(ontology, ONTOLOGY_NOTNULLEMPTY);
 			Assert.hasLength(ps.getStatement(), "Statement can't be null or empty");
 
-			ps.setStatement(SQLTableReplacer.replaceTableNameInUpdate(ps.getStatement(), ontology,
-					ontologyVirtualRepository.findOntologyVirtualByOntologyIdentification(ontology)));
+			final OntologyVirtualDatasource dataSource = virtualDatasourcesManager.getDatasourceForOntology(ontology);
+			final SQLHelper helper = virtualDatasourcesManager.getOntologyHelper(dataSource.getSgdb());
+
+			ps.setStatement(
+					SQLTableReplacer.replaceTableNameInUpdate(helper.parseObjectFields(ps.getStatement(), ontology),
+							ontology, ontologyVirtualRepository.findOntologyVirtualByOntologyIdentification(ontology)));
 
 			final MultiDocumentOperationResult result = new MultiDocumentOperationResult();
 			result.setCount(getJdbTemplate(ontology).update(ps.getStatement(), ps.getParams()));
@@ -433,7 +437,7 @@ public class VirtualRelationalOntologyOpsDBRepository implements VirtualOntology
 				List<String> result = jdbcTemplate.query(ps.getStatement(), ps.getParams(),
 						new JSONResultsetExtractor(ps.getStatement(), originalStatement));
 				log.info("Receive result from SGDB with jdbcTemplate");
-				
+
 				return result;
 			} else {
 				return queryNativeExpand(ontology, ps, offset, limit);
@@ -788,6 +792,8 @@ public class VirtualRelationalOntologyOpsDBRepository implements VirtualOntology
 			return "datetime";
 		case Types.DATE:
 			return "date";
+		case Types.OTHER:
+			return new JSONObject();
 		case Types.CHAR:
 		case Types.VARCHAR:
 		case Types.LONGVARCHAR:
@@ -810,7 +816,6 @@ public class VirtualRelationalOntologyOpsDBRepository implements VirtualOntology
 		case Types.DATALINK:
 		case Types.DISTINCT:
 		case Types.JAVA_OBJECT:
-		case Types.OTHER:
 		case Types.ARRAY:
 		default:
 			return "string";

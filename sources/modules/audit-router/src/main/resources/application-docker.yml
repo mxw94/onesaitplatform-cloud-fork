@@ -8,6 +8,7 @@ master:
       driver-class-name: ${CONFIGDB_DRIVER}
      
 onesaitplatform: #Config onesaitplatform specific
+   bpm.url: https://${SERVER_NAME}/bpm-engine
    iotbroker.plugable:
       gateway:
          kafka:

@@ -38,8 +38,8 @@ public class DocumentationNotebookHelper {
 				{
 					put("identification", notebookObj.getString("identification"));
 					put("owner", notebookObj.getString("owner"));
-					put("date", notebookObj.getString("createAt"));
-					put("update", notebookObj.getString("updatedAt"));
+					put("date", notebookObj.getString("createAt").substring(0, notebookObj.getString("createAt").length() - 5));
+					put("update", notebookObj.getString("updatedAt").substring(0, notebookObj.getString("updatedAt").length() - 5));
 					if (notebookObj.getBoolean("visible")) {
 						put("visible", "Publico");
 					}else {
@@ -63,16 +63,29 @@ public class DocumentationNotebookHelper {
 				
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> userCountList = new ArrayList<>();
+				Map<String, String> identification ;
+				Map<String, String> count;
+
 				JSONArray users = notebook.getJSONArray("notebooksUser");
+				if(users != null && users.length() > 0) {
 
-				for (int i = 0; i < users.length(); i++) {
-
-					Map<String, String> identification = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-
-					JSONObject userObject = users.getJSONObject(i);
-					identification.put("identification", userObject.getString("identification"));
-					count.put("count", String.valueOf(userObject.getInt("count")));
+					for (int i = 0; i < users.length(); i++) {
+	
+						identification = new HashMap<String, String>();
+						count = new HashMap<String, String>();
+	
+						JSONObject userObject = users.getJSONObject(i);
+						identification.put("identification", userObject.getString("identification"));
+						count.put("count", String.valueOf(userObject.getInt("count")));
+	
+						userList.add(identification);
+						userCountList.add(count);
+					}
+				} else {
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
 
 					userList.add(identification);
 					userCountList.add(count);

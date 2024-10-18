@@ -26,7 +26,6 @@ import org.apache.hc.client5.http.ssl.TrustAllStrategy;
 import org.apache.hc.core5.ssl.SSLContexts;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -49,13 +48,11 @@ import com.minsait.onesait.platform.security.plugin.mappers.KeycloakPrincipalExt
 
 @Configuration
 @Conditional(PluginLoadCondition.class)
-@ComponentScan("com.minsait.onesait")
 public class PluginConfiguration {
 
 	private static final String API_KEY_HEADER = "X-OP-APIKey";
 	@Value("${api-key}")
 	private String apiKey;
-
 	@Value("${oauth2.client.clientId}")
 	private String clientId;
 	@Value("${oauth2.client.clientSecret}")

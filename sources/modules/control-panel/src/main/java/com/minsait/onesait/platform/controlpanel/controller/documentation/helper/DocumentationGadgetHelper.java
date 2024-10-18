@@ -40,19 +40,23 @@ public class DocumentationGadgetHelper {
 					put("identification", gadgetObj.getString("identification"));
 					put("description", gadgetObj.getString("description"));
 					put("owner", gadgetObj.getString("owner"));
-					put("date", gadgetObj.getString("createAt"));
-					put("update", gadgetObj.getString("updatedAt"));
+					put("date", gadgetObj.getString("createAt").substring(0, gadgetObj.getString("createAt").length() - 5));
+					put("update", gadgetObj.getString("updatedAt").substring(0, gadgetObj.getString("updatedAt").length() - 5));
 					if (gadgetObj.getBoolean("isVisible")) {
 						put("visibility", "Publico");
 					} else {
 						put("visibility", "Privado");
 					}
 					
-					if (gadgetObj.optString("associatedDatasource")!=null) {
+					if (gadgetObj.optString("associatedDatasource") != null) {
 						put("datasource", gadgetObj.optString("associatedDatasource"));
+					}else {
+						put("datasource", "No hay registros");
 					}
 					if (gadgetObj.optString("associatedOntology") != null) {
 						put("ontology", gadgetObj.optString("associatedOntology"));
+					}else {
+						put("ontology", "No hay registros");
 					}
 				}
 			});
@@ -72,14 +76,25 @@ public class DocumentationGadgetHelper {
 				List<Map<String, String>> userList = new ArrayList<>();
 				List<Map<String, String>> countList = new ArrayList<>();
 				JSONArray user = gadget.getJSONArray("gadgetsUsers");
-
-				for (int i = 0; i < user.length(); i++) {
-					Map<String, String> identification = new HashMap<String, String>();
-					Map<String, String> count = new HashMap<String, String>();
-
-					JSONObject userObject = user.getJSONObject(i);
-					identification.put("identification", userObject.getString("identification"));
-					count.put("count", String.valueOf(userObject.getInt("count")));
+				Map<String, String> identification ;
+				Map<String, String> count;
+				if(user != null && user.length() > 0) {
+					for (int i = 0; i < user.length(); i++) {
+						identification = new HashMap<String, String>();
+						count = new HashMap<String, String>();
+	
+						JSONObject userObject = user.getJSONObject(i);
+						identification.put("identification", userObject.getString("identification"));
+						count.put("count", String.valueOf(userObject.getInt("count")));
+	
+						userList.add(identification);
+						countList.add(count);
+					}
+				}else {
+					identification = new HashMap<String, String>();
+					count = new HashMap<String, String>();
+					identification.put("identification", "No hay registros");
+					count.put("count", "No hay registros");
 
 					userList.add(identification);
 					countList.add(count);

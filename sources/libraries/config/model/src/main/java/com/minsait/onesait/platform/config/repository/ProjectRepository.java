@@ -27,10 +27,12 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.App;
+import com.minsait.onesait.platform.config.model.AppRole;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.model.UserProject;
 import com.minsait.onesait.platform.config.versioning.VersionableVO;
 
 public interface ProjectRepository extends JpaRepository<Project, String> {
@@ -132,6 +134,34 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 		final Set<ProjectResourceAccess> pras = doFindProjectResourceAccessesById(id);
 		return pras.stream().map(pra -> pra.getResource().getId()).collect(Collectors.toSet());
 	}
+	
+	@Query("SELECT pu FROM UserProject pu WHERE pu.project.id = :id")
+	Set<UserProject> doFindProjectUsersById(@Param("id") String id);
+
+	public default Set<String> findProjectUsersById(@Param("id") String id) {
+	    final Set<UserProject> userProjects = doFindProjectUsersById(id);
+	    return userProjects.stream().map(userProject -> userProject.getUser().getId().toString()).collect(Collectors.toSet());
+	}
+	
+	@Query("SELECT a FROM AppRole a WHERE a.app.id = :app")
+	Set<AppRole> doFindAppRolesByApp(@Param("app") String app);
+	
+	public default Set<String> findAppUsersByApp(@Param("app") String appId) {
+	    Set<AppRole> appRoles = doFindAppRolesByApp(appId);
+
+	    return appRoles.stream()
+	        .flatMap(ar -> ar.getAppUsers().stream()) 
+	        .map(appUser -> appUser.getUser().getId().toString()) 
+	        .collect(Collectors.toSet()); 
+	}
+
+	@Query("SELECT a FROM App a WHERE a.project.id = :id")
+	Set<App> doFindProjectRealmById(@Param("id") String id);
+
+	public default Set<String> findProjectRealmById(@Param("id") String id) {
+	    Set<App> projectRealm = doFindProjectRealmById(id);
+	    return projectRealm.stream().map(pr -> pr.getId()).collect(Collectors.toSet());
+	}
 
 	@Query("SELECT o FROM ProjectList AS o Where LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification),'%')")
 	List<ProjectList> findByIdentificationProject(@Param("identification") String identification, Pageable pageable);
@@ -156,4 +186,9 @@ public interface ProjectRepository extends JpaRepository<Project, String> {
 		     + "WHERE (o.user = :user OR ou = :user OR u = :user) "
 		     + "AND LOWER(o.identification) LIKE CONCAT('%', LOWER(:identification), '%')")
 	Integer countByUserAndPermissionsProjects(@Param("user") User user, @Param("identification") String identification);
+	
+
+
+
+
 }

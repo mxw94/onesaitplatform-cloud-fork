@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.persistence.external.generator;
 
+import java.sql.SQLException;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,6 +28,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.jline.utils.Log;
+import org.postgresql.util.PGobject;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
@@ -35,6 +37,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource.VirtualDatasourceType;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
+import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
 import com.minsait.onesait.platform.persistence.external.generator.helper.Oracle11Helper;
 import com.minsait.onesait.platform.persistence.external.generator.helper.OracleHelper;
 import com.minsait.onesait.platform.persistence.external.generator.helper.PostgreSQLHelper;
@@ -55,6 +58,7 @@ import com.minsait.onesait.platform.persistence.external.generator.model.stateme
 import com.minsait.onesait.platform.persistence.external.generator.model.statements.SelectStatement;
 import com.minsait.onesait.platform.persistence.external.generator.model.statements.UpdateStatement;
 import com.minsait.onesait.platform.persistence.external.generator.model.statements.UpsertStatement;
+import com.minsait.onesait.platform.persistence.models.ErrorResult;
 
 import net.sf.jsqlparser.expression.Alias;
 import net.sf.jsqlparser.expression.BinaryExpression;
@@ -340,6 +344,64 @@ public class SQLGeneratorOpsImpl implements SQLGeneratorOps {
 		return ps;
 	}
 
+	@Override
+	public PreparedStatement getPostgreSQLInsert(final InsertStatement insertStatement,
+			final VirtualDatasourceType virtualDatasourceType, final Map<String, Integer> tableColumnTypes,
+			boolean withParams) {
+
+		if (metadataContainsObject(tableColumnTypes)) {
+			final Map<String, Map<String, Object>> jdbcParams = new HashMap<>();
+			for (String column : insertStatement.getColumns()) {
+				jdbcParams.put(column, new HashMap<>());
+			}
+
+			final Insert insert = this.generateInsertWithoutValues(insertStatement,
+					this.generateSQLMultiExpressionListWithObjectColumn(insertStatement.getValues(),
+							virtualDatasourceType, tableColumnTypes, new Sequence(), jdbcParams, withParams));
+
+			final PreparedStatement ps = new PreparedStatement(insert.toString());
+
+			final Map<String, Object> newJdbcParams = new HashMap<String, Object>();
+			transformParamsToPGObject(jdbcParams, tableColumnTypes, newJdbcParams);
+			ps.setParams(newJdbcParams);
+			return ps;
+		} else {
+			return getStandardInsert(insertStatement, virtualDatasourceType, tableColumnTypes, withParams);
+		}
+	}
+
+	private boolean metadataContainsObject(Map<String, Integer> metaData) {
+		for (Entry<String, Integer> o : metaData.entrySet()) {
+			if (metaData.get(o.getKey()) == Types.OTHER) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void transformParamsToPGObject(Map<String, Map<String, Object>> params, Map<String, Integer> metaData,
+			Map<String, Object> newParams) {
+		try {
+			for (Map.Entry<String, Map<String, Object>> o : params.entrySet()) {
+				for (Map.Entry<String, Object> p : o.getValue().entrySet()) {
+					if (metaData.get(o.getKey()) == Types.OTHER) {
+						PGobject jsonObject = new PGobject();
+						jsonObject.setType("json");
+						jsonObject.setValue(p.getValue().toString());
+						newParams.put(p.getKey(), jsonObject);
+					} else {
+						newParams.put(p.getKey(), p.getValue());
+					}
+				}
+			}
+		} catch (SQLException e) {
+
+			throw new DBPersistenceException(e, new ErrorResult(ErrorResult.PersistenceType.VIRTUAL, e.getMessage()),
+					"Error transforming data object on virtual ontology");
+		}
+
+	}
+
 	private Insert generateInsertWithoutValues(final InsertStatement insertStatement, Select valuesExpressionList) {
 		final Insert insert = new Insert().withTable(new Table(insertStatement.getOntology()))
 				.withColumns(this.generateSQLColumns(insertStatement.getColumns())).withSelect(valuesExpressionList);
@@ -439,6 +501,13 @@ public class SQLGeneratorOpsImpl implements SQLGeneratorOps {
 				withParams, null);
 	}
 
+	private ExpressionList generateSQLExpressionListForVirtualWithObjectColumn(final Map<String, String> values,
+			final VirtualDatasourceType virtualDatasourceType, final Map<String, Integer> tableColumnTypes,
+			final Sequence seq, Map<String, Map<String, Object>> jdbcParams, boolean withParams) {
+		return generateSQLExpressionListForVirtualWithObjectColumn(values, virtualDatasourceType, tableColumnTypes, seq,
+				jdbcParams, withParams, null);
+	}
+
 	private ExpressionList generateSQLExpressionListForVirtual(final Map<String, String> values,
 			final VirtualDatasourceType virtualDatasourceType, final Map<String, Integer> tableColumnTypes,
 			final Sequence seq, Map<String, Object> jdbcParams, boolean withParams, String uniqueIdIgnore) {
@@ -450,6 +519,28 @@ public class SQLGeneratorOpsImpl implements SQLGeneratorOps {
 				if (withParams) {
 					jdbcParams.put(paramName, getValueForSQLType(tableColumnTypes.get(entry.getKey()),
 							virtualDatasourceType, entry.getValue()));
+					expressions.add(new JdbcNamedParameter(paramName));
+				} else {
+					expressions.add(getExpressionForSQLType(tableColumnTypes.get(entry.getKey()), virtualDatasourceType,
+							entry.getValue()));
+				}
+			}
+		}
+		return new ExpressionList(expressions);
+	}
+
+	private ExpressionList generateSQLExpressionListForVirtualWithObjectColumn(final Map<String, String> values,
+			final VirtualDatasourceType virtualDatasourceType, final Map<String, Integer> tableColumnTypes,
+			final Sequence seq, Map<String, Map<String, Object>> jdbcParams, boolean withParams,
+			String uniqueIdIgnore) {
+		final List<Expression> expressions = new ArrayList<>();
+		for (final Map.Entry<String, String> entry : values.entrySet()) {
+			final String paramName = entry.getKey() + seq.next();
+			Assert.isTrue(!jdbcParams.containsKey(paramName), "Duplicated param");
+			if (!StringUtils.hasText(uniqueIdIgnore) || !uniqueIdIgnore.equalsIgnoreCase(entry.getKey())) {
+				if (withParams) {
+					jdbcParams.get(entry.getKey()).put(paramName, getValueForSQLType(
+							tableColumnTypes.get(entry.getKey()), virtualDatasourceType, entry.getValue()));
 					expressions.add(new JdbcNamedParameter(paramName));
 				} else {
 					expressions.add(getExpressionForSQLType(tableColumnTypes.get(entry.getKey()), virtualDatasourceType,
@@ -476,6 +567,18 @@ public class SQLGeneratorOpsImpl implements SQLGeneratorOps {
 		for (final Map<String, String> element : valuesList) {
 			multiExpressionList.addExpressionList(generateSQLExpressionListForVirtual(element, virtualDatasourceType,
 					tableColumnTypes, seq, jdbcParams, withParams));
+		}
+
+		return new Select().withSelectBody(new ValuesStatement().withExpressions(multiExpressionList));
+	}
+
+	private Select generateSQLMultiExpressionListWithObjectColumn(final List<Map<String, String>> valuesList,
+			final VirtualDatasourceType virtualDatasourceType, final Map<String, Integer> tableColumnTypes,
+			Sequence seq, Map<String, Map<String, Object>> jdbcParams, boolean withParams) {
+		final MultiExpressionList multiExpressionList = new MultiExpressionList();
+		for (final Map<String, String> element : valuesList) {
+			multiExpressionList.addExpressionList(generateSQLExpressionListForVirtualWithObjectColumn(element,
+					virtualDatasourceType, tableColumnTypes, seq, jdbcParams, withParams));
 		}
 
 		return new Select().withSelectBody(new ValuesStatement().withExpressions(multiExpressionList));
@@ -572,6 +675,45 @@ public class SQLGeneratorOpsImpl implements SQLGeneratorOps {
 		ps.setParams(jdbcParams);
 
 		return ps;
+	}
+
+	@Override
+	public PreparedStatement getPostgreSQLUpdate(final UpdateStatement updateStatement,
+			final VirtualDatasourceType virtualDatasourceType, final Map<String, Integer> tableColumnTypes,
+			boolean withParams) {
+		if (metadataContainsObject(tableColumnTypes)) {
+			final Map<String, Map<String, Object>> jdbcParams = new HashMap<>();
+			for (String column : updateStatement.getValues().keySet()) {
+				jdbcParams.put(column, new HashMap<>());
+			}
+			final Update update = new Update();
+
+			update.setTable(new Table(updateStatement.getOntology()));
+
+			final Sequence seq = new Sequence();
+			final List<Column> columns = this.generateSQLColumns(new ArrayList<>(updateStatement.getValues().keySet()));
+			final List<Expression> expresions = this
+					.generateSQLExpressionListForVirtualWithObjectColumn(updateStatement.getValues(),
+							virtualDatasourceType, tableColumnTypes, seq, jdbcParams, withParams)
+					.getExpressions();
+
+			for (int i = 0; i < columns.size(); i++) {
+				update.addUpdateSet(columns.get(i), expresions.get(i));
+			}
+
+		    final Map<String,Object> newJdbcParams = new HashMap<String, Object>();
+		    transformParamsToPGObject(jdbcParams, tableColumnTypes, newJdbcParams);
+
+			update.setWhere(this.getWhereForVirtual(updateStatement.getWhere(), virtualDatasourceType, tableColumnTypes,
+					seq, newJdbcParams, withParams));
+
+			final PreparedStatement ps = new PreparedStatement(update.toString());
+			ps.setParams(newJdbcParams);
+
+			return ps;
+		} else {
+			return getStandardUpdate(updateStatement, virtualDatasourceType, tableColumnTypes, withParams);
+		}
 	}
 
 	@Override

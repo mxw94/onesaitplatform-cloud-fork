@@ -37,7 +37,6 @@ import com.minsait.onesait.platform.config.services.exceptions.BPMServiceExcepti
 import com.minsait.onesait.platform.config.services.exceptions.FormServiceException;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
-
 @Service
 public class BpmDiagramServiceImpl implements BpmDiagramService {
 
@@ -149,7 +148,10 @@ public class BpmDiagramServiceImpl implements BpmDiagramService {
 		if (hasUserEditPermission(bpmDiagramRepository.findById(id).orElse(null), userId)) {
 			final Optional<BpmDiagram> f = bpmDiagramRepository.findById(id);
 			if (f != null) {
-
+				if (resourceService.isResourceSharedInAnyProject(f.get())) {
+					throw new FormServiceException(FormServiceException.ErrorType.NOT_FOUND,
+							"This BPM Diagram is shared within a Project, revoke access from project prior to deleting");
+				}
 				bpmDiagramRepository.deleteById(f.get().getId());
 			}
 		}

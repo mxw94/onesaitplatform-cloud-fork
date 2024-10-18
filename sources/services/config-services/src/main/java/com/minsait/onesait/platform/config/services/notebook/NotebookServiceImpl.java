@@ -387,7 +387,7 @@ public class NotebookServiceImpl implements NotebookService {
 
 		final Notebook nt = notebookRepository.findByIdzep(idzep);
 		final User user = userRepository.findByUserId(userId);
-		if (hasUserPermissionInNotebook(nt, userId)) {
+		if (hasUserPermissionReadInNotebook(nt, userId)) {
 			if (!existNotebookIdentification(name)) {
 				return sendZeppelinCreatePost(API_NOTEBOOK_STR + idzep,
 						CREATE_NB_JSONSTR_START + name + CREATE_NB_JSONSTR_END, name, user);
@@ -445,7 +445,7 @@ public class NotebookServiceImpl implements NotebookService {
 		ResponseEntity<String> responseEntity;
 		JSONObject notebookJSONObject;
 
-		if (hasUserPermissionInNotebook(nt, user)) {
+		if (hasUserPermissionReadInNotebook(nt, user)) {
 			try {
 				responseEntity = sendHttp(API_EXPORT_STR + nt.getIdzep(), HttpMethod.GET, "");
 

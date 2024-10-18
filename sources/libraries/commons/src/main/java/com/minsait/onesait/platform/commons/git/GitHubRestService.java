@@ -59,9 +59,9 @@ public class GitHubRestService extends GitRestService {
 					.user(response.getBody().get(USERNAME_STR).asText()).privateToken(privateToken).build();
 		} catch (final HttpClientErrorException | HttpServerErrorException e) {
 			log.error("Could not retrieve user info from private token {}", e.getResponseBodyAsString());
-			throw new GitException("Could not retrieve user info from private token" + e.getResponseBodyAsString());
+			throw new GitException("Could not retrieve user info from private token" + e.getResponseBodyAsString(), e);
 		} catch (final Exception e) {
-			throw new GitException("Could not retrieve user info from private token" + e.getMessage());
+			throw new GitException("Could not retrieve user info from private token" + e.getMessage(), e);
 		}
 	}
 
@@ -228,6 +228,50 @@ public class GitHubRestService extends GitRestService {
 			log.error("Error while getting repo directories", e);
 		}
 		return null;
+	}
+
+	@Override
+	public List<String> getBranches(String projectUrl, String username, String token) {
+		try {
+			String apiUrl = GITHUB_BASE_URL;
+			final String project = getProjectPathFromURL(projectUrl);
+			if (project.toLowerCase().contains(username.toLowerCase())) {
+				apiUrl = apiUrl + "/repos/" + project + "/branches";
+			} else {
+				apiUrl = apiUrl + String.format(REPOS, username, getProjectPathFromURL(projectUrl)) + "/branches";
+			}
+			final ResponseEntity<List<JsonNode>> response = execute(apiUrl, HttpMethod.GET, null, token,
+					new ParameterizedTypeReference<List<JsonNode>>() {
+					});
+			final List<String> branches = new ArrayList<>();
+			response.getBody().forEach(branch -> branches.add(branch.get("name").asText()));
+			return branches;
+		} catch (final Exception e) {
+			log.error("Error while getting branches", e);
+			throw new GitException("Error while getting branches: " + e.getMessage());
+		}
+	}
+
+	@Override
+	public List<String> getTags(String projectUrl, String username, String token) {
+		try {
+			String apiUrl = GITHUB_BASE_URL;
+			final String project = getProjectPathFromURL(projectUrl);
+			if (project.toLowerCase().contains(username.toLowerCase())) {
+				apiUrl = apiUrl + "/repos/" + project + "/tags";
+			} else {
+				apiUrl = apiUrl + String.format(REPOS, username, getProjectPathFromURL(projectUrl)) + "/tags";
+			}
+			final ResponseEntity<List<JsonNode>> response = execute(apiUrl, HttpMethod.GET, null, token,
+					new ParameterizedTypeReference<List<JsonNode>>() {
+					});
+			final List<String> tags = new ArrayList<>();
+			response.getBody().forEach(tag -> tags.add(tag.get("name").asText()));
+			return tags;
+		} catch (final Exception e) {
+			log.error("Error while getting tags", e);
+			throw new GitException("Error while getting tags: " + e.getMessage());
+		}
 	}
 
 }

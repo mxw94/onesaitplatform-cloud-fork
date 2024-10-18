@@ -15,7 +15,18 @@
 package com.minsait.onesait.platform.config.model;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+
+import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.springframework.util.CollectionUtils;
+
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
+import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -25,15 +36,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-
-import org.springframework.beans.factory.annotation.Configurable;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
-import com.minsait.onesait.platform.config.model.base.OPResource;
-import com.minsait.onesait.platform.config.model.interfaces.Versionable;
-import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
-import com.minsait.onesait.platform.config.model.listener.VersioningListener;
-
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -43,35 +45,35 @@ import lombok.ToString;
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "VIRTUAL_BUCKET", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
 @ToString
-public class VirtualBucket extends OPResource implements Versionable<VirtualBucket>{
-	
+public class VirtualBucket extends OPResource implements Versionable<VirtualBucket> {
+
 	private static final long serialVersionUID = 1L;
-	
+
 	@Column(name = "DESCRIPTION", length = 512)
 	@Getter
 	@Setter
 	private String description;
-	
+
 	@Column(name = "OBJECTSTORAGECONFIG", length = 512)
 	@Getter
 	@Setter
-	private String objectStorageConfig ;
-	
+	private String objectStorageConfig;
+
 	@Column(name = "BUCKET_NAME", length = 512)
 	@Getter
 	@Setter
-	private String bucket_name ;
-	
+	private String bucket_name;
+
 	@Column(name = "BUCKET_PATH", length = 512)
 	@Getter
 	@Setter
-	private String bucket_path ;
-	
+	private String bucket_path;
+
 	@Column(name = "BUCKET_URL", length = 512)
 	@Getter
 	@Setter
 	private String bucket_url;
-	
+
 	@OneToMany(mappedBy = "virtualBucket", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
 	@Getter
 	@Setter
@@ -88,7 +90,26 @@ public class VirtualBucket extends OPResource implements Versionable<VirtualBuck
 		u.setUserId(userId);
 		setUser(u);
 	}
-	
-}
 
-	
+	@JsonSetter("virtualBucketUserAccesses")
+	public void setVirtualBucketUserAccessesJson(Set<VirtualBucketUserAccess> virtualBucketUserAccesses) {
+		virtualBucketUserAccesses.forEach(s -> {
+			final VirtualBucketUserAccess vba = s;
+			vba.setVirtualBucket(this);
+			this.virtualBucketUserAccesses.add(vba);
+		});
+	}
+
+	@Override
+	public Versionable<VirtualBucket> runExclusions(Map<String, Set<String>> excludedIds, Set<String> excludedUsers) {
+		Versionable<VirtualBucket> v = Versionable.super.runExclusions(excludedIds, excludedUsers);
+		if (v != null) {
+			if (!virtualBucketUserAccesses.isEmpty() && !CollectionUtils.isEmpty(excludedUsers)) {
+				virtualBucketUserAccesses.removeIf(oua -> excludedUsers.contains(oua.getUser().getUserId()));
+				v = this;
+			}
+		}
+		return v;
+	}
+
+}
