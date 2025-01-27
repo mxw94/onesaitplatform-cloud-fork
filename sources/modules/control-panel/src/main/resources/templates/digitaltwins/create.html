@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -165,7 +165,8 @@
 									<div class="col-md-5 col-xs-12">
 										<div class="form-group">
 											<label class="control-label" th:text="#{digitaltwindevice.identification}">Identification</label><span class="required"> *</span>
-											<input th:tabindex="1" id="identification" type="text"  pattern="^[a-zA-Z0-9_-]+$"  th:required="true"  maxlength="50" th:field="*{identification}" class="form-control "  th:placeholder="#{digitaltwindevice.identification}"/>
+											<input th:if="${digitaltwindevice?.id} == null" th:tabindex="1" id="identification" type="text"  pattern="^[a-zA-Z0-9_-]+$"  th:required="true"  maxlength="50" th:field="*{identification}" class="form-control"  th:placeholder="#{digitaltwindevice.identification}"/>
+											<input th:if="${digitaltwindevice?.id} != null" th:tabindex="1" id="identification" type="text"  pattern="^[a-zA-Z0-9_-]+$"  th:required="true"  maxlength="50" th:field="*{identification}" class="form-control"  readonly th:placeholder="#{digitaltwindevice.identification}"/>
 										</div>
 									</div>
 									<div class="col-md-3 col-xs-12">
@@ -183,7 +184,7 @@
 									<div class="col-md-2 col-sm-3 col-xs-4" style="margin-top: 30px;">
 										<div class="switch">
 											<label>
-												<input id="public" type="checkbox" class="form-control no-remove"/>
+												<input id="public" type="checkbox" class="form-control no-remove"  th:checked="${digitaltwindevice.public}"/>
 												<span class="checkbox-slider round"></span>
 											</label>
 										</div>
@@ -192,7 +193,7 @@
 									<div class="col-md-2 col-sm-3 col-xs-4" style="margin-top: 30px;">
 										<div class="switch">
 											<label>
-												<input id="locationCheck" type="checkbox" class="form-control no-remove" th:checked="${location}" onclick="DigitalTwinCreateController.showLocation()"/>
+												<input id="locationCheck"  type="checkbox" class="form-control no-remove" th:checked="${location}" onclick="DigitalTwinCreateController.showLocation()"/>
 												<span class="checkbox-slider round"></span>
 											</label>
 										</div>
@@ -212,7 +213,7 @@
 									</div>
 									<div class="col-md-3 col-xs-12">
 										<div class="form-group">
-											<label class="control-label">Interface</label><span class="required"> *</span>
+											<label class="control-label" th:text="#{digitaltwindevice.interface}">Interface</label><span class="required"> *</span>
 											<input class="form-control" id="interface" name="interface" maxlength="50" th:field="*{intrface}" th:required="true" placeholder="Interface" />
 										</div>
 									</div>
@@ -247,7 +248,7 @@
 									</div>
 									<div class="col-md-4 col-xs-10">
 										<div class="form-group">
-											<label class="control-label" th:text="#{digitaltwindevice.apykey}">Digitaltwin KEY </label><span class="required"> *</span>
+											<label class="control-label" th:text="#{digitaltwindevice.apykey}">Digital Twin KEY </label><span class="required"> *</span>
 											<input class="form-control" id="apiKey" name="apiKey" maxlength="50" th:field="*{digitalKey}" th:required="true" th:placeholder="#{digitaltwindevice.apykey}"/>
 										</div>
 									</div>
@@ -264,16 +265,16 @@
 									<input id="logic" name="logic" type="hidden"/>
 								</div>
 							</div>		
-							<div class="col-md-5 col-sm-5 col-xs-12" id="location">
+							<div class="col-md-5 col-sm-5 col-xs-12 hidden" id="location" >
 								<div class="col-md-6">
 									<div class="form-group">
-										<label class="control-label" th:text="#{digitaltwindevice.latitude}">Latitude</label>
+										<label class="control-label" th:text="#{digitaltwindevice.latitude}">Latitude</label><span class="required"> *</span>
 										<input class="form-control" id="latitude" name="latitude" maxlength="50" th:field="*{latitude}" th:required="true" th:placeholder="#{digitaltwindevice.latitude}"/>
 									</div>
 								</div>
 								<div class="col-md-6">
 									<div class="form-group">
-										<label class="control-label" th:text="#{digitaltwindevice.longitude}">Longitude</label>
+										<label class="control-label" th:text="#{digitaltwindevice.longitude}">Longitude</label><span class="required"> *</span>
 										<input class="form-control" id="longitude" name="longitude" maxlength="50" th:field="*{longitude}" th:required="true" th:placeholder="#{digitaltwindevice.longitude}"/>
 									</div>
 								</div>
@@ -342,8 +343,8 @@
 		"removeBtn" : [[#{gen.deleteBtn}]],
 		"logic" : [[${logic}]],
 		"location": [[${location}]],
-		"ipv6": [[${ipv6}]],
-		"public": [[${isPublic}]],
+		"ipv6": [[${digitaltwindevice.getIpv6}]],
+		"public": [[${digitaltwindevice.isPublic}]],
 		"validations" : {
 			"duplicates": [[#{digitaltwintype.valid.duplicates}]],
 			"validform": [[#{digitaltwindevice.validform}]],

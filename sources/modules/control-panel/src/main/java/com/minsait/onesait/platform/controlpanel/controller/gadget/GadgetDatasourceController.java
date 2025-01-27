@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -108,6 +108,7 @@ public class GadgetDatasourceController {
 	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 	private static final String APP_USER_ACCESS = "app_user_access";
+	private static final String USER_APP_DEVELOPER = "user_app_developer";
 	private static final String OWNER_USER = "owner";
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
@@ -263,6 +264,7 @@ public class GadgetDatasourceController {
 			model.addAttribute(OWNER_USER, gadgetDatasource.getUser().getUserId());
 			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),gadgetDatasource.getId());
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
+			model.addAttribute(USER_APP_DEVELOPER, resourceService.hasAccess(utils.getUserId(), id, ResourceAccessType.VIEW));
 			String ontologyIdentification = "";
 			if (gadgetDatasource.getOntology() != null && gadgetDatasource.getOntology().getIdentification() != null) {
 				ontologyIdentification = gadgetDatasource.getOntology().getIdentification();

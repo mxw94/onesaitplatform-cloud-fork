@@ -25,14 +25,15 @@ var DigitalTwinCreateController = function() {
 
 	var propertyTypeOntologyIndex=-1;
 	
-	var generateSchema=false
+	var generateSchema=false;
 	$("#createBtn").on('click',function(){
-		var validateIdentification = validate($("#identification"));
-		var validateDescription = validate($("#description"));
-		if (!validateIdentification || !validateDescription){
+		
+		var validateIden = validateIdentification($("#identification"));
+		var validateDesc = validateDescription($("#description"));
+		if (!validateIden || !validateDesc){
 			toastr.error(digitalTwinCreateJson.validations.fields);
-		}
-		if (generateSchema) {
+			return false;
+		} else if (generateSchema) {
 			toastr.success(digitalTwinCreateJson.validations.validationOK);
 			DigitalTwinCreateController.submitform();
 		} else {
@@ -387,17 +388,54 @@ var DigitalTwinCreateController = function() {
 
     }
 	
-	var validate = function (obj){
-		if (obj.val() === '') { 
-			obj.parent().addClass('has-error');
-			obj.nextAll('span:first').removeClass('hide').addClass('help-block-error font-red');
-			return false;
-		} else { 
-			obj.parent().removeClass('has-error');
-			obj.nextAll('span:first').addClass('hide');
-			return true;
-		}
-	}
+	var validateIdentification = function (obj) {
+    let isValid = true;
+
+    if (obj.val() === '') {
+        obj.parent().addClass('has-error');
+        $('#identificationerror').removeClass('hide').addClass('help-block-error font-red'); 
+        $('#identificationerror_length').addClass('hide'); 
+        isValid = false;
+    } 
+    else if (obj.val().length < 5) {
+        obj.parent().addClass('has-error');
+        $('#identificationerror_length').removeClass('hide').addClass('help-block-error font-red');
+        $('#identificationerror').addClass('hide'); 
+        isValid = false;
+    } else {
+        obj.parent().removeClass('has-error');
+        $('#identificationerror').addClass('hide');
+        $('#identificationerror_length').addClass('hide');
+    }
+
+    return isValid;
+};
+
+var validateDescription = function (obj) {
+    let isValid = true;
+
+    if (obj.val() === '') {
+        obj.parent().addClass('has-error');
+        $('#descriptionerror_requiredField').removeClass('hide').addClass('help-block-error font-red'); 
+        $('#descriptionerror').addClass('hide'); 
+        isValid = false;
+    } 
+    else if (obj.val().length < 5) {
+        obj.parent().addClass('has-error');
+        $('#descriptionerror').removeClass('hide').addClass('help-block-error font-red'); 
+        $('#descriptionerror_requiredField').addClass('hide'); 
+        isValid = false;
+    } else {
+        obj.parent().removeClass('has-error');
+        $('#descriptionerror').addClass('hide');
+        $('#descriptionerror_requiredField').addClass('hide');
+    }
+
+    return isValid;
+};
+
+	
+	
 	
 	// CONTROLLER PUBLIC FUNCTIONS 
 	return{
@@ -412,7 +450,7 @@ var DigitalTwinCreateController = function() {
 			handleCodeMirror();
 			
 			// INPUT MASK FOR ontology identification allow only letters, numbers and -_
-			$("#identification").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+			$("#identification").inputmask({ regex: "[a-zA-Z0-9-]*", greedy: false });
 			
 			// PROTOTYPEs
 			// ARRAY PROTOTYPE FOR CHECK UNIQUE PROPERTIES.
@@ -484,7 +522,7 @@ var DigitalTwinCreateController = function() {
 					}			
 				}		
 			}).on('blur', function(){
-				validate($(this));
+				validateIdentification($(this));
 			});
 			
 			$('#description').on('change', function(){
@@ -497,7 +535,7 @@ var DigitalTwinCreateController = function() {
 					}			
 				}	
 			}).on('blur', function(){
-				validate($(this));
+				validateDescription($(this));
 			});
 			createEditor();
 			editor.set(JSON.parse('{"@context":"https://www.w3.org/2022/wot/td/v1.1","@type":"tm:ThingModel"}'));

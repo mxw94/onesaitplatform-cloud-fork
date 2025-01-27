@@ -37,7 +37,16 @@ public class QueryEntityDelegate implements JavaDelegate {
 		final String entity = (String) execution.getVariable("entity");
 		final String query = (String) execution.getVariable("query");
 
-		if (digitalClient == null || token == null || entity == null || query == null) {
+		final String querySyntax = (String) execution.getVariable("querySyntax");
+
+		String queryType = (String) execution.getVariable("queryType");
+
+		if (!query.equals(null) && (queryType.equals("false") || queryType.equals(null))) {
+			queryType = "query";
+		}
+
+
+		if (digitalClient == null || token == null || entity == null || query == null || queryType == null) {
 			log.error("All the parameters are required: digitalClient : {} - token: {} - entity: {} - query: {}",
 					digitalClient, token, entity, query);
 			execution.setVariable(ERROR_MESSAGE, "All the parameters are required");
@@ -57,19 +66,76 @@ public class QueryEntityDelegate implements JavaDelegate {
 			}
 		}
 		try {
-			final List<JsonNode> response = restClient.query(entity, query, SSAPQueryType.SQL);
-			if (response != null) {
-				execution.setVariable(PLATFORM_INSTANCES, JSON(response));
-			} else {
-				execution.setVariable(PLATFORM_INSTANCES, JSON("[]"));
+
+			if (querySyntax.equals("sql")) {
+				if (queryType.equals("update")) {
+					if (!query.toLowerCase().trim().startsWith("update")) {
+						throw new BpmnError("400", "Incorrect query syntax");
+					}
+
+					JsonNode response = restClient.updateSQL(entity, query);
+					if (response != null) {
+						execution.setVariable(PLATFORM_INSTANCES, JSON(response));
+					} else {
+						execution.setVariable(PLATFORM_INSTANCES, JSON("[]"));
+					}
+				} else if (queryType.equals("delete")) {
+					if (!query.toLowerCase().trim().startsWith("delete")) {
+						throw new BpmnError("400", "Incorrect query syntax");
+					}
+
+					JsonNode response = restClient.deleteSQL(entity, query);
+					if (response != null) {
+						execution.setVariable(PLATFORM_INSTANCES, JSON(response));
+					} else {
+						execution.setVariable(PLATFORM_INSTANCES, JSON("[]"));
+					}
+				} else if (queryType.equals("query")) {
+					if (!query.toLowerCase().trim().startsWith("select")) {
+						throw new BpmnError("400", "Incorrect query syntax");
+					}
+
+					List<JsonNode> response = restClient.query(entity, query, SSAPQueryType.SQL);
+					if (response != null) {
+						execution.setVariable(PLATFORM_INSTANCES, JSON(response));
+					} else {
+						execution.setVariable(PLATFORM_INSTANCES, JSON("[]"));
+					}
+				}
+
+			} else if (querySyntax.equals("native")) {
+				if (queryType.equals("update")) {
+					JsonNode response = restClient.updateQueryWithIds(entity, query);
+
+					if (response != null) {
+						execution.setVariable(PLATFORM_INSTANCES, JSON(response));
+					} else {
+						execution.setVariable(PLATFORM_INSTANCES, JSON("[]"));
+					}
+				} else if (queryType.equals("delete")) {
+
+					JsonNode response = restClient.deleteQueryWithIds(entity, query);
+					if (response != null) {
+						execution.setVariable(PLATFORM_INSTANCES, JSON(response));
+					} else {
+						execution.setVariable(PLATFORM_INSTANCES, JSON("[]"));
+					}
+				} else if (queryType.equals("query")) {
+
+					List<JsonNode> response = restClient.query(entity, query, SSAPQueryType.NATIVE);
+
+					if (response != null) {
+						execution.setVariable(PLATFORM_INSTANCES, JSON(response));
+					} else {
+						execution.setVariable(PLATFORM_INSTANCES, JSON("[]"));
+					}
+				}
 			}
 		} catch (final Exception e) {
-			// TO-DO implement UPDATE AND DELETE
-			if (query.toLowerCase().startsWith("update") || query.toLowerCase().startsWith("delete")) {
-				log.info("Executed query with update/delete, not setting platformInstance variable");
-			}
+			log.error("Error: " + e);
+			throw new BpmnError("400", e.getMessage(), e.getCause());
+
 		}
 
 	}
-
 }

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,8 +23,6 @@ import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 import javax.crypto.Cipher;
 
 import org.json.JSONException;
@@ -60,6 +58,8 @@ import com.minsait.onesait.platform.router.service.app.service.RouterCrudService
 import com.minsait.onesait.platform.router.service.app.service.RouterCrudServiceException;
 import com.minsait.onesait.platform.router.service.processor.bean.AuditParameters;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 
 @Component("auditFlowManagerService")
@@ -170,7 +170,8 @@ public class AuditFlowManagerService {
 
 			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 			if (log.isDebugEnabled()) {
-				log.debug("Load keystore with key-store-path= {} and password={}.", getKeyStorePath(),getKeystorePassword());
+				log.debug("Load keystore with key-store-path= {} and password={}.", getKeyStorePath(),
+						getKeystorePassword());
 			}
 			keyStore.load(new FileInputStream(getKeyStorePath()), getKeystorePassword().toCharArray());
 			final PrivateKey privateKey = (PrivateKey) keyStore.getKey("auditKeys",
@@ -218,26 +219,13 @@ public class AuditFlowManagerService {
 				}
 
 				final String ontology = ServiceUtils.getAuditCollectionName(commonParams.getUser());
-				// Create ontology audit for user or anonymous if not exists
-				if (commonParams.getUser().equals(AuditConst.ANONYMOUS_USER)) {
-					if (ontologyService.getOntologyByIdentification(ontology, AuditConst.ADMIN_USER) == null) {
-						log.info("Creating audit ontology for user {}", commonParams.getUser());
-						try {
-							userOperationsService.createAuditOntology(commonParams.getUser());
-						} catch (final Exception e) {
-							log.error("Error creating audit ontology for user {}, error: {}", commonParams.getUser(),
-									e.getMessage());
-						}
-					}
-				} else {
-					if (ontologyService.getOntologyByIdentification(ontology, commonParams.getUser()) == null) {
-						log.info("Creating audit ontology for user{}", commonParams.getUser());
-						try {
-							userOperationsService.createAuditOntology(commonParams.getUser());
-						} catch (final Exception e) {
-							log.error("Error creating audit ontology for user {}, error: {}", commonParams.getUser(),
-									e.getMessage());
-						}
+				if (ontologyService.getOntologyByIdentification(ontology, commonParams.getUser()) == null) {
+					log.info("Creating audit ontology for user {}", commonParams.getUser());
+					try {
+						userOperationsService.createAuditOntology(commonParams.getUser());
+					} catch (final Exception e) {
+						log.error("Error creating audit ontology for user {}, error: {}", commonParams.getUser(),
+								e.getMessage());
 					}
 				}
 

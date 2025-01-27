@@ -573,6 +573,7 @@ Vue.component('gform-drawer', {
 
     handleBadge(localvalue, elements) {
       var n = 0
+	  
       if (Array.isArray(localvalue)) {
         for (e in localvalue) {
           for (i in elements) {
@@ -585,7 +586,7 @@ Vue.component('gform-drawer', {
             }
           }
         }
-      } else {
+      } else if(typeof localvalue !=='undefined'){
         for (i in elements) {
           if (Array.isArray(elements[i].elements)) {
             n += this.handleBadge(localvalue[elements[i]], elements[i])

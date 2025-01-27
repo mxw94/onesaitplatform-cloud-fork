@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -109,13 +109,14 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="(${datamodel?.id} != null)" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  th:value="#{gen.deleteBtn}" th:attr="onclick='dataModelCreateController.deleteDataModel(\'' + ${datamodel?.id} + '\');'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>																																								
+									<button th:if="${datamodel.identification} != null AND (${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'} OR ${#strings.arrayJoin(#authentication.authorities, '')} == ${datamodel.user.role.id})" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  th:value="#{gen.deleteBtn}" th:attr="onclick='dataModelCreateController.deleteDataModel(\'' + ${datamodel?.id} + '\');'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>																																								
 																								
 									<span class="sep" th:if="(${datamodel?.id} != null)"></span>
 										
 									<!-- CANCEL -->											
-									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/datamodels/list} + '\');'" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
-		
+									<button th:if="(${appId} == null) and (${appWizardId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/datamodels/list} + '\');'" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 									<!-- RESET -->
 									<button th:if="${datamodel?.id} == null" id="resetBtn" type="button" class="btn btn-outline-search" name="reset"  th:value="#{gen.resetBtn}" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
 									<button th:if="${datamodel?.id} != null" id="resetBtn" type="button" class="btn btn-outline-search" name="reset"  th:value="#{gen.resetBtn}" disabled="true" ><span th:text="#{gen.resetBtn}"> Reset</span></button>
@@ -143,37 +144,45 @@
 						</div>
 
 						<div class="row main">
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-5 col-xs-12">
 								<div class="form-group">
 									<label class="control-label" th:text="#{datamodel.name}">Name</label><span class="required"> *</span>
-									<input th:readonly="${datamodel?.id} != null" id="datamodelName" name="datamodelName" type="text" maxlength="50" th:field="*{identification}" class="form-control" th:placeholder="#{datamodel.name}" th:required="true"/>
-								
-								
+									<input th:readonly="${datamodel?.id} != null" id="datamodelName" name="identification" type="text" maxlength="50" th:field="*{identification}" class="form-control" th:placeholder="#{datamodel.name}" th:required="true"/>
 								</div>
 							</div>	
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-5 col-sm-4 col-xs-12">
 								<div class="form-group">
 									<label class="control-label" th:text="#{datamodel.type}">Data Model Type</label><span class="required"> *</span>
 									<select id="dataModelTypes" class="selectpicker form-control" data-live-search="true" data-width="100%" th:title="#{datamodel.type}" th:field="*{type}" th:required="true">
 										<option th:each="dataModelType:${dataModelTypes}" th:value="${dataModelType}" th:text="${dataModelType}" >User</option>
 									</select>		
-									
+								</div>
+							</div>
+							<div class="col-md-2 col-sm-2 col-xs-12">
+								<div class="form-group">
+									<label class="control-label" th:text="#{datamodel.version}">Version</label><span class="required"> *</span>
+									<input id="datamodelVersion" name="version" type="number" th:field="*{version}" th:required="true" class="form-control" readonly/>		
 								</div>
 							</div>
 						</div>
 						<div class="row main">
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div class="form-group" >
 									<label class="control-label" th:text="#{datamodel.labels}" >Labels</label><span class="required"> *</span>															
-									<input data-msg="Tags for the device" th:tabindex="3" data-role="tagsinput" class="form-control tagsinput" id="datamodelLabel" name="datamodelLabel" type="text"  maxlength="100" th:field="*{labels}" th:required="true" ></input>
+									<input data-msg="Tags for the device" th:tabindex="3" data-role="tagsinput" class="form-control tagsinput" id="datamodelLabel" name="label" type="text"  maxlength="100" th:field="*{labels}" th:required="true" ></input>
 									<span id="metainferror" class="help-block font-red hide" th:text="#{gen.requiredField}"><i class="la la-warning"></i> Required field</span>
 								</div>
-							</div>												
-							
-							<div class="col-md-6 col-sm-12 col-xs-12">
-								<div class="form-group">
+							</div>
+							<div class="col-md-1 col-sm-6 col-xs-12" style="margin-top: 15px;">												
+								<div class="form-group" >
+									<input type="checkbox" th:checked="${datamodel.isPublic}" id="public" name="public" style="margin-left: 0px;margin-top: 8px;" />
+									<label class="control-label margin-left-20" th:text="#{gen.public}">Public</label>
+								</div>
+							</div>
+							<div class="col-md-7 col-sm-12 col-xs-12">
+								<div class="form-group" style="padding-right:120px">
 									<label class="control-label" th:text="#{datamodel.description}">Description</label><span class="required"> *</span>
-									<input id="datamodelDescription" name="datamodelDescription" type="text" th:required="true" maxlength="50" th:field="*{description}" class="form-control" th:placeholder="#{datamodel.description}" />													
+									<input id="datamodelDescription" name="description" type="text" th:required="true" maxlength="50" th:field="*{description}" class="form-control" th:placeholder="#{datamodel.description}" />													
 								</div>
 							</div>
 						</div>
@@ -232,7 +241,11 @@
 
 	function navigateUrl(url){  window.location.href = url;	}
 	var currentLanguage = [[${lang}]];	
-	
+
+	var messageDeletedSuccessfully =  [[#{datamodel.success.deleted}]];
+	var messageNotLastVersion = [[#{datamodel.delete.not.version}]];
+	var messageNotExistDataModel =  [[#{datamodel.delete.not.exist}]];
+
 	var dataModelCreateJson = { 	
 			"language" : currentLanguage,
 			"validform": {
@@ -241,7 +254,6 @@
 			}
 		};   
 		
-	
 	</script>	
 </body>
 </html>

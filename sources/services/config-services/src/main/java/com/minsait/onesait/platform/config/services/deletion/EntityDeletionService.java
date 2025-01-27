@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.config.services.deletion;
 import java.util.List;
 
 import com.minsait.onesait.platform.config.model.ClientPlatformInstanceSimulation;
+import com.minsait.onesait.platform.config.model.Layer;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Token;
 
@@ -45,12 +46,16 @@ public interface EntityDeletionService {
 	void invalidateUserTokens(String userId);
 
 	void hardDeleteUser(String userId);
-	
+
 	void deleteMapsStyle(String id, String userId);
 
 	void deleteMapsLayer(String id, String userId);
 
 	void deleteMapsMap(String id, String userId);
 
-	void deleteMapsProject(String id, boolean deleteDepencies,String userId);
+	void deleteMapsProject(String id, boolean deleteDepencies, String userId);
+
+	void deleteForm(String id, String userId);
+
+	void deleteLayer(Layer layer, String userId);
 }

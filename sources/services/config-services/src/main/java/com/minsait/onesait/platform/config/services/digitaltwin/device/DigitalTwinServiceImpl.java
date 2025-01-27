@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,6 +23,9 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -36,7 +39,9 @@ import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.Res
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.repository.DigitalTwinRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinRepositoryPageable;
 import com.minsait.onesait.platform.config.repository.DigitalTwinTemplateRepository;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.dto.DigitalTwinDTO;
 import com.minsait.onesait.platform.config.services.exceptions.DigitalTwinServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
@@ -58,6 +63,9 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 
 	@Autowired
 	private DigitalTwinTemplateRepository digitalTwinTemplateRepo;
+
+	@Autowired
+	private DigitalTwinRepositoryPageable digitalTwinRepositoryPageable;
 
 	@Autowired
 	private UserService userService;
@@ -97,7 +105,8 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 			Set<DigitalTwinTemplate> dtSharedProj = projectService.getResourcesForUserOfType(userId,
 					DigitalTwinTemplate.class);
 			templates.addAll(dtSharedProj);
-			return templates.stream().map(DigitalTwinTemplate::getIdentification).distinct().collect(Collectors.toList());
+			return templates.stream().map(DigitalTwinTemplate::getIdentification).distinct()
+					.collect(Collectors.toList());
 		}
 	}
 
@@ -159,14 +168,14 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 			throw new DigitalTwinServiceException("Problems creating the digital twin device", e);
 		}
 	}
-	
+
 	@Override
 	public void createDigitalTwin(DigitalTwin digitalTwin) {
 		try {
 			final DigitalTwinTemplate digitalTwinType = digitalTwin.getTemplateId();
 			String thingDesc = buildThingDescription(digitalTwinType.getThingModel());
 			digitalTwin.setThingDescription(thingDesc);
-			
+
 			digitalTwinRepo.save(digitalTwin);
 		} catch (final Exception e) {
 			throw new DigitalTwinServiceException("Problems creating the digital twin device", e);
@@ -199,6 +208,11 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 		final DigitalTwin digitalTwinDevice = digitalTwinRepo.findById(id).orElse(null);
 		if (digitalTwinDevice != null) {
 			model.addAttribute("digitaltwindevice", digitalTwinDevice);
+			boolean locationValue = true;
+			if (digitalTwinDevice.getLatitude().isBlank() || digitalTwinDevice.getLongitude().isBlank()) {
+				locationValue = false;
+			}
+			model.addAttribute("location", locationValue);
 			model.addAttribute("logic", digitalTwinDevice.getTemplateId().getLogic());
 			model.addAttribute("typeDigital", digitalTwinDevice.getTemplateId().getIdentification());
 		} else {
@@ -225,7 +239,7 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 		});
 
 	}
-	
+
 	@Override
 	@Transactional
 	public void updateDigitalTwin(DigitalTwin digitalTwin) {
@@ -251,21 +265,21 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 		digitalTwinTemplateRepo.save(template);
 		digitalTwinRepo.deleteById(digitalTwin.getId());
 	}
-	
+
 	@Override
 	public void deleteDigitalTwinById(String userId, String id) {
-		
+
 		List<DigitalTwin> lDtwinsByIdentification = this.getAllByUserIdAndIdentification(userId, id);
-		Optional<DigitalTwin> optDigitalTwinById = this.getByUserIdAndId(userId,id);
-		
-		lDtwinsByIdentification.forEach(dt->{
-			this.deleteDigitalTwin(null);	
+		Optional<DigitalTwin> optDigitalTwinById = this.getByUserIdAndId(userId, id);
+
+		lDtwinsByIdentification.forEach(dt -> {
+			this.deleteDigitalTwin(null);
 		});
-		
-		if(optDigitalTwinById.isPresent()) {
+
+		if (optDigitalTwinById.isPresent()) {
 			this.deleteDigitalTwin(optDigitalTwinById.get());
 		}
-		
+
 	}
 
 	@Override
@@ -277,34 +291,36 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 	public List<DigitalTwin> getAllDigitalTwinByTemplateId(String templateId) {
 		return digitalTwinRepo.findByTemplateId(digitalTwinTemplateRepo.findByIdentification(templateId));
 	}
-	
+
 	@Override
 	public List<DigitalTwin> getAllDigitalTwinByUserAndTemplateId(String userId, String templateId) {
 		final User user = userService.getUser(userId);
-		
+
 		final Optional<DigitalTwinTemplate> digitalTwinTemplate = digitalTwinTemplateRepo.findById(templateId);
-		
-		if(digitalTwinTemplate.isEmpty()) {
+
+		if (digitalTwinTemplate.isEmpty()) {
 			return new ArrayList<DigitalTwin>();
 		}
-		
+
 		if (userService.isUserAdministrator(user)) {
 			return digitalTwinRepo.findAllByTemplateId(digitalTwinTemplate.get());
 		} else {
 			return digitalTwinRepo.findAllByUserAndTypeId(user, digitalTwinTemplate.get());
 		}
 	}
-	
+
 	@Override
-	public List<DigitalTwin> getAllDigitalTwinByUserAndTemplateIdentificatoin(String userId, String templateIdentification) {
+	public List<DigitalTwin> getAllDigitalTwinByUserAndTemplateIdentificatoin(String userId,
+			String templateIdentification) {
 		final User user = userService.getUser(userId);
-		
-		final DigitalTwinTemplate digitalTwinTemplate = digitalTwinTemplateRepo.findByIdentification(templateIdentification);
-		
-		if(digitalTwinTemplate == null) {
+
+		final DigitalTwinTemplate digitalTwinTemplate = digitalTwinTemplateRepo
+				.findByIdentification(templateIdentification);
+
+		if (digitalTwinTemplate == null) {
 			return new ArrayList<DigitalTwin>();
 		}
-		
+
 		if (userService.isUserAdministrator(user)) {
 			return digitalTwinRepo.findAllByTemplateId(digitalTwinTemplate);
 		} else {
@@ -361,6 +377,63 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 	}
 
 	@Override
+	public List<DigitalTwinDTO> getAllByUserIdPageable(User user, String identification, String filter,
+			String columName, String order, Integer page, Integer limit) {
+
+		int offset = page;
+		if (page != 0) {
+			offset = (page / limit);
+		}
+
+		List<DigitalTwin> lDts;
+		if (userService.isUserAdministrator(user)) {
+			if(columName.equals("templateId")) {
+				lDts = digitalTwinRepositoryPageable.findDigitalTwinByIdentificationLikeLikePageable(identification.toLowerCase(), filter.toLowerCase(),
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), "templateId.identification")));
+			}else {
+				lDts = digitalTwinRepositoryPageable.findDigitalTwinByIdentificationLikeLikePageable(identification.toLowerCase(), filter.toLowerCase(),
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			}
+		} else {
+			if(columName.equals("templateId")) {
+				lDts = digitalTwinRepositoryPageable.findDigitalTwinByIdentificationLikeLikePageable(identification.toLowerCase(), filter.toLowerCase(),
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), "templateId.identification")));
+			}else {
+				lDts = digitalTwinRepositoryPageable.findDigitalTwinByUserByIdentificationLikeLikePageable(user,
+						identification.toLowerCase(), filter.toLowerCase(), PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			}
+		}
+
+		List<DigitalTwinDTO> toReturn = lDts.stream()
+				.map(dt -> new DigitalTwinDTO(dt.getId(), dt.getIdentification(),
+						dt.getTemplateId().getIdentification(), dt.getCreatedAt(), dt.getUpdatedAt(), dt.isPublic(),
+						dt.getUser()))
+				.collect(Collectors.toList());
+
+		return toReturn;
+
+	}
+
+	public int countAllByUserId(String userId, String filter) {
+		Integer numDigitalTwins = 0;
+
+		final User sessionUser = userService.getUser(userId);
+		try {
+			if (userService.isUserAdministrator(sessionUser)) {
+
+				numDigitalTwins = digitalTwinRepositoryPageable.countAll();
+
+			} else {
+				numDigitalTwins = digitalTwinRepositoryPageable.countByUserAndIsPublic(sessionUser);
+			}
+		} catch (final Exception e) {
+			log.error(e.getMessage());
+		}
+		return numDigitalTwins;
+
+	}
+
+	@Override
 	public List<DigitalTwin> getAllByUserIdAndIdentification(String userId, String identification) {
 		final User user = userService.getUser(userId);
 		if (userService.isUserAdministrator(user)) {
@@ -370,7 +443,7 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 		}
 
 	}
-	
+
 	@Override
 	public Optional<DigitalTwin> getByUserIdAndId(String userId, String id) {
 		final User user = userService.getUser(userId);
@@ -386,7 +459,17 @@ public class DigitalTwinServiceImpl implements DigitalTwinService {
 	public boolean hasUserEditAccess(String id, String userId) {
 		final User user = userService.getUser(userId);
 		final OPResource resource = resourceService.getResourceById(id);
-		if (resource.getUser().equals(user) || userService.isUserAdministrator(user))
+
+		boolean isPublicResource = false;
+		if (resource instanceof DigitalTwin) {
+			DigitalTwin digitalTwin = (DigitalTwin) resource;
+			isPublicResource = digitalTwin.isPublic();
+		} else if (resource instanceof DigitalTwinTemplate) {
+			DigitalTwinTemplate digitalTwinTemplate = (DigitalTwinTemplate) resource;
+			isPublicResource = digitalTwinTemplate.isPublic();
+		}
+
+		if (resource.getUser().equals(user) || userService.isUserAdministrator(user) || isPublicResource)
 			return true;
 		else
 			return resourceService.hasAccess(userId, id, ResourceAccessType.MANAGE);

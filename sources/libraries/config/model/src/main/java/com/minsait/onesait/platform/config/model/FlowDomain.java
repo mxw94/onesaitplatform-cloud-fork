@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
 
 import com.fasterxml.jackson.annotation.JsonSetter;
+import com.minsait.onesait.platform.commons.git.VersioningCommitContextHolder;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
@@ -132,7 +133,7 @@ public class FlowDomain extends OPResource implements Versionable<FlowDomain> {
 			return false;
 		}
 		final FlowDomain fobj = (FlowDomain) obj;
-	return state.equals(fobj.getState()) && port.equals(fobj.getPort()) && servicePort.equals(fobj.getServicePort())
+		return state.equals(fobj.getState()) && port.equals(fobj.getPort()) && servicePort.equals(fobj.getServicePort())
 				&& home.equals(fobj.getHome()) && active == fobj.getActive();
 	}
 
@@ -157,10 +158,18 @@ public class FlowDomain extends OPResource implements Versionable<FlowDomain> {
 					new File(versionablePath).mkdirs();
 				}
 				VersioningUtils.zipFolder(new File(contentsPath + getUser().getUserId()),
-						new File(versionablePath + File.separator + getIdentification() + ".zip"));
+						new File(versionablePath + File.separator + getIdentification() + ".zip"), null);
+			} else {
+				VersioningCommitContextHolder.setErrorMessage(
+						"Path: " + contentsPath + getUser().getUserId() + " does not exist. Ensure PVC is configured");
+				logWarnMessage(
+						"Path: " + contentsPath + getUser().getUserId() + " does not exist. Ensure PVC is configured");
 			}
 		} catch (final Exception e) {
-			e.printStackTrace();
+			VersioningCommitContextHolder.setErrorMessage(
+					"Path: " + contentsPath + getUser().getUserId() + " does not exist. Ensure PVC is configured");
+			logErrorMessage(
+					"Path: " + contentsPath + getUser().getUserId() + " does not exist. Ensure PVC is configured");
 		}
 		return v;
 	}
@@ -181,7 +190,7 @@ public class FlowDomain extends OPResource implements Versionable<FlowDomain> {
 				target.mkdirs();
 				VersioningUtils.unzipFolder(zip, target);
 			} catch (final Exception e) {
-				e.printStackTrace();
+				logErrorMessage(e.getMessage());
 			}
 		}
 		return fd;

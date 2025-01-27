@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,10 +45,10 @@ public class Configuration extends OPResource implements Versionable<Configurati
 	private static final long serialVersionUID = 1L;
 
 	public enum Type {
-		ENDPOINT_MODULES, MAIL, RTDB, MONITORING, SCHEDULING, GITLAB, RANCHER, OPENSHIFT, DOCKER, NGINX,
-		OPEN_PLATFORM, JENKINS, GOOGLE_ANALYTICS, CUSTOM, EXPIRATIONUSERS, SQLENGINE, EXTERNAL_CONFIG, LINEAGE,
-		VERSIONING, KAFKA_PROPERTIES, KAFKA_INTERNAL_CLIENT_PROPERTIES, DATACLASS, PRESTO_PROPERTIES, MAPS_PROJECT,
-		BUNDLE_GIT, BPM_ROLE_MAPPING, AI, MICROSERVICES, BPM_TEMPLATES, JSONSCHEMA_REFS
+		ENDPOINT_MODULES, MAIL, RTDB, MONITORING, SCHEDULING, GITLAB, RANCHER, OPENSHIFT, DOCKER, NGINX, OPEN_PLATFORM,
+		JENKINS, GOOGLE_ANALYTICS, CUSTOM, EXPIRATIONUSERS, SQLENGINE, EXTERNAL_CONFIG, LINEAGE, VERSIONING,
+		KAFKA_PROPERTIES, KAFKA_INTERNAL_CLIENT_PROPERTIES, DATACLASS, PRESTO_PROPERTIES, MAPS_PROJECT, BUNDLE_GIT,
+		BPM_ROLE_MAPPING, AI, MICROSERVICES, BPM_TEMPLATES, JSONSCHEMA_REFS, TWITTER
 	}
 
 	@Column(name = "YML_CONFIG", nullable = false)
@@ -74,6 +74,16 @@ public class Configuration extends OPResource implements Versionable<Configurati
 	@Getter
 	@Setter
 	private String description;
+	
+	@Column(name = "FORMAT", length = 255)
+	@Getter
+	@Setter
+	@Enumerated(EnumType.STRING)
+	private Format format;
+	
+	public enum Format {
+		YAML, JSON
+	}
 
 	// @Transient
 	// @Getter

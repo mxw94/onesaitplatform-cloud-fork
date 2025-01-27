@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -38,7 +38,7 @@
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}"/>
 
 	<!-- PLUGINS STYLE SHEETS -->
-	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}"/>		
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}"/>
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}"/>
 	<link rel="stylesheet" type="text/css" th:href="@{/static/vendor/datatable/select.dataTables.min.css}">
 
@@ -64,8 +64,8 @@
 	    text-transform: uppercase;
 	     padding: 8px 12px; 
 	    font-size: 14px !important;
-	  } 
-		</style>
+	  }
+	</style>
 
 </head>
 
@@ -91,57 +91,57 @@
 
 		<!-- BEGIN CONTENT BODY -->
 		<div class="page-content">
-						
-			<div id="header">
-						<div class="row pageCreateHeader">
-							<div class="col-md-6 col-sm-6 col-xs-12">
-								<div class="margin-top-4">
-									<span class="caption-subject caption-title" th:text="${ontology.identification}"> Ontology </span>
-								</div>
-							</div>
-							
-							<div class="col-md-6 col-sm-6 col-xs-12">
-								<div class="pull-right">
-									
-										
-									<!-- CANCEL -->											
-									<button	id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" onclick="location.href='/controlpanel/ontologies/list'" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
-									
-								</div>
-							</div>
+			<div id="header">
+				<div class="row pageCreateHeader">
+					<div class="col-md-6 col-sm-6 col-xs-12">
+						<div class="margin-top-4">
+							<span class="caption-subject caption-title" th:text="${ontology.identification}"> Ontology </span>
 						</div>
+					</div>
+
+					<div class="col-md-6 col-sm-6 col-xs-12">
+						<div class="pull-right">
+
+
+							<!-- CANCEL -->
+							<button	id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" onclick="location.href='/controlpanel/ontologies/list'" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+
+
+						</div>
+					</div>
+				</div>
 			</div>
-			
+
 			<div class="row main" id="searchFilter" style="border-top: solid 1px #D7DADC !important;margin-top: 15px;">
 				<div class="col-md-6 col-xs-12" >
-						<div class="form-group col-xs-6" style="padding-left:0px;padding-right:0px;">
-							<div class="form-group col-xs-10" style="padding:0px">
-								<label class="control-label" th:text="#{crud.where}" > Where </label>
-								<div class="input-icon">
-								<i class="icon-search font-grey-mint"></i>	
+					<div class="form-group col-xs-6" style="padding-left:0px;padding-right:0px;">
+						<div class="form-group col-xs-10" style="padding:0px">
+							<label class="control-label" th:text="#{crud.where}" > Where </label>
+							<div class="input-icon">
+								<i class="icon-search font-grey-mint"></i>
 								<select  class="selectpicker  select show-tick form-control" multiple="multiple" th:attr="data-deselect-all-text=#{querytool.deselect.all},data-select-all-text=#{querytool.select.all}"  data-actions-box="true" data-live-search="true" data-icon-Base="fa" data-tick-Icon="fa-check" data-size="15" data-width="100%" onchange="createQuery();"   id="where" name="where" >
-									
+
 								</select>
-								</div>
-							</div>
-							<div class="form-group col-xs-2" style="padding:0px; padding-left:5px" >
-								<button type="button" onclick="addCondition()" class="btn btn-primary button-plus-create" style=" margin-top: 26px;" ><a><i class="icon-new" style="color:white;"></i></a></button>
 							</div>
 						</div>
-						<div class="form-group col-xs-6" style="padding-left:0px;padding-right:0px;">
-							<div class="form-group col-xs-10" style="padding:0px">																	
-								<label class="control-label" th:text="#{crud.orderby}" > Order by </label>
-								<div class="input-icon">
-								<i class="icon-search font-grey-mint"></i>	
-								<select  class="selectpicker  select show-tick form-control" multiple="multiple" data-actions-box="true" th:attr="data-deselect-all-text=#{querytool.deselect.all},data-select-all-text=#{querytool.select.all}"  data-live-search="true" data-icon-Base="fa" data-tick-Icon="fa-check" data-size="15" data-width="100%" onchange="createQuery();"  id="orderby" name="orderby" >																		
-								</select>	
-								</div>																
-							</div>
-							<div class="form-group col-xs-2" style="padding:0px; padding-left:5px">
-								<button type="button" onclick="addOrderBy()"  class="btn btn-primary button-plus-create" style=" margin-top: 26px;" ><a><i class="icon-new" style="color:white;"></i></a></button>																
+						<div class="form-group col-xs-2" style="padding:0px; padding-left:5px" >
+							<button type="button" onclick="addCondition()" class="btn btn-primary button-plus-create" style=" margin-top: 26px;" ><a><i class="icon-new" style="color:white;"></i></a></button>
+						</div>
+					</div>
+					<div class="form-group col-xs-6" style="padding-left:0px;padding-right:0px;">
+						<div class="form-group col-xs-10" style="padding:0px">
+							<label class="control-label" th:text="#{crud.orderby}" > Order by </label>
+							<div class="input-icon">
+								<i class="icon-search font-grey-mint"></i>
+								<select  class="selectpicker  select show-tick form-control" multiple="multiple" data-actions-box="true" th:attr="data-deselect-all-text=#{querytool.deselect.all},data-select-all-text=#{querytool.select.all}"  data-live-search="true" data-icon-Base="fa" data-tick-Icon="fa-check" data-size="15" data-width="100%" onchange="createQuery();"  id="orderby" name="orderby" >
+								</select>
 							</div>
 						</div>
+						<div class="form-group col-xs-2" style="padding:0px; padding-left:5px">
+							<button type="button" onclick="addOrderBy()"  class="btn btn-primary button-plus-create" style=" margin-top: 26px;" ><a><i class="icon-new" style="color:white;"></i></a></button>
+						</div>
+					</div>
 				</div>
 				<div class="col-md-4 col-sm-2 col-xs-12">
 					<div style="display:inline-block;margin-right: 20px;">
@@ -171,7 +171,7 @@
 					<!--<li><a th:href="@{/}">Home</a><i class="fa fa-angle-right"></i></li>-->
 					<li><a th:href="@{/ontologies/list}" >
 						<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"  th:text="#{ontology.template.list}">Manage Ontologies</span>
-						<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"  th:text="#{ontology.breadcrumb.list}">My Ontologies</span> 
+						<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"  th:text="#{ontology.breadcrumb.list}">My Ontologies</span>
 					</a><i class="fa fa-angle-right"></i></li>
 					<li><span th:text="#{crud.crud}">CRUD</span></li>
 				</ul>
@@ -181,28 +181,28 @@
 			<!-- BEGIN PAGE TITLE-->
 			<h1 class="page-title hide "><span th:text="#{crud.crud}">CRUD</span></h1>
 			<!-- END PAGE TITLE-->
-<div class="mainPanel"  >	
-			<!-- MAIN ROW -->
-			<div class="">
-				<div class="col-md-12 alert-zone">
-					<!-- ALERT ZONE -->
-					<div id="alertInsert" style="display:none;" class="alert alert-warning alert-dismissible">
-						<a href="#" class="close" onclick="$('#alertInsert').hide();" aria-label="close">&times;</a>
-						<label id="alertInsertlabel"></label>
+			<div class="mainPanel"  >
+				<!-- MAIN ROW -->
+				<div class="">
+					<div class="col-md-12 alert-zone">
+						<!-- ALERT ZONE -->
+						<div id="alertInsert" style="display:none;" class="alert alert-warning alert-dismissible">
+							<a href="#" class="close" onclick="$('#alertInsert').hide();" aria-label="close">&times;</a>
+							<label id="alertInsertlabel"></label>
+						</div>
 					</div>
-				</div>
 
-				<div class="row main">
-					
+					<div class="row main">
+
 						<div class="portlet light">
-							
+
 							<div class="portlet-body" style="display: block; height: auto;">
-							<ul id="mytabs" class="nav nav-tabs pull-left hide">
+								<ul id="mytabs" class="nav nav-tabs pull-left hide">
 									<li id="tab-table"  class="active"><a href="#tab_table" data-toggle="tab" aria-expanded="true" th:text="#{gen.search}" >SEARCH </a></li>
 									<li id="tab-form" class=""><a href="#tab_form" data-toggle="tab" aria-expanded="true" th:text="#{crud.record}" >RECORD </a></li>
 								</ul>
 								<div id="crear-query">
-									
+
 									<div class="col-sm-12 col-md-12" style="display:none">
 										<!-- TABLA dt:table="true" dt:paginate="false" dt:sort="false" -->
 										<table id="camposConsultaSuscripcion" >
@@ -219,31 +219,31 @@
 								</div>
 								<div class="tab-content">
 									<div class="tab-pane active" id="tab_table">
-									
-								<div class="row main">
-								<div id="alert-authorizations" class="alert alert-info">
+
+										<div class="row main">
+											<div id="alert-authorizations" class="alert alert-info">
 												<i class="fa fa-info-circle"></i> <span th:text="#{crud.message.limit.query1}+' '+${querylimitdefined}+' '+#{crud.message.limit.query2}"> If the record does not appear, a more precise search is necessary.</span>
 											</div>
-									<div class="col-md-12">
-										
-										<div class="input-icon search-icon" style=" display: inline-block;   min-height: 32px;    padding-top: 18px;  padding-bottom: 13px;    height: 45px;" >
-											<span class="caption-subject "   th:text="#{crud.record}"> Record </span> <a onclick="$('.search-icon').toggleClass('hide')" class="search-icon" ><i style="    padding-left: 10px;" class="icon-search"></i></a>
+											<div class="col-md-12">
+
+												<div class="input-icon search-icon" style=" display: inline-block;   min-height: 32px;    padding-top: 18px;  padding-bottom: 13px;    height: 45px;" >
+													<span class="caption-subject "   th:text="#{crud.record}"> Record </span> <a onclick="$('.search-icon').toggleClass('hide')" class="search-icon" ><i style="    padding-left: 10px;" class="icon-search"></i></a>
+												</div>
+												<div id="search-on-title" class=" hide input-icon search-icon">
+													<span class="caption-subject" th:text="#{crud.record}"> Record </span> <a class ="input-icon"  onclick="$('.search-icon').toggleClass('hide')"><i style="top: -7;" class="icon-search"></i></a>
+												</div>
+												<div class="tools hide">
+													<a href="" class="collapse" data-original-title="" title=""> </a>
+													<a href="" class="fullscreen" data-original-title="" title=""> </a>
+												</div>
+												<div class="pull-right btn-group btn-title-group" id="divcreate" >
+													<button id="deleteAllBtn" type="button" class="btn btn-primary btn-primary-delete" onclick="deleteMultiple()" name="delete" style="margin-right: 10px;" value="Remove" aria-invalid="false"><i class="icon-delete"></i><span class="delete-btn-text">Delete</span></button>
+													<button id="createBtn" type="button" class="btn btn-primary button-plus-create"   onclick="cleanJSONEditor();" ><a><i class="icon-new" style="color:white;"></i></a></button>
+												</div>
+											</div>
 										</div>
-										<div id="search-on-title" class=" hide input-icon search-icon">
-											<span class="caption-subject" th:text="#{crud.record}"> Record </span> <a class ="input-icon"  onclick="$('.search-icon').toggleClass('hide')"><i style="top: -7;" class="icon-search"></i></a>
-										</div>
-										<div class="tools hide">
-											<a href="" class="collapse" data-original-title="" title=""> </a>
-											<a href="" class="fullscreen" data-original-title="" title=""> </a>
-										</div>
-										<div class="pull-right btn-group btn-title-group" id="divcreate" >
-											<button id="deleteAllBtn" type="button" class="btn btn-primary btn-primary-delete" onclick="deleteMultiple()" name="delete" style="margin-right: 10px;" value="Remove" aria-invalid="false"><i class="icon-delete"></i><span class="delete-btn-text">Delete</span></button>
-											<button id="createBtn" type="button" class="btn btn-primary button-plus-create"   onclick="cleanJSONEditor();" ><a><i class="icon-new" style="color:white;"></i></a></button>		
-										</div>
-									</div>
-								</div>
 										<div class="row main">
-										
+
 											<div class="col-md-12">
 												<div id="contenedor-tabla-outside" class="contiene hidden">
 													<div>
@@ -269,7 +269,7 @@
 									<!-- tab editor -->
 									<div class="tab-pane" id="tab_form">
 										<div class="row">
-										    <div id="alert-authorizations" class="alert alert-info">
+											<div id="alert-authorizations" class="alert alert-info">
 												<i class="fa fa-info-circle"></i> <span th:text="#{crud.virtual.info}"> If it is a virtual ontology, it is necessary that you have an ID assigned to be able to modify, edit and delete elements.</span>
 											</div>
 											<div class="alert alert-info">
@@ -294,32 +294,32 @@
 													</div>
 													<div class="col-md-8 col-sm-8 col-xs-12" style="padding-right: 0px;	">
 														<!-- CREATE RECORD-->
-														<button  id="createBtn" type="button" class="btn btn-primary btn-primary-save pull-right" style="margin-left: 10px;" name="create"  onclick="insert();" th:value="#{gen.createBtn}" ><span th:text="#{gen.createBtn}"> New</span></button>	
+														<button  id="createBtn" type="button" class="btn btn-primary btn-primary-save pull-right" style="margin-left: 10px;" name="create"  onclick="insert();" th:value="#{gen.createBtn}" ><span th:text="#{gen.createBtn}"> New</span></button>
 														<!-- UPDATE RECORD-->
 														<button  id="updateBtn" type="button" class="btn btn-primary btn-primary-save pull-right" name="update"  style="margin-left: 10px;"  disabled="true" onclick="update();" th:value="#{gen.editBtn}" ><span th:text="#{gen.changes}"> Save Changes</span></button>
 														<!-- RESET RECORD-->
 														<button id="cleanJson" class="btn btn-circle btn-outline blue  pull-right" name="create"  style="margin-left: 10px;"   th:value="#{gen.createBtn}" onclick="cleanJSONEditor();" ><span th:text="#{crud.clean.json}"> clean registry</span></button>
 													</div>
 												</div>
-                                                <div class="mt-checkbox-list">
-                                                    <input id="updateprop" class="margin-right-10"   name="updateprop"  type="checkbox" checked="checked" onchange="updateProperties()"  />
-                                                    <label class="control-label margin-right-5" th:text="#{crud.updateprop} ">Update properties</label>
-                                                    <i class="la la-info-circle popovers" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{crud.updateprop.info},data-title=#{crud.updateprop}"></i>
-                                                </div>
+												<div class="mt-checkbox-list">
+													<input id="updateprop" class="margin-right-10"   name="updateprop"  type="checkbox" checked="checked" onchange="updateProperties()"  />
+													<label class="control-label margin-right-5" th:text="#{crud.updateprop} ">Update properties</label>
+													<i class="la la-info-circle popovers" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{crud.updateprop.info},data-title=#{crud.updateprop}"></i>
+												</div>
 												<div class="row">
 													<label class="uppercase font-md">Output </label>
 													<textarea  id="output" name="output" class="element textarea extra-small form-control" style="width: 100%; height: 400px;"></textarea>
 												</div>
 											</div>
 										</div>
-										
+
 									</div>
 								</div>
 							</div>
 						</div>
-					 
+
+					</div>
 				</div>
-			</div>
 			</div>
 		</div> <!-- END CONTENT BODY -->
 	</div><!-- END CONTENT page-content-wrapper -->
@@ -334,7 +334,7 @@
 		<script th:inline="javascript">
 			//Map with field,type struct	
 			fields= [[${fields}]];
-			</script>
+		</script>
 		<option th:each="field :${fields}" th:value="${field.key}" th:id="check + ${field.key}" th:text="${field.key}" th:type="${field.value}"/>
 	</div>
 </div>
@@ -417,14 +417,14 @@
 <script th:src="@{/static/js/layout.js}"></script>
 
 <!-- PLUGINS -->
-<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>	
+<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
 <script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
 <script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
 <script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}"></script>
 <script th:src="@{/static/vendor/jsoneditor/jsoneditor.js}"></script>
 
 <script th:inline="javascript">
-	
+
 	// TEMPLATE SEARCH FORM.
 	
 	
@@ -550,7 +550,7 @@ var ids = []
 	}*/
 
 	function findElements(){
-	
+
 		createQuery();
 
 		var params = createParametersMap();
@@ -563,7 +563,7 @@ var ids = []
 				}
 			}
 		}
-		
+
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content");
 
@@ -576,13 +576,13 @@ var ids = []
 			contentType: "application/json",
 			data: JSON.stringify(params),
 			success: function(dataSet) {
-				
+
 				console.log("success findElements");
 				//hide create query
 
 				var t = $('#records').DataTable();
 				t.clear();
-				
+
 				$dataSetMapped = map_IdFromDataSet(dataSet);
 				for(var i =0; i<$dataSetMapped.length;i++){
 					var espacio = '<div class="check"><input type="checkbox" onchange="checkBoxOnClick(this)" id="multiCheck" name="multibox" value="' + $dataSetMapped[i].id + '" data-placement="bottom" data-container="body"></div>';
@@ -610,7 +610,7 @@ var ids = []
 		});
 	}
 	//show all titles and values
-	function createTableFromJson(data){		
+	function createTableFromJson(data){
 		delete data.contextData;
 		delete data.id;
 		delete data._id;
@@ -633,7 +633,7 @@ var ids = []
 	}
 
 	//Select all checkbox
-	function selectCheckboxAll(){	
+	function selectCheckboxAll(){
 		var checkboxes = document.getElementsByName("multibox");
 		if (document.getElementById("checkAll").checked==true){
 			for(var i=0, n=checkboxes.length;i<n;i++) {
@@ -1457,8 +1457,8 @@ function map_IdFromDataSet(dataSet){
 	datatable_lang = [[#{datatables_lang}]];	
 	var languageJson = JSON.parse(datatable_lang);
 	if ( languageJson ){ $.extend( true, $.fn.dataTable.defaults, { language: languageJson }); }
-	
-	</script>
+
+</script>
 
 </body>
 </html>

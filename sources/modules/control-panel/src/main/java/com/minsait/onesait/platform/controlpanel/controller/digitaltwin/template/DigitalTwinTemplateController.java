@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -112,12 +112,13 @@ public class DigitalTwinTemplateController {
 	public String update(Model model, @PathVariable("id") String id) {
 		DigitalTwinTemplate type = digitalTwinTypeService.getDigitalTwinTypeById(id);
 
-		if (!digitalTwinService.hasUserEditAccess(id, utils.getUserId())) {
-			return ERROR_403;
-		}
+		if (type.isPublic() || digitalTwinService.hasUserEditAccess(id, utils.getUserId())) {
 
-		digitalTwinTypeService.getDigitalTwinToUpdate(model, id, utils.getUserId());
-		return DIG_TWIN_TYPE_CREATE;
+			digitalTwinTypeService.getDigitalTwinToUpdate(model, id, utils.getUserId());
+			return DIG_TWIN_TYPE_CREATE;
+			
+		}
+			return ERROR_403;
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
@@ -133,6 +134,12 @@ public class DigitalTwinTemplateController {
 
 		if (!digitalTwinTypeService.isIdValid(digitalTwinType.getIdentification())) {
 			log.debug("The digital twin type name is not valid");
+			utils.addRedirectMessage(DIG_TWIN_TYPE_VAL_ERROR, redirect);
+			return REDIRECT_DIG_TWIN_TYPE_CREATE;
+		}
+		
+		if(digitalTwinType.getDescription().equals("") || digitalTwinType.getDescription().equals(null) || digitalTwinType.getDescription().length() < 5) {
+			log.debug("The digital twin type description is not valid");
 			utils.addRedirectMessage(DIG_TWIN_TYPE_VAL_ERROR, redirect);
 			return REDIRECT_DIG_TWIN_TYPE_CREATE;
 		}
@@ -192,7 +199,8 @@ public class DigitalTwinTemplateController {
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	@GetMapping(value = "/list")
 	public String list(Model model, HttpServletRequest request,
-			@RequestParam(required = false, name = "identification") String identification) {
+			@RequestParam(required = false, name = "identification") String identification, 
+			@RequestParam(required = false, name = "description") String description) {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
 
@@ -200,16 +208,19 @@ public class DigitalTwinTemplateController {
 		if (identification != null && identification.equals("")) {
 			identification = null;
 		}
-
-		List<DigitalTwinTemplate> digitaltwinstypes = new ArrayList<>();
-
-		if (identification == null) {
-			digitaltwinstypes = digitalTwinTypeService.getDigitalTwinTypesByUserId(utils.getUserId());
-		} else {
-			digitaltwinstypes = digitalTwinTypeService.getDigitalTwinTypesByUserIdAndIdentification(utils.getUserId(),
-					identification);
+		
+		if (description != null && description.equals("")) {
+			description = null;
 		}
 
+		List<DigitalTwinTemplate> digitaltwinstypes = new ArrayList<>();
+		
+		if (identification == null && description == null) {
+			digitaltwinstypes = digitalTwinTypeService.getDigitalTwinTypesByUserId(utils.getUserId());
+		} else {
+			digitaltwinstypes = digitalTwinTypeService.getDigitalTwinTypesByUserIdAndIdentificationAndDescr(userService.getUser(utils.getUserId()),
+					identification, description);
+		}
 		model.addAttribute("digitalTwinTypes", digitaltwinstypes);
 		return DIG_TWIN_TYPE_LIST;
 	}
@@ -219,18 +230,20 @@ public class DigitalTwinTemplateController {
 	public String show(Model model, @PathVariable("id") String id, RedirectAttributes redirect) {
 		DigitalTwinTemplate type = digitalTwinTypeService.getDigitalTwinTypeById(id);
 
-		if (!digitalTwinService.hasUserAccess(id, utils.getUserId())) {
-			return ERROR_403;
-		}
-
 		if (type != null) {
-			model.addAttribute("digitaltwintype", type);
-			model.addAttribute("dproperties", digitalTwinTypeService.getPropertiesByDigitalId(id));
-			model.addAttribute("actions", digitalTwinTypeService.getActionsByDigitalId(id));
-			model.addAttribute("events", digitalTwinTypeService.getEventsByDigitalId(id));
-			model.addAttribute("logic", digitalTwinTypeService.getLogicByDigitalId(id));
+			log.info(String.valueOf(type.isPublic()));
+			if (type.isPublic() || digitalTwinService.hasUserAccess(id, utils.getUserId())) {
 
-			return DIG_TWIN_TYPE_SHOW;
+				model.addAttribute("digitaltwintype", type);
+				model.addAttribute("dproperties", digitalTwinTypeService.getPropertiesByDigitalId(id));
+				model.addAttribute("actions", digitalTwinTypeService.getActionsByDigitalId(id));
+				model.addAttribute("events", digitalTwinTypeService.getEventsByDigitalId(id));
+				model.addAttribute("logic", digitalTwinTypeService.getLogicByDigitalId(id));
+	
+				return DIG_TWIN_TYPE_SHOW;
+			}else {
+				return ERROR_403;
+			}
 		} else {
 			utils.addRedirectMessage("digitaltwintype.notfound.error", redirect);
 			return REDIRECT_DIG_TWIN_TYPE_LIST;
@@ -242,28 +255,35 @@ public class DigitalTwinTemplateController {
 	public String updateDigitalTwinType(Model model, @PathVariable("id") String id,
 			@Valid DigitalTwinTemplate digitalTwinType, BindingResult bindingResult, RedirectAttributes redirect,
 			HttpServletRequest httpServletRequest) {
-
+		DigitalTwinTemplate type = digitalTwinTypeService.getDigitalTwinTypeById(id);
 		if (bindingResult.hasErrors()) {
 			log.debug("Some digital twin type properties missing");
 			utils.addRedirectMessage(DIG_TWIN_TYPE_VAL_ERROR, redirect);
 			return REDIRECT_DIG_TWIN_TYPE_UPDATE + id;
 		}
-
-		if (!digitalTwinService.hasUserAccess(id, utils.getUserId())) {
-			return ERROR_403;
+		if (type != null) {
+			if (type.isPublic() || digitalTwinService.hasUserAccess(id, utils.getUserId())) {
+	
+				try {
+	//				User user = userService.getUser(utils.getUserId());
+					digitalTwinType.setUser(type.getUser());
+					this.digitalTwinTypeService.updateDigitalTwinType(digitalTwinType, httpServletRequest);
+				} catch (DigitalTwinServiceException e) {
+					log.debug("Cannot update Digital Twin Type");
+					utils.addRedirectMessage("digitaltwintype.update.error", redirect);
+					return REDIRECT_DIG_TWIN_TYPE_CREATE;
+				}
+					
+				return REDIRECT_DIG_TWIN_TYPE_LIST;	
+				
+			}else {
+				return ERROR_403;
+			}
+		} else {
+			utils.addRedirectMessage("digitaltwintype.notfound.error", redirect);
+			return REDIRECT_DIG_TWIN_TYPE_LIST;
 		}
-
-		try {
-			User user = userService.getUser(utils.getUserId());
-			digitalTwinType.setUser(user);
-			this.digitalTwinTypeService.updateDigitalTwinType(digitalTwinType, httpServletRequest);
-		} catch (DigitalTwinServiceException e) {
-			log.debug("Cannot update Digital Twin Type");
-			utils.addRedirectMessage("digitaltwintype.update.error", redirect);
-			return REDIRECT_DIG_TWIN_TYPE_CREATE;
-		}
-		return REDIRECT_DIG_TWIN_TYPE_LIST;
-
+		
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")

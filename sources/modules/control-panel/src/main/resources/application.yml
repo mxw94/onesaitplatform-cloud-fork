@@ -95,8 +95,8 @@ onesaitplatform: #Config onesait Platform specific
       enabled: true
    authentication:
       oauth:
-        enabled: true
-        osp-keycloak: true
+        enabled: false
+        osp-keycloak: false
       configdb:
         acl:
           enabled: false
@@ -400,6 +400,11 @@ spring: ## General Config
           format_sql: true
           show_sql: false
           ddl-auto: none
+          cache:
+            shared.default: true
+            type.default: FULL
+            size.default: 1000
+            expiry.default: 600000
 
    boot.admin: #Spring Boot Admin Config
       client.url: http://localhost:18100/monitoring
@@ -482,6 +487,7 @@ logging:
       org.springframework.security.oauth2: INFO
       org.springframework.cache: INFO
       org.zalando.logbook: TRACE
+      com.vesoft.nebula: ERROR
 cloud-gateway:
   user: operations
   password: operations

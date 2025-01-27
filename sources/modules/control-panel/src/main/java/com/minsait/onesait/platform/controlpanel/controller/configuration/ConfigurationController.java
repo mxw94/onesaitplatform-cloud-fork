@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,13 +14,13 @@
  */
 package com.minsait.onesait.platform.controlpanel.controller.configuration;
 
+import java.util.ArrayList;
 import java.util.List;
-
-import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -33,19 +33,25 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.Configuration;
-
+import com.minsait.onesait.platform.config.model.Form;
+import com.minsait.onesait.platform.config.model.Configuration.Type;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.exceptions.ConfigServiceException;
-import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
+import com.minsait.onesait.platform.config.services.project.ProjectService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -65,8 +71,10 @@ public class ConfigurationController {
 	private IntegrationResourcesService resourcesService;
 	@Autowired
 	private OPResourceService resourceService;
-	@Autowired 
+	@Autowired
 	private HttpSession httpSession;
+	@Autowired
+	private ProjectService projectService;
 
 	@Value("${dynamic-load-balancer.enable}")
 	private Boolean nginxServiceEnabled;
@@ -77,13 +85,14 @@ public class ConfigurationController {
 	private static final String APP_ID = "appId";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
 	private static final String APP_USER_ACCESS = "app_user_access";
+	private static final String USER_APP_DEVELOPER = "user_app_developer";
 	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
-	
+
 	@GetMapping("/list")
 	public String list(Model model) {
-		
-		//CLEANING APP_ID FROM SESSION
+
+		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
 		httpSession.removeAttribute(APP_WIZARD_ID);
 
@@ -103,16 +112,16 @@ public class ConfigurationController {
 		configuration.setUser(userService.getUser(utils.getUserId()));
 
 		model.addAttribute(CONFIGURATION_STR, configuration);
-		
+
 		final Object projectId = httpSession.getAttribute(APP_ID);
-		if (projectId!=null) {
+		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
 		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
-		if (projectWizardId!=null) {
+		if (projectWizardId != null) {
 			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
-		
+		model.addAttribute("appNames", projectService.getProjectNames());
 		return CONF_CREATE;
 
 	}
@@ -125,22 +134,26 @@ public class ConfigurationController {
 			log.debug("Missing fields");
 			return "redirect:/configurations/create";
 		}
+		if (configuration.getType().equals(Type.MAIL) && configurationService.getByType(Type.MAIL).size() > 0) {
+			utils.addRedirectMessage("configuration.validation.mail.error", redirectAttributes);
+			log.error("A Mail Configuration already exists. Only one mail configuration are allowed.");
+			return "redirect:/configurations/create";
+		}
 		try {
 			configurationService.createConfiguration(configuration);
-		}catch (ConfigServiceException e){
+		} catch (final ConfigServiceException e) {
 			utils.addRedirectMessage(e.getMessage(), redirectAttributes);
 			return "redirect:/configurations/create";
 		}
-		
-		
+
 		final Object projectId = httpSession.getAttribute(APP_ID);
-		if (projectId!=null) {
+		if (projectId != null) {
 			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.CONFIGURATION.toString());
 			httpSession.setAttribute("resourceIdentificationAdded", configuration.getIdentification());
 			httpSession.removeAttribute(APP_ID);
 			return REDIRECT_PROJECT_SHOW + projectId.toString();
 		}
-		
+
 		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
 		if (projectWizardId != null) {
 			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.CONFIGURATION.toString());
@@ -149,7 +162,7 @@ public class ConfigurationController {
 			httpSession.removeAttribute(APP_WIZARD_ID);
 			return REDIRECT_PROJECT_WIZARD;
 		}
-		
+
 		return REDIRECT_CONF_LIST;
 
 	}
@@ -164,13 +177,18 @@ public class ConfigurationController {
 			configuration = new Configuration();
 			configuration.setUser(userService.getUser(utils.getUserId()));
 		}
-		
-		ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),configuration.getId());
-		
+
+		final ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),
+				configuration.getId());
+
 		if (utils.isAdministrator() || configuration.getUser().getUserId().equals(utils.getUserId())
-				|| (resourceAccess!= null && resourceAccess.equals(ResourceAccessType.MANAGE))) {
+				|| resourceService.hasAccess(utils.getUserId(), configuration.getId(), ResourceAccessType.VIEW)
+				|| (resourceAccess != null && resourceAccess.equals(ResourceAccessType.MANAGE))) {
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
+			model.addAttribute(USER_APP_DEVELOPER,
+					resourceService.hasAccess(utils.getUserId(), id, ResourceAccessType.VIEW));
 			model.addAttribute(CONFIGURATION_STR, configuration);
+			model.addAttribute("appNames", projectService.getProjectNames());
 			return CONF_CREATE;
 		} else {
 			return "error/403";
@@ -180,21 +198,21 @@ public class ConfigurationController {
 
 	@PutMapping("/update/{id}")
 	public String update(@PathVariable String id, Model model, @ModelAttribute Configuration configuration,
-        RedirectAttributes redirectAttributes) {
+			RedirectAttributes redirectAttributes) {
 
 		if (configuration != null) {
 
 			try {
 				if (utils.isAdministrator() || configuration.getUser().getUserId().equals(utils.getUserId())
 						|| resourceService.hasAccess(utils.getUserId(), configuration.getId(),
-								ResourceAccessType.MANAGE)) {
+								ResourceAccessType.VIEW)) {
 					configurationService.updateConfiguration(configuration);
 				} else {
 					return "error/403";
 				}
 			} catch (final Exception e) {
 				log.debug(e.getMessage());
-	            utils.addRedirectException(e, redirectAttributes);
+				utils.addRedirectException(e, redirectAttributes);
 				return "redirect:/configurations/update/" + id;
 			}
 		} else {
@@ -219,13 +237,15 @@ public class ConfigurationController {
 		if (id != null) {
 			configuration = configurationService.getConfiguration(id);
 		}
-		if (configuration == null)
+		if (configuration == null) {
 			return "error/404";
+		}
 
-		ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),configuration.getId());
-		
+		final ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),
+				configuration.getId());
+
 		if (utils.isAdministrator() || configuration.getUser().getUserId().equals(utils.getUserId())
-				|| (resourceAccess!= null)) {
+				|| (resourceAccess != null)) {
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
 			model.addAttribute(CONFIGURATION_STR, configuration);
 			return "configurations/show";
@@ -235,28 +255,33 @@ public class ConfigurationController {
 	}
 
 	@DeleteMapping("/{id}")
-	public String delete(Model model, @PathVariable("id") String id, RedirectAttributes ra) {
-		
+	public  ResponseEntity<String> delete(Model model, @PathVariable("id") String id, RedirectAttributes ra) throws JsonProcessingException {
+
 		Configuration configuration = null;
 		if (id != null) {
 			configuration = configurationService.getConfiguration(id);
 		}
-		ProjectResourceAccessList getResource = null;
-		getResource = projectResourceAccessRepository.getResource_id(id);
-		
-		if (getResource != null) {
-			utils.addRedirectMessage("This setting is shared within an app, please revoke app access before deleting", ra);
-			return REDIRECT_CONF_LIST;
+		if (resourceService.isResourceSharedInAnyProject(configuration)) {
+			final List<String> projects = new ArrayList<>();
+			resourceService.getProjectsByResource(configuration).forEach(pra -> {
+				if (!projects.contains(pra.getProject().getIdentification())) {
+					projects.add(pra.getProject().getIdentification());
+				}
+			});
+			return new ResponseEntity<>(
+					" This Ontology is shared within the Projects: " + new ObjectMapper().writeValueAsString(projects)
+							+ " , revoke access from projects prior to deleting", HttpStatus.FORBIDDEN);
 		}
-	
-		if (configuration == null)
-			return "error/404";
+
+		if (configuration == null) {
+			return new ResponseEntity<>("error/404", HttpStatus.NOT_FOUND);
+		}
 		if (utils.isAdministrator() || configuration.getUser().getUserId().equals(utils.getUserId())
 				|| resourceService.hasAccess(utils.getUserId(), configuration.getId(), ResourceAccessType.MANAGE)) {
 			configurationService.deleteConfiguration(id);
-			return REDIRECT_CONF_LIST;
+			   return ResponseEntity.ok(REDIRECT_CONF_LIST);
 		} else {
-			return "error/403";
+			return new ResponseEntity<>("error/404", HttpStatus.NOT_FOUND);
 		}
 	}
 

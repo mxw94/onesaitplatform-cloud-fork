@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -165,7 +165,7 @@ public class FieldRandomizerServiceImpl implements FieldRandomizerService {
 				} catch (final ParseException e) {
 					date = new Date();
 				}
-				DateFormat df = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+				DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
 				final JsonNode dateJson = mapper.createObjectNode();
 				if (!map.at(path).path(finalField).path(DATE_STR).isMissingNode()) {
 					((ObjectNode) dateJson).put(DATE_STR, df.format(date));
@@ -192,7 +192,7 @@ public class FieldRandomizerServiceImpl implements FieldRandomizerService {
 				} catch (final ParseException e) {
 					dateRandom = new Date();
 				}
-				df = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+				df = new SimpleDateFormat("yyyy-MM-dd");
 				final JsonNode dateRandomJson = mapper.createObjectNode();
 				if (!map.at(path).path(finalField).path(DATE_STR).isMissingNode()) {
 					((ObjectNode) dateRandomJson).put(DATE_STR, df.format(dateRandom));

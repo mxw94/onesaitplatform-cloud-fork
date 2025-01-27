@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -103,7 +103,7 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 	List<OPResourceDTO> findAllDto(@Param("identification") String identification,
 			@Param("description") String description);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic, o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource) "
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic, o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource, o.showForm,o.editForm,o.listForm) "
 			+ " FROM Ontology AS o ORDER BY o.identification ASC")
 	List<OntologyForList> findOntologyForListOrderByIdentificationAsc();
 
@@ -130,7 +130,7 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 	List<Ontology> findByIdentificationContainingAndDescriptionContainingAndActiveTrue(String identification,
 			String description);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource) "
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource, o.showForm,o.editForm,o.listForm) "
 			+ "FROM Ontology AS o " + "WHERE "
 			+ "o.identification like %:identification% AND o.description like %:description% AND o.active=true ORDER BY o.identification ASC")
 	List<OntologyForList> findOntologyForListByIdentificationContainingAndDescriptionContaining(
@@ -171,7 +171,7 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 	@Query("SELECT o FROM Ontology AS o WHERE (o.user=:user OR o.isPublic=TRUE OR o.id IN (SELECT uo.ontology.id FROM OntologyUserAccess AS uo WHERE uo.user=:user)) AND o.active=true ORDER BY o.identification ASC")
 	List<Ontology> findByUserAndOntologyUserAccessAndAllPermissions(@Param("user") User user);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource) FROM Ontology AS o WHERE (o.user=:user OR o.isPublic=TRUE OR o.id IN (SELECT uo.ontology.id FROM OntologyUserAccess AS uo WHERE uo.user=:user)) AND o.active=true ORDER BY o.identification ASC")
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource, o.showForm,o.editForm,o.listForm) FROM Ontology AS o WHERE (o.user=:user OR o.isPublic=TRUE OR o.id IN (SELECT uo.ontology.id FROM OntologyUserAccess AS uo WHERE uo.user=:user)) AND o.active=true ORDER BY o.identification ASC")
 	List<OntologyForList> findOntologyForListByUserAndOntologyUserAccessAndAllPermissions(@Param("user") User user);
 
 	@Query("SELECT o FROM Ontology AS o WHERE (o.user=:user OR o.isPublic=TRUE OR o.id IN (SELECT uo.ontology.id FROM OntologyUserAccess AS uo WHERE uo.user=:user)) ORDER BY o.identification ASC")
@@ -190,7 +190,7 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 	List<Ontology> findByUserAndPermissionsANDIdentificationAndDescription(@Param("user") User user,
 			@Param("identification") String identification, @Param("description") String description);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource) "
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource, o.showForm,o.editForm,o.listForm) "
 			+ "FROM Ontology AS o " + "WHERE (o.isPublic=TRUE OR " + "o.user=:user OR "
 			+ "o.id IN (SELECT uo.ontology.id " + "FROM OntologyUserAccess AS uo " + "WHERE uo.user=:user)) AND "
 			+ "(o.identification like %:identification% AND o.description like %:description% AND "
@@ -201,7 +201,7 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 			@Param("description") String description, @Param("filterAudit") String filterAudit,
 			@Param("filterLog") String filterLog);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource) "
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource, o.showForm,o.editForm,o.listForm) "
 			+ "FROM Ontology AS o " + "WHERE (o.user=:user OR " + "o.id IN (SELECT uo.ontology.id "
 			+ "FROM OntologyUserAccess AS uo " + "WHERE uo.user=:user)) AND "
 			+ "(o.identification like %:identification% AND o.description like %:description%) ORDER BY o.identification ASC")
@@ -209,7 +209,7 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 			@Param("user") User user, @Param("identification") String identification,
 			@Param("description") String description);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource) "
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource, o.showForm,o.editForm,o.listForm) "
 			+ "FROM Ontology AS o "
 			+ "WHERE o.user=:user AND o.identification like %:identification% AND o.description like %:description% AND "
 			+ "(''=':filterAudit' OR o.identification NOT like :filterAudit) AND "
@@ -223,7 +223,7 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 	List<Ontology> findByIdentificationLikeAndDescriptionLike(@Param("identification") String identification,
 			@Param("description") String description);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource) "
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource, o.showForm,o.editForm,o.listForm) "
 			+ "FROM Ontology AS o "
 			+ "WHERE (o.identification like %:identification% AND o.description like %:description% AND "
 			+ "(''=:filterAudit OR o.identification NOT like :filterAudit) AND "
@@ -238,7 +238,7 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 	List<Ontology> findByUserAndPermissionsANDIdentificationContainingAndDescriptionContaining(@Param("user") User user,
 			@Param("identification") String identification, @Param("description") String description);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource) "
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource, o.showForm,o.editForm,o.listForm) "
 			+ "FROM Ontology AS o " + "WHERE (o.isPublic=TRUE OR " + "o.user=:user OR "
 			+ "o.id IN (SELECT uo.ontology.id " + "FROM OntologyUserAccess AS uo " + "WHERE uo.user=:user)) AND "
 			+ "(o.identification like %:identification% AND o.description like %:description%) AND o.active=true ORDER BY o.identification ASC")
@@ -282,6 +282,8 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 		return ontology.getJsonSchema();
 
 	}
+	
+	List<Ontology> findByDataModelId(String dataModelId);
 
 	@Query("SELECT o FROM Ontology AS o WHERE o.dataModel=:datamodel")
 	List<Ontology> findIdenficationByDataModel(@Param("datamodel") DataModel datamodel);

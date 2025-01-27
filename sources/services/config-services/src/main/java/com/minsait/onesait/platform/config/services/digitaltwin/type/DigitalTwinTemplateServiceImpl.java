@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@ import org.springframework.ui.Model;
 import org.springframework.util.CollectionUtils;
 
 import com.minsait.onesait.platform.config.model.ActionsDigitalTwinTemplate;
+import com.minsait.onesait.platform.config.model.DigitalTwin;
 import com.minsait.onesait.platform.config.model.DigitalTwinTemplate;
 import com.minsait.onesait.platform.config.model.EventsDigitalTwinTemplate;
 import com.minsait.onesait.platform.config.model.Ontology;
@@ -42,6 +43,7 @@ import com.minsait.onesait.platform.config.repository.DigitalTwinTemplateReposit
 import com.minsait.onesait.platform.config.repository.EventsDigitalTwinTemplateRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
 import com.minsait.onesait.platform.config.repository.PropertyDigitalTwinTemplateRepository;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinService;
 import com.minsait.onesait.platform.config.services.exceptions.DigitalTwinServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.ontology.OntologyConfiguration;
@@ -79,6 +81,9 @@ public class DigitalTwinTemplateServiceImpl implements DigitalTwinTemplateServic
 
 	@Autowired
 	private OntologyRepository ontologyRepo;
+	
+	@Autowired
+	private DigitalTwinService digitalTwinService;
 
 	@Autowired
 	@Lazy
@@ -340,6 +345,14 @@ public class DigitalTwinTemplateServiceImpl implements DigitalTwinTemplateServic
 
 	@Override
 	public void deleteDigitalTwinType(DigitalTwinTemplate digitalTwinType) {
+		
+		Set<DigitalTwin> digitalTwins = digitalTwinType.getDigitalTwins();
+		List<DigitalTwin> digitalTwinsList = new ArrayList<>(digitalTwins);
+		
+		for (DigitalTwin twin : digitalTwinsList) {
+			digitalTwinService.deleteDigitalTwin(twin);
+		}
+		
 		if (resourceService.isResourceSharedInAnyProject(digitalTwinType))
 			throw new OPResourceServiceException(
 					"This DigitalTwin Template is shared within a Project, revoke access from project prior to deleting");
@@ -556,6 +569,24 @@ public class DigitalTwinTemplateServiceImpl implements DigitalTwinTemplateServic
 			return digitalTwinTemplateRepo.findByIdContaining(identification);
 		} else {
 			return digitalTwinTemplateRepo.findByUserAndIdLike(sessionUser, identification);
+		}
+	}
+
+	@Override
+	public List<DigitalTwinTemplate> getDigitalTwinTypesByUserIdAndIdentificationAndDescr(User sessionUserId,
+			String identification, String description) {
+		String ident = "";
+		String descr = "";
+		if (identification != null) {
+			ident = identification;
+		}
+		if (description != null) {
+			descr = description;
+		}
+		if (userService.isUserAdministrator(sessionUserId)) {
+			return digitalTwinTemplateRepo.findByIdentificationLikeAndDescriptionLike(ident, descr);
+		} else {
+			return digitalTwinTemplateRepo.findByUserAndIdentificationAndDescriptionLike(sessionUserId, ident, descr);
 		}
 	}
 	

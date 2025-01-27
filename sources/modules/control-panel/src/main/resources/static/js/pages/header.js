@@ -255,6 +255,205 @@ var HeaderController = function() {
 		});		
 	}
 
+
+	// DATAMODEL-CONFIRM-DIALOG
+	var showDataModelUpdateDialog = function(version, form, submit){
+
+        // i18 labels
+        var Update = headerReg.btnEditar;
+        var Close = headerReg.btnCancelar;
+        var Version = headerReg.btnVersion
+        var Content = headerReg.dataModelConfirmUpdate;
+        var Title = headerReg.dataModelUpdate;
+		
+		
+		var versionNum = Number(version.value);
+        // datamodel-confirm DIALOG SYSTEM.
+        $.confirm({
+            title: Title,
+            theme: 'light',
+            columnClass: 'medium',
+            content: Content,
+            draggable: true,
+            dragWindowGap: 100,
+            backgroundDismiss: true,
+            buttons: {
+                update: {
+                    text: Update,
+                    btnClass: 'btn btn-primary',
+                    action: function() {
+						if ($('#datamodelLabel').val() === ''){
+				    		$('#datamodelLabel').prev().addClass('tagsinput-has-error');
+				    		$('#datamodelLabel').nextAll('span:first').removeClass('hide');
+				    		submit = false;
+						} 
+				    	if ($('#jsonSchemaDatamodel').next()[0].CodeMirror.getValue() === ''){
+				    		$('#jsonSchemaDatamodel').next().addClass('editor-has-error');
+				    		$('#jsonSchemaDatamodel').nextAll('span:first').removeClass('hide');
+				    		submit = false;
+						}
+						if (submit){
+							
+							toastr.success(messagesForms.validation.genFormSuccess,'');
+							form.submit();
+						}else {
+							toastr.error(messagesForms.validation.genFormError,'');
+						}
+					}
+                },
+                version: {
+                    text: Version,
+                    btnClass: 'btn btn-primary',
+                    action: function() {
+						
+						if ($('#datamodelLabel').val() === ''){
+				    		$('#datamodelLabel').prev().addClass('tagsinput-has-error');
+				    		$('#datamodelLabel').nextAll('span:first').removeClass('hide');
+				    		submit = false;
+						} 
+				    	if ($('#jsonSchemaDatamodel').next()[0].CodeMirror.getValue() === ''){
+				    		$('#jsonSchemaDatamodel').next().addClass('editor-has-error');
+				    		$('#jsonSchemaDatamodel').nextAll('span:first').removeClass('hide');
+				    		submit = false;
+						}
+						if (submit){
+							versionNum++;
+							form.elements.namedItem("version").value = versionNum;
+							toastr.success(messagesForms.validation.genFormSuccess,'');
+							form.submit();
+						}else {
+							toastr.error(messagesForms.validation.genFormError,'');
+						}
+              	 	}
+               	},
+               	close: {
+					text: Close,
+					btnClass: 'btn btn-outline blue dialog',
+					action: function (){} //GENERIC CLOSE.		
+				},
+               	
+             }
+        });
+    }
+    
+    var showConfirmDeleteEntity = function(ontologiesToSend, userId){
+
+        // i18 labels
+        var Delete = headerReg.btnEliminar;
+        var Close = headerReg.btnCancelar;
+        var Content = headerReg.ontologyConfirm;
+        var Title = headerReg.ontologyDelete;
+        
+        $.get("/controlpanel/ontologies/isHistoricalOntology/" + ontologiesToSend).done(
+			function(isHistorical) {
+				$.get("/controlpanel/ontologies/getResourcesAssociated/" + ontologiesToSend).done(
+					function(data){
+						console.log('getResourcesAssociated() -> ok');
+						$.get("/controlpanel/ontologies/isHistoricalOntology")
+						if (isHistorical) {
+							Content = '<label class="mt-checkbox control-label" data-trigger="hover" data-placement="top" data-container="body">' +
+								'<div class="inline font-xs"> ' + headerReg.historicalOntologyDeleteData + '</div>' +
+								'<input id="deleteData" name="deleteData" type="checkbox" class="form-control"/>' +
+								'<span></span></label>';
+							Content += '<br>' + headerReg.historicalOntologyConfirm;
+						}
+						if(data.apis.length > 0) {
+							Content += "<br><b> APIs: </b>";
+							for(var i=0; i<data.apis.length; i++){
+								Content += "<br>" + data.apis[i];
+							}
+						}
+						if(data.datasources.length > 0) {
+							Content += "<br><b> Datasources: </b>";
+							for(var i=0; i<data.datasources.length; i++){
+								Content += "<br>" + data.datasources[i];
+							}
+						}
+						if(data.layers.length > 0) {
+							Content += "<br><b> Layers: </b>";
+							for(var i=0; i<data.layers.length; i++){
+								Content += "\n" + data.layers[i];
+							}
+						}
+						if(data.subscriptions.length > 0) {
+							Content += "<br><b> Subscriptions: </b>";
+							for(var i=0; i<data.subscriptions.length; i++){
+								Content += "<br>" + data.subscriptions[i];
+							}
+						}
+						if(data.clients.length > 0) {
+							Content += "<br><b> Digital Clients: </b>";
+							for(var i=0; i<data.clients.length; i++){
+								Content += "<br>" + data.clients[i];
+							}
+						}
+						if(data.resources.length > 0) {
+							Content += "<br><b> Open Data Resources: </b>";
+							for(var i=0; i<data.resources.length; i++){
+								Content += "<br>" + data.resources[i];
+							}
+						}
+						if(data.forms.length > 0) {
+						Content += "<br><b> Forms: </b>";
+						for(var i=0; i<data.forms.length; i++){
+							Content += "<br>" + data.forms[i];
+						}
+					}
+        				
+        $.confirm({
+            title: Title,
+            theme: 'light',
+            columnClass: 'medium',
+            content: Content,
+            draggable: true,
+            dragWindowGap: 100,
+            backgroundDismiss: true,
+            buttons: {
+                delete: {
+                    text: Delete,
+                    btnClass: 'btn btn-primary',
+                    action: function() {
+						var csrf_value = $("meta[name='_csrf']").attr("content");
+						var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+						
+				     	$.ajax({                        
+				          type: "POST", 
+				          headers: {
+								[csrf_header]: csrf_value
+						    },
+				          url: "/controlpanel/users/deleteSimpleData/",                    
+				          data:  JSON.stringify({"ontologies":ontologiesToSend, "userId" : userId}),
+				          dataType: "json",
+				          contentType: "application/json",
+				          success: function(data){
+				       	   	if(data.url!=null){
+									  
+						        navigateUrl("/controlpanel"+data.url);
+						    }else{
+								$.alert({title: 'ERROR!', theme: 'light' , content: messagesForms.operations.genOpError + ": " + data.error});
+				        	 	console.log("error: "+ data+ "\nstatus:");
+							}
+				           },
+				           error: function(data, status){
+							 $.alert({title: 'ERROR!', theme: 'light' , content: messagesForms.operations.genOpError});
+				        	 console.log("error: "+ data+ "\nstatus:" + status);
+				          }
+				        });
+					}	
+               	},
+               	close: {
+					text: Close,
+					btnClass: 'btn btn-outline blue dialog',
+					action: function (){} //GENERIC CLOSE.	
+						
+						}
+	     			}
+				});
+			});
+		s});
+	}
+    
+
 	// CONFIG-CONFIRM-DIALOG
 	var showScheduledSearchConfirmDialog = function(formId){
 
@@ -329,7 +528,7 @@ var HeaderController = function() {
 	}
 
 	// ONTOLOGY-CONFIRM-DIALOG
-	var showConfirmDialogOntologia = function(formId, ontologyId){		
+	var showConfirmDialogOntologia = function(formId, ontologyId, ontologyType){		
 		logControl ? console.log('showConfirmDialogOntologia()...') : '';
 
 		// i18 labels
@@ -344,7 +543,13 @@ var HeaderController = function() {
 					function(data){
 						console.log('getResourcesAssociated() -> ok');
 						$.get("/controlpanel/ontologies/isHistoricalOntology")
-						
+						if (ontologyType != null && ontologyType==="OPEN_SEARCH"){
+							Content = '<label class="mt-checkbox control-label" data-trigger="hover" data-placement="top" data-container="body">' +
+								'<div class="inline font-xs"> ' + headerReg.historicalOntologyDeleteData + '</div>' +
+								'<input id="deleteData" name="deleteData" type="checkbox" class="form-control"/>' +
+								'<span></span></label>';
+							Content += '<br>' + headerReg.historicalOntologyConfirm;
+						}
 						if (isHistorical) {
 							Content = '<label class="mt-checkbox control-label" data-trigger="hover" data-placement="top" data-container="body">' +
 								'<div class="inline font-xs"> ' + headerReg.historicalOntologyDeleteData + '</div>' +
@@ -388,6 +593,12 @@ var HeaderController = function() {
 								Content += "<br>" + data.resources[i];
 							}
 						}
+						if(data.forms.length > 0) {
+						Content += "<br><b> Forms: </b>";
+						for(var i=0; i<data.forms.length; i++){
+							Content += "<br>" + data.forms[i];
+						}
+					}
 						$.confirm({
 							title: Title,
 							theme: 'light',			
@@ -407,7 +618,7 @@ var HeaderController = function() {
 									btnClass: 'btn btn-primary',
 									action: function(){ 
 										if ( document.forms[formId] ) { 
-											if (isHistorical) {
+											if (isHistorical || ontologyType==="OPEN_SEARCH") {
 												var action = $('#'+formId).attr('action');
 												var checkDeleteData = $('#deleteData').is(':checked');
 												$('#'+formId).attr('action', action + '/data/' + checkDeleteData);
@@ -2044,9 +2255,9 @@ var HeaderController = function() {
 		},
 
 		// ONTOLOGY-CONFIRM-DIALOG
-		showConfirmDialogOntologia : function(formId, ontologyId){		
+		showConfirmDialogOntologia : function(formId, ontologyId, ontologyType){		
 			logControl ? console.log('showConfirmDialogOntologia()...') : '';
-			showConfirmDialogOntologia(formId, ontologyId);
+			showConfirmDialogOntologia(formId, ontologyId, ontologyType);
 		},
 		// LAYER-CONFIRM-DIALOG
 		showConfirmDialogLayer : function(formId){		
@@ -2138,12 +2349,24 @@ var HeaderController = function() {
 			logControl ? console.log('showDataModelConfirmDialog()...') : '';
 			showDataModelConfirmDialog(formId);
 		},
+		// DATAMODEL-UPDATE-DIALOG
+		showDataModelUpdateDialog : function(version, form, submit){		
+			logControl ? console.log('showDataModelUpdateDialog()...') : '';
+			showDataModelUpdateDialog(version, form, submit);
+		},
 		// SCHEDULEDSEARCH-CONFIRM-DIALOG
 		showScheduledSearchConfirmDialog : function(formId){		
 			logControl ? console.log('showScheduledSearchConfirmDialog()...') : '';
 			showScheduledSearchConfirmDialog(formId);
 		},
-
+		
+		// SCHEDULEDSEARCH-CONFIRM-DIALOG
+		showConfirmDeleteEntity : function(ontologiesToSend, userId){		
+			logControl ? console.log('showConfirmDeleteEntity()...') : '';
+			showConfirmDeleteEntity(ontologiesToSend, userId);
+		},
+		
+	
 		// USER-CONFIRM-DIALOG
 		showConfirmDialogUsuario : function(formId){		
 			logControl ? console.log('showConfirmDialogUsuario()...') : '';

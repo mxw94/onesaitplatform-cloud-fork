@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,9 +14,17 @@
  */
 package com.minsait.onesait.platform.bpm.security;
 
-import java.io.IOException;
-import java.util.List;
+import static com.minsait.onesait.platform.bpm.security.CustomAuthenticationEntryPoint.BLOCK_PRIOR_LOGIN;
+import static com.minsait.onesait.platform.bpm.security.CustomAuthenticationEntryPoint.BLOCK_PRIOR_LOGIN_PARAMS;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.apache.hc.core5.http.message.BasicNameValuePair;
+import org.apache.hc.core5.net.URLEncodedUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -32,6 +40,7 @@ import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -71,8 +80,42 @@ public class SuccessHandler implements AuthenticationSuccessHandler {
 		}
 		userService.createTenants(authentication);
 		MultitenancyContextHolder.clear();
-		response.sendRedirect(contextPath);
+		final String redirectUrl = (String) request.getSession().getAttribute(BLOCK_PRIOR_LOGIN);
 
+		if (redirectUrl != null) {
+			// we do not forget to clean this attribute from session
+			request.getSession().removeAttribute(BLOCK_PRIOR_LOGIN);
+			// then we redirect
+			response.sendRedirect(request.getContextPath() + redirectUrl.replace(contextPath, "")
+					.concat(getEncodedParametersFromPreviousRequest(request.getSession())));
+
+		} else {
+			response.sendRedirect(contextPath);
+		}
+
+	}
+
+	@SuppressWarnings("unchecked")
+	private String getEncodedParametersFromPreviousRequest(HttpSession session) {
+		try {
+			log.debug("Retrieving parameters from request to session");
+			final Map<String, String[]> params = (Map<String, String[]>) session.getAttribute(BLOCK_PRIOR_LOGIN_PARAMS);
+			if (params.isEmpty()) {
+				log.debug("No params retrieved from request to session");
+				return "";
+			}
+
+			final String serializedParams = "?" + URLEncodedUtils.format(params.entrySet().stream()
+					.map(e -> new BasicNameValuePair(e.getKey(), e.getValue()[0])).collect(Collectors.toList()),
+					StandardCharsets.UTF_8);
+			if (log.isDebugEnabled()) {
+				log.debug("Retrieved parameters from request to session: {}", serializedParams);
+			}
+			return serializedParams;
+		} catch (final Exception e) {
+			log.debug("Could not retrieve params from session");
+			return "";
+		}
 	}
 
 }

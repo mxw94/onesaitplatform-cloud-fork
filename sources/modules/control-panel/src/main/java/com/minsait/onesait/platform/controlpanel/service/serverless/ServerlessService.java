@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,7 @@ import java.util.Collection;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.minsait.onesait.platform.commons.serverless.ServerlessDeployResult;
 import com.minsait.onesait.platform.controlpanel.controller.serverless.ApplicationCreate;
 import com.minsait.onesait.platform.controlpanel.controller.serverless.ApplicationInfo;
 import com.minsait.onesait.platform.controlpanel.controller.serverless.ApplicationUpdate;
@@ -37,7 +38,7 @@ public interface ServerlessService {
 
 	public void deleteApplication(String name);
 
-	public void deployFunction(String appName, String fnName);
+	public String deployFunction(String appName, String fnName);
 
 	public void deleteFunction(String appName, String fnName);
 
@@ -52,5 +53,7 @@ public interface ServerlessService {
 	public ObjectNode getEnvironment(String appName, String fnName);
 
 	public void updateFunctionEnvironment(String appName, String fnName, JsonNode config);
+
+	public ServerlessDeployResult getDeploymentResult(String deploymentId);
 
 }

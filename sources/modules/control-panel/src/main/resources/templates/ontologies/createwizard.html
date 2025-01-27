@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -44,6 +44,8 @@
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/codemirror/theme/material.css}"/>
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/codemirror/theme/neo.css}"/>
         <link rel="stylesheet" th:href="@{/static/vendor/jstree/dist/themes/default/style.min.css}" />
+        <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}"/>
+        <link rel="stylesheet" data-name="vs/editor/editor.main" th:href="@{/static/vendor/vs/editor/editor.main.css}"/>
 	</head>
 
 	<!-- page-sidebar-closed to START WITH MENU COLLAPSED. -->
@@ -83,13 +85,21 @@
 							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"  th:text="#{ontology.breadcrumb.list}">My Ontologies</span>
 							</a><i class="fa fa-angle-right"></i>
 						</li>
-						<li th:if="${ontology?.id} == null"><a th:href="@{/ontologies/create}">
-							<span th:text="#{ontology.breadcrumb.create}">Show Ontology</span></a><i class="fa fa-angle-right"></i>
+						
+						<li th:if="${ontology?.id} == null AND ${assetwizard} == false"><a th:href="@{/ontologies/create}">
+							<span th:text="#{ontology.breadcrumb.create}">New Entity</span></a><i class="fa fa-angle-right"></i>
 							<span th:text="#{ontology.stepbystep}">Step By Step</span>
 						</li>
-						<li th:if="${ontology?.id} != null">
-							<span  th:text="#{ontology.breadcrumb.update}">Update Ontology</span>
+						<li th:if="${ontology?.id} != null  ">
+							<span  th:text="#{ontology.breadcrumb.update}">Update Entity</span>
 						</li>
+						
+						<li th:if="${ontology?.id} == null AND ${assetwizard} == true"><a th:href="@{/ontologies/create}">
+							<span th:text="#{ontology.breadcrumb.create}">New Entity</span></a><i class="fa fa-angle-right"></i>
+							<span th:text="#{ontology.assetstepbystep}">Asset Step By Step</span>
+						</li>
+						 
+						
 					</ul>
 				</div>
 				<!-- END PAGE BAR -->
@@ -122,7 +132,7 @@
 
 					<div id="header">
 						<div class="row pageWizardHeader" th:if="${ontology?.id} == null">
-							<div class="wizardContainer col-md-6 col-sm-6 col-xs-12">
+							<div class="wizardContainer col-md-9 col-sm-9 col-xs-12">
 								<div id="tab-datos" class="wizard-option active">
 									<div class="mt-checkbox-list">
 										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
@@ -143,7 +153,7 @@
 										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
 										<div class="inline font-xs">
 											<a href="#tab_data_schema" data-toggle="tab" aria-expanded="true" class="disabled">
-												<span class="caption-subject " th:text="#{ontology.section.templates.schemas}"> TEMPLATES / SCHEMA</span><span class="required"> *</span>
+												<span th:if="${assetwizard} == true" class="caption-subject " th:text="#{ontology.section.templates.schemas}"> TEMPLATES / SCHEMA</span><span th:if="${assetwizard} == false" class="caption-subject " th:text="#{ontology.section.templates.schemas.noasset}"> TEMPLATES / SCHEMA</span><span class="required"> *</span>
 											</a>
 										</div>
 											<input id="stepTwoCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
@@ -152,6 +162,19 @@
 									</div>
 								</div>
 								
+								<div id="tab-entity-forms" class="wizard-option">
+									<div class="mt-checkbox-list">
+										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
+										<div class="inline font-xs">
+											<a href="#tab_entity_forms" data-toggle="tab" aria-expanded="true" class="disabled">
+												<span class="caption-subject " th:text="#{ontology.section.entityforms}"> Entity Forms(Visualizations)</span>
+											</a>
+										</div>
+											<input id="stepThreeCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
+											<span></span>
+										</label>
+									</div>
+								</div>
 								<div id="tab-advanced-options" class="wizard-option">
 									<div class="mt-checkbox-list">
 										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
@@ -160,13 +183,14 @@
 												<span th:text="#{ontology.advancedsettings}" >Advanced Settings </span>
 											</a>
 										</div>
-											<input id="stepThreeCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
+											<input id="stepFourCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
 											<span></span>
 										</label>
 									</div>
 								</div>
+								
 							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-3 col-sm-3 col-xs-12">
 								<div class="pull-right">
 									<!-- CANCEL -->
 									<button th:if="(${appId} == null) and (${appWizardId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:OntologyCreateController.cancel(\'' + ${ontology.id} + '\',\'' + @{/ontologies/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
@@ -233,7 +257,7 @@
 							</div>
 							<div th:if="${ontology.rtdbDatasource.name() != 'NEBULA_GRAPH'}" id="tab-data-schema" class="option">
 								<a href="#tab_data_schema" data-toggle="tab" aria-expanded="true">
-									<span class="caption-subject " th:text="#{ontology.section.templates.schemas}"> TEMPLATES / SCHEMA</span>
+									<span th:if="${assetwizard} == true" class="caption-subject " th:text="#{ontology.section.templates.schemas}"> TEMPLATES / SCHEMA</span> <span th:if="${assetwizard} == false" class="caption-subject " th:text="#{ontology.section.templates.schemas.noasset}"> TEMPLATES / SCHEMA</span>
 								</a>
 							</div>
 							<div th:if="${ontology.rtdbDatasource.name() == 'NEBULA_GRAPH'}" id="tab-table-schema" class="option">
@@ -241,11 +265,17 @@
 									<span class="caption-subject " th:text="#{nebula.graph.vertices.edges}"> Vertices & Edges</span>
 								</a>
 							</div>
+							<div id="tab-entity-forms" class="option">
+								<a href="#tab_entity_forms" data-toggle="tab" aria-expanded="true">
+									<span th:text="#{ontology.section.entityforms}" > Entity Forms(Visualizations)</span>
+								</a>
+							</div>
 							<div id="tab-advanced-options" class="option">
 								<a href="#tab_settings" data-toggle="tab" aria-expanded="true">
 									<span th:text="#{ontology.advancedsettings}" >Advanced Settings </span>
 								</a>
 							</div>
+							
 							<div id="tab-autorizaciones" class="option"  th:if="${ontology.id != null}">
 								<a href="#tab_2" data-toggle="tab"  th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersSearch()'}" th:classappend="${ontology?.id} == null ? disabled : ''" aria-expanded="true">
 									<span th:text="#{ontology.authorizations}" >AUTORIZACIONES </span>
@@ -334,7 +364,8 @@
 										<label class="control-label margin-right-5" th:text="#{ontology.contextDataEnabled}">ContextData Enabled</label>
 										<i class="la la-info-circle popovers"  data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{ontology.contextDataEnabled.help},data-title=#{ontology.contextDataEnabled}"></i>
 									</div>
-                                    <div class="col-md-12 col-xs-12">
+                                    <div class="col-md-12 col-xs-12 hide">
+                                    <!-- JSON LD Checkbox = hide -> temporally  -->
                                         <input id="supportsJsonLd" class="margin-right-10" name="supportsJsonLd" type="checkbox" checked="checked" th:field="*{supportsJsonLd}" />
                                         <label class="control-label margin-right-5" th:text="#{ontology.supportsJsonLd}">Supports JSON-LD</label>
                                         <i class="la la-info-circle popovers"  data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{ontology.supportsJsonLd.help},data-title=#{ontology.supportsJsonLd}"></i>
@@ -377,7 +408,7 @@
 	                                   
 	                                        <div class="form-group hide" id="jsonLdCtxtEdit">
 	                                            <label class="control-label" th:text="#{ontology.jsonLdContextEdit}">JSON-LD Context </label><span class="required"> *</span>
-	                                            <textarea class="form-control" style="height: 100px" id="jsonLdContext" th:field="*{jsonLdContext}" th:required="true" readOnly="readonly" ></textarea>
+	                                            <textarea class="form-control" style="height: 100px" id="jsonLdContext" th:field="*{jsonLdContext}" th:required="true"></textarea>
 	                                        </div>
 	                                        
 	                                        <div class="form-group hide" id="jsonLdCtxt">
@@ -409,8 +440,8 @@
 												</div>
 												<!-- ONTOLOGY TABS -->
 												<ul class="nav nav-tabs pull-left">
-													<li id="tab-plantilla" class="active"><a href="#tab_3" data-toggle="tab" aria-expanded="false"> <span th:text="#{ontology.section.ontologytemplates}">Ontology Templates</span></a></li>
-													<li id="tab-esquema" class=""><a href="#tab_4" data-toggle="tab" aria-expanded="true"><span th:text="#{ontology.section.schema}">Schema Generator and JSON Instances</span></a></li>
+													<li id="tab-plantilla" class="active"><a href="#tab_3" data-toggle="tab" aria-expanded="false"> <span th:if="${assetwizard} == true" th:text="#{ontology.section.ontologytemplates}">Ontology Templates</span> <span th:if="${assetwizard} == false" th:text="#{ontology.section.datamodels}">Ontology Templates</span></a></li>
+													<li id="tab-esquema" class=""><a href="#tab_4" data-toggle="tab" onclick="handleVS()" aria-expanded="true"><span th:text="#{ontology.section.schema}">Schema Generator and JSON Instances</span></a></li>
 
 												</ul>
 											</div>
@@ -420,7 +451,7 @@
 													<div class="tab-pane active" id="tab_3">
 														<div class="row main">
 															<div class="col-md-6 col-sm-6 col-xs-12 panelHeader">
-																<span th:text="#{ontology.section.templates}">Templates</span>
+																<span th:if="${assetwizard} == true" th:text="#{ontology.section.templates}">Templates</span> <span th:if="${assetwizard} == false" th:text="#{ontology.section.templates.noasset}">Templates</span>
 															</div>
 															<div id="template_schema_buttons" class="col-md-6 col-sm-6 col-xs-12 pull-right hide">
 																<div class="btn-group pull-right">
@@ -559,15 +590,16 @@
 															<div class="col-md-3 col-sm-4 col-xs-12 panelHeader">
 																<span id="schema_title" th:text="#{ontology.section.schema.title}">Schema</span>
 															</div>
-															<div id="template_schema_buttons" class="col-md-3 col-sm-4 col-xs-12 pull-right">
+															<div id="template_schema_buttons" class="col-md-3 col-sm-4 col-xs-12 pull-right" style="margin-right: 8%">
 																<div class="btn-group pull-right">
 																	<button type="button" class="btn btn-outline blue dialog btn-no-border" onclick="OntologyCreateController.generateInstance()" th:text="#{ontology.generate.instance}">Generate instance</button>
+																	<button type="button" class="btn btn-outline blue dialog btn-no-border" onclick="handleVS()" th:text="#{ontology.generate.json}">Json format</button>
 																</div>
 															</div>
 														</div>
 														<div class="row main">
 															<div class="col-md-12 col-xs-12">
-																<div id="jsoneditor" class="schema"></div>
+																<div id="jsoneditor" class="schema" style="max-width: 92% !important; height: 90%"></div>
 															</div>
 														</div>
 														<div class="row main">
@@ -717,6 +749,100 @@
 									</div>
 								</div>
 							</div> <!--  END VERTICES AND EDGES -->
+							
+							<!-- ONTOLOGY ENTITY FORMS -->
+							<div class="tab-pane " id="tab_entity_forms">
+								<div class="row main">
+									<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
+										<span th:text="#{ontology.section.entityforms}"> Entity Forms(Visualizations)</span>
+									</div>
+								</div>
+								<div class="row main">
+									<div class="col-md-12 col-sm-12 col-xs-12"  th:if="${ontology?.id} == null">
+										<div class="alert alert-info">
+												<i class="fa fa-info-circle"></i> <span th:text="#{ontology.assetstepbystep.form.info}">Info</span>
+										</div>
+									</div>		
+									<div class="col-md-12 col-sm-12 col-xs-12"  th:if="${ontology?.id} != null">
+										<div class="alert alert-info">
+												<i class="fa fa-info-circle"></i> <span th:text="#{ontology.assetstepbystep.form.infoedit}">Info</span>
+										</div>
+									</div>										
+								</div>
+								<div class="row main">
+									<!-- selector SELECTION -->
+									<div class="col-md-4 col-sm-4 col-xs-12" th:if="${ontology?.id} == null">
+										<div class="mt-checkbox-list">
+											<input id="createcrudforms" class="margin-right-10" name="createcrudforms" type="checkbox" onchange='handleChangeCrudForms(this);'/>
+											<label class="control-label margin-right-5 popovers" th:text="#{ontology.create.crud.from.forms}">Create forms from forms</label>											
+										</div>
+										<input type="hidden" id="listForm" name="listForm"/>
+									</div>
+									<div class="col-md-3 col-sm-3 col-xs-12" th:if="${ontology?.id} != null">
+										<label class="control-label" th:text="#{forms.form.list}">List form</label>
+										<div class="form-group">
+											<div class="col-md-10 col-sm-10  "
+												style="padding-left: 0px; padding-right: 0px;">
+												<input   class="form-control"  id="listForm" th:field="*{listForm}"  type="text" />
+												<span id="listFormerror" class="help-block font-red hide" th:text="#{forms.error.download}"><i class="la la-warning"></i> Required field</span>
+											</div>
+											<div class="col-md-2 col-sm-2"
+												style="padding-left: 0px; padding-right: 0px;" th:if="${ontology?.id} != null  ">
+												<div class="btn-group btn-group-xs" role="group">												 
+													<button type="button"
+														class="btn btn-primary button-plus-create"
+														onclick="navigateEditForm($('#listForm').val(),'list')">
+														<a><i class="icon-edit" style="color: white;"></i></a>
+													</button>													 
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="col-md-3 col-sm-3 col-xs-12" th:if="${ontology?.id} != null  ">
+										<label class="control-label" th:text="#{forms.form.edit}">Edit form</label>
+										<div class="form-group">
+											<div class="col-md-10 col-sm-10  "
+												style="padding-left: 0px; padding-right: 0px;">
+												<input   class="form-control"  id="editForm" th:field="*{editForm}"  type="text" />
+												<span id="editFormerror" class="help-block font-red hide" th:text="#{forms.error.download}"><i class="la la-warning"></i> Required field</span>
+											</div>
+											<div class="col-md-2 col-sm-2"
+												style="padding-left: 0px; padding-right: 0px;" >
+												<div class="btn-group btn-group-xs" role="group">												 
+													<button type="button"
+														class="btn btn-primary button-plus-create"
+														onclick="navigateEditForm($('#editForm').val(),'edit')">
+														<a><i class="icon-edit" style="color: white;"></i></a>
+													</button>													 
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="col-md-3 col-sm-3 col-xs-12" th:if="${ontology?.id} != null  ">
+										<label class="control-label" th:text="#{forms.form.show}">Show form</label>
+										<div class="form-group">
+											<div class="col-md-10 col-sm-10  "
+												style="padding-left: 0px; padding-right: 0px;">
+												<input   class="form-control"  id="showForm" th:field="*{showForm}"  type="text" />
+												<span id="showFormerror" class="help-block font-red hide" th:text="#{forms.error.download}"><i class="la la-warning"></i> Required field</span>
+											</div>
+											<div class="col-md-2 col-sm-2"
+												style="padding-left: 0px; padding-right: 0px;" >
+												<div class="btn-group btn-group-xs" role="group">												 
+													<button type="button"
+														class="btn btn-primary button-plus-create"
+														onclick="navigateEditForm($('#showForm').val(),'show')">
+														<a><i class="icon-edit" style="color: white;"></i></a>
+													</button>													 
+												</div>
+											</div>
+										</div>
+									</div>									
+								 	 </div>
+								 
+							</div>
+							
+							
 							<!-- ONTOLOGY ADVANCED SETTINGS -->
 							<div class="tab-pane " id="tab_settings">
 								<div class="row main">
@@ -1039,7 +1165,7 @@
 											<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
 											<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 												<option value="" th:text="#{ontology.userselect}"> Select User...</option>
-												<option th:each="user :${users}" th:value="${user.userId}" th:if="${user.active}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>
+												<option  th:if="${user.userId} != ${#authentication.name} AND  ${user.active} " th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>
 											</select>
 										</div>
 										<div class="form-group">
@@ -1626,15 +1752,15 @@
 	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
 	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
     <script th:src="@{/static/vendor/jstree/dist/jstree.min.js}"></script>
-	
-	<!-- LOADING DEFAULT DATES IF NEEDED -->
-	<script th:if="${lang} == 'es'" th:src="@{/static/vendor/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js}" type="text/javascript"></script>
 
+		<!-- LOADING DEFAULT DATES IF NEEDED -->
+	<script th:if="${lang} == 'es'" th:src="@{/static/vendor/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js}" type="text/javascript"></script>
 	<script th:src="@{/static/vendor/jquery-validation/jquery.validate.min.js}" type="text/javascript"></script>
-    <script th:src="@{/static/vendor/jquery-validation/additional-methods.min.js}" type="text/javascript"></script>
-    <script th:src="@{/static/vendor/jquery-form/jquery.form.min.js}" type="text/javascript"></script>
-	<!-- LOADING DEFAULT LANG MESSAGES IF NEEDED -->
+	<script th:src="@{/static/vendor/jquery-validation/additional-methods.min.js}" type="text/javascript"></script>
 	<script th:if="${lang} == 'es'" th:src="@{/static/vendor/jquery-validation/localization/messages_es.min.js}" type="text/javascript"></script>
+    <script th:src="@{/static/vendor/jquery-form/jquery.form.min.js}" type="text/javascript"></script>
+
+	<!-- LOADING DEFAULT LANG MESSAGES IF NEEDED -->
 
 	<script th:src="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.min.js}" type="text/javascript"></script>
 	<script th:src="@{/static/vendor/json/mountable.min.js}" type="text/javascript"></script>
@@ -1642,7 +1768,12 @@
 	<!-- JSON EDITOR -->
 	<script th:src="@{/static/vendor/json/json2.min.js}"></script>
 	<script th:src="@{/static/vendor/json/jsoneditor.js}"></script>
-
+	<script>var require = { paths: { 'vs': '../../../static/vendor/vs' } };</script>
+	<script>var require = { paths: { 'vs': '../static/vendor/vs' } };</script>  
+    <script th:src="@{/static/vendor/vs/loader.js}"></script>
+	<script th:src="@{/static/vendor/vs/editor/editor.main.nls.js}"></script>
+	<script th:src="@{/static/vendor/vs/editor/editor.main.js}"></script>
+	<script th:src="@{/static/vendor/vs/language/json/jsonMode.js}"></script> 
 	<script>var require = { paths: { 'ace': '/controlpanel/static/vendor/ace' } };</script>
 	<script th:src="@{/static/vendor/ace/ace.js}" charset="utf-8"></script>
 	<script th:src="@{/static/vendor/ace/mode-json.js}"></script>
@@ -1664,6 +1795,7 @@
 	$(function () {
 		  $('[data-toggle="tooltip"]').tooltip()
 		})
+    var messageUpdateForm = [[#{resources.error.updated}]];
 	var currentLanguage = [[${lang}]];
 	var modeljsonldurl =[[${modeljsonldurl}]];
 	var	messageSuccessCreateIndex =[[#{ontology.index.success}]];
@@ -1677,9 +1809,16 @@
 	var messageErrorIndexExistButDifferentOptions =[[#{ontology.index.butDifferentOptions}]];
 	var messageErrorViolatesIndexUnique =[[#{ontology.index.violationError}]];
 	var messageErrorIndexName =[[#{ontology.index.indexNameError}]];
+	var messageErrorJsonFormat=[[#{ontology.json.error.format}]];
 	var ontologyIdentification = [[${ontology.identification}]];
 	var ontologyId  = [[${ontology.id}]];
+	var myTextAreaJS;
+	var divJson;
+	var buttonJsonMenu;
+	var myVSJS;
+	var booleanJsonFormat = false;
 	var ontologyCreateJson = {
+		"userSession":  [[${#authentication.name}]],
 		"close" : [[#{gen.closeBtn}]],
 		"language" : currentLanguage,
 		"actionMode" : [[${ontology?.id}]],
@@ -1739,6 +1878,8 @@
 	var dataJSON = {};
 	var myCodeMirrorJs;
 	var myCodeMirrorQueryJs;
+	var timerWrite;
+
 	
 	function addListenerToUsersSearch(){
 		$('#users').closest('div').find('input').off().on('keydown',function(event){
@@ -1757,11 +1898,13 @@
 	
 	function searchUsers(component, value){
 		var apiUsersURL = [[@{/api/users/username/like/}]]
+		const userIdToRemove = ontologyCreateJson.userSession;
 		fetch(apiUsersURL+value)
 		.then(r => r.json())
 		.then(r =>{
 			$("#" + component).empty();
-			$("#" + component).append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
+			$("#" + component).append(r.filter(u => u.username !== userIdToRemove) 
+        	.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`));
 			$("#" + component).selectpicker('refresh')
 		})
 	}
@@ -1833,6 +1976,104 @@
 			return '<span class="' + cls + '">' + match + '</span>';
 		});
 	};
+	
+	
+	function handleVS() {	
+		
+		console.log('handleVS() on -> templateCode');	
+		myTextAreaJS = document.getElementById('jsonTextEditor'); 
+	 	if(myTextAreaJS.classList.contains('hidden')){
+	 		try{
+				valueMyVSJS = JSON.stringify(JSON.parse(myTextAreaJS.value), null, 2);
+				myVSJS.setValue(valueMyVSJS);
+	 		}catch (e){
+	 			$.alert({
+					title: 'ERROR!',
+					type: 'red',
+					theme: 'light',
+					content: messageErrorJsonFormat + ': ' + e});
+	 			console.error(messageErrorJsonFormat + ': ' + e);
+	 		}
+		}else{ 
+			booleanJsonFormat = true;
+			divJson = document.getElementById('jscode');
+			divJson.setAttribute("style", "height: 100%");
+			
+	        var valueMyVSJS ="";
+			myTextAreaJS.classList.add('hidden');
+	        try {
+				valueMyVSJS = JSON.stringify(JSON.parse(myTextAreaJS.value), null, 2);
+			} catch (e) {
+				console.error(e);
+				valueMyVSJS = myTextAreaJS.value;
+			}
+			
+	        myVSJS = monaco.editor.create(divJson, {
+	    		value: valueMyVSJS,
+	    		language: 'json',
+	    		readOnly: myTextAreaJS.disabled,
+	    		scrollBeyondLastLine: false,
+	     		theme: 'vs-dark',
+	    		autoIndent: "brackets",
+	    		automaticLayout: true
+	    	});
+	
+	    	  myVSJS.addCommand(monaco.KeyCode.F11, function() {
+	         	if(!myVSJS_isfullscreen){
+	        		console.log("Entra en el if");
+		        	document.getElementById("jscode").style.maxWidth = "100%";
+		            document.getElementById("jscode").style.maxHeight = "100%";
+		            document.getElementById("jscode").style.height = "100%";
+		            document.getElementById("jscode").style.left = "0";
+		            document.getElementById("jscode").style.right = "0";
+		            document.getElementById("jscode").style.top = "0";
+		            document.getElementById("jscode").style.bottom = "0";
+		            document.getElementById("jscode").style.position = "fixed";
+		            document.getElementById("jscode").style.zIndex = "1000";
+		            myVSJS_isfullscreen=true;
+	        	}
+	        	else{
+	        		document.getElementById("jscode").style.maxWidth = "";
+		            document.getElementById("jscode").style.maxHeight = "";
+		            document.getElementById("jscode").style.height = "400px";
+		            document.getElementById("jscode").style.left = "";
+		            document.getElementById("jscode").style.right = "";
+		            document.getElementById("jscode").style.top = "";
+		            document.getElementById("jscode").style.bottom = "";
+		            document.getElementById("jscode").style.position = "";
+		            document.getElementById("jscode").style.zIndex = "";
+		            myVSJS_isfullscreen=false;
+	        	}
+	        });
+	         
+	         myVSJS.addCommand(monaco.KeyCode.Escape, function() {
+	        	document.getElementById("jscode").style.maxWidth = "";
+	            document.getElementById("jscode").style.maxHeight = "";
+	            document.getElementById("jscode").style.height = "400px";
+	            document.getElementById("jscode").style.left = "";
+	            document.getElementById("jscode").style.right = "";
+	            document.getElementById("jscode").style.top = "";
+	            document.getElementById("jscode").style.bottom = "";
+	            document.getElementById("jscode").style.position = "";
+	            document.getElementById("jscode").style.zIndex = "";
+	            myVSJS_isfullscreen=false;
+	        });  
+			
+	    
+	    	 myVSJS.onDidChangeModelContent(function() {
+	    		if(timerWrite){
+	        		clearTimeout(timerWrite)
+	        	}
+	        	timerWrite = window.setTimeout(
+	        			function(){        				
+	        				$('#jsonTextEditor').val(myVSJS.getValue());
+	        			},
+	        			1000
+	        	);
+	    	}) 
+		}        
+		
+    }
  // CREATE EDITOR FOR JSON SCHEMA
 	var createEditor = function(){
 
@@ -2152,6 +2393,7 @@
 		$("#stepOneCheckbox").click(function() { return false; });
 		$("#stepTwoCheckbox").click(function() { return false; });
 		$("#stepThreeCheckbox").click(function() { return false; });
+		$("#stepFourCheckbox").click(function() { return false; });
 
 		setTimeout(function() {
         	myCodeMirrorJs.refresh();
@@ -2188,6 +2430,54 @@
       }
     });
   }
+function navigateEditForm(code,type){
+	$.get("/controlpanel/forms/iseditableform/" + code).done(
+					function(data){
+						if(data){
+							$('#'+type+'Formerror').addClass('hide');
+        			        $('#'+type+'Form').closest('.form-group').removeClass('has-error');
+        			        $('#'+type+'Form').prev().removeClass('tagsinput-has-error');
+							 window.open(`/controlpanel/forms/update/${code}`, '_blank').focus();
+						}else{
+							$('#'+type+'Formerror').removeClass('hide');
+        			        $('#'+type+'Form').closest('.form-group').addClass('has-error');
+        			        $('#'+type+'Form').prev().addClass('tagsinput-has-error');
+							toastr.error(messageUpdateForm);
+						}						 
+					})
+}
+function handleChangeCrudForms(checkbox){
+	 if(checkbox.checked == true){
+        document.getElementById("listForm").value = "createForms";
+    }else{
+         document.getElementById("listForm").value = null;
+   }	
+}
+function createForms(){
+	    var csrf_value = $("meta[name='_csrf']").attr("content");
+		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+	 $.ajax({
+		    url: '/controlpanel/api/forms/createcrudforentity',
+		    method: 'POST',
+		    headers: {[csrf_header]: csrf_value }, 
+		    contentType: 'application/json',
+		  	data: JSON.stringify({				  
+				  "ontology": $('#identification').val(),"schema":$('#jsonschema').val()
+				    }),
+
+			    success: function(response) {
+			 		 debugger
+			 		 
+				},
+					
+			    error: function(error) {
+			     toastr.error(messageErrorCreateIndex +": " + window[error.responseText]);
+			    }	   
+ 		 });
+	
+	
+	
+}
 
 
 	// LOAD DATA TO USE IN CREATE WIZARD CONTROLLER

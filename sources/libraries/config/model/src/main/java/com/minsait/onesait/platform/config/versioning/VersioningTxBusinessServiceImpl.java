@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,8 +17,11 @@ package com.minsait.onesait.platform.config.versioning;
 import java.io.File;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -246,6 +249,57 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public void createProjectVersion(@NotNull RestoreReport report, Map<String, String> versionableClasses,
+			GitlabConfiguration configuration, String directory, String tagName) {
+		try {
+			final long start = System.currentTimeMillis();
+			List<Versionable<?>> dbVersionables = getCurrentDbVersionables(versionableClasses);
+			// report.getIncludeResources() never empty
+
+			log.info("Running inclusions, current size: {}", dbVersionables.size());
+			dbVersionables = dbVersionables.stream().map(v -> v.runInclusions(report.getIncludeResources()))
+					.filter(Objects::nonNull).collect(Collectors.toList());
+			log.info("Finished inclusions, current size: {}", dbVersionables.size());
+			gitOperations.checkout(configuration.getBranch(), directory, true);
+
+			final long temp1 = System.currentTimeMillis();
+			if (log.isDebugEnabled()) {
+				log.debug("Retrieving db versionables took: {} ms", temp1 - start);
+			}
+			report.setVersionablesInRepository(dbVersionables.size());
+
+			dbVersionables.forEach(v -> versioningManager.serialize(v, directory));
+
+			final long temp2 = System.currentTimeMillis();
+			if (log.isDebugEnabled()) {
+				log.debug("Serializing db versionables took: {} ms", temp2 - temp1);
+			}
+
+			gitOperations.addAll(directory);
+			gitOperations.commit("Versioning project with tag: " + tagName + " on date: "
+					+ DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm").format(LocalDateTime.now()), directory);
+			try {
+				gitOperations.push(configuration.getProjectURL(), configuration.getUser(),
+						configuration.getPrivateToken(), configuration.getBranch(), directory, false);
+				if (tagName != null) {
+					gitOperations.createTag(directory, tagName);
+					gitOperations.pushTags(directory);
+				}
+			} catch (final GitSyncException e) {
+				// NO-OP
+				log.error("Error while pushing to Git, repeat the process: {}", e.getMessage(), e);
+				report.getErrors().add("Error while pushing to Git, repeat the process: " + e.getMessage());
+				FileSystemUtils.deleteRecursively(new File(directory));
+			}
+		} catch (final Exception e) {
+			log.error("Error generating export of asset", e);
+			report.getErrors().add(e.getMessage());
+		}
+
+	}
+
+	@Override
 	@Transactional
 	public void restorePlatform(RestorePlatformDTO restoreDTO, RestoreReport report,
 			Map<String, String> versionableClasses, GitlabConfiguration gitConfig) {
@@ -282,7 +336,11 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	public void restoreBundle(RestoreReport report, Map<String, String> versionableClasses, String directory,
 			String folderName, String userId) {
 		try {
-			syncDirectoryToDB(report, versionableClasses, directory + "/" + folderName, userId);
+			Path fullPath = Paths.get(directory, folderName);
+			if (!Files.exists(fullPath)) {
+				fullPath = Paths.get(directory);
+			}
+			syncDirectoryToDB(report, versionableClasses, fullPath.toString(), userId);
 		} catch (final Exception e) {
 			log.error("Error restoring bundle", e);
 			report.getErrors().add(e.getMessage());
@@ -472,7 +530,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 			if (appOpt.isPresent()) {
 				final App app = (App) appOpt.get();
 				p.setApp(app);
-				app.setProject(p);
+				app.getProjects().add(p);
 				versioningRepositoryFacade.save(appOpt.get());
 			}
 		}
@@ -573,7 +631,7 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 			lineageRelationsRepository.deleteByUser(userId);
 			appUserRepository.deleteByUserId(userId);
 			invalidateUserTokens(userId);
-			resourceRepository.deleteByUser(userId);
+			resourceRepository.deleteByUser(userRepository.findByUserId(userId));
 			userRepository.deleteByUserId(userId);
 		} catch (final Exception e) {
 			throw new RuntimeException("Could not delete user, there are resources owned by " + userId);

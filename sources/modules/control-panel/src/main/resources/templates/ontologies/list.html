@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -308,6 +308,7 @@
 	var deleteOntologyTitle = [[#{gen.deleteBtn}]];
 	var nebulaGraph =[[#{nebula.graph.ui}]];
 	var crud = [[#{crud.crud}]]; 
+	var form = [[#{forms.list}]]; 
 	var clone = [[#{gen.clone}]];
 	var stop = [[#{gen.stop}]];
 	var play = [[#{gen.play}]];
@@ -319,6 +320,7 @@
 	var view = [[#{gen.view}]];
 	var edit = [[#{gen.edit}]];
 	var crudOntologiesConfUrl = [[@{|/crud/admin/|}]];
+	var showFormUrl= [[@{|/forms/showentity/|}]];	 
 	var statisticsOntologiesConfUrl = [[@{|/ontologies/statistics/|}]];
 	var viewOntologiesConfUrl = [[@{|/ontologies/show/|}]];
 	var editOntologiesConfUrl = [[@{|/ontologies/update/|}]];
@@ -377,15 +379,15 @@
 	}
 
 	// DELETE ONTOLOGY
-	var deleteOntology = function(ontologyId){
-		console.log('deleteOntologyConfirmation() -> formId: '+ ontologyId);
+	var deleteOntology = function(ontologyId, ontologyType){
+		console.log('deleteOntologyConfirmation() -> formId: '+ ontologyId + '+ type: '+ ontologyType);
 
 
 		$('#delete_ontology_form').attr('action', deleteUrl + '/' + ontologyId);
 		$('#delete-id').val(ontologyId);
 
 		// call ontology Confirm at header.
-		HeaderController.showConfirmDialogOntologia('delete_ontology_form', ontologyId);
+		HeaderController.showConfirmDialogOntologia('delete_ontology_form', ontologyId, ontologyType);
 	}
 
 
@@ -701,10 +703,18 @@
 												}
 												
 												// <!-- CRUD -->
-												if(row.rtdbDatasource != 'NEBULA_GRAPH' && row.rtdbDatasource != 'DigitalTwin' && (row.user.userId == userlogin ) || (userRole == "ROLE_ADMINISTRATOR" && row.rtdbDatasource != 'NEBULA_GRAPH' )){	
+												if(row.rtdbDatasource != 'NEBULA_GRAPH' && row.rtdbDatasource != 'DigitalTwin' && (row.user.userId == userlogin ) || (userRole == "ROLE_ADMINISTRATOR" && row.rtdbDatasource != 'NEBULA_GRAPH' )|| ((row.isAuthorizationsPermissions == 'ALL'||row.isAuthorizationsPermissions == 'INSERT') && row.rtdbDatasource != 'NEBULA_GRAPH' )){	
 												ontologiesTable = ontologiesTable + '<li>'+
 														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"'  +
 														'onclick="javascript:navigateUrl(\'' + crudOntologiesConfUrl+  row.id+'/'+'\');" ><i class="icon-crud"></i><span class="span-title-three-dots-icons" text="'+crud+'" >'+crud+'</span></span>'+
+														'</li>';
+													
+												}
+												// <!-- FORM -->
+												if(row.rtdbDatasource != 'NEBULA_GRAPH' && row.rtdbDatasource != 'DigitalTwin' && (row.user.userId == userlogin  && row.listForm!=null) || (userRole == "ROLE_ADMINISTRATOR" && row.rtdbDatasource != 'NEBULA_GRAPH' && row.listForm!=null )|| ((row.isAuthorizationsPermissions == 'ALL'||row.isAuthorizationsPermissions == 'INSERT') && row.rtdbDatasource != 'NEBULA_GRAPH' && row.listForm!=null && row.listForm.length>0) ){	
+												ontologiesTable = ontologiesTable + '<li style="margin-top:-4px;margin-bottom:+5px">'+
+														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"'  +
+														'onclick="javascript:navigateUrl(\'' + showFormUrl+  row.listForm+'/'+'\');" ><i class="la la-edit font-hg"></i><span class="span-title-three-dots-icons" text="'+form+'" style="margin-left: -3px;" >'+form+'</span></span>'+
 														'</li>';
 													
 												}
@@ -753,7 +763,7 @@
 												if (userRole == "ROLE_ADMINISTRATOR" || row.user.userId == userlogin){
 													ontologiesTable = ontologiesTable + 	'<li>'+
 													'<span class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom"' +
-													'onclick="deleteOntology(\'' +row.id +'\');" ><i class="icon-delete"></i><span class="span-title-three-dots-icons" text="'+deleteOntologyTitle+'" >'+deleteOntologyTitle+'</span></span>'+
+													'onclick="deleteOntology(\'' +row.id +'\',\'' +row.rtdbDatasource +'\');" ><i class="icon-delete"></i><span class="span-title-three-dots-icons" text="'+deleteOntologyTitle+'" >'+deleteOntologyTitle+'</span></span>'+
 													'</li>';
 										} 
 												

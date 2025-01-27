@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -140,7 +140,8 @@
 								</a>
 							</div>
 							<div class="pull-right btn-group btn-title-group" id="divcreate" >
-								<button sec:authorize="@securityService.hasAnyRole('ROLE_DEVELOPER') OR @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-primary button-plus-create"   onclick="location.href='../projects/selectcreate'" ><a><i class="icon-new" style="color:white;"></i></a></button>		
+								<!-- Select Create Options : onclick="location.href='../projects/selectcreate'-->
+								<button sec:authorize="@securityService.hasAnyRole('ROLE_DEVELOPER') OR @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-primary button-plus-create"   onclick="location.href='../projects/create'" ><a><i class="icon-new" style="color:white;"></i></a></button>		
 							</div>
 							<!--<div class="actions margin-right-20">
 								<div class="btn-group">
@@ -166,13 +167,13 @@
 													<tr class="cabecera-tabla">
 														<th class="titulo-columnas text-left"><span th:text="#{gen.id}"> ID </span></th>
 														<th dt:sortInitDirection="asc" dt:sortInitOrder="0" class="titulo-columnas" th:text="#{gen.name}">Name</th>
-														<th class="titulo-columnas text-left" th:text="#{gen.owner}">Owner</th>
+														<th class="titulo-columnas text-left" th:text="#{ontology.userId}">Owner</th>
 														<th class="titulo-columnas text-left"><span th:text="#{gen.description}"> Description </span></th>
 														<th class="titulo-columnas text-left"><span th:text="#{app.realm}"> Realm </span></th>
 														<th class="titulo-columnas text-left"><span	th:text="#{gen.webproject}">Webproject </span></th>
-														<th class="titulo-columnas text-left"><span	th:text="#{gen.created}"> Created At </span></th>
-														<th class="titulo-columnas text-left"><span th:text="#{gen.updated}"> Updated At </span></th>
-														<th class="titulo-columnas text-center" style="width:85px;"></th>
+														<th class="titulo-columnas text-left"><span	th:text="#{ontology.createdAt}"> Created At </span></th>
+														<th class="titulo-columnas text-left"><span th:text="#{ontology.updatedAt}"> Updated At </span></th>
+														<th class="titulo-columnas text-center" style="width:85px;"><span th:text="#{gen.options}"> Options</span></th>
 													</tr>
 												</thead>
 												<tbody th:remove="all-but-first">
@@ -204,20 +205,38 @@
 														<td class="text-left" th:if="${p.updatedAt==null}" th:text="'---'"></td>
 														<!-- OPTIONS -->
 														<td class="icon text-center" style="white-space: nowrap">
-															<div class="grupo-iconos text-center">
-																<!-- VIEW -->
-																<span th:title="#{gen.view}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{gen.view}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/projects/show/${p.id}/|} + '\');'"><i class="la la-eye font-hg"></i></span>
+															<div class="grupo-iconos text-left">
+																
+															<!-- VIEW -->	<!-- Caso donde p.app tiene appRoles -->
+															<span th:if="${p.app != null} AND ((${p.app.appRoles.?[appUsers.?[user.userId == #authentication.name].size() > 0].size() > 0}))
+															        AND ${#authentication.name} != ${p.user.userId} AND (${p.usersAppDeveloper.?[userId == #authentication.name].size() == 0})"
+															      th:title="#{gen.view}" 
+															      class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" 
+															      data-container="body" 
+															      data-placement="bottom" 
+															      th:data-original-title="#{gen.view}" 
+															      th:attr="onclick='javascript:navigateUrl(\'' + @{|/projects/show/${p.id}/|} + '\');'">
+															    <i class="la la-eye font-hg"></i>
+															</span>
+															
+															<!-- VIEW -->
+															<span th:if="(${p.app == null} AND (${p.users.?[userId == #authentication.name].size() > 0} 
+															        AND ${#authentication.name} != ${p.user.userId}) AND (${p.usersAppDeveloper.?[userId == #authentication.name].size() == 0})) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')"
+															      th:title="#{gen.view}" 
+															      class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" 
+															      data-container="body" 
+															      data-placement="bottom" 
+															      th:data-original-title="#{gen.view}" 
+															      th:attr="onclick='javascript:navigateUrl(\'' + @{|/projects/show/${p.id}/|} + '\');'">
+															    <i class="la la-eye font-hg"></i>
+															</span>
+
 
 																<!-- EDIT -->
-																<span th:if="(${#authentication.name} == ${p.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{gen.edit}" th:data-original-title="#{gen.edit}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/projects/update/${p.id}/|} + '\');'">
+																<span th:if="(${#authentication.name} == ${p.user.userId}) OR (${p.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{gen.edit}" th:data-original-title="#{gen.edit}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/projects/update/${p.id}/|} + '\');'">
 																	<i class="icon-edit"></i>
 																</span>
 																
-																<!-- SHARE -->
-																<span th:if="(${#authentication.name} != ${p.user.userId}) AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{binaryfiles.share}" th:data-original-title="#{binaryfiles.share}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/projects/share/${p.id}/|} + '\');'">
-																	<i class="icon-share"></i>
-																</span>														
-
 																<!-- DELETE -->
 																<span th:if="(${#authentication.name} == ${p.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" data-placement="bottom" th:title="#{gen.deleteBtn} " th:data-original-title="#{gen.deleteBtn} "	th:attr="onclick='deleteConfirmation(\''+${p.id}+'\');'">
 																	<i class="icon-delete"></i>
@@ -243,7 +262,7 @@
 													</span>
 													<span class="checkbox-column">
 														<input class="toggle-vis" type="checkbox" data-column="2" checked/>
-														<label th:text="#{gen.owner}"> Owner </label>
+														<label th:text="#{ontology.userId}"> Owner </label>
 													</span>
 													<span class="checkbox-column">
 														<input class="toggle-vis" type="checkbox" data-column="3" checked/>
@@ -259,11 +278,11 @@
 													</span>
 													<span class="checkbox-column">
 														<input class="toggle-vis" type="checkbox" data-column="6" checked/>
-														<label th:text="#{gen.created}"> Created at</label>
+														<label th:text="#{ontology.createdAt}"> Created at</label>
 													</span>
 													<span class="checkbox-column">
 														<input class="toggle-vis" type="checkbox" data-column="7" checked/>
-														<label th:text="#{gen.updated}"> Updated at</label>
+														<label th:text="#{ontology.updatedAt}"> Updated at</label>
 													</span>
 												</div>
 											</div>

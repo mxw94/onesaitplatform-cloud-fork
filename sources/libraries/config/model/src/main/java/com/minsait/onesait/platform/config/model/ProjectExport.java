@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,9 +31,10 @@ import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -67,7 +68,8 @@ public class ProjectExport extends ProjectParent {
 	@Setter
 	private Set<ProjectResourceAccessExport> projectResourceAccesses = new HashSet<>();
 
-	@OneToOne(mappedBy = "project")
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "APP_ID", referencedColumnName = "id")
 	@Getter
 	@Setter
 	private AppExport app;

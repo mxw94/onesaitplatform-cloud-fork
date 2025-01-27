@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
 package com.minsait.onesait.platform.controlpanel.controller.graph;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -326,7 +327,12 @@ public class GraphUtil {
 		final String description = utils.getMessage("tooltip_digitaltwin", null);
 
 		if (twins == null) {
-			twins = digitalTwinDeviceService.getAllByUserId(utils.getUserId());
+			int count = digitalTwinDeviceService.countAllByUserId(utils.getUserId(), "");
+			if(count < 50) {
+				twins = digitalTwinDeviceService.getAllByUserId(utils.getUserId());	
+			}else {
+				twins = new ArrayList<DigitalTwin>();
+			}
 		}
 		if (null != user) {
 			twins = twins.stream().filter(t -> t.getUser().equals(user)).collect(Collectors.toList());

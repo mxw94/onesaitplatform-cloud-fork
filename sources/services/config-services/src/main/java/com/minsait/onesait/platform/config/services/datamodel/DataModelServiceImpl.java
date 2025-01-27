@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,8 +37,13 @@ public class DataModelServiceImpl implements DataModelService {
 	private DataModelRepository dataModelRepository;
 
 	@Override
-	public void deleteDataModel(String id) {
+	public boolean deleteDataModel(String id) {
+		DataModel dataModel= getDataModelById(id);
+		if(dataModel.getVersion() < dataModelRepository.findByIdentificationDataModelLastVersion(dataModel.getIdentification()).getVersion()) {
+			return false;
+		}
 		dataModelRepository.deleteById(id);
+		return true;
 	}
 
 	@Override
@@ -55,15 +60,31 @@ public class DataModelServiceImpl implements DataModelService {
 	public List<DataModel> getAllDataModels() {
 		return dataModelRepository.findAll();
 	}
+	
+	@Override
+	public List<DataModel> getAllDataModelsByUser(String userId) {
+		return dataModelRepository.getAllDataModelsByUser(userId);
+	}
 
 	@Override
-	public List<DataModel> getDataModelsByCriteria(String id, String name, String description) {
-		return dataModelRepository.findByIdOrIdentificationOrDescription(id, name, description);
+	public List<DataModel> getDataModelsByCriteria(String id, String name, String description, String userId) {
+		List<DataModel> dataModels = new ArrayList<>();
+		dataModelRepository.findByIdOrIdentificationOrDescription(id, name, description).forEach(item ->{
+			if(item.isPublic() || item.getUser().getUserId().equals(userId) || userId.equals("administrator")) {
+				dataModels.add(item);
+			}
+		});
+		return dataModels;
 	}
 
 	@Override
 	public DataModel getDataModelById(String dataModelId) {
 		return dataModelRepository.findById(dataModelId).orElse(null);
+	}
+	
+	@Override
+	public List<DataModel> getDataModelByIdAllVersions(String dataModelId) {
+		return dataModelRepository.findByIdAllVersions(dataModelId);
 	}
 	
 	@Override
@@ -80,11 +101,29 @@ public class DataModelServiceImpl implements DataModelService {
 			return OntologiesIdentifications;
 		}
 	}
-	
+	@Override
+	public DataModel getDataModelByNameLastVersion(String dataModelName) {
+		return dataModelRepository.findByIdentificationDataModelLastVersion(dataModelName);
+	}
 	
 	@Override
 	public DataModel getDataModelByName(String dataModelName) {
 		return dataModelRepository.findByIdentification(dataModelName).get(0);
+	}
+	
+	@Override
+	public List<DataModel> getDataModelByNameAllVersion(String dataModelName) {
+		return dataModelRepository.findByIdentification(dataModelName);
+	}
+	
+	@Override
+	public DataModel getDataModelByNameAndVersion(String dataModelName, int version) {
+		return dataModelRepository.findByIdentificationAndVersion(dataModelName, version);
+	}
+	
+	@Override
+	public List<DataModel> getDataModelByLabel(String label) {
+		return dataModelRepository.findBylabels(label);
 	}
 	
 	@Override
@@ -95,13 +134,24 @@ public class DataModelServiceImpl implements DataModelService {
 	@Override
 	public void updateDataModel(DataModel datamodel) {
 		final DataModel oldDataModel = dataModelRepository.findById(datamodel.getId()).orElse(null);
+		if(oldDataModel.getVersion() < datamodel.getVersion()) {
+			datamodel.setId(null);
+			DataModel dmUpVersion = dataModelRepository.findByIdentificationDataModelLastVersion(datamodel.getIdentification());
+			if(dmUpVersion.getVersion() >= datamodel.getVersion()) {
+				datamodel.setVersion(dmUpVersion.getVersion() + 1);
+			}
+			createDataModel(datamodel);
+		}else {
 		if (oldDataModel != null) {
 			oldDataModel.setIdentification(datamodel.getIdentification());
 			oldDataModel.setLabels(datamodel.getLabels());
 			oldDataModel.setType(datamodel.getType());
 			oldDataModel.setDescription(datamodel.getDescription());
+			oldDataModel.setVersion(datamodel.getVersion());
+			oldDataModel.setPublic(datamodel.isPublic());
 			oldDataModel.setJsonSchema(datamodel.getJsonSchema());
 			dataModelRepository.save(oldDataModel);
+			}
 		}
 	}
 	@Override

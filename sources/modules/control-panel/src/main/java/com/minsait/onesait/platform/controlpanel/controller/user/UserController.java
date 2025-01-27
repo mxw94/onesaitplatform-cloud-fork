@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +17,12 @@ package com.minsait.onesait.platform.controlpanel.controller.user;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -53,6 +59,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.minsait.onesait.platform.business.services.ontology.OntologyBusinessService;
 import com.minsait.onesait.platform.business.services.user.UserOperationsService;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Ontology;
@@ -69,6 +77,7 @@ import com.minsait.onesait.platform.config.services.configuration.ConfigurationS
 import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionServiceImpl;
+import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.UserServiceException;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.user.UserAmplified;
@@ -111,7 +120,8 @@ public class UserController {
 	private EntityDeletionService entityDeleteService;
 	@Autowired
 	private UserRepository userRepository;
-
+	@Autowired
+	private OntologyBusinessService ontologyBusinessService;
 	@Autowired()
 	@Qualifier("cachePendingRegistryUsers")
 	private Map<String, UserPendingValidation> cachePendingRegistryUsers;
@@ -177,7 +187,9 @@ public class UserController {
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	@GetMapping(value = "/create", produces = "text/html")
 	public String createForm(Model model) {
-
+		
+		DateTimeFormatter dtf =  DateTimeFormatter.ofPattern("dd/MM/yyyy");
+		model.addAttribute("dateToday", dtf.format(LocalDate.now()));
 		model.addAttribute("user", new User());
 		model.addAttribute("passwordPattern", getPasswordPattern());
 		model.addAttribute("roleTypes", userService.getAllRoles());
@@ -213,7 +225,7 @@ public class UserController {
 
 	@GetMapping(value = "/update/{id}/{bool}")
 	public String updateForm(@PathVariable("id") String id, @PathVariable(name = "bool", required = false) boolean bool,
-			Model model) {
+			Model model) throws ParseException {
 		// If non admin user tries to update any other user-->forbidden
 		if (!utils.getUserId().equals(id) && !utils.isAdministrator()) {
 			return ERROR_403;
@@ -229,6 +241,11 @@ public class UserController {
 			return REDIRECT_USER_CREATE;
 		} else {
 			user.setPassword(null);
+			SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+			if(user.getDateDeleted() != null) {
+			    String formattedDate = sdf.format(user.getDateDeleted());
+				model.addAttribute("formattedDate", formattedDate);
+			}
 			model.addAttribute("user", user);
 			model.addAttribute("passwordPattern", getPasswordPattern());
 		}
@@ -249,7 +266,8 @@ public class UserController {
 				if (log.isDebugEnabled()) {
 					log.debug("remove: {} \n", ontToDelete);
 				}
-				entityDeleteService.deleteOntology(ontToDelete, data.getUserId(), false);
+
+					ontologyBusinessService.deleteOntology(ontToDelete, data.getUserId());
 			}
 
 			return Collections.singletonMap("url", USERS_UPDATE_STR + data.getUserId() + TRUE_STR);
@@ -258,6 +276,14 @@ public class UserController {
 			log.debug("Cannot update  data user");
 			utils.addRedirectMessage(USER_REMOVE_DATA_ERROR, redirect);
 			return Collections.singletonMap("url", "/users/show/" + data.getUserId());
+		
+		} catch (JsonProcessingException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+			return Collections.singletonMap("url", "/users/show/" + data.getUserId());
+			
+		}catch (OPResourceServiceException ex) {
+			return Collections.singletonMap("error", ex.getMessage());
 		}
 	}
 
@@ -303,11 +329,25 @@ public class UserController {
 		if (!user.getUserId().equals(id) || !utils.getUserId().equals(id) && !utils.isAdministrator()) {
 			return ERROR_403;
 		}
-
+		
 		final String Pass = request.getParameter("passwordbox");
 		final String newPass = request.getParameter("newpasswordbox");
 		final String repeatPass = request.getParameter("repeatpasswordbox");
+		final String deleteDate = request.getParameter("datedeleted");
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+		if (deleteDate != null) {
+			try {
+				user.setDateDeleted(sdf.parse(deleteDate));
+			} catch (ParseException e1) {
+				e1.printStackTrace();
+			}
+		}
 
+		LocalDate today = LocalDate.now();
+		Date updateDate = Date.from(today.atStartOfDay(ZoneId.systemDefault()).toInstant());
+		user.setUpdatedAt(updateDate);
+		
 		if (bindingResult.hasErrors()) {
 			log.error("Some user properties missing: ");
 			bindingResult.getAllErrors().forEach(error -> {
@@ -316,14 +356,13 @@ public class UserController {
 
 			return "redirect:/users/update/" + user.getUserId() + "/" + bool;
 		}
-
 		model.addAttribute("AccessToUpdate", bool);
 
 		// If the user is not admin, the RoleType is not in the request by default
 		if (!utils.isAdministrator()) {
 			user.setRole(userService.getUserRole(utils.getRole()));
 		}
-
+		
 		try {
 			if (userService.canUserUpdateMail(user.getUserId(), user.getEmail())) {
 				if (!newPass.isEmpty() && !repeatPass.isEmpty()) {
@@ -822,7 +861,7 @@ public class UserController {
 
 			log.error("Cannot deleted  data user", e);
 			utils.addRedirectMessage(USER_REMOVE_DATA_ERROR, redirect);
-			return REDIRECT_USER_SHOW + utils.getUserId() + "/";
+			return REDIRECT_USER_LIST;
 		}
 
 	}
@@ -1113,7 +1152,7 @@ public class UserController {
 	                .filter(user -> !user.getUserId().equals(pipeline.getUser().getUserId()))
 	                .filter(user -> userService.isUserAdministrator(user) || userService.isUserAnalytics(user))
 	                .filter(user -> !usersAlreadyGivenAccess.contains(user))
-	                .filter(user -> filter == null || user.getUserId().contains(filter))
+	                .filter(user -> filter == null || user.getUserId().toLowerCase().contains(filter.toLowerCase()))
 	                .collect(Collectors.toList());
 					
 		} else if (type.equals(OPResource.Resources.NOTEBOOK.name())) {
@@ -1122,7 +1161,7 @@ public class UserController {
 			if (userId.equals(userlogin) || utils.getRole().equals("ROLE_ADMINISTRATOR")) {
 				users = userService.getDifferentUsersWithRole(userNotebook, Role.Type.ROLE_DATASCIENTIST).stream()
 						.filter(u -> !u.getUserId().equals(userId))
-						.filter(u -> filter == null || u.getUserId().contains(filter))
+						.filter(u -> filter == null || u.getUserId().toLowerCase().contains(filter.toLowerCase()))
 						.collect(Collectors.toList());	;
 			}
 			
@@ -1141,7 +1180,7 @@ public class UserController {
 				}
 			}
 			for (final User user : userList) {
-			    if (!user.getUserId().equals(currentUser) && (filter == null || user.getUserId().contains(filter))) {
+			    if (!user.getUserId().equals(currentUser) && (filter == null || user.getUserId().toLowerCase().contains(filter.toLowerCase()))) {
 			        usuarios.add(user);
 			    }
 			}
@@ -1151,13 +1190,13 @@ public class UserController {
 			users = userService.getAllActiveUsers().stream()
 					.filter(u -> !u.isAdmin())
 					.filter(user -> !user.getUserId().equals(utils.getUserId()))
-					.filter(user -> filter == null || user.getUserId().contains(filter))
+					.filter(user -> filter == null || user.getUserId().toLowerCase().contains(filter.toLowerCase()))
 					.collect(Collectors.toList());
 			
 		} else if (type.equals("APP")) {
 				users = userService.getAllActiveUsers().stream()
 					.filter(u -> !u.isAdmin())
-					.filter(user -> filter == null || user.getUserId().contains(filter))
+					.filter(user -> filter == null || user.getUserId().toLowerCase().contains(filter.toLowerCase()))
 					.collect(Collectors.toList());
 		} 
 		return users;

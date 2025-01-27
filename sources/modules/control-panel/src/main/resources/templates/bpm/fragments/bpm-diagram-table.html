@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -106,10 +106,9 @@
 										<th style="width: 20px" class="titulo-columnas">
 											<span th:text="#{mlflow.version}"> version </span>
 										</th>
-										<th class="titulo-columnas text-center" dt:sortable="false"
-											style="width: 160px">
-											<span> </span>
-										</th>
+									    <th class="titulo-columnas text-center" style="width: 150px">
+									    	<span th:text="#{gen.options}"> Options</span>
+									    </th>
 									</tr>
 								</thead>
 								<tbody th:remove="all-but-first">
@@ -154,11 +153,11 @@
 										<label th:text="#{cache.updatedAt}"> Updated at</label>
 									</span>
 									<span class="checkbox-column">
-										<input class="toggle-vis" type="checkbox" data-column="4" checked />
+										<input class="toggle-vis" type="checkbox" data-column="5" checked />
 										<label th:text="#{process.status}"> Active</label>
 									</span>
 									<span class="checkbox-column">
-										<input class="toggle-vis" type="checkbox" data-column="4" checked />
+										<input class="toggle-vis" type="checkbox" data-column="6" checked />
 										<label th:text="#{mlflow.version}"> version</label>
 									</span>
 								</div>
@@ -169,6 +168,7 @@
 			</div>
 		</div>
 	</div>
+	<div id="wrapper-bpm-show-bpm-modal-fragment" th:insert="~{bpm/fragments/show-bpm-modal}"></div>
 	<!-- END PORTLET BASIC LIGHT -->
 	<!-- Modal UPLOAD-->
 
@@ -205,7 +205,7 @@
 	// DATATABLES LANGUAJE FROM PROPERTIES.
 	datatable_lang = [[#{datatables_lang}]];
 </script>
-
+<script th:src="@{/static/vendor/moment/v2.18.1/moment.min.js}"></script>	<script th:src="@{/static/vendor/moment/v2.18.1/moment.min.js}"></script>
 <script th:inline="javascript">
 	//<![CDATA[
 	function navigateUrl(url, newTab) {
@@ -446,11 +446,32 @@
 					columns: [
 						{data: "identification"},
 						{data: "userId"},
-						{data: "dateCreated"},
-						{data: "dateUpdated"},
+						{
+							data: "dateCreated",
+						 	render: function (data, type, row) {
+								 if(data != null){
+									var dateString = data.split("-");
+									var parseDate = new Date(dateString[2], dateString[1], dateString[0]);
+									return '<td class="text-left"><span style="display:none">'+moment(parseDate).format('YYYY/MM/DD')+'"></span><span>'+moment(parseDate).format('DD/MM/YYYY')+'</span></td>';
+								 }else {
+									return '<div class="text-left"><td > --- </td></div>';
+								 }
+							} 
+						},
+						{
+							data: "dateUpdated",
+						 	render: function (data, type, row) {
+								 if(data != null){
+									var dateString = data.split("-");
+									var parseDate = new Date(dateString[2], parseInt(dateString[1]) - 1, dateString[0]);
+									return '<td class="text-left"><span style="display:none">'+moment(parseDate).format('YYYY/MM/DD')+'"></span><span>'+moment(parseDate).format('DD/MM/YYYY')+'</span></td>';
+								 }else {
+									return '<div class="text-left"><td > --- </td></div>';
+								 }
+							}
+						}, 
 						{
 							data: "active",
-
 							render: function (data, type, row) {
 								var div = '<div class="grupo-iconos text-center" style="padding-right: 17px;">';
 								if (data) {
@@ -483,7 +504,12 @@
 								if (!row.processElement) {
 									buttons += 'disabled ';
 								}
-								buttons += 'onclick="showBpmDeployed(' + "'" + escape(JSON.stringify({data: row, url: url})) + "'" + ')"><i class="la la-eye font-hg" style="font-size: 20px;"></i></span>';
+								buttons += 'onclick="openShowBpmModal(' +
+									"'" +
+									escape(JSON.stringify(row)) +
+									"', 'bpm'" +
+									')"><i class="la la-eye font-hg"></i></span>';
+
 								buttons +=
 									'<span class="btn upload-btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body" data-placement="bottom" title="' + uploadBtn + '" onclick="openUploadModal(' +
 									"'" +
@@ -508,28 +534,28 @@
 					],
 				});
 
-	         $("#divcreate").prepend($("#dataTable-vis-toggle"));
-            $(".dataTables_filter").append($("#dataTable-vis-toggle"));
-            $("#dataTable-vis-toggle").removeClass("hide");
+				$("#divcreate").prepend($("#dataTable-vis-toggle"));
+				$(".dataTables_filter").append($("#dataTable-vis-toggle"));
+				$("#dataTable-vis-toggle").removeClass("hide");
 
-            $(".dataTables_info").addClass("col-md-6 col-sm-6");
+				$(".dataTables_info").addClass("col-md-6 col-sm-6");
 
-            $("#bpm-diagrams_wrapper > div:nth-child(3)").addClass(
-                "table-scrollable table-scrollable-borderless"
-            );
+				$("#bpm-diagrams_wrapper > div:nth-child(3)").addClass(
+					"table-scrollable table-scrollable-borderless"
+				);
 
-            $("#bpm-diagrams_wrapper > div:nth-child(1)").hide();
-            $(".dataTables_paginate").attr("style", "float:right !important");
+				$("#bpm-diagrams_wrapper > div:nth-child(1)").hide();
+				$(".dataTables_paginate").attr("style", "float:right !important");
 
-            const searchInput = $('#search-on-title-bpm > input');
-            if (searchInput.length > 0) {
-                searchInput.val('');
-            } else {
-                $('#search-on-title-bpm').append($(' #bpm-diagrams_wrapper  div.dataTables_filter > label > input'));
-                $('#search-on-title-bpm > input').removeClass('input-xsmall');
-            }
+				const searchInput = $('#search-on-title-bpm > input');
+				if (searchInput.length > 0) {
+					searchInput.val('');
+				} else {
+					$('#search-on-title-bpm').append($(' #bpm-diagrams_wrapper  div.dataTables_filter > label > input'));
+					$('#search-on-title-bpm > input').removeClass('input-xsmall');
+				}
 
-            $("#contenedor-tabla-outside-diagramas").removeClass("hidden");
+				$("#contenedor-tabla-outside-diagramas").removeClass("hidden");
 			},
 
 			error: function (xhr, status, error) {

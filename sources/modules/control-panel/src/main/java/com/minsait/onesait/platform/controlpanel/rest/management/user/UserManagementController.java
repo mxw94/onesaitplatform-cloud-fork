@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,6 +29,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 
+import com.minsait.onesait.platform.config.services.deletion.EntityDeletionServiceImpl;
 import org.apache.commons.io.FileUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -110,6 +111,8 @@ public class UserManagementController {
 	private ConfigurationService configurationService;
 	@Autowired
 	private MailService mailService;
+	@Autowired
+	private EntityDeletionServiceImpl deletionService;
 	@Autowired
 	private UserOperationsService operations;
 	@Autowired()
@@ -290,7 +293,8 @@ public class UserManagementController {
 				log.info("Hard deleting user \"{}\"", userId);
 				try {
 					utils.deactivateSessions(userId);
-					userService.hardDeleteUser(userId);
+					deletionService.hardDeleteUser(userId);
+//					userService.hardDeleteUser(userId);
 				} catch (final Exception e) {
 					return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 				}

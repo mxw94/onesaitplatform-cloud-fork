@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,10 +16,9 @@ package com.minsait.onesait.platform.business.services.predictor;
 
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.minsait.onesait.platform.commons.mindsdb.PredictorDTO;
@@ -28,6 +27,7 @@ import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.OntologyAI;
 import com.minsait.onesait.platform.config.repository.OntologyAIRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
+import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.predictor.PredictorService;
 import com.minsait.onesait.platform.config.services.user.UserService;
@@ -51,6 +51,8 @@ public class PredictorBusinessServiceImpl implements PredictorBusinessService {
 	private UserService userService;
 	@Autowired
 	private MindsDBPredictorManagerFacade mindsDBPredictorManagerFacade;
+	@Autowired
+	private EntityDeletionService entityDeletionService;
 
 	@Override
 	public void create(PredictorDTO predictor) {
@@ -111,11 +113,16 @@ public class PredictorBusinessServiceImpl implements PredictorBusinessService {
 	public List<PredictorDTO> predictors(String userId) {
 		final List<PredictorDTO> predictors = predictorService.predictors(userId);
 		predictors.forEach(p -> {
-			final JsonNode pn = MindsDBPredictorManagerFacade.getDefaultInstance().getPredictor(p.getName());
-			p.setAccuracy(pn.path("accuracy").isMissingNode() ? null : pn.get("accuracy").asDouble());
-			p.setStatus(pn.path("status").isMissingNode() ? null : pn.get("status").asText());
-			p.setWinningAlgorithm(getWinningAlgorithm(pn));
-			p.setConnName(MindsDBPredictorManagerFacade.getDefaultInstance().getPredictorsConnName(p.getName()));
+			try {
+				final JsonNode pn = MindsDBPredictorManagerFacade.getDefaultInstance().getPredictor(p.getName());
+				p.setAccuracy(pn.path("accuracy").isMissingNode() ? null : pn.get("accuracy").asDouble());
+				p.setStatus(pn.path("status").isMissingNode() ? null : pn.get("status").asText());
+				p.setWinningAlgorithm(getWinningAlgorithm(pn));
+				p.setConnName(MindsDBPredictorManagerFacade.getDefaultInstance().getPredictorsConnName(p.getName()));
+			} catch (final Exception e) {
+				log.error("Error while getting automl predictors", e);
+				p.setStatus("Error");
+			}
 		});
 		return predictors;
 	}
@@ -151,10 +158,11 @@ public class PredictorBusinessServiceImpl implements PredictorBusinessService {
 
 	@Override
 	@Transactional
-	public void deletePredictor(String predictorName, String connName) {
+	public void deletePredictor(String predictorName, String connName, String userId) {
 		MindsDBPredictorManagerFacade.getDefaultInstance().removePredictor(predictorName, connName);
 		ontologyAIRepository.deleteByPredictor(predictorName);
-		ontologyRepository.deleteByIdentification(predictorName);
+		entityDeletionService.deleteOntology(ontologyRepository.findByIdentification(predictorName).getId(), userId,
+				false);
 
 	}
 

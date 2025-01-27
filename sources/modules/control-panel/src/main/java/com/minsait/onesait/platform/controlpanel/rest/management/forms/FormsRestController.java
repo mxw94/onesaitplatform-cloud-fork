@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,6 +26,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -72,6 +73,7 @@ import com.minsait.onesait.platform.config.services.form.FormService;
 import com.minsait.onesait.platform.config.services.form.ListElemSubFormDTO;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataUnauthorizedException;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.controlpanel.rest.management.forms.model.DatasourcesFieldsDTO;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.persistence.external.generator.model.common.OrderByStatement;
@@ -104,6 +106,9 @@ public class FormsRestController {
 	private OntologyService ontologyService;
 	@Autowired
 	private CrudService crudService;
+	@Autowired
+	@Lazy
+	private OPResourceService resourceService;
 	@Autowired
 	private AppWebUtils utils;
 	@Autowired
@@ -333,12 +338,17 @@ public class FormsRestController {
 				log.warn("User {} does not have access to form {}", utils.getUserId(), id);
 				return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 			}
-			final FormDTO f = formService.getForm(id);
-			ProjectResourceAccessList getResource = null;
-			getResource = projectResourceAccessRepository.getResource_id(f.getId());
-			if (getResource != null) {
-				return new ResponseEntity<>("This Form is shared via App, remove it from Apps before deleting it.",
-						HttpStatus.CONFLICT);
+			final Form form = formService.getDBForm(id);
+			if (resourceService.isResourceSharedInAnyProject(form)) {
+				final List<String> projects = new ArrayList<>();
+				resourceService.getProjectsByResource(form).forEach(pra -> {
+					if (!projects.contains(pra.getProject().getIdentification())) {
+						projects.add(pra.getProject().getIdentification());
+					}
+				});
+				return new ResponseEntity<>(
+						" This Ontology is shared within the Projects: " + new ObjectMapper().writeValueAsString(projects)
+								+ " , revoke access from projects prior to deleting", HttpStatus.FORBIDDEN);
 			}
 			formService.deleteForm(id, utils.getUserId());
 		} catch (final Exception e) {

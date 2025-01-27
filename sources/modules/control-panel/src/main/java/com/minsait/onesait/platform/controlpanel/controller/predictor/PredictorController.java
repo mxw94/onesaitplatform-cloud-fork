@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -68,7 +68,7 @@ public class PredictorController {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
 		httpSession.removeAttribute(APP_WIZARD_ID);
-	
+
 		model.addAttribute("predictors", predictorBusinessService.predictors(utils.getUserId()));
 		return "predictors/list";
 	}
@@ -109,7 +109,7 @@ public class PredictorController {
 	public ResponseEntity<String> delete(@PathVariable("predictor") String predictor,
 			@RequestParam("connName") String connName) {
 		try {
-			predictorBusinessService.deletePredictor(predictor, connName);
+			predictorBusinessService.deletePredictor(predictor, connName, utils.getUserId());
 			return ResponseEntity.ok().build();
 		} catch (final Exception e) {
 			return ResponseEntity.internalServerError().body(e.getMessage());

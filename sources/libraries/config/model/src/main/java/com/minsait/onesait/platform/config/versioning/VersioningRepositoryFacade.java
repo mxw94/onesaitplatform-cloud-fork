@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -60,6 +60,7 @@ import com.minsait.onesait.platform.config.model.OntologyAI;
 import com.minsait.onesait.platform.config.model.OntologyKPI;
 import com.minsait.onesait.platform.config.model.OntologyPresto;
 import com.minsait.onesait.platform.config.model.OntologyPrestoDatasource;
+import com.minsait.onesait.platform.config.model.OntologyRest;
 import com.minsait.onesait.platform.config.model.OntologyTimeSeries;
 import com.minsait.onesait.platform.config.model.OntologyVirtual;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
@@ -109,6 +110,7 @@ import com.minsait.onesait.platform.config.repository.OntologyKPIRepository;
 import com.minsait.onesait.platform.config.repository.OntologyPrestoDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.OntologyPrestoRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
+import com.minsait.onesait.platform.config.repository.OntologyRestRepository;
 import com.minsait.onesait.platform.config.repository.OntologyTimeSeriesRepository;
 import com.minsait.onesait.platform.config.repository.OntologyVirtualDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
@@ -219,6 +221,8 @@ public class VersioningRepositoryFacade {
 	private OntologyPrestoRepository ontologyPrestoRepository;
 	@Autowired
 	private OntologyVirtualRepository ontologyVirtualRepository;
+	@Autowired
+	private OntologyRestRepository ontologyRestRepository;
 
 	private static final String USER = "User";
 	private static final String DASHBOARD = "Dashboard";
@@ -233,6 +237,7 @@ public class VersioningRepositoryFacade {
 	private static final String ONTOLOGY_VIRTUAL_DATASOURCE = "OntologyVirtualDatasource";
 	private static final String ONTOLOGY_KPI = "OntologyKPI";
 	private static final String ONTOLOGY_TIMESERIES = "OntologyTimeSeries";
+	private static final String ONTOLOGY_REST = "OntologyRest";
 	private static final String API = "Api";
 	private static final String BINARY_FILE = "BinaryFile";
 	private static final String CLIENT_PLATFORM = "ClientPlatform";
@@ -321,6 +326,8 @@ public class VersioningRepositoryFacade {
 			return (R) ontologyKPIRepository;
 		case ONTOLOGY_TIMESERIES:
 			return (R) ontologyTimeSeriesRepository;
+		case ONTOLOGY_REST:
+			return (R) ontologyRestRepository;
 		case API:
 			return (R) apiRepository;
 		case BINARY_FILE:
@@ -427,6 +434,8 @@ public class VersioningRepositoryFacade {
 			return (S) ontologyKPIRepository.save((OntologyKPI) versionable);
 		case ONTOLOGY_TIMESERIES:
 			return (S) ontologyTimeSeriesRepository.save((OntologyTimeSeries) versionable);
+		case ONTOLOGY_REST:
+			return (S) ontologyRestRepository.save((OntologyRest) versionable);
 		case API:
 			return (S) apiRepository.save((Api) versionable);
 		case BINARY_FILE:

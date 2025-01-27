@@ -1,0 +1,21 @@
+{
+  "name": "flowise_manager",
+  "version": "1.0.0",
+  "description": "Flowise multitenant manager",
+  "main": "manager.js",
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "child_process": "^1.0.2",
+    "express": "^4.19.2",
+    "flowise": "^2.0.1",
+    "http": "^0.0.1-security",
+    "http-proxy": "^1.18.1",
+    "pidusage": "^3.0.2",
+    "url": "^0.11.4",
+    "wait-until": "^0.0.2",
+    "winston": "^3.13.1",
+    "winston-gelf": "^1.7.0"
+  }
+}

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -114,6 +114,7 @@ public class OrganizationController {
 		if (!utils.isAdministrator()) {
 			return "error/403";
 		}
+		model.addAttribute("users", new ArrayList<>());
 		model.addAttribute("organization", new OpenDataOrganizationDTO());
 		return "opendata/organizations/create";
 	}

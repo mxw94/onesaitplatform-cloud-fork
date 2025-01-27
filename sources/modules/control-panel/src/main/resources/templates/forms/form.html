@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -94,9 +94,13 @@
 	                setSchema(response.data);
 	                builder.style.display = 'block';
 			        Formio.builder(document.getElementById('builder'), components, {}).then(function (build) {
-											 
+			        	formResult = build.schema;
+	                    fBuilder = build;
+	                    console.log('formResult:', formResult);
+	                    setSchema(formResult);		
+			       
 		                build.on('change', function (event) {
-		                    formResult = build.schema;
+		                	formResult = build.schema;
 		                    fBuilder = build;
 		                    console.log('formResult:', formResult);
 		                    setSchema(formResult);
@@ -109,7 +113,10 @@
 			}else{
 		        builder.style.display = 'block';
 		        Formio.builder(document.getElementById('builder'), components, {}).then(function (build) {
-					 
+		        	formResult = build.schema;
+                    fBuilder = build;
+                    console.log('formResult:', formResult);
+                    setSchema(formResult); 
 	                build.on('change', function (event) {
 	                    formResult = build.schema;
 	                    fBuilder = build;

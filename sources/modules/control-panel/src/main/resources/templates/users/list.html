@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -178,7 +178,7 @@
 															<th class="titulo-columnas" > <span th:text="#{user.name}" >Name</span></th>
 															<th class="titulo-columnas" > <span th:text="#{user.email}" >eMail</span></th>
 															<th id="roleType" dt:filterable="true" dt:filterType="select" dt:selector="roleFilter" dt:filterCssClass="input-small" class="titulo-columnas text-left" th:text="#{user.rolTypeName}">Role</th>
-															<th class="titulo-columnas text-left" > <span th:text="#{user.dateDeleted}">Deleted At </span></th>																
+															<th class="titulo-columnas text-left" > <span th:text="#{user.dateInactive}">Inactive from</span></th>																
 															<th class="titulo-columnas text-left" th:text="#{user.active}">Active</th>
 															<th class="titulo-columnas" > <span th:text="#{multitenancy.tenant}" >Tenant</span></th>
 															<th class="titulo-columnas text-left" > <span th:text="#{user.dateCreated}">Created At</span></th>
@@ -213,7 +213,7 @@
 														
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="4" checked/>
-															<label th:text="#{user.dateDeleted}"> Deleted at</label>
+															<label th:text="#{user.dateInactive}"> Inactive from</label>
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="5" checked/>
@@ -409,7 +409,6 @@
 								location.reload();
 							},
 						    error :  function (dataError) {						    
-						    
 						    if(dataError!=null && dataError.responseText!=null 
 						    	&& typeof dataError.responseText!='undefined' 
 						    	&& dataError.responseText.indexOf(', there are resources owned')>-1){
@@ -471,37 +470,8 @@
 					text: confirmBtn,
 					btnClass: 'btn btn-primary',
 					action: function(){
-						$.ajax({
-							url : "/controlpanel/users/forgetDataUser/"+id,
-							type : "GET",
-							headers: csrf,
-							success : function(response){
-								location.reload();
-							},
-						    error :  function (dataError) {						    
-						    
-						    if(dataError!=null && dataError.responseText!=null 
-						    	&& typeof dataError.responseText!='undefined' 
-						    	&& dataError.responseText.indexOf(', there are resources owned')>-1){
-						    	
-						    
-						    $.alert({
-									title : 'WARNING!',
-									type : 'orange',
-									theme : 'light',
-									content :  deleteResourceError
-								});
-						    }else{
-						    $.alert({
-									title : 'ERROR!',
-									type : 'red',
-									theme : 'light',
-									content :  deleteError
-								});
-						    }
-						    	
-						    }
-						})
+						navigateUrl("/controlpanel/users/forgetDataUser/" +id);
+						
 					}
 				}
 			}
@@ -642,7 +612,7 @@ function modalMessage(message){
 			"bAutoWidth": false,
 			"processing": true,
 		    "serverSide": true,
-		    "lengthChange": false,
+		    "lengthChange": true,
 		    
 		    "ajax": {
 	              "url": "/controlpanel/users/paginated/listUser",
@@ -665,8 +635,9 @@ function modalMessage(message){
                     { "data": "deleted", "name": "dateDeleted"},
                     { "data": "active", "name": "active" },
                     { "data": "tenant", "name": "tenant" },
-                    { "data": "updated", "name": "updatedAt" },
-                    { "data": "created", "name": "createdAt" }
+                    { "data": "created", "name": "createdAt" },
+                    { "data": "updated", "name": "updatedAt" }
+
                 ],
 		    
 		     columnDefs:[
@@ -798,20 +769,18 @@ function modalMessage(message){
     
  
     $("input[type=search][aria-controls=users]").on('input', function() {
-			
-        
-			
 		});
-	 
+   	 	$.each([],function(ind,value){  $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
 		// SHOW/HIDE DATATABLES COLUMN INIT
 		$('#divcreate').prepend($('#dataTable-vis-toggle'));	
 		//$('.dataTables_filter').append($('#dataTable-vis-toggle'));		
 		$('#dataTable-vis-toggle').removeClass('hide');
 
-		$('.dataTables_info').addClass('col-md-6 col-sm-6');
+	    $('.dataTables_info').addClass('col-md-6 col-sm-6');
 		$('.dataTables_length').addClass('col-md-6 col-sm-6');
 		$('#users_wrapper > div:nth-child(3)').addClass('table-scrollable table-scrollable-borderless');
-		$('#users_wrapper > div:nth-child(3) > div.col-md-5.col-sm-5').append($('.dataTables_length'));
+		$('#users_wrapper > div:nth-child(3) > div.col-md-5.col-sm-5').append($('.dataTables_length')); 
+		
 
 		$('#search-on-title').append($('.dataTables_filter > label > input'));
 		$('#search-on-title > input').removeClass('input-xsmall')

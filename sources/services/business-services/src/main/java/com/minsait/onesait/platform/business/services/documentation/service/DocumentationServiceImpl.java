@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -403,11 +403,11 @@ public class DocumentationServiceImpl implements DocumentationService {
 	}
 
 	@Override
-	public List<ApplicationsDTO> getApplicationDto(List<Project> projects, User sessionUser) {
+	public List<ApplicationsDTO> getApplicationDto(List<Project> projects, User sessionUser, String appId) {
 
 		List<ApplicationsDTO> applicationList = new ArrayList<ApplicationsDTO>();
 
-		if (userService.isUserAdministrator(sessionUser)) {
+		if (userService.isUserAdministrator(sessionUser) || (appId != null && (projects.get(0).getUser().equals(sessionUser) ||  projects.get(0).getUsers().contains(sessionUser) || projects.get(0).getUsersAppDeveloper().contains(sessionUser)))) {
 			for (Project project : projects) {
 
 				ApplicationsDTO application = new ApplicationsDTO();
@@ -784,80 +784,89 @@ public class DocumentationServiceImpl implements DocumentationService {
 	@Override
 	public List<DocumentationSearch> findDocumentationbyId(String applicationId, User sessionUser) {
 		String query = "SELECT * FROM " + ONTOLOGY_PLATFORMDOCUMENTATION;
-		if (applicationId!=null && !applicationId.trim().equals("")) {
-				query+= " WHERE PlatformDocumentation.project = '" + applicationId + "'";
-		}else {
-			if(!sessionUser.getRole().getId().equals("ROLE_ADMINISTRATOR")) {
-				query+= " WHERE PlatformDocumentation.user = '" + sessionUser.getUserId() + "'";
-			} 
-			
-		}
-			
-		String documentationString = crudService.processQuery(query, ONTOLOGY_PLATFORMDOCUMENTATION,
-				ApiOperation.Type.GET, "", "", USER_ADMINISTRATOR);
-
-		JSONArray documentationArray = new JSONArray(documentationString);
-		
-		List<DocumentationSearch> documentationSearchList = new ArrayList<DocumentationSearch>();
-		
-		 SimpleDateFormat dateFormat  = new SimpleDateFormat("dd/MM/yyyy");
-		
-		for (int i = 0; i < documentationArray.length(); i++) {
-
-			try {
-				JSONObject jsonObject = documentationArray.getJSONObject(i);
-					
-				if (jsonObject.has("PlatformDocumentation")) {
-
-					DocumentationSearch documentationSearch = new DocumentationSearch();
-
-					JSONObject documentationJson = new JSONObject(
-							jsonObject.getJSONObject("PlatformDocumentation").toString());
-
-					Project project = projectService.getById(documentationJson.getString("project"));
-
-					JSONObject id = new JSONObject(jsonObject.get("_id").toString());
-
-					if (project != null) {
-						documentationSearch.setProjectId(documentationJson.getString("project"));
-						documentationSearch.setProjectIdentification(project.getIdentification());
-					} else {
-						documentationSearch.setProjectId(documentationJson.getString("user"));
-						documentationSearch.setProjectIdentification("-");
-					}
-					documentationSearch.setId(id.get("$oid").toString());
-					documentationSearch.setIdentification(documentationJson.get("identification").toString());
-					if (documentationJson.has("createdAt")) {				    
-					    documentationSearch.setCreatedAt(dateFormat.parse(documentationJson.get("createdAt").toString()));
-					} else {
-						String dateString = documentationJson.get("date").toString();
-					    documentationSearch.setCreatedAt(dateFormat.parse(dateString.substring(0, dateString.length() - 5)));
-					}
-					if (documentationJson.has("updatedAt")) {				    
-						documentationSearch.setUpdatedAt(dateFormat.parse(documentationJson.get("updatedAt").toString()));
-					} else {	    
-						String dateString = documentationJson.get("date").toString();
-					    documentationSearch.setUpdatedAt(dateFormat.parse(dateString.substring(0, dateString.length() - 5)));
-					}
-					if (documentationJson.has("shortDescription")) {
-					    documentationSearch.setShortDescription(documentationJson.get("shortDescription").toString());
-					} else {
-					    documentationSearch.setShortDescription("-");
-					}
-					documentationSearch.setOwner(documentationJson.get("user").toString());
-					if (documentationJson.has("title")) {
-					    documentationSearch.setTitle(documentationJson.get("title").toString());
-					} else {
-					    documentationSearch.setTitle("-");
-					}
-					documentationSearchList.add(documentationSearch);
-				}
-
-			} catch (Exception e) {
-				log.error("Error: " + e);
+		if (applicationId != null && !applicationId.trim().equals("")) {
+			query += " WHERE PlatformDocumentation.project = '" + applicationId + "'";
+		} else {
+			if (!sessionUser.getRole().getId().equals("ROLE_ADMINISTRATOR")) {
+				query += " WHERE PlatformDocumentation.user = '" + sessionUser.getUserId() + "'";
 			}
+
+		}
+		final List<DocumentationSearch> documentationSearchList = new ArrayList<DocumentationSearch>();
+
+		try {
+			final String documentationString = crudService.processQuery(query, ONTOLOGY_PLATFORMDOCUMENTATION,
+					ApiOperation.Type.GET, "", "", USER_ADMINISTRATOR);
+
+			final JSONArray documentationArray = new JSONArray(documentationString);
+
+			final SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+
+			for (int i = 0; i < documentationArray.length(); i++) {
+
+				try {
+					final JSONObject jsonObject = documentationArray.getJSONObject(i);
+
+					if (jsonObject.has("PlatformDocumentation")) {
+
+						final DocumentationSearch documentationSearch = new DocumentationSearch();
+
+						final JSONObject documentationJson = new JSONObject(
+								jsonObject.getJSONObject("PlatformDocumentation").toString());
+
+						final Project project = projectService.getById(documentationJson.getString("project"));
+
+						final JSONObject id = new JSONObject(jsonObject.get("_id").toString());
+
+						if (project != null) {
+							documentationSearch.setProjectId(documentationJson.getString("project"));
+							documentationSearch.setProjectIdentification(project.getIdentification());
+						} else {
+							documentationSearch.setProjectId(documentationJson.getString("user"));
+							documentationSearch.setProjectIdentification("-");
+						}
+						documentationSearch.setId(id.get("$oid").toString());
+						documentationSearch.setIdentification(documentationJson.get("identification").toString());
+						if (documentationJson.has("createdAt")) {
+							documentationSearch
+									.setCreatedAt(dateFormat.parse(documentationJson.get("createdAt").toString()));
+						} else {
+							final String dateString = documentationJson.get("date").toString();
+							documentationSearch
+									.setCreatedAt(dateFormat.parse(dateString.substring(0, dateString.length() - 5)));
+						}
+						if (documentationJson.has("updatedAt")) {
+							documentationSearch
+									.setUpdatedAt(dateFormat.parse(documentationJson.get("updatedAt").toString()));
+						} else {
+							final String dateString = documentationJson.get("date").toString();
+							documentationSearch
+									.setUpdatedAt(dateFormat.parse(dateString.substring(0, dateString.length() - 5)));
+						}
+						if (documentationJson.has("shortDescription")) {
+							documentationSearch
+									.setShortDescription(documentationJson.get("shortDescription").toString());
+						} else {
+							documentationSearch.setShortDescription("-");
+						}
+						documentationSearch.setOwner(documentationJson.get("user").toString());
+						if (documentationJson.has("title")) {
+							documentationSearch.setTitle(documentationJson.get("title").toString());
+						} else {
+							documentationSearch.setTitle("-");
+						}
+						documentationSearchList.add(documentationSearch);
+					}
+
+				} catch (final Exception e) {
+					log.error("Error: " + e);
+				}
+			}
+		} catch (final Exception e) {
+			log.error("Error on get documentation", e);
 		}
 		return documentationSearchList;
+
 	}
 	
 	public DocumentationSaveDTO getInfoDocumentationById (String ontologyId, User user, String projectId) {

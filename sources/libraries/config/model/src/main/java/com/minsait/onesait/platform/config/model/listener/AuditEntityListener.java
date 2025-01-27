@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,10 @@
 package com.minsait.onesait.platform.config.model.listener;
 
 import java.lang.reflect.Field;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.TimeZone;
 import java.util.UUID;
 
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -77,8 +80,8 @@ public class AuditEntityListener {
 				// NO-OP
 			}
 			final OPPersistenceAuditEvent event = new OPPersistenceAuditEvent(message, UUID.randomUUID().toString(),
-					EventType.SYSTEM, today.getTime(), null, SYS_ADMIN, null, OperationType.DELETE.name(),
-					Module.PERSISTENCE, null, null, ResultOperationType.SUCCESS,
+					EventType.SYSTEM, today.getTime(), getISODateTime(today), SYS_ADMIN, null,
+					OperationType.DELETE.name(), Module.PERSISTENCE, null, null, ResultOperationType.SUCCESS,
 					MultitenancyContextHolder.getVerticalSchema(), MultitenancyContextHolder.getTenantName(), className,
 					id, entityPayload, tab.name(), user);
 			eventProducer.publish(event);
@@ -112,8 +115,8 @@ public class AuditEntityListener {
 			}
 
 			final OPPersistenceAuditEvent event = new OPPersistenceAuditEvent(message, UUID.randomUUID().toString(),
-					EventType.SYSTEM, today.getTime(), null, SYS_ADMIN, null, OperationType.UPDATE.name(),
-					Module.PERSISTENCE, null, null, ResultOperationType.SUCCESS,
+					EventType.SYSTEM, today.getTime(), getISODateTime(today), SYS_ADMIN, null,
+					OperationType.UPDATE.name(), Module.PERSISTENCE, null, null, ResultOperationType.SUCCESS,
 					MultitenancyContextHolder.getVerticalSchema(), MultitenancyContextHolder.getTenantName(), className,
 					id, entityPayload, tab.name(), user);
 			eventProducer.publish(event);
@@ -138,8 +141,8 @@ public class AuditEntityListener {
 				// NO-OP
 			}
 			final OPPersistenceAuditEvent event = new OPPersistenceAuditEvent(message, UUID.randomUUID().toString(),
-					EventType.SYSTEM, today.getTime(), null, SYS_ADMIN, null, OperationType.INSERT.name(),
-					Module.PERSISTENCE, null, null, ResultOperationType.SUCCESS,
+					EventType.SYSTEM, today.getTime(), getISODateTime(today), SYS_ADMIN, null,
+					OperationType.INSERT.name(), Module.PERSISTENCE, null, null, ResultOperationType.SUCCESS,
 					MultitenancyContextHolder.getVerticalSchema(), MultitenancyContextHolder.getTenantName(), className,
 					id, entityPayload, tab.name(), user);
 			eventProducer.publish(event);
@@ -185,4 +188,10 @@ public class AuditEntityListener {
 		}
 	}
 
+	public String getISODateTime(Date date) {
+		final TimeZone tz = TimeZone.getTimeZone("UTC");
+		final DateFormat df = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
+		df.setTimeZone(tz);
+		return df.format(date);
+	}
 }

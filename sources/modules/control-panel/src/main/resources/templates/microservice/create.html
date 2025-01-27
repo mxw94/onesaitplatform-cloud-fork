@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -92,6 +92,7 @@
                     <input id="defaultJenkins" th:field="*{config.defaultJenkins}" name="defaultJenkins" class="form-control no-remove" type="hidden" value="false"/>
                     <input id="defaultGitlab" th:field="*{config.defaultGitlab}" name="defaultGitlab" class="form-control no-remove" type="hidden" value="false"/>
                     <input id="modelRunId" th:field="*{config.modelRunId}" name="modelRunId" class="form-control no-remove" type="hidden" value=""/>
+                    <input id="skipJenkins" th:field="*{config.skipJenkins}" name="skipJenkins" class="form-control no-remove" type="hidden" value="false"/>
                     <input id="stripRoutePrefix" th:field="*{stripRoutePrefix}" name="stripRoutePrefix" class="form-control no-remove" type="hidden" th:value="${microservice.stripRoutePrefix}"/>
                 
                     <div id="header">
@@ -403,6 +404,16 @@
             			</div>
             		</div>
             		<hr/>
+            		<div class="col-md-4 col-sm-4 col-xs-12">
+        				<div class="form-group">
+        					<div class="mt-checkbox-list"> 
+        						<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body"  th:attr="data-content=#{microservice.gitlab.configuration.help},data-title=#{microservice.gitlab.configuration}"><i class="la la-lightbulb-o font-md"></i> <div class="inline font-xs" th:text="#{microservice.configuration.skipjenkins}">Skip Jenkins Config?</div>
+        							<input id="checkbox-jenkins-skip" class="form-control no-remove" type="checkbox" th:checked="${(config != null && config.skipJenkins) || (id != null && microservice.jenkinsConfiguration == null)}"/>
+        							<span></span>
+        						</label>
+        					</div>
+        				</div>
+        			</div>
             		<div class="row main" id="jenkins-info">
             			<div class="col-sm-12 col-md-12">
             				<div class="form-group">

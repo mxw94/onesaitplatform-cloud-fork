@@ -17,8 +17,8 @@
 					"id": "favorites-manager",
 					"title": {
 						"EN": "Favorites Management",
-						"ES": "Gestión de favoritos",
-						"FR": "Gestion des favoris"
+						"ES": "Gestión de Favoritos",
+						"FR": "Gestion des Favoris"
 					},
 					"icon": "",
 					"url": "/controlpanel/favorites/show",
@@ -89,8 +89,8 @@
 					"id": "reusable-bundles",
 					"title": {
 						"EN": "Reusable Bundles Market",
-						"ES": "Market de Assets reutilizables",
-						"FR": "Market des actifs réutilisables"
+						"ES": "Market de Assets Reutilizables",
+						"FR": "Market des Actifs Réutilisables"
 					},
 					"icon": "",
 					"url": "/controlpanel/bundlerepository/list",
@@ -111,7 +111,7 @@
 							"title": {
 								"EN": "View Elements Lineage",
 								"ES": "Visualizar Linaje de Elementos",
-								"FR": "Visualiser le lignage des éléments"
+								"FR": "Visualiser le Lignage des Éléments"
 							}
 						}
 					]
@@ -121,7 +121,7 @@
 					"title": {
 						"EN": "My Files",
 						"ES": "Mis Ficheros",
-						"FR": "Mes fichiers"
+						"FR": "Mes Fichiers"
 					},
 					"icon": "",
 					"url": "/controlpanel/files/list",
@@ -212,7 +212,7 @@
 					"title": {
 						"EN": "User Keys",
 						"ES": "Tokens de Usuario",
-						"FR": "Clés d'utilisateur"
+						"FR": "Clés d'Utilisateur"
 					},
 					"icon": "",
 					"url": "/controlpanel/apimanager/token/list?access=MENU",
@@ -236,7 +236,7 @@
 					"title": {
 						"EN": "Go to Open Data Portal",
 						"ES": "Ir a Portal de Datos Abiertos",
-						"FR": "Accéder au portail des données ouvertes"
+						"FR": "Accéder au Portail des Données Ouvertes"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/access",

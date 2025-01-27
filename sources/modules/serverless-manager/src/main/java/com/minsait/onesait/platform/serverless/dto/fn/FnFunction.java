@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,8 +28,8 @@ import lombok.Data;
 @JsonInclude(Include.NON_NULL)
 public class FnFunction {
 
-	public static final String INVOKE_ANNOTATION="fnproject.io/fn/invokeEndpoint";
-	public static final String INVOKE_HTTP_ANNOTATION="fnproject.io/trigger/httpEndpoint";
+	public static final String INVOKE_ANNOTATION = "fnproject.io/fn/invokeEndpoint";
+	public static final String INVOKE_HTTP_ANNOTATION = "fnproject.io/trigger/httpEndpoint";
 
 	private String id;
 	private String name;
@@ -40,8 +40,8 @@ public class FnFunction {
 	private Integer timeout;
 	@JsonProperty("idle_timeout")
 	private Integer idleTimeout;
-	private Map<String,Object> config = new HashMap<>();
-	private Map<String,Object> annotations = new HashMap<>();
+	private Map<String, Object> config = new HashMap<>();
+	private Map<String, Object> annotations = new HashMap<>();
 	@JsonProperty("created_at")
 	private String createdAt;
 	@JsonProperty("updated_at")

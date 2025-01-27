@@ -5,7 +5,14 @@
 		showLog ? console.log('        |--->   generateBasicType()') : '';
 
     	// if enum, return enum value
-    	if (thevalue != null && thevalue != ""){ return "\"" + thevalue + "\""; }
+    	if (thevalue != null && thevalue != "") { 
+	        if (propType === "number" || propType === "integer") {
+	            return thevalue; 
+	        } else {
+	            return "\"" + thevalue + "\""; 
+	        }
+    	
+    	}
     	// string
         if (propType == "string") {
         	if 		(parent == "media" && obj == "storageArea")	  { return "\"SERIALIZED\""; }

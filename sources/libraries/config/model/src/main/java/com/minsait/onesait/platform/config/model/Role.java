@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,7 +44,7 @@ public class Role extends AuditableEntity {
 
 	public enum Type {
 		ROLE_USER, ROLE_DEVELOPER, ROLE_ADMINISTRATOR, ROLE_PLATFORM_ADMIN, ROLE_DATASCIENTIST, ROLE_SYS_ADMIN,
-		ROLE_PREVERIFIED_ADMINISTRATOR, ROLE_PREVERIFIED_TENANT_USER, ROLE_COMPLETE_IMPORT;
+		ROLE_PREVERIFIED_ADMINISTRATOR, ROLE_PREVERIFIED_TENANT_USER, ROLE_COMPLETE_IMPORT, ROLE_USER_APL;
 	}
 
 	@Id

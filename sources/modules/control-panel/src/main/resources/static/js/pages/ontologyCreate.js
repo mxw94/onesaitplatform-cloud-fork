@@ -758,7 +758,10 @@ var OntologyCreateController = function() {
 			return ($('#identification').val().length >= 5 && $('#description').val().length >= 5 && $('#metainf').val().length >= 5);
 		} else if (wizardStep == 2){
 			return ($('#jsonschema').val()!=null && $('#jsonschema').val()!="");
+		} else if (wizardStep == 3){
+			return true;
 		}
+		
 	}
 	
 	var wizardStepForward = function(){
@@ -771,6 +774,10 @@ var OntologyCreateController = function() {
 			$('#stepTwoCheckbox').prop('checked', true);
 			$('#stepTwoCheckbox').prop('disabled', false);
 			$('#stepTwoCheckbox').nextAll('span:first').addClass('wizard-success-step');
+		} else if (wizardStep == 3){
+			$('#stepThreeCheckbox').prop('checked', true);
+			$('#stepThreeCheckbox').prop('disabled', false);
+			$('#stepThreeCheckbox').nextAll('span:first').addClass('wizard-success-step');
 		} 
 	}
 	
@@ -784,6 +791,10 @@ var OntologyCreateController = function() {
 			$('#stepTwoCheckbox').prop('checked', false);
 			$('#stepTwoCheckbox').prop('disabled', true);
 			$('#stepTwoCheckbox').nextAll('span:first').removeClass('wizard-success-step');
+		} else if (wizardStep == 3){
+			$('#stepThreeCheckbox').prop('checked', false);
+			$('#stepThreeCheckbox').prop('disabled', true);
+			$('#stepThreeCheckbox').nextAll('span:first').removeClass('wizard-success-step');
 		}
 	}
 	
@@ -1158,15 +1169,21 @@ var OntologyCreateController = function() {
 				}
 			} 
 		} else if (wizardStep == 2){
+			$('#tab-entity-forms a').removeClass('disabled');
+			$('#tab-entity-forms a').click();
+			wizardStep = 3;			
+			$('#stepThreeCheckbox').prop('checked', true);
+			$('#stepThreeCheckbox').prop('disabled', false);
+			$('#stepThreeCheckbox').nextAll('span:first').addClass('wizard-success-step');
+		} else if (wizardStep == 3){
 			$('#tab-advanced-options a').removeClass('disabled');
 			$('#continueBtn').addClass('hide');
 			$('#createWizardBtn').removeClass('hide');
 			$('#tab-advanced-options a').click();
-			wizardStep = 3;
-			
-			$('#stepThreeCheckbox').prop('checked', true);
-			$('#stepThreeCheckbox').prop('disabled', false);
-			$('#stepThreeCheckbox').nextAll('span:first').addClass('wizard-success-step');
+			wizardStep = 4;			
+			$('#stepFourCheckbox').prop('checked', true);
+			$('#stepFourCheckbox').prop('disabled', false);
+			$('#stepFourCheckbox').nextAll('span:first').addClass('wizard-success-step');
 		}
 	}
 	
@@ -1251,36 +1268,37 @@ var OntologyCreateController = function() {
 	}
 	
 	var updateBpmNotifications = function() {
-		
-		var selectedNotifications = JSON.parse(ontologyCreateReg.input_notifications);
-		if (selectedNotifications !== null) {
-			$.each(selectedNotifications, function(key,not){
-				
-				$('#bpm_properties > tbody')
-				.append(
-						'<tr data-processId="'
-						+ not.processId
-						+ '" data-messageId="'
-						+ not.messageId
-						+ '" data-processName="'
-						+ not.processName
-						+ '" data-messageName="'
-						+ not.messageName
-						+ '" ><td>'
-						+ not.processName
-						+ '</td><td >'
-						+ not.messageName
-						+ '</td><td><button type="button" data-property="" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" onclick="OntologyCreateController.removeProcessMessage(this)"><i class="icon-delete"></i></button></td></tr>');
-			})
+		if(ontologyCreateReg.input_notifications.length !== 0){
+			var selectedNotifications = JSON.parse(ontologyCreateReg.input_notifications);
+			if (selectedNotifications !== null) {
+				$.each(selectedNotifications, function(key,not){
+					
+					$('#bpm_properties > tbody')
+					.append(
+							'<tr data-processId="'
+							+ not.processId
+							+ '" data-messageId="'
+							+ not.messageId
+							+ '" data-processName="'
+							+ not.processName
+							+ '" data-messageName="'
+							+ not.messageName
+							+ '" ><td>'
+							+ not.processName
+							+ '</td><td >'
+							+ not.messageName
+							+ '</td><td><button type="button" data-property="" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" onclick="OntologyCreateController.removeProcessMessage(this)"><i class="icon-delete"></i></button></td></tr>');
+					})
+				}
+			}
+			var processInstances = ontologyCreateReg.input_bpmProcess;
+			$('#bpmProcess').find('option').remove();
+			$('#bpmProcess').append($('<option>', {value: '', text: 'Select a process instance...'}));
+			$.each(processInstances, function(key,value){
+				$('#bpmProcess').append($('<option>', {value: value.id, text: value.key + ' - v' + value.version}));
+			});
+			$('#bpmProcess').selectpicker('refresh');
 		}
-		var processInstances = ontologyCreateReg.input_bpmProcess;
-		$('#bpmProcess').find('option').remove();
-		$('#bpmProcess').append($('<option>', {value: '', text: 'Select a process instance...'}));
-		$.each(processInstances, function(key,value){
-			$('#bpmProcess').append($('<option>', {value: value.id, text: value.key}));
-		});
-		$('#bpmProcess').selectpicker('refresh');
-	}
 	
 	var addProcessMessageRow = function() {
 
@@ -1418,7 +1436,12 @@ var OntologyCreateController = function() {
         			$('#metainferror').removeClass('hide');
         			$('#metainf').closest('.form-group').addClass('has-error');
         			$('#metainf').prev().addClass('tagsinput-has-error');
-        		}   
+        		}  
+        		
+        		 
+        		
+        		
+        		 
         		toastr.error(messagesForms.validation.genFormError,'');
             },
             errorPlacement: function(error, element) {
@@ -1518,6 +1541,64 @@ var OntologyCreateController = function() {
 		$('#metainf').on('itemAdded', function(event) {
 			if ($(this).val() !== ''){ $('#metainferror').addClass('hide');}
 		});
+		
+		$('#listForm').on('change', function(event) {			
+        		// listForm        		
+        		if ($('#listForm').val() !== ''){
+        			$.get("/controlpanel/forms/iseditableform/" +$('#listForm').val()).done(
+					function(data){
+						if(data){
+								//ok
+        			$('#listFormerror').addClass('hide');
+        			$('#listForm').closest('.form-group').removeClass('has-error');
+        			$('#listForm').prev().removeClass('tagsinput-has-error');
+						}else{
+							//error
+        			$('#listFormerror').removeClass('hide');
+        			$('#listForm').closest('.form-group').addClass('has-error');
+        			$('#listForm').prev().addClass('tagsinput-has-error');
+						}						 
+					})
+        		}        		
+		});
+		$('#editForm').on('change', function(event) {			
+        		// editForm        		
+        		if ($('#editForm').val() !== ''){
+        			$.get("/controlpanel/forms/iseditableform/" +$('#editForm').val()).done(
+					function(data){
+						if(data){
+								//ok
+        			$('#editFormerror').addClass('hide');
+        			$('#editForm').closest('.form-group').removeClass('has-error');
+        			$('#editForm').prev().removeClass('tagsinput-has-error');
+						}else{
+							//error
+        			$('#editFormerror').removeClass('hide');
+        			$('#editForm').closest('.form-group').addClass('has-error');
+        			$('#editForm').prev().addClass('tagsinput-has-error');
+						}						 
+					})
+        		}        		
+		});
+		$('#showForm').on('change', function(event) {			
+        		// showForm        		
+        		if ($('#showForm').val() !== ''){
+        			$.get("/controlpanel/forms/iseditableform/" +$('#showForm').val()).done(
+					function(data){
+						if(data){
+								//ok
+        			$('#showFormerror').addClass('hide');
+        			$('#showForm').closest('.form-group').removeClass('has-error');
+        			$('#showForm').prev().removeClass('tagsinput-has-error');
+						}else{
+							//error
+        			$('#showFormerror').removeClass('hide');
+        			$('#showForm').closest('.form-group').addClass('has-error');
+        			$('#showForm').prev().addClass('tagsinput-has-error');
+						}						 
+					})
+        		}        		
+		});
 
 		// general inf tab control
 		$(".option a[href='#tab_1']").on("click", function(e) {
@@ -1536,6 +1617,12 @@ var OntologyCreateController = function() {
 			$('.tabContainer').find('.option').removeClass('active');
 			$('#tab-autorizaciones').addClass('active');
 		});
+		
+		// entity forms
+		$(".option a[href='#tab_entity_forms']").on("click", function(e) {
+	        $('.tabContainer').find('.option').removeClass('active');
+	        $('#tab-entity-forms').addClass('active');
+	    });
 		
 		// adv settings tab control
 		$(".option a[href='#tab_settings']").on("click", function(e) {
@@ -1590,6 +1677,20 @@ var OntologyCreateController = function() {
 			wizardStep = 2;
 		  }
 	    });
+		
+		
+		// adv settings tab control
+		$(".wizard-option a[href='#tab_entity_forms']").on("click", function(e) {
+		  if ($(this).hasClass("disabled")) {
+			e.preventDefault();
+			return false;
+		  } else {
+			$('.wizardContainer').find('.wizard-option').removeClass('active');
+	        $('#tab-entity-forms').addClass('active');
+	        wizardStep = 3;
+		  }
+	    });
+
 		
 		// adv settings tab control
 		$(".wizard-option a[href='#tab_settings']").on("click", function(e) {
@@ -1666,8 +1767,10 @@ var OntologyCreateController = function() {
 			if (datamodelLoaded){
 				if (IsJsonString(editor.getText())){
 					jsonFromEditor = editor.get();
-					jsonFromEditor["title"] = $(this).val();
-					editor.set(jsonFromEditor);
+					if (!jsonFromEditor.hasOwnProperty('title')) {
+						jsonFromEditor["title"] = $(this).val();
+						editor.set(jsonFromEditor);
+					}
 				}
 			}
 		});
@@ -1678,11 +1781,12 @@ var OntologyCreateController = function() {
 			if (datamodelLoaded){
 				if (IsJsonString(editor.getText())){
 					jsonFromEditor = editor.get();
-					jsonFromEditor["description"] = $(this).val();
-					editor.set(jsonFromEditor);
+					if (!jsonFromEditor.hasOwnProperty('description')) {
+						jsonFromEditor["description"] = $(this).val();
+						editor.set(jsonFromEditor);
+					}
 				}
 			}
-
 		});
 		
 		$('#entitydclassdata').on('change', function(){
@@ -2096,10 +2200,11 @@ var OntologyCreateController = function() {
 		logControl ? console.log('|--->   createEditor()') : '';
 		var container = document.getElementById('jsoneditor');
 		var options = {
-			mode: 'code',
+			mode: 'text',
 			theme: 'bootstrap3',
 			required_by_default: true,
-			modes: ['text', 'tree', 'view'], // allowed modes
+			language: 'json',
+			modes: ['code', 'text', 'tree', 'view'], // allowed modes
 			error: function (err) {
 				$.alert({title: 'ERROR!', theme: 'light', content: err.toString()});
 				return false;
@@ -2111,8 +2216,7 @@ var OntologyCreateController = function() {
 		};
 		editor = new jsoneditor.JSONEditor(container, options, "");
 	}
-
-
+	
 	// CHECK IF JSON STRING WHEN JSON PARSE IS OK OR NOT, IF THE JSON IS
 	// MALFORMED THE JSON.parse() is broken.
 	var IsJsonString = function(str) {
@@ -2373,7 +2477,14 @@ var OntologyCreateController = function() {
 		logControl ? console.log('        |--->   generateBasicType()') : '';
 
     	// if enum, return enum value
-    	if (thevalue != null && thevalue != ""){ return "\"" + thevalue + "\""; }
+    	if (thevalue != null && thevalue != "") { 
+	        if (propType === "number" || propType === "integer") {
+	            return thevalue; 
+	        } else {
+	            return "\"" + thevalue + "\""; 
+	        }
+    	}
+    	
     	// string
         if (propType == "string") {
         	if 		(parent == "media" && obj == "storageArea")	  { return "\"SERIALIZED\""; }
@@ -3051,7 +3162,7 @@ var OntologyCreateController = function() {
 			else {
 				// adding title and description
 				// ADD TITLE
-				data["title"] = $('#identification').val();
+				if (!data.hasOwnProperty('title')){ data["title"] = $('#identification').val(); }
 				
 				// ADD DESCRIPTION
 				if (!data.hasOwnProperty('description')){ data["description"] = $('#description').val(); }
@@ -3290,7 +3401,7 @@ var OntologyCreateController = function() {
 
 				// AJAX INSERT (ACTION,ONTOLOGYID,USER,ACCESSTYPE) returns
 				// object with data.
-				var selUser = $(obj).closest('tr').find("input[name='user']").val();
+				var selUser = $(obj).closest('tr').find("input[name='userdataaccess']").val();
 				var selRule = $(obj).closest('tr').find("input[name='rule']").val();
 				
 				dataAccess('insert', ontologyCreateReg.ontologyId, '', '', selUser, selRule, '');

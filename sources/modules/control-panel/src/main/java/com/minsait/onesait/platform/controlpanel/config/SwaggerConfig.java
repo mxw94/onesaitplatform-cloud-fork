@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -315,6 +315,12 @@ public class SwaggerConfig {
 
 	}
 
+	@Bean
+	public GroupedOpenApi dataModelAPI() {
+		return GroupedOpenApi.builder().group("Data Model").pathsToMatch("/api/dataModels", "/api/dataModels/**")
+				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
+	}
+	
 	@Bean
 	public GroupedOpenApi dataRefinerAPI() {
 		return GroupedOpenApi.builder().group("Data Refiner").pathsToMatch("/api/datarefiner", "/api/datarefiner/**")

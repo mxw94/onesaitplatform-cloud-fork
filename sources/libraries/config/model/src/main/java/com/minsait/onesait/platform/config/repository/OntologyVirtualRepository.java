@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -55,6 +55,7 @@ public interface OntologyVirtualRepository extends JpaRepository<OntologyVirtual
 
 	@CacheEvict(cacheNames = { "IsOntologyVirtualByIdentification",
 			"OntologyRepositoryByIdentification" }, allEntries = true, beforeInvocation = true)
+	@Transactional
 	void deleteByOntologyId(Ontology ontology);
 
 	@Query("SELECT ov FROM OntologyVirtual AS ov WHERE ov.ontologyId.user=:user")
@@ -66,7 +67,7 @@ public interface OntologyVirtualRepository extends JpaRepository<OntologyVirtual
 	@Transactional
 	void deleteByIdNotIn(Collection<String> ids);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.ontologyId.identification, o.id, 'OntologyVirtual') FROM OntologyVirtual AS o")
+	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.ontologyId.identification, o.id, 'OntologyVirtual', o.ontologyId.user.userId) FROM OntologyVirtual AS o")
 	public List<VersionableVO> findVersionableViews();
 
 }

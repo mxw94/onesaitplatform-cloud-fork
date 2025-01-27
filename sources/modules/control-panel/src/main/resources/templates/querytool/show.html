@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -44,6 +44,7 @@
 		var valueObjects = [];
 		var queryResponse = {};
 		var queryErrorResponse = {};
+		var queryErrorResponseForTable = {};
 		var dataJSON = {};
 		var timeStart;
 		function getQueryExecutedFragment(compile) {	
@@ -118,11 +119,14 @@
 			
 			if (!IS_JSON){	
 				if (response.indexOf("Control Panel Login") == -1) {
-					$('#toggleTableView').addClass("hide");
-					$('#toggleConsoleView').addClass("hide");
 					var text=""+queryResponse.text();
 					// Our own JSON string to mark non JSON ERRORs
 					queryErrorResponse = text;
+					queryErrorResponseForTable = { message: text };
+					
+					 $('.table-viewer').html('<div class="alert alert-danger">Error: ' + queryErrorResponse + '</div>');
+					
+			         $('.table-viewer').show();  
 				} else {
 					queryErrorResponse = [[#{querytool.expired}]];
 					
@@ -147,50 +151,101 @@
 			
 			if ($('#jsoneditor').attr('data-loaded') == 'false') { createEditor(); $('#jsoneditor').attr('data-loaded', true);	}				
 			if (IS_JSON) { 
+				queryErrorResponseForTable = {}; 
 			    $('#toggleTableView').removeClass("hide");
 			    $('#toggleConsoleView').removeClass("hide");
 				dataJSON = queryResponse.text(); 
 				editor.setText(queryResponse.text()); 
 				editor.setMode('view');
-				if ($('.table-viewer').is(':visible')){ $('.btn-table-toggle').trigger('click'); } }else { editor.setMode('text');  editor.setText(queryErrorResponse); } 
+				if ($('.table-viewer').is(':visible')){ 
+				    $('.table-viewer').createTable(JSON.parse(dataJSON), {});
+					} }else { editor.setMode('text');  editor.setText(queryErrorResponse);  } 
 							
 		}
 	
 		
-		function historicalQuerys(){
-			
-			var newQuery = getMonacoValue();
-			var maxSize = 10;
-			
-			if(!isQueryExist(newQuery, maxSize)){
-				
-				var select = document.getElementById('historicalQuery');
-			
-				if (localStorage.clickcount) {
-			        localStorage.clickcount = Number(localStorage.clickcount)+1;
-			    } else {
-			        localStorage.clickcount = 1;
-			    }
-				
-				if(localStorage.clickcount<=maxSize){
-					localStorage.setItem("Option_"+localStorage.clickcount, newQuery);
-					$('#historicalQuery').append('<option id="Option_'+localStorage.clickcount +'">'+localStorage.getItem("Option_"+localStorage.clickcount)+'</option>');
-					$('#historicalQuery').selectpicker('refresh');
-				}else{
-					
-					$('#historicalQuery').empty();
-					for(var i=1;i<maxSize;i++){						
-						localStorage.setItem("Option_"+i, localStorage.getItem("Option_"+(i+1)));
-						$('#historicalQuery').append('<option id="Option_'+ i +'">'+localStorage.getItem("Option_"+ i)+'</option>');
+		function historicalQuerys() {
+		    const maxSize = 30; 
+		    const newQuery = getMonacoValue(); 
+		    const entity = $('#selector_ontologias').val(); 
 
-					}
-					
-					localStorage.setItem("Option_"+maxSize, newQuery);
-					$('#historicalQuery').append('<option id="Option_'+ maxSize +'">'+localStorage.getItem("Option_"+ maxSize)+'</option>');
-					$('#historicalQuery').selectpicker('refresh');					
-				}
-			}
-	  	}
+		    
+		    let history = JSON.parse(localStorage.getItem('qt')) || {};
+
+		    
+		    if (!history[entity]) {
+		        history[entity] = [];
+		    }
+
+		   
+		    if (!history[entity].includes(newQuery)) {
+		        
+		        history[entity].push(newQuery);
+
+		        
+		        enforceGlobalLimit(history, maxSize);
+
+		        
+		        localStorage.setItem('qt', JSON.stringify(history));
+		        updateHistoricalDropdown(entity); 
+		    }
+		}
+
+		function enforceGlobalLimit(history, maxSize) {
+		   
+		    const allQueries = [];
+		    Object.keys(history).forEach(entity => {
+		        history[entity].forEach(query => {
+		            allQueries.push({ entity, query });
+		        });
+		    });
+
+		    
+		    if (allQueries.length > maxSize) {
+		        const excess = allQueries.length - maxSize;
+
+		        
+		        for (let i = 0; i < excess; i++) {
+		            const oldest = allQueries.shift(); 
+		            const entity = oldest.entity;
+
+		            
+		            history[entity].shift();
+		            if (history[entity].length === 0) {
+		                delete history[entity]; 
+		            }
+		        }
+		    }
+		}
+
+
+		function updateHistoricalDropdown(entity) {
+		    const history = JSON.parse(localStorage.getItem('qt')) || {}; 
+		    const queries = history[entity] || []; 
+
+		    
+		    const dropdown = $('#historicalQuery');
+		    dropdown.empty();
+
+		    queries.forEach((query, index) => {
+		        dropdown.append(`<option id="Option_${index + 1}">${query}</option>`);
+		    });
+
+		    dropdown.selectpicker('refresh'); 
+		}
+
+
+		function loadHistoricalQueriesOnPageLoad() {
+			const entity = $('#selector_ontologias').val(); 
+		    if (!entity) return; 
+		    updateHistoricalDropdown(entity); 
+		}
+
+		function historicalSelected() {
+		    const selectedValue = $('#historicalQuery').val();
+		    setMonacoValue(selectedValue); 
+		}
+
 		
 		function isQueryExist(shearchQuery, size){
 			var string = null;
@@ -2216,6 +2271,7 @@ pre {
 				seleccionarOntologia(selected);
 				//obtenerCampos(ontologiaID)
 			}
+			loadHistoricalQueriesOnPageLoad();
 		});	
 		
 		showLog ? console.log('BDTRTYPE: ' + bdtrType) : '';
@@ -2223,30 +2279,32 @@ pre {
             $('#querySql').innerHTML = "[[${QUERY}]]";
         }
 		
-		$('.btn-table-toggle').on('click',function(){
-			
-			if (editor){ 
-				if ($('.table-viewer').is(':visible')){					
-					$('#jsoneditor').fadeIn();
-					$('.table-viewer').fadeOut();					
-					$('#toggleConsoleView').attr('class', '').addClass("  btn btn-sm btn-outline btn-circle  btn-table-toggle btn-primary ");
-					$('#toggleTableView').attr('class', '').addClass(" btn  btn-circle blue btn-outline");
-					
-				}
-				else{
-				$('#jsoneditor').fadeOut();
-				$('.table-viewer').createTable(JSON.parse(dataJSON), {});
-				$('.table-viewer').fadeIn();
-				$('#toggleTableView').attr('class', '').addClass("  btn btn-sm btn-outline btn-circle  btn-table-toggle btn-primary ");
-					$('#toggleConsoleView').attr('class', '').addClass(" btn  btn-circle blue btn-outline");
-				
-				
-				}		
-			}
-			else { return; }
-			
-		
+		$('.btn-table-toggle').on('click', function() {
+		    if (editor) { 
+		        if ($('.table-viewer').is(':visible')) {
+		            $('#jsoneditor').fadeIn();
+		            $('.table-viewer').fadeOut();
+		            $('#toggleConsoleView').attr('class', '').addClass("btn btn-sm btn-outline btn-circle btn-table-toggle btn-primary");
+		            $('#toggleTableView').attr('class', '').addClass("btn btn-circle blue btn-outline");
+		        } else {
+		            $('#jsoneditor').fadeOut();
+		            if (queryErrorResponseForTable.hasOwnProperty('message')) {
+		            	 $('.table-viewer').html('<div class="alert alert-danger">Error: ' + queryErrorResponse + '</div>');
+							
+				         $('.table-viewer').show();
+		            } else {
+		                $('.table-viewer').createTable(JSON.parse(dataJSON), {});
+		            }
+
+		            $('.table-viewer').fadeIn();
+		            $('#toggleTableView').attr('class', '').addClass("btn btn-sm btn-outline btn-circle btn-table-toggle btn-primary");
+		            $('#toggleConsoleView').attr('class', '').addClass("btn btn-circle blue btn-outline");
+		        }
+		    } else {
+		        return;
+		    }
 		});
+
 		//Refresh page and reset localStorage.clickount
 		$(window).on("unload",function(){
 			  var clicks = localStorage.getItem('clickcount');

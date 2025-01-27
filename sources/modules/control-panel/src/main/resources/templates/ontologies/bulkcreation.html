@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -196,7 +196,7 @@
 									<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
 									<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" data-size="10">
 										<option value="" th:text="#{ontology.userselect}"> Select User...</option>
-										<option th:each="user :${users}" th:value="${user.userId}" th:if="${user.active}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>
+										<option th:if="${user.userId} != ${#authentication.name} AND ${user.active}" th:each="user :${users}" th:value="${user.userId}"  th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>
 									</select>
 								</div>
 								<div class="form-group">
@@ -295,6 +295,9 @@
 		var noDatasource = [[#{ontology.warning.datasource}]];
 		var noSchema = [[#{ontology.warning.schema}]];
 		var dataTables;
+		var ontologyCreateJson = {
+		"userSession":  [[${#authentication.name}]]
+		}
 	
 		// REDIRECT URL
 		var navigateUrl = function(url){
@@ -666,11 +669,13 @@
 	
 	function searchUsers(value){
 		var apiUsersURL = [[@{/api/users/username/like/}]]
+		const userIdToRemove = ontologyCreateJson.userSession;
 		fetch(apiUsersURL+value)
 		.then(r => r.json())
 		.then(r =>{
 			$('#users').empty();
-			$('#users').append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
+			$('#users').append(r.filter(u => u.username !== userIdToRemove) 
+        	.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`));
 			$('#users').selectpicker('refresh')
 			addListenerToUsersSearch()
 		})

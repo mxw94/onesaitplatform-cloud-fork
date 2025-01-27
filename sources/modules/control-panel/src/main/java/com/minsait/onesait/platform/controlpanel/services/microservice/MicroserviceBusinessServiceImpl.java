@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -64,6 +64,7 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.gateway.CloudGatewayService;
 import com.minsait.onesait.platform.controlpanel.services.jenkins.JenkinsBuildWatcher;
 import com.minsait.onesait.platform.controlpanel.services.jenkins.JenkinsService;
+import com.minsait.onesait.platform.controlpanel.services.project.DeploymentStatus;
 import com.minsait.onesait.platform.controlpanel.services.project.MSAServiceDispatcher;
 import com.minsait.onesait.platform.controlpanel.services.project.MicroservicesGitServiceManager;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
@@ -126,7 +127,10 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 		final boolean rollbackPipepilneCreation = !StringUtils.hasText(microservice.getJobName());
 
 		try {
-			ms.setCaas(CaaS.valueOf(microservice.getCaas()));
+			if (!StringUtils.hasText(microservice.getCaas())) {
+				microservice.setCaas(CaaS.RANCHER.toString());
+			}
+			ms.setCaas(CaaS.valueOf(microservice.getCaas().toUpperCase()));
 		} catch (final IllegalArgumentException ex) {
 			throw new MicroserviceException("Not valid CaaS value");
 		}
@@ -194,15 +198,17 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 	@Override
 	public Microservice createMicroserviceFromDigitalTwin(DigitalTwin device, File file,
 			GitlabConfiguration configuration, String sources, String docker) {
-		final MicroserviceDTO microservice = MicroserviceDTO.builder().name(device.getIdentification().toLowerCase())
-				.contextPath(device.getContextPath()).port(device.getPort())
-				.template(TemplateType.DIGITAL_TWIN.toString()).gitlabConfiguration(configuration)
-				.owner(device.getUser().getUserId()).build();
 
 		final MSConfig config = MSConfig.builder().createGitlab(true).defaultCaaS(true)
 				.defaultGitlab(!StringUtils.hasText(configuration.getPrivateToken())
 						|| !StringUtils.hasText(configuration.getSite()))
 				.defaultJenkins(true).docker(docker).ontology(null).sources(sources).build();
+
+		final MicroserviceDTO microservice = MicroserviceDTO.builder()
+				.name(device.getIdentification().toLowerCase().replace("_", "-")).contextPath(device.getContextPath())
+				.port(device.getPort()).template(TemplateType.DIGITAL_TWIN.toString())
+				.gitlabConfiguration(configuration).owner(device.getUser().getUserId())
+				.caas(config.isDefaultCaaS() ? CaaS.RANCHER.toString() : null).build();
 
 		return createMicroservice(microservice, config, file);
 	}
@@ -455,14 +461,20 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 	public void stopMicroservice(Microservice microservice) {
 		checkCaaSConfig(microservice);
 		msaServiceDispatcher.dispatch(microservice.getCaas()).stopService(microservice.getCaaSConfiguration(),
-				microservice.getStackOrNamespace(), microservice.getRancherEnv(), microservice.getIdentification());
+				microservice.getStackOrNamespace(),
+				microservice.getRancherEnv() == null ? microservice.getStackOrNamespace()
+						: microservice.getRancherEnv(),
+				microservice.getIdentification());
 	}
 
 	@Override
 	public void startMicroservice(Microservice microservice) {
 		checkCaaSConfig(microservice);
 		msaServiceDispatcher.dispatch(microservice.getCaas()).startService(microservice.getCaaSConfiguration(),
-				microservice.getStackOrNamespace(), microservice.getRancherEnv(), microservice.getIdentification());
+				microservice.getStackOrNamespace(),
+				microservice.getRancherEnv() == null ? microservice.getStackOrNamespace()
+						: microservice.getRancherEnv(),
+				microservice.getIdentification());
 	}
 
 	@Override
@@ -491,7 +503,9 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 		if (!validServiceName(microservice.getName())) {
 			throw new MicroserviceException("Invalid name, it can only contain lower case letters - and _");
 		}
-		setJenkinsConfiguration(config, microservice, ms);
+		if (!config.isSkipJenkins()) {
+			setJenkinsConfiguration(config, microservice, ms);
+		}
 
 		if (config.isDefaultCaaS()) {
 			setDefaultCaaS(ms);
@@ -730,6 +744,23 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 	@Override
 	public void deleteGlobalConfiguration() {
 		configurationService.deleteMSGlobalConfiguration();
+
+	}
+
+	@Override
+	public DeploymentStatus getDeploymentStatus(Microservice microservice) {
+		return msaServiceDispatcher.dispatch(microservice.getCaas()).getDeploymentStatus(microservice);
+	}
+
+	@Override
+	public void scaleDown(Microservice microservice) {
+		msaServiceDispatcher.dispatch(microservice.getCaas()).scaleDown(microservice);
+
+	}
+
+	@Override
+	public void scaleUp(Microservice microservice) {
+		msaServiceDispatcher.dispatch(microservice.getCaas()).scaleUp(microservice);
 
 	}
 

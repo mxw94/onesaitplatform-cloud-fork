@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -102,7 +102,7 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="${dataModel.identification} != null" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" th:attr="onclick='deleteDataModelConfirmation(\'' + ${dataModel.id} + '\');'" value="Remove" ><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>	
+									<button th:if="${dataModel.identification} != null AND (${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'} OR ${#strings.arrayJoin(#authentication.authorities, '')} == ${dataModel.user.role.id})" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" th:attr="onclick='deleteDataModelConfirmation(\'' + ${dataModel.id} + '\');'" value="Remove" ><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>	
 		
 									<span th:if="${dataModel.identification} != null" class="sep" ></span>
 															
@@ -110,7 +110,7 @@
 									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/datamodels/list} + '\');'" th:value="#{gen.cancelBtn}" ><span th:text="#{gen.cancelBtn}"> Cancel</span></button>
 
 									<!-- UPDATE -->
-									<button th:if="${dataModel.identification} != null" id="updateBtn" type="button" class="btn btn-primary btn-primary-save" name="update" th:attr="onclick='javascript:navigateUrl(\'' + @{|/datamodels/update/${dataModel.id}/|} + '\');'"  th:value="#{gen.editBtn}" ><span th:text="#{gen.editBtn}"> Edit</span></button>
+									<button th:if="${dataModel.identification} != null AND (${dataModel.isPublic} OR ${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'} OR ${#strings.arrayJoin(#authentication.authorities, '')} == ${dataModel.user.role.id})" id="updateBtn" type="button" class="btn btn-primary btn-primary-save" name="update" th:attr="onclick='javascript:navigateUrl(\'' + @{|/datamodels/update/${dataModel.id}/|} + '\');'"  th:value="#{gen.editBtn}" ><span th:text="#{gen.editBtn}"> Edit</span></button>
 								</div>
 							</div>
 						</div>
@@ -124,27 +124,43 @@
 							</div>
 						</div>
 						<div class="row main">
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-3 col-sm-3 col-xs-12">
 								<div class="form-group">
 									<label class="control-label" th:text="#{datamodel.name} + ':'">Name</label>
 									<p id="viewName" name="viewName" class="form-control-static-block " th:text="*{identification}"> Data Model Name </p>
 								</div>
 							</div>
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-3 col-sm-3 col-xs-12">
 								<div class="form-group">
 									<label class="control-label" th:text="#{datamodel.type} + ':'">Data Model Type</label>
 									<p id="viewType" name="viewType" class="form-control-static-block " th:text="*{type} "> Data Model type </p>
 								</div>
-							</div>								
+							</div>			
+							<div class="col-md-2 col-sm-2 col-xs-12">
+								<div class="form-group">
+									<label class="control-label" th:text="#{datamodel.version} + ':'">Data Model Type</label>
+									<p id="viewVersion" name="viewVersion" class="form-control-static-block " th:text="*{version} "> Data Model type </p>
+								</div>
+							</div>						
 						</div>
 						<div class="row main">
-							<div class="col-md-6 col-sm-6 col-xs-12">
+							<div class="col-md-3 col-sm-6 col-xs-12">
 								<div class="form-group">
 									<label class="control-label"><span th:text="#{datamodel.labels} + ':'">Labels</span></label>
 									<p class="form-control-static-block " th:text="*{labels}"> meta </p>
 								</div>
+							</div>
+							<div class="col-md-2 col-sm-6 col-xs-12">
+								<div class="form-group" >
+									<input type="checkbox" id="public" th:checked="${dataModel.isPublic}" name="public" disabled="disabled" style="margin-left: 0px;margin-top: 8px;" />
+									<label class="control-label margin-left-20" th:text="#{gen.public}">Public</label>
+								</div>
+<!-- 								<div class="form-group" th:if="${datamodel.isPublic != 'true'}">
+									<input type="checkbox" id="public"  name="public" disabled="disabled" style="margin-left: 0px;margin-top: 8px;" />
+									<label class="control-label margin-left-20" th:text="#{gen.public}">Public</label>
+								</div> -->
 							</div>							
-							<div class="col-md-6 col-sm-12 col-xs-12" >
+							<div class="col-md-7 col-sm-12 col-xs-12" >
 								<div class="form-group">
 									<label class="control-label" th:text="#{datamodel.description} + ':'">Description</label>
 									<p id="viewDescription" name="viewDescription" class="form-control-static-block " th:text="*{description}"> description </p>
@@ -198,11 +214,16 @@
 	 <!-- MAIN INIT -->
 	<script  th:inline="javascript">
 	var showLog = 1; // console.log toggle
+	var messageNotDeleteDataModel = [[#{datamodel.not.delete}]];
+	var messageNotLastVersion = [[#{datamodel.delete.not.version}]];
+	var messageNotExistDataModel =  [[#{datamodel.delete.not.exist}]];
+	var messageDeletedSuccessfully =  [[#{datamodel.success.deleted}]];
     //<![CDATA[ 
 	// REDIRECT
 	function navigateUrl(url){  window.location.href = url;	}
 	
-	// DELETE Data Model 
+	// DELETE Data Model
+	var messageDeletedSuccessfully =  [[#{datamodel.success.deleted}]];
 	function deleteDataModelConfirmation(dataModelId){
 		console.log('deleteDataModelConfirmation() -> formId: '+ dataModelId);
 		

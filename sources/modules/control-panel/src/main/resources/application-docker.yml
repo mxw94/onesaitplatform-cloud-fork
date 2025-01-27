@@ -218,6 +218,14 @@ spring:
       host: ${REALTIMEDBSERVERS}
    elasticsearch.jest:
       uris: http://${ELASTICDBHOST}:${ELASTICDBPORT}
+   jpa:
+      properties:
+        eclipselink:
+          cache:
+            shared.default: ${SECOND_LEVEL_CACHE_ENABLE}
+            type.default: ${SECOND_LEVEL_CACHE_TYPE}
+            size.default: ${SECOND_LEVEL_CACHE_SIZE}
+            expiry.default: ${SECOND_LEVEL_CACHE_EXPIRATION}
 
 quartz:
     datasource:

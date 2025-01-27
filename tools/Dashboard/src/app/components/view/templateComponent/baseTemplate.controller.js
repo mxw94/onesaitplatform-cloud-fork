@@ -75,6 +75,7 @@
             else{
               vm.compileContent();
               loadDatasource();
+              vm.init = true;
             }
           }
           window.addEventListener('downloadData_'+vm.id, function (a) {
@@ -324,10 +325,27 @@
         vm.from = datasourceSolverService.from;
         vm.buildDSTransform = function () {
           var buildDSTransform = datasourceSolverService.from();
-          buildDSTransform.execute = null
-          buildDSTransform.apply = function() {
-            vm.datasource.transforms = this.buildparams();
+            
+          buildDSTransform.execute = function() {
+            refreshSubscriptionDatasource(vm.datasource, vm.datasource);
           }
+          buildDSTransform.applyOnly = function() {
+            if (vm.datasource) {
+              vm.datasource.transforms = vm.utils.cloneJSON(this.buildparams());
+            } else {
+              console.warn("Cannot apply transform to null datasource")
+            }
+          }
+          buildDSTransform.apply = function() {
+            if (vm.datasource && vm.init) { //If the gadget is already initiated we refresh de subscription of the datasource
+              var oldDatasource = vm.utils.cloneJSON(vm.datasource)
+            }
+            buildDSTransform.applyOnly()
+            if (vm.datasource && vm.init) { //If the gadget is already initiated we refresh de subscription of the datasource
+              refreshSubscriptionDatasource(vm.datasource, oldDatasource);
+            }
+          }
+
           return buildDSTransform;
         }
 

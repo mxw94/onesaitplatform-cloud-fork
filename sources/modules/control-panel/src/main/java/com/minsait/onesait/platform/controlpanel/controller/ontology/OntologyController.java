@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -92,6 +92,7 @@ import com.minsait.onesait.platform.config.model.BpmNotification;
 import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
+import com.minsait.onesait.platform.config.model.DataModel;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.RtdbDatasource;
 import com.minsait.onesait.platform.config.model.OntologyDataAccess;
@@ -125,6 +126,7 @@ import com.minsait.onesait.platform.config.services.bpm.notification.BPMNotifica
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.datamodel.DataModelService;
 import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
+import com.minsait.onesait.platform.config.services.form.FormService;
 import com.minsait.onesait.platform.config.services.objectstorage.MinioObjectStorageService;
 import com.minsait.onesait.platform.config.services.objectstorage.S3ExternalService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyConfiguration;
@@ -298,6 +300,9 @@ public class OntologyController {
 	@Autowired
 	private S3ExternalService externalS3Service;
 
+	@Autowired
+	private FormService formService;
+
 	private static final String ONTOLOGIES_STR = "ontologies";
 	private static final String ONTOLOGY_STR = "ontology";
 	private static final String ONTOLOGY_REST_STR = "ontologyRest";
@@ -363,10 +368,14 @@ public class OntologyController {
 	private static final String BUCKET_LIST = "bucketList";
 	private static final String BUCKET = "bucket";
 	private static final String APP_USER_ACCESS = "app_user_access";
+	private static final String ALL = "ALL";
+	private static final String ASSET_TYPE = "ASSET_TYPE";
+	private static final String UPDATE = "UPDATE";
+	private static final String ASSETWIZARD = "assetwizard";
 
 	@Value("${onesaitplatform.database.timescaledb.connectionName:op_timeseriesdb}")
 	private String timeseriesdbConnection;
-	
+
 	@Value("${onesaitplatform.controlpanel.authorizations.max.users.combo:50}")
 	private int MAX_USERS_COMBO_BOX;
 
@@ -619,8 +628,44 @@ public class OntologyController {
 		if (projectWizardId != null) {
 			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
+		model.addAttribute(ASSETWIZARD, false);
+		populateForm(model, ALL);
+		return "ontologies/createwizard";
+	}
 
-		populateForm(model);
+	@GetMapping(value = "/createassetwizard", produces = "text/html")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
+	public String createassetwizard(Model model) {
+		Ontology ontology = (Ontology) model.asMap().get(ONTOLOGY_STR);
+		model.addAttribute(ONTOLOGY_ELASTIC_STR, getDefaultElasticValues());
+		model.addAttribute("users", new ArrayList<>());
+		if (ontology == null) {
+			ontology = new Ontology();
+			ontology.setPublic(false);
+			model.addAttribute(ONTOLOGY_STR, ontology);
+			model.addAttribute(MODEL_JSON_LD_URL, resourcesService.getUrl(Module.MODELJSONLD, ServiceUrl.BASE));
+			model.addAttribute(MQTT_TOPIC_NAME, getMqttTopicPath());
+		} else {
+			ontology.setId(null);
+			ontology.setPublic(false);
+			if (ontology.isAllowsCreateMqttTopic()) {
+				model.addAttribute(MQTT_TOPIC_NAME, ontologyMqttTopicRepo.findByOntology(ontology).getIdentification());
+			}
+			model.addAttribute(ONTOLOGY_STR, ontology);
+			model.addAttribute(MODEL_JSON_LD_URL, resourcesService.getUrl(Module.MODELJSONLD, ServiceUrl.BASE));
+		}
+
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
+		model.addAttribute(ASSETWIZARD, true);
+		populateForm(model, ASSET_TYPE);
 		return "ontologies/createwizard";
 	}
 
@@ -716,7 +761,7 @@ public class OntologyController {
 		if (projectWizardId != null) {
 			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
-		
+
 		populateKPIForm(model);
 		return "ontologies/createkpi";
 	}
@@ -782,8 +827,8 @@ public class OntologyController {
 		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
-	@PostMapping(value = { "/create", "/createwizard", "/createapirest", "/createvirtual", "/createhistorical",
-			"/createpresto", "/createexternals3" })
+	@PostMapping(value = { "/create", "/createwizard", "/createassetwizard", "/createapirest", "/createvirtual",
+			"/createhistorical", "/createpresto", "/createexternals3" })
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	public ResponseEntity<Map<String, String>> createOntology(Model model, @Valid Ontology ontology,
 			BindingResult bindingResult, RedirectAttributes redirect, HttpServletRequest request) {
@@ -794,7 +839,7 @@ public class OntologyController {
 			response.put(CAUSE_STR, utils.getMessage(ONT_VAL_ERROR, VAL_ERROR));
 			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
 		}
-
+		ontology.setDataModelVersion(String.valueOf(ontology.getDataModel().getVersion()));
 		try {
 			ontology.setOntologyKPI(null);
 			final OntologyConfiguration config = new OntologyConfiguration(request);
@@ -806,7 +851,22 @@ public class OntologyController {
 				ontologyConfigService.getOntologyById(config.getDatasourceTableName(), utils.getUserId());
 				ontology.setIdentification(ontology.getIdentification().toLowerCase());
 			}
+			boolean createForms = false;
+			if (ontology.getListForm() != null && ontology.getListForm().trim().length() > 0
+					&& ontology.getListForm().equals("createForms")) {
+				// create codeform and set ontolgy
+				String identificationForm = ontology.getIdentification();
+				ontology.setListForm(identificationForm + "-list-" + utils.getUserId());
+				ontology.setShowForm(identificationForm + "-show-" + utils.getUserId());
+				ontology.setEditForm(identificationForm + "-edit-" + utils.getUserId());
+				createForms = true;
+			}
+
 			ontologyBusinessService.createOntology(ontology, utils.getUserId(), config);
+
+			if (createForms) {
+				formService.createCRUDForms(ontology.getIdentification(), ontology.getJsonSchema(), utils.getUserId());
+			}
 
 			if (ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
 					|| ontology.getRtdbDatasource().equals(RtdbDatasource.API_REST)
@@ -1031,6 +1091,7 @@ public class OntologyController {
 		ontology.setActive(ontologyKPIDTO.isActive());
 		ontology.setPublic(ontologyKPIDTO.isPublic());
 		ontology.setDataModel(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME));
+		ontology.setDataModelVersion(String.valueOf(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME).getVersion()));
 		ontology.setDescription(ontologyKPIDTO.getDescription());
 		ontology.setUser(userService.getUser(utils.getUserId()));
 		ontology.setMetainf(ontologyKPIDTO.getMetainf());
@@ -1062,9 +1123,9 @@ public class OntologyController {
 				}
 
 				List<User> users = new ArrayList<>();
-				if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {					
-						users = userService.getAllActiveUsers();
-				} 
+				if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+					users = userService.getAllActiveUsers();
+				}
 
 				OntologyTimeSeriesServiceDTO otsDTO = new OntologyTimeSeriesServiceDTO();
 				if (ontology.getDataModel().getId().equals(TIMESERIES_DATAMODEL)) {
@@ -1086,7 +1147,7 @@ public class OntologyController {
 
 				final List<String> propdclasses = new ArrayList<>();
 				final List<String> entitydclasses = new ArrayList<>();
-				;
+				
 				final List<Configuration> configs = configurationRepository.findByType(Type.DATACLASS);
 				for (final Configuration config : configs) {
 					final String dcname = config.getIdentification();
@@ -1112,6 +1173,7 @@ public class OntologyController {
 				model.addAttribute(REALMS, realms);
 				model.addAttribute(PROPDATACLASSES, propdclasses);
 				model.addAttribute(ENTITYDATACLASSES, entitydclasses);
+				model.addAttribute(ASSETWIZARD, false);
 				if (ontology.isAllowsCreateMqttTopic()) {
 					model.addAttribute(MQTT_TOPIC_NAME,
 							ontologyMqttTopicRepo.findByOntology(ontology).getIdentification());
@@ -1211,7 +1273,7 @@ public class OntologyController {
 					return ONTOLOGIES_CREATE_TS;
 				} else {
 					model.addAttribute(ONTOLOGY_REST_STR, new OntologyRestDTO());
-					populateForm(model);
+					populateForm(model, UPDATE);
 				}
 				model.addAttribute(ONTOLOGY_ELASTIC_STR, elasticOntologyDTO);
 
@@ -1224,7 +1286,9 @@ public class OntologyController {
 							.getIndexesOptions(ontology.getIdentification());
 					listIndex = ontologyConfigService.getIndexTrue(getindexMongoDB);
 					listProperties = ontologyConfigService.getPropertiesOntology(ontology, listIndexTrue);
-
+					if(ontology.getDataModel().getType().equals(ASSET_TYPE)) {
+						model.addAttribute(ASSETWIZARD, true);
+					}
 					model.addAttribute(ONTOLOGYPROPINDEXCONFSDTO, listProperties);
 					model.addAttribute(ONTOLOGYTSDTO, ontology);
 					model.addAttribute("listIndex", listIndex);
@@ -1257,12 +1321,12 @@ public class OntologyController {
 						authorizationsDTO.add(new OntologyUserAccessDTO(authorization));
 					}
 				}
-				 List<User> users = new ArrayList<>();
-					if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
-							
-							users = userService.getAllActiveUsers();
-							
-						} 
+				List<User> users = new ArrayList<>();
+				if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+
+					users = userService.getAllActiveUsers();
+
+				}
 				OntologyTimeSeriesServiceDTO otsDTO = new OntologyTimeSeriesServiceDTO();
 				if (ontology.getDataModel().getId().equals(TIMESERIES_DATAMODEL)) {
 					otsDTO = ontologyTimeSeriesService.generateOntologyTimeSeriesDTO(ontology);
@@ -1279,7 +1343,7 @@ public class OntologyController {
 						dataAccessesDTO.add(new OntologyDataAccessDTO(dataAccess));
 					}
 				}
-				
+
 				final List<App> realms = appService.getAppsByUser(ontology.getUser().getUserId(), null);
 
 				model.addAttribute(REALMS, realms);
@@ -1520,6 +1584,10 @@ public class OntologyController {
 		try {
 			final Ontology ontology = ontologyConfigService.getOntologyById(id, utils.getUserId());
 			if (ontology != null) {
+				
+				String ontologyType = ontology.getDataModel() != null ? ontology.getDataModel().getType() : "Unknown";
+				model.addAttribute("ontologyType", ontologyType);
+
 
 				final List<OntologyUserAccess> authorizations = ontologyConfigService
 						.getOntologyUserAccesses(ontology.getId(), utils.getUserId());
@@ -1685,8 +1753,9 @@ public class OntologyController {
 	@GetMapping("/getBpmProcessInstances")
 	public @ResponseBody List<BpmProcessInstanceDto> getBpmProcessInstances() {
 		try {
-			
-			return bpmHelper.getProcessInstance(userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken());
+
+			return bpmHelper.getProcessInstance(
+					userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken());
 		} catch (final OntologyServiceException e) {
 			return new ArrayList<BpmProcessInstanceDto>();
 		}
@@ -1702,9 +1771,25 @@ public class OntologyController {
 		}
 	}
 
-	private void populateForm(Model model) {
-		model.addAttribute(DATA_MODELS_STR, ontologyConfigService.getAllDataModels());
-		model.addAttribute(DATA_MODEL_TYPES_STR, ontologyConfigService.getAllDataModelTypes());
+
+	private void populateForm(Model model, String typeDataModels) {
+
+		if (typeDataModels.equals(ASSET_TYPE)) {
+			List<String> list = new ArrayList<String>();
+			list.add(ASSET_TYPE);
+			model.addAttribute(DATA_MODEL_TYPES_STR, list);
+			model.addAttribute(DATA_MODELS_STR, ontologyConfigService.getAllDataModelsByType(ASSET_TYPE, utils.getUserId()));
+		} else if (typeDataModels.equals(UPDATE)) {
+			List<String> list = new ArrayList<String>();
+			list.addAll(ontologyConfigService.getAllDataModelTypes());
+			List<DataModel> allDataModels = ontologyConfigService.getAllDataModelsByType(ASSET_TYPE, utils.getUserId());
+			allDataModels.addAll(ontologyConfigService.getAllDataModelsOtherThanAssettype(utils.getUserId()));
+			model.addAttribute(DATA_MODEL_TYPES_STR, list);
+			model.addAttribute(DATA_MODELS_STR, allDataModels);
+		} else {
+			model.addAttribute(DATA_MODEL_TYPES_STR, ontologyConfigService.getAllDataModelTypes());
+			model.addAttribute(DATA_MODELS_STR, ontologyConfigService.getAllDataModelsOtherThanAssettype(utils.getUserId()));
+		}
 
 		final List<Ontology.RtdbDatasource> listRtdbs = ontologyConfigService.getDatasources().stream()
 				.filter(o -> !Arrays.asList(RtdbDatasource.VIRTUAL, RtdbDatasource.API_REST, RtdbDatasource.AI_MINDS_DB,
@@ -1736,7 +1821,10 @@ public class OntologyController {
 		}
 		model.addAttribute(PROPDATACLASSES, propdclasses);
 		model.addAttribute(ENTITYDATACLASSES, entitydclasses);
+
+
 	}
+	
 
 	private List<RtdbDatasource> filterRtdbForKPIs(List<RtdbDatasource> list) {
 		final List<RtdbDatasource> result = new ArrayList<RtdbDatasource>();
@@ -2963,6 +3051,7 @@ public class OntologyController {
 				+ "\"additionalProperties\": true}");
 		ontology.setRtdbDatasource(RtdbDatasource.PRESTO);
 		ontology.setDataModel(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME));
+		ontology.setDataModelVersion(String.valueOf(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME).getVersion()));
 		model.addAttribute(ONTOLOGY_STR, ontology);
 		model.addAttribute(HISTORICAL, false);
 		model.addAttribute(EXTERNALS3, false);
@@ -3031,9 +3120,9 @@ public class OntologyController {
 				.stream().filter(ovd -> !ovd.getIdentification().equals(timeseriesdbConnection))
 				.collect(Collectors.toList());
 		List<User> users = new ArrayList<>();
-		if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {					
-				users = userService.getAllActiveUsers();
-		} 
+		if (userService.getAllActiveUsers().size() < MAX_USERS_COMBO_BOX || MAX_USERS_COMBO_BOX == 0) {
+			users = userService.getAllActiveUsers();
+		}
 		model.addAttribute("datasources", datasources);
 		model.addAttribute("users", users);
 

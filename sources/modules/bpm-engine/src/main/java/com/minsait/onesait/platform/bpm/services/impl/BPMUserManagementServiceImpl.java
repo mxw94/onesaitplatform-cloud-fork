@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +17,10 @@ package com.minsait.onesait.platform.bpm.services.impl;
 import static org.camunda.bpm.engine.authorization.Authorization.ANY;
 import static org.camunda.bpm.engine.authorization.Authorization.AUTH_TYPE_GRANT;
 import static org.camunda.bpm.engine.authorization.Permissions.ALL;
+import static org.camunda.bpm.engine.authorization.Permissions.READ;
+import static org.camunda.bpm.engine.authorization.Permissions.READ_HISTORY;
+import static org.camunda.bpm.engine.authorization.Permissions.READ_INSTANCE;
+import static org.camunda.bpm.engine.authorization.Permissions.READ_TASK;
 import static org.camunda.bpm.engine.authorization.Resources.APPLICATION;
 
 import java.util.ArrayList;
@@ -192,7 +196,8 @@ public class BPMUserManagementServiceImpl implements BPMUserManagementService {
 			return Groups.CAMUNDA_DEVELOPER.getValue();
 		case "ROLE_DATASCIENTIST":
 			return Groups.CAMUNDA_DATASCIENTIST.getValue();
-
+		case "ROLE_USER_APL":
+			return Groups.CAMUNDA_USERAPL.getValue();
 		default:
 			return Groups.CAMUNDA_USER.getValue();
 		}
@@ -213,6 +218,10 @@ public class BPMUserManagementServiceImpl implements BPMUserManagementService {
 		}
 		if (identityService.createGroupQuery().groupId(Groups.CAMUNDA_DATASCIENTIST.getValue()).count() == 0) {
 			createGroup(Groups.CAMUNDA_DATASCIENTIST);
+
+		}
+		if (identityService.createGroupQuery().groupId(Groups.CAMUNDA_USERAPL.getValue()).count() == 0) {
+			createGroup(Groups.CAMUNDA_USERAPL);
 
 		}
 	}
@@ -290,6 +299,12 @@ public class BPMUserManagementServiceImpl implements BPMUserManagementService {
 			dsGroup.setName("Data Scientist");
 			dsGroup.setType(org.camunda.bpm.engine.authorization.Groups.GROUP_TYPE_WORKFLOW);
 			identityService.saveGroup(dsGroup);
+			break;
+		case CAMUNDA_USERAPL:
+			final Group userAplGroup = identityService.newGroup(Groups.CAMUNDA_USERAPL.getValue());
+			userAplGroup.setName("UserApl");
+			userAplGroup.setType(org.camunda.bpm.engine.authorization.Groups.GROUP_TYPE_WORKFLOW);
+			identityService.saveGroup(userAplGroup);
 			break;
 		case CAMUNDA_USER:
 		default:
@@ -456,6 +471,54 @@ public class BPMUserManagementServiceImpl implements BPMUserManagementService {
 			accountingTasklistAuth.addPermission(Permissions.READ);
 			accountingTasklistAuth.setResourceId(ANY);
 			accountingTasklistAuth.setResource(Resources.TASK);
+			authorizationService.saveAuthorization(accountingTasklistAuth);
+		}
+		if (authorizationService.createAuthorizationQuery().groupIdIn(Groups.CAMUNDA_USERAPL.getValue())
+				.resourceId("cockpit").count() == 0) {
+			accountingTasklistAuth = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			accountingTasklistAuth.setGroupId(Groups.CAMUNDA_USERAPL.getValue());
+			accountingTasklistAuth.setResourceId("cockpit");
+			accountingTasklistAuth.setResource(APPLICATION);
+			accountingTasklistAuth.addPermission(ALL);
+			authorizationService.saveAuthorization(accountingTasklistAuth);
+		}
+		if (authorizationService.createAuthorizationQuery().groupIdIn(Groups.CAMUNDA_USERAPL.getValue())
+				.resourceType(Resources.PROCESS_DEFINITION).hasPermission(READ_INSTANCE).count() == 0) {
+			accountingTasklistAuth = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			accountingTasklistAuth.setGroupId(Groups.CAMUNDA_USERAPL.getValue());
+			accountingTasklistAuth.addPermission(READ);
+			accountingTasklistAuth.addPermission(READ_HISTORY);
+			accountingTasklistAuth.addPermission(READ_TASK);
+			accountingTasklistAuth.addPermission(READ_INSTANCE);
+			accountingTasklistAuth.setResourceId(ANY);
+			accountingTasklistAuth.setResource(Resources.PROCESS_DEFINITION);
+			authorizationService.saveAuthorization(accountingTasklistAuth);
+		}
+		if (authorizationService.createAuthorizationQuery().groupIdIn(Groups.CAMUNDA_USERAPL.getValue())
+				.resourceType(Resources.PROCESS_INSTANCE).count() == 0) {
+			accountingTasklistAuth = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			accountingTasklistAuth.setGroupId(Groups.CAMUNDA_USERAPL.getValue());
+			accountingTasklistAuth.addPermission(READ);
+			accountingTasklistAuth.setResourceId(ANY);
+			accountingTasklistAuth.setResource(Resources.PROCESS_INSTANCE);
+			authorizationService.saveAuthorization(accountingTasklistAuth);
+		}
+		if (authorizationService.createAuthorizationQuery().groupIdIn(Groups.CAMUNDA_USERAPL.getValue())
+				.resourceType(Resources.HISTORIC_PROCESS_INSTANCE).count() == 0) {
+			accountingTasklistAuth = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			accountingTasklistAuth.setGroupId(Groups.CAMUNDA_USERAPL.getValue());
+			accountingTasklistAuth.addPermission(ALL);
+			accountingTasklistAuth.setResourceId(ANY);
+			accountingTasklistAuth.setResource(Resources.HISTORIC_PROCESS_INSTANCE);
+			authorizationService.saveAuthorization(accountingTasklistAuth);
+		}
+		if (authorizationService.createAuthorizationQuery().groupIdIn(Groups.CAMUNDA_USERAPL.getValue())
+				.resourceType(Resources.HISTORIC_TASK).count() == 0) {
+			accountingTasklistAuth = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			accountingTasklistAuth.setGroupId(Groups.CAMUNDA_USERAPL.getValue());
+			accountingTasklistAuth.addPermission(ALL);
+			accountingTasklistAuth.setResourceId(ANY);
+			accountingTasklistAuth.setResource(Resources.HISTORIC_TASK);
 			authorizationService.saveAuthorization(accountingTasklistAuth);
 		}
 

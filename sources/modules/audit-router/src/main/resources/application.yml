@@ -158,8 +158,6 @@ spring: ## General Config
           ddl-auto: none
    jmx:
     enabled: true
-spring.elasticsearch.jest.uris: ${onesaitplatform.database.elasticsearch.sql.connector.http.endpoint}
-spring.elasticsearch.jest.read-timeout: ${onesaitplatform.database.elasticsearch.sql.connectionTimeout.millis}
 
 ## LOGGING CONF
 logging:
@@ -170,4 +168,5 @@ logging:
       org.springframework.boot: INFO
       org.apache.kafka: ERROR
       org.zalando.logbook: TRACE
+      com.vesoft.nebula: ERROR
 #      org.springframework.boot.autoconfigure: DEBUG

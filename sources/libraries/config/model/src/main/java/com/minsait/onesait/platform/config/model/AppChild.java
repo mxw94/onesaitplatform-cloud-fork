@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,7 +39,6 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -57,11 +56,10 @@ public class AppChild extends AppParent {
 	 */
 	private static final long serialVersionUID = 2199595602818161052L;
 
-	@OneToOne(cascade = CascadeType.ALL)
-	@JoinColumn(name = "PROJECT_ID")
+	@OneToMany(mappedBy = "app", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
 	@Getter
 	@Setter
-	private Project project;
+	private Set<Project> projects = new HashSet<>();
 
 	@ManyToOne
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID", nullable = false)
@@ -155,14 +153,19 @@ public class AppChild extends AppParent {
 			final App app = new App();
 			app.setId(getId());
 			p.setApp(app);
-			project = p;
+			projects.add(p);
 		}
 	}
 
-	@JsonGetter("project")
-	public String getProjectJson() {
-		return project == null ? null : project.getId();
+	@JsonGetter("projects")
+	public Set<String> getProjectsJson() {
+	    final Set<String> projectIds = new HashSet<>();
+	    if (projects != null && !projects.isEmpty()) {
+	        projects.forEach(p -> projectIds.add(p.getId()));
+	    }
+	    return projectIds;
 	}
+
 
 	@JsonSetter("appRoles")
 	public void setAppRolesJson(Set<AppRole> appRoles) {

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,6 +25,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.minsait.onesait.platform.config.model.Layer;
+import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.User;
 
 public interface LayerRepository extends JpaRepository<Layer, String> {
@@ -57,6 +58,10 @@ public interface LayerRepository extends JpaRepository<Layer, String> {
 
 	@Query("SELECT o.identification FROM Layer AS o where o.ontology.identification=:ontology ORDER BY o.identification ASC")
 	List<String> findIdentificationByOntology(@Param("ontology") String ontology);
+	
+	@Query("SELECT o FROM Layer AS o where o.ontology=:ontology ORDER BY o.identification ASC")
+	List<Layer> findByOntology(@Param("ontology") Ontology ontology);
+
 
 	@Modifying
 	@Transactional

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -68,14 +68,30 @@ public class FormServiceImpl implements FormService {
 	@Autowired
 	private InternationalizationService internationalizationService;
 
+	private String TEMPLATE_ONTOLOGY_LIST = "ontologyList";
+	private String TEMPLATE_ONTOLOGY_SERVER_LIST = "ontologyServerList";
+	private String TEMPLATE_CREATE_RECORD = "createRecord";
+	private String TEMPLATE_SHOW_RECORD = "showRecord";
+
 	@Override
 	public boolean hasUserAccess(String userId, String formId, ResourceAccessType accessType) {
 		final Form form = this.getDBForm(formId);
 		final User u = userService.getUser(userId);
+		boolean theUserHasPermissionToInsertIntoOntology = false;
+		boolean theOntologyIsPublic = false;
+		if (form == null) {
+			return false;
+		}
+		if (form.getOntology() != null) {
+			theUserHasPermissionToInsertIntoOntology = ontologyService.hasUserPermissionForInsert(userId,
+					form.getOntology());
+			theOntologyIsPublic = form.getOntology().isPublic();
+		}
 		if (form != null && u != null) {
 			return form.getUser().getUserId().equals(userId)
 					|| u.getRole().getId().equals(Role.Type.ROLE_ADMINISTRATOR.name())
-					|| resourceService.hasAccess(userId, form.getId(), accessType);
+					|| resourceService.hasAccess(userId, form.getId(), accessType)
+					|| theUserHasPermissionToInsertIntoOntology || theOntologyIsPublic;
 		}
 		return false;
 	}
@@ -203,47 +219,123 @@ public class FormServiceImpl implements FormService {
 			// add submit button to form
 			FormUtilsTemplate.createSubmitButton(mapper, components);
 			((ObjectNode) form).putArray("components").addAll(components);
-		} else if (codeTemplate.equals("ontologyList")) {
+		} else if (codeTemplate.equals(TEMPLATE_ONTOLOGY_LIST)) {
 
 			// header button
-			FormUtilsTemplate.createHeaderPlusButton(mapper, components);
+			FormUtilsTemplate.createHeaderPlusButton(mapper, components, false, null);
 
 			// table component
-			FormUtilsTemplate.createTableFromEntity(mapper, pMap.values(), o, getUniqueColumn(o), components);
-
-			((ObjectNode) form).putArray("components").addAll(components);
-		} else if (codeTemplate.equals("ontologyServerList")) {
-
-			// header button
-			FormUtilsTemplate.createHeaderPlusButton(mapper, components);
-
-			// table component
-			FormUtilsTemplate.createTablePaginateOnServerFromEntity(mapper, pMap.values(), o, getUniqueColumn(o),
+			FormUtilsTemplate.createTableFromEntity(mapper, pMap.values(), o.getIdentification(), getUniqueColumn(o),
 					components);
 
 			((ObjectNode) form).putArray("components").addAll(components);
-		} else if (codeTemplate.equals("createRecord")) {
+		} else if (codeTemplate.equals(TEMPLATE_ONTOLOGY_SERVER_LIST)) {
 
 			// header button
-			FormUtilsTemplate.createHeaderCreateCancelResetButtons(mapper, components);
+			FormUtilsTemplate.createHeaderPlusButton(mapper, components, false, null);
 
 			// table component
-			FormUtilsTemplate.createPanelColumnsEntityParameters(mapper, pMap.values(), o, getUniqueColumn(o),
-					components, false);
+			FormUtilsTemplate.createTablePaginateOnServerFromEntity(mapper, pMap.values(), o.getIdentification(),
+					getUniqueColumn(o), components, false, null, null);
 
 			((ObjectNode) form).putArray("components").addAll(components);
-		} else if (codeTemplate.equals("showRecord")) {
+		} else if (codeTemplate.equals(TEMPLATE_CREATE_RECORD)) {
 
 			// header button
-			FormUtilsTemplate.createHeaderCancelButtons(mapper, components);
+			FormUtilsTemplate.createHeaderCreateCancelResetButtons(mapper, components, false, null);
 
 			// table component
-			FormUtilsTemplate.createPanelColumnsEntityParameters(mapper, pMap.values(), o, getUniqueColumn(o),
-					components, true);
+			FormUtilsTemplate.createPanelColumnsEntityParameters(mapper, pMap.values(), o.getIdentification(),
+					getUniqueColumn(o), components, false);
+
+			((ObjectNode) form).putArray("components").addAll(components);
+		} else if (codeTemplate.equals(TEMPLATE_SHOW_RECORD)) {
+
+			// header button
+			FormUtilsTemplate.createHeaderCancelButtons(mapper, components, false, null);
+
+			// table component
+			FormUtilsTemplate.createPanelColumnsEntityParameters(mapper, pMap.values(), o.getIdentification(),
+					getUniqueColumn(o), components, true);
 
 			((ObjectNode) form).putArray("components").addAll(components);
 		}
 
+		return form.toString();
+	}
+
+	private String generateFormFromSchema(String codeTemplate, String schema, String entity, String userId,
+			boolean isCrud) throws IOException {
+
+		final ObjectMapper mapper = new ObjectMapper();
+		final JsonNode form = mapper.createObjectNode();
+		final ArrayNode components = mapper.createArrayNode();
+		((ObjectNode) form).put("display", "form");
+
+		// Not need entity
+		if (codeTemplate.equals("empty")) {
+			FormUtilsTemplate.createSubmitButton(mapper, components);
+			((ObjectNode) form).putArray("components").addAll(components);
+			return form.toString();
+		}
+		// Need schema
+		if (schema == null) {
+			return null;
+		}
+
+		// entity get fields
+		final Map<String, OntologyFieldDTO> pMap = ontologyService.getOntologyFieldsAndDescFormsFromSchema(schema,
+				userId);
+
+		if (codeTemplate.equals("unorderedFields")) {
+			for (final OntologyFieldDTO ofDTO : pMap.values()) {
+				FormUtilsTemplate.createComponent(mapper, ofDTO, components, false);
+
+			}
+			// add submit button to form
+			FormUtilsTemplate.createSubmitButton(mapper, components);
+			((ObjectNode) form).putArray("components").addAll(components);
+		} else if (codeTemplate.equals(TEMPLATE_ONTOLOGY_LIST)) {
+
+			// header button
+			FormUtilsTemplate.createHeaderPlusButton(mapper, components, isCrud, userId);
+
+			// table component
+			FormUtilsTemplate.createTableFromEntity(mapper, pMap.values(), entity, "_id.$oid", components);
+
+			((ObjectNode) form).putArray("components").addAll(components);
+		} else if (codeTemplate.equals(TEMPLATE_ONTOLOGY_SERVER_LIST)) {
+			String formCodeEdit = entity + "-edit-" + userId;
+			String formCodeShow = entity + "-show-" + userId;
+			// header button
+			FormUtilsTemplate.createHeaderPlusButton(mapper, components, isCrud, formCodeEdit);
+
+			// table component
+			FormUtilsTemplate.createTablePaginateOnServerFromEntity(mapper, pMap.values(), entity, "_id.$oid",
+					components, isCrud, formCodeEdit, formCodeShow);
+
+			((ObjectNode) form).putArray("components").addAll(components);
+		} else if (codeTemplate.equals(TEMPLATE_CREATE_RECORD)) {
+			String formCodeList = entity + "-list-" + userId;
+			// header button
+			FormUtilsTemplate.createHeaderCreateCancelResetButtons(mapper, components, isCrud, formCodeList);
+
+			// table component
+			FormUtilsTemplate.createPanelColumnsEntityParameters(mapper, pMap.values(), entity, "_id.$oid", components,
+					false);
+
+			((ObjectNode) form).putArray("components").addAll(components);
+		} else if (codeTemplate.equals(TEMPLATE_SHOW_RECORD)) {
+
+			String formCodeList = entity + "-list-" + userId;
+			// header button
+			FormUtilsTemplate.createHeaderCancelButtons(mapper, components, isCrud, formCodeList);
+			// table component
+			FormUtilsTemplate.createPanelColumnsEntityParameters(mapper, pMap.values(), entity, "_id.$oid", components,
+					true);
+
+			((ObjectNode) form).putArray("components").addAll(components);
+		}
 		return form.toString();
 	}
 
@@ -305,7 +397,8 @@ public class FormServiceImpl implements FormService {
 			f.setConfig(form.getConfig());
 
 			f.setDescription(form.getDescription());
-			if (u.getRole().getId().equals(Role.Type.ROLE_ADMINISTRATOR.name()) || f.getUser().getUserId().equals(userId)) {
+			if (u.getRole().getId().equals(Role.Type.ROLE_ADMINISTRATOR.name())
+					|| f.getUser().getUserId().equals(userId)) {
 				if (StringUtils.hasText(form.getEntity())) {
 					Ontology o = ontologyService.getOntologyByIdentification(form.getEntity(), f.getUser().getUserId());
 					if (o == null) {
@@ -446,5 +539,91 @@ public class FormServiceImpl implements FormService {
 		} else {
 			result.put(prefix, json);
 		}
+	}
+
+	@Override
+	public FormCreateCRUDDTO createCRUDForms(String ontology, String schema, String userId) {
+		FormCreateCRUDDTO dto = new FormCreateCRUDDTO();
+
+		// create list
+		if (!formRepository.findByCode(ontology + "-list" + userId).isPresent()) {
+			createListForm(ontology, schema, userId);
+		}
+		if (!formRepository.findByCode(ontology + "-edit" + userId).isPresent()) {
+			createEditForm(ontology, schema, userId);
+		}
+		if (!formRepository.findByCode(ontology + "-show" + userId).isPresent()) {
+			createShowForm(ontology, schema, userId);
+		}
+		return dto;
+	}
+
+	private String createListForm(String ontology, String schema, String userId) {
+		// createCode
+		String code = this.createCode(ontology + "-list", userId);
+		String formSchema = "";
+		// generate template
+		try {
+			formSchema = this.generateFormFromSchema(TEMPLATE_ONTOLOGY_SERVER_LIST, schema, ontology, userId, true);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		// create form
+		FormCreateDTO form = new FormCreateDTO();
+		form.setCode(code);
+		form.setConfig("{\"datasources\":[]}");
+		form.setDescription("automatically created form for " + ontology);
+		form.setEntity(ontology);
+		form.setJsonSchema(formSchema);
+		form.setName(ontology + "-list");
+		this.create(form, userId);
+		// return formcode
+		return code;
+	}
+
+	private String createEditForm(String ontology, String schema, String userId) {
+		// createCode
+		String code = this.createCode(ontology + "-list", userId);
+		String formSchema = "";
+		// generate template
+		try {
+			formSchema = this.generateFormFromSchema(TEMPLATE_CREATE_RECORD, schema, ontology, userId, true);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		// create form
+		FormCreateDTO form = new FormCreateDTO();
+		form.setCode(code);
+		form.setConfig("{\"datasources\":[]}");
+		form.setDescription("automatically created form for " + ontology);
+		form.setEntity(ontology);
+		form.setJsonSchema(formSchema);
+		form.setName(ontology + "-edit");
+		this.create(form, userId);
+		// return formcode
+		return code;
+	}
+
+	private String createShowForm(String ontology, String schema, String userId) {
+		// createCode
+		String code = this.createCode(ontology + "-list", userId);
+		String formSchema = "";
+		// generate template
+		try {
+			formSchema = this.generateFormFromSchema(TEMPLATE_SHOW_RECORD, schema, ontology, userId, true);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		// create form
+		FormCreateDTO form = new FormCreateDTO();
+		form.setCode(code);
+		form.setConfig("{\"datasources\":[]}");
+		form.setDescription("automatically created form for " + ontology);
+		form.setEntity(ontology);
+		form.setJsonSchema(formSchema);
+		form.setName(ontology + "-show");
+		this.create(form, userId);
+		// return formcode
+		return code;
 	}
 }

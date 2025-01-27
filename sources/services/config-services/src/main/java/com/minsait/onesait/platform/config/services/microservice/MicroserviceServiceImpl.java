@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,10 +23,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import com.minsait.onesait.platform.config.model.Microservice;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.MicroserviceRepository;
 import com.minsait.onesait.platform.config.services.exceptions.MicroserviceException;
 import com.minsait.onesait.platform.config.services.microservice.dto.MicroserviceDTO;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 
 @Service
@@ -37,7 +39,8 @@ public class MicroserviceServiceImpl implements MicroserviceService {
 
 	@Autowired
 	private UserService userService;
-
+	@Autowired
+	private OPResourceService resourceService;
 	@PostConstruct
 	void updateJenkinsQueues() {
 		microserviceRepository.updateMicroserviceSetJenkinsQueueIdNull();
@@ -92,7 +95,7 @@ public class MicroserviceServiceImpl implements MicroserviceService {
 
 	@Override
 	public boolean hasUserPermission(Microservice microservice, User user) {
-		return (userService.isUserAdministrator(user) || microservice.getUser().equals(user));
+		return (userService.isUserAdministrator(user) || microservice.getUser().equals(user) || resourceService.hasAccess(user.getUserId(), microservice.getId(), ResourceAccessType.VIEW));
 	}
 
 	@Override

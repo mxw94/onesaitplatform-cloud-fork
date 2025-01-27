@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -494,6 +494,8 @@
 	var optionName = 'GADGETS';
 	var cloneTitle = [[#{dashboards.cloneText}]];
 	var CloneFail = [[#{gadgets.cloneFail}]];
+	var CloneGadgetExist = [[#{gadgets.cloneGadgetExist}]];
+	var CloneGadgetTemplateExist = [[#{gadgets.cloneGadgetTemplateExist}]];
 	var MinLen = [[#{dashboards.minLen}]];
 	var Cancel = [[#{gen.cancelBtn}]];
 	var Close = [[#{gen.closeBtn}]];
@@ -568,7 +570,11 @@
 							).fail(
 								function(e){
 									console.log("Error cloning gadget, message detail: " + e.responseText);
-									cloneFail();
+									if(e.responseText == "existGadget"){
+										cloneFail(CloneGadgetExist);
+									} else{
+										cloneFail(CloneFail);
+									}									
 								}
 							)}
 					}
@@ -611,7 +617,11 @@
 							).fail(
 								function(e){
 									console.log("Error cloning gadget, message detail: " + e.responseText);
-									cloneFail();
+									if(e.responseText == "existGadgetTemplate"){
+										cloneFail(CloneGadgetTemplateExist);
+									} else{
+										cloneFail(CloneFail);
+									}
 								}
 							)}
 					}
@@ -620,11 +630,25 @@
 		});
 	}
 
-	var cloneFail = function (){
+	var cloneFail = function (dialogText){
 		$.alert({
 			title : "Error",
 			theme : 'light',
-			content : CloneFail,
+			content : dialogText,
+			buttons: {
+				Ok: {
+					text: Close,
+					btnClass: 'btn btn-primary',
+					action: function (){}
+					}
+				},
+			})
+	}
+	var cloneExist = function (dialogText){
+		$.alert({
+			title : "Error",
+			theme : 'light',
+			content : dialogText,
 			buttons: {
 				Ok: {
 					text: Close,

@@ -1,5 +1,5 @@
 Dataflow3233:
- File: /devops/build-deploy/docker/dockerfiles/opdataflow3231/Dockerfile
+ File: /devops/build-deploy/docker/dockerfiles/opdataflow3233/Dockerfile
  Entry: FROM registry.onesaitplatform.com/onesaitplatform/dataflow:3.23.3
 
 Spring-Boot:
@@ -68,7 +68,7 @@ NebulaGraph:
  
 OpenSearch:
  File: /devops/build-deploy/docker/dockerfiles/opensearch/Dockerfile
- Entry: FROM opensearchproject/opensearch:2.5.0
+ Entry: FROM opensearchproject/opensearch:2.17.0
  
 Presto:
  File: /devops/build-deploy/docker/dockerfiles/presto/presto-server/Dockerfile
@@ -78,9 +78,9 @@ Keycloak:
  File: /tools/keycloak/server/Dockerfile
  Entry: FROM quay.io/keycloak/keycloak:21.1.1
  
-Mongo 6.0:
- File: /devops/build-deploy/docker/dockerfiles/realtimedb60/Dockerfile
- Entry: FROM mongo:6.0.13
+MongoDB:
+ File: /devops/build-deploy/docker/dockerfiles/realtimedb70/Dockerfile
+ Entry: FROM mongo:7.0.14
  
 TimescaleDB:
  File: /devops/build-deploy/docker/dockerfiles/timescaledb-pg14/Dockerfile
@@ -93,3 +93,7 @@ Thymeleaf:
 Zeppelin: 
  File: /devops/build-deploy/docker/dockerfiles/zeppelin-py3/Dockerfile
  Entry: ENV Z_VERSION="0.10.1"
+ 
+Flowise:
+ File: /tools/LLM-flow-manager/flowise_manager/package.json
+ Entry: "flowise": "^2.0.1",

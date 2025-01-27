@@ -1186,9 +1186,15 @@ TextEditor.prototype._create = function (container, options, json) {
         // load a plain text textarea
         var textarea = document.createElement('textarea');
         textarea.className = 'text';
+        textarea.setAttribute('id', 'jsonTextEditor');
+        textarea.setAttribute('name', 'jsonTextEditor');
         textarea.spellcheck = false;
         this.content.appendChild(textarea);
         this.textarea = textarea;
+        var divJson = document.createElement('div');
+        divJson.className = 'text';
+        divJson.setAttribute('id', 'jscode');
+        this.content.appendChild(divJson);
 
         if (options.change) {
             // register onchange event
@@ -5120,6 +5126,7 @@ function createModeBox(editor, modes, current) {
         },
         text: {
             'text': 'Text',
+            'id': 'jsonText',
             'title': 'Switch to plain text editor',
             'click': function () {
                 switchMode('text');
@@ -5164,6 +5171,7 @@ function createModeBox(editor, modes, current) {
     // create the html element
     var box = document.createElement('button');
     box.className = 'modes separator';
+    box.setAttribute('id', 'jsmenu');
     box.innerHTML = currentTitle +'<span class="carett pull-right"></span>';
     box.title = 'Switch editor mode';
     box.onclick = function () {

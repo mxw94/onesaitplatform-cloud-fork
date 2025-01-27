@@ -8,6 +8,7 @@ var dataModelCreateController  = function(){
 	var currentLanguage = ''; // loaded from template.	
 	var internalLanguage = 'en';
 	var formId = "datamodel_create_form";
+	var version = document.getElementById('datamodelVersion');
 	
     var form1 = $('#datamodel_create_form');
 	
@@ -21,8 +22,8 @@ var dataModelCreateController  = function(){
 		
 		// set current language
 		currentLanguage = currentLanguage || LANGUAGE;
-		
         form1.validate({
+			
             errorElement: 'span', //default input error message container
             errorClass: 'help-block help-block-error', // default input error message class
             focusInvalid: false, // do not focus the last invalid input
@@ -73,21 +74,26 @@ var dataModelCreateController  = function(){
 	}
 	
 	var validateSpecialComponentsAndSubmit = function (form, submit) {
-    	if ($('#datamodelLabel').val() === ''){
-    		$('#datamodelLabel').prev().addClass('tagsinput-has-error');
-    		$('#datamodelLabel').nextAll('span:first').removeClass('hide');
-    		submit = false;
-		} 
-    	if ($('#jsonSchemaDatamodel').next()[0].CodeMirror.getValue() === ''){
-    		$('#jsonSchemaDatamodel').next().addClass('editor-has-error');
-    		$('#jsonSchemaDatamodel').nextAll('span:first').removeClass('hide');
-    		submit = false;
-		}
-		if (submit){
-			toastr.success(messagesForms.validation.genFormSuccess,'');
-			form.submit();
-		} else {
-			toastr.error(messagesForms.validation.genFormError,'');
+		
+		if(window.location.href.includes("update")){
+			HeaderController.showDataModelUpdateDialog(version, form, submit);
+		}else{
+	    	if ($('#datamodelLabel').val() === ''){
+	    		$('#datamodelLabel').prev().addClass('tagsinput-has-error');
+	    		$('#datamodelLabel').nextAll('span:first').removeClass('hide');
+	    		submit = false;
+			} 
+	    	if ($('#jsonSchemaDatamodel').next()[0].CodeMirror.getValue() === ''){
+	    		$('#jsonSchemaDatamodel').next().addClass('editor-has-error');
+	    		$('#jsonSchemaDatamodel').nextAll('span:first').removeClass('hide');
+	    		submit = false;
+			}
+			if (submit){
+				toastr.success(messagesForms.validation.genFormSuccess,'');
+				form.submit();
+			} else {
+				toastr.error(messagesForms.validation.genFormError,'');
+			}
 		}
 	}
 	

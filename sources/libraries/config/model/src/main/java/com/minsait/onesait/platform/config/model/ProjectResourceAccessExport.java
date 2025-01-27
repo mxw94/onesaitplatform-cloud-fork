@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -111,9 +111,9 @@ public class ProjectResourceAccessExport extends ProjectResourceAccessParent {
 
 	@Override
 	public int hashCode() {
-		if (getAppRole() != null) {
+		if (getAppRole() != null && getResource() != null) {
 			return java.util.Objects.hash(getAppRole().getId(), getResource().getId(), getProject().getId());
-		} else if (getUser() != null) {
+		} else if (getUser() != null && getResource() != null) {
 			return java.util.Objects.hash(getUser().getUserId(), getResource().getId(), getProject().getId());
 		} else {
 			return super.hashCode();

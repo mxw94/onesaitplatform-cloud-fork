@@ -67,10 +67,32 @@ var ProjectCreateController = function() {
 		}
 		
 		// authorization tab control 
-		$(".option a[href='#tab_1']").on("click", function(e) {
+		$(".option a[href='#tab_graph']").on("click", function(e) {
 			$('.tabContainer').find('.option').removeClass('active');
 	        $(this).closest("div").addClass('active');
 	        closeTabResources();
+		});
+		
+		$(".option a[href='#tab_1']").on("click", function(e) {
+		  if ($(this).hasClass("disabled")) {
+			e.preventDefault();
+			return false;
+		  } else {
+	        $('.tabContainer').find('.option').removeClass('active');
+	        $(this).closest("div").addClass('active');
+	        closeTabResources();
+		  }
+		});
+		
+		$(".option a[href='#tab_users_appDeveloper']").on("click", function(e) {
+		  if ($(this).hasClass("disabled")) {
+			e.preventDefault();
+			return false;
+		  } else {
+	        $('.tabContainer').find('.option').removeClass('active');
+	        $(this).closest("div").addClass('active');
+	        closeTabResources();
+		  }
 		});
 		
 		$(".option a[href='#tab_2']").on("click", function(e) {
@@ -105,6 +127,39 @@ var ProjectCreateController = function() {
 	        closeTabResources();
 		  }
 		});
+		$(".option a[href='#tab_5']").on("click", function(e) {
+		  if ($(this).hasClass("disabled")) {
+			e.preventDefault();
+			slideDown
+			return false;
+		  } else {
+	        $('.tabContainer').find('.option').removeClass('active');
+	        $(this).closest("div").addClass('active');
+	        closeTabResources();
+		  }
+		});
+		$(".option a[href='#tab_6']").on("click", function(e) {
+		  if ($(this).hasClass("disabled")) {
+			e.preventDefault();
+			slideDown
+			return false;
+		  } else {
+	        $('.tabContainer').find('.option').removeClass('active');
+	        $(this).closest("div").addClass('active');
+	        closeTabResources();
+		  }
+		});
+		$(".option a[href='#tab_7']").on("click", function(e) {
+		  if ($(this).hasClass("disabled")) {
+			e.preventDefault();
+			slideDown
+			return false;
+		  } else {
+	        $('.tabContainer').find('.option').removeClass('active');
+	        $(this).closest("div").addClass('active');
+	        closeTabResources();
+		  }
+		});
 		
 		$('input,textarea,select:visible').filter('[required]').bind('blur', function (ev) { // fires on every blur
 			$('.form').validate().element('#' + event.target.id);                // checks form for validity
@@ -121,7 +176,7 @@ var ProjectCreateController = function() {
 		calculateTotals();
 		
 		showAddedResource();
-			
+		showDocumentationTab();	
 	}
 	
 	var initTable = function(){
@@ -155,6 +210,11 @@ var ProjectCreateController = function() {
 		}
 		
 	}
+	var showDocumentationTab = function(){
+				if (projectCreateJson.documentationId !=null && projectCreateJson.documentationId != "" && projectCreateJson.resourceTypeAdded == undefined){
+					$(".option a[href='#tab_5']").trigger("click");
+				}
+    }
 	
 	var initFilter = function(){
 		if (oTable.settings()[0]){
@@ -225,21 +285,21 @@ var ProjectCreateController = function() {
 	
 	var showAddedResource = function(){
 		var resourceTypeAddedVar = projectCreateJson.resourceTypeAdded;
-		if(resourceTypeAddedVar == null){
+		if(resourceTypeAddedVar == undefined){
 			resourceTypeAddedVar = sessionStorage.resourceTypeAdded;
 			sessionStorage.removeItem("resourceTypeAdded");
 		}
-		if (resourceTypeAddedVar!=null || document.referrer.indexOf('project')==-1){
+		if (resourceTypeAddedVar != undefined || (document.referrer.indexOf('project')==-1 && (projectCreateJson.documentationId ==null || projectCreateJson.documentationId ==""))){
 			$(".option a[href='#tab_3']").trigger("click");
 		}
-		if (resourceTypeAddedVar!=null) {
+		if (resourceTypeAddedVar!=undefined) {
 			var resourceIdentificationAddedVar = projectCreateJson.resourceIdentificationAdded;
 			var resourceIdAddedVar =  projectCreateJson.resourceIdAdded; 
 			if(resourceIdentificationAddedVar == null){
 				resourceIdentificationAddedVar = sessionStorage.resourceIdentificationAdded;
 				sessionStorage.removeItem("resourceIdentificationAdded");
 			}
-			if(resourceIdAddedVar == null){
+			if(resourceIdAddedVar == undefined){
 				resourceIdAddedVar = sessionStorage.resourceIdAdded;
 				sessionStorage.removeItem("resourceIdAdded");
 			}
@@ -386,6 +446,9 @@ var ProjectCreateController = function() {
 			}, function() {
 				App.blockUI({boxed: true, overlayColor:"#5789ad",type:"loader",state:"warning",message:"Adding user..."});
 				refreshSelectpickers();
+				addListenerToUsersSearch();
+				$('#users').selectpicker('refresh');
+				addListenerToUsersSearch();
 				toastr.success(messagesForms.operations.genOpSuccess,'');
 				App.unblockUI();
 			});
@@ -393,6 +456,27 @@ var ProjectCreateController = function() {
 			toastr.info(projectCreateJson.validations.selectUser,'');
 		}
 		
+	}
+	
+		var addPlatformappDeveloper = function() {
+		var user = $('#users-appDeveloper').val();
+		if (user != '') {
+			App.blockUI({boxed: true, overlayColor:"#5789ad",type:"loader",state:"warning",message:"Adding user..."});
+			$("#users-app-developer-fragment").load('/controlpanel/projects/adduserAppDeveloper', {
+				'user' : user,
+				'project' : projectCreateJson.projectId
+			}, function() {
+				App.blockUI({boxed: true, overlayColor:"#5789ad",type:"loader",state:"warning",message:"Adding user..."});
+				$('#users-appDeveloper').selectpicker();
+				addListenerToUsersAppDeveloperSearch();
+				$('#users-appDeveloper').selectpicker('refresh');
+				addListenerToUsersAppDeveloperSearch();
+				toastr.success(messagesForms.operations.genOpSuccess,'');
+				App.unblockUI();
+			});
+		} else {
+			toastr.info(projectCreateJson.validations.selectUser,'');
+		}	
 	}
 
 	var removePlatformUser = function(user) {
@@ -404,6 +488,29 @@ var ProjectCreateController = function() {
 						'project' : projectCreateJson.projectId
 					}, function() {
 						refreshSelectpickers();
+						addListenerToUsersSearch();
+						$('#users').selectpicker('refresh');
+						addListenerToUsersSearch();
+						toastr.success(messagesForms.operations.genOpSuccess,'');
+						App.unblockUI();
+					});
+		} else {
+			toastr.info(projectCreateJson.validations.selectUser,'');
+		}
+	}
+	
+	var removePlatformappDeveloper = function(user) {
+		if (user != '') {
+			App.blockUI({boxed: true, overlayColor:"#5789ad",type:"loader",state:"warning",message:"Removing user..."});
+			$("#users-app-developer-fragment").load('/controlpanel/projects/removeuserAppDeveloper',
+					{
+						'user' : user,
+						'project' : projectCreateJson.projectId
+					}, function() {
+						$('#users-appDeveloper').selectpicker();
+				addListenerToUsersAppDeveloperSearch();
+				$('#users-appDeveloper').selectpicker('refresh');
+				addListenerToUsersAppDeveloperSearch();
 						toastr.success(messagesForms.operations.genOpSuccess,'');
 						App.unblockUI();
 					});
@@ -493,32 +600,36 @@ var ProjectCreateController = function() {
 		$('.tooltips').tooltip();
 	}
 	
-	var getResourcesSharedFiltered = function() {
-		var identification = $('#resource-share-identification-filter').val();
-		var type = $('#resource-share-type-filter').val();
-		if (projectCreateJson.resourceTypeAdded!=null){
-			type = projectCreateJson.resourceTypeAdded;
-		}
+	var handleSelectChange = function(selectElement) {
 		App.blockUI({boxed: true, overlayColor:"#5789ad",type:"loader",state:"warning",message:"Searching..."});
-		$('#resources-modal').modal('hide');
-		$('#resources-modal-fragment').load(
-				'/controlpanel/projects/resources?identification='
-						+ identification + '&project='
-						+ projectCreateJson.projectId + '&type=' + type,
-				function() {
-					refreshSelectpickers();
-					App.unblockUI();
-					refreshFilter();
-					$('#resource-identification-filter').val(identification);
-					$('#resources-modal').modal('show');
-					if (projectCreateJson.resourceTypeAdded!=null){
-						$("#resource-type-filter").val(projectCreateJson.resourceTypeAdded).change();
-					} else {
-						$("#resource-type-filter").val(type).change();
-					}
-					
-				});
+     	var userId =  selectElement.value; 
+		const projectId =  projectCreateJson.projectId;
+		var select = $(selectElement).closest('tr').find('.accesstypes');
+				    $.ajax({
+					      url: '/controlpanel/projects/isUserAppDeveloper',  
+					      type: 'GET',  
+					      data: { userId: userId, projectId: projectId }, 
+					      success: function(response) {							 
+					      
+					        select.find('option[value="VIEW"]').prop('disabled', response === true);
+								if (response === true) {
+	 							select.val('MANAGE'); 
+				          		} else {
+				                select.val('VIEW');
+				            	}
+				            
+				            select.selectpicker('refresh');
+				            App.unblockUI();
+					      },
+					      error: function(error) {
+					         App.unblockUI(); 
+					         $('#resources-modal').modal('show');
+					         toastr.warning(error);
+					      }      
+				    });
 	}
+
+
 
 	var getResourcesFiltered = function() {
 		var identification = $('#resource-identification-filter').val();
@@ -979,6 +1090,9 @@ var ProjectCreateController = function() {
 			insertAuthorization(obj);
 			App.unblockUI();
 		},
+		handleSelectChange : function(selectElement) {
+			handleSelectChange(selectElement);
+		},
 		insertElementsAssociated : function () {
 			insertElementsAssociated();
 		},
@@ -997,8 +1111,14 @@ var ProjectCreateController = function() {
 		removePlatformUser : function(user) {
 			removePlatformUser(user);
 		},
+		removePlatformappDeveloper : function(user) {
+			removePlatformappDeveloper(user);
+		},
 		addPlatformUser : function() {
 			addPlatformUser();
+		},
+		addPlatformappDeveloper : function() {
+			addPlatformappDeveloper();
 		},
 		unsetRealm : function() {
 			unsetRealm();

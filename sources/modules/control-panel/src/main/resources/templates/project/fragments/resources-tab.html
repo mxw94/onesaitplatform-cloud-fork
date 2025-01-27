@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -24,105 +24,796 @@
 					</th>
 					<th class="titulo-columnas" onclick="ProjectCreateController.sortHTML('#resource-access-list', '.table-model','td:nth-child(2)')" th:text="#{project.resource.type}" style="cursor:pointer; min-width: 200px;">Type</th>
 					<th class="titulo-columnas text-left sorting" th:text="#{project.resource.identification}" onclick="ProjectCreateController.sortHTML('#resource-access-list', '.table-model','td:nth-child(2)','title')" style="cursor:pointer; width: 30%;">Identification</th>
-					<th width="50px" class="titulo-columnas text-left" th:text="#{project.resource.accesstype}">Access Type</th>
+					<th width="10px" class="titulo-columnas text-center" th:text="#{gen.owner}">Owner</th>
+					<th width="50px" class="titulo-columnas text-center" th:text="#{project.resource.accesstype}">Access Type</th>
 					<th width="40%" th:if="${projectObj.app == null}" class="titulo-columnas text-left" th:text="#{project.resource.users}">Users</th>
 					<th width="40%" th:if="${projectObj.app != null}" class="titulo-columnas text-left" th:text="#{project.resource.roles}">Roles</th>
-					<th width="50px" class="titulo-columnas text-center"></th>
+					<th class="titulo-columnas text-right" dt:sortable="false" style="width: 70px;"> <span th:text="#{gen.options}"> Options</span></th>
 				</tr>
 			</thead>
 			<tbody style="border-bottom: 1px solid #ddd;">
 				<th:block th:each="access : ${projectObj.projectResourceAccesses}">
-					<tr th:if="(!${access.access_all}) AND ((${#authentication.name == access.resource.user.userId}) OR (${#authentication.name} == ${projectObj.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'))" class="table-model resource-row" th:classappend="${#strings.toUpperCase(access.resource.class.simpleName)}">
-						<td class="no-wrap text-center" style="width: 3%;">											
-							<input th:id="'checkbox_delete_' + ${access.id}" class="no-remove checkbox-filter" type="checkbox"/>
-						</td>	
-						<td style="min-width: 15%;">
-							<div style="display: flex;">
-								<i th:if="${access.resource.class.simpleName == 'Microservice'}" class="la la-rocket font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Form'}" class="fa la-wpforms font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Ontology'}" class="fa flaticon-network font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Api'}" class="fa flaticon-multimedia font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'DigitalTwin'}" class="la flaticon-medical font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'DigitalTwinTemplate'}" class="la flaticon-medical font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'ClientPlatform'}" class="fa flaticon-truck font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Notebook'}" class="fa flaticon-interface-5 font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'FlowDomain'}" class="fa flaticon-analytics font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Gadget'}" class="fa flaticon-app font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Dashboard'}" class="fa flaticon-graph font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Pipeline'}" class="fa flaticon-technology font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'GadgetDatasource'}" class="la la-database font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" class="la la-database font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Configuration'}" class="fa flaticon-technology font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Report'}" class="la la-folder-open font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'BinaryFile'}" class="la la-file font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'GadgetTemplate'}" class="fa flaticon-app font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'BpmDiagram'}" class="fa flaticon-cogwheel-2 font-lg"></i>
-								<i th:if="${access.resource.class.simpleName == 'Mailbox'}" class="fa la-wpforms font-lg"></i>
-								<input th:if="${access.resource.class.simpleName != 'Pipeline'} AND ${access.resource.class.simpleName != 'Ontology'} AND ${access.resource.class.simpleName != 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-left-5 no-border" th:value="${access.resource.class.simpleName}" style="width: 90%;"/>
-								<input th:if="${access.resource.class.simpleName == 'Ontology'}" type="text" readonly="readonly" class="no-border" th:value="#{gen.ontology}" style="margin-left-5 width: 90%;"/>
-								<input th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="no-border" th:value="#{datasource.breadcrumb.list}" style="margin-left-5 width: 90%;"/>
-								<input th:if="${access.resource.class.simpleName == 'Pipeline'}" type="text" readonly="readonly" class="no-border" value="Dataflow" style="margin-left-5 width: 90%;"/>
+					<th:block th:if="(${userRole != 'ROLE_DEVELOPER'}) OR (${access.resource.class.simpleName != 'Notebook'} AND ${access.resource.class.simpleName != 'Pipeline'})">
+						<th:block th:if="(${access.resource.class.simpleName != 'Api'} OR (${access.resource.state.name()!='CREATED'} OR ${access.access.name() == 'MANAGE'} OR ${#authentication.name} == ${access.resource.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}))">
+							<tr th:if="(!${access.access_all}) AND ((${#authentication.name == access.resource.user.userId}) OR (${#authentication.name} == ${projectObj.user.userId}) OR (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}))" class="table-model resource-row" th:classappend="${#strings.toUpperCase(access.resource.class.simpleName)}">
+								<td class="no-wrap text-center" style="width: 3%;">											
+									<input th:id="'checkbox_delete_' + ${access.id}" class="no-remove checkbox-filter" type="checkbox"/>
+								</td>	
+								<td style="min-width: 15%;">
+									<div style="display: flex;">
+										<i th:if="${access.resource.class.simpleName == 'Microservice'}" class="la la-rocket font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Form'}" style="margin-right: 3px;" class="fa la-wpforms font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Ontology'}" class="fa flaticon-network font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Api'}" class="fa flaticon-multimedia font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'DigitalTwin'}" class="la flaticon-medical font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'DigitalTwinTemplate'}" class="la flaticon-medical font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'ClientPlatform'}" class="fa flaticon-truck font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Notebook'}" class="fa flaticon-interface-5 font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'FlowDomain'}" class="fa flaticon-analytics font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Gadget'}" class="fa flaticon-app font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Dashboard'}" class="fa flaticon-graph font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Pipeline'}" class="fa flaticon-technology font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'GadgetDatasource'}" class="la la-database font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" style="margin-right: 2px;" class="la la-database font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Configuration'}" class="fa flaticon-technology font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Report'}" class="la la-folder-open font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'BinaryFile'}" class="la la-file font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'GadgetTemplate'}" class="fa flaticon-app font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'BpmDiagram'}" class="fa flaticon-cogwheel-2 font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'Mailbox'}" style="margin-right: 3px;" class="fa la-wpforms font-lg"></i>
+										<i th:if="${access.resource.class.simpleName == 'DataModel'}" style="margin-right: 3px;" class="fa la-wpforms font-lg"></i>
+										<input th:if="${access.resource.class.simpleName != 'Pipeline'} AND ${access.resource.class.simpleName != 'Ontology'} AND ${access.resource.class.simpleName != 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-left-5 no-border" th:value="${access.resource.class.simpleName}" style="width: 80%; margin-left: 5px;"/>
+										<input th:if="${access.resource.class.simpleName == 'Ontology'}" type="text" readonly="readonly" class="no-border" th:value="#{gen.ontology}" style="width: 80%; margin-left: 5px;"/>
+										<input th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="no-border" th:value="#{datasource.breadcrumb.list}" style="width: 80%; margin-left: 5px;"/>
+										<input th:if="${access.resource.class.simpleName == 'Pipeline'}" type="text" readonly="readonly" class="no-border" value="Dataflow" style="width: 80%; margin-left: 5px;"/>
+										</div>
+								</td>
+								<td style="width: 50%;">
+									<input th:if="${access.resource.class.simpleName == 'Api'}" type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border"  th:value="${access.resource.identification} +' - V' + ${access.resource.numversion}" th:title="${access.resource.identification} +' - V' + ${access.resource.numversion}" style="width: 90%;"/>
+									<input th:if="${access.resource.class.simpleName != 'Api'}" type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border"  th:value="${access.resource.identification}" th:title="${access.resource.identification}" style="width: 90%;"/>
+									<input type="hidden" name="ids[]" th:value="${access.id}"/>
+								</td>
+								<td th:if="${access.resource.user.userId != null}" class="text-center" style="width: 5%;" th:text="${access.resource.user.userId}"></td>
+								<td th:if="${access.resource.user.userId == null}" class="text-center" style="width: 5%;" text="-"></td>
+								<td  width="10%" class="text-center" th:text="${access.access.name()}"></td>
+								<td style="width: 20%;" th:if="${projectObj.app == null && access.access_all == false}">
+									<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="${access.user?.fullName}  +' ('+ ${access.user?.userId} +')'"/>
+								</td>
+								<td style="width: 20%;" th:if="${projectObj.app != null && access.access_all == false}">
+									<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="${access.appRole?.name}  +' ('+ ${access.appRole?.app.identification} +')'"/>
+								</td>
+								
+								<td class="icon" style="white-space: nowrap; width: 50px; ">
+									
+									<div style="text-align: end;" class="grupo-iconos">
+											
+														<!-- DigitalTwin, ClientPlatform, Gadget , !Notebook-->
+														<span
+															th:if="${access.resource.class.simpleName != 'Report' AND access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName != 'BinaryFile' AND access.resource.class.simpleName != 'DataModel' AND access.resource.class.simpleName != 'Notebook' AND access.resource.class.simpleName != 'FlowDomain' AND access.resource.class.simpleName != 'Pipeline' AND access.resource.class.simpleName != 'Api' AND access.resource.class.simpleName != 'Microservice' AND access.resource.class.simpleName != 'BpmDiagram'}"
+															class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+															data-container="body" data-placement="bottom"
+															th:title="#{gen.view}" th:data-original-title="#{gen.view}"
+															th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/${(access.resource.class.simpleName == 'Dashboard' || access.resource.class.simpleName == 'Gadget' || access.resource.class.simpleName == 'GadgetTemplate') ? 'view' : 'show'}/${access.resource.id}/|} + '\');'">
+															<i class="la la-eye font-hg"></i>
+														</span>
+														<span
+															th:if="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName != 'DataModel' AND access.resource.class.simpleName != 'Report' AND access.resource.class.simpleName != 'BinaryFile' AND access.resource.class.simpleName != 'FlowDomain' AND access.resource.class.simpleName != 'Notebook' AND access.resource.class.simpleName != 'Pipeline' AND access.resource.class.simpleName != 'Api' AND access.resource.class.simpleName != 'Microservice' AND access.resource.class.simpleName != 'VirtualBucket' AND access.resource.class.simpleName != 'BpmDiagram'}"
+															class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+															data-container="body" data-placement="bottom"
+															th:title="#{gen.edit}" th:data-original-title="#{gen.edit}"
+															th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/${access.resource.class.simpleName == 'Dashboard' ? 'editfull' : 'update'}/${access.resource.id}/|} + '\');'">
+															<i class="la la-edit font-hg"></i>
+														</span>
+														<!-- Ontology Specific -->
+														<th:block
+															th:if="${access.access.name() == 'MANAGE' AND access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName == 'Ontology' AND !#lists.isEmpty(access.resource.ontologyUserAccesses)}">
+															<span
+																th:each="ontologyAccess: ${access.resource.ontologyUserAccesses}"
+																th:if="${ontologyAccess.ontologyUserAccessType.name == 'ALL' OR ontologyAccess.ontologyUserAccessType.name == 'INSERT'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{crud.crud}"
+																th:data-original-title="#{crud.crud}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/crud/admin/${access.resource.id}|} + @{/} + '\');'">
+																<i class="la la-database font-hg"></i>
+															</span>
+														</th:block>
+														<!-- FlowDomain Specific-->
+														<th:block
+															th:if="${access.resource.class.simpleName == 'FlowDomain'}">
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}"
+																th:data-original-title="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/show/${access.resource.identification}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															<span
+																th:if="${access.access.name() == 'MANAGE' AND access.resource.state == 'STOP'}"
+																th:title="#{domain.start}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:data-original-title="#{domain.start}"
+																th:attr="onclick='javascript:startStopDomain(\'' + ${access.resource.id} + '\', this);'">
+																<i class="la la-play-circle font-hg"></i>
+															</span>
+															<span
+																th:if="${access.access.name() == 'MANAGE' AND access.resource.state == 'START'}"
+																th:title="#{domain.stop}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:data-original-title="#{domain.stop}"
+																th:attr="onclick='javascript:startStopDomain(\'' + ${access.resource.id} + '\', this);'">
+																<i class="la la-stop font-hg"></i>
+															</span>
+														</th:block>
+														<!-- Api Specific -->
+														<th:block th:if="${access.resource.class.simpleName == 'Api'}">
+															<span
+																th:if="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) OR (${access.resource.state.name()} != 'CREATED' AND ${access.resource.state.name() != 'DELETED'})"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}" th:data-original-title="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/${(access.resource.class.simpleName == 'Dashboard' || access.resource.class.simpleName == 'Gadget' || access.resource.class.simpleName == 'GadgetTemplate') ? 'view' : 'show'}/${access.resource.id}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															<span
+																th:unless="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) OR (${access.resource.state.name()} != 'CREATED' AND ${access.resource.state.name() != 'DELETED'})"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}" th:data-original-title="#{gen.view}"
+																disabled>
+																<i class="la la-eye font-hg"></i>
+															</span>		
+															<span
+																th:if="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.state.name() != 'DELETED'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}" th:data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/${access.resource.class.simpleName == 'Dashboard' ? 'editfull' : 'update'}/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>														
+															<!-- SWAGGER UI -->
+															<span th:if="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) OR (${access.resource.state.name()} != 'CREATED' AND ${access.resource.state.name() != 'DELETED'}) "
+																title="SWAGGER"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																data-original-title="SWAGGER"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/invoke/${access.resource.id}/|} + '\');'">
+																<i class="la la-code font-hg"></i>
+															</span>
+															<span th:if="(${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.state.name() == 'CREATED'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{apimanager.state.action.DEVELOPMENT}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/updateState/${access.resource.id}/DEVELOPMENT|} + '\');'">
+																<i class="la la-laptop font-hg"></i>
+															</span>
+															<span
+																th:if="(${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND (${access.resource.state.name() == 'CREATED'} OR ${access.resource.state.name() == 'DEVELOPMENT'})"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{apimanager.state.action.PUBLISH}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/updateState/${access.resource.id}/PUBLISHED|} + '\');'">
+																<i class="la la-upload font-hg"></i>
+															</span>
+															<span th:if="(${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.state.name() == 'PUBLISHED'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{apimanager.state.action.DEPRECATE}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/updateState/${access.resource.id}/DEPRECATED|} + '\');'">
+																<span
+																	th:text="#{apimanager.state.action.DEPRECATE}">DEPRECATED</span>
+															</span>
+															<span
+																th:if="(${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.state.name() == 'DEPRECATED'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{apimanager.state.action.DELETE}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/updateState/${access.resource.id}/DELETED|} + '\');'">
+																<i class="la la-trash font-hg"></i>
+															</span>
+														</th:block>
+														<!-- Notebook specific -->
+														<th:block
+															th:if="${access.resource.class.simpleName == 'Notebook'}">
+															<span th:if="(${access.access.name() == 'MANAGE'} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{gen.view}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/notebooks/app/#/notebook/${access.resource.idzep}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															<span th:if="(${access.access.name() == 'MANAGE'} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST')  OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{gen.edit}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/notebooks/app/#/notebook/${access.resource.idzep}/|} + '\');'">
+																<i class="la la-pencil font-hg"></i>
+															</span>
+															<span th:if="(${access.access.name() == 'MANAGE'} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{notebook.clone}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{notebook.clone}"
+																th:attr="onclick='javascript:showCloneNotebookDialog(\'' + @{|${access.resource.idzep}|}+ '\');'">
+																<i class="la la-clone font-hg"></i>
+															</span>
+															<a  th:if="(${access.access.name() == 'MANAGE'} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST')  OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{notebook.download}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{notebook.download}" target="_blank"
+																th:href="'/controlpanel/notebooks/exportNotebook/' +  ${access.resource.idzep}">
+																<i class="la la-download font-hg"></i>
+															</a>
+														</th:block>
+														<!-- Form Specific -->
+														<th:block th:if="${access.resource.class.simpleName == 'Form'}">
+															<span th:title="#{gen.view}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{gen.view}"
+																th:attr="onclick='getFormInfo(\'' + @{|${access.resource.id}|}+ '\', \'show\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{gen.edit}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{gen.edit}"
+																th:data-original-title="#{gen.edit}"
+																th:attr="onclick='getFormInfo(\'' + @{|${access.resource.id}|}+ '\', \'update\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+														</th:block>
+														<!-- Dashboard Specific -->
+														<th:block th:if="${access.resource.class.simpleName == 'Dashboard'}">
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0})"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{configurations.template.update}"
+																th:data-original-title="#{configurations.template.update}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/dashboardconf/${access.resource.id}/|} + '\');'">
+																<i class="la la-cog font-hg"></i>
+															</span>
+															<!-- URL -->
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																title="URL Dashboard"
+																data-original-title="URL Dashboard"
+																th:attr="onclick='javascript:showDashboardURLDialog(\'' + @{|/dashboards/view/${access.resource.id}} + '\');'">
+																<i class="la la-link font-hg"></i>
+															</span>
+														</th:block>
+														<!-- Dataflow Specific -->
+														<th:block th:if="${access.resource.class.simpleName == 'Pipeline' AND access.access.name() == 'VIEW'} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId})">
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}"
+																th:data-original-title="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/dataflow/app/collector/pipeline/${access.resource.idstreamsets}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+														</th:block>
+														<th:block th:if="${access.resource.class.simpleName == 'Pipeline'} AND ${access.access.name() == 'MANAGE'} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId})">
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																th:data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/dataflow/app/collector/pipeline/${access.resource.idstreamsets}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+														</th:block>
+														<!-- REPORT SPECIFIC -->
+														<th:block th:if="${access.resource.class.simpleName == 'Report'}">
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																th:data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/reports/edit/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+															<span th:data-id="${access.resource.id}"
+																class="icon-report-download btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																data-original-title="Download"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/reports/download/report-design/${access.resource.id}/|} + '\');'">
+																<i class="la la-download font-hg"></i>
+															</span>
+															<span th:data-id="${access.resource.id}"
+																class="icon-report-play btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom" th:data-type="${access.resource.extension}"
+																data-original-title="Play" style="padding-top: 7px;">
+																<i class="icon-play"></i>
+															</span>
+														</th:block>
+														<!-- BINARYFILE SPECIFIC -->
+														<th:block th:if="${access.resource.class.simpleName == 'BinaryFile'}">
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{binaryfiles.download}"
+																th:data-original-title="#{binaryfiles.download}"
+																th:attr="onclick='javascript:navigateUrlBlank(\''+|@{/files/gridfs/}|+${access.resource.id}+ '?vertical=' + ${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}+ '\')'">
+																<i class="la la-download font-hg"></i>
+															</span>
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{binaryfiles.copy}"
+																th:data-original-title="#{binaryfiles.copy}"
+																th:attr="onclick='javascript:copyUrl(\''+|@{/files/gridfs/}|+${access.resource.id}+ '?vertical=' + ${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}+ '\')'">
+																<i class="la la-copy font-hg"></i>
+															</span>
+														</th:block>
+														<!-- MICROSERVICE SPECIFIC -->
+														<th:block th:if="${access.resource.class.simpleName == 'Microservice'}">
+															<span
+																class="btn-url btn btn-xs btn-no-border icon-on-table color-blue tooltips"
+																th:data-id="${access.resource.id}"
+																th:data-contextPath="${access.resource.contextPath}"
+																th:data-caas="${access.resource.caas.name}"
+																th:data-rancherstack="${access.resource.rancherStack}"
+																th:data-osnamespace="${access.resource.openshiftNamespace}"
+																th:data-osdeployURL="${access.resource.openshiftDeploymentUrl}"
+																th:data-template="${access.resource.templateType}"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.url}"
+																th:data-original-title="#{gen.url}"
+																th:attr="onclick='javascript:showMicroserviceURLDialog(this)'">
+																<i class="icon-url"></i>
+															</span>
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																th:data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/microservices/update/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+														</th:block>
+														<!-- BPM SPECIFIC -->
+														<th:block th:if="${access.resource.class.simpleName == 'BpmDiagram'}">
+															<!-- EDIT -->
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/update/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+															<!--  VIEW  -->
+															<span th:unless="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/update/${access.resource.id}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+																</span>
+														</th:block>
+														<!-- DataModel -->
+														<th:block th:if="${access.resource.class.simpleName == 'DataModel'}">
+														
+																<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId} OR ${#authentication.name} == ${access.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}"
+																data-original-title="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/show/${access.resource.id}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															
+															<span th:if="${access.access.name() == 'MANAGE'} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId} OR ${#authentication.name} == ${access.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/update/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+													
+														</th:block>
+										<!--  DELETE  -->										
+									<button type="button"  class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent; padding-top: 1px;" th:attr="onclick='javascript:ProjectCreateController.removeAuthorization(\''+|${access.id}|+'\')'" th:title="#{project.resources.tooltip.delete}"><i class="pull-right la la-unlink font-hg"></i></button>
+								
 								</div>
-						</td>
-						<td style="width: 45%;">
-							<input th:if="${access.resource.class.simpleName == 'Api'}" type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border"  th:value="${access.resource.identification} +' - V' + ${access.resource.numversion}" th:title="${access.resource.identification} +' - V' + ${access.resource.numversion}" style="width: 100%;"/>
-							<input th:if="${access.resource.class.simpleName != 'Api'}" type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border"  th:value="${access.resource.identification}" th:title="${access.resource.identification}" style="width: 100%;"/>
-							<input type="hidden" name="ids[]" th:value="${access.id}"/>
-						</td>
-						<td style="width: 5%;" th:text="${access.access.name()}"></td>
-						<td style="width: 20%;" th:if="${projectObj.app == null && access.access_all == false}">
-							<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="${access.user?.fullName}  +' ('+ ${access.user?.userId} +')'"/>
-						</td>
-						<td style="width: 20%;" th:if="${projectObj.app != null && access.access_all == false}">
-							<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="${access.appRole?.name}  +' ('+ ${access.appRole?.app.identification} +')'"/>
-						</td>	
-						<td style="width: 7%;"class="no-wrap text-center">											
-							<button type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" th:attr="onclick='javascript:ProjectCreateController.removeAuthorization(\''+|${access.id}|+'\')'" th:title="#{project.resources.tooltip}"><i class="icon-delete"></i></button>
-						</td>			
-					</tr>
-					<tr th:if="(${access.access_all})" class="table-model resource-row" th:classappend="${#strings.toUpperCase(access.resource.class.simpleName)}">
-						<td class="no-wrap text-center">											
-							<input th:id="'checkbox_delete_' + ${access.id}" class="no-remove checkbox-filter" type="checkbox"/>
-						</td>	
-						<td>
-							<i th:if="${access.resource.class.simpleName == 'Microservice'}" class="la la-rocket font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Form'}" class="fa la-wpforms font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Ontology'}" class="fa flaticon-network font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Api'}" class="fa flaticon-multimedia font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'DigitalTwin'}" class="fa flaticon-medical font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'DigitalTwinTemplate'}" class="la flaticon-medical font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'ClientPlatform'}" class="fa flaticon-truck font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Notebook'}" class="fa flaticon-interface-5 font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'FlowDomain'}" class="fa flaticon-analytics font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Gadget'}" class="fa flaticon-app font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Dashboard'}" class="fa flaticon-graph font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Pipeline'}" class="fa flaticon-technology font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'GadgetDatasource'}" class="la la-database font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" class="la la-database font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Configuration'}" class="fa flaticon-technology font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Report'}" class="la la-folder-open font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'BinaryFile'}" class="la la-file font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'GadgetTemplate'}" class="fa flaticon-app font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'BpmDiagram'}" class="fa flaticon-cogwheel-2 font-lg"></i>
-							<i th:if="${access.resource.class.simpleName == 'Mailbox'}" class="fa la-wpforms font-lg"></i>
-							<input th:if="${access.resource.class.simpleName != 'Pipeline'} AND ${access.resource.class.simpleName != 'Ontology'} AND ${access.resource.class.simpleName != 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-top-4 no-border" th:value="${access.resource.class.simpleName}"/>
-							<input th:if="${access.resource.class.simpleName == 'Ontology'}" type="text" readonly="readonly" class="margin-top-4 no-border" th:value="#{gen.ontology}"/>
-							<input th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-top-4 no-border" th:value="#{datasource.breadcrumb.list}"/>
-							<input th:if="${access.resource.class.simpleName == 'Pipeline'}" type="text" readonly="readonly" class="margin-top-4 no-border" value="Dataflow" style="width: 90%;"/>
-						</td>
-						<td>
-							<input th:if="${access.resource.class.simpleName == 'Api'}" type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border"  th:value="${access.resource.identification} +' - V' + ${access.resource.numversion}" th:title="${access.resource.identification} +' - V' + ${access.resource.numversion}"/>
-							<input th:if="${access.resource.class.simpleName != 'Api'}" type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border"  th:value="${access.resource.identification}" th:title="${access.resource.identification}"/>
-							<input type="hidden" name="ids[]" th:value="${access.id}"/>
-						</td>
-						<td width="50px" th:text="${access.access.name()}"></td>
-						<td>
-							<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="#{project.users.all}"/>    
-						</td>																	
-						<td class="no-wrap text-center">											
-							<button type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent;" th:attr="onclick='javascript:ProjectCreateController.removeAuthorization(\''+|${access.id}|+'\')'"><i class="icon-delete"></i></button>
-						</td>			
-					</tr>
+								</td>		
+							</tr>
+							<tr th:if="(${access.access_all})" class="table-model resource-row" th:classappend="${#strings.toUpperCase(access.resource.class.simpleName)}">
+								<td class="no-wrap text-center">											
+									<input th:id="'checkbox_delete_' + ${access.id}" class="no-remove checkbox-filter" type="checkbox"/>
+								</td>	
+								<td>
+									<i th:if="${access.resource.class.simpleName == 'Microservice'}" class="la la-rocket font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Form'}" style="margin-right: 3px;" class="fa la-wpforms font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Ontology'}" class="fa flaticon-network font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Api'}" class="fa flaticon-multimedia font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'DigitalTwin'}" class="fa flaticon-medical font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'DigitalTwinTemplate'}" class="la flaticon-medical font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'ClientPlatform'}" class="fa flaticon-truck font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Notebook'}" class="fa flaticon-interface-5 font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'FlowDomain'}" class="fa flaticon-analytics font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Gadget'}" class="fa flaticon-app font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Dashboard'}" class="fa flaticon-graph font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Pipeline'}" class="fa flaticon-technology font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'GadgetDatasource'}" class="la la-database font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" style="margin-right: 2px;" class="la la-database font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Configuration'}" class="fa flaticon-technology font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Report'}" class="la la-folder-open font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'BinaryFile'}" class="la la-file font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'GadgetTemplate'}" class="fa flaticon-app font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'BpmDiagram'}" class="fa flaticon-cogwheel-2 font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'DataModel'}" style="margin-right: 3px;" class="fa la-wpforms font-lg"></i>
+									<i th:if="${access.resource.class.simpleName == 'Mailbox'}" style="margin-right: 3px;" class="fa la-wpforms font-lg"></i>
+									<input th:if="${access.resource.class.simpleName != 'Pipeline'} AND ${access.resource.class.simpleName != 'Ontology'} AND ${access.resource.class.simpleName != 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-top-4 no-border" style="width: 80%; margin-left: 3px;" th:value="${access.resource.class.simpleName}"/>
+									<input th:if="${access.resource.class.simpleName == 'Ontology'}" type="text" readonly="readonly" class="margin-top-4 no-border" style="width: 80%; margin-left: 3px;" th:value="#{gen.ontology}"/>
+									<input th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" type="text" readonly="readonly" class="margin-top-4 no-border" style=" width: 80%; margin-left: 3px;" th:value="#{datasource.breadcrumb.list}"/>
+									<input th:if="${access.resource.class.simpleName == 'Pipeline'}" type="text" readonly="readonly" class="margin-top-4 no-border" value="Dataflow"  style="width: 80%; margin-left: 3px;"/>
+								</td>
+								<td style="width: 50%;">
+									<input th:if="${access.resource.class.simpleName == 'Api'}" type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border"  th:value="${access.resource.identification} +' - V' + ${access.resource.numversion}" th:title="${access.resource.identification} +' - V' + ${access.resource.numversion}" style="width: 90%;" />
+									<input th:if="${access.resource.class.simpleName != 'Api'}" type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border"  th:value="${access.resource.identification}" th:title="${access.resource.identification}" style="width: 90%;"/>
+									<input type="hidden" name="ids[]" th:value="${access.id}"  style="width: 90%;" />
+								</td>
+								<td th:if="${access.resource.user.userId != null}" class="text-center" style="width: 5%;" th:text="${access.resource.user.userId}"></td>
+								<td th:if="${access.resource.user.userId == null}" class="text-center" style="width: 5%;" text="-"></td>
+								<td width="10%" class="text-center" th:text="${access.access.name()}"></td>
+								<td>
+									<input type="text" name="users[]" readonly="readonly"  class="margin-top-4 no-border" style="width: -webkit-fill-available;" th:value="#{project.users.all}"/>    
+								</td>
+								
+							
+								<td class="icon" style="white-space: nowrap; width: 50px;">
+									
+										<div style="text-align: end; " class="grupo-iconos">
+											
+														<!-- DigitalTwin, ClientPlatform, Gadget , !Notebook-->
+														<span
+															th:if="${access.resource.class.simpleName != 'Report' AND access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName != 'DataModel' AND access.resource.class.simpleName != 'BinaryFile' AND access.resource.class.simpleName != 'Notebook' AND access.resource.class.simpleName != 'FlowDomain' AND access.resource.class.simpleName != 'Pipeline' AND access.resource.class.simpleName != 'Api' AND access.resource.class.simpleName != 'Microservice' AND access.resource.class.simpleName != 'BpmDiagram'}"
+															class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+															data-container="body" data-placement="bottom"
+															th:title="#{gen.view}" th:data-original-title="#{gen.view}"
+															th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/${(access.resource.class.simpleName == 'Dashboard' || access.resource.class.simpleName == 'Gadget' || access.resource.class.simpleName == 'GadgetTemplate') ? 'view' : 'show'}/${access.resource.id}/|} + '\');'">
+															<i class="la la-eye font-hg"></i>
+														</span>
+														<span
+															th:if="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName != 'DataModel' AND access.resource.class.simpleName != 'Report' AND access.resource.class.simpleName != 'BinaryFile' AND access.resource.class.simpleName != 'FlowDomain' AND access.resource.class.simpleName != 'Notebook' AND access.resource.class.simpleName != 'Pipeline' AND access.resource.class.simpleName != 'Api' AND access.resource.class.simpleName != 'Microservice' AND access.resource.class.simpleName != 'VirtualBucket' AND access.resource.class.simpleName != 'BpmDiagram'}"
+															class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+															data-container="body" data-placement="bottom"
+															th:title="#{gen.edit}" th:data-original-title="#{gen.edit}"
+															th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/${access.resource.class.simpleName == 'Dashboard' ? 'editfull' : 'update'}/${access.resource.id}/|} + '\');'">
+															<i class="la la-edit font-hg"></i>
+														</span>
+														<!-- Ontology Specific -->
+														<th:block
+															th:if="${access.access.name() == 'MANAGE' AND access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName == 'Ontology' AND !#lists.isEmpty(access.resource.ontologyUserAccesses)}">
+															<span
+																th:each="ontologyAccess: ${access.resource.ontologyUserAccesses}"
+																th:if="${ontologyAccess.ontologyUserAccessType.name == 'ALL' OR ontologyAccess.ontologyUserAccessType.name == 'INSERT'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{crud.crud}"
+																th:data-original-title="#{crud.crud}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/crud/admin/${access.resource.id}|} + @{/} + '\');'">
+																<i class="la la-database font-hg"></i>
+															</span>
+														</th:block>
+														<!-- FlowDomain Specific-->
+														<th:block
+															th:if="${access.resource.class.simpleName == 'FlowDomain'}">
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}"
+																th:data-original-title="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/show/${access.resource.identification}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															<span
+																th:if="${access.access.name() == 'MANAGE' AND access.resource.state == 'STOP'}"
+																th:title="#{domain.start}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:data-original-title="#{domain.start}"
+																th:attr="onclick='javascript:startStopDomain(\'' + ${access.resource.id} + '\', this);'">
+																<i class="la la-play-circle font-hg"></i>
+															</span>
+															<span
+																th:if="${access.access.name() == 'MANAGE' AND access.resource.state == 'START'}"
+																th:title="#{domain.stop}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:data-original-title="#{domain.stop}"
+																th:attr="onclick='javascript:startStopDomain(\'' + ${access.resource.id} + '\', this);'">
+																<i class="la la-stop font-hg"></i>
+															</span>
+														</th:block>
+														<!-- Api Specific -->
+														<th:block th:if="${access.resource.class.simpleName == 'Api'}">
+															<span
+																th:if="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) OR (${access.resource.state.name()} != 'CREATED' AND ${access.resource.state.name() != 'DELETED'})"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}" th:data-original-title="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/${(access.resource.class.simpleName == 'Dashboard' || access.resource.class.simpleName == 'Gadget' || access.resource.class.simpleName == 'GadgetTemplate') ? 'view' : 'show'}/${access.resource.id}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															<span
+																th:unless="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) OR (${access.resource.state.name()} != 'CREATED' AND ${access.resource.state.name() != 'DELETED'})"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}" th:data-original-title="#{gen.view}"
+																disabled>
+																<i class="la la-eye font-hg"></i>
+															</span>		
+															<span
+																th:if="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR  ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.state.name() != 'DELETED'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}" th:data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/${access.resource.class.simpleName == 'Dashboard' ? 'editfull' : 'update'}/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>														
+															<!-- SWAGGER UI -->
+															<span th:if="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) OR (${access.resource.state.name()} != 'CREATED' AND ${access.resource.state.name() != 'DELETED'}) "
+																title="SWAGGER"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																data-original-title="SWAGGER"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/invoke/${access.resource.id}/|} + '\');'">
+																<i class="la la-code font-hg"></i>
+															</span>
+															<span th:if="(${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.state.name() == 'CREATED'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{apimanager.state.action.DEVELOPMENT}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/updateState/${access.resource.id}/DEVELOPMENT|} + '\');'">
+																<i class="la la-laptop font-hg"></i>
+															</span>
+															<span
+																th:if="(${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND (${access.resource.state.name() == 'CREATED'} OR ${access.resource.state.name() == 'DEVELOPMENT'})"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{apimanager.state.action.PUBLISH}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/updateState/${access.resource.id}/PUBLISHED|} + '\');'">
+																<i class="la la-upload font-hg"></i>
+															</span>
+															<span th:if="(${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR  ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.state.name() == 'PUBLISHED'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{apimanager.state.action.DEPRECATE}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/updateState/${access.resource.id}/DEPRECATED|} + '\');'">
+																<span
+																	th:text="#{apimanager.state.action.DEPRECATE}">DEPRECATED</span>
+															</span>
+															<span
+																th:if="(${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.state.name() == 'DEPRECATED'}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{apimanager.state.action.DELETE}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/apimanager/updateState/${access.resource.id}/DELETED|} + '\');'">
+																<i class="la la-trash font-hg"></i>
+															</span>
+														</th:block>
+														<!-- Notebook specific -->
+														<th:block
+															th:if="${access.resource.class.simpleName == 'Notebook'}">
+															<span th:if="(${access.access.name() == 'MANAGE'} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST')  OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{gen.view}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/notebooks/app/#/notebook/${access.resource.idzep}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															<span th:if="(${access.access.name() == 'MANAGE'} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST')  OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{gen.edit}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/notebooks/app/#/notebook/${access.resource.idzep}/|} + '\');'">
+																<i class="la la-pencil font-hg"></i>
+															</span>
+															<span th:if="(${access.access.name() == 'MANAGE'} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId}"
+															 	th:title="#{notebook.clone}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{notebook.clone}"
+																th:attr="onclick='javascript:showCloneNotebookDialog(\'' + @{|${access.resource.idzep}|}+ '\');'">
+																<i class="la la-clone font-hg"></i>
+															</span>
+															<a th:if="(${access.access.name() == 'MANAGE'} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST')  OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{notebook.download}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{notebook.download}" target="_blank"
+																th:href="'/controlpanel/notebooks/exportNotebook/' +  ${access.resource.idzep}">
+																<i class="la la-download font-hg"></i>
+															</a>
+														</th:block>
+														<!-- Form Specific -->
+														<th:block th:if="${access.resource.class.simpleName == 'Form'}">
+															<span th:title="#{gen.view}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{gen.view}"
+																th:attr="onclick='getFormInfo(\'' + @{|${access.resource.id}|}+ '\', \'show\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{gen.edit}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{gen.edit}"
+																th:data-original-title="#{gen.edit}"
+																th:attr="onclick='getFormInfo(\'' + @{|${access.resource.id}|}+ '\', \'update\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+														</th:block>
+														<!-- Dashboard Specific -->
+														<th:block th:if="${access.resource.class.simpleName == 'Dashboard'}">
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId} "
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{configurations.template.update}"
+																th:data-original-title="#{configurations.template.update}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/dashboardconf/${access.resource.id}/|} + '\');'">
+																<i class="la la-cog font-hg"></i>
+															</span>
+															<!-- URL -->
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																title="URL Dashboard"
+																data-original-title="URL Dashboard"
+																th:attr="onclick='javascript:showDashboardURLDialog(\'' + @{|/dashboards/view/${access.resource.id}} + '\');'">
+																<i class="la la-link font-hg"></i>
+															</span>
+														</th:block>
+													<!-- Dataflow Specific -->
+														<th:block th:if="${access.resource.class.simpleName == 'Pipeline' AND access.access.name() == 'VIEW'} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId})">
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}"
+																th:data-original-title="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/dataflow/app/collector/pipeline/${access.resource.idstreamsets}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+														</th:block>
+														<th:block th:if="${access.resource.class.simpleName == 'Pipeline'} AND ${access.access.name() == 'MANAGE'} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST') OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId})">
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																th:data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/dataflow/app/collector/pipeline/${access.resource.idstreamsets}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+														</th:block>
+														<!-- REPORT SPECIFIC -->
+														<th:block th:if="${access.resource.class.simpleName == 'Report'}">
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																th:data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/reports/edit/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+															<span th:data-id="${access.resource.id}"
+																class="icon-report-download btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																data-original-title="Download"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/reports/download/report-design/${access.resource.id}/|} + '\');'">
+																<i class="la la-download font-hg"></i>
+															</span>
+															<span th:data-id="${access.resource.id}"
+																class="icon-report-play btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom" th:data-type="${access.resource.extension}"
+																data-original-title="Play" style="padding-top: 7px;">
+																<i class="icon-play"></i>
+															</span>
+														</th:block>
+														<!-- BINARYFILE SPECIFIC -->
+														<th:block th:if="${access.resource.class.simpleName == 'BinaryFile'}">
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{binaryfiles.download}"
+																th:data-original-title="#{binaryfiles.download}"
+																th:attr="onclick='javascript:navigateUrlBlank(\''+|@{/files/gridfs/}|+${access.resource.id}+ '?vertical=' + ${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}+ '\')'">
+																<i class="la la-download font-hg"></i>
+															</span>
+															<span
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{binaryfiles.copy}"
+																th:data-original-title="#{binaryfiles.copy}"
+																th:attr="onclick='javascript:copyUrl(\''+|@{/files/gridfs/}|+${access.resource.id}+ '?vertical=' + ${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}+ '\')'">
+																<i class="la la-copy font-hg"></i>
+															</span>
+														</th:block>
+														<!-- MICROSERVICE SPECIFIC -->
+														<th:block th:if="${access.resource.class.simpleName == 'Microservice'}">
+															<span
+																class="btn-url btn btn-xs btn-no-border icon-on-table color-blue tooltips"
+																th:data-id="${access.resource.id}"
+																th:data-contextPath="${access.resource.contextPath}"
+																th:data-caas="${access.resource.caas.name}"
+																th:data-rancherstack="${access.resource.rancherStack}"
+																th:data-osnamespace="${access.resource.openshiftNamespace}"
+																th:data-osdeployURL="${access.resource.openshiftDeploymentUrl}"
+																th:data-template="${access.resource.templateType}"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.url}"
+																th:data-original-title="#{gen.url}"
+																th:attr="onclick='javascript:showMicroserviceURLDialog(this)'">
+																<i class="icon-url"></i>
+															</span>
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																th:data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/microservices/update/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+														</th:block>
+														<!-- BPM SPECIFIC -->
+														<th:block th:if="${access.resource.class.simpleName == 'BpmDiagram'}">
+															<!-- EDIT -->
+															<span th:if="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/update/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+															<!--  VIEW  -->
+															<span th:unless="${access.access.name() == 'MANAGE'} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/update/${access.resource.id}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+																</span>
+														</th:block>
+														<th:block th:if="${access.resource.class.simpleName == 'DataModel'}">
+														
+																<span 
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}"
+																data-original-title="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/show/${access.resource.id}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															
+															<span th:if="${access.access.name() == 'MANAGE'} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/update/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+													
+														</th:block>
+												
+														
+									<!--  DELETE  -->
+									<button type="button" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" style="background-color:transparent; padding-top: 1px;" th:attr="onclick='javascript:ProjectCreateController.removeAuthorization(\''+|${access.id}|+'\')'" th:title="#{project.resources.tooltip.delete}"><i class="pull-right la la-unlink font-hg"></i></button>
+								</div>
+								</td>
+								
+								
+								
+								
+										
+							</tr>
+				</th:block>
+				</th:block>
 				</th:block>
 			</tbody>														
 		</table>

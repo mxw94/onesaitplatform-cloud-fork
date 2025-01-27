@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,10 +20,16 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,6 +38,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.BPMTenant;
@@ -42,12 +49,16 @@ import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramDTO;
 import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
+import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
+import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 import com.minsait.onesait.platform.service.BpmService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 
@@ -69,7 +80,17 @@ public class BpmDiagramRestController {
 	private BpmService bpmService;
 	@Autowired
 	private UserService userService;
+	@Autowired
+	private IntegrationResourcesService resourcesService;
 
+	
+	private String camundaUrl;
+	
+	private RestTemplate restTemplate=new RestTemplate();
+	
+	private static final String PROCESS_DEF = "process-definition";	
+	private static final String PROCESS_INS = "process-instance";
+	
 	private static final ObjectMapper MAPPER = new ObjectMapper();
 	private static final String MSG_ERROR_JSON_RESPONSE = "{\"ERROR\":%s}";
 	private static final String MSG_OK_JSON_RESPONSE = "{\"OK\":%s}";
@@ -80,17 +101,27 @@ public class BpmDiagramRestController {
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
 	@Autowired
 	private HttpSession httpSession;
+	
+
+	@PostConstruct
+	public void init() {
+		this.camundaUrl = resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.BASE) + "/camunda/api/engine/engine/default/";
+	}
+
+	
 
 	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK"))
 	@Operation(summary = "Create bpm diagram")
 	@PostMapping("/create")
 //	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
-
 	public ResponseEntity<BpmDiagram> createForm(@RequestBody BpmDiagramCreateDTO bpmneditor) {
 		try {
 			final String xmlOriginal = new String(b64_to_utf8(bpmneditor.getXmlSchema()));
 			bpmneditor.setXmlSchema(xmlOriginal);
 			final BpmDiagram f = bpmDiagramService.create(bpmneditor, utils.getUserId());
+			httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.BPMDIAGRAM.toString());
+			httpSession.setAttribute("resourceIdentificationAdded", bpmneditor.getIdentification());
+			httpSession.removeAttribute(APP_ID);
 			return ResponseEntity.ok(f);
 		} catch (final Exception e) {
 			log.error("Error creating BPM Editor", e);
@@ -237,6 +268,59 @@ public class BpmDiagramRestController {
 			 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorMessage);
 		}
 		return ResponseEntity.ok().build();
+	}
+	@GetMapping(value = "xml/{processName}")
+	@Operation(summary = "Devuelve el xml del proceso", operationId = "xml", description = "Devuelve el xml del proceso", tags = {"bpm"})
+	public ResponseEntity<?> processXml(@PathVariable("processName") String processName){
+		HttpHeaders headers = new HttpHeaders();
+		
+		headers.add("Authorization", "Bearer "+utils.getCurrentUserOauthToken());
+
+		HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(headers);
+		String camundaParsed = camundaUrl.concat(PROCESS_DEF).concat("?key=").concat(processName).concat("&latestVersion=true");
+		String processJson = restTemplate.exchange(camundaParsed , HttpMethod.GET,
+				requestEntity, String.class).getBody();
+		JSONArray resArray = new JSONArray(processJson); 
+		JSONObject jsnobject = resArray.getJSONObject(0);
+		String processDef = jsnobject.getString("id");
+		
+		String res = restTemplate.exchange(camundaUrl.concat(PROCESS_DEF).concat("/").concat(processDef).concat("/xml"), HttpMethod.GET,
+				requestEntity, String.class).getBody();
+		return new ResponseEntity<>(res, HttpStatus.OK);         
+	}
+	
+	@GetMapping(value = "statistics/{processName}/{incidents}")
+	@Operation(summary = "Devuelve las estadísticas del proceso", operationId = "statistics", description = "Devuelve las estadísticas del proceso", tags = {"bpm"})
+	public ResponseEntity<?> statistics(@PathVariable("processName") String processName, @PathVariable(name = "incidents") Boolean incidents){
+		HttpHeaders headers = new HttpHeaders();
+		
+		headers.add("Authorization", "Bearer "+utils.getCurrentUserOauthToken());
+		
+		HttpEntity<MultiValueMap<String, Object>> requestEntityOne = new HttpEntity<>(headers);
+		String camundaParsed = camundaUrl.concat(PROCESS_DEF).concat("?key=").concat(processName).concat("&latestVersion=true");
+		String processJson = restTemplate.exchange(camundaParsed, HttpMethod.GET,
+				requestEntityOne, String.class).getBody();
+		JSONArray resArray = new JSONArray(processJson); 
+		JSONObject jsnobject = resArray.getJSONObject(0);
+		String processDef = jsnobject.getString("id");
+		
+		MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+		body.add("incidents", incidents);
+		HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
+		String res = restTemplate.exchange(camundaUrl.concat(PROCESS_DEF).concat("/").concat(processDef).concat("/statistics"), HttpMethod.GET,
+				requestEntity, String.class).getBody();
+		return new ResponseEntity<>(res, HttpStatus.OK);
+	}
+	
+	@GetMapping(value = "activity-instances/{idprocess}")
+	@Operation(summary = "Devuelve las instancias del proceso", operationId = "activity-instances", description = "Devuelve las instancias del proceso", tags = {"bpm"})
+	public ResponseEntity<?> activityInstances(@PathVariable(name = "idprocess") String idprocess){
+		HttpHeaders headers = new HttpHeaders();
+		
+		HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(headers);
+		String res = restTemplate.exchange(camundaUrl.concat(PROCESS_INS).concat("/").concat(idprocess).concat("/activity-instances"), HttpMethod.GET,
+				requestEntity, String.class).getBody();
+		return new ResponseEntity<>(res, HttpStatus.OK);
 	}
 
 }

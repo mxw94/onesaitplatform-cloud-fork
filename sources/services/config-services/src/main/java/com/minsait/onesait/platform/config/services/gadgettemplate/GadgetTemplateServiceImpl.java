@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -38,6 +38,7 @@ import com.minsait.onesait.platform.config.services.category.CategoryService;
 import com.minsait.onesait.platform.config.services.categoryrelation.CategoryRelationService;
 import com.minsait.onesait.platform.config.services.exceptions.CategoryServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.GadgetTemplateServiceException;
+import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.SubcategoryServiceException;
 import com.minsait.onesait.platform.config.services.gadgettemplate.dto.GadgetTemplateDTO;
 import com.minsait.onesait.platform.config.services.gadgettemplate.dto.GadgetTemplateExportDto;
@@ -139,7 +140,7 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 		} else {
 			Log.info("user has not permission");
 			ResourceAccessType resourceAccess = resourceService.getResourceAccess(userId, id);
-			if (resourceAccess!=null && resourceAccess.equals(ResourceAccessType.MANAGE)){
+			if (resourceAccess!=null && resourceAccess.equals(ResourceAccessType.MANAGE) || resourceService.hasAccess(userId, id, ResourceAccessType.VIEW)){
 				return true;
 			}
 			return gadgetTemplateRepository.findById(id).orElse(null).getUser().getUserId().equals(userId);
@@ -171,6 +172,10 @@ public class GadgetTemplateServiceImpl implements GadgetTemplateService {
 		if (hasUserPermission(id, userId)) {
 			final GadgetTemplate gadgetTemplate = gadgetTemplateRepository.findById(id).orElse(null);
 			if (gadgetTemplate != null) {
+				if (resourceService.isResourceSharedInAnyProject(gadgetTemplate)) {
+					throw new GadgetTemplateServiceException(
+							"This Gadget Template is shared within a Project, revoke access from project prior to deleting");
+				}
 				categoryRelationService.deleteCategoryRelation(gadgetTemplate.getId());
 				gadgetTemplateRepository.delete(gadgetTemplate);
 			} else

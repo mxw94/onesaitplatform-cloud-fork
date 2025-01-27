@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -190,12 +190,16 @@ public final class EntitiesCast {
 					sar.add(castAppRoleList(arl));
 
 				}
-				if (al.getProject() != null) {
-					final Project p = new Project();
-					p.setIdentification(al.getProject().getIdentification());
-					p.setId(al.getProject().getId());
-					app.setProject(p);
+				if (!al.getProjects().isEmpty()) {
+				    for (final ProjectList projectList : al.getProjects()) {
+				        final Project p = new Project();
+				        p.setIdentification(projectList.getIdentification());
+				        p.setId(projectList.getId());
+				        p.setApp(app);
+				        app.getProjects().add(p);
+				    }
 				}
+
 				app.setAppRoles(sar);
 				final Set<AppList> sal = al.getChildApps();
 
@@ -348,6 +352,7 @@ public final class EntitiesCast {
 			p.setApp(castAppList(pl.getApp(), onlyApp));
 			p.setUser(pl.getUser());
 			p.setUsers(pl.getUsers());
+			p.setUsersAppDeveloper(pl.getUsersAppDeveloper());
 			p.setType(pl.getType());
 			p.setWebProject(pl.getWebProject());
 			return p;

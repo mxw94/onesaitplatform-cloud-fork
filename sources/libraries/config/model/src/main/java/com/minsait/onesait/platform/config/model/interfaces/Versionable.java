@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,6 +44,18 @@ public interface Versionable<T> {
 
 	public enum SpecialVersionable {
 		Pipeline, FlowDomain, Notebook, WebProject
+	}
+
+	public default void logErrorMessage(String message) {
+		LogHolder.log.error(message);
+	}
+
+	public default void logWarnMessage(String message) {
+		LogHolder.log.warn(message);
+	}
+
+	public default void logInfoMessage(String message) {
+		LogHolder.log.info(message);
 	}
 
 	public default String serialize() throws IOException {
@@ -126,14 +138,17 @@ public interface Versionable<T> {
 	}
 
 	public default void addIdToInclusions(String className, String id, Map<String, Set<String>> includedIds) {
-		LogHolder.log.debug("Excluding versionable with id {} of class {}", id, className);
+		LogHolder.log.debug("Including versionable with id {} of class {}", id, className);
 		if (CollectionUtils.isEmpty(includedIds)) {
 			includedIds = new HashMap<>();
 		}
 		if (CollectionUtils.isEmpty(includedIds.get(className))) {
 			includedIds.put(className, new HashSet<>());
 		}
-		includedIds.get(className).add(id);
+		if (!includedIds.get(className).contains(id)) {
+			includedIds.get(className).add(id);
+		}
+
 	}
 
 	public default void addIdToExclusions(String className, String id, Map<String, Set<String>> excludedIds) {

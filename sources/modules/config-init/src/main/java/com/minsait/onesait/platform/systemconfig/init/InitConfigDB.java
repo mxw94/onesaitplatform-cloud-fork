@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -62,6 +62,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.context.annotation.ConfigurationCondition.ConfigurationPhase;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.HttpHeaders;
@@ -1537,6 +1538,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("RtdbMaintainer config");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/SchedulingConfiguration_default.yml"));
 			configurationRepository.save(config);
 			//
@@ -1547,6 +1549,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Endpoints default profile");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/EndpointModulesConfigurationDefault.yml"));
 			configurationRepository.save(config);
 			//
@@ -1557,7 +1560,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DOCKER);
 			config.setDescription("Endpoints docker profile");
-
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(
 					replaceEnvironment(loadFromResources("configurations/EndpointModulesConfigurationDocker.yml")));
 
@@ -1569,6 +1572,7 @@ public class InitConfigDB {
 			config.setType(Configuration.Type.MAIL);
 			config.setUser(getUserAdministrator());
 			config.setDescription("Mail Config");
+			config.setFormat(Configuration.Format.YAML);
 			config.setEnvironment(DEFAULT);
 			if (loadMailConfig) {
 				config.setYmlConfig(loadFromResources("configurations/MailConfiguration.yml"));
@@ -1585,6 +1589,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Spring Boot Admin Config");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/MonitoringConfiguration.yml"));
 			configurationRepository.save(config);
 
@@ -1596,6 +1601,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Openshift configuration");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/OpenshiftConfiguration.yml"));
 			configurationRepository.save(config);
 			//
@@ -1607,6 +1613,7 @@ public class InitConfigDB {
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Rancher docker compose configuration");
 			config.setIdentification("Rancher");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/DockerCompose_Rancher.yml"));
 			configurationRepository.save(config);
 			//
@@ -1628,6 +1635,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("BillableModules for local environment");
+			config.setFormat(Configuration.Format.JSON);
 			config.setYmlConfig(loadFromResources("configurations/BillableModulesDefault.json"));
 			configurationRepository.save(config);
 
@@ -1639,6 +1647,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DOCKER);
 			config.setDescription("BillableModules for docker environment");
+			config.setFormat(Configuration.Format.JSON);
 			config.setYmlConfig(loadFromResources("configurations/BillableModulesDocker.json"));
 			configurationRepository.save(config);
 
@@ -1649,6 +1658,7 @@ public class InitConfigDB {
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Configuration for mapping uri to datamodels");
 			config.setIdentification("jsonSchemaMappings");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/jsonSchemaMappings.yml"));
 			configurationRepository.save(config);
 
@@ -1663,6 +1673,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Lineage Config");
+			config.setFormat(Configuration.Format.JSON);
 			config.setYmlConfig(loadFromResources("configurations/LineageConfiguration.json"));
 			configurationRepository.save(config);
 		}
@@ -1676,6 +1687,7 @@ public class InitConfigDB {
 			config.setId("MASTER-Configuration-25");
 			config.setType(Type.CUSTOM);
 			config.setUser(getUserAdministrator());
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/AdminPanelConfiguration_default.yml"));
 			configurationRepository.save(config);
 		}
@@ -1701,6 +1713,7 @@ public class InitConfigDB {
 			config.setId("MASTER-Configuration-14");
 			config.setType(Type.OPEN_PLATFORM);
 			config.setUser(getUserAdministrator());
+			config.setFormat(Configuration.Format.YAML);
 			final String yml = loadFromResources("configurations/OpenPlatformConfiguration_docker.yml");
 			if (yml == null) {
 				throw new GenericOPException("Null yaml from OpenPlatformConfiguration.yml");
@@ -1720,6 +1733,7 @@ public class InitConfigDB {
 			config.setType(Type.DOCKER);
 			config.setUser(getUserAdministrator());
 			config.setIdentification(MICROSERVICE_STR);
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/Microservice-compose.yml"));
 			configurationRepository.save(config);
 		}
@@ -1774,6 +1788,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Google Analytics Configuration");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/GoogleAnalyticsConfiguration.yml"));
 			configurationRepository.save(config);
 		}
@@ -1786,6 +1801,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Expiration Users config");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/ExpirationUsersPass_default.yml"));
 			configurationRepository.save(config);
 		}
@@ -1798,6 +1814,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Json dictionary config file for SQL Engine");
+			config.setFormat(Configuration.Format.JSON);
 			config.setYmlConfig(loadFromResources("configurations/JSONSqlEngine_default.json"));
 			configurationRepository.save(config);
 		}
@@ -1823,6 +1840,7 @@ public class InitConfigDB {
 			config.setType(Type.KAFKA_PROPERTIES);
 			config.setUser(getUserAdministrator());
 			config.setIdentification("Kafka Client Properties");
+			config.setFormat(Configuration.Format.JSON);
 			config.setYmlConfig(loadFromResources("configurations/kafkaProperties.json"));
 			configurationRepository.save(config);
 		}
@@ -1836,6 +1854,7 @@ public class InitConfigDB {
 			config.setType(Type.KAFKA_INTERNAL_CLIENT_PROPERTIES);
 			config.setUser(getUserAdministrator());
 			config.setIdentification("Kafka internal Client Properties");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/KafkaClientConfig_default.yml"));
 			configurationRepository.save(config);
 		}
@@ -1850,6 +1869,7 @@ public class InitConfigDB {
 			config.setType(Type.KAFKA_INTERNAL_CLIENT_PROPERTIES);
 			config.setUser(getUserAdministrator());
 			config.setIdentification("Kafka internal Client Properties");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/KafkaClientConfig_docker.yml"));
 			configurationRepository.save(config);
 		}
@@ -1862,6 +1882,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Data class with general rules");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/GeneralDataClass.yml"));
 			configurationRepository.save(config);
 		}
@@ -1876,6 +1897,7 @@ public class InitConfigDB {
 			config.setType(Type.PRESTO_PROPERTIES);
 			config.setUser(getUserAdministrator());
 			config.setIdentification("Presto Connection Properties");
+			config.setFormat(Configuration.Format.JSON);
 			config.setYmlConfig(loadFromResources("configurations/PrestoProperties.json"));
 			configurationRepository.save(config);
 		}
@@ -1889,6 +1911,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Urls and descriptions for viewers");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/MapsProjectConfiguration.yml"));
 			configurationRepository.save(config);
 		}
@@ -1902,6 +1925,7 @@ public class InitConfigDB {
 			config.setType(Type.BUNDLE_GIT);
 			config.setUser(getUserAdministrator());
 			config.setIdentification(BUNDLE_STR);
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/BundlesConfiguration.yml"));
 			configurationRepository.save(config);
 		}
@@ -1915,6 +1939,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("AI Properties for OpenAI and other providers");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/AIConfiguration.yml"));
 			configurationRepository.save(config);
 		}
@@ -1927,6 +1952,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Environment Info for Kubernetes Manager ");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/KubernetesManager.yml"));
 			configurationRepository.save(config);
 		}
@@ -1939,6 +1965,7 @@ public class InitConfigDB {
 			config.setUser(getUserAdministrator());
 			config.setEnvironment(DEFAULT);
 			config.setDescription("BPM Templates");
+			config.setFormat(Configuration.Format.JSON);
 			config.setYmlConfig(loadFromResources("configurations/BPMTemplates.json"));
 			configurationRepository.save(config);
 		}
@@ -1952,9 +1979,11 @@ public class InitConfigDB {
 			config.setEnvironment(DEFAULT);
 			config.setDescription("Configuration for mapping uri to datamodels");
 			config.setIdentification("jsonSchemaMappings");
+			config.setFormat(Configuration.Format.YAML);
 			config.setYmlConfig(loadFromResources("configurations/jsonSchemaMappings.yml"));
 			configurationRepository.save(config);
 		}
+		
 	}
 
 	public void initClientPlatformOntology() {
@@ -3245,7 +3274,7 @@ public class InitConfigDB {
 			dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-3");
 			dataModel.setIdentification("DeviceLog");
-			dataModel.setTypeEnum(DataModel.MainType.SYSTEM_ONTOLOGY);
+			dataModel.setTypeEnum(DataModel.MainType.GENERAL);
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_DeviceLog.json"));
 			dataModel.setDescription("Data model for device logging");
 			dataModel.setLabels("General,IoT,Log");
@@ -3255,10 +3284,20 @@ public class InitConfigDB {
 			dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-4");
 			dataModel.setIdentification("Device");
-			dataModel.setTypeEnum(DataModel.MainType.IOT);
+			dataModel.setTypeEnum(DataModel.MainType.GENERAL);
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_Device.json"));
 			dataModel.setDescription("Base Device");
 			dataModel.setLabels("Audit,General,IoT,Smart Cities");
+			dataModel.setUser(getUserAdministrator());
+			dataModelRepository.save(dataModel);
+			//
+			dataModel = new DataModel();
+			dataModel.setId("MASTER-DataModel-32");
+			dataModel.setIdentification(DATAMODEL_EMPTY_BASE + " NO ROOT NODE");
+			dataModel.setTypeEnum(DataModel.MainType.GENERAL);
+			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_EmptyBase_No_Root_Node.json"));
+			dataModel.setDescription("Base DataModel with plain fields");
+			dataModel.setLabels("General");
 			dataModel.setUser(getUserAdministrator());
 			dataModelRepository.save(dataModel);
 			//
@@ -3275,7 +3314,7 @@ public class InitConfigDB {
 			dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-6");
 			dataModel.setIdentification("Feed");
-			dataModel.setTypeEnum(DataModel.MainType.IOT);
+			dataModel.setTypeEnum(DataModel.MainType.GENERAL);
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_Feed.json"));
 			dataModel.setDescription("Base Feed");
 			dataModel.setLabels("Audit,General,IoT,Smart Cities");
@@ -3286,7 +3325,7 @@ public class InitConfigDB {
 			dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-8");
 			dataModel.setIdentification("BasicSensor");
-			dataModel.setTypeEnum(DataModel.MainType.IOT);
+			dataModel.setTypeEnum(DataModel.MainType.GENERAL);
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_BasicSensor.json"));
 			dataModel.setDescription("DataModel for sensor sending measures for an assetId");
 			dataModel.setLabels(GENERALIOTSMART_STR);
@@ -3441,7 +3480,7 @@ public class InitConfigDB {
 			dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-23");
 			dataModel.setIdentification("MobileElement");
-			dataModel.setTypeEnum(DataModel.MainType.IOT);
+			dataModel.setTypeEnum(DataModel.MainType.GENERAL);
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_MobileElement.json"));
 			dataModel.setDescription("Generic Mobile Element representation.");
 			dataModel.setLabels(GENERALIOT_STR);
@@ -3473,7 +3512,7 @@ public class InitConfigDB {
 			final DataModel dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-26");
 			dataModel.setIdentification("AuditPlatform");
-			dataModel.setTypeEnum(DataModel.MainType.SYSTEM_ONTOLOGY);
+			dataModel.setTypeEnum(DataModel.MainType.GENERAL);
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_AuditPlatform.json"));
 			dataModel.setDescription("System Ontology. Auditory of operations between user and Platform.");
 			dataModel.setLabels(GENERALIOT_STR);
@@ -3489,7 +3528,7 @@ public class InitConfigDB {
 			final DataModel dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-27");
 			dataModel.setIdentification("VideoResult");
-			dataModel.setTypeEnum(DataModel.MainType.IOT);
+			dataModel.setTypeEnum(DataModel.MainType.GENERAL);
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_VideoResult.json"));
 			dataModel.setDescription("Ontology for Video Broker Processor results.");
 			dataModel.setLabels("video,processing,iot,ocr,yolo,analytics");
@@ -3501,7 +3540,7 @@ public class InitConfigDB {
 			final DataModel dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-28");
 			dataModel.setIdentification("AssetType");
-			dataModel.setTypeEnum(DataModel.MainType.SMART_CITIES);
+			dataModel.setTypeEnum(DataModel.MainType.SMART_DATA_MODEL);
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_AssetType.json"));
 			dataModel.setDescription("Ontology for Asset inventory");
 			dataModel.setLabels("smartcities,iot");
@@ -3524,7 +3563,7 @@ public class InitConfigDB {
 			final DataModel dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-30");
 			dataModel.setIdentification(TIMESERIE_STR);
-			dataModel.setTypeEnum(DataModel.MainType.IOT);
+			dataModel.setTypeEnum(DataModel.MainType.GENERAL);
 			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_TimeSerie.json"));
 			dataModel.setDescription("Ontology for TimeSerie");
 			dataModel.setLabels("iot");
@@ -3536,7 +3575,7 @@ public class InitConfigDB {
 			final DataModel dataModel = new DataModel();
 			dataModel.setId("MASTER-DataModel-31");
 			dataModel.setIdentification("SAREF4BLDG - Building");
-			dataModel.setTypeEnum(DataModel.MainType.SMART_DATA_MODELS);
+			dataModel.setTypeEnum(DataModel.MainType.SMART_DATA_MODEL);
 			dataModel
 					.setJsonSchema(loadFromResources("datamodels/DataModel_SMART_DATA_MODEL-SAREF4BLDG-Building.json"));
 			dataModel.setDescription("Smart data models - Building schema");
@@ -3544,7 +3583,12 @@ public class InitConfigDB {
 			dataModel.setUser(getUserAdministrator());
 			dataModelRepository.save(dataModel);
 		}
-
+		dataModelRepository.findAll().forEach(dt -> {
+			if(dt.getUser().isAdmin()) {
+				dt.setPublic(true);
+				dataModelRepository.save(dt);
+			}
+		});
 	}
 
 	public void initGadget() {
@@ -6065,6 +6109,13 @@ public class InitConfigDB {
 				throw new GenericRuntimeOPException("Error creating Roles...Stopping");
 			}
 
+		}
+		if (!roleRepository.findById(Role.Type.ROLE_USER_APL.name()).isPresent()) {
+			type = new Role();
+			type.setIdEnum(Role.Type.ROLE_USER_APL);
+			type.setName("UserApl");
+			type.setDescription("Basic User for applications of the Platform");
+			roleRepository.save(type);
 		}
 		if (!roleRepository.findById(Role.Type.ROLE_PLATFORM_ADMIN.name()).isPresent()) {
 			type = new Role();
@@ -9566,7 +9617,8 @@ public class InitConfigDB {
 		gadgetTemplate.setIdentification("BarChart");
 		gadgetTemplate.setPublic(true);
 		gadgetTemplate.setType("vueJS");
-		gadgetTemplate.setHeaderlibs("");
+		gadgetTemplate.setHeaderlibs("	<link rel=\"stylesheet\" href=\"/controlpanel/static/css/openLayer7.4.0.css\">\n"
+				+ "	<script src=\"/controlpanel/static/vendor/openLayers-7.4.0/openLayer-7.4.0.min.js\"></script>");
 
 		gadgetTemplate.setDescription("Bar chart with parameters");
 		gadgetTemplate.setImage(loadFileFromResources("gadgettemplates/img/BarChart.webp"));

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,24 +14,30 @@
  */
 package com.minsait.onesait.platform.config.services.project;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
-
 import org.json.JSONArray;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.minsait.onesait.platform.commons.git.GitlabConfiguration;
 import com.minsait.onesait.platform.config.model.App;
 import com.minsait.onesait.platform.config.model.AppRole;
+import com.minsait.onesait.platform.config.model.AppRoleList;
 import com.minsait.onesait.platform.config.model.AppUser;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.versioning.RestoreReport;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 public interface ProjectService {
 
@@ -45,7 +51,7 @@ public interface ProjectService {
 
 	public ProjectList getByIdForList(String id);
 
-	public void updateProject(Project project);
+	public Project updateProject(Project project);
 
 	public void updateWithParameters(ProjectDTO project);
 
@@ -71,6 +77,8 @@ public interface ProjectService {
 
 	public Set<ProjectResourceAccess> getResourcesAccessesForUser(String projectId, String userId);
 
+	public Set<ProjectResourceAccess> getResourcesAccessesForUser(Project project, String userId);
+
 	public Set<ProjectResourceAccess> getResourcesAccessesForAppRole(String projectId, String name);
 
 	public Set<OPResource> getResourcesForProjectAndUser(String projectId, String userId);
@@ -80,6 +88,8 @@ public interface ProjectService {
 	public <T> Set<T> getResourcesForUserOfType(String userId, Class<T> clazz);
 
 	public Set<AppRole> getProjectRoles(String projectId);
+
+	public Set<AppRoleList> getProjectRoles(ProjectList project);
 
 	public boolean isUserAuthorized(String projectId, String userId);
 
@@ -118,5 +128,27 @@ public interface ProjectService {
 	public JSONArray projectUserstoJson(Project project);
 
 	public List<ProjectResourceAccess> getResourcesAccessesForUserAdminOrOwner(String projectId, String userId);
+
+	void addUserAppDeveloperToProject(String userId, String projectId);
+
+	void removeUserAppDeveloperFromProject(String userId, String projectId);
+
+	List<ProjectUserDTO> getProjectMembersAppDeveloper(String projectId);
+
+	boolean isUserAppDeveloperInProjectWithoutOwner(String userId, String projectId);
+
+	JSONArray projectUsersAppDevelopertoJson(Project project);
+
+	Set<User> getUsersAppDeveloperInProject(String projectId);
+
+	boolean isUserDeveloperInProject(String userId, String projectId);
+
+	List<String> getProjectNames();
+
+	String getProjectName(String projectId);
+
+	RestoreReport setProjectVersioningResources(RestoreReport report, GitlabConfiguration gitConfig, String projectId);
+
+	Collection<Versionable<AuditableEntity>> getVersionablesInProject(String projectId, String clazz);
 
 }

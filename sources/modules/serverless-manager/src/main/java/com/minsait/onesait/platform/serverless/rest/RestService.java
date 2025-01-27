@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 package com.minsait.onesait.platform.serverless.rest;
+
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.minsait.onesait.platform.commons.serverless.ServerlessDeployResult;
 import com.minsait.onesait.platform.serverless.dto.ApplicationCreate;
 import com.minsait.onesait.platform.serverless.dto.ApplicationInfo;
 import com.minsait.onesait.platform.serverless.dto.ApplicationUpdate;
@@ -344,7 +347,10 @@ public class RestService {
 	public ResponseEntity<Object> deployFn(@PathVariable("appName") String appName,
 			@PathVariable("fnName") String fnName) {
 		try {
-			return ResponseEntity.ok(applicationService.deploy(appName, fnName));
+			final String deploymentId = UUID.randomUUID().toString();
+			applicationService.deploy(appName, fnName, deploymentId, SecurityUtils.getCurrentUser(),
+					SecurityUtils.isAdmin());
+			return ResponseEntity.ok(ServerlessDeployResult.builder().deploymentId(deploymentId).build());
 		} catch (final UserNotFoundException e) {
 			log.error(USER_NOT_FOUND_EXCEPTION, e);
 			return new ResponseEntity<>(ErrorResponse.builder().message(e.getMessage()).build(), HttpStatus.FORBIDDEN);
@@ -361,6 +367,18 @@ public class RestService {
 			return new ResponseEntity<>(ErrorResponse.builder().message(e.getMessage()).build(),
 					HttpStatus.INTERNAL_SERVER_ERROR);
 		}
+	}
+
+	@Operation(summary = "Get function's deployment result")
+	@GetMapping("/applications/deployment/{deploymentId}")
+	public ResponseEntity<ServerlessDeployResult> getDeployment(@PathVariable("deploymentId") String deploymentId) {
+		final ServerlessDeployResult result = applicationService.getDeployment(deploymentId);
+		if (result != null) {
+			return ResponseEntity.ok(result);
+		} else {
+			return ResponseEntity.notFound().build();
+		}
+
 	}
 
 	@Operation(summary = "Get function's environment")

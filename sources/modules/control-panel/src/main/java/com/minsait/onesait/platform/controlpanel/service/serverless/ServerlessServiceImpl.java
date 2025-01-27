@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,8 +19,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 
-import jakarta.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -36,6 +34,7 @@ import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.minsait.onesait.platform.commons.serverless.ServerlessDeployResult;
 import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.controlpanel.controller.serverless.ApplicationCreate;
 import com.minsait.onesait.platform.controlpanel.controller.serverless.ApplicationInfo;
@@ -48,6 +47,7 @@ import com.minsait.onesait.platform.resources.service.IntegrationResourcesServic
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -86,7 +86,7 @@ public class ServerlessServiceImpl implements ServerlessService {
 	@Override
 	public Collection<ApplicationInfo> getApplications() {
 		final String url = utils.isAdministrator() ? serverlessBaseURL + API_APPLICATIONS
-			: serverlessBaseURL + API_APPLICATIONS_SELF ;
+				: serverlessBaseURL + API_APPLICATIONS_SELF;
 		return executeRequest(url, HttpMethod.GET, null, new ParameterizedTypeReference<List<ApplicationInfo>>() {
 		}).getBody();
 
@@ -130,15 +130,16 @@ public class ServerlessServiceImpl implements ServerlessService {
 	}
 
 	@Override
-	public void deployFunction(String appName, String fnName) {
+	public String deployFunction(String appName, String fnName) {
 		try {
-			executeRequest(
+			return executeRequest(
 					serverlessBaseURL + API_APPLICATIONS + "/"
 							+ URLEncoder.encode(appName, StandardCharsets.UTF_8.name()) + API_FUNCTIONS + "/"
 							+ URLEncoder.encode(fnName, StandardCharsets.UTF_8.name()) + "/deploy",
-					HttpMethod.POST, null, FunctionInfo.class);
+					HttpMethod.POST, null, ServerlessDeployResult.class).getBody().getDeploymentId();
 		} catch (final Exception e) {
 			log.error("Error deploying function with name {} on app {}", fnName, appName);
+			throw new RuntimeException("Error deploying function");
 		}
 	}
 
@@ -267,5 +268,18 @@ public class ServerlessServiceImpl implements ServerlessService {
 			log.error("Error updating function's environment: app {} , fn {} , version {} ", appName, fnName);
 		}
 
+	}
+
+	@Override
+	public ServerlessDeployResult getDeploymentResult(String deploymentId) {
+		try {
+			return restTemplate.exchange(
+					serverlessBaseURL + API_APPLICATIONS + "/deployment/"
+							+ URLEncoder.encode(deploymentId, StandardCharsets.UTF_8.name()),
+					HttpMethod.GET, null, ServerlessDeployResult.class).getBody();
+
+		} catch (final Exception e) {
+			return null;
+		}
 	}
 }

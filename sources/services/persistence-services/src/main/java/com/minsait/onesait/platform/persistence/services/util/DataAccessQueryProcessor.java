@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -83,38 +83,42 @@ public class DataAccessQueryProcessor {
 
 	public String process() throws JSQLParserException {
 
-		Statement statement = CCJSqlParserUtil.parse(this.query);
+		try {
+			final Statement statement = CCJSqlParserUtil.parse(this.query);
 
-		for (String ontologyDataAccess : ontologiesMap.keySet()) {
+			for (final String ontologyDataAccess : ontologiesMap.keySet()) {
 
-			this.setOntology(ontologyDataAccess);
+				this.setOntology(ontologyDataAccess);
 
-			if (statement instanceof Select) {
-				this.setQuery(processSelect(statement));
-			} else if (statement instanceof Insert) {
-				this.setQuery(processInsert(statement));
-			} else if (statement instanceof Update) {
-				this.setQuery(processUpdate(statement));
-			} else if (statement instanceof Delete) {
-				this.setQuery(processDelete(statement));
+				if (statement instanceof Select) {
+					this.setQuery(processSelect(statement));
+				} else if (statement instanceof Insert) {
+					this.setQuery(processInsert(statement));
+				} else if (statement instanceof Update) {
+					this.setQuery(processUpdate(statement));
+				} else if (statement instanceof Delete) {
+					this.setQuery(processDelete(statement));
+				}
 			}
+		} catch (final Exception e) {
+			log.warn("Could not process query {} for ontology {}, returning original query", query, ontology);
 		}
 
 		return this.query;
 	}
 
 	private String processSelect(Statement statement) throws JSQLParserException {
-		Select select = (Select) statement;
+		final Select select = (Select) statement;
 		if (select.getSelectBody() instanceof SetOperationList) {
 
 			for (int i = 0; i < ((SetOperationList) select.getSelectBody()).getSelects().size(); i++) {
-				DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
+				final DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
 						((SetOperationList) select.getSelectBody()).getSelects().get(i).toString(),
 						DataAccessQueryProcessor.this.getOntologiesMap(), DataAccessQueryProcessor.this.getOntology());
-				String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil
+				final String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil
 						.parse(((SetOperationList) select.getSelectBody()).getSelects().get(i).toString()));
 				((SetOperationList) select.getSelectBody()).getSelects().set(i,
-						(PlainSelect) ((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
+						((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
 			}
 		} else {
 			processSubQueries(select);
@@ -123,11 +127,11 @@ public class DataAccessQueryProcessor {
 
 			replaceAliasInWhere();
 
-			PlainSelect ps = (PlainSelect) select.getSelectBody();
+			final PlainSelect ps = (PlainSelect) select.getSelectBody();
 
 			if ((this.dataAccessQuery != null) && (ps.getFromItem() instanceof Table)
 					&& (((Table) ps.getFromItem()).getName().equalsIgnoreCase(this.ontology))) {
-				Expression whereclause = ps.getWhere();
+				final Expression whereclause = ps.getWhere();
 				if (whereclause != null) {
 					this.dataAccessQuery = "(" + ps.getWhere().toString() + ") AND " + this.dataAccessQuery;
 				}
@@ -145,7 +149,7 @@ public class DataAccessQueryProcessor {
 	}
 
 	private String processUpdate(Statement statement) throws JSQLParserException {
-		Update update = (Update) statement;
+		final Update update = (Update) statement;
 
 		processSubQueries(update);
 
@@ -155,7 +159,7 @@ public class DataAccessQueryProcessor {
 
 		if ((this.dataAccessQuery != null) && (update.getTable() instanceof Table)
 				&& (update.getTable().getName().equalsIgnoreCase(this.ontology))) {
-			Expression whereclause = update.getWhere();
+			final Expression whereclause = update.getWhere();
 			if (whereclause != null) {
 				this.dataAccessQuery = "(" + update.getWhere().toString() + ") AND " + this.dataAccessQuery;
 			}
@@ -166,7 +170,7 @@ public class DataAccessQueryProcessor {
 	}
 
 	private String processDelete(Statement statement) throws JSQLParserException {
-		Delete delete = (Delete) statement;
+		final Delete delete = (Delete) statement;
 
 		processSubQueries(delete);
 
@@ -176,7 +180,7 @@ public class DataAccessQueryProcessor {
 
 		if ((this.dataAccessQuery != null) && (delete.getTable() instanceof Table)
 				&& (delete.getTable().getName().equalsIgnoreCase(this.ontology))) {
-			Expression whereclause = delete.getWhere();
+			final Expression whereclause = delete.getWhere();
 			if (whereclause != null) {
 				this.dataAccessQuery = "(" + delete.getWhere().toString() + ") AND " + this.dataAccessQuery;
 			}
@@ -188,106 +192,123 @@ public class DataAccessQueryProcessor {
 	}
 
 	private void processSubQueries(Select select) {
-	    StringBuilder buffer = new StringBuilder();
-	    ExpressionDeParser expressionDeParser = new ExpressionDeParser();
-	    SelectDeParser deparser = new SelectDeParser(expressionDeParser, buffer) {
-	        @Override
-	        public void visit(PlainSelect plainSelect) {
-	            plainSelect.getFromItem().accept(new FromItemVisitorAdapter() {
-	                @Override
-	                public void visit(SubSelect subSelect) {
-	                    processSubSelect(subSelect);
-	                }
-	            });
+		final StringBuilder buffer = new StringBuilder();
+		final ExpressionDeParser expressionDeParser = new ExpressionDeParser();
+		final SelectDeParser deparser = new SelectDeParser(expressionDeParser, buffer) {
+			@Override
+			public void visit(PlainSelect plainSelect) {
+				plainSelect.getFromItem().accept(new FromItemVisitorAdapter() {
+					@Override
+					public void visit(SubSelect subSelect) {
+						processSubSelect(subSelect);
+					}
+				});
 
-	            if (plainSelect.getJoins() != null) {
-	                for (Join joinItem : plainSelect.getJoins()) {
-	                    if (joinItem.getRightItem() instanceof SubSelect) {
-	                        processSubSelect((SubSelect) joinItem.getRightItem());
-	                    } else if (joinItem.getRightItem() instanceof Table) {
-	                        if (((Table) joinItem.getRightItem()).getName().equalsIgnoreCase(DataAccessQueryProcessor.this.getOntology()) && ((Table) joinItem.getRightItem()).getAlias() != null) {
-	                        	// si la parte de la derecha del join es una tabla: se sustituye por una subquery (select * from tabla)
-								 final String query = "SELECT * FROM " + DataAccessQueryProcessor.this.getOntology();
-	           					 DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(query, DataAccessQueryProcessor.this.getOntologiesMap(), DataAccessQueryProcessor.this.getOntology());
-	               				 try {
-	               					 String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil.parse(query));
-	               					 SubSelect s = new SubSelect();
-	               					 s.setSelectBody((PlainSelect)((Select)CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
-	               					 s.setAlias(((Table)joinItem.getRightItem()).getAlias());
-	                  					 joinItem.setRightItem(s);
-	               				 } catch (JSQLParserException e) {
-	    								log.error("Error processing Joins", e.getMessage());
-    						}	 }
-	                    }
-	                }
-	            }
+				if (plainSelect.getJoins() != null) {
+					for (final Join joinItem : plainSelect.getJoins()) {
+						if (joinItem.getRightItem() instanceof SubSelect) {
+							processSubSelect((SubSelect) joinItem.getRightItem());
+						} else if (joinItem.getRightItem() instanceof Table) {
+							if (((Table) joinItem.getRightItem()).getName()
+									.equalsIgnoreCase(DataAccessQueryProcessor.this.getOntology())
+									&& ((Table) joinItem.getRightItem()).getAlias() != null) {
+								// si la parte de la derecha del join es una tabla: se sustituye por una
+								// subquery (select * from tabla)
+								final String query = "SELECT * FROM " + DataAccessQueryProcessor.this.getOntology();
+								final DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(query,
+										DataAccessQueryProcessor.this.getOntologiesMap(),
+										DataAccessQueryProcessor.this.getOntology());
+								try {
+									final String subQueryReplaced = subqueryProcessor
+											.processSelect(CCJSqlParserUtil.parse(query));
+									final SubSelect s = new SubSelect();
+									s.setSelectBody(
+											((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
+									s.setAlias(((Table) joinItem.getRightItem()).getAlias());
+									joinItem.setRightItem(s);
+								} catch (final JSQLParserException e) {
+									log.error("Error processing Joins", e.getMessage());
+								}
+							}
+						}
+					}
+				}
 
-	            if (plainSelect.getSelectItems() != null) {
-	                for (SelectItem selectItem : plainSelect.getSelectItems()) {
-	                    if (selectItem instanceof SelectExpressionItem) {
-	                        DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(((SelectExpressionItem) selectItem).getExpression().toString(), DataAccessQueryProcessor.this.getOntologiesMap(), DataAccessQueryProcessor.this.getOntology());
-	                        try {
-	                            String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil.parse(((SelectExpressionItem) selectItem).getExpression().toString()));
-	                            ((SelectExpressionItem) selectItem).setExpression(CCJSqlParserUtil.parseExpression(subQueryReplaced));
-	                        } catch (JSQLParserException e) {
-	                            log.error("Error processing Select items", e.getMessage());
-	                        }
-	                    }
-	                }
-	            }
-	        }
-	    };
+				if (plainSelect.getSelectItems() != null) {
+					for (final SelectItem selectItem : plainSelect.getSelectItems()) {
+						if (selectItem instanceof SelectExpressionItem) {
+							final DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
+									((SelectExpressionItem) selectItem).getExpression().toString(),
+									DataAccessQueryProcessor.this.getOntologiesMap(),
+									DataAccessQueryProcessor.this.getOntology());
+							try {
+								final String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil
+										.parse(((SelectExpressionItem) selectItem).getExpression().toString()));
+								((SelectExpressionItem) selectItem)
+										.setExpression(CCJSqlParserUtil.parseExpression(subQueryReplaced));
+							} catch (final JSQLParserException e) {
+								log.error("Error processing Select items", e.getMessage());
+							}
+						}
+					}
+				}
+			}
+		};
 
-	    expressionDeParser.setSelectVisitor(deparser);
-	    expressionDeParser.setBuffer(buffer);
-	    select.getSelectBody().accept(deparser);
+		expressionDeParser.setSelectVisitor(deparser);
+		expressionDeParser.setBuffer(buffer);
+		select.getSelectBody().accept(deparser);
 	}
 
-
 	private void processSubSelect(SubSelect subSelect) {
-	    if (subSelect.getSelectBody() instanceof PlainSelect) {
-	        DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(((PlainSelect) subSelect.getSelectBody()).toString(), DataAccessQueryProcessor.this.getOntologiesMap(), DataAccessQueryProcessor.this.getOntology());
-	        try {
-	            String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil.parse(((PlainSelect) subSelect.getSelectBody()).toString()));
-	            subSelect.setSelectBody((PlainSelect)((Select)CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
-	        } catch (JSQLParserException e) {
-	            log.error("Error processing SubQueries", e.getMessage());
-	        }
-	    } else if (subSelect.getSelectBody() instanceof SetOperationList) {
-	        SetOperationList setOperationList = (SetOperationList) subSelect.getSelectBody();
-	        List<SelectBody> selectBodyList = new ArrayList<SelectBody>();
-	        for (SelectBody selectBody : setOperationList.getSelects()) {
-	            if (selectBody instanceof PlainSelect) {
-	                PlainSelect plainSelect = (PlainSelect) selectBody;
-	                DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(plainSelect.toString(), DataAccessQueryProcessor.this.getOntologiesMap(), DataAccessQueryProcessor.this.getOntology());
-	                try {
-	                    String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil.parse(plainSelect.toString()));
-	                    selectBodyList.add((PlainSelect)((Select)CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
-	                } catch (JSQLParserException e) {
-	                    log.error("Error processing SetOperationList", e.getMessage());
-	                }
-	            }
-	        }
-	        ((SetOperationList)subSelect.getSelectBody()).setSelects(selectBodyList);
-	    }
+		if (subSelect.getSelectBody() instanceof PlainSelect) {
+			final DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
+					((PlainSelect) subSelect.getSelectBody()).toString(),
+					DataAccessQueryProcessor.this.getOntologiesMap(), DataAccessQueryProcessor.this.getOntology());
+			try {
+				final String subQueryReplaced = subqueryProcessor
+						.processSelect(CCJSqlParserUtil.parse(((PlainSelect) subSelect.getSelectBody()).toString()));
+				subSelect.setSelectBody(((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
+			} catch (final JSQLParserException e) {
+				log.error("Error processing SubQueries", e.getMessage());
+			}
+		} else if (subSelect.getSelectBody() instanceof SetOperationList) {
+			final SetOperationList setOperationList = (SetOperationList) subSelect.getSelectBody();
+			final List<SelectBody> selectBodyList = new ArrayList<SelectBody>();
+			for (final SelectBody selectBody : setOperationList.getSelects()) {
+				if (selectBody instanceof PlainSelect) {
+					final PlainSelect plainSelect = (PlainSelect) selectBody;
+					final DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
+							plainSelect.toString(), DataAccessQueryProcessor.this.getOntologiesMap(),
+							DataAccessQueryProcessor.this.getOntology());
+					try {
+						final String subQueryReplaced = subqueryProcessor
+								.processSelect(CCJSqlParserUtil.parse(plainSelect.toString()));
+						selectBodyList.add(((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
+					} catch (final JSQLParserException e) {
+						log.error("Error processing SetOperationList", e.getMessage());
+					}
+				}
+			}
+			((SetOperationList) subSelect.getSelectBody()).setSelects(selectBodyList);
+		}
 	}
 
 	private void processSubQueries(Update update) {
 		if (update.getExpressions() != null) {
-			for (int i = 0; i < update.getExpressions().size(); i++) {
-				if (update.getExpressions().get(i) instanceof SubSelect) {
-					DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
-							((PlainSelect) ((SubSelect) update.getExpressions().get(i)).getSelectBody()).toString(),
+			for (final Expression element : update.getExpressions()) {
+				if (element instanceof SubSelect) {
+					final DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
+							((PlainSelect) ((SubSelect) element).getSelectBody()).toString(),
 							DataAccessQueryProcessor.this.getOntologiesMap(),
 							DataAccessQueryProcessor.this.getOntology());
 					try {
-						String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil
-								.parse(((PlainSelect) ((SubSelect) update.getExpressions().get(i)).getSelectBody())
-										.toString()));
+						final String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil
+								.parse(((PlainSelect) ((SubSelect) element).getSelectBody()).toString()));
 
-						((SubSelect) update.getExpressions().get(i)).setSelectBody(
-								(PlainSelect) ((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
-					} catch (JSQLParserException e) {
+						((SubSelect) element)
+								.setSelectBody(((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
+					} catch (final JSQLParserException e) {
 						log.error("Error processing SubQueries", e.getMessage());
 					}
 				}
@@ -295,21 +316,19 @@ public class DataAccessQueryProcessor {
 		}
 
 		if (update.getJoins() != null) {
-			for (int i = 0; i < update.getJoins().size(); i++) {
-				if (update.getJoins().get(i).getRightItem() instanceof SubSelect) {
-					DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
-							((PlainSelect) ((SubSelect) update.getJoins().get(i).getRightItem()).getSelectBody())
-									.toString(),
+			for (final Join element : update.getJoins()) {
+				if (element.getRightItem() instanceof SubSelect) {
+					final DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
+							((PlainSelect) ((SubSelect) element.getRightItem()).getSelectBody()).toString(),
 							DataAccessQueryProcessor.this.getOntologiesMap(),
 							DataAccessQueryProcessor.this.getOntology());
 					try {
-						String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil.parse(
-								((PlainSelect) ((SubSelect) update.getJoins().get(i).getRightItem()).getSelectBody())
-										.toString()));
+						final String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil.parse(
+								((PlainSelect) ((SubSelect) element.getRightItem()).getSelectBody()).toString()));
 
-						((SubSelect) update.getJoins().get(i).getRightItem()).setSelectBody(
-								(PlainSelect) ((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
-					} catch (JSQLParserException e) {
+						((SubSelect) element.getRightItem())
+								.setSelectBody(((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
+					} catch (final JSQLParserException e) {
 						log.error("Error processing Joins", e.getMessage());
 					}
 				}
@@ -319,21 +338,19 @@ public class DataAccessQueryProcessor {
 
 	private void processSubQueries(Delete delete) {
 		if (delete.getJoins() != null) {
-			for (int i = 0; i < delete.getJoins().size(); i++) {
-				if (delete.getJoins().get(i).getRightItem() instanceof SubSelect) {
-					DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
-							((PlainSelect) ((SubSelect) delete.getJoins().get(i).getRightItem()).getSelectBody())
-									.toString(),
+			for (final Join element : delete.getJoins()) {
+				if (element.getRightItem() instanceof SubSelect) {
+					final DataAccessQueryProcessor subqueryProcessor = new DataAccessQueryProcessor(
+							((PlainSelect) ((SubSelect) element.getRightItem()).getSelectBody()).toString(),
 							DataAccessQueryProcessor.this.getOntologiesMap(),
 							DataAccessQueryProcessor.this.getOntology());
 					try {
-						String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil.parse(
-								((PlainSelect) ((SubSelect) delete.getJoins().get(i).getRightItem()).getSelectBody())
-										.toString()));
+						final String subQueryReplaced = subqueryProcessor.processSelect(CCJSqlParserUtil.parse(
+								((PlainSelect) ((SubSelect) element.getRightItem()).getSelectBody()).toString()));
 
-						((SubSelect) delete.getJoins().get(i).getRightItem()).setSelectBody(
-								(PlainSelect) ((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
-					} catch (JSQLParserException e) {
+						((SubSelect) element.getRightItem())
+								.setSelectBody(((Select) CCJSqlParserUtil.parse(subQueryReplaced)).getSelectBody());
+					} catch (final JSQLParserException e) {
 						log.error("Error processing SubQueries", e.getMessage());
 					}
 				}
@@ -344,9 +361,9 @@ public class DataAccessQueryProcessor {
 	private void processSelectAlias(Select select) {
 		if (DataAccessQueryProcessor.this.getAlias() == null || DataAccessQueryProcessor.this.getAlias().equals("")) {
 			if (!(((PlainSelect) select.getSelectBody()).getFromItem() instanceof SubSelect)) {
-				StringBuilder buffer = new StringBuilder();
-				ExpressionDeParser expressionDeParser = new ExpressionDeParser();
-				SelectDeParser deparser = new SelectDeParser(expressionDeParser, buffer) {
+				final StringBuilder buffer = new StringBuilder();
+				final ExpressionDeParser expressionDeParser = new ExpressionDeParser();
+				final SelectDeParser deparser = new SelectDeParser(expressionDeParser, buffer) {
 					@Override
 					public void visit(Table tableName) {
 						if (tableName.getName().equalsIgnoreCase(DataAccessQueryProcessor.this.getOntology())
@@ -379,7 +396,7 @@ public class DataAccessQueryProcessor {
 	}
 
 	private void replaceAliasInWhere() throws JSQLParserException {
-		Expression where = CCJSqlParserUtil.parseCondExpression(this.getOntologiesMap().get(this.getOntology()));
+		final Expression where = CCJSqlParserUtil.parseCondExpression(this.getOntologiesMap().get(this.getOntology()));
 		if (DataAccessQueryProcessor.this.getAlias() != null) {
 			where.accept(new ExpressionVisitorAdapter() {
 				@Override
@@ -390,7 +407,7 @@ public class DataAccessQueryProcessor {
 								expr.setLeftExpression(
 										CCJSqlParserUtil.parseExpression(DataAccessQueryProcessor.this.getAlias() + "."
 												+ expr.getLeftExpression().toString()));
-							} catch (JSQLParserException e) {
+							} catch (final JSQLParserException e) {
 								log.error("Error processing Alias", e.getMessage());
 							}
 						}

@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -33,7 +33,7 @@
 			</a> <a href="" class="fullscreen" data-original-title="" title="">
 			</a>
 		</div>
-		<div class="pull-right btn-group btn-title-group" id="divcreate">
+		<div class="pull-right btn-group btn-title-group" id="divcreate-documentation">
 			<button type="button" id="compare-button" value="Search"
 				class="btn btn-link btn-loading" th:title="#{documentation.myList.compareText}"
 				th:text="#{documentation.myList.compareTitle}" disabled>
@@ -164,7 +164,7 @@
 							</tbody>
 						</table>
 						<!-- TABLE COLUMNS CONTAINER SHOW/HIDE -->
-						<div id="dataTable-vis-toggle" class="btn-group  hide">
+						<div id="dataTable-vis-toggle-documentation" class="btn-group  hide">
 							<a class="dropdown-togglebtn btn-primary button-dropdown-table-columns"
 								data-toggle="dropdown" aria-expanded="false"> <i
 									class="icon-show-columns"></i></a>
@@ -335,7 +335,7 @@
 								},
 								type: 'DELETE',
 								success: function (result) {
-									navigateUrl(projectURL + '/show/' + appId);
+									navigateUrl(projectURL + '/update/' + appId);
 								}
 							});
 						}
@@ -417,7 +417,7 @@
 										success: function (result) {
 											 $('#pulse').attr('class', 'col-md-12 hide');
 											toastr.success(/*[[#{documentation.version.success}]]*/);
-											navigateUrl(projectURL + '/show/' + appId);
+											navigateUrl(projectURL + '/update/' + appId);
 										},
 										error: function (response) {
 											if(response.responseText == "identification already exists"){
@@ -498,8 +498,8 @@
 			});
 			
 			//TABLE STYLES
-			$('#divcreate').prepend($('#dataTable-vis-toggle'));
-			$('#dataTable-vis-toggle').removeClass('hide');
+			$('#divcreate-documentation').prepend($('#dataTable-vis-toggle-documentation'));
+			$('#dataTable-vis-toggle-documentation').removeClass('hide');
 			$('.dataTables_info').addClass('col-md-6 col-sm-6');
 			$('.dataTables_length').addClass('col-md-6 col-sm-6');
 			$('#projects_wrapper > div:nth-child(3)').addClass('table-scrollable table-scrollable-borderless');

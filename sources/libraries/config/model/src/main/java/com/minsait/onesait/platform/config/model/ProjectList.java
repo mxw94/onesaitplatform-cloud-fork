@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,8 +32,9 @@ import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -52,6 +53,14 @@ public class ProjectList extends ProjectParent {
 	@Setter
 	@JsonIgnore
 	private Set<User> users = new HashSet<>();
+	
+	
+//	@Fetch(FetchMode.JOIN)
+	@ManyToMany(cascade = { CascadeType.PERSIST }, mappedBy = "projectsUserAppDeveloper", fetch = FetchType.EAGER)
+	@Getter
+	@Setter
+	@JsonIgnore
+	private Set<User> usersAppDeveloper = new HashSet<>();
 
 	@Column(name = "TYPE", columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
@@ -59,7 +68,8 @@ public class ProjectList extends ProjectParent {
 	@Setter
 	private ProjectType type;
 
-	@OneToOne(mappedBy = "project")
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "APP_ID")
 	@Getter
 	@Setter
 	private AppList app;

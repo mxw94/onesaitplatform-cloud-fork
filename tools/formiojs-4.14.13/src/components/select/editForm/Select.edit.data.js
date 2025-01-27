@@ -15,6 +15,16 @@ export default [
     },
   },
   {
+    type: 'checkbox',
+    input: true,
+    key: 'showmultiplebuttons',
+    label: 'Show buttons to select all',
+    weight: 1,
+    conditional: {
+      json: { '===': [{ var: 'data.multiple' }, true] },
+    },
+  },
+  {
     type: 'textfield',
     weight: 10,
     input: true,

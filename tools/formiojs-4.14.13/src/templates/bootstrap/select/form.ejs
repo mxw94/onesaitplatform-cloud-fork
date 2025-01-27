@@ -1,4 +1,4 @@
-{% if (ctx.component.multiple && ctx.component.widget !== 'html5' ) { %}
+{% if (ctx.component.multiple && ctx.component.widget !== 'html5' && ctx.component.showmultiplebuttons ) { %}
 <button id="{{ctx.component.key}}unselectall" key="{{ctx.component.key}}" class="pull-right btn-xs btn-primary btn-select-min" style="{{ctx.component.disabled ? 'display:none;':''}}">Unselect all</button>
 <button id="{{ctx.component.key}}selectall" key="{{ctx.component.key}}" class="pull-right btn-xs btn-primary btn-select-min" style="{{ctx.component.disabled ? 'display:none;':''}}">Select all</button>
 {% } %}

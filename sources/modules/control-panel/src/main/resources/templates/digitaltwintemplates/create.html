@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -153,6 +153,7 @@
 									<label class="control-label" th:text="#{gen.identification}">Name</label><span class="required"> *</span>
 									<input th:tabindex="1" id="identification" type="text"   th:required="true"  maxlength="50" th:readonly="*{identification}" th:field="*{identification}" class="form-control "  th:placeholder="#{gen.identification}"/>
 									<span id="identificationerror" class="help-block font-red hide" th:text="#{gen.requiredField}"><i class="la la-warning"></i> Required field</span>
+									<span id="identificationerror_length" class="help-block font-red hide" th:text="#{digitaltwintype.description.min}"><i class="la la-warning"></i> Required field</span>
 								</div>
 							</div>
 							<div class="col-md-4 col-xs-12" style="margin-top: 30px;">
@@ -166,6 +167,7 @@
 									<label class="control-label" th:text="#{gen.description}">Comments </label><span class="required"> *</span>
 									<textarea th:tabindex="3" class="element textarea small form-control" id="description" name="description" maxlength="512" th:field="*{description}" th:required="true"  cols="" rows=""></textarea>
 									<span id="descriptionerror" class="help-block font-red hide" th:text="#{digitaltwintype.description.min}"><i class="la la-warning"></i> Required field</span>
+									<span id="descriptionerror_requiredField" class="help-block font-red hide" th:text="#{gen.requiredField}"><i class="la la-warning"></i> Required field</span>
 								</div>
 							</div>
 						</div>	

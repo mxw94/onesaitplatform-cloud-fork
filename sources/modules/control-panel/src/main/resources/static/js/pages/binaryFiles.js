@@ -99,7 +99,7 @@ var BinaryFilesController = function() {
 				var auth_id = authorization.id;
 				var AuthId = {[user_id]:auth_id};
 				authorizationsIds.push(AuthId);
-				$("#users option[value=" + user_id + "]").prop('disabled', true);
+				$("#users option[value='" + user_id + "']").prop('disabled', true);
 
 			});
 			// TO-HTML
@@ -170,7 +170,7 @@ var BinaryFilesController = function() {
 					// hide info , disable user and show table
 					$('#alert-authorizations').toggle($('#alert-authorizations').hasClass('hide'));			
 					$("#users").selectpicker('deselectAll');
-					$("#users option[value=" + $('#users').val() + "]").prop('disabled', true);
+					$("#users option[value='" + $('#users').val() + "']").prop('disabled', true);
 					$("#users").selectpicker('refresh');
 					$('#authorizations').removeClass('hide');
 					$('#authorizations').attr('data-loaded',true);
@@ -223,7 +223,7 @@ var BinaryFilesController = function() {
 					// refresh interface. TO-DO: EL this este fallará					
 					if ( response  ){ 
 						$(btn).closest('tr').remove();
-						$("#users option[value=" + user + "]").prop('disabled', false);						
+						$("#users option[value='" + user + "']").prop('disabled', false);						
 						$("#users").selectpicker('deselectAll');
 						$("#users").selectpicker('refresh');
 						if (authorizationsArr.length == 0){

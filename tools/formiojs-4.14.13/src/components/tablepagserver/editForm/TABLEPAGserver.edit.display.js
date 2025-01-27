@@ -240,6 +240,28 @@ export default [
         type: 'textfield'
       },
       {
+        key: 'maxTextLength',
+        label: 'Max text length',
+        mask: false,
+        tableView: false,
+        delimiter: false,
+        requireDecimal: false,
+        inputFormat: 'plain',
+        truncateMultipleSpaces: false,
+        type: 'number',
+        input: true,
+        defaultValue: 0
+      },
+      {
+        key: 'initiallyHiddenBooleanValue',
+        label: 'initially hidden',
+        tableView: false,
+        type: 'checkbox',
+        tooltip: 'Checking it will hide the column initially',
+        input: true,
+        defaultValue: false
+      },
+      {
         key: 'replaceBooleanValue',
         label: 'replace boolean value?',
         tableView: false,
@@ -310,6 +332,12 @@ export default [
         type: 'textfield'
       },
       {
+        label: 'Icon tooltip',
+        key: 'icontooltip',
+        input: true,
+        type: 'textfield'
+      },
+      {
         type: 'select',
         input: true,
         dataSrc: 'url',
@@ -356,6 +384,29 @@ export default [
         label: 'Delete Message',
         placeholder: 'Message',
         tooltip: 'Delete message',
+        conditional: {
+          eq: 'true',
+          when: 'isdelete',
+          show: 'true'
+        }
+      },
+      {
+        type: 'select',
+        input: true,
+        dataSrc: 'url',
+        weight: 19,
+        data: {
+          url: '../api/forms/minimumDatalist'
+        },
+        searchEnabled: false,
+        template: '<span>{{ item.code }}</span>',
+        widget: 'choicesjs',
+        tooltip: 'If this form does not have the entity of the item to be deleted assigned, select a form that does have it assigned.',
+        disableLimit: true,
+        label: 'Delete Form Code',
+        valueProperty: 'code',
+        key: 'formCodeDeleteButton',
+        lazyLoad: false,
         conditional: {
           eq: 'true',
           when: 'isdelete',

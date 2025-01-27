@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,7 @@ import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,10 +29,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.minsait.onesait.platform.commons.serverless.ServerlessDeployResult;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
 import com.minsait.onesait.platform.controlpanel.service.serverless.ServerlessService;
@@ -40,6 +43,8 @@ import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 @Controller
 @RequestMapping("serverless")
 public class ServerlessController {
+
+	private static final String MESSAGE = "message";
 
 	@Value("${onesaitplatform.gitlab.manager.server}")
 	private String gitlabManagerServer;
@@ -61,9 +66,12 @@ public class ServerlessController {
 	@GetMapping("applications")
 	public String applications(Model model) {
 		try {
+			if (model.asMap().containsKey(MESSAGE)) {
+				model.addAttribute(MESSAGE, model.asMap().get(MESSAGE));
+			}
 			model.addAttribute("applications", serverlessService.getApplications());
 		} catch (final Exception e) {
-			model.addAttribute("message", e.getMessage());
+			model.addAttribute(MESSAGE, e.getMessage());
 			model.addAttribute("applications", new ArrayList<>());
 		}
 		return "serverless/applications";
@@ -75,7 +83,7 @@ public class ServerlessController {
 
 			model.addAttribute("app", serverlessService.getApplication(appName));
 		} catch (final Exception e) {
-			model.addAttribute("message", e.getMessage());
+			model.addAttribute(MESSAGE, e.getMessage());
 			model.addAttribute("app", new ApplicationInfo());
 		}
 		return "serverless/application-show";
@@ -89,14 +97,14 @@ public class ServerlessController {
 
 	@PostMapping("applications")
 	public String createApplication(@ModelAttribute ApplicationCreate app, Model model,
-			@RequestParam(name = "createGit", defaultValue = "true", required = false) Boolean createGit) {
+			@RequestParam(name = "createGit", defaultValue = "true", required = false) Boolean createGit,
+			RedirectAttributes ra) {
 		try {
 			app.setCreateGit(createGit);
 			serverlessService.createApplication(app);
 		} catch (final Exception e) {
-			model.addAttribute("message", e.getMessage());
-			model.addAttribute("app", new ApplicationInfo());
-			return "serverless/application-show";
+			ra.addFlashAttribute(MESSAGE, e.getMessage());
+			return "redirect:/serverless/applications";
 		}
 		return "redirect:/serverless/applications/" + app.getName();
 	}
@@ -107,7 +115,7 @@ public class ServerlessController {
 			// TO-DO environment
 			model.addAttribute("app", serverlessService.getApplication(appName));
 		} catch (final Exception e) {
-			model.addAttribute("message", e.getMessage());
+			model.addAttribute(MESSAGE, e.getMessage());
 			model.addAttribute("app", new ApplicationInfo());
 		}
 		return "serverless/application-create";
@@ -119,7 +127,7 @@ public class ServerlessController {
 		try {
 			serverlessService.updateApplication(app);
 		} catch (final Exception e) {
-			model.addAttribute("message", e.getMessage());
+			model.addAttribute(MESSAGE, e.getMessage());
 			model.addAttribute("app", new ApplicationInfo());
 			return "serverless/application-show";
 		}
@@ -150,7 +158,7 @@ public class ServerlessController {
 			model.addAttribute("function", serverlessService.getFunction(appName, fnName));
 			model.addAttribute("app", serverlessService.getApplication(appName));
 		} catch (final Exception e) {
-			model.addAttribute("message", e.getMessage());
+			model.addAttribute(MESSAGE, e.getMessage());
 			model.addAttribute("function", new FunctionInfo());
 		}
 		return "serverless/functions";
@@ -166,8 +174,24 @@ public class ServerlessController {
 	@PostMapping("applications/{appName}/functions/{fnName}/deploy")
 	public ResponseEntity<Object> deployFunction(@PathVariable("appName") String appName,
 			@PathVariable("fnName") String fnName) {
-		serverlessService.deployFunction(appName, fnName);
-		return ResponseEntity.ok().build();
+		try {
+			final String deploymentId = serverlessService.deployFunction(appName, fnName);
+			return ResponseEntity.ok().body(deploymentId);
+		} catch (final Exception e) {
+			return ResponseEntity.internalServerError().body(e.getMessage());
+		}
+
+	}
+
+	@GetMapping("deployment/{deploymentId}")
+	public ResponseEntity<ServerlessDeployResult> getDeploymentResult(
+			@PathVariable("deploymentId") String deploymentId) {
+		final ServerlessDeployResult dr = serverlessService.getDeploymentResult(deploymentId);
+		if (dr != null && dr.isFinished()) {
+			return ResponseEntity.ok().body(dr);
+		} else {
+			return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+		}
 	}
 
 	@PostMapping("applications/{appName}/functions/{fnName}/version")

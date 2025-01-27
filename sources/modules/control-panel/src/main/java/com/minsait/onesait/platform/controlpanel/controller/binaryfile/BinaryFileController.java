@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -130,6 +130,8 @@ public class BinaryFileController {
 	private static final String REDIRECT_GCP_FILES_LIST = "redirect:/files/gcp";
 	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
+	private static final String CANNOT_BE_NOT_FOUND_GCP_UPDATE = "cannot be found";
+	private static String ANONYMOUS_USER = "anonymousUser";
 
 	@Value("${onesaitplatform.controlpanel.binaryfiles.limit:200}")
 	private int maxLoadedFiles;
@@ -774,13 +776,10 @@ public class BinaryFileController {
 	}
 
 	@GetMapping("/minio/{id}")
-	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR, ROLE_DEVELOPER, ROLE_DATASCIENTIST, ROLE_SYS_ADMIN')")
 	public ResponseEntity<Resource> getBinaryMinio(@PathVariable("id") String fileId,
 			@RequestParam(value = "disposition", required = false) String disposition) {
 		try {
 			log.info("Receive request to download file from MinIO");
-			final String requesterUser = webUtils.getUserId();
-			final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
 			String objectStoreAuthToken = null;
 			try {
 				objectStoreAuthToken = this.objectStorageService.logIntoObjectStorageWithSuperUser();
@@ -789,20 +788,32 @@ public class BinaryFileController {
 				throw e;
 			}
 
-
-			final String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
-					requesterUserToken, objectStoreAuthToken);
-
+			final String requesterUser = webUtils.getUserId();
 			final BinaryFile bFileFromBDC = this.binaryFileService.getFile(fileId);
 
-			String filePath = null;
-			if (null != bFileFromBDC) {
-				filePath = bFileFromBDC.getPath();
+			if (requesterUser.equals(ANONYMOUS_USER) && bFileFromBDC != null && bFileFromBDC.isPublic()) {
+				String filePath = bFileFromBDC.getPath();
+				log.info("Send request to MinIO console API, {}, {}", objectStoreAuthToken, filePath);
+				return this.objectStorageService.downloadFile(objectStoreAuthToken, filePath);				
 			} else {
-				filePath = this.objectStorageService.decodeTemporalId(fileId);
+				final User user = userService.getUser(requesterUser);
+				if (user == null) {
+					log.error("User unauthorized to download object");
+					return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+				}
+				final String requesterUserToken = userTokenService.getToken(user).getToken();	
+				final String userToken = this.objectStorageService.logIntoAdministrationObjectStorage(requesterUser,
+						requesterUserToken, objectStoreAuthToken);
+	
+				String filePath = null;
+				if (null != bFileFromBDC) {
+					filePath = bFileFromBDC.getPath();
+				} else {
+					filePath = this.objectStorageService.decodeTemporalId(fileId);
+				}
+				log.info("Send request to MinIO console API, {}, {}", userToken, filePath);
+				return this.objectStorageService.downloadFile(userToken, filePath);
 			}
-			log.info("Send request to MinIO console API, {}, {}", userToken, filePath);
-			return this.objectStorageService.downloadFile(userToken, filePath);
 
 		} catch (final IOException e) {
 			log.error("Error downloading file", e);
@@ -1451,6 +1462,15 @@ public class BinaryFileController {
 		}
 		return "{\"ok\":true}";
 	}
+	
+	/**
+	 * Checks for the existence of a file on the front end
+	 * */
+	@GetMapping("/gcp/identification/{identfication}")
+	public ResponseEntity<Boolean> getByIdentification(@PathVariable("identfication")String identfication) {
+		boolean exists = binaryFileService.getByIdentification(identfication) != null;
+		return ResponseEntity.ok(exists);
+	}
 
 	@PostMapping("/gcp/update")
 	public String updateGcp(@RequestParam("file") MultipartFile file,
@@ -1465,6 +1485,10 @@ public class BinaryFileController {
 
 		} catch (final Exception e) {
 			log.error("Could not update binary file: {}", e);
+			if(e.getMessage().contains(CANNOT_BE_NOT_FOUND_GCP_UPDATE)) {
+				webUtils.addRedirectInfoMessage("File name does not match the updated file: " + file.getOriginalFilename() + " it is not possible to update the file", redirectAttributes);
+				return REDIRECT_GCP_FILES_LIST;
+			}
 			webUtils.addRedirectException(e, redirectAttributes);
 			return REDIRECT_GCP_FILES_LIST;
 		}

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,10 +36,13 @@ public class OntologyForList {
 	private Date updated_at;
 	private DataModel dataModel;
 	private RtdbDatasource rtdbDatasource;
+	private String showForm;
+	private String editForm;
+	private String listForm;
 
 	public OntologyForList(String id, String identification, String description, User user, boolean isPublic,
 			boolean isActive, String accessType, Date created_at, Date updated_at, DataModel dataModel,
-			RtdbDatasource rtdbDatasource) {
+			RtdbDatasource rtdbDatasource, String showForm, String editForm, String listForm) {
 		super();
 		this.id = id;
 		this.identification = identification;
@@ -52,6 +55,9 @@ public class OntologyForList {
 		this.updated_at = updated_at;
 		this.dataModel = dataModel;
 		this.rtdbDatasource = rtdbDatasource;
+		this.showForm = showForm;
+		this.editForm = editForm;
+		this.listForm = listForm;
 	}
 
 }

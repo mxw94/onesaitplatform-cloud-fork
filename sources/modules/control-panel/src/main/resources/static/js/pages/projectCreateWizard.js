@@ -987,6 +987,8 @@ var ProjectCreateWizardController = function() {
 					navigateUrl="javascript:navigateUrl('/controlpanel/bpm/bpm-diagram/create');";
 				}else if(type == "MAILBOX"){
 					navigateUrl="javascript:navigateUrl('/controlpanel/mailbox/create');";
+				}else if(type == "DATAMODELS"){
+					navigateUrl= "javascript:navigateUrl('/controlpanel/datamodels/create');";
 				}
 				
 				if ((userRole == "ROLE_DEVELOPER" && type != "NOTEBOOK" && type != "DATAFLOW") || userRole == "ROLE_DATASCIENTIST") {
@@ -1060,15 +1062,13 @@ var ProjectCreateWizardController = function() {
 								'<input type="text" name="types[]" readonly="readonly" class="margin-top-4 no-border" value="'+value.type+'"/>'+
 							'</td>'+
 							'<td>'+
-								'<select name="accesstypes[]" class="form-control select-modal accesstypes" data-live-search="true" data-width="100%" >	'+		
-									'<option value="" th:text="#{project.resource.selectaccess}"> Select Access Type...</option>'+
-									'<option value="VIEW" text="VIEW"> VIEW </option>'+
-									'<option value="MANAGE" text="MANAGE"> MANAGE </option>'+
+								'<select name="accesstypes[]" class="form-control select-modal accesstypes" data-live-search="true" data-width="100%" >	'+
+									'<option  value="VIEW" th:text="#{app.project.resourceAccess.view}">VIEW</option>'+
+									'<option  value="MANAGE" th:text="#{app.project.resourceAccess.manage}">MANAGE</option>'+
 								'</select>'+
 							'</td>'+
 							'<td>'+
-								'<select name="authorizing[]" class="form-control select-modal authorizing" data-live-search="true" data-width="100%" >'+	
-									'<option value="" th:text="#{app.roleselect}"> Select Role...</option>'+
+								'<select name="authorizing[]" class="form-control select-modal authorizing" data-live-search="true" data-width="100%" >'+
 									htmlListRoles +												
 								'</select>'+
 							'</td>'+
@@ -1180,7 +1180,7 @@ var ProjectCreateWizardController = function() {
 	}
 	
 	function createRealmsSelectPicker(){
-		fetch(`/controlpanel/api/realms/notAssociationByProjectId`,
+		fetch(`/controlpanel/api/realms`,
 		{
 		  method: 'GET',
 		  headers: {"Content-type": "application/json"}	
@@ -1744,14 +1744,12 @@ var ProjectCreateWizardController = function() {
 					'</td>'+
 					'<td>'+
 						'<select name="accesstypes[]" class="form-control select-modal accesstypes" data-live-search="true" data-width="100%" >	'+		
-							'<option value="" th:text="#{project.resource.selectaccess}"> Select Access Type...</option>'+
-							'<option value="VIEW" text="VIEW"> VIEW </option>'+
-							'<option value="MANAGE" text="MANAGE"> MANAGE </option>'+
+							'<option  value="VIEW" th:text="#{app.project.resourceAccess.view}">VIEW</option>'+	
+							'<option  value="MANAGE" th:text="#{app.project.resourceAccess.manage}">MANAGE</option>'+	
 						'</select>'+
 					'</td>'+
 					'<td>'+
 						'<select name="authorizing[]" class="form-control select-modal authorizing" data-live-search="true" data-width="100%" >'+	
-							'<option value="" th:text="#{app.roleselect}"> Select Role...</option>'+
 							htmlListRoles +												
 						'</select>'+
 					'</td>'+

@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -176,6 +176,8 @@
 									<div class="col-md-12">											
 										<div id="contenedor-tabla-outside" class="contiene hidden">																						
 											<div>
+												<!-- VERSIONING -->
+												<th:block th:insert="~{versioning/fragments/form-commit-special}"></th:block>
 												<!-- DATATABLE DANDELION CONF. -->												
 												<table id="webprojects" class="table table-hover table-striped" dt:table="true" dt:paginationtype="full">
 													<thead>
@@ -225,6 +227,9 @@
 																		<li>
 																			<!-- COPY URL -->
 																			<span  class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom" th:attr="onclick='copyURL(\'' + ${rootWWW} + ${webproject.identification} + '/' + ${webproject.mainFile} + '\');'"><i class="icon-url"></i><span class="span-title-three-dots-icons" th:text="#{binaryfiles.copy}" >URL</span></span>
+																		</li>
+																		<li>
+																			<span th:if="${session.versioningEnabled}" class="btn btn-xs btn-no-border btn-circle btn-outline color-blue" style="margin-right: 0px" th:data-original-title="#{versioning.commit.changes}" th:onclick="'javascript:commitChanges(\''+@{|${webproject.identification}|}+ '\', \'WebProject\');'"><i class="la la-git font-lg"></i> <span class="span-title-three-dots-icons" style=" vertical-align: top; " th:text="#{versioning.commit.changes}" >COMMIT CHANGES</span></span>
 																		</li>
 																		<li>
 																			<!-- GIT EDITOR -->

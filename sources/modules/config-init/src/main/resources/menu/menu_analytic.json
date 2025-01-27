@@ -17,8 +17,8 @@
 					"id": "favorites-manager",
 					"title": {
 						"EN": "Favorites Management",
-						"ES": "Gestión de favoritos",
-						"FR": "Gestion des favoris"
+						"ES": "Gestión de Favoritos",
+						"FR": "Gestion des Favoris"
 					},
 					"icon": "",
 					"url": "/controlpanel/favorites/show",
@@ -98,8 +98,8 @@
 					"id": "centralized-logs",
 					"title": {
 						"EN": "Centralized Logs",
-						"ES": "Logs centralizados",
-						"FR": "Registres centralisés"
+						"ES": "Logs Centralizados",
+						"FR": "Registres Centralisés"
 					},
 					"icon": "",
 					"url": "/controlpanel/logcentralizer/show",
@@ -110,7 +110,7 @@
 					"title": {
 						"EN": "Categorization Trees Management",
 						"ES": "Gestión de Árboles de Categorización",
-						"FR": "Gestion des arbres de catégorisation "
+						"FR": "Gestion des Arbres de Catégorisation "
 					},
 					"icon": "",
 					"url": "/controlpanel/categorization/list",
@@ -119,9 +119,9 @@
 				{
 					"id": "modules",
 					"title": {
-						"EN": "Show installed modules",
-						"ES": "Ver módulos instalados",
-						"FR": "Montrer les modules installés"
+						"EN": "Show Installed Modules",
+						"ES": "Ver Módulos Instalados",
+						"FR": "Montrer les Modules Installés"
 					},
 					"icon": "",
 					"url": "/controlpanel/billingmodules/list",
@@ -144,8 +144,8 @@
 					"id": "jdbc-connections",
 					"title": {
 						"EN": "JDBC Database Connections",
-						"ES": "Conexiones JDBC a Base de datos",
-						"FR": "Connexions JDBC au base de données"
+						"ES": "Conexiones JDBC a Base de Datos",
+						"FR": "Connexions JDBC au Base de Données"
 					},
 					"icon": "",
 					"url": "/controlpanel/virtualdatasources/list",
@@ -154,9 +154,9 @@
 				{
 					"id": "internationalization",
 					"title": {
-						"EN": "Internationalization configuration",
-						"ES": "Configuración internacionalizaciones",
-						"FR": "Configurations d'internationalisations"
+						"EN": "Internationalization Configuration",
+						"ES": "Configuración Internacionalizaciones",
+						"FR": "Configurations d'Internationalisations"
 					},
 					"icon": "",
 					"url": "/controlpanel/internationalizations/list",
@@ -166,8 +166,8 @@
 					"id": "load-data-entities",
 					"title": {
 						"EN": "Load Data Tool to Entities",
-						"ES": "Herramienta de carga de datos a Entidades",
-						"FR": "Outil de chargement des données dans des entités"
+						"ES": "Herramienta de Carga de Datos a Entidades",
+						"FR": "Outil de Chargement des Données dans des Entités"
 					},
 					"icon": "",
 					"url": "/controlpanel/jsontool/tools",
@@ -188,7 +188,7 @@
 					"id": "planner-rest",
 					"title": {
 						"EN": "REST Services Invocation Planner",
-						"ES": "Planificaciones de invocación de APIs REST",
+						"ES": "Planificaciones de Invocación de APIs REST",
 						"FR": "Planificacion des REST Services Invocation"
 					},
 					"icon": "",
@@ -199,8 +199,8 @@
 					"id": "mail-templates",
                     "title": {
                         "EN": "Send Mail with WORD Template",
-                        "ES": "Enviar correo con plantilla WORD",
-                        "FR": "Envoyer un courrier avec un modèle WORD"
+                        "ES": "Enviar Correo con Plantilla WORD",
+                        "FR": "Envoyer un Courrier avec un Modèle WORD"
                     },
                     "icon": "",
                     "url": "/controlpanel/emails/list",
@@ -210,8 +210,8 @@
 					"id": "mailboxes",
                     "title": {
                         "EN": "Mailboxes Management",
-                        "ES": "Gestión de buzones de correo",
-                        "FR": "Gestion de la messagerie"
+                        "ES": "Gestión de Buzones de Correo",
+                        "FR": "Gestion de la Messagerie"
                     },
                     "icon": "",
                     "url": "/controlpanel/mailbox/list",
@@ -231,9 +231,9 @@
 				{
 					"id": "tags",
                     "title": {
-                        "EN": "Platform elements Tags",
-                        "ES": "Etiquetas elementos plataforma",
-                        "FR": "Tags des éléments de la plateforme"
+                        "EN": "Platform Elements Tags",
+                        "ES": "Etiquetas Elementos Plataforma",
+                        "FR": "Tags des Éléments de la Plateforme"
                     },
                     "icon": "",
                     "url": "/controlpanel/tags",
@@ -260,6 +260,17 @@
 					"icon": "",
 					"url": "/controlpanel/virtualbuckets/list",
 					"active" : true
+				},
+				{
+					"id": "datamodels",
+					"title": {
+						"EN": "Data Models & Asset Type",
+						"ES": "Modelos de Datos y Gestión de Tipos de Activos",
+						"FR": "Modèles de Données et Gestion des Types d'Actifs"
+					},
+					"icon": "",
+					"url": "/controlpanel/datamodels/list",
+					"active" : true
 				}
 			]
 		},
@@ -278,8 +289,8 @@
 					"id": "reusable-bundles",
 					"title": {
 						"EN": "Reusable Bundles Market",
-						"ES": "Market de Assets reutilizables",
-						"FR": "Market des actifs réutilisables"
+						"ES": "Market de Assets Reutilizables",
+						"FR": "Market des Actifs Réutilisables"
 					},
 					"icon": "",
 					"url": "/controlpanel/bundlerepository/list",
@@ -300,7 +311,7 @@
 							"title": {
 								"EN": "View Elements Lineage",
 								"ES": "Visualizar Linaje de Elementos",
-								"FR": "Visualiser le lignage des éléments"
+								"FR": "Visualiser le lignage des Éléments"
 							}
 						}
 					]
@@ -418,8 +429,8 @@
 					"id": "traceability",
 					"title": {
 						"EN": "Process Traceability Definition",
-						"ES": "Definición trazabilidades de procesos",
-						"FR": "Définir la traçabilité des processus"
+						"ES": "Definición Trazabilidades de Procesos",
+						"FR": "Définir la Traçabilité des Processus"
 					},
 					"icon": "",
 					"url": "/controlpanel/process/list",
@@ -430,7 +441,7 @@
 		{
 			"title": {
 				"EN": "ML & AI",
-				"ES": "PROCESAMIENTO",
+				"ES": "MACHINE LEARNING E IA",
 				"FR": "TRAITEMENT"
 			},
 			"id": "ml-ai",
@@ -476,7 +487,7 @@
 					"title": {
 						"EN": "Data Labeling Tool",
 						"ES": "Herramienta De Etiquetado De Datos",
-						"FR": "Outil D'étiquetage De Données"
+						"FR": "Outil d'Étiquetage De Données"
 					},
 					"icon": "",
 					"url": "/controlpanel/datalabeling/list",
@@ -485,12 +496,23 @@
 				{
 					"id": "data-refiner",
 					"title": {
-						"EN": "Data refiner tool",
-						"ES": "Herramienta data refiner",
-						"FR": "Outil data refiner"
+						"EN": "Data Refiner Tool",
+						"ES": "Herramienta Data Refiner",
+						"FR": "Outil Data Refiner"
 					},
 					"icon": "",
 					"url": "/controlpanel/datacleanerui",
+					"active" : true
+				},
+				{
+					"id": "llm-flow-manager",
+					"title": {
+						"EN": "LLM Flow Manager",
+	                    "ES": "Gestión de Flujos LLM",
+						"FR": "Gestion des Flux LLM"
+					},
+					"icon": "",
+					"url": "/controlpanel/flowise/list",
 					"active" : true
 				}
 			]
@@ -554,8 +576,8 @@
 					"id": "functions",
 					"title": {
 						"EN": "My Functions",
-						"ES": "Mis funciones",
-						"FR": "Mes fonctions"
+						"ES": "Mis Funciones",
+						"FR": "Mes Fonctions"
 					},
 					"icon": "",
 					"url": "/controlpanel/serverless/applications",
@@ -663,7 +685,7 @@
 					"title": {
 						"EN": "My Maps Project ",
 						"ES": "Mis Proyectos Mapas",
-						"FR": "Mes projets Cartes"
+						"FR": "Mes Projets Cartes"
 					},
 					"icon": "",
 					"url": "/controlpanel/mapsproject/list",
@@ -688,7 +710,7 @@
 					"title": {
 						"EN": "User Keys",
 						"ES": "Tokens de Usuario",
-						"FR": "Clés d'utilisateur"
+						"FR": "Clés d'Utilisateur"
 					},
 					"icon": "",
 					"url": "/controlpanel/apimanager/token/list?access=MENU",
@@ -721,9 +743,9 @@
 				{
 					"id": "version-restore-resource",
 					"title": {
-						"EN": "Restore resource",
-						"ES": "Restaurar recurso",
-						"FR": "Restaurer la ressource"
+						"EN": "Restore Resource",
+						"ES": "Restaurar Recurso",
+						"FR": "Restaurer la Ressource"
 					},
 					"icon": "",
 					"url": "/controlpanel/versioning/restore/resource",
@@ -732,9 +754,9 @@
 				{
 					"id": "version-bundle-generation",
                     "title": {
-                        "EN": "Bundle generation",
-                        "ES": "Generación de paquetes de recursos",
-                        "FR": "Generation des paquets des ressources"
+                        "EN": "Bundle Generation",
+                        "ES": "Generación de Paquetes de Recursos",
+                        "FR": "Generation des Paquets des Ressources"
                     },
                     "icon": "",
                     "url": "/controlpanel/bundles/generate",
@@ -744,8 +766,8 @@
                 	"id": "version-bundle-load",
                     "title": {
                         "EN": "Bundle load",
-                        "ES": "Carga de paquetes de recursos",
-                        "FR": "Charge des paquets des ressources"
+                        "ES": "Carga de Paquetes de Recursos",
+                        "FR": "Charge des Paquets des Ressources"
                     },
                     "icon": "",
                     "url": "/controlpanel/bundles/load",
@@ -769,7 +791,7 @@
 					"title": {
 						"EN": "Go to Open Data Portal",
 						"ES": "Ir a Portal de Datos Abiertos",
-						"FR": "Accéder au portail des données ouvertes"
+						"FR": "Accéder au Portail des Données Ouvertes"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/access",

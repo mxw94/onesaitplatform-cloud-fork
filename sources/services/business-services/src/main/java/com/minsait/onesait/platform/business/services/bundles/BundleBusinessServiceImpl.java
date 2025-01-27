@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -227,7 +227,7 @@ public class BundleBusinessServiceImpl implements BundleBusinessService {
 					}
 					log.info("Creating zip file at: " + output.getPath());
 					VersioningUtils.zipFolder(new File(DIR + File.separator + getBundleRepoId(bundleIdHolder.getProjectURL())
-							+ File.separator + bundleIdHolder.getRootFolder()), output);
+							+ File.separator + bundleIdHolder.getRootFolder()), output, null);
 
 					if (output.exists()) {
 						log.info("Zip file created successfully: " + output.getPath());

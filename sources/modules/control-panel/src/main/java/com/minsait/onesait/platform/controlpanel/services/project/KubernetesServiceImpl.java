@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,6 +36,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.yaml.snakeyaml.Yaml;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.github.mustachejava.DefaultMustacheFactory;
 import com.github.mustachejava.Mustache;
 import com.github.mustachejava.MustacheFactory;
@@ -45,6 +46,7 @@ import com.minsait.onesait.platform.config.components.RancherConfiguration;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.model.Microservice.CaaS;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
+import com.minsait.onesait.platform.controlpanel.services.project.DeploymentStatus.Status;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
 
 import lombok.extern.slf4j.Slf4j;
@@ -226,8 +228,8 @@ public class KubernetesServiceImpl implements MSAService {
 				final Map<String, String> envVars = new HashMap<String, String>();
 				for (final String param : params) {
 					if (!param.startsWith("#")) {
-						final String key = param.split("=")[0];
-						final String value = param.split("=")[1];
+						final String key = param.subSequence(0, param.indexOf('=')).toString();
+						final String value = param.subSequence(param.indexOf('=') + 1, param.length()).toString();
 						envVars.put(key, value);
 					}
 				}
@@ -307,11 +309,12 @@ public class KubernetesServiceImpl implements MSAService {
 	@Override
 	public String upgradeMicroservice(Microservice microservice, String namespace, Map<String, String> mapEnv) {
 		setCredentialsAndContext((CaasConfiguration) microservice.getCaaSConfiguration(), namespace);
+		final int replicas = getDeploymentReplicaInfo(microservice.getIdentification()).getTotalReplicas();
 		scaleDeployment(microservice.getIdentification(), 0);
 		unsetVarEnv(microservice, namespace);
 		setVarEnv(microservice.getIdentification(), mapEnv);
 		setImage(microservice.getIdentification(), microservice.getDockerImage());
-		scaleDeployment(microservice.getIdentification(), 1);
+		scaleDeployment(microservice.getIdentification(), replicas);
 		return null;
 	}
 
@@ -392,7 +395,7 @@ public class KubernetesServiceImpl implements MSAService {
 
 	private String setImage(String service, String dockerImage) {
 		final ProcessBuilder pb = new ProcessBuilder(KUBECTL, "set", "image", "deployment/" + service,
-				service + "=" + dockerImage);
+				 "*=" + dockerImage);
 
 		pb.redirectErrorStream(true);
 		try {
@@ -518,5 +521,77 @@ public class KubernetesServiceImpl implements MSAService {
 	@Override
 	public String getCurrentDockerImage(Microservice microservice, String openshiftNamespace) {
 		throw new RuntimeException("Not implemented");
+	}
+
+	@Override
+	public DeploymentStatus getDeploymentStatus(Microservice microservice) {
+		try {
+			setCredentialsAndContext((CaasConfiguration) microservice.getCaaSConfiguration(),
+					microservice.getOpenshiftNamespace());
+			return getDeploymentReplicaInfo(microservice.getIdentification());
+		} catch (final Exception e) {
+			log.error("Could not get current deployed pods", e);
+		}
+		return DeploymentStatus.builder().readyReplicas(0).totalReplicas(0).unreadyReplicas(0)
+				.status(Status.UNAVAILABLE).build();
+	}
+
+	private DeploymentStatus getDeploymentReplicaInfo(String microservice) {
+		try {
+			final ProcessBuilder pb = new ProcessBuilder(KUBECTL, "get", "deployment/" + microservice, "-o",
+					"jsonpath={.status}");
+
+			pb.redirectErrorStream(true);
+			final JsonNode response = MAPPER.readTree(executeAndReadOutput(pb.start()));
+			int replicas = 0;
+			if (!response.path("replicas").isMissingNode()) {
+				replicas = response.get("replicas").asInt();
+			}
+			int ready = 0;
+			if (!response.path("readyReplicas").isMissingNode()) {
+				ready = response.get("readyReplicas").asInt();
+			}
+			int unready = 0;
+			if (!response.path("unavailableReplicas").isMissingNode()) {
+				unready = response.get("unavailableReplicas").asInt();
+			}
+			Status s = Status.UNAVAILABLE;
+			if (ready == replicas) {
+				s = Status.READY;
+			}
+			return DeploymentStatus.builder().status(s).totalReplicas(replicas).readyReplicas(ready)
+					.unreadyReplicas(unready).build();
+		} catch (final Exception e) {
+			log.error("Error while getting deployment status", e);
+		}
+
+		return DeploymentStatus.builder().readyReplicas(0).totalReplicas(0).unreadyReplicas(0)
+				.status(Status.UNAVAILABLE).build();
+	}
+
+	@Override
+	public void scaleDown(Microservice microservice) {
+		try {
+			setCredentialsAndContext((CaasConfiguration) microservice.getCaaSConfiguration(),
+					microservice.getOpenshiftNamespace());
+			final int replicas = getDeploymentReplicaInfo(microservice.getIdentification()).getTotalReplicas();
+			scaleDeployment(microservice.getIdentification(), replicas == 0 ? 0 : replicas - 1);
+		} catch (final Exception e) {
+			log.error("Could not get current deployed pods", e);
+		}
+
+	}
+
+	@Override
+	public void scaleUp(Microservice microservice) {
+		try {
+			setCredentialsAndContext((CaasConfiguration) microservice.getCaaSConfiguration(),
+					microservice.getOpenshiftNamespace());
+			final int replicas = getDeploymentReplicaInfo(microservice.getIdentification()).getTotalReplicas();
+			scaleDeployment(microservice.getIdentification(), replicas + 1);
+		} catch (final Exception e) {
+			log.error("Could not get current deployed pods", e);
+		}
+
 	}
 }

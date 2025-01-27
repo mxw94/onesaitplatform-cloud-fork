@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,8 +16,6 @@ package com.minsait.onesait.platform.config.versioning;
 
 import java.io.IOException;
 import java.util.Optional;
-
-import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,6 +39,7 @@ import com.minsait.onesait.platform.config.repository.ConfigurationRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -101,6 +100,14 @@ public class VersioningManagerImpl implements VersioningManager {
 	}
 
 	@Override
+	public synchronized <T> void serializeSync(Versionable<T> versionable, String userId, String message,
+			EventType eventType, String verticalShema, String tenantName) {
+		setMultitenantContext(verticalShema, tenantName);
+		versioningIOService.serializeToFileSystem(versionable);
+		commit(versionable, userId, message, eventType);
+	}
+
+	@Override
 	public <T> void removeSerialization(Versionable<T> versionable) {
 		versioningIOService.removeFromFileSystem(versionable);
 	}
@@ -140,6 +147,31 @@ public class VersioningManagerImpl implements VersioningManager {
 			}
 			gitOperations.commit(message, VersioningIOService.DIR);
 			pushToRemote();
+		}
+	}
+
+	@Override
+	public <T> void restoreSerialization(Versionable<T> versionable, String commitId, String userId, String message,
+			String dir, GitlabConfiguration gitConfig) {
+		gitOperations.rollbackFile(dir, commitId, versioningIOService.relativePathWithoutMultitenant(versionable));
+		if (versionable.zipFileNames() != null) {
+			versionable.zipFileNames()
+					.forEach(s -> gitOperations.rollbackFile(dir, commitId, s.substring(dir.length() + 1)));
+		}
+		versioningIOService.restoreFromFileSystem(versionable, versioningIOService.absolutePath(versionable, dir));
+		if (StringUtils.hasText(userId)) {
+			if (!StringUtils.hasText(message)) {
+				message = String.format(DEFAULT_RESTORE_COMMIT_MESSAGE, versionable.fileName(), userId, commitId);
+			}
+			gitOperations.commit(message, dir, getGitAuthor(userRepository.findFullNameByUserId(userId),
+					userRepository.findEmailByUserId(userId)));
+			pushToRemote(gitConfig, dir);
+		} else {
+			if (!StringUtils.hasText(message)) {
+				message = String.format(DEFAULT_RESTORE_COMMIT_MESSAGE_NO_USER, versionable.fileName(), commitId);
+			}
+			gitOperations.commit(message, dir);
+			pushToRemote(gitConfig, dir);
 		}
 	}
 
@@ -268,6 +300,16 @@ public class VersioningManagerImpl implements VersioningManager {
 				}
 			}
 			updateLastCommitProcessed();
+		}
+	}
+
+	private void pushToRemote(GitlabConfiguration gitConfig, String dir) {
+		try {
+			gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
+					gitConfig.getBranch(), dir, false);
+		} catch (final Exception e) {
+			log.error("Could not push to remote");
+
 		}
 	}
 

@@ -186,26 +186,58 @@ var from = function(datasource,type) {
 	return datasourceCallBuilder;
 }
 //delete record by form and oid
-var deleteRecordFromForm = function(form,oid,title,message) {
+var deleteRecordFromForm = function(form,oid,title,message,postfunction) {
 	if(document.getElementById("delete-modal")){
 		document.getElementById("delete-modal").remove()
 	}
 	if(!form){
 		form = formId;
 	}
-	
 	var body = document.body;
+	var pfunction = postfunction;
+	if (typeof pfunction==='undefined'|| pfunction===null){
+		pfunction = 'okDeleteRecordFromForm';
+	}
 	
 	var modal = `<div id="delete-modal" style="padding:20px;width:400px;height:200px;position:fixed;left:40%;top:20%;background-color:white; box-shadow: 0 2px 6px rgba(0,0,0,0.2); border-radius: 10px; border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;" >
 	<label style="font-size:17px;font-weight:500;" >${title}</label></br>
 	<label style="font-size:12px;font-stretch:100%;font-style:normal;font-weight:400">${message}</label></br>	
 	<label id="errordeleteMessage"></label></br>	
 	<button id="cancelDelete" class="btn btn-secondary " style="margin: 5px 0px 5px 5px;text-transform: capitalize;position: absolute;bottom: 20px;right: 92px;" onclick="document.getElementById('delete-modal').remove()">Cancel</button>	
-	<button id="okDelete" class="btn btn-primary " style="margin: 5px 0px 5px 5px;text-transform: capitalize;position: absolute;bottom: 20px;right: 20px;" onclick="okDeleteRecordFromForm('${form}','${oid}')">${title}</button> 
+	<button id="okDelete" class="btn btn-primary " style="margin: 5px 0px 5px 5px;text-transform: capitalize;position: absolute;bottom: 20px;right: 20px;" onclick="${pfunction}('${form}','${oid}')">${title}</button> 
 	</div>
 	`
 	body.insertAdjacentHTML("afterend", modal); 
 	
+}
+
+//showMessagedFromForm
+var showMessageFromForm = function(title,message) {
+	if(document.getElementById("show-modal")){
+		document.getElementById("show-modal").remove()
+	}
+	
+	var body = document.body;
+	
+	
+	var modal = `<div id="show-modal" style="padding:20px;width:400px;height:200px;position:fixed;left:40%;top:20%;background-color:white; box-shadow: 0 2px 6px rgba(0,0,0,0.2); border-radius: 10px; border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;" >
+	<label style="font-size:17px;font-weight:500;" >${title}</label></br>
+	<label style="font-size:12px;font-stretch:100%;font-style:normal;font-weight:400">${message}</label></br>	
+	<label id="errordeleteMessage"></label></br>	
+	<button id="okMessage" class="btn btn-secondary " style="margin: 5px 0px 5px 5px;text-transform: capitalize;position: absolute;bottom: 20px;right: 20px;" onclick="document.getElementById('show-modal').remove()">OK</button>
+	</div>
+	`
+	body.insertAdjacentHTML("afterend", modal); 
+	
+}
+
+var clearDeletePopup = function() {
+	document.getElementById('delete-modal').remove();
+	for (let atributo in window.formtables) {
+		if (window.formtables[atributo]) {
+			window.formtables[atributo].redraw();
+		}
+	}
 }
 
 
@@ -227,8 +259,7 @@ var okDeleteRecordFromForm = function(form,oid) {
 		headers: headers
 	}).then((msg) => {
 			if (msg.status == 200) {
-				    document.getElementById('delete-modal').remove();
-					window.listThat.redraw(); 
+				  clearDeletePopup();
 			} else {
 				    document.getElementById("errordeleteMessage").style.backgroundColor = "#f8d7da";
 					document.getElementById("errordeleteMessage").innerHTML = 'A '+ msg.status+' error has occurred ' ;

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,6 +43,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class GitlabRestService extends GitRestService {
 
+	private static final String DIFF = "diff";
 	private static final String PRIVATE_TOKEN = "Private-Token";
 	private static final String GITLAB_API_PATH = "/api/v4";
 	private static final String GITLAB_PROJECTS = "/projects";
@@ -50,6 +51,7 @@ public class GitlabRestService extends GitRestService {
 	private static final String USERNAME_STR = "username";
 	private static final String REPOSITORY_TREE = "/repository/tree";
 	private static final String REPOSITORY_FILES = "/repository/files";
+	private static final String REPOSITORY_COMPARE = "/repository/compare";
 
 	@Override
 	public GitlabConfiguration getGitlabConfigurationFromPrivateToken(String url, String privateToken) {
@@ -409,6 +411,40 @@ public class GitlabRestService extends GitRestService {
 	        log.error("Error while getting tags", e);
 	        throw new GitException("Error while getting tags: " + e.getMessage());
 	    }
+	}
+
+	@Override
+	public List<GitDiffFile> getFileDiffs(GitlabConfiguration gitConfiguration, String destBranch) {
+		try {
+			final String projectFullpath;
+			if (StringUtils.hasText(gitConfiguration.getGitlabGroup())) {
+				projectFullpath = gitConfiguration.getGitlabGroup().endsWith("/")
+						? gitConfiguration.getGitlabGroup() + gitConfiguration.getProjectName()
+						: gitConfiguration.getGitlabGroup() + "/" + gitConfiguration.getProjectName();
+			} else {
+				projectFullpath = gitConfiguration.getUser() + "/" + gitConfiguration.getProjectName();
+			}
+			final int projectId = getProjectId(gitConfiguration.getSite(), projectFullpath,
+					gitConfiguration.getPrivateToken());
+			final ResponseEntity<JsonNode> response = sendHttp(gitConfiguration.getSite() + GITLAB_API_PATH
+					+ GITLAB_PROJECTS + "/" + projectId + REPOSITORY_COMPARE + "?from=" + gitConfiguration.getBranch()
+					+ "&to=" + destBranch + "&straight=true", HttpMethod.GET, null, gitConfiguration.getPrivateToken());
+			final List<GitDiffFile> diffs = new ArrayList<>();
+			response.getBody().get("diffs").forEach(jn -> {
+				if (!jn.path(DIFF).isMissingNode() /* && !jn.path(DIFF).asText().equals("") */) {
+					diffs.add(GitDiffFile.builder().diff(jn.get(DIFF).asText()).path(jn.get("new_path").asText())
+							.build());
+				}
+			});
+			return diffs;
+		} catch (final HttpClientErrorException | HttpServerErrorException e) {
+			log.error("Could not retrieve file diffs between branches {}", e.getResponseBodyAsString());
+			throw new GitException("Could not retrieve file diffs between branches, branch: " + destBranch + ", error: "
+					+ e.getResponseBodyAsString());
+		} catch (final Exception e) {
+			throw new GitException("Could not retrieve file diffs between branches, branch: " + destBranch + ", error: "
+					+ e.getMessage());
+		}
 	}
 
 }

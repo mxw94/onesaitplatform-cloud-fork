@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,10 +27,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.minsait.onesait.platform.config.model.I18nResources;
 import com.minsait.onesait.platform.config.model.Ontology;
-import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.repository.I18nResourcesRepository;
 import com.minsait.onesait.platform.config.services.form.FormDTO;
@@ -72,11 +72,12 @@ public class FormsController {
 	private HttpSession httpSession;
 	@Autowired
 	private OPResourceService resourceService;
-	
+
 	private static final String DATASOURCES = "datasources";
 	private static final String APP_ID = "appId";
 	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String APP_USER_ACCESS = "app_user_access";
+	private static final String USER_APP_DEVELOPER = "user_app_developer";
 
 	@GetMapping("form")
 	public String formIframe(@RequestParam(value = "id", required = false) String formId, Model model) {
@@ -107,9 +108,29 @@ public class FormsController {
 		if (formService.hasUserAccess(utils.getUserId(), id, ResourceAccessType.VIEW)) {
 			final FormDTO form = formService.getForm(id);
 			model.addAttribute("form", form);
+			model.addAttribute("backurl", "/controlpanel/forms/list");
+			model.addAttribute("fromentity", false);
 			final String path = "/forms/form-show?id=" + form.getCode();
 			model.addAttribute("formpath", path);
-			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),form.getId());
+			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(), form.getId());
+			model.addAttribute(APP_USER_ACCESS, resourceAccess);
+			return "forms/show";
+		} else {
+			log.warn("User {} does not have access to form {}", utils.getUserId(), id);
+			return "error/403";
+		}
+	}
+
+	@GetMapping("showentity/{id}")
+	public String showentity(Model model, @PathVariable("id") String id) {
+		if (formService.hasUserAccess(utils.getUserId(), id, ResourceAccessType.VIEW)) {
+			final FormDTO form = formService.getForm(id);
+			model.addAttribute("form", form);
+			model.addAttribute("backurl", "/controlpanel/ontologies/list");
+			model.addAttribute("fromentity", true);
+			final String path = "/forms/form-show?id=" + form.getCode();
+			model.addAttribute("formpath", path);
+			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(), form.getId());
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
 			return "forms/show";
 		} else {
@@ -166,19 +187,21 @@ public class FormsController {
 
 	@GetMapping("create")
 	public String create(Model model) {
-		List<Ontology> ontologiesByUser = ontologyService.getOntologiesByUserId(utils.getUserId()); 
-		List<OntologyDTO> ontologiesProject = ontologyService.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
-		for (OntologyDTO projectOntology: ontologiesProject) {
+		List<Ontology> ontologiesByUser = ontologyService.getOntologiesByUserId(utils.getUserId());
+		List<OntologyDTO> ontologiesProject = ontologyService
+				.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
+		for (OntologyDTO projectOntology : ontologiesProject) {
 			Ontology ontology = ontologyService.getOntologyById(projectOntology.getId(), utils.getUserId());
-			if(!ontologiesByUser.contains(projectOntology)) {
+			if (!ontologiesByUser.contains(ontology)) {
 				ontologiesByUser.add(ontology);
 			}
 		}
 		model.addAttribute("entities", ontologiesByUser);
+
 		model.addAttribute(I18NS, internationalizationService.getByUserIdOrPublic(utils.getUserId()));
 		model.addAttribute("iframe", "");
 		model.addAttribute(DATASOURCES, gadgetDatasourceService.getAllIdentificationsByUser(utils.getUserId()));
-		
+
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
@@ -187,7 +210,7 @@ public class FormsController {
 		if (projectWizardId != null) {
 			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
-		
+
 		return "forms/create";
 	}
 
@@ -195,18 +218,18 @@ public class FormsController {
 	public String update(Model model, @PathVariable("id") String id) {
 		if (formService.hasUserAccess(utils.getUserId(), id, ResourceAccessType.MANAGE)) {
 			final FormDTO form = formService.getForm(id);
-			List<Ontology> entities = ontologyService.getOntologiesByUserId(utils.getUserId());
-			
-			if (!utils.isAdministrator() && !form.getUserId().equals(utils.getUserId()) && StringUtils.hasText(form.getEntity())) {
-				Ontology entity = ontologyService.getOntologyByIdentification(form.getEntity(), form.getUserId());
-				if (!entities.contains(entity)) {
-					entities.add(entity);
+			List<Ontology> ontologiesByUser = ontologyService.getOntologiesByUserId(utils.getUserId());
+			List<OntologyDTO> ontologiesProject = ontologyService.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
+			for (OntologyDTO projectOntology : ontologiesProject) {
+				Ontology ontology = ontologyService.getOntologyById(projectOntology.getId(), utils.getUserId());
+				if (!ontologiesByUser.contains(ontology)) {
+					ontologiesByUser.add(ontology);
 				}
 			}
-			
-			model.addAttribute("entities", entities);
+			model.addAttribute("entities", ontologiesByUser);
+
 			model.addAttribute(I18NS, internationalizationService.getByUserIdOrPublic(utils.getUserId()));
-			
+
 			final Object projectId = httpSession.getAttribute(APP_ID);
 			if (projectId != null) {
 				model.addAttribute(APP_ID, projectId.toString());
@@ -222,8 +245,9 @@ public class FormsController {
 				}
 			}
 			form.setI18n(i18nR);
-			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),form.getId());
+			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(), form.getId());
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
+			model.addAttribute(USER_APP_DEVELOPER, resourceService.hasAccess(utils.getUserId(), form.getId(), ResourceAccessType.VIEW));
 			model.addAttribute("form", form);
 			model.addAttribute("iframe", "?id=" + form.getCode());
 			model.addAttribute(DATASOURCES, gadgetDatasourceService.getAllIdentificationsByUser(utils.getUserId()));
@@ -250,6 +274,11 @@ public class FormsController {
 
 			return new ResponseEntity<>("{\"status\" : \"fail\"}", HttpStatus.BAD_REQUEST);
 		}
+	}
+
+	@GetMapping(value = "/iseditableform/{code}")
+	public @ResponseBody Boolean iseditableform(@PathVariable("code") String code) {
+		return formService.hasUserAccess(utils.getUserId(), code, ResourceAccessType.MANAGE);
 	}
 
 }

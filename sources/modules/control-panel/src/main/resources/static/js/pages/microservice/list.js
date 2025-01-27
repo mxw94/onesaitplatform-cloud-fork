@@ -28,13 +28,26 @@ Microservice.List = (function() {
 	
 	var dtRenderOptions = function (data, type, row) {
 		var div = '<div class="grupo-iconos text-center">'
-			+ '<span data-id="' + row.id + '" class="web-ide-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.ide+'"><i class="la la-code font-hg"></i></span>'
-			+ '<span data-id="' + row.id + '" class="build-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.build+'"><i class="la la-gavel font-hg"></i></span>';																																																			
+			+ '<span data-id="' + row.id + '" class="web-ide-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.ide+'"><i class="la la-code font-hg"></i></span>';
+		
+		if(row.jenkins) {
+			div+='<span data-id="' + row.id + '" class="build-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.build+'"><i class="la la-gavel font-hg"></i></span>';																																																			
+		}
 		
 		if(row.deployed){
-			div+='<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="upgrade-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.upgrade+'"><i class="icon-upload"></i></span>'
-				+'<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="stop-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.stop+'"><i class="icon-stop"></i></span>'
+			div+='<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="upgrade-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.upgrade+'"><i class="icon-upload"></i></span>';
+			if(row.totalReplicas > 0){
+				div+='<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="stop-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.stop+'"><i class="icon-stop"></i></span>';
+			}else{
+				div+='<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="start-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.start+'"><i class="icon-play"></i></span>';
+			}
+			if(row.totalReplicas > 0){
+				div+='<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="scale-down btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.scaleDown+'"><i class="la la-minus-circle"></i></span>'
+			}
+			div+='<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="scale-up btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.scaleUp+'"><i class="la la-plus-circle"></i></span>'
 				+ '</div>';
+			
+		    
 		}else{
 			div+= '<span data-id="' + row.id + '" data-caas="'+ row.caas +'" class="deploy-btn btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.deploy+'"><i class="la la-rocket font-hg"></i></span>'																											
 			+ '</div>';
@@ -48,6 +61,24 @@ Microservice.List = (function() {
 			return '<div class="text-center" ><span th:text="0" style="display:none" ></span><i class="la la-times-circle-o text-danger  font-hg"></i></div>';
 		else
 			return '<div class="text-center" ><a href="'+data+'" target="_blank"><span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+constants.go+'"><i class="icon-url"></i></span></a></div>';
+	}
+	
+	var dtRenderReplicas = function (data,type,row){
+		if(!row.deployed)
+			return '<div class="text-center" ><span th:text="0" style="display:none" ></span><i class="la la-times-circle-o text-danger  font-hg"></i></div>';
+		else
+			return '<div class="text-center" ><span>'+row.readyReplicas+'/'+row.totalReplicas+'</span></div>';
+	}
+	var dtRenderStatus = function (data,type,row){
+		if(!row.deployed)
+			return '<div class="text-center" ><span th:text="0" style="display:none" ></span><i class="la la-times-circle-o text-danger  font-hg"></i></div>';
+		else{
+			if(row.status === 'READY'){
+				return '<div class="text-center" ><span th:text="0" style="display:none" ></span><i class="la la-check-circle-o text-success  font-hg"></i></div>';
+			}else{
+				return '<div class="text-center" ><span th:text="0" style="display:none" ></span><i class="la la-times-circle-o text-danger  font-hg"></i></div>';
+			}
+		}
 	}
 	
 	var dtRenderLinksJenkins = function (data,type,row){
@@ -126,6 +157,8 @@ Microservice.List = (function() {
 		html += '<td>'+dtRenderLinks(data.gitlab,null,data)+'</td>';
 		html += '<td>'+dtRenderLinksJenkins(data.jenkins,null,data)+'</td>';
 		html += '<td>'+dtRenderLinks(data.caasUrl,null,data)+'</td>';
+		html += '<td>'+dtRenderStatus(data.caasUrl,null,data)+'</td>';
+		html += '<td>'+dtRenderReplicas(data.caasUrl,null,data)+'</td>';
 		html += '<td>'+dtRenderOptions(data,null,data)+'</td>';
 		html += '<td>'+dtRenderCICD(data,null,data)+'</td>';
 		return html;
@@ -468,6 +501,58 @@ Microservice.List = (function() {
 			});
 		});
 		
+		$('.scale-down').each(function() {
+			$(this).off().on('click', function (e) {
+				e.preventDefault(); 
+				var id = $(this).data('id');
+				$.ajax({
+		       	 	url : 'scale-down/' +id  ,  
+		       	 	headers: headersObj,
+		            type : 'POST'
+		        }).done(function(data) {
+		        	$.alert({
+						title : 'Info',
+						theme : 'light',
+						content : 'Microservice scaled down'
+					});
+					reloadMicroserviceTable();
+		        }).fail(function(error) {
+		        	$.alert({
+						title : 'Error',
+						theme : 'light',
+						content : error
+					})
+					
+				});
+			});
+		});
+		
+		$('.scale-up').each(function() {
+			$(this).off().on('click', function (e) {
+				e.preventDefault(); 
+				var id = $(this).data('id');
+				$.ajax({
+		       	 	url : 'scale-up/' +id  ,  
+		       	 	headers: headersObj,
+		            type : 'POST'
+		        }).done(function(data) {
+		        	$.alert({
+						title : 'Info',
+						theme : 'light',
+						content : 'Microservice scaled up'
+					});
+					reloadMicroserviceTable();
+		        }).fail(function(error) {
+		        	$.alert({
+						title : 'Error',
+						theme : 'light',
+						content : error
+					})
+					
+				});
+			});
+		});
+		
 		$('.stop-btn').each(function() {
 			$(this).off().on('click', function (e) {
 				e.preventDefault(); 
@@ -482,6 +567,33 @@ Microservice.List = (function() {
 						theme : 'light',
 						content : 'Microservice stopped'
 					});
+					reloadMicroserviceTable();
+		        }).fail(function(error) {
+		        	$.alert({
+						title : 'Error',
+						theme : 'light',
+						content : error
+					})
+					
+				});
+			});
+		});
+		
+		$('.start-btn').each(function() {
+			$(this).off().on('click', function (e) {
+				e.preventDefault(); 
+				var id = $(this).data('id');
+				$.ajax({
+		       	 	url : 'start/' +id  ,  
+		       	 	headers: headersObj,
+		            type : 'POST'
+		        }).done(function(data) {
+		        	$.alert({
+						title : 'Info',
+						theme : 'light',
+						content : 'Microservice started'
+					});
+					reloadMicroserviceTable();
 		        }).fail(function(error) {
 		        	$.alert({
 						title : 'Error',
@@ -725,6 +837,8 @@ Microservice.List = (function() {
 		init: init,
 		dtRenderOptions: dtRenderOptions,
 		dtRenderCICD: dtRenderCICD,
+		dtRenderStatus: dtRenderStatus,
+		dtRenderReplicas: dtRenderReplicas,
 		initCompleteCallback: initCompleteCallback,
 		reloadMicroserviceTable: reloadMicroserviceTable,
 		buildWithParameters: buildWithParameters,

@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -66,10 +66,17 @@
 
 				<!-- BEGIN PAGE BAR AND BREADCRUM-->
 				<div class="page-bar margin-bottom-20">
-					<ul class="page-breadcrumb">
+					<ul class="page-breadcrumb" th:if="${!fromentity}">
 						<li><a th:href="@{/forms/list}"> <span th:text="#{forms.list}"></span></a><i
 								class="fa fa-angle-right"></i></li>
 						<li><span th:text="#{forms.builder}"></span></li>
+					</ul>
+					<ul class="page-breadcrumb"  th:if="${fromentity}">
+						<li><a th:href="@{/ontologies/list}" > 
+							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"  th:text="#{ontology.template.list}">Manage Ontologies</span>
+							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"  th:text="#{ontology.breadcrumb.list}">My Ontologies</span>
+						</a><i class="fa fa-angle-right"></i></li>
+						<li><span th:text="#{forms.breadcrum.showentity}">Visualization Form</span></li>
 					</ul>
 				</div>
 				<!-- END PAGE BAR -->
@@ -87,7 +94,7 @@
 						<div class="col-md-6 col-sm-6 col-xs-6">
 							<div class="pull-right">
 								<!-- DELETE -->
-								<button th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId}) AND ${form?.id} != null" id="deleteBtn" type="button"
+								<button th:if="(${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId}) AND ${form?.id} != null AND ${!fromentity}"  id="deleteBtn" type="button"
 									class="btn btn-primary btn-primary-delete" name="delete" value="Remove"	th:attr="onclick='deleteFormConfirmation(\'' + ${form.code} + '\');'">
 									<span th:text="#{gen.deleteBtn}" class="delete-btn-text">Delete</span>
 								</button>
@@ -97,7 +104,7 @@
 									<span th:text="#{gen.cancelBtn}"> Cancel </span>
 								</button>
 
-								<button th:if="${form?.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))"id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='getFormInfo(\'' + @{|${form.id}|}+ '\', \'update\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
+								<button th:if="${form?.id} != null AND ${!fromentity} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))"id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='getFormInfo(\'' + @{|${form.id}|}+ '\', \'update\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
 
 							</div>
 						</div>
@@ -237,12 +244,13 @@
 		<script th:src="@{/static/vendor/axios/axios.1.4.0.min.js}"></script>
 
 		<script th:inline="javascript">
-			var backUrl = [[@{/forms/list}]];
+			var backUrl = [[${backurl}]]
 			function navigateUrlBack() {window.location.href = backUrl;}
 			const formsBaseURLCreate = [[@{/api/forms}]]
 			const formsShow = [[@{/forms/show}]]
 			const formsUpdate = [[@{/forms/}]]
-			const form = [[${form}]]		 
+			const form = [[${form}]]	
+			const deleteForm = [[#{forms.delete}]];
 			const errorFormCreate = [[#{forms.error.create}]]
 			const errorFormFields = [[#{forms.error.create.fields}]]
 			var schema = {}
@@ -290,7 +298,7 @@
 
 				// jquery-confirm DIALOG SYSTEM.
 				$.confirm({
-					title: Title,
+					title: deleteForm,
 					theme: 'light',
 					columnClass: 'medium',
 					content: Content,

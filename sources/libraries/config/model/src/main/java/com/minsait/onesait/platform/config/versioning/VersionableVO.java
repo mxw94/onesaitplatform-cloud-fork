@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.config.versioning;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import lombok.Data;
@@ -26,10 +27,7 @@ public class VersionableVO {
 	private String id;
 	private String className;
 	private String userId;
-	private Set<String> resources;
-	private Set<String> realms;
-	private Set<String> users; 
-	private Set<String> realmUsers; 
+	private Set<String> resources = new HashSet<>();
 
 	public VersionableVO(String name, String id) {
 		this.name = name;
@@ -48,35 +46,13 @@ public class VersionableVO {
 		this.className = className;
 		this.userId = userId;
 	}
-	
-	public VersionableVO(String name, String id, String className, String userId, Set<String> resources, Set<String> realms) {
-        this.name = name;
-        this.id = id;
-        this.className = className;
-        this.userId = userId;
-        this.resources = resources;
-        this.realms = realms;
-    }
-	
-	public VersionableVO(String name, String id, String className, String userId, Set<String> resources, Set<String> realms, Set<String> users) {
-        this.name = name;
-        this.id = id;
-        this.className = className;
-        this.userId = userId;
-        this.resources = resources;
-        this.realms = realms;
-        this.users = users;
-    }
-	
-	public VersionableVO(String name, String id, String className, String userId, Set<String> resources, Set<String> realms, Set<String> users, Set<String> realmUsers) {
-        this.name = name;
-        this.id = id;
-        this.className = className;
-        this.userId = userId;
-        this.resources = resources;
-        this.realms = realms;
-        this.users = users;
-        this.realmUsers = realmUsers;
-    }
+
+	public VersionableVO(String name, String id, String className, String userId, String resourceId) {
+		this.name = name;
+		this.id = id;
+		this.className = className;
+		this.userId = userId;
+		getResources().add(resourceId);
+	}
 
 }

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.json.JSONArray;
@@ -45,20 +46,32 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.business.services.documentation.service.DocumentationService;
 import com.minsait.onesait.platform.business.services.documentation.service.dto.DocumentationSearch;
+import com.minsait.onesait.platform.business.services.versioning.RestoreRequestDTO;
+import com.minsait.onesait.platform.business.services.versioning.VersioningBusinessService;
+import com.minsait.onesait.platform.commons.git.CommitWrapper;
+import com.minsait.onesait.platform.commons.git.GitlabConfiguration;
 import com.minsait.onesait.platform.config.dto.report.ReportType;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.Configuration;
+import com.minsait.onesait.platform.config.model.Configuration.Type;
+import com.minsait.onesait.platform.config.model.DataModel;
+import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
 import com.minsait.onesait.platform.config.services.app.AppService;
+import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.dashboard.DashboardService;
+import com.minsait.onesait.platform.config.services.datamodel.DataModelService;
 import com.minsait.onesait.platform.config.services.exceptions.AppServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.ProjectServiceException;
 import com.minsait.onesait.platform.config.services.gadget.GadgetDatasourceService;
@@ -72,9 +85,15 @@ import com.minsait.onesait.platform.config.services.project.ProjectService;
 import com.minsait.onesait.platform.config.services.project.ProjectUserDTO;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.webproject.WebProjectService;
+import com.minsait.onesait.platform.config.versioning.RestorePlatformDTO;
+import com.minsait.onesait.platform.config.versioning.RestoreReport;
+import com.minsait.onesait.platform.config.versioning.VersioningException;
 import com.minsait.onesait.platform.controlpanel.services.gateway.CloudGatewayService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -85,6 +104,9 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ProjectController {
 
+	private static final String EXECUTION_ID = "executionId";
+	private static final String INFO = "info";
+	private static final String MESSAGE = "message";
 	@Autowired
 	private UserService userService;
 	@Autowired
@@ -111,6 +133,14 @@ public class ProjectController {
 	private CloudGatewayService cloudGatewayService;
 	@Autowired
 	private DocumentationService documentationService;
+	@Autowired
+	private MultitenancyService multitenancyService;
+	@Autowired
+	private ConfigurationService configurationService;
+	@Autowired
+	private VersioningBusinessService versioningBusinessService;
+	@Autowired
+	private DataModelService dataModelService;
 
 	/*
 	 * @Autowired private ResourcesInUseService resourcesInUseService;
@@ -122,12 +152,15 @@ public class ProjectController {
 	private static final String PROJECT_OBJ_STR = "projectObj";
 	private static final String ERROR_403 = "error/403";
 	private static final String REDIRECT_PROJ_LIST = "redirect:/projects/list";
+	private static final String REDIRECT_PROJ_EDIT = "redirect:/projects/update/";
 	private static final String PROJ_FRAG_USERTAB = "project/fragments/users-tab";
+	private static final String PROJ_FRAG_USERAPPDEVELOPER = "project/fragments/users-app-developer";
 	private static final String PROJ_FRAG_RESTAB = "project/fragments/resources-tab";
 	private static final String ACCESSES = "accesses";
 	private static final String APP_ID = "appId";
 	private static final String DOC_ID = "docId";
 	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String DEFAULT_VERTICAL = "onesaitplatform";
 
 	@Value("${onesaitplatform.webproject.baseurl:https://localhost:18000/web/}")
 	private String rootWWW;
@@ -141,7 +174,17 @@ public class ProjectController {
 		httpSession.removeAttribute(APP_WIZARD_ID);
 		httpSession.removeAttribute(APP_ID);
 		httpSession.removeAttribute(DOC_ID);
+		httpSession.removeAttribute("resourceTypeAdded");
+		httpSession.removeAttribute("resourceIdentificationAdded");
 		return "project/list";
+	}
+
+	@GetMapping("isUserAppDeveloper")
+	public ResponseEntity<Boolean> userAppDeveloper(@RequestParam String userId, @RequestParam String projectId) {
+		final Boolean userAppDeveloper = projectService.isUserDeveloperInProject(userId, projectId);
+		if (userAppDeveloper) {
+		}
+		return ResponseEntity.ok(userAppDeveloper);
 	}
 
 	@GetMapping("selectcreate")
@@ -155,6 +198,7 @@ public class ProjectController {
 	public String create(Model model) {
 		model.addAttribute(PROJECT_OBJ_STR, new Project());
 		model.addAttribute("projectTypes", Project.ProjectType.values());
+		model.addAttribute("gitConfig", new GitlabConfiguration());
 		model.addAttribute("users", new ArrayList<>());
 		return "project/create";
 	}
@@ -247,27 +291,26 @@ public class ProjectController {
 		if (docId != null) {
 			model.addAttribute(DOC_ID, docId);
 		}
-
-		final String creator = projectService.getById(projectId).getUser().getUserId().toString();
+		final Project p = projectService.getById(projectId);
+		final String creator = p.getUser().getUserId().toString();
 		final boolean isCreator = creator.equals(utils.getUserId());
 		List<DocumentationSearch> documentations = new ArrayList<DocumentationSearch>();
-
+		final User user = userService.getUser(utils.getUserId());
 		model.addAttribute("resourceTypes", Resources.values());
 		model.addAttribute("urlsMap", getUrlsMap());
-		model.addAttribute(PROJECT_OBJ_STR, projectService.getById(projectId));
+		model.addAttribute(PROJECT_OBJ_STR, p);
 		model.addAttribute("userRole", utils.getRole());
-		model.addAttribute("rootWWW", rootWWW);
+		model.addAttribute("rootWWW", getWebProjectRootURL());
 		model.addAttribute("gatewayUrl", cloudGatewayService.getGatewayUrl());
 
 		model.addAttribute("reportTypes", Arrays.asList(ReportType.values()).stream()
 				.filter(t -> !t.equals(ReportType.JRXML)).collect(Collectors.toList()));
 
-		if (utils.getRole().equals("ROLE_ADMINISTRATOR") || isCreator) {
+		if (utils.getRole().equals("ROLE_ADMINISTRATOR") || isCreator || p.getUsersAppDeveloper().contains(user)) {
 
-			final User sessionUser = userService.getUser(utils.getUserId());
-			documentations = documentationService.findDocumentationbyId(projectId, sessionUser);
+			documentations = documentationService.findDocumentationbyId(projectId, user);
 
-			final Set<ProjectResourceAccess> pr = projectService.getById(projectId).getProjectResourceAccesses();
+			final Set<ProjectResourceAccess> pr = p.getProjectResourceAccesses();
 			final Collection<List<ProjectResourceAccess>> prfil = pr.stream()
 					.collect(Collectors.groupingBy(ProjectResourceAccess::getResource)).values();
 			final List<ProjectResourceAccess> pra = new ArrayList<>();
@@ -286,15 +329,11 @@ public class ProjectController {
 				}
 			}
 			model.addAttribute("objResources", pra);
-
-			documentations = documentationService.findDocumentationbyId(projectId, sessionUser);
-
 			model.addAttribute("objResources",
 					projectService.getResourcesAccessesForUserAdminOrOwner(projectId, utils.getUserId()));
 
 		} else {
-			model.addAttribute("objResources",
-					projectService.getResourcesAccessesForUser(projectId, utils.getUserId()));
+			model.addAttribute("objResources", projectService.getResourcesAccessesForUser(p, utils.getUserId()));
 		}
 
 		model.addAttribute("documentations", documentations);
@@ -302,22 +341,36 @@ public class ProjectController {
 		return "project/show";
 	}
 
+	private String getWebProjectRootURL() {
+		final String vertical_name = multitenancyService
+				.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
+		if (vertical_name.equals(DEFAULT_VERTICAL)) {
+			return rootWWW;
+
+		} else {
+			return rootWWW + vertical_name + "/";
+
+		}
+	}
+
 	@PostMapping(value = { "/create", "/createwizard" })
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_DEVELOPER')")
 	public String createProject(Model model, @Valid @ModelAttribute ProjectDTO projectObj,
 			RedirectAttributes redirect) {
-		projectObj.setUser(userService.getUser(utils.getUserId()));
+		projectObj.setUser(utils.getUserId());
+		Project projectDb;
 		try {
 			projectService.createProject(projectObj);
-			final Project projectDb = projectService.getByName(projectObj.getIdentification());
+			projectDb = projectService.getByName(projectObj.getIdentification());
 			projectService.addUserToProject(projectDb.getUser().getUserId(), projectDb.getId());
+			projectService.addUserAppDeveloperToProject(projectDb.getUser().getUserId(), projectDb.getId());
 			populateUsertabData(model, projectDb.getId());
 		} catch (final ProjectServiceException e) {
 			log.debug("Cannot create project");
 			utils.addRedirectException(e, redirect);
 			return "redirect:/projects/selectcreate";
 		}
-		return REDIRECT_PROJ_LIST;
+		return REDIRECT_PROJ_EDIT + projectDb.getId();
 	}
 
 	@RequestMapping(value = "/{id}/getImage")
@@ -335,7 +388,7 @@ public class ProjectController {
 
 	@GetMapping("update/{id}")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
-	public String update(Model model, @PathVariable("id") String id) {
+	public String update(Model model, @PathVariable("id") String id) throws Exception {
 		if (!projectService.isUserAuthorized(id, utils.getUserId())) {
 			return ERROR_403;
 		}
@@ -351,25 +404,82 @@ public class ProjectController {
 		}
 		httpSession.removeAttribute("resourceTypeAdded");
 		httpSession.removeAttribute("resourceIdentificationAdded");
-
+		model.addAttribute("reportTypes", Arrays.asList(ReportType.values()).stream()
+				.filter(t -> !t.equals(ReportType.JRXML)).collect(Collectors.toList()));
 		/*
 		 * model.addAttribute(ResourcesInUseService.RESOURCEINUSE,
 		 * resourcesInUseService.isInUse(id, utils.getUserId()));
 		 * resourcesInUseService.put(id, utils.getUserId());
 		 */
+		httpSession.setAttribute(APP_ID, id);
+		final Object docId = httpSession.getAttribute(DOC_ID);
+		if (docId != null) {
+			model.addAttribute(DOC_ID, docId);
+		}
+		List<DocumentationSearch> documentations = new ArrayList<DocumentationSearch>();
+		final String creator = projectService.getById(id).getUser().getUserId().toString();
+		final boolean isCreator = creator.equals(utils.getUserId());
+		final Project project = projectService.getById(id);
+		final User user = userService.getUser(utils.getUserId());
+		if (utils.getRole().equals("ROLE_ADMINISTRATOR") || isCreator
+				|| project.getUsersAppDeveloper().contains(user)) {
+
+			final User sessionUser = userService.getUser(utils.getUserId());
+			documentations = documentationService.findDocumentationbyId(id, sessionUser);
+
+			final Set<ProjectResourceAccess> pr = project.getProjectResourceAccesses();
+			final Collection<List<ProjectResourceAccess>> prfil = pr.stream()
+					.collect(Collectors.groupingBy(ProjectResourceAccess::getResource)).values();
+			final List<ProjectResourceAccess> pra = new ArrayList<>();
+			for (final List<ProjectResourceAccess> elem : prfil) {
+				Boolean found = false;
+				if (elem.size() > 1) {
+					for (final ProjectResourceAccess praelem : elem) {
+						if (praelem.getUser() != null && praelem.getUser().getUserId().equals(utils.getUserId())) {
+							pra.add(praelem);
+							found = true;
+						}
+					}
+				}
+				if (!found) {
+					pra.add(elem.get(0));
+				}
+			}
+			model.addAttribute("objResources", pra);
+			model.addAttribute("objResources",
+					projectService.getResourcesAccessesForUserAdminOrOwner(id, utils.getUserId()));
+
+		} else {
+			Set<ProjectResourceAccess> resources = projectService.getResourcesAccessesForUser(id, utils.getUserId());
+			resources.forEach(item->{
+				DataModel dt = dataModelService.getDataModelById(item.getResource().getId());
+				item.getResource().setIdentification(dt.getIdentification() + " - V" + dt.getVersion());
+			});
+			model.addAttribute("objResources", resources);
+		}
+		final Configuration c = configurationService.getConfiguration(Type.VERSIONING, project.getIdentification(),
+				null);
+		if (c != null) {
+			model.addAttribute("gitConfig", new YAMLMapper().readValue(c.getYmlConfig(), GitlabConfiguration.class));
+			model.addAttribute("restoreTypes", RestorePlatformDTO.Restore.values());
+		} else {
+			model.addAttribute("gitConfig", new GitlabConfiguration());
+		}
+		model.addAttribute("isAllowedGitConfig", isCreator || utils.isAdministrator());
+		model.addAttribute("documentations", documentations);
+		model.addAttribute("classes", versioningBusinessService.getVersionableClases());
+
+		if (model.asMap().containsKey(MESSAGE)) {
+			model.addAttribute(MESSAGE, model.asMap().get(MESSAGE));
+		}
+		if (model.asMap().containsKey(INFO)) {
+			model.addAttribute(INFO, model.asMap().get(INFO));
+		}
+		if (model.asMap().containsKey(EXECUTION_ID)) {
+			model.addAttribute(EXECUTION_ID, model.asMap().get(EXECUTION_ID));
+		}
 
 		return "project/create";
-	}
-
-	@GetMapping("share/{id}")
-	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
-	public String share(Model model, @PathVariable("id") String id) {
-		if (!projectService.isUserInProject(utils.getUserId(), id)) {
-			return ERROR_403;
-		}
-		populateUsertabData(model, id);
-		model.addAttribute("resourceTypes", Resources.values());
-		return "project/share";
 	}
 
 	@RequestMapping(value = "update/{id}", method = { RequestMethod.POST, RequestMethod.PUT })
@@ -460,7 +570,9 @@ public class ProjectController {
 				&& !projectService.isUserInProject(utils.getUserId(), projectId)) {
 			return ERROR_403;
 		}
-		model.addAttribute("resourcesMatch", getAllResourcesDTO2(identification, resource));
+		List<ProjectResourceDTO> projectResourceDTOs = getAllResourcesDTO2(identification, resource);
+
+		model.addAttribute("resourcesMatch", projectResourceDTOs);
 		populateResourcesModal(model, projectId, resource);
 		return "project/fragments/resources-modal";
 	}
@@ -514,6 +626,7 @@ public class ProjectController {
 			return ERROR_403;
 		}
 		model.addAttribute(PROJECT_OBJ_STR, projectService.getById(projectId));
+		model.addAttribute("urlsMap", getUrlsMap());
 		return PROJ_FRAG_RESTAB;
 	}
 
@@ -523,6 +636,7 @@ public class ProjectController {
 		return new ResponseEntity<>(
 				resourceService.getAutorizationALL(authorization.getResource(), authorization.getProject()),
 				HttpStatus.OK);
+
 	}
 
 	@PostMapping("authorizations")
@@ -537,11 +651,11 @@ public class ProjectController {
 					authorization.getAuthorizing(), authorization.getAccess().name(), authorization.getResource(),
 					authorization.getProject());
 		}
-		final Project project = projectService.getById(authorization.getProject());
+		Project project = projectService.getById(authorization.getProject());
 
-		resourceService.insertAuthorization(project, authorization);
-
-		model.addAttribute(PROJECT_OBJ_STR, projectService.getById(authorization.getProject()));
+		project = resourceService.insertAuthorization(project, authorization);
+		model.addAttribute("urlsMap", getUrlsMap());
+		model.addAttribute(PROJECT_OBJ_STR, project);
 		return PROJ_FRAG_RESTAB;
 	}
 
@@ -550,14 +664,15 @@ public class ProjectController {
 	public String insertAuthorizationAssociated(Model model,
 			@RequestBody @Valid List<ProjectResourceAccessDTO> authorizations) {
 		if (authorizations.size() > 0) {
-			final Project project = projectService.getById(authorizations.iterator().next().getProject());
+			Project project = projectService.getById(authorizations.iterator().next().getProject());
 			for (final ProjectResourceAccessDTO authorization : authorizations) {
 				if (projectService.isUserAuthorized(authorization.getProject(), utils.getUserId())
 						|| resourceService.isUserAuthorized(utils.getUserId(), authorization.getResource())) {
-					resourceService.insertAuthorization(project, authorization);
+					project = resourceService.insertAuthorization(project, authorization);
 				}
 			}
-			model.addAttribute(PROJECT_OBJ_STR, projectService.getById(project.getId()));
+			model.addAttribute(PROJECT_OBJ_STR, project);
+			model.addAttribute("urlsMap", getUrlsMap());
 		}
 		return PROJ_FRAG_RESTAB;
 	}
@@ -572,6 +687,7 @@ public class ProjectController {
 			return ERROR_403;
 		}
 		model.addAttribute(PROJECT_OBJ_STR, projectService.getById(projectId));
+		model.addAttribute("urlsMap", getUrlsMap());
 		return PROJ_FRAG_RESTAB;
 	}
 
@@ -588,6 +704,7 @@ public class ProjectController {
 			return ERROR_403;
 		}
 		model.addAttribute(PROJECT_OBJ_STR, projectService.getById(id));
+		model.addAttribute("urlsMap", getUrlsMap());
 		return PROJ_FRAG_RESTAB;
 	}
 
@@ -607,7 +724,9 @@ public class ProjectController {
 
 	private void populateUsertabData(Model model, String projectId) {
 		final Project project = projectService.getById(projectId);
+		final List<ProjectUserDTO> membersAppDeveloper = projectService.getProjectMembersAppDeveloper(project.getId());
 		final List<ProjectUserDTO> members = projectService.getProjectMembers(project.getId());
+		model.addAttribute("members_appDeveloper", membersAppDeveloper);
 		model.addAttribute("members", members);
 		model.addAttribute("realms", projectService.getAvailableRealmsForUser(utils.getUserId()));
 		model.addAttribute(ACCESSES, ResourceAccessType.values());
@@ -621,20 +740,29 @@ public class ProjectController {
 		model.addAttribute("users", users);
 		model.addAttribute("webprojects",
 				webprojectService.getWebProjectsWithDescriptionAndIdentification(utils.getUserId(), "", ""));
+		project.getProjectResourceAccesses().forEach(item->{
+			DataModel dt = dataModelService.getDataModelById(item.getResource().getId());
+			if(dt != null) {
+				item.getResource().setIdentification(dt.getIdentification() + " - V" + dt.getVersion());
+			}
+		});
 		model.addAttribute(PROJECT_OBJ_STR, project);
 	}
 
 	private void populateResourcesModal(Model model, String projectId, Resources type) {
 		final Project project = projectService.getById(projectId);
 		List<ProjectUserDTO> members = projectService.getProjectMembers(project.getId());
+		final List<ProjectUserDTO> membersAppDeveloper = projectService.getProjectMembersAppDeveloper(project.getId());
 		if (type.name().equals(Resources.DATAFLOW.name()) || type.name().equals(Resources.NOTEBOOK.name())) {
 			members = members.stream().filter(m -> userService.isUserAnalytics(userService.getUser(m.getUserId())))
 					.collect(Collectors.toList());
 		}
+		
 		model.addAttribute("resourceTypes", Resources.values());
 		model.addAttribute(ACCESSES, ResourceAccessType.values());
 		model.addAttribute(PROJECT_OBJ_STR, project);
 		model.addAttribute("members", members);
+		model.addAttribute("members_appDeveloper", membersAppDeveloper);
 		if (project.getApp() != null) {
 			model.addAttribute("roles", projectService.getProjectRoles(projectId));
 		}
@@ -646,30 +774,6 @@ public class ProjectController {
 				webprojectService.getWebProjectsWithDescriptionAndIdentification(utils.getUserId(), "", ""));
 		model.addAttribute(PROJECT_OBJ_STR, project);
 
-	}
-
-	private List<ProjectResourceDTO> getAllResourcesDTO(String identification, Resources type) {
-		final Collection<OPResource> resources = resourceService.getResources(utils.getUserId(), identification);
-		String type_resource;
-
-		if (type.name().equals(OPResource.Resources.API.toString())) {
-			type_resource = type.name();
-			return resources.stream().filter(r -> r.getClass().getSimpleName().equalsIgnoreCase(type_resource))
-					.map(r -> ProjectResourceDTO.builder().id(r.getId())
-							.identification(r.getIdentification() + " - V" + ((Api) r).getNumversion())
-							.type(r.getClass().getSimpleName()).build())
-					.collect(Collectors.toList());
-		} else {
-			if (type.name().equals("DATAFLOW")) {
-				type_resource = "PIPELINE";
-			} else {
-				type_resource = type.name();
-			}
-			return resources.stream().filter(r -> r.getClass().getSimpleName().equalsIgnoreCase(type_resource))
-					.map(r -> ProjectResourceDTO.builder().id(r.getId()).identification(r.getIdentification())
-							.type(r.getClass().getSimpleName()).build())
-					.collect(Collectors.toList());
-		}
 	}
 
 	private List<ProjectResourceDTO> getAllResourcesDTO2(String identification, Resources type) {
@@ -699,6 +803,8 @@ public class ProjectController {
 		} else {
 			return resources2.stream()
 					.filter(r -> r.getIdentification().toLowerCase().contains(identification.toLowerCase()))
+					.filter(r -> !(r instanceof Microservice)
+							|| (r instanceof Microservice && ((Microservice) r).isActive()))
 					.map(r -> ProjectResourceDTO.builder().id(r.getId()).identification(r.getIdentification())
 							.type(r.getClass().getSimpleName()).build())
 					.collect(Collectors.toList());
@@ -728,6 +834,236 @@ public class ProjectController {
 		urls.put(Resources.MICROSERVICE.name(), "microservices");
 		urls.put(Resources.BPMDIAGRAM.name(), "bpm/bpm-diagram");
 		urls.put(Resources.MAILBOX.name(), "mailbox");
+		urls.put(Resources.DATAMODEL.name(), "datamodels");
 		return urls;
 	}
+
+	@PostMapping("adduserAppDeveloper")
+	public String adduserAppDeveloper(Model model, @RequestParam("project") String projectId,
+			@RequestParam("user") String userId) {
+		if (!projectService.isUserAuthorized(projectId, utils.getUserId())) {
+			return ERROR_403;
+		}
+		projectService.addUserAppDeveloperToProject(userId, projectId);
+		populateUsertabData(model, projectId);
+		return PROJ_FRAG_USERAPPDEVELOPER;
+	}
+
+	@PostMapping("removeuserAppDeveloper")
+	public String removeuserAppDeveloper(Model model, @RequestParam("project") String projectId,
+			@RequestParam("user") String userId) {
+		if (!projectService.isUserAuthorized(projectId, utils.getUserId())) {
+			return ERROR_403;
+		}
+		projectService.removeUserAppDeveloperFromProject(userId, projectId);
+		populateUsertabData(model, projectId);
+		return PROJ_FRAG_USERAPPDEVELOPER;
+	}
+
+	@PostMapping("git-config")
+	public String gitConfigPost(@ModelAttribute GitlabConfiguration gitConfig,
+			@RequestParam(name = "createGit", required = false, defaultValue = "false") Boolean createGit,
+			@RequestParam String projectId, RedirectAttributes ra, HttpServletRequest req) {
+		try {
+			if (!projectService.isUserAuthorized(projectId, utils.getUserId())) {
+				return ERROR_403;
+			}
+			final String projectName = projectService.getProjectName(projectId);
+			RestoreReport report = new RestoreReport();
+			report.setExecutionId(UUID.randomUUID().toString());
+			report.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
+			report.setTenantName(MultitenancyContextHolder.getTenantName());
+			versioningBusinessService.createGitConfiguration(gitConfig, createGit, projectName);
+			report = projectService.setProjectVersioningResources(report, gitConfig, projectId);
+			versioningBusinessService.createProjectVersion(gitConfig, report, projectName,
+					Project.VERSIONING_DIR_PREFIX + projectName, null);
+			ra.addFlashAttribute(EXECUTION_ID, report.getExecutionId());
+		} catch (final Exception e) {
+			log.error("Could not create git project ", e);
+			ra.addFlashAttribute(MESSAGE, "Could not create git project " + e.getMessage());
+		}
+		return REDIRECT_PROJ_EDIT + projectId;
+	}
+
+	@PostMapping("generate-version")
+	public String generateVersion(@RequestParam(name = "tagName", required = true) String tagName,
+			@RequestParam String projectId, RedirectAttributes ra, HttpServletRequest req) {
+		try {
+			if (!projectService.isUserAuthorized(projectId, utils.getUserId())) {
+				return ERROR_403;
+			}
+			final String projectName = projectService.getProjectName(projectId);
+			final Configuration c = configurationService.getConfiguration(Type.VERSIONING, projectName, null);
+			if (c != null) {
+				RestoreReport report = new RestoreReport();
+				report.setExecutionId(UUID.randomUUID().toString());
+				report.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
+				report.setTenantName(MultitenancyContextHolder.getTenantName());
+				final GitlabConfiguration gitConfig = new YAMLMapper().readValue(c.getYmlConfig(),
+						GitlabConfiguration.class);
+				report = projectService.setProjectVersioningResources(report, gitConfig, projectId);
+
+				versioningBusinessService.createProjectVersion(gitConfig, report, projectName,
+						Project.VERSIONING_DIR_PREFIX + projectName, tagName);
+				ra.addFlashAttribute(EXECUTION_ID, report.getExecutionId());
+			} else {
+				log.warn("No git configuration found on project");
+				ra.addFlashAttribute(MESSAGE, "No git configuration found on project");
+			}
+		} catch (final Exception e) {
+			log.error("Could not create git project ", e);
+			ra.addFlashAttribute(MESSAGE, "Could not create git project " + e.getMessage());
+		}
+		return REDIRECT_PROJ_EDIT + projectId;
+	}
+
+	@PostMapping("restore-version")
+	public String restoreVersion(@RequestParam(name = "tagBranchName", required = true) String tagBranchName,
+			@RequestParam(name = "restoreType", required = true) RestorePlatformDTO.Restore restoreType,
+			@RequestParam String projectId, RedirectAttributes ra, HttpServletRequest req) {
+		try {
+			if (!projectService.isUserAuthorized(projectId, utils.getUserId())) {
+				return ERROR_403;
+			}
+			final String projectName = projectService.getProjectName(projectId);
+			final Configuration c = configurationService.getConfiguration(Type.VERSIONING, projectName, null);
+			if (c != null) {
+				final RestoreReport report = new RestoreReport();
+				report.setExecutionId(UUID.randomUUID().toString());
+				report.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
+				report.setTenantName(MultitenancyContextHolder.getTenantName());
+				final GitlabConfiguration gitConfig = new YAMLMapper().readValue(c.getYmlConfig(),
+						GitlabConfiguration.class);
+				versioningBusinessService.restoreProjectVersion(report, gitConfig,
+						Project.VERSIONING_DIR_PREFIX + projectName, restoreType, tagBranchName);
+				ra.addFlashAttribute(EXECUTION_ID, report.getExecutionId());
+			} else {
+				log.warn("No git configuration found on project");
+				ra.addFlashAttribute(MESSAGE, "No git configuration found on project");
+			}
+
+		} catch (final Exception e) {
+			log.error("Could not create git project ", e);
+			ra.addFlashAttribute(MESSAGE, "Could not create git project " + e.getMessage());
+		}
+		return REDIRECT_PROJ_EDIT + projectId;
+	}
+
+	@DeleteMapping("git-config")
+	public ResponseEntity<?> deleteGitConfig(@RequestParam String projectId, RedirectAttributes ra,
+			HttpServletRequest req) {
+		try {
+			if (!projectService.isUserAuthorized(projectId, utils.getUserId())) {
+				return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			}
+			versioningBusinessService.removeGitConfiguration(projectService.getProjectName(projectId));
+		} catch (final Exception e) {
+			log.error("Could not create git project ", e);
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+		return ResponseEntity.status(HttpStatus.OK).build();
+	}
+
+	@GetMapping("restore/resource/{class}")
+	public String restoreResourceGetEntites(@PathVariable("class") String clazz,
+			@RequestParam("projectId") String projectId, Model model) {
+		final Collection<Versionable<AuditableEntity>> versionables = projectService.getVersionablesInProject(projectId,
+				clazz);
+		model.addAttribute("versionables", versionables);
+		return "project/fragments/git-versioning-restore-resource :: #versionables";
+	}
+
+	@GetMapping("restore/resource/{id}/commits")
+	public String commitsForEntity(@PathVariable("id") String id, @RequestParam("class") String clazz,
+			@RequestParam("projectId") String projectId, Model model) {
+		final Versionable<?> versionable = versioningBusinessService.findById(id, clazz);
+		try {
+			final String projectName = projectService.getProjectName(projectId);
+			final Configuration c = configurationService.getConfiguration(Type.VERSIONING, projectName, null);
+			if (c != null) {
+				final GitlabConfiguration gitConfig = new YAMLMapper().readValue(c.getYmlConfig(),
+						GitlabConfiguration.class);
+				final List<CommitWrapper> commits = versioningBusinessService.getCommitsForVersionable(gitConfig,
+						versionable, Project.VERSIONING_DIR_PREFIX + projectName);
+				model.addAttribute("commits", commits);
+			}
+		} catch (final Exception e) {
+			model.addAttribute("commits", new ArrayList<>());
+		}
+
+		return "project/fragments/git-versioning-restore-resource :: #commits";
+	}
+
+	@GetMapping("restore/resource/{id}/commit/{commitId}/file-content")
+	public ResponseEntity<String> fileContent(@PathVariable("id") Object id, @PathVariable("commitId") String commitId,
+			@RequestParam("class") String clazz,
+			@RequestParam(required = false, defaultValue = "false", value = "isFilePath") Boolean isFilePath,
+			@RequestParam(required = false, value = "filePath") String filePath,
+			@RequestParam("projectId") String projectId) {
+		String fileContent;
+		final String projectName = projectService.getProjectName(projectId);
+		final Configuration c = configurationService.getConfiguration(Type.VERSIONING, projectName, null);
+		if (c != null) {
+			try {
+				final GitlabConfiguration gitConfig = new YAMLMapper().readValue(c.getYmlConfig(),
+						GitlabConfiguration.class);
+				versioningBusinessService.initializeGitDirForProject(gitConfig,
+						Project.VERSIONING_DIR_PREFIX + projectName, true, false);
+				if (!isFilePath) {
+					fileContent = versioningBusinessService.getFileContent(Project.VERSIONING_DIR_PREFIX + projectName,
+							versioningBusinessService.findById(id, clazz), commitId);
+					return ResponseEntity.ok().body(fileContent);
+				}
+			} catch (final Exception e) {
+				log.error("Error while getting file content", e);
+				return ResponseEntity.internalServerError().build();
+			}
+		}
+		return ResponseEntity.ok().build();
+	}
+
+	@PostMapping("restore/resource")
+	public ResponseEntity<RestoreReport> restoreFile(@RequestBody RestoreRequestDTO restoreRequest,
+			@RequestParam("projectId") String projectId) {
+		restoreRequest.setUserId(utils.getUserId());
+		RestoreReport report = new RestoreReport();
+		final String projectName = projectService.getProjectName(projectId);
+		final Configuration c = configurationService.getConfiguration(Type.VERSIONING, projectName, null);
+		if (c != null) {
+			try {
+				final GitlabConfiguration gitConfig = new YAMLMapper().readValue(c.getYmlConfig(),
+						GitlabConfiguration.class);
+				report = versioningBusinessService.restoreFile(restoreRequest, report,
+						Project.VERSIONING_DIR_PREFIX + projectName, gitConfig);
+				if (report.getErrors().isEmpty()) {
+					report.setResultMessage(
+							"Restored resource with id " + restoreRequest.getEntityId() + " from commit "
+									+ restoreRequest.getCommitId() + " file name " + restoreRequest.getFileName());
+					return ResponseEntity.ok(report);
+				} else {
+					report.setResultMessage("Error restoring resource with id " + restoreRequest.getEntityId()
+							+ " from commit " + restoreRequest.getCommitId() + " file name "
+							+ restoreRequest.getFileName() + "\nErrors are: " + String.join(";", report.getErrors()));
+					return new ResponseEntity<>(report, HttpStatus.INTERNAL_SERVER_ERROR);
+				}
+			} catch (final Exception e) {
+				log.error("Error while restoring resource", e);
+				if (report.getErrors().isEmpty()) {
+					report.setResultMessage("Error restoring resource with id " + restoreRequest.getEntityId()
+							+ " from commit " + restoreRequest.getCommitId() + " file name "
+							+ restoreRequest.getFileName() + "\n" + VersioningException.processErrorMessageToFront(e));
+					return new ResponseEntity<>(report, HttpStatus.INTERNAL_SERVER_ERROR);
+				} else {
+					report.setResultMessage("Error restoring resource with id " + restoreRequest.getEntityId()
+							+ " from commit " + restoreRequest.getCommitId() + " file name "
+							+ restoreRequest.getFileName() + "\nErrors are: " + String.join(";", report.getErrors())
+							+ "\n" + VersioningException.processErrorMessageToFront(e));
+					return new ResponseEntity<>(report, HttpStatus.INTERNAL_SERVER_ERROR);
+				}
+			}
+		}
+		return ResponseEntity.ok().build();
+
+	}
+
 }

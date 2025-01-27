@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,6 +23,7 @@ import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.minsait.onesait.platform.commons.git.VersioningCommitContextHolder;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
@@ -90,10 +91,18 @@ public class WebProject extends OPResource implements Versionable<WebProject> {
 					new File(versionablePath).mkdirs();
 				}
 				VersioningUtils.zipFolder(new File(contentsPath + getIdentification()),
-						new File(versionablePath + File.separator + getIdentification() + ".zip"));
+						new File(versionablePath + File.separator + getIdentification() + ".zip"), null);
+			} else {
+				logWarnMessage(
+						"Path: " + contentsPath + getIdentification() + " does not exist. Ensure PVC is configured");
+				VersioningCommitContextHolder.setErrorMessage(
+						"Path: " + contentsPath + getIdentification() + " does not exist. Ensure PVC is configured");
 			}
 		} catch (final Exception e) {
-			e.printStackTrace();
+			VersioningCommitContextHolder.setErrorMessage(
+					"Path: " + contentsPath + getIdentification() + " does not exist. Ensure PVC is configured");
+			logErrorMessage(
+					"Path: " + contentsPath + getIdentification() + " does not exist. Ensure PVC is configured");
 		}
 		return v;
 	}
@@ -115,7 +124,7 @@ public class WebProject extends OPResource implements Versionable<WebProject> {
 				target.mkdirs();
 				VersioningUtils.unzipFolder(zip, target);
 			} catch (final Exception e) {
-				e.printStackTrace();
+				logErrorMessage(e.getMessage());
 			}
 		}
 		return wp;

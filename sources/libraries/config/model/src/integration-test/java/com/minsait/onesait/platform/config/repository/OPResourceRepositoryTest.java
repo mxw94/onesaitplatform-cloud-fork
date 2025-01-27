@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -187,14 +187,14 @@ public class OPResourceRepositoryTest {
 		realm.getAppRoles().add(role);
 		realm = appRepository.save(realm);
 		pdb.setApp(realm);
-		realm.setProject(pdb);
+		realm.getProjects().add(pdb);
 		realm = appRepository.save(realm);
 		pdb = projectRepository.save(pdb);
 		pdb.getApp().getAppRoles().forEach(r -> {
 			Assert.assertTrue(r.getAppUsers().size() > 0);
 		});
 		pdb.setApp(null);
-		realm.setProject(null);
+		realm.getProjects().add(null);
 		realm.getAppRoles().clear();
 		appRepository.delete(realm);
 		projectRepository.delete(pdb);

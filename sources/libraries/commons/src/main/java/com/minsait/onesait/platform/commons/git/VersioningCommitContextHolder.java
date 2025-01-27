@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,6 +22,8 @@ public class VersioningCommitContextHolder {
 
 	private static final ThreadLocal<String> MESSAGE = new ThreadLocal<>();
 
+	private static final ThreadLocal<String> ERROR_MSG = new ThreadLocal<>();
+
 	private static final ThreadLocal<String> USER_ID = new ThreadLocal<>();
 
 	private static final ThreadLocal<Boolean> PROCESS_POST_UPDATE = new ThreadLocal<>();
@@ -36,6 +38,18 @@ public class VersioningCommitContextHolder {
 
 	public static String getCommitMessage() {
 		return MESSAGE.get();
+	}
+
+	public static void setErrorMessage(String message) {
+		if (getErrorMessage() == null) {
+			ERROR_MSG.set(message);
+		} else {
+			ERROR_MSG.set(getErrorMessage() + ". " + message);
+		}
+	}
+
+	public static String getErrorMessage() {
+		return ERROR_MSG.get();
 	}
 
 	public static void setUserId(String userId) {

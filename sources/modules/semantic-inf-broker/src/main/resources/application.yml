@@ -88,7 +88,7 @@ onesaitplatform: #Config onesaitplatform specific
       quasar.connector.http.endpoint: http://localhost:18200/query/fs/
    database.timeseries.timezone: UTC
    database.timescaledb:
-      enabled: false
+      enabled: true
       url: jdbc:postgresql://localhost:5432/?currentSchema=public
       user: ENC(0K1krO/jgwq+DCymHZDLYDFMfI8tJRot)
       password: ENC(DdyKkq1kRMvaC1p4RlThA/MkXjE5QU4c)
@@ -163,8 +163,7 @@ spring: ## General Config
           ddl-auto: none
    jmx:
     enabled: true
-spring.elasticsearch.jest.uris: ${onesaitplatform.database.elasticsearch.sql.connector.http.endpoint}
-spring.elasticsearch.jest.read-timeout: ${onesaitplatform.database.elasticsearch.sql.connectionTimeout.millis}
+
 
 ## LOGGING CONF
 logging:
@@ -176,4 +175,5 @@ logging:
       org.apache.kafka: ERROR
       org.zalando.logbook: TRACE  
       com.minsait.onesait.platform.persistence.external: DEBUG
+      com.vesoft.nebula: ERROR
 #      org.springframework.boot.autoconfigure: DEBUG

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,10 +41,11 @@ import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -57,6 +58,8 @@ public class Project extends ProjectParent implements Versionable<Project> {
 
 	private static final long serialVersionUID = 1L;
 
+	public static final String VERSIONING_DIR_PREFIX = "/tmp/projects/";
+
 	public enum ProjectType {
 		ENGINE, THINGS, INTELLIGENCE
 	}
@@ -66,6 +69,11 @@ public class Project extends ProjectParent implements Versionable<Project> {
 	@Getter
 	@Setter
 	private Set<User> users = new HashSet<>();
+
+	@ManyToMany(mappedBy = "projectsUserAppDeveloper", fetch = FetchType.EAGER)
+	@Getter
+	@Setter
+	private Set<User> usersAppDeveloper = new HashSet<>();
 
 	@Column(name = "TYPE", columnDefinition = "varchar(255)")
 	@Enumerated(EnumType.STRING)
@@ -81,12 +89,13 @@ public class Project extends ProjectParent implements Versionable<Project> {
 	@Setter
 	private byte[] image;
 
-	@OneToMany(mappedBy = "project", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+	@OneToMany(mappedBy = "project", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
 	@Getter
 	@Setter
 	private Set<ProjectResourceAccess> projectResourceAccesses = new HashSet<>();
 
-	@OneToOne(mappedBy = "project")
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "APP_ID")
 	@Getter
 	@Setter
 	private App app;
@@ -96,8 +105,7 @@ public class Project extends ProjectParent implements Versionable<Project> {
 		if (StringUtils.hasText(appid)) {
 			final App a = new App();
 			a.setId(appid);
-			a.setProject(this);
-			app = a;
+			this.setApp(a);
 		}
 	}
 

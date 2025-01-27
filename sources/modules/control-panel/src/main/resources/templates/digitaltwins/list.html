@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -63,7 +63,7 @@
 					<div class="row tabslistHeader"  >
 						<div class=" tabslistContainer  col-md-12 col-sm-12 col-xs-12">
 							<div class="pull-right btn-title-group">					
-								<button style="margin-bottom: 5px; margin-top: -20px;" sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="location.href='/controlpanel/digitaltwintemplates/list'"><span th:text="#{digitaltwindevice.type.definitions}">Definitions</span></button>
+								<button style="margin-bottom: 5px; margin-top: -20px;" sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="location.href='/controlpanel/digitaltwintemplates/list'"><span th:text="#{digitaltwindevice.type.templates}">Templates</span></button>
 								<button style="margin-bottom: 5px; margin-top: -20px;" sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="location.href='/controlpanel/digitaltwindisplay/show'"><span th:text="#{digitaltwindisplay.breadcrumb.show.list}">View Status</span></button>
 							</div>
 						</div>
@@ -91,7 +91,6 @@
 				<!-- BEGIN PAGE BAR AND BREADCRUM -->
 				<div class="page-bar margin-bottom-20">
 					<ul class="page-breadcrumb">
-						<li><a th:href="@{/}">Home</a><i class="fa fa-angle-right"></i></li>
 						<li><a th:href="@{/digitaltwins/list}"> 
 							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:text="#{digitaltwindevice.breadcrumb.list.my}">Digital Twin Devices</span>
 							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:text="#{digitaltwindevice.breadcrumb.list}">Digital Twin Devices</span>
@@ -144,46 +143,47 @@
 									<div id="contenedor-tabla-outside" class="contiene hidden">																						
 										<div>
 											<!-- DATATABLE DANDELION CONF. -->												
-											<table id="digital_twin_types" class="table table-hover table-striped" dt:table="true" dt:paginationtype="full_numbers">
+											<table id="digital_twin_types" class="table table-hover table-striped" dt:table="true">
 												<thead>
 													<tr class="cabecera-tabla">
 														<th class="titulo-columnas text-left" th:text="#{gen.id}">Id</th>
 														<th class="titulo-columnas text-left" th:text="#{digitaltwindevice.identification}">Identification</th>
 														<th class="titulo-columnas text-left" ><span th:text="#{ontology.userId}" >Owner</span></th>
+														<th class="titulo-columnas text-left" ><span th:text="#{ontology.dtTemplates}">Templates</span></th>
 														<th class="titulo-columnas text-left" ><span th:text="#{ontology.createdAt}"> Created At </span></th>
 														<th class="titulo-columnas text-left" th:text="#{ontology.public}">Public</th>
 														<th class="titulo-columnas text-center" style="width:85px;"  dt:sortable="false"><span th:text="#{gen.options}"> Options</span></th>
 													</tr>
 												</thead>
-												<tbody th:remove="all-but-first">
+												<!-- tbody th:remove="all-but-first">
 													<tr th:each="device : ${digitalTwinDevices}" pages:paginate="10">
-														<!-- ID -->
+														<!-- ID --
 														<td class="text-left no-wrap " th:text="${device.id}"></td>
-														<!-- IDENTIFICATION/NAME -->
+														<!-- IDENTIFICATION/NAME --
 														<td class="text-left no-wrap " th:text="${device.identification}"></td>
-														<!-- USER -->
+														<!-- USER --
 														<td class="text-left " th:text="${device.user.userId}"></td>
-														<!-- DATE -->
+														<!-- DATE --
 														<td class="text-left" th:if="${device.createdAt!=null}"><span th:text="${#dates.format(device.createdAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(device.createdAt,'dd/MM/yyyy')}" ></span></td>
 														<td class="text-left" th:if="${device.createdAt==null}" th:text="'---'"></td>
-														<!-- PUBLIC -->
+														<!-- PUBLIC --
 														<td class="text-left" th:if="${device.public}"><span th:text="1" style="display:none" ></span><i class="badge badge-empty-success"></i><span th:text="' '+#{gen.public}" style="color: #2E6B33;"></span></td>
 														<td class="text-left" th:if="${!device.public}"><span th:text="0" style="display:none" ></span><i class="badge badge-empty-error"></i><span th:text="' '+#{gen.private}" style="color: #A73535;"></span></td>
 														
-														<!-- OPTIONS -->
+														<!-- OPTIONS --
 														<td class="icon text-center" style="white-space: nowrap; width:107px;">
 															<div class="grupo-iconos">
-																<!-- VIEW -->															
+																<!-- VIEW --															
 																<span  th:title="#{gen.view}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{gen.view}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/digitaltwins/show/${device.id}/|} + '\');'"><i class="la la-eye font-hg"></i></span>
 																																																		
-																<!-- EDIT -->
+																<!-- EDIT --
 																<span  class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{gen.edit}" th:data-original-title="#{gen.edit}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/digitaltwins/update/${device.id}/|} + '\');'"><i class="icon-edit"></i></span>
-																<!-- DELETE -->
+																<!-- DELETE --
 															    <span th:if="${#authentication.name} == ${device.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" data-placement="bottom" th:title="#{gen.deleteBtn} " th:data-original-title="#{gen.deleteBtn} " th:attr="onclick='deleteDigitalTwinDevice(\'' + ${device.id} + '\');'"><i class="icon-delete"></i></span>																
 															</div>
 														</td>
 													</tr>
-												</tbody>
+												</tbody-->
 											</table>
 											
 											<!-- TABLE COLUMNS CONTAINER SHOW/HIDE -->
@@ -249,6 +249,7 @@
 	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
 	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>	
 	<script th:src="@{/static/vendor/jquery/jquery.autocomplete.js}"></script>
+	<script th:src="@{/static/vendor/moment/v2.18.1/moment.min.js}"></script>
 	
 	
 	<script th:inline="javascript">	
@@ -258,6 +259,17 @@
 	var search = [[${param.identification}]] || [];
 	var description = [[${param.description}]] || '';
 	var deleteUrl =  [[@{/digitaltwins}]];
+	var Public = [[#{gen.public}]];
+	var Private = [[#{gen.private}]];
+	var view = [[#{gen.view}]];
+	var edit = [[#{gen.edit}]];
+	var deleteBtn = [[#{gen.deleteBtn}]]; 
+	
+	var userRole = [[${userRole}]];
+	var userId = [[${userId}]];
+
+	
+	
 	
 	search[0] ? $('#identification').val(search[0]) : search[0] = '';
 	description ? $('#description').val(description) : description = '';
@@ -290,8 +302,83 @@
 	
 	// MAIN WHEN READY
 	$( document ).ready(function() {
+		var csrf = {};
+		csrf[headerJson.csrfHeaderName] = headerJson.csrfToken;
 		var csrf_value = $("meta[name='_csrf']").attr("content");
-		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+		
+		//PAGINATION IN TABLE
+		var oTableDahsboards = $('#digital_twin_types').dataTable({
+			  "paging": true,
+  		      "pageLength": 10,
+  		      "lengthMenu": [ [10, 25, 50, 100], [10, 25, 50, 100] ],
+			
+			  "bAutoWidth": false,
+		      "processing": true,
+		      "serverSide": true,
+		      "lengthChange": true,
+		      
+		      "ajax": {
+		        "url": "listdigitaltwinspageable",
+		        "type": "POST",
+	              headers: csrf,
+	              "data": function ( d ) {
+			            d.identificationFilter = $('#identification').val();
+	              }
+		      },
+		      "columns": [
+		          { "data": "id" , "name": "id"},
+		          { "data": "identification", "name": "identification" },
+		          { "data": "user.userId", "name": "user" },
+		          { "data": "templateId", "name": "templateId" },
+		          { "data": "createdAt", "name": "createdAt" },
+		          { "data": "public", "name": "isPublic" },
+		      ], 
+		      columnDefs:[
+		    	    {targets:0, render:function(data, type, row){
+		    	        return '<div class="text-left"><td >'+data +'</td></div>'
+		    	    }},
+		    	    {targets:1, render:function(data, type, row){
+		    	        return '<div class="text-left"><td >'+data +'</td></div>'
+		    	    }},
+		    	    {targets:2, render:function(data, type, row){
+		    	        return '<div class="text-left text-truncate-sm"><td >'+data +'</td></div>'
+		    	    }},
+		    	     {targets:3, render:function(data, type, row){
+		    	        return '<div class="text-left text-truncate-sm"><td >'+data +'</td></div>'
+		    	    }},
+		    	    {targets:4, render:function(data, type, row){
+		    	    	if(data != null){
+		    	            return '<div class="text-left"><td >'+ moment(data).format('DD/MM/YYYY') +'</td></div>'
+		    	        }else {
+		    	            return '<div class="text-left"><td > --- </td></div>'
+		    	         }
+		    	    }},
+		    	    {targets:5, render:function(data, type, row){
+		    	      if (data == true)
+		    	          { return '<i class="badge badge-empty-success"></i><span style="color: #2E6B33;">'+" "+ Public +'</span>';}
+		    	      else
+		    	          { return '<i class="badge badge-empty-error"></i><span style="color: #A73535;">'+ " "+ Private +'</span>';}
+		    	    }},
+		    	    {targets:6, render:function(data, type, row){
+		    	    	OptionsTable = '<div class="icon text-center" style="white-space: nowrap; width:107px;">';
+		    	    	OptionsTable = OptionsTable + '<div class="grupo-iconos">';
+		    	    	OptionsTable = OptionsTable + '<span  title="'+view+'" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" data-original-title="'+view+'" onclick="javascript:navigateUrl(\'/controlpanel/digitaltwins/show/'+row.id+'/\');"><i class="la la-eye font-hg"></i></span>'; 
+		    	    	OptionsTable = OptionsTable + '<span  class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+edit+'" data-original-title="'+edit+'" onclick="javascript:navigateUrl(\'/controlpanel/digitaltwins/update/'+row.id+'/\');"><i class="icon-edit"></i></span>';
+		    	    	
+		    	    	//OptionsTable = OptionsTable + '<span th:if="${#authentication.name} == ${device.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,\'\')} == \'ROLE_ADMINISTRATOR\'" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" data-placement="bottom" th:title="#{gen.deleteBtn} " th:data-original-title="#{gen.deleteBtn} " th:attr="onclick=\'deleteDigitalTwinDevice(\'\' + ${device.id} + \'\');\'"><i class="icon-delete"></i></span>';
+		    	    	if((userRole == "ROLE_ADMINISTRATOR") || (userId == row.user.userId)){
+		    	    		OptionsTable = OptionsTable + '<span class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" data-placement="bottom" title="'+deleteBtn+'" data-original-title="'+deleteBtn+'" onclick="deleteDigitalTwinDevice(\''+ row.id +'\');"><i class="icon-delete"></i></span>';
+		    	    	} 
+		    	    	
+		    	    	OptionsTable = OptionsTable + '</div>'
+		    	    	OptionsTable = OptionsTable +  '</div>';
+		    	    	
+		    	    	return OptionsTable;
+		    	    }}
+		    	]
+		
+	      });
 	
 		// AUTO COMPLETE ON ONTOLOGY IDENTIFICATION/NAME
 		$.ajax({ url: "/controlpanel/digitaltwins/getNamesForAutocomplete", headers: { [csrf_header]: csrf_value}, type: 'POST', dataType: 'json', contentType: 'text/html', mimeType: 'application/json',

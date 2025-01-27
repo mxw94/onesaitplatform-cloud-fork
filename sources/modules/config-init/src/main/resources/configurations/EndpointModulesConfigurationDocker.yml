@@ -95,3 +95,7 @@ onesaitplatform:
       masterBase: spark://spark-master:7077
     tracingUI:
       base: https://${SERVER_NAME}/jaeger
+    flowise:
+      base: http://llmflowmanager:20400/flowise/admin
+      advice: http://llmflowmanager:5051/
+      proxyurl: https://${SERVER_NAME}/flowise/

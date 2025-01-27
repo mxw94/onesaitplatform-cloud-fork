@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,14 +20,15 @@ import static org.camunda.bpm.engine.authorization.Authorization.AUTH_TYPE_GRANT
 import static org.camunda.bpm.engine.authorization.Permissions.ACCESS;
 import static org.camunda.bpm.engine.authorization.Permissions.ALL;
 import static org.camunda.bpm.engine.authorization.Permissions.READ;
+import static org.camunda.bpm.engine.authorization.Permissions.READ_HISTORY;
+import static org.camunda.bpm.engine.authorization.Permissions.READ_INSTANCE;
+import static org.camunda.bpm.engine.authorization.Permissions.READ_TASK;
 import static org.camunda.bpm.engine.authorization.Resources.APPLICATION;
 
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import jakarta.annotation.PostConstruct;
 
 import org.camunda.bpm.engine.AuthorizationService;
 import org.camunda.bpm.engine.ProcessEngine;
@@ -52,6 +53,7 @@ import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -131,6 +133,7 @@ public class AuthorizationManagementServiceImpl implements AuthorizationManageme
 		case TASK_WORKER:
 		default:
 			createUserGroup(groupName);
+			createUserAplGroup(groupName);
 			break;
 		}
 
@@ -347,6 +350,61 @@ public class AuthorizationManagementServiceImpl implements AuthorizationManageme
 //			authorization.setResource(Resources.FILTER);
 //			authorizationService.saveAuthorization(authorization);
 //		}
+	}
+
+	private void createUserAplGroup(String groupName) {
+		final Group userAplGroup = identityService.newGroup(groupName);
+		userAplGroup.setName(groupName);
+		userAplGroup.setType(org.camunda.bpm.engine.authorization.Groups.GROUP_TYPE_WORKFLOW);
+		identityService.saveGroup(userAplGroup);
+		Authorization authorization;
+		if (authorizationService.createAuthorizationQuery().groupIdIn(groupName).resourceId("cockpit").count() == 0) {
+			authorization = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			authorization.setGroupId(groupName);
+			authorization.setResourceId("cockpit");
+			authorization.setResource(APPLICATION);
+			authorization.addPermission(ALL);
+			authorizationService.saveAuthorization(authorization);
+		}
+		if (authorizationService.createAuthorizationQuery().groupIdIn(groupName)
+				.resourceType(Resources.PROCESS_DEFINITION).hasPermission(READ_INSTANCE).count() == 0) {
+			authorization = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			authorization.setGroupId(groupName);
+			authorization.addPermission(READ);
+			authorization.addPermission(READ_HISTORY);
+			authorization.addPermission(READ_TASK);
+			authorization.addPermission(READ_INSTANCE);
+			authorization.setResourceId(ANY);
+			authorization.setResource(Resources.PROCESS_DEFINITION);
+			authorizationService.saveAuthorization(authorization);
+		}
+		if (authorizationService.createAuthorizationQuery().groupIdIn(groupName)
+				.resourceType(Resources.PROCESS_INSTANCE).count() == 0) {
+			authorization = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			authorization.setGroupId(groupName);
+			authorization.addPermission(READ);
+			authorization.setResourceId(ANY);
+			authorization.setResource(Resources.PROCESS_INSTANCE);
+			authorizationService.saveAuthorization(authorization);
+		}
+		if (authorizationService.createAuthorizationQuery().groupIdIn(groupName)
+				.resourceType(Resources.HISTORIC_PROCESS_INSTANCE).count() == 0) {
+			authorization = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			authorization.setGroupId(groupName);
+			authorization.addPermission(ALL);
+			authorization.setResourceId(ANY);
+			authorization.setResource(Resources.HISTORIC_PROCESS_INSTANCE);
+			authorizationService.saveAuthorization(authorization);
+		}
+		if (authorizationService.createAuthorizationQuery().groupIdIn(groupName).resourceType(Resources.HISTORIC_TASK)
+				.count() == 0) {
+			authorization = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
+			authorization.setGroupId(groupName);
+			authorization.addPermission(ALL);
+			authorization.setResourceId(ANY);
+			authorization.setResource(Resources.HISTORIC_TASK);
+			authorizationService.saveAuthorization(authorization);
+		}
 	}
 
 	private boolean groupExists(String groupName) {

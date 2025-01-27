@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -147,11 +147,17 @@
 							</div>											
 						</div>
 						<div class="row main">
-							<div class="col-md-8 col-sm-8 col-xs-12">
+							<div class="col-md-4 col-sm-6 col-xs-12">
 								<div class="form-group">
 									<label class="control-label" th:text="#{configuration.description} ">Configuration Description</label>
 									<p class="form-control-static-block " th:text="*{description}"> Description </p>
 								</div>
+							</div>
+							<div class="col-md-4 col-sm-4 col-xs-12">
+								<div class="form-group">
+									<label class="control-label" th:text="#{configuration.format} ">Format</label>
+									<p class="form-control-static-block " th:text="*{format}"> Format </p>
+								</div> 
 							</div>
 						</div>
 						<div class="row main">

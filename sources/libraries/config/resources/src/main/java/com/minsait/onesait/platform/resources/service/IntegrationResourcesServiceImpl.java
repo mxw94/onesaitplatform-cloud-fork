@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -80,7 +80,7 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 		GIS_VIEWER("gisViewer"), REPORT_ENGINE("reportEngine"), OPEN_DATA("openData"), DATACLEANERUI("dataCleanerUI"),
 		LOGCENTRALIZER("logCentralizer"), KEYCLOAK_MANAGER("keycloakManager"), MINIO("minio"), PRESTO("presto"),
 		PROMETHEUS("prometheus"), SERVERLESS("serverless"), MODELJSONLD("modeljsonld"), NEBULA_GRAPH("nebula"),
-		SPARK("spark"), DATALABELING("datalabeling"), TRACINGUI("tracingUI");
+		SPARK("spark"), DATALABELING("datalabeling"), TRACINGUI("tracingUI"),FLOWISE("flowise");
 
 		String moduleString;
 
@@ -95,7 +95,7 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 
 	public static final String SWAGGER_UI_SUFFIX = "swagger-ui.html";
 	public static final String LOCALHOST = "localhost";
-
+	public static final String INDEX_SUFFIX = "index.html";
 	@PostConstruct
 	public void getActiveProfile() {
 
@@ -373,6 +373,18 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 					break;
 				}
 				break;
+			case FLOWISE:
+				switch (service) {
+				case BASE:
+					return urls.getFlowise().getBase();
+				case ADVICE:
+					return urls.getFlowise().getAdvice();
+				case PROXYURL:
+					return urls.getFlowise().getProxyurl();
+				default:
+					break;
+				}
+				break;
 			default:
 				break;
 			}
@@ -406,8 +418,8 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 				: controlpanel.concat("/").concat(SWAGGER_UI_SUFFIX));
 		map.put(Module.IOTBROKER.getModule(), iotbroker.endsWith("/") ? iotbroker.concat(SWAGGER_UI_SUFFIX)
 				: iotbroker.concat("/").concat(SWAGGER_UI_SUFFIX));
-		map.put(Module.APIMANAGER.getModule(), apimanager.endsWith("/") ? apimanager.concat(SWAGGER_UI_SUFFIX)
-				: apimanager.concat("/").concat(SWAGGER_UI_SUFFIX));
+		map.put(Module.APIMANAGER.getModule(), apimanager.endsWith("/") ? apimanager.concat(INDEX_SUFFIX)
+				: apimanager.concat("/").concat(INDEX_SUFFIX));
 		map.put(Module.ROUTERSTANDALONE.getModule(),
 				router.endsWith("/") ? router.concat(SWAGGER_UI_SUFFIX) : router.concat("/").concat(SWAGGER_UI_SUFFIX));
 		map.put(Module.DIGITALTWINBROKER.getModule(),

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,6 +33,7 @@ import com.minsait.onesait.platform.config.components.OpenshiftConfiguration;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
 import com.minsait.onesait.platform.config.components.Urls;
 import com.minsait.onesait.platform.config.model.Configuration;
+import com.minsait.onesait.platform.config.model.Configuration.Type;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.git.GitlabConfiguration;
 
@@ -115,7 +116,11 @@ public interface ConfigurationService {
 	Configuration createConfiguration(JSONObject configuration);
 
 	void deleteConfigurationByIdentification(String identification);
-	
+
 	JsonSchemaRefsOnesaitPlatform getJsonSchemaRefs(String identification);
+
+	List<Configuration> getByType(Type type);
+
+	Configuration update(Configuration config);
 
 }

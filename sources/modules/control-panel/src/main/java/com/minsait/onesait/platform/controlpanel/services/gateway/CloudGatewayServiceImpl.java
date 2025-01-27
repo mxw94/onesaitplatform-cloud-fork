@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,8 +16,6 @@ package com.minsait.onesait.platform.controlpanel.services.gateway;
 
 import java.io.IOException;
 import java.util.Base64;
-
-import jakarta.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,6 +41,7 @@ import com.minsait.onesait.platform.config.model.MicroserviceTemplate;
 import com.minsait.onesait.platform.config.services.exceptions.MicroserviceException;
 import com.minsait.onesait.platform.config.services.mstemplates.MicroserviceTemplatesService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -91,6 +90,8 @@ public class CloudGatewayServiceImpl implements CloudGatewayService {
 			if (mstemplate != null) {
 				templatetype = mstemplate.getLanguage().toString();
 			}
+			log.info("Publish microservice {} with internal route {}", microservice.getIdentification(),
+					redirectToHost);
 			final ObjectNode route = generateJsonRoute(microservice.getIdentification(), microservice.getContextPath(),
 					redirectToHost,
 					microservice.isStripRoutePrefix()
@@ -136,7 +137,7 @@ public class CloudGatewayServiceImpl implements CloudGatewayService {
 			}
 		}
 	}
-	
+
 	@Override
 	public String getGatewayUrl() {
 		return gatewayUrl;
@@ -194,6 +195,5 @@ public class CloudGatewayServiceImpl implements CloudGatewayService {
 		route.put("uri", redirectToHost);
 		return route;
 	}
-	
 
 }

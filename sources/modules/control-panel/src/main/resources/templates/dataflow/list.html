@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -191,7 +191,7 @@
 				}).fail(function(e){
 					$.alert({
 						title: 'Error removing pipeline',
-					    content: "Response message: " + e.responseText
+					    content: e.responseText
 					});
 				})
 			}
@@ -236,11 +236,12 @@
 				    contentType: "application/json",
 					url: dataflowpath + "/pipeline/hardDelete/" + id
 				}).done(function(data){
+					console.log(data)
 					window.location.reload();
 				}).fail(function(e){
 					$.alert({
 						title: 'Error removing pipeline',
-					    content: "Response message: " + e.responseText
+					    content: e.responseText
 					});
 				})
 			}
@@ -488,7 +489,7 @@
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="3" checked/>
-															<label th:text="#{gen.owner}"> Owner</label>
+															<label th:text="#{ontology.userId}"> Owner</label>
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="4" checked/>
@@ -504,11 +505,11 @@
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="7" checked/>
-															<label th:text="#{gen.created}"> Created At</label>
+															<label th:text="#{ontology.createdAt}"> Created At</label>
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="8" checked/>
-															<label th:text="#{gen.updated}"> Updated at</label>
+															<label th:text="#{ontology.updatedAt}"> Updated at</label>
 													</div>
 												</div>
 												<!-- VERSIONING -->
@@ -521,12 +522,12 @@
 															<th></th>
 															<th id="name" class="titulo-columnas" th:text="#{gen.id}">Id</th>
 															<th id="name" class="titulo-columnas" th:text="#{gen.name}">Identification</th>
-															<th class="titulo-columnas" th:text="#{gen.owner}">Owner</th>
+															<th class="titulo-columnas" th:text="#{ontology.userId}">Owner</th>
 															<th class="titulo-columnas" th:text="#{dataflow.status}">Status</th>
 															<th class="titulo-columnas" th:text="#{dataflow.instance}">Instance</th>
 															<th class="titulo-columnas text-left" th:text="#{gen.public}">Public</th>
-															<th class="titulo-columnas text-left" ><span th:text="#{gen.created}"> Created At </span></th>
-															<th class="titulo-columnas text-left" ><span th:text="#{gen.updated}"> Updated At </span></th>
+															<th class="titulo-columnas text-left" ><span th:text="#{ontology.createdAt}"> Created At </span></th>
+															<th class="titulo-columnas text-left" ><span th:text="#{ontology.updatedAt}"> Updated At </span></th>
 															<th class="titulo-columnas text-center" style="width:85px;"><span th:text="#{gen.options}"> Options</span></th>
 														</tr>
 													</thead>

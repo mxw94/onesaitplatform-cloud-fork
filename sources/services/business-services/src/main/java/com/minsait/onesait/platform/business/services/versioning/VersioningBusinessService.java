@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,6 +23,7 @@ import java.util.Map;
 import com.minsait.onesait.platform.commons.git.CommitWrapper;
 import com.minsait.onesait.platform.commons.git.GitBranchesDTO;
 import com.minsait.onesait.platform.commons.git.GitConfigDTO;
+import com.minsait.onesait.platform.commons.git.GitDiffFile;
 import com.minsait.onesait.platform.commons.git.GitlabConfiguration;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
@@ -44,11 +45,19 @@ public interface VersioningBusinessService {
 
 	public <T> List<CommitWrapper> getCommitsForVersionable(Versionable<T> versionable);
 
+	public <T> List<CommitWrapper> getCommitsForVersionable(GitlabConfiguration gitConfig, Versionable<T> versionable,
+			String dir);
+
 	public RestoreReport restoreFile(RestoreRequestDTO restoreRequest, RestoreReport report);
+
+	public RestoreReport restoreFile(RestoreRequestDTO restoreRequest, RestoreReport report, String dir,
+			GitlabConfiguration gitConfig);
 
 	public String getFileContent(String file, String commitId);
 
 	public String getFileContent(Versionable<?> versionable, String commitId);
+
+	public String getFileContent(String dir, Versionable<?> versionable, String commitId);
 
 	public boolean isActive();
 
@@ -56,7 +65,11 @@ public interface VersioningBusinessService {
 
 	public void createGitConfiguration(GitlabConfiguration gitConfiguration, boolean createGit);
 
+	public void createGitConfiguration(GitlabConfiguration gitConfiguration, boolean createGit, String projectName) throws Exception;
+
 	public void removeGitConfiguration();
+
+	public void removeGitConfiguration(String projectName);
 
 	public void enableFeature(boolean enable);
 
@@ -91,5 +104,16 @@ public interface VersioningBusinessService {
 	List<VersionableVO> versionablesVOForUser(String userId);
 
 	GitBranchesDTO getBranchesAndTags(GitConfigDTO gitConfig);
+
+	void createProjectVersion(GitlabConfiguration gitConfig, @NotNull RestoreReport report, String projectName,
+			String dir, String tagName);
+
+	void restoreProjectVersion(RestoreReport report, GitlabConfiguration gitConfig, String dir,
+			RestorePlatformDTO.Restore restoreType, String tagBranchName);
+
+	void initializeGitDirForProject(GitlabConfiguration gitConfig, String directory, boolean configureAndInit,
+			boolean isGenerateVersion);
+
+	List<GitDiffFile> getDiffInBranch(String destBranch);
 
 }

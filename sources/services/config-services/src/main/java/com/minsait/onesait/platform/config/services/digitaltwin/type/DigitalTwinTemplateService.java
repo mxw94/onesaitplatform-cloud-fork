@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.ui.Model;
 
 import com.minsait.onesait.platform.config.model.DigitalTwinTemplate;
+import com.minsait.onesait.platform.config.model.User;
 
 public interface DigitalTwinTemplateService {
 
@@ -67,6 +68,9 @@ public interface DigitalTwinTemplateService {
 	void updateDigitalTwinType(DigitalTwinTemplate digitalTwinType);
 
 	void editDeleteDigitalTwinType(DigitalTwinTemplate digitalTwinType);
+
+	List<DigitalTwinTemplate> getDigitalTwinTypesByUserIdAndIdentificationAndDescr(User sessionUserId, String identification,
+			String description);
 
 
 

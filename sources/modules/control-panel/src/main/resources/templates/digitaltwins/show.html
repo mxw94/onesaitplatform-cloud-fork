@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -144,10 +144,16 @@
 											<p class="form-control-static-block " id="identification" th:text="*{templateId.identification}"> Name </p>
 										</div>
 									</div>
-									<div class="col-md-2 col-xs-12 margin-top-30">
+									<div class="col-md-2 col-xs-12 margin-top-30 ">
 										<div class="pull-right">
 											<input type="checkbox" id="public"  name="public" th:field="*{public}" disabled="disabled" style="margin-left: 0px;margin-top: 8px;" />
 											<label class="control-label margin-left-20" th:text="#{gen.public}">Public</label>
+										</div>
+									</div>
+									<div class="col-md-2 col-xs-12 margin-top-30">
+										<div class="pull-right ">
+											<input type="checkbox" id="public"  name="location" disabled="disabled" th:checked="${location}" style="margin-top: 8px;" />	
+											<label class="control-label margin-left-20" th:text="#{device.management.location}">Location</label>
 										</div>
 									</div>
 								</div>
@@ -160,8 +166,8 @@
 									</div>
 									<div class="col-md-4 col-xs-12">
 										<div class="form-group">
-											<label class="control-label">Interface</label>
-											<p class="form-control-static-block " id="interface" th:text="*{intrface}"/>
+											<label class="control-label" th:text="#{digitaltwindevice.interface}">Interface</label>
+											<p class="form-control-static-block " id="interface"/>
 										</div>
 									</div>
 								
@@ -267,7 +273,7 @@
 									</div>
 								</div>
 							</div>		
-							<div class="col-md-5 col-sm-5 col-xs-12">
+							<div th:if="${location}" class="col-md-5 col-sm-5 col-xs-12" >
 								<div class="col-md-6 col-sm-6 col-xs-12">
 									<div class="form-group">
 										<label class="control-label" th:text="#{digitaltwindevice.latitude}">Latitude</label>

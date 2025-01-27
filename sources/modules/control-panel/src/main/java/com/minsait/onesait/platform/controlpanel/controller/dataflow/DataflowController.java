@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,6 +28,7 @@ import javax.ws.rs.NotFoundException;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -65,6 +66,7 @@ import com.minsait.onesait.platform.config.repository.PipelineUserAccessReposito
 import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
 import com.minsait.onesait.platform.config.services.dataflow.beans.InstanceBuilder;
 import com.minsait.onesait.platform.config.services.dataflow.dto.DuplicatePipelineResponseDTO;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.controller.dashboard.dto.UserDTO;
 import com.minsait.onesait.platform.controlpanel.rest.management.dataflow.DuplicatePipelineDTO;
@@ -92,6 +94,10 @@ public class DataflowController {
 
 	@Autowired
 	private PipelineRepository pipelineRepository;
+	
+	@Autowired
+	@Lazy
+	private OPResourceService resourceService;
 
 	@Autowired
 	private PipelineUserAccessRepository pipelineUserAccessRepository;
@@ -334,16 +340,29 @@ public class DataflowController {
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DATASCIENTIST')")
 	@DeleteMapping(value = "/pipeline/{id}", produces = "text/html")
-	public ResponseEntity removePipeline(@PathVariable("id") String id) {
-		dataflowService.deleteHardPipeline(id, utils.getUserId());
-		return new ResponseEntity<>(HttpStatus.OK);
+	public ResponseEntity<String> removePipeline(@PathVariable("id") String id) {
+		
+			final Pipeline pipeline = dataflowService.getPipelineById(id);
+			if (resourceService.isResourceSharedInAnyProject(pipeline)) {
+				return new ResponseEntity<>(
+						"This DataFlow is shared within a Project, revoke access from project prior to deleting", HttpStatus.FORBIDDEN);
+			} else {
+	        dataflowService.deleteHardPipeline(id, utils.getUserId());
+	        return new ResponseEntity<>("Pipeline deleted successfully", HttpStatus.OK);
+			}
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DATASCIENTIST')")
 	@DeleteMapping(value = "/pipeline/hardDelete/{id}", produces = "text/html")
-	public ResponseEntity removeHardPipeline(@PathVariable("id") String id) {
+	public ResponseEntity<String> removeHardPipeline(@PathVariable("id") String id) {
+		final Pipeline pipeline = dataflowService.getPipelineById(id);
+		if (resourceService.isResourceSharedInAnyProject(pipeline)) {
+			return new ResponseEntity<>(
+					"This DataFlow is shared within a Project, revoke access from project prior to deleting", HttpStatus.FORBIDDEN);
+		} else {
 		dataflowService.deletePipeline(id, utils.getUserId());
 		return new ResponseEntity<>(HttpStatus.OK);
+		}
 	}
 
 	/* AUTHORIZATION OPS */

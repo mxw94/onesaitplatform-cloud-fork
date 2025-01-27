@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -272,6 +272,12 @@ public class GitHubRestService extends GitRestService {
 			log.error("Error while getting tags", e);
 			throw new GitException("Error while getting tags: " + e.getMessage());
 		}
+	}
+
+	@Override
+	public List<GitDiffFile> getFileDiffs(GitlabConfiguration gitConfiguration, String destBranch) {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 }

@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -259,38 +259,44 @@
 							</div>
 						</div>
 						<div class="row main">
-							<div class="col-md-3 col-sm-6 col-xs-12">
+							<div class="col-md-2 col-sm-6 col-xs-12">
 								<div class="form-group">
 									<label class="control-label"><span th:text="#{gadgets.identification}">Identification</span> </label>
 									<p class="form-control-static-block " th:text="*{identification}"> identification </p>
 								</div>
 							</div>
-							<div class="col-md-3 col-sm-6" id="div-datasource">
+							<div class="col-md-2 col-sm-2 col-xs-12">
+								<div class="form-group">
+									<label class="control-label" th:text="#{gen.description}">Comments </label>
+									<p class="form-control-static-block " th:text="*{description}"> description </p>
+								</div>
+							</div>
+							<div class="col-md-2 col-sm-6" id="div-datasource">
 								<div class="form-group">
 									<label class="control-label" th:text="#{gen.ontology}">Ontology</label>
 									<p class="form-control-static-block" id="datasourceOntologySelected" th:text="${datasourceOntologySelected}"> datasourceOntologySelected </p>
 								</div>
 							</div>
-							<div class="col-md-3 col-sm-6 col-xs-12 hide" >
+							<div class="col-md-2 col-sm-6 col-xs-12 hide" >
 								<div class="form-group">
 									<label class="control-label"><span th:text="#{datasources.mode}">Access Mode</span> </label>
 									<p class="form-control-static-block " th:text="*{mode}"> mode </p>
 
 								</div>
 							</div>
-							<div class="col-md-3 col-sm-6 col-xs-12 hide" >
+							<div class="col-md-2 col-sm-6 col-xs-12 hide" >
 								<div class="form-group">
 									<label class="control-label"><span th:text="#{datasources.db}">source DB</span> </label>
 									<p class="form-control-static-block " th:text="*{dbtype}"> dbtype </p>
 								</div>
 							</div>
-							<div class="col-md-1 col-sm-1 col-xs-12">
+							<div class="col-md-2 col-sm-1 col-xs-12">
 								<div class="form-group">
 									<label class="control-label"><span th:text="#{datasources.maxvalue}">Max register</span></label>
 									<p class="form-control-static-block " th:text="*{maxvalues}"> maxvalues </p>
 								</div>
 							</div>
-							<div class="col-md-1 col-sm-1 col-xs-12">
+							<div class="col-md-2 col-sm-1 col-xs-12">
 								<div class="form-group">
 									<label class="control-label"><span th:text="#{datasources.refresh}">Refresh time</span></label>
 									<p class="form-control-static-block " th:text="*{refresh}">0</p>
@@ -304,13 +310,6 @@
 										<label class="control-label margin-right-5" th:text="#{datasources.simple.mode}">Simple mode</label>
 										<i class="la la-info-circle popovers" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{datasources.simple.mode.info},data-title=#{datasources.simple.mode}"></i>
 									</label>
-								</div>
-							</div>
-							<div class="col-md-2 col-sm-2 col-xs-12">
-								<div class="form-group">
-									<label class="control-label" th:text="#{gen.description}">Comments </label>
-									<p class="form-control-static-block " th:text="*{description}"> description </p>
-
 								</div>
 							</div>
 						</div>

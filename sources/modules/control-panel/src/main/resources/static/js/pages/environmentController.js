@@ -524,8 +524,14 @@ var EnvironmentController = function(){
 								toastr.error(messagesForms.operations.genOpError, environmentControllerJson.errors.logaccessError);
 								console.error("environmentControllerJson.errors.logaccessError", error);
 							} else {
-								var arrayfiles = textfiles.split(",");
-								arrayfiles.forEach((filename) => addFileRow(filename.substring(1,filename.length-1)));
+								var arrayfiles = textfiles.split(",").map(function(file) {
+								    return file.replace(/-/g, ""); 
+								});
+								var podnamePart = podname.split(/[-.]/)[0].replace(/service/g, "");  
+								var filteredFiles = textfiles.split(",").filter(function(file) {		   
+								    return file.replace(/-/g, "").includes(podnamePart);  
+								});
+								filteredFiles.forEach((filename) => addFileRow(filename.substring(1,filename.length-1)));
 								$('#logfilespanel').show();
 							}
 							$('#pulse').addClass("hide");

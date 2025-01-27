@@ -128,7 +128,6 @@ var projections =['EPSG:4326','EPSG:3857','EPSG:25828','EPSG:25829','EPSG:25830'
 			// ALL OK, THEN SUBMIT.
 			submitHandler: function(form) {
 
-
 				if (logicValidation()) {
 					toastr.success(messagesForms.validation.genFormSuccess, '');
 					var auxForm = $('#aux_form');
@@ -140,7 +139,8 @@ var projections =['EPSG:4326','EPSG:3857','EPSG:25828','EPSG:25829','EPSG:25830'
 					auxForm.attr("action", "?" + csrfParameter + "=" + csrfValue)
 					auxForm.submit();
 				} else {
-					//validations fail 
+					//validations fail
+					toastr.error(messagesForms.validation.genFormError, ''); 
 				}
 			}
 		});
@@ -307,11 +307,15 @@ var projections =['EPSG:4326','EPSG:3857','EPSG:25828','EPSG:25829','EPSG:25830'
 
 		return JSON.stringify(conf);
 	}
-
+	
+	
 
 	var logicValidation = function() {
-
-		return true;
+		const identificationValue = $("#identification").val();
+		const descriptionValue = $("#description").val();
+		const errorForm = identificationValue.trim().length>=5 && descriptionValue.trim().length >=5 ;
+		
+		return errorForm;
 	}
 
 

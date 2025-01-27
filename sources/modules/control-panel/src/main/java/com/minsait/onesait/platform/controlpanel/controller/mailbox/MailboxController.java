@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.controlpanel.controller.mailbox;
 
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,10 +38,12 @@ import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.exceptions.VirtualDatasourceServiceException;
 import com.minsait.onesait.platform.config.services.mailbox.MailboxService;
 import com.minsait.onesait.platform.config.services.mailbox.dto.MailboxPaginationDTO;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.encryptor.config.JasyptConfig;
 
+import edu.emory.mathcs.backport.java.util.Collections;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -55,6 +58,7 @@ public class MailboxController {
 	private static final String CREATE_REDIRECT = "redirect:/mailbox/create";
 	private static final String LIST_REDIRECT = "redirect:/mailbox/list";
 	private static final String MAILBOX = "mailbox";
+	private static final String APP_USER_ACCESS = "app_user_access";
 	private static final String CREATE = "mailbox/create";
 	private static final String LIST = "mailbox/list";
 	private static final String UPDATE_REDIRECT = "redirect:/mailbox/update/";
@@ -73,6 +77,8 @@ public class MailboxController {
 	private MailboxService mailboxService;
 	@Autowired
 	private HttpSession httpSession;
+	@Autowired
+	private OPResourceService resourceService;
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	@GetMapping(value = "/list", produces = "text/html")
@@ -100,9 +106,10 @@ public class MailboxController {
 		String order = request.getParameter("order[0][dir]") == null ? "ASC" : request.getParameter("order[0][dir]");
 		String identification = request.getParameter("identificationFilter");
 		String description = request.getParameter("descriptionFilter");
-
+		
 		final List<Mailbox> mailboxes = mailboxService.getMailboxesPageable(user, identification, description, filter,
 				columName, order, page, limit);
+
 		Integer mailboxesNum = mailboxService.countMailboxesPageable(user, identification, description, filter);
 		MailboxPaginationDTO mailboxesDto = new MailboxPaginationDTO();
 
@@ -136,6 +143,8 @@ public class MailboxController {
 			log.error("Mailbox not found or dont have permission: {}", id);
 			return LIST_REDIRECT;
 		}
+		final ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(), mailbox.getId());
+		model.addAttribute(APP_USER_ACCESS, resourceAccess);
 		model.addAttribute(MAILBOX, mailbox);
 		return SHOW;
 	}

@@ -95,4 +95,8 @@ onesaitplatform:
       masterBase: spark://localhost:7077
     tracingUI:
       base: http://localhost:16686/
+    flowise:
+      base: http://localhost:20400/flowise/admin
+      advice: http://localhost:5051/
+      proxyurl: http://localhost:8087/flowise/
      

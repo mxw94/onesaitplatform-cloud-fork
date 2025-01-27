@@ -132,12 +132,13 @@ var MapsLayerController = function() {
 
 					$('#identification_aux').val($('#identification').val());
 					$('#description_aux').val($('#description').val());
-					$('#config_aux').val(createConf());
+					$('#config_aux').val(createConfig());
 
 					auxForm.attr("action", "?" + csrfParameter + "=" + csrfValue)
 					auxForm.submit();
 				} else {
 					//validations fail 
+					toastr.error(messagesForms.validation.genFormError, '');
 				}
 			}
 		});
@@ -673,8 +674,11 @@ var MapsLayerController = function() {
 
 
 	var logicValidation = function() {
-
-		return true;
+		const identificationValue = $("#identification").val();
+		const descriptionValue = $("#description").val();
+		const errorForm = identificationValue.trim().length>=5 && descriptionValue.trim().length >=5 ;
+		
+		return errorForm;
 	}
 
 

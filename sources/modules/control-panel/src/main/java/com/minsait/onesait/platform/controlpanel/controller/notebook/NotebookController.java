@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -413,6 +414,23 @@ public class NotebookController {
 	@GetMapping(value = "/app/")
 	public String indexAppRedirectNoPath(Model uiModel, HttpServletRequest request) {
 		return "notebooks/index";
+	}
+
+	@GetMapping(value = "/app/notebook/{id}/validate")
+	public ResponseEntity<?> validateNotebookAccess(@PathVariable("id") String id, HttpServletRequest request) {
+		String userId = utils.getUserId();
+		Notebook notebook;
+		try {
+			notebook = notebookService.getNotebook(id);
+		} catch (NotebookServiceException e) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Notebook not found");
+		}
+
+		if (!notebookService.hasUserPermissionRunInNotebook(notebook, userId)) {
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access denied");
+		}
+
+		return ResponseEntity.ok(Collections.singletonMap("hasPermission", true));
 	}
 
 	@GetMapping(value = { "/nameByIdZep/{id}", "/app/nameByIdZep/{id}" }, produces = "text/html")

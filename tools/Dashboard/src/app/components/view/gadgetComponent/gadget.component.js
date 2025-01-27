@@ -440,14 +440,20 @@
           };
 
           vm.datasetOverride = vm.measures.map (function(m){
-            if(m.config.config.type.id==='line'){
+            if(m.config.config.type==='line' || m.config.config.type.id==='line'){
               return m.config.config;
-            }else if(m.config.config.type.id==='bar'){
+            }else if(m.config.config.type==='bar' || m.config.config.type.id==='bar' ){
               return m.config.config;
-            }else if(m.config.config.type.id==='points'){
-              m.config.config.type.id= 'line';
+            }else if( m.config.config.type==='points' || m.config.config.type.id==='points'){
+              if(typeof m.config.config.type.id==="undefined"){
+                m.config.config.type= 'line';
+              }else{
+                m.config.config.type.id= 'line';
+
+              }
+
               m.config.config.borderWidth= 0;
-              if(typeof m.config.config.pointRadius ==="undefined" ||m.config.config.pointRadius<1 ){
+              if(typeof m.config.config.pointRadius ==="undefined" || m.config.config.pointRadius<1 ){
                 m.config.config.pointRadius=4;
               }
               m.config.config.showLine=false;              

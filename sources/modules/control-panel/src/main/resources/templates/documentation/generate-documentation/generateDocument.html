@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -148,7 +148,7 @@
 							<div class="pull-right">
 								<!-- CANCEL  -->
 								<button th:if="${appId==null}" th:attr="onclick='javascript:navigateUrlBack();'" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}" value="cancel"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
-								<button th:if="${appId!=null}" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/show/} + ${appId} + '\');'" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}" value="cancel"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+								<button th:if="${appId!=null}" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'" id="btn-cancel" name="btn-cancel" type="button" class="btn btn-circle btn-outline blue no-border" th:value="#{gen.cancelBtn}" value="cancel"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 								
 								<!-- RESET -->			
 								<button th:if="${documentConfig.projectId} == null" id="reset_document" type="button" class="btn btn-outline-search" name="reset_document" th:value="#{gen.resetBtn}"><span th:text="#{gen.resetBtn}"> Reset</span></button>
@@ -768,7 +768,7 @@
 							 $('#pulse').attr('class', 'col-md-12 hide');
 							 
 							 if (appId!=null && appId!=""){
-								 navigateUrl(projectURL + '/show/' + appId);
+								 navigateUrl(projectURL + '/update/' + appId);
 							 } else {
 							 	navigateUrl(documentationURL + '/my-documents');
 							 }
@@ -831,7 +831,7 @@
 							 $('#pulse').attr('class', 'col-md-12 hide');
 							 
 							 if (appId!=null && appId!=""){
-							 	navigateUrl(projectURL + '/show/' + appId);
+							 	navigateUrl(projectURL + '/update/' + appId);
 							 } else {
 								navigateUrl(documentationURL + '/my-documents');
 							 }

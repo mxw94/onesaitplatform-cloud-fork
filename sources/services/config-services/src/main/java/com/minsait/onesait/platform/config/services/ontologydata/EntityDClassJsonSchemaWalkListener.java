@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,7 +33,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.commons.audit.producer.EventProducer;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
@@ -56,6 +55,7 @@ public class EntityDClassJsonSchemaWalkListener implements DClassJsonSchemaWalkL
 	private final ConfigurationService configurationService;
 	private final ScriptEngine scriptEngine = new ScriptEngineManager().getEngineByName("nashorn");
 	private EventProducer eventProducer;
+	private final ObjectMapper mapper = new ObjectMapper();
 
 	public EntityDClassJsonSchemaWalkListener(OperationModel operationModel, ConfigurationRepository configurationRepository, 
 			ConfigurationService configurationService, EventProducer eventProducer) {
@@ -94,32 +94,31 @@ public class EntityDClassJsonSchemaWalkListener implements DClassJsonSchemaWalkL
 							.get("changes");
 					if (changes != null) {
 						changes.sort(Comparator.comparing(m -> (Integer) m.get("order")));		
-						entityDClassCondition(changes, walkEvent.getRootNode(), walkEvent.getSchema().getSchemaNode().get("title"), operationModel);
+						entityDClassCondition(changes, walkEvent.getRootNode(), operationModel);
 					}
 
 					final ArrayList<Map<String, Object>> validations = (ArrayList<Map<String, Object>>) rule
 							.get("validations");
 					if (validations != null) {
 						validations.sort(Comparator.comparing(m -> (Integer) m.get("order")));
-						entityDClassCondition(validations, walkEvent.getRootNode(), walkEvent.getSchema().getSchemaNode().get("title"), operationModel);
+						entityDClassCondition(validations, walkEvent.getRootNode(), operationModel);
 					}
 				}
 			}
 		}
 	}
 	
-	private void entityDClassCondition(ArrayList<Map<String, Object>> changes, JsonNode inst, JsonNode ontology,
-			OperationModel operationModel) {
+	private void entityDClassCondition(ArrayList<Map<String, Object>> changes, JsonNode inst, OperationModel operationModel) {
 		for (final Map<String, Object> change : changes) {
 			Object result = null;
-			final JsonNode rawdata = inst.get(ontology.asText());
-			final JSONObject jsonObject = new JSONObject(rawdata.toString());
+			//final JsonNode rawdata = inst.get(ontology.asText());
+			final JSONObject jsonObject = new JSONObject(operationModel.getBody());
 			final Object scriptT = change.get("script");
 			if (scriptT != null) {
 				final String[] scriptArray = scriptT.toString().split("\n", 2);
 				final String scriptType = scriptArray[0];
 				final String script = scriptArray[1];
-				final String scriptRegular = isRegularFunction(script, rawdata.toString());
+				final String scriptRegular = isRegularFunction(script, operationModel.getBody());
 				if (scriptRegular.equals("0")) {
 					if ("groovy".equals(scriptType)) {
 						final Binding binding = new Binding();
@@ -179,14 +178,11 @@ public class EntityDClassJsonSchemaWalkListener implements DClassJsonSchemaWalkL
 
 			} else {
 				try {
-					final ObjectMapper mapper = new ObjectMapper();
-					JsonNode jsonresult;
 					if (result instanceof Object) {
-						jsonresult = mapper.readTree(mapper.writeValueAsString(result));
+						inst = mapper.readTree(mapper.writeValueAsString(result));
 					} else {
-						jsonresult = mapper.readTree(result.toString());
+						inst = mapper.readTree(result.toString());
 					}
-					((ObjectNode) inst).replace(ontology.asText(), jsonresult);
 				} catch (final JsonMappingException ex) {
 					log.error("Cannot process result", ex);
 					auditWarning(ex.getMessage(), operationModel, eventProducer);

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,9 +16,6 @@ package com.minsait.onesait.platform.controlpanel.security;
 
 import java.io.IOException;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -26,6 +23,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import com.minsait.onesait.platform.config.model.Role;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -45,7 +46,8 @@ public class CheckSecurityFilter implements HandlerInterceptor {
 		if (request.getServletPath().startsWith(PREFIX) && !request.getServletPath().startsWith(PREFIX_EXCEPTION)
 				&& !request.getServletPath().startsWith(PREFIX_THEMES_EXCEPTION)
 				&& (SecurityContextHolder.getContext().getAuthentication() == null || SecurityContextHolder.getContext()
-						.getAuthentication() instanceof AnonymousAuthenticationToken)) {
+						.getAuthentication() instanceof AnonymousAuthenticationToken || SecurityContextHolder.getContext()
+						.getAuthentication().getAuthorities().toArray()[0].toString().equals(Role.Type.ROLE_USER_APL.name()))) {
 			return unauthorized(response);
 
 		}

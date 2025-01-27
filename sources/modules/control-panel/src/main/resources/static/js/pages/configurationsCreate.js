@@ -8,6 +8,8 @@ var ConfigurationsCreateController = function() {
 	var currentLanguage = ''; // loaded from template.
 	var currentFormat = '' // date format depends on currentLanguage.
 	var editor;
+	var timerWrite;
+	var myVSJS_isfullscreen;
 	
 	// CONTROLLER PRIVATE FUNCTIONS
 	
@@ -85,7 +87,8 @@ var ConfigurationsCreateController = function() {
 			// ALL OK, THEN SUBMIT.
             submitHandler: function(form) {
             	toastr.success(messagesForms.validation.genFormSuccess,'');
-            	$('#ymlConfig').val(editor.getValue());
+            	$('#ymlConfig').val(form.value);
+            	document.getElementById('templateCodeJS').value = form.elements.namedItem("ymlConfig").value; 
 				form.submit();
             }
         });
@@ -135,7 +138,7 @@ var ConfigurationsCreateController = function() {
 	}
 	
 	// INIT CODEMIRROR
-	var handleCodeMirror = function () {
+	/*var handleCodeMirror = function () {
 		logControl ? console.log('handleCodeMirror() on -> ymlConfig') : '';	
 		
         
@@ -146,7 +149,84 @@ var ConfigurationsCreateController = function() {
         editor.gotoLine(1);
         
 		
-    }
+    }*/
+    var handleVS = function () {
+		logControl ? console.log('handleCodeMirror() on -> templateCode') : '';	
+		
+       	require(['vs/editor/editor.main'], function () {
+	        var myTextAreaJS = document.getElementById('templateCodeJS');        
+	        var valueMyVSJS ="";
+	        try {
+				valueMyVSJS = JSON.stringify(JSON.parse(myTextAreaJS.value), null, 2);
+			} catch (e) {
+				valueMyVSJS = myTextAreaJS.value;
+			}
+			console.log(document.getElementById('optionLanguaje').value);
+	        myVSJS = monaco.editor.create(document.getElementById('jscode'), {
+	    		value: valueMyVSJS,
+	    		language: document.getElementById('optionLanguaje').value.toLowerCase(),
+	    		readOnly: myTextAreaJS.disabled,
+	    		scrollBeyondLastLine: false,
+	    		theme: "vs-dark", 
+	    		inherit: true,
+	    		automaticLayout: true
+	    	});
+	    	//monaco.editor.colorizeElement(document.getElementById("templateCodeJS"), {});
+	 
+	        myVSJS.addCommand(monaco.KeyCode.F11, function() {
+	        	if(!myVSJS_isfullscreen){
+		        	document.getElementById("jscode").style.maxWidth = "100%";
+		            document.getElementById("jscode").style.maxHeight = "100%";
+		            document.getElementById("jscode").style.height = "100%";
+		            document.getElementById("jscode").style.left = "0";
+		            document.getElementById("jscode").style.right = "0";
+		            document.getElementById("jscode").style.top = "0";
+		            document.getElementById("jscode").style.bottom = "0";
+		            document.getElementById("jscode").style.position = "fixed";
+		            document.getElementById("jscode").style.zIndex = "1000";
+		            myVSJS_isfullscreen=true;
+	        	}
+	        	else{
+	        		document.getElementById("jscode").style.maxWidth = "";
+		            document.getElementById("jscode").style.maxHeight = "";
+		            document.getElementById("jscode").style.height = "400px";
+		            document.getElementById("jscode").style.left = "";
+		            document.getElementById("jscode").style.right = "";
+		            document.getElementById("jscode").style.top = "";
+		            document.getElementById("jscode").style.bottom = "";
+		            document.getElementById("jscode").style.position = "";
+		            document.getElementById("jscode").style.zIndex = "";
+		            myVSJS_isfullscreen=false;
+	        	}
+	        });
+	        
+	        myVSJS.addCommand(monaco.KeyCode.Escape, function() {
+	        	document.getElementById("jscode").style.maxWidth = "";
+	            document.getElementById("jscode").style.maxHeight = "";
+	            document.getElementById("jscode").style.height = "400px";
+	            document.getElementById("jscode").style.left = "";
+	            document.getElementById("jscode").style.right = "";
+	            document.getElementById("jscode").style.top = "";
+	            document.getElementById("jscode").style.bottom = "";
+	            document.getElementById("jscode").style.position = "";
+	            document.getElementById("jscode").style.zIndex = "";
+	            myVSJS_isfullscreen=false;
+	        });
+	      
+	    	myVSJS.onDidChangeModelContent(function() {
+	    		if(timerWrite){
+	        		clearTimeout(timerWrite)
+	        	}
+	        	timerWrite = window.setTimeout(
+	        			function(){        				
+	        				$('#templateCodeJS').val(myVSJS.getValue());
+	        			},
+	        			1000
+	        	);
+	    	})
+    	});	
+ 	}
+
 	
 	// DELETE CONFIGURATION
 	var deleteConfigurationConfirmation = function(configurationId){
@@ -175,7 +255,8 @@ var ConfigurationsCreateController = function() {
 			logControl ? console.log(LIB_TITLE + ': init()') : '';			
 			handleValidation();
 			initTemplateElements();
-			handleCodeMirror();
+			handleVS();
+		/*	handleCodeMirror();*/
 			
 		},
 		// DELETE CONFIG

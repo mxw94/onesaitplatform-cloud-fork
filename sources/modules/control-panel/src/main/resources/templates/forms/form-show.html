@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -56,7 +56,7 @@
 	    let formResult = {}
 	    let formChanged = false;
 	    let schema = {}
-		let ff = {}
+		window.ff = {}
 		window.useCache = false;
 		//use redirectBy on vue apps for router
 		//window.redirectBy = 'events'
@@ -70,7 +70,8 @@
 		if(!window.authorization ) {	
 		  window.authorization={access_token: document.getElementById("oauthtoken").value} ;
 		}
-		  window.formId=formId;					
+		  window.formId=formId;
+		  window.oid=oid;							
     </script>
     
  
@@ -103,17 +104,17 @@
 						}
 				        Formio.createForm(document.getElementById('builder'), response.data.schema,JSON.parse(response.data.i18nJson))
 				        .then(function(instance){
-				        	ff = instance;
-				        	ff.submission = {
+				        	window.ff = instance;
+				        	window.ff.submission = {
 				                data: response.data.data[0],
 				            };				            
 				            window.setLanguage = function(lang) {
-							   ff.language = lang;
+							   window.ff.language = lang;
 							};	
-							ff.on('redirect', function(message) {
+							window.ff.on('redirect', function(message) {
 								console.log(message);
 							})		
-				        	ff.on('submit', function(submission) {
+				        	window.ff.on('submit', function(submission) {
 				        		submission.metadata.formId = formId
 				        		submission.metadata.dataId = oid
 				        	    let apiUrl = '/submit/update';				        		
@@ -132,11 +133,12 @@
 											window.resultId = resp.ids[0];
 										}
 									}											
-								  ff.emit("submitDone", submission);
+								  window.ff.emit("submitDone", submission);
 								}else{
-								  ff.emit("submitError", request.responseText);
+								  window.ff.emit("submitError", request.responseText);
 								}
 				        	});
+				        	window.setLanguage(document.documentElement.lang.toUpperCase());
 				        })			        
 	
 		            }).catch(function (error) {
@@ -160,14 +162,14 @@
 						}						
 				        Formio.createForm(document.getElementById('builder'), JSON.parse(response.data.jsonSchema),JSON.parse(response.data.i18nJson))
 				        .then(function(instance){
-				        	ff = instance;
+				        	window.ff = instance;
 				        	window.setLanguage = function(lang) {
-							   ff.language = lang;
+							   window.ff.language = lang;
 							};
-							ff.on('redirect', function(message) {
+							window.ff.on('redirect', function(message) {
 								console.log(message);
 							})				        	
-				        	ff.on('submit', function(submission) {
+				        	window.ff.on('submit', function(submission) {
 				        		submission.metadata.formId = formId				        		 
 				        		//cleanFormForSubmit(ff, submission.data)
 				        	    console.log('Submission was made!', submission);
@@ -181,17 +183,19 @@
 											window.resultId = resp.ids[0];
 										}
 									}									 
-								  ff.emit("submitDone", submission);
+								  window.ff.emit("submitDone", submission);
 								}else{
-								  ff.emit("submitError", request.responseText);
+								  window.ff.emit("submitError", request.responseText);
 								}
 				        	});
+				        	window.setLanguage(document.documentElement.lang.toUpperCase());
 				        })			        
 	
 		            }).catch(function (error) {
 		            })
 				}
             }
+         
 	    };
 	    
 	    var setSchema = (s) =>{

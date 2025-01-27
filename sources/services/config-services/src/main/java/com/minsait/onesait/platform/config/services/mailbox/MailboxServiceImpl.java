@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -55,12 +55,12 @@ public class MailboxServiceImpl implements MailboxService {
 		int offset = page != 0 ? (page / limit) : page;
 
 		if (user.isAdmin()) {
-			return mailboxRepoPageable.findMailboxesByIdentificationLikeAndDescriptionLikePageable(identification,
-					description, filter,
+			return mailboxRepoPageable.findMailboxesByIdentificationLikeAndDescriptionLikePageable(identification.toLowerCase(),
+					description.toLowerCase(), filter.toLowerCase(),
 					PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
 		} else {
 			return mailboxRepoPageable.findMailboxesByUserAndIdentificationLikeAndDescriptionLikePageable(user,
-					identification, description, filter,
+					identification.toLowerCase(), description.toLowerCase(), filter.toLowerCase(),
 					PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
 		}
 

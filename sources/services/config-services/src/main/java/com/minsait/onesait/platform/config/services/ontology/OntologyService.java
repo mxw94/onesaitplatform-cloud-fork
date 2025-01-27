@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -259,5 +259,17 @@ public interface OntologyService {
 
 	List<ClientPlatformOntology> findByOntologyIdNoCache(Ontology ontology);
 
+
 	void updateOntologyDigitalTwinTemplate(Ontology ontology, String sessionUserId, OntologyConfiguration config);
+
+	List<DataModel> getAllDataModelsByType(String type, String userId);
+
+	Map<String, OntologyFieldDTO> getOntologyFieldsAndDescFormsFromSchema(String schema, String sessionUserId)
+			throws IOException;
+
+	List<DataModel> getAllDataModelsOtherThanAssettype(String userId);
+
+	List<DataModel> findAllDataModelsVersion();
+
+
 }

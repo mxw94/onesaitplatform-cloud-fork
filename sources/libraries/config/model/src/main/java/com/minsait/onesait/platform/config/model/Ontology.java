@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -286,6 +286,27 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 	@Getter
 	@Setter
 	private boolean enableDataClass;
+
+	@Column(name = "SHOW_FORM", nullable = true)
+	@Lob
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
+	@Getter
+	@Setter
+	private String showForm;
+
+	@Column(name = "EDIT_FORM", nullable = true)
+	@Lob
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
+	@Getter
+	@Setter
+	private String editForm;
+
+	@Column(name = "LIST_FORM", nullable = true)
+	@Lob
+//	@JdbcTypeCode(SqlTypes.LONGVARCHAR)
+	@Getter
+	@Setter
+	private String listForm;
 
 	public void addOntologyUserAccess(OntologyUserAccess ontologyUserAccess) {
 		ontologyUserAccess.setOntology(this);
