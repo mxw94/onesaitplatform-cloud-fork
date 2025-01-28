@@ -1,73 +1,75 @@
-var urlChanged=false;
+var urlChanged = false;
 var bearer = null;
-if (window.location.href.split("?").length>1){
-    if(window.location.href.split("?")[1].split("=").length>1){
-        bearer = decodeURI(window.location.href.split("?")[1].split("=")[1])
-    }
+var notebookId = null;
+
+if (window.location.href.split("?").length > 1) {
+	if (window.location.href.split("?")[1].split("=").length > 1) {
+		bearer = decodeURI(window.location.href.split("?")[1].split("=")[1])
+	}
 }
-if(bearer!=null){
-    const date = new Date()
-    date.setMinutes(date.getMinutes() + 1);
-    document.cookie = "platformbearer=" + bearer + '; expires=' + date.toUTCString();
+
+if (bearer != null) {
+	const date = new Date()
+	date.setMinutes(date.getMinutes() + 1);
+	document.cookie = "platformbearer=" + bearer + '; expires=' + date.toUTCString();
 }
 
 function validateNotebookAccess(notebookId) {
-    var headers = {};
-    if (bearer) {
-        headers = { 'Authorization': 'Bearer ' + bearer };
-    }
-    return $.ajax({
-        url: '/controlpanel/notebooks/app/notebook/' + notebookId + '/validate',
-        method: 'GET',
-        dataType: 'json',
-        headers: headers
-    });
+	var headers = {};
+	if (bearer) {
+		headers = { 'Authorization': 'Bearer ' + bearer };
+	}
+	return $.ajax({
+		url: '/controlpanel/notebooks/app/notebook/' + notebookId + '/validate',
+		method: 'GET',
+		dataType: 'json',
+		headers: headers
+	});
 }
 
-$(document).ready(function () {
-	if (location.hash.indexOf("#/notebook/") != -1){
-		var notebookId = location.hash.substring(location.hash.indexOf("#/notebook/") + 11).split(/[\s,?]+/)[0];
-    	if (notebookId) {
-        	validateNotebookAccess(notebookId).done(function (response) {
-            	proceedWithNotebook(notebookId);
-        	}).fail(function (jqXHR, textStatus, errorThrown) {
-            	if (jqXHR.status === 403) {
-                	window.location.href = '/controlpanel/403';
-            	} else if (jqXHR.status === 404) {
-                	window.location.href = '/controlpanel/404';
-            	} else {
-                	window.location.href = '/controlpanel/500';
-            	}
-        	});
-    	} 
-    }
-    proceedWithNotebook();
+$(document).ready(function() {
+	if (location.hash.indexOf("#/notebook/") != -1) {
+		notebookId = location.hash.substring(location.hash.indexOf("#/notebook/") + 11).split(/[\s,?]+/)[0];
+		if (notebookId) {
+			validateNotebookAccess(notebookId).done(function(response) {
+				proceedWithNotebook(notebookId);
+			}).fail(function(jqXHR, textStatus, errorThrown) {
+				if (jqXHR.status === 403) {
+					window.location.href = '/controlpanel/403';
+				} else if (jqXHR.status === 404) {
+					window.location.href = '/controlpanel/404';
+				} else {
+					window.location.href = '/controlpanel/500';
+				}
+			});
+		}
+	}
 });
 
 function proceedWithNotebook(notebookId) {
-    $.get("/controlpanel/static/notebooks/startapp.html").done(function (data) {
-        var readyhash = '/controlpanel/notebooks/app/' + location.hash;
-        history.pushState(null, null, readyhash);
-        var contentAndHook = data.replace("html ", "div ");
-        $("#angularAPP").html(contentAndHook);
-        $(".navbar-inverse").parent().remove();
-        jQuery.fn.size = function() {//compatibility with controlpanel jquery version and menu
-            return this.length;
-        };
-        var observer = new MutationObserver(fnHandler),
-            elTarget = document.querySelector("#angularAPP"),
-            objConfig = {
-                childList: true,
-                subtree: true,
-                attributes: false,
-                characterData: false
-            };
+	$.get("/controlpanel/static/notebooks/startapp.html").done(function(data) {
+		var readyhash = '/controlpanel/notebooks/app/' + location.hash;
+		history.pushState(null, null, readyhash);
+		var contentAndHook = data.replace("html ", "div ");
+		$("#angularAPP").html(contentAndHook);
+		$(".navbar-inverse").parent().remove();
+		jQuery.fn.size = function() {//compatibility with controlpanel jquery version and menu
+			return this.length;
+		};
+		var observer = new MutationObserver(fnHandler),
+			elTarget = document.querySelector("#angularAPP"),
+			objConfig = {
+				childList: true,
+				subtree: true,
+				attributes: false,
+				characterData: false
+			};
 
-        //then actually do some observing
-        observer.observe(elTarget, objConfig);
+		//then actually do some observing
+		observer.observe(elTarget, objConfig);
 
-        var loadname = true;
-        var loadnameresponse;
+		var loadname = true;
+		var loadnameresponse;
 
         //tooltip avoid error
         $('body > div > div.page-sidebar-wrapper > div > ul > li > a').tooltip();
@@ -111,7 +113,7 @@ function proceedWithNotebook(notebookId) {
 
                     //get the injector.
                     var injector = elem.injector();
-
+					if (injector) {
                     //get the service.
                     var urlService = injector.get('baseUrlSrv');
 
@@ -123,6 +125,7 @@ function proceedWithNotebook(notebookId) {
                     elem.scope().$apply();
                     urlChanged=true;
                 }
+            }
             }
 
             if($( ".labelBtn button .icon-trash" ).length==1){
