@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -149,7 +149,7 @@
 									<a href="" class="fullscreen" data-original-title="" title=""> </a>
 								</div>
 								<div class="pull-right btn-group btn-title-group" id="divcreate" >
-									<button type="button" class="btn btn-primary button-plus-create" onclick="$('#newFile').modal('show')" ><a><i class="icon-new" style="color:white;"></i></a></button>		
+									<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_USER'" type="button" class="btn btn-primary button-plus-create" onclick="$('#newFile').modal('show')" ><a><i class="icon-new" style="color:white;"></i></a></button>		
 								</div>								
 								<!--<div class="actions margin-right-20">
 									<button type="button" class="btn btn-outline btn-circle blue" onclick="$('#newFile').modal('show')" ><span th:text="#{gen.create}">New </span></button>									
@@ -646,7 +646,7 @@
 								
 								//<!-- UPDATE -->
 
-									if(row.user == userlogin.userId ||  accessMap[row.id] === 'WRITE' || userlogin.role.id == "ROLE_ADMINISTRATOR" ){
+									if (userlogin.role.id != "ROLE_USER" && (row.user == userlogin.userId ||  accessMap[row.id] === 'WRITE' || userlogin.role.id == "ROLE_ADMINISTRATOR" )){
 									gridfsTable = gridfsTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+update+'" onclick="BinaryFilesController.updateModal(\'' + row.id+ '\');" ><i class="icon-edit"></i></a> ';					
 									}								
 								

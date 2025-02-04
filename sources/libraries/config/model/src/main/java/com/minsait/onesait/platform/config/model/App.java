@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,6 +26,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -42,7 +43,6 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -60,11 +60,11 @@ public class App extends AppParent implements Versionable<App> {
 	 */
 	private static final long serialVersionUID = 2199595602818161052L;
 
-	@OneToOne
-	@JoinColumn(name = "PROJECT_ID")
+	@OneToMany(mappedBy = "app", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
 	@Getter
 	@Setter
-	private Project project;
+	@JsonIgnore
+	private Set<Project> projects = new HashSet<>();
 
 	@ManyToOne
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID", nullable = false)
@@ -146,21 +146,6 @@ public class App extends AppParent implements Versionable<App> {
 		return user == null ? null : user.getUserId();
 	}
 
-	@JsonSetter("project")
-	public void setProjectJson(String projectId) {
-		// if (StringUtils.hasText(projectId)) {
-		// final Project p = new Project();
-		// p.setId(projectId);
-		// p.setApp(this);
-		// project = p;
-		// }
-	}
-
-	@JsonGetter("project")
-	public String getProjectJson() {
-		return project == null ? null : project.getId();
-	}
-
 	@JsonSetter("appRoles")
 	public void setAppRolesJson(Set<AppRole> appRoles) {
 		appRoles.forEach(ar -> {
@@ -198,12 +183,12 @@ public class App extends AppParent implements Versionable<App> {
 	public Versionable<App> runExclusions(Map<String, Set<String>> excludedIds, Set<String> excludedUsers) {
 		Versionable<App> app = Versionable.super.runExclusions(excludedIds, excludedUsers);
 		if (app != null) {
-			if (project != null && !CollectionUtils.isEmpty(excludedIds)
-					&& !CollectionUtils.isEmpty(excludedIds.get(Project.class.getSimpleName()))
-					&& excludedIds.get(Project.class.getSimpleName()).contains(project.getId())) {
-				setProject(null);
+			if (projects != null && !projects.isEmpty() && !CollectionUtils.isEmpty(excludedIds)
+					&& !CollectionUtils.isEmpty(excludedIds.get(Project.class.getSimpleName()))) {
+				projects.removeIf(proj -> excludedIds.get(Project.class.getSimpleName()).contains(proj.getId()));
 				app = this;
 			}
+
 			if (!appRoles.isEmpty() && !CollectionUtils.isEmpty(excludedUsers)) {
 				appRoles.forEach(ar -> {
 					ar.getAppUsers().removeIf(au -> excludedUsers.contains(au.getUser().getUserId()));
@@ -214,6 +199,7 @@ public class App extends AppParent implements Versionable<App> {
 
 				app = this;
 			}
+
 			if (!childApps.isEmpty() && !CollectionUtils.isEmpty(excludedIds)
 					&& !CollectionUtils.isEmpty(excludedIds.get(App.class.getSimpleName()))) {
 				childApps.removeIf(a -> excludedIds.get(App.class.getSimpleName()).contains(a.getId()));

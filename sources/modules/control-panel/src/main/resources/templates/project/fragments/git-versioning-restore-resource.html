@@ -1,0 +1,115 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2024 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+
+<div class="row main" style="background-color: #F0F1F2; margin-left: -30px; margin-right: -30; padding-top: 8px; padding-bottom: 8px; padding-right: 10px;" >
+	<div class="col-md-12 col-xs-12">
+		<div class="pull-right">
+			<!-- RE-INIT GIT -->
+                              <button id="btn-save-local" th:attr="onclick='saveModifiedLocalFile();'"  type="button" class="btn btn-circle btn-outline blue" name="save-local" value="save-local" disabled><span  th:text="#{versioning.savelocal.btn}"> Guardar cambios </span></button>
+                              <span class="sep no-border"></span>
+                              <!-- RESTORE -->
+			<button type="button" id="btn-restore-existing" th:text="#{versioning.restore}" th:value="#{versioning.restore}" class="btn btn-primary btn-primary-save" disabled> Restore </button>
+		</div>
+	</div>
+			</div>
+<div class="row main">
+	<div class="col-md-4 col-sm-4 col-xs-4" id="classes-div">
+		<div class="form-group" id="classes">
+                              <label class="control-label" th:text="#{versioning.entity.type}">Entity type</label>
+                              <select id="classes-select" class="selectpicker form-control" data-live-search="true" data-width="100%">
+				<option value="">Select type...</option>
+				<option th:each="clazz: ${classes}" th:value="${clazz.key}" th:text="${clazz.value}"></option>
+			</select>
+                          </div>
+	</div>
+	<div class="col-md-4 col-sm-4 col-xs-4" id="versionables-div">
+		<div class="form-group" id="versionables">
+                              <label class="control-label" th:text="#{versioning.entity}">Versionable Entity</label>
+                              <select id="versionables-select" class="selectpicker form-control" data-live-search="true" data-width="100%" disabled>
+				<option value="">Select entity...</option>
+				<option th:each="versionable : ${versionables}" th:value="${versionable.id}" th:text="${versionable.fileName()}"></option>
+			</select>
+                          </div>
+	</div>
+</div>
+<div class="row main">
+	<div class="col-md-9 col-sm-9 col-xs-9" id="commits-div">
+		<div class="form-group" id="commits">
+                              <label class="control-label" th:text="#{versioning.commit.message}">ID COMMIT</label>
+                              <select id="commits-select" class="selectpicker form-control" data-live-search="true" data-width="100%" disabled>
+				<option value="">Select commit...</option>
+				<option th:each="commit : ${commits}" th:value="${commit.commitId}" th:text="${commit.commit.message}"></option>
+			</select>
+                          </div>
+	</div>
+	<div class="col-md-3 col-sm-3 col-xs-3" id="commits-div">
+		<div class="form-group">
+			<label class="control-label" th:text="#{versioning.commit.id}">Commit message</label>
+			<input id="commit-message" th:required="true" maxlength="50" class="form-control" readonly/>
+		</div>
+	</div>
+</div>
+<div class="row main">
+</div>
+<div class="row main hide" id="diff-file-wrapper">
+	<div class="col-md-6 col-sm-6 col-xs-6" >
+		<label class="control-label" th:text="#{versioning.file.committed}">Content of file in commit</label>
+	</div>
+	<div class="col-md-6 col-sm-6 col-xs-6" >
+		<label class="control-label" th:text="#{versioning.file.current}">Current file content (Editable)</label>
+	</div>
+	<div class="col-md-12 col-sm-12 col-xs-12" >
+		<div style="height:600px" id="diff-file" ></div>
+	</div>
+</div>
+
+<script type="text/javascript">
+var diffEditor;
+var diffFileMonaco_isfullscreen=false;
+var diffFile = document.getElementById('diff-file');
+var initializeMonacoDiffMode = (local, commit) => {
+	if(typeof diffEditor !== 'undefined'){
+		diffEditor.dispose();
+	}
+	diffEditor = monaco.editor.createDiffEditor(diffFile,{
+		readOnly: false,
+		scrollBeyondLastLine: false,
+        theme: "vs-dark",
+        automaticLayout: true
+        //originalEditable: true
+	});
+	var originalModel = monaco.editor.createModel(commit,'yaml');
+	var modifiedModel = monaco.editor.createModel(local,'yaml');
+	diffEditor.setModel({
+		original: originalModel,
+		modified: modifiedModel
+	});
+	diffEditor.addCommand(monaco.KeyCode.Escape, function() {
+	    if(!diffFileMonaco_isfullscreen){
+	        document.getElementById("diff-file").classList.add("fullscreen");
+	        diffFileMonaco_isfullscreen=true;
+	    }
+	    else{
+	        document.getElementById("diff-file").classList.remove("fullscreen");
+	        diffFileMonaco_isfullscreen=false;
+	    }
+	});
+	diffEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KEY_S, function() {
+		saveModifiedLocalFile()
+	});
+}
+</script>

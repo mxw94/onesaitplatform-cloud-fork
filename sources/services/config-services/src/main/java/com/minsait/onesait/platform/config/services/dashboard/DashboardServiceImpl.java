@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -347,7 +347,7 @@ public class DashboardServiceImpl implements DashboardService {
 			String user, int page, int limit) {
 		List<DashboardForList> dashboardsForList = new ArrayList<>();
 
-		DashboardType typeDashboard = Dashboard.DashboardType.DASHBOARD;
+		final DashboardType typeDashboard = Dashboard.DashboardType.DASHBOARD;
 		int offset = page;
 		if (page != 0) {
 			offset = (page / limit);
@@ -398,7 +398,7 @@ public class DashboardServiceImpl implements DashboardService {
 			String user, int page, int limit) {
 		List<DashboardForList> synopticsForList = new ArrayList<>();
 
-		DashboardType typeDashboard = Dashboard.DashboardType.SYNOPTIC;
+		final DashboardType typeDashboard = Dashboard.DashboardType.SYNOPTIC;
 		int offset = page;
 		if (page != 0) {
 			offset = (page / limit);
@@ -444,10 +444,11 @@ public class DashboardServiceImpl implements DashboardService {
 
 	}
 
+	@Override
 	public Integer countDashboardIdentification(String identification, String user) {
 		Integer numDashboards = 0;
 
-		DashboardType typeDashboard = Dashboard.DashboardType.DASHBOARD;
+		final DashboardType typeDashboard = Dashboard.DashboardType.DASHBOARD;
 		if (identification == null) {
 			identification = "";
 		}
@@ -469,10 +470,11 @@ public class DashboardServiceImpl implements DashboardService {
 
 	}
 
+	@Override
 	public Integer countSynopticIdentification(String identification, String user) {
 		Integer numSynoptics = 0;
 
-		DashboardType typeSynoptics = Dashboard.DashboardType.SYNOPTIC;
+		final DashboardType typeSynoptics = Dashboard.DashboardType.SYNOPTIC;
 		if (identification == null) {
 			identification = "";
 		}
@@ -625,7 +627,7 @@ public class DashboardServiceImpl implements DashboardService {
 			final ArrayList<DashboardForList> ldfl = new ArrayList<>();
 			ldfl.add(dfl);
 			securityService.setSecurityToInputList(ldfl, user, "Dashboard");
-			Boolean accessByDashboard = ldfl.get(0).getAccessType() == null ? false
+			final Boolean accessByDashboard = ldfl.get(0).getAccessType() == null ? false
 					: ldfl.get(0).getAccessType().equals("EDIT");
 			return (accessByDashboard || resourceService.hasAccess(userId, id, ResourceAccessType.MANAGE));
 		}
@@ -793,7 +795,7 @@ public class DashboardServiceImpl implements DashboardService {
 		}
 
 		try {
-			User user = userRepository.findByUserId(userId);
+			final User user = userRepository.findByUserId(userId);
 			cloneDashboard.setIdentification(identification);
 			cloneDashboard.setUser(user);
 			cloneDashboard.setCustomcss(originalDashboard.getCustomcss());
@@ -1535,7 +1537,7 @@ public class DashboardServiceImpl implements DashboardService {
 		includeGadgets(dashboardimportDTO, userId);
 
 		// include GADGET_DATASOURCES
-		List<HashMap<String, String>> ontologiesError = includeGadgetDatasoures(dashboardimportDTO, userId);
+		final List<HashMap<String, String>> ontologiesError = includeGadgetDatasoures(dashboardimportDTO, userId);
 
 		// include GADGET_MEASURES
 		includeGadgetMeasures(dashboardimportDTO);
@@ -1607,7 +1609,7 @@ public class DashboardServiceImpl implements DashboardService {
 	}
 
 	private List<HashMap<String, String>> includeGadgetDatasoures(DashboardExportDTO dashboard, String userId) {
-		List<HashMap<String, String>> errorDatasources = new ArrayList<>();
+		final List<HashMap<String, String>> errorDatasources = new ArrayList<>();
 		for (final GadgetDatasourceDTO gadgetDSDTO : dashboard.getGadgetDatasources()) {
 			final GadgetDatasource gadgetDS = new GadgetDatasource();
 			if (!gadgetDatasourceRepository.findById(gadgetDSDTO.getId()).isPresent()) {
@@ -1628,7 +1630,7 @@ public class DashboardServiceImpl implements DashboardService {
 					gadgetDatasourceRepository.save(gadgetDS);
 				} else {
 					gadgetDS.setOntology(null);
-					HashMap<String, String> errorDatasource = new HashMap<>();
+					final HashMap<String, String> errorDatasource = new HashMap<>();
 					errorDatasource.put(gadgetDS.getIdentification(), oDTO.getIdentification());
 					errorDatasources.add(errorDatasource);
 				}
@@ -1768,6 +1770,20 @@ public class DashboardServiceImpl implements DashboardService {
 
 	@SuppressWarnings("unchecked")
 	private void processGridboardForElements(Map<String, Object> gadget, JSONArray elements, List<String> added) {
+
+		if (gadget.containsKey("template")
+				&& org.springframework.util.StringUtils.hasText((String) gadget.get("template"))) {
+			final String template = (String) gadget.get("template");
+			final GadgetTemplate tp = gadgetTemplateRepository.findByIdentification(template);
+			if (tp != null) {
+				added.add(tp.getId());
+				final JSONObject e = new JSONObject();
+				e.put(ID, tp.getId());
+				e.put(IDENTIFICATION, tp.getIdentification());
+				e.put("type", tp.getClass().getSimpleName());
+				elements.put(e);
+			}
+		}
 
 		if (gadget.containsKey(DATASOURCE) && !org.springframework.util.StringUtils.isEmpty(gadget.get(DATASOURCE))) {
 			final Map<String, Object> datasource = (Map<String, Object>) gadget.get(DATASOURCE);
@@ -2003,10 +2019,12 @@ public class DashboardServiceImpl implements DashboardService {
 			final Category category = categoryService.getCategoryById(categoryRelationship.getCategory());
 			final Subcategory subcategory = subcategoryService
 					.getSubcategoryById(categoryRelationship.getSubcategory());
-			if (category != null)
+			if (category != null) {
 				categoryIdentification = category.getIdentification();
-			if (subcategory != null)
+			}
+			if (subcategory != null) {
 				subCategoryIdentification = subcategory.getIdentification();
+			}
 		}
 
 		final List<String> i18n = new ArrayList<String>();
@@ -2078,24 +2096,22 @@ public class DashboardServiceImpl implements DashboardService {
 				langs2 = json2.getJSONObject("languages").keys();
 
 				final ArrayList<String> sameKeys = getSameKeys(langs, langs2);
-				for (int k = 0; k < sameKeys.size(); k++) {
-					final Iterator<?> langjson = ((JSONObject) json1.getJSONObject("languages").get(sameKeys.get(k)))
-							.keys();
-					final Iterator<?> langjson2 = ((JSONObject) json2.getJSONObject("languages").get(sameKeys.get(k)))
-							.keys();
+				for (final String sameKey : sameKeys) {
+					final Iterator<?> langjson = ((JSONObject) json1.getJSONObject("languages").get(sameKey)).keys();
+					final Iterator<?> langjson2 = ((JSONObject) json2.getJSONObject("languages").get(sameKey)).keys();
 					final ArrayList<String> diffKeys = getDifferentKeys(langjson, langjson2);
-					for (int j = 0; j < diffKeys.size(); j++) {
-						json1.getJSONObject("languages").getJSONObject(sameKeys.get(k)).put(diffKeys.get(j), json2
-								.getJSONObject("languages").getJSONObject(sameKeys.get(k)).getString(diffKeys.get(j)));
+					for (final String diffKey : diffKeys) {
+						json1.getJSONObject("languages").getJSONObject(sameKey).put(diffKey,
+								json2.getJSONObject("languages").getJSONObject(sameKey).getString(diffKey));
 					}
 				}
 
 				langs = json1.getJSONObject("languages").keys();
 				langs2 = json2.getJSONObject("languages").keys();
 				final ArrayList<String> diffKeys = getDifferentKeys(langs, langs2);
-				for (int j = 0; j < diffKeys.size(); j++) {
-					json1.getJSONObject("languages").put(diffKeys.get(j),
-							json2.getJSONObject("languages").getJSONObject(diffKeys.get(j)));
+				for (final String diffKey : diffKeys) {
+					json1.getJSONObject("languages").put(diffKey,
+							json2.getJSONObject("languages").getJSONObject(diffKey));
 				}
 			}
 			return json1;
@@ -2218,9 +2234,9 @@ public class DashboardServiceImpl implements DashboardService {
 	public void deleteDashboardUserAccessForAUser(String userAccessId) {
 
 		final User userAccess = userService.getUser(userAccessId);
-		List<DashboardUserAccess> opt = dashboardUserAccessRepository.findByUser(userAccess);
-		for (Iterator iterator = opt.iterator(); iterator.hasNext();) {
-			DashboardUserAccess dashboardUserAccess = (DashboardUserAccess) iterator.next();
+		final List<DashboardUserAccess> opt = dashboardUserAccessRepository.findByUser(userAccess);
+		for (final Object element : opt) {
+			final DashboardUserAccess dashboardUserAccess = (DashboardUserAccess) element;
 
 			final Set<DashboardUserAccess> accesses = dashboardUserAccess.getDashboard().getAccesses().stream()
 					.filter(a -> !a.getId().equals(dashboardUserAccess.getId())).collect(Collectors.toSet());

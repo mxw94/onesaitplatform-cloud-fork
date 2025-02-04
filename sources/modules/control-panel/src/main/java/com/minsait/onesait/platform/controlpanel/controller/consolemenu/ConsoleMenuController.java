@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -64,6 +64,7 @@ public class ConsoleMenuController {
 	private final static String CHILDREN = "children";
 	private final static String STATE = "state";
 	private final static String CHECKED = "checked";
+	private final static String SELECTED = "selected";
 	private final static String ID = "id";
 	private final static String APPLICATIONS = "applications";
 	private final static String NAVIGATION = "navigation";
@@ -178,24 +179,29 @@ public class ConsoleMenuController {
 		jsonArray.iterator().forEachRemaining(parent -> {
 			menuOptsDB.iterator().forEachRemaining(parentDB -> {
 				if (parentDB.get(TITLE).get(EN).asText().equals(parent.get(TEXT).asText())) {
+					ObjectNode p = (ObjectNode) parentDB;
+					p.put(ACTIVE, parent.get(STATE).get(SELECTED).asBoolean());
 					if (parent.has(CHILDREN) && !parent.get(CHILDREN).isEmpty()) {
+						p.put(ACTIVE, parent.get(STATE).get(SELECTED).asBoolean());
 						JsonNode submenus = parentDB.get(SUBMENU);
 						parent.get(CHILDREN).iterator().forEachRemaining(child -> {
 							submenus.iterator().forEachRemaining(subMenuDB -> {
 								if (subMenuDB.get(TITLE).get(EN).asText().equals(child.get(TEXT).asText())) {
 									ObjectNode sub = (ObjectNode) subMenuDB;
-									sub.put(ACTIVE, child.get(STATE).get(CHECKED).asBoolean());
+									sub.put(ACTIVE, child.get(STATE).get(SELECTED).asBoolean());
 								}
 							});
 						});
 						if (!areAnyChildrenActive(submenus)) {
-							ObjectNode p = (ObjectNode) parentDB;
+							p = (ObjectNode) parentDB;
 							p.put(ACTIVE, false);
 						}
-					} else {
-						ObjectNode p = (ObjectNode) parentDB;
-						p.put(ACTIVE, parent.get(STATE).get(CHECKED).asBoolean());
+						else {
+							p = (ObjectNode) parentDB;
+							p.put(ACTIVE, true);
+						}
 					}
+					 
 				}
 			});
 		});

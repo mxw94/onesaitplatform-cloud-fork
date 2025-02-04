@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -56,6 +56,13 @@ public class User extends UserParent implements Versionable<User> {
 	@Setter
 	@JsonIgnore
 	private Set<Project> projects = new HashSet<>();
+	
+	@ManyToMany(cascade = { CascadeType.ALL }, fetch = FetchType.LAZY)
+	@JoinTable(name = "USER_APP_DEVELOPER_PROJECT", joinColumns = @JoinColumn(name = "USER_ID"), inverseJoinColumns = @JoinColumn(name = "PROJECT_ID"))
+	@Getter
+	@Setter
+	@JsonIgnore
+	private Set<Project> projectsUserAppDeveloper = new HashSet<>();
 
 	@Override
 	public String fileName() {

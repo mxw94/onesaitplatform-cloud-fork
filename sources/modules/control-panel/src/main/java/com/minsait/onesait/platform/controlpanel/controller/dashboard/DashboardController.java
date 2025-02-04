@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -58,6 +58,7 @@ import com.minsait.onesait.platform.config.model.DashboardUserAccess;
 import com.minsait.onesait.platform.config.model.I18nResources;
 import com.minsait.onesait.platform.config.model.Internationalization;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
+import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.Subcategory;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.CategoryRelationRepository;
@@ -166,6 +167,7 @@ public class DashboardController {
 	private static final String APP_ID = "appId";
 	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String APP_USER_ACCESS = "app_user_access";
+	private static final String USER_APP_DEVELOPER = "user_app_developer";
 	private static final String OWNER_USER = "owner";
 
 	@Value("${onesaitplatform.urls.iotbroker}")
@@ -556,6 +558,7 @@ public class DashboardController {
 			model.addAttribute(DASHBOARD_STR, dashBDTO);
 			model.addAttribute(OWNER_USER, dashboard.getUser().getUserId());
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
+			model.addAttribute(USER_APP_DEVELOPER, resourceService.hasAccess(utils.getUserId(), id, ResourceAccessType.VIEW));
 
 			final String currentUser = utils.getUserId();
 
@@ -723,11 +726,17 @@ public class DashboardController {
 						final HttpSession session = request.getSession();
 						final Object projectId = session.getAttribute(APP_ID);
 						if (projectId != null) {
+							httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.DASHBOARD.toString());
+							httpSession.setAttribute("resourceIdentificationAdded", dashboard.getIdentification());
 							model.addAttribute(APP_ID, projectId.toString());
 						}
 						final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
 						if (projectWizardId != null) {
+							httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.DASHBOARD.toString());
+							httpSession.setAttribute("resourceIdentificationAdded", dashboard.getIdentification());
+							httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
 							model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+							
 						}
 					}
 					if (from.equals(EDITFULL)) {

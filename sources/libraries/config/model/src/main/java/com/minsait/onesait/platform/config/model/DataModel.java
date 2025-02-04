@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,6 +30,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Lob;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -44,8 +45,7 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 	private static final long serialVersionUID = 1L;
 
 	public enum MainType {
-		IOT, SMART_CITIES, GENERAL, SOCIAL_MEDIA, SMART_HOME, SMART_ENERGY, SMART_RETAIL, SMART_INDUSTRY, GSMA,
-		FIWARE_DATA_MODEL, SYSTEM_ONTOLOGY, JSON_LD, SMART_DATA_MODELS
+		GENERAL, SMART_DATA_MODEL, ASSET_TYPE, GSMA
 	}
 
 	@Column(name = "JSON_SCHEMA", nullable = false)
@@ -75,6 +75,24 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 	@Setter
 	@Getter
 	private String labels;
+	
+	@Column(name = "VERSION", nullable = false, columnDefinition = "integer default 1")
+	@Setter
+	@Getter
+	private Integer version;
+	
+	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null default false")
+	@Setter
+	@Getter
+	private boolean isPublic;
+	
+	@PrePersist
+    public void prePersist() {
+        if (version == null) {
+        	version = 1;
+        }
+	}
+	
 
 	@JsonGetter("jsonSchema")
 	public Object getjsonSchemaJson() {
@@ -84,6 +102,7 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 			return jsonSchema;
 		}
 	}
+	
 
 	@JsonSetter("jsonSchema")
 	public void setjsonSchemaJson(Object node) {
@@ -107,3 +126,4 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 	}
 
 }
+

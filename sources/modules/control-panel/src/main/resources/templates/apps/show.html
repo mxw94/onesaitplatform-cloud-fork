@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -80,7 +80,10 @@
 				<!-- BEGIN PAGE BAR AND BREADCRUM-->
 				<div class="page-bar margin-bottom-20">
 					<ul class="page-breadcrumb">
-						<li><a th:href="@{/apps/list}"> <span th:text="#{app.breadcrumb.prev}">apps</span></a><i class="fa fa-angle-right"></i></li>
+						<li><a th:href="@{/apps/list}"> 
+						<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:text="#{app.breadcrumb.prev}">apps</span>
+						<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:text="#{app.breadcrumb.manage}">apps</span>
+						</a><i class="fa fa-angle-right"></i></li>
 						<li><span th:text="#{app.breadcrumb.show}">Show	App</span></li>
 					</ul>
 				</div>
@@ -102,9 +105,9 @@
 						<div class="col-md-6 col-sm-6 col-xs-12">
 							<div class="pull-right">
 								<!-- DELETE -->
-								<button id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" value="Remove" th:attr="onclick='deleteAppConfirmation();'"><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
+								<button th:if="${#authentication.name} == ${app.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" value="Remove" th:attr="onclick='deleteAppConfirmation();'"><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
 
-								<span class="sep" th:if="${app.id} != null"></span>
+								<span th:if="${app.id} != null AND ${#authentication.name} == ${app.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="sep"></span>
 									
 								<!-- CANCEL -->											
 								<button id="cancelBtn" type="button" class="btn btn-primary-cancel"	name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/apps/list} + '\');'"><span	th:text="#{gen.cancelBtn}"> Cancel </span></button>
@@ -112,7 +115,7 @@
 								<span class="sep" th:if="${app.id} != null"></span>
 
 								<!-- UPDATE -->								
-								<button id="editBtn" type="button" class="btn btn-circle btn-outline blue" name="edit" value="Edit"	th:attr="onclick='javascript:navigateUrl(\'' + @{|/apps/update/${app.id}/|} + '\');'"><span th:text="#{gen.editBtn}">	Edit </span></button>
+								<button id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit" value="Edit"	th:attr="onclick='javascript:navigateUrl(\'' + @{|/apps/update/${app.id}/|} + '\');'"><span th:text="#{gen.editBtn}">	Edit </span></button>
 							</div>
 						</div>
 					</div>
@@ -134,6 +137,11 @@
 						<div id="tab-asociaciones" class="option">
 							<a href="#tab_3" data-toggle="tab" aria-expanded="true">
 								<span class="" th:text="#{app.associations}" >ASOCIACIONES </span>
+							</a>
+						</div>
+						<div id="tab-projects" class="option">
+							<a href="#tab_4" data-toggle="tab" th:classappend="${app?.id} == null ? disabled : ''" aria-expanded="true">
+								<span class="caption-subject " th:text="#{app.projects}" >PROJECTS </span>
 							</a>
 						</div>
 					</div>
@@ -327,6 +335,40 @@
 								</div>
 							</div>
 						</div>
+							<div class="tab-pane fade in" id="tab_4">
+							<div th:if="${project != null}" class="row mt-5">
+								<div class="col-md-12 col-sm-12 col-xs-12">
+									<div class="alert alert-danger" th:text="#{app.projects.not.vinculated}"></div>
+								</div>
+							</div>
+							<form th:if="${!#lists.isEmpty(projects)}" role="form" id="project_create_form" method="post" class="form" th:action="@{/apps/project}">
+								<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+								<div class="row main">
+									<div class="col-md-8 col-sm-9 col-xs-9 panelHeader">
+										<span th:text="#{app.projects}">PROJECTS </span>
+									</div>
+								</div>
+								<div th:each="projectInApp : ${projects}">
+									<div id="project-form-data">
+										<div class="row main">
+											<div class="col-md-4 col-sm-6 col-xs-12">
+												<label class="control-label" th:text="#{project.name}">Name</label>
+												<span th:if="${projectInApp.id == null}" class="required">*</span> 
+													<input id="project-name" type="text" disabled th:value="${projectInApp.identification}" maxlength="50" th:readonly="${projectInApp.identification != null}" class="form-control" th:placeholder="#{project.name}" />
+											</div>
+											<div class="row main">
+											    <div class="col-md-4 col-sm-6 col-xs-12">
+											        <label class="control-label" th:text="#{project.description}">Description</label>
+											        <span th:if="${projectInApp.id == null}" class="required"> *</span>
+											        <input id="project-description" type="text" disabled th:readonly="${projectInApp.description != null}" maxlength="50" th:value="*{projectInApp.description}" class="form-control" th:placeholder="#{project.description}" />
+											    </div>
+											</div>
+											
+										</div>
+									</div>
+								</div>
+							</form>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -379,7 +421,8 @@
 	var oTable ;
 	// MAIN WHEN LOAD
 	$(window).on("load",function(){  
-		// init on load.		
+		// init on load.
+		updateRoles($("#parameter_roles").val());		
 		//DATATABLE 
 		oTable =  $('#authorizations').DataTable();
 		var oTable2 = $('#associations').DataTable();
@@ -514,7 +557,7 @@
 			},1500);
 		}
 		
-		updateRoles($("#parameter_roles").val());
+		
 		
 		//SHOW/HIDE DATATABLE COLUMNS HANDLER
 		$('label.toggle-vis-datamodel').on( 'click', function (e) {

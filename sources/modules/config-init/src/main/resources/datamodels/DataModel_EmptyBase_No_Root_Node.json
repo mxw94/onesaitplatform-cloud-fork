@@ -1,0 +1,9 @@
+
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "DataModel EmptyBase No Root Node Schema",
+    "type": "object",    
+    "description": "Properties for DataModel EmptyBase No Root Node ",
+    "required": [],
+    "properties": {}   
+}

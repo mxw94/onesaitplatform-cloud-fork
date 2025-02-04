@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -95,6 +95,8 @@ public class GadgetTemplateController {
 	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 	private static final String APP_USER_ACCESS = "app_user_access";
+	
+	private static final String USER_APP_DEVELOPER = "user_app_developer";
 
 	@RequestMapping(method = RequestMethod.POST, value = "getNamesForAutocomplete")
 	public @ResponseBody List<String> getNamesForAutocomplete() {
@@ -185,7 +187,7 @@ public class GadgetTemplateController {
 		
 		ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),gadgetTemplate.getId());
 		model.addAttribute(APP_USER_ACCESS, resourceAccess);
-		
+		model.addAttribute(USER_APP_DEVELOPER, resourceService.hasAccess(utils.getUserId(), gadgetTemplateId, ResourceAccessType.VIEW));
 		httpSession.setAttribute(GADGETTYPE, "gadgetTemplate");
 		model.addAttribute(GADGET_TEMPLATE, gadgetTemplate);
 		model.addAttribute(GADGET_TEMPLATE_TYPES, this.gadgetTemplateService.getTemplateTypes());
@@ -231,9 +233,13 @@ public class GadgetTemplateController {
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	@DeleteMapping("/{id}")
-	public String delete(Model model, @PathVariable("id") String id) {
+	public String delete(Model model, @PathVariable("id") String id,  RedirectAttributes redirect) {
 		httpSession.setAttribute(GADGETTYPE, "gadgetTemplate");
-		this.gadgetTemplateService.deleteGadgetTemplate(id, utils.getUserId());
+		try {
+			this.gadgetTemplateService.deleteGadgetTemplate(id, utils.getUserId());
+		}catch (final RuntimeException e) {
+			utils.addRedirectException(e, redirect);
+		}
 		return REDIRECT_GADGET_TEMP_LIST;
 	}
 

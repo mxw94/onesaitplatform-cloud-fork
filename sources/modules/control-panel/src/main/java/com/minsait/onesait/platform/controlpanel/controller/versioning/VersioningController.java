@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -48,12 +48,15 @@ import com.minsait.onesait.platform.business.services.versioning.VersioningBusin
 import com.minsait.onesait.platform.commons.git.CommitWrapper;
 import com.minsait.onesait.platform.commons.git.GitBranchesDTO;
 import com.minsait.onesait.platform.commons.git.GitConfigDTO;
+import com.minsait.onesait.platform.commons.git.GitDiffFile;
 import com.minsait.onesait.platform.commons.git.GitException;
 import com.minsait.onesait.platform.commons.git.GitlabConfiguration;
+import com.minsait.onesait.platform.commons.git.VersioningCommitContextHolder;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable.SpecialVersionable;
 import com.minsait.onesait.platform.config.versioning.RestorePlatformDTO;
+import com.minsait.onesait.platform.config.versioning.RestorePlatformDTO.Restore;
 import com.minsait.onesait.platform.config.versioning.RestoreReport;
 import com.minsait.onesait.platform.config.versioning.RestoreReport.OperationResult;
 import com.minsait.onesait.platform.config.versioning.VersioningException;
@@ -238,6 +241,38 @@ public class VersioningController {
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@GetMapping("restore/platform/incremental")
+	public String restorePlatformIncremental(Model model, RedirectAttributes ra) {
+		if (!versioningBusinessService.isActive()) {
+			ra.addFlashAttribute(NOT_ENABLED, RESOURCE_VERSIONING_IS_NOT_ENABLED);
+			return REDIRECT_VERSIONING_GIT_CONFIG;
+		}
+		if (model.asMap().get(EXECUTION_ID) != null) {
+			model.addAttribute(EXECUTION_ID, model.asMap().get(EXECUTION_ID));
+		}
+		if (model.asMap().get(RESTORE_RESULT) != null) {
+			model.addAttribute("info", model.asMap().get(RESTORE_RESULT));
+		} else if (model.asMap().get(RESTORE_RESULT_ERROR) != null) {
+			model.addAttribute(MESSAGE, model.asMap().get(RESTORE_RESULT_ERROR));
+		}
+		model.addAttribute("sourceConfig", new RestorePlatformDTO());
+		model.addAttribute("restoreTypes", RestorePlatformDTO.Restore.values());
+		return "versioning/restore-platform-incremental";
+	}
+
+	@GetMapping("branches/{destBranch}/diffs")
+	public String getDiffs(@PathVariable("destBranch") String destBranch, Model model) {
+		try {
+			final List<GitDiffFile> diffs = versioningBusinessService.getDiffInBranch(destBranch);
+			model.addAttribute("diffs", diffs);
+		} catch (final Exception e) {
+			model.addAttribute("errorInRequest", e.getMessage());
+		}
+		return "versioning/fragments/git-diffs";
+
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
 	@GetMapping("snapshot/platform")
 	public String snapshotPlatform(RedirectAttributes ra, Model model) {
 		if (!versioningBusinessService.isActive()) {
@@ -308,6 +343,25 @@ public class VersioningController {
 		return "redirect:/versioning/restore/platform";
 	}
 
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@PostMapping("restore/platform/incremental")
+	public String restorePlatformIncrementalPost(@ModelAttribute RestorePlatformDTO restoreDTO, RedirectAttributes ra) {
+		final GitlabConfiguration gitConfig = versioningBusinessService.getGitConfiguration();
+		restoreDTO.setIncremental(true);
+		restoreDTO.setRestoreType(Restore.TAG);
+		restoreDTO.setSourceProject(gitConfig.getProjectURL());
+		restoreDTO.setSourceToken(gitConfig.getPrivateToken());
+		restoreDTO.setSourceUser(gitConfig.getUser());
+		final RestoreReport report = new RestoreReport();
+		report.setExecutionId(UUID.randomUUID().toString());
+		// MULTITENANT SET
+		report.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
+		report.setTenantName(MultitenancyContextHolder.getTenantName());
+		versioningBusinessService.restorePlatform(restoreDTO, report);
+		ra.addFlashAttribute(EXECUTION_ID, report.getExecutionId());
+		return "redirect:/versioning/restore/platform/incremental";
+	}
+
 	@PostMapping("save/local-changes")
 	public ResponseEntity<RestoreReport> saveLocalChanges(@RequestBody SaveFileToEntityDTO saveFileToEntityDTO) {
 		saveFileToEntityDTO.setUserId(utils.getUserId());
@@ -347,11 +401,14 @@ public class VersioningController {
 	public ResponseEntity<String> commitChangesSpecial(@PathVariable("id") String id,
 			@PathVariable("versionable") SpecialVersionable versionable, @RequestBody String commitMessage) {
 		versioningBusinessService.commitSpecialVersionable(versionable, id, commitMessage);
+		if (VersioningCommitContextHolder.getErrorMessage() != null) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(VersioningCommitContextHolder.getErrorMessage());
+		}
 		return ResponseEntity.ok().build();
 	}
 
 	@PostMapping("restore/platform/branches")
-	public ResponseEntity<GitBranchesDTO> getBranchesAndTags(@RequestBody GitConfigDTO gitConfig) {
+	public ResponseEntity<GitBranchesDTO> getBranchesAndTags(@RequestBody(required = false) GitConfigDTO gitConfig) {
 		try {
 			final GitBranchesDTO dto = versioningBusinessService.getBranchesAndTags(gitConfig);
 			return ResponseEntity.ok(dto);

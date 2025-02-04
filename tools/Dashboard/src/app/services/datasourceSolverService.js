@@ -276,6 +276,11 @@
                     solverCopy.params.filter.push(bundleFilters[indexB]);
                   }
                 }
+                //Keep filters if already exist
+                if (vm.poolingDatasources[datasource.name].triggers[i].params && vm.poolingDatasources[datasource.name].triggers[i].params.filter) {
+                  solverCopy.params.filter = vm.concatAndRemoveDuplicatedFieldFilter(solverCopy.params.filter, vm.poolingDatasources[datasource.name].triggers[i].params.filter)
+                }
+
                 if (typeof vm.poolingDatasources[datasource.name].triggers[i].isActivated === "undefined" || vm.poolingDatasources[datasource.name].triggers[i].isActivated) {
                   console.log("sendAndSubscribe", solverCopy);
                   socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, datasource.name), id: angular.copy(vm.poolingDatasources[datasource.name].triggers[i].emitTo), type: "refresh", callback: vm.emitToTargets });
@@ -392,7 +397,7 @@
           }
           else{
             var sort = {"field":field_sorts};
-            if(asc){
+            if(typeof asc !== 'undefined'){
               sort.asc = asc;
             }
             else{

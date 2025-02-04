@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
 package com.minsait.onesait.platform.serverless.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -24,12 +25,15 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-
+import com.minsait.onesait.platform.commons.serverless.ServerlessDeployResult;
+import com.minsait.onesait.platform.commons.serverless.ServerlessDeployResult.OperationResult;
 import com.minsait.onesait.platform.serverless.dto.ApplicationCreate;
 import com.minsait.onesait.platform.serverless.dto.ApplicationInfo;
 import com.minsait.onesait.platform.serverless.dto.ApplicationUpdate;
@@ -50,7 +54,6 @@ import com.minsait.onesait.platform.serverless.service.FnService;
 import com.minsait.onesait.platform.serverless.service.GitServiceManagerServerless;
 import com.minsait.onesait.platform.serverless.service.UserService;
 import com.minsait.onesait.platform.serverless.utils.SecurityUtils;
-
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -73,6 +76,8 @@ public class ApplicationServiceImpl implements ApplicationService {
 	public static final String FN_DEFAULT_URL = "http://fnproject:8080";
 	private static final String APP_SUFFIX = "-serverless";
 	private static final ObjectMapper MAPPER = new ObjectMapper();
+
+	private final Map<String, ServerlessDeployResult> results = new HashMap<>();
 
 	@Override
 	public ApplicationInfo create(ApplicationCreate app) {
@@ -161,13 +166,13 @@ public class ApplicationServiceImpl implements ApplicationService {
 
 	@Override
 	public List<ApplicationInfo> list(String username) {
-		
+
 		List<Application> apps;
 		try {
-		    apps = applicationRepository.findByUser(userService.getUser(username));
-		} catch (UserNotFoundException e) {
+			apps = applicationRepository.findByUser(userService.getUser(username));
+		} catch (final UserNotFoundException e) {
 			log.debug(e.getMessage(), "User not found");
-		    apps = new ArrayList<Application>();
+			apps = new ArrayList<Application>();
 		}
 		return mergeApps(apps);
 	}
@@ -251,38 +256,60 @@ public class ApplicationServiceImpl implements ApplicationService {
 	}
 
 	@Override
-	public FunctionInfo deploy(String appName, String fnName) {
-		final Application app = applicationRepository.findByName(appName);
-		if (app == null) {
-			throw new ApplicationException(APP_DOES_NOT_EXIST, Code.NOT_FOUND);
+	@Async
+	public void deploy(String appName, String fnName, String deploymentId, String currentUser, boolean isAdmin) {
+		final long initTime = System.currentTimeMillis();
+		final ServerlessDeployResult.ServerlessDeployResultBuilder result = ServerlessDeployResult.builder()
+				.initTime(initTime).deploymentId(deploymentId).finished(false);
+		try {
+			final Application app = applicationRepository.findByName(appName);
+			if (app == null) {
+				throw new ApplicationException(APP_DOES_NOT_EXIST, Code.NOT_FOUND);
+			}
+			final Optional<Function> optFunction = app.getFunctions().stream().filter(f -> f.getName().equals(fnName))
+					.findFirst();
+			if (!optFunction.isPresent()) {
+				throw new ApplicationException("Function does not exist", Code.NOT_FOUND);
+			}
+			if (!app.getUser().getUserId().equals(currentUser) && !isAdmin) {
+				throw new ApplicationException(NOT_ENOUGH_RIGHTS, Code.FORBIDDEN);
+			}
+			if (app.getGitInfo() == null || app.getGitInfo().getProjectUrl() == null) {
+				throw new ApplicationException("GIT data not configured", Code.BAD_REQUEST);
+			}
+			final Function function = optFunction.get();
+			final String directory = gitServiceManager.cloneRepo(app.getName() + APP_SUFFIX,
+					new GitlabConfiguration(app.getGitInfo()));
+			final String rawResult = fnService.deploy(app, function, directory);
+			result.rawResult(rawResult);
+			final FnFunction fnFunction = fnService.getFnFromRawResult(rawResult, app);
+			if (fnFunction != null && !stdoutContainsError(rawResult)) {
+				app.getFunctions().removeIf(f -> f.getName().equals(fnName));
+				function.setFnName(fnFunction.getName());
+				function.setFnId(fnFunction.getId());
+				app.getFunctions().add(function);
+				applicationRepository.save(app);
+				gitServiceManager.addAllAndPush(app.getName() + APP_SUFFIX, new GitlabConfiguration(app.getGitInfo()));
+				result.operationResult(OperationResult.SUCCESS).endTime(System.currentTimeMillis())
+						.timeTaken(System.currentTimeMillis() - initTime).finished(true);
+			} else {
+				result.operationResult(OperationResult.FAILED).endTime(System.currentTimeMillis())
+						.timeTaken(System.currentTimeMillis() - initTime).finished(true);
+			}
+		} catch (final Exception e) {
+			log.error("Error deploying the function {} on app {}", e, fnName, appName);
+			result.operationResult(OperationResult.FAILED).endTime(System.currentTimeMillis())
+					.timeTaken(System.currentTimeMillis() - initTime).finished(true).rawResult(e.getMessage());
 		}
-		final Optional<Function> optFunction = app.getFunctions().stream().filter(f -> f.getName().equals(fnName))
-				.findFirst();
-		if (!optFunction.isPresent()) {
-			throw new ApplicationException("Function does not exist", Code.NOT_FOUND);
-		}
-		if (!app.getUser().getUserId().equals(SecurityUtils.getCurrentUser()) && !SecurityUtils.isAdmin()) {
-			throw new ApplicationException(NOT_ENOUGH_RIGHTS, Code.FORBIDDEN);
-		}
-		if (app.getGitInfo() == null || app.getGitInfo().getProjectUrl() == null) {
-			throw new ApplicationException("GIT data not configured", Code.BAD_REQUEST);
-		}
-		final Function function = optFunction.get();
-		final String directory = gitServiceManager.cloneRepo(app.getName() + APP_SUFFIX,
-				new GitlabConfiguration(app.getGitInfo()));
-		final FnFunction fnFunction = fnService.deploy(app, function, directory);
-		if (fnFunction != null) {
-			app.getFunctions().removeIf(f -> f.getName().equals(fnName));
-			function.setFnName(fnFunction.getName());
-			function.setFnId(fnFunction.getId());
-			app.getFunctions().add(function);
-			applicationRepository.save(app);
-			gitServiceManager.addAllAndPush(app.getName() + APP_SUFFIX, new GitlabConfiguration(app.getGitInfo()));
-			return mergeFunction(function);
-		}
+		results.put(deploymentId, result.build());
+	}
 
-		throw new ApplicationException("Something went wrong deploying the function", Code.INTERNAL_ERROR);
-
+	private boolean stdoutContainsError(String rawResult) {
+		if (rawResult.toLowerCase().contains("could not find function file") || rawResult.contains("ERROR")) {
+			return true;
+		} else {
+			return false;
+		}
 	}
 
 	@Override
@@ -426,6 +453,17 @@ public class ApplicationServiceImpl implements ApplicationService {
 		fnService.updateFunction(fnFunction);
 		varsToRemove.forEach(v -> fnService.removeVar(appName, fnFunction.getName(), v));
 
+	}
+
+	@Override
+	public ServerlessDeployResult getDeployment(String deploymentId) {
+		return results.get(deploymentId);
+	}
+
+	@Scheduled(fixedDelay = 10000000)
+	@Override
+	public void cleanResults() {
+		results.entrySet().removeIf(e -> e.getValue().getEndTime() < System.currentTimeMillis() + 10000000L);
 	}
 
 }

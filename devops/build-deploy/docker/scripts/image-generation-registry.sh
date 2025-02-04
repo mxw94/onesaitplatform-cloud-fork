@@ -120,6 +120,25 @@ removeAnalyticsEngineSparkFiles()
 	rm -rf jars
 }
 
+prepareLLMFlowManager()
+{
+	cp -r $homepath/../../../../tools/LLM-flow-manager/flowise_manager $homepath/../../../../sources/modules/llm-flow-manager/docker/flowise_manager
+	cp -r $homepath/../../../../tools/LLM-flow-manager/modules_sources $homepath/../../../../sources/modules/llm-flow-manager/docker/modules_sources
+	cp -r $homepath/../../../../tools/LLM-flow-manager/replace_on_manager $homepath/../../../../sources/modules/llm-flow-manager/docker/replace_on_manager
+	cd $homepath/../../../../sources/modules/llm-flow-manager/docker
+
+	echo "Copying onesait platform custom Flowise files"
+
+}
+
+removeLLMFlowManager()
+{
+	cd $homepath/../../../../sources/modules/llm-flow-manager/docker
+	rm -rf modules_sources
+	rm -rf replace_on_manager
+	rm -rf flowise_manager
+}
+
 pushImage2Registry()
 {
 	if [ "$NO_PROMT" = false ]; then
@@ -323,6 +342,12 @@ if [[ "$MODULE_PLUGIN_MANAGER" = true && "$(docker images -q $USERNAME/plugin-ma
 	buildImage $homepath/../../../../sources/modules/plugin-manager plugin-manager $MODULE_TAG
 fi
 
+if [[ "$MODULE_LLM_FLOW_MANAGER" = true && "$(docker images -q $USERNAME/llm-flow-manager 2> /dev/null)" == "" ]]; then
+	prepareLLMFlowManager
+	buildImage $homepath/../../../../sources/modules/llm-flow-manager llm-flow-manager $MODULE_TAG
+	removeLLMFlowManager
+fi
+
 if [[ "$MODULE_GITLAB_MANAGER" = true && "$(docker images -q $USERNAME/gitlab-manager 2> /dev/null)" == "" ]]; then
 	buildImage $homepath/../../../../sources/modules/gitlab-manager gitlab-manager $MODULE_TAG
 fi
@@ -387,6 +412,13 @@ if [[ "$PERSISTENCE_REALTIMEDB_60" = true && "$(docker images -q $USERNAME/realt
    buildImage2 $homepath/../dockerfiles/realtimedb60 realtimedb $PERSISTENCE_TAG Dockerfile
    echo "RealTimeDB image generation with Docker CLI: - No Auth"
    buildImage2 $homepath/../dockerfiles/realtimedb60 realtimedb $PERSISTENCE_TAG-noauth Dockerfile.noauth
+fi
+
+if [[ "$PERSISTENCE_REALTIMEDB_70" = true && "$(docker images -q $USERNAME/realtimedb:7.0 2> /dev/null)" == "" ]]; then
+   echo "RealTimeDB image generation with Docker CLI: "
+   buildImage2 $homepath/../dockerfiles/realtimedb70 realtimedb $PERSISTENCE_TAG Dockerfile
+   echo "RealTimeDB image generation with Docker CLI: - No Auth"
+   buildImage2 $homepath/../dockerfiles/realtimedb70 realtimedb $PERSISTENCE_TAG-noauth Dockerfile.noauth
 fi
 
 if [[ "$PERSISTENCE_ELASTICDB" = true && "$(docker images -q $USERNAME/elasticdb 2> /dev/null)" == "" ]]; then
@@ -698,6 +730,7 @@ if [ "$PUSH2GCPREGISTRY" = true ]; then
 	pushImage2GCPRegistry serverless-manager $MODULE_TAG
 	pushImage2GCPRegistry analytics-engine-launcher-manager $MODULE_TAG
 	pushImage2GCPRegistry plugin-manager $MODULE_TAG
+	pushImage2GCPRegistry llm-flow-manager $MODULE_TAG
 	pushImage2GCPRegistry gitlab-manager $MODULE_TAG
 
 	pushImage2GCPRegistry baseimage $BASEIMAGE_TAG
@@ -765,6 +798,7 @@ if [ "$PUSH2DOCKERHUBREGISTRY" = true ]; then
 	pushImage2Registry serverless-manager $MODULE_TAG
 	pushImage2Registry analytics-engine-launcher-manager $MODULE_TAG
 	pushImage2Registry plugin-manager $MODULE_TAG
+	pushImage2Registry llm-flow-manager $MODULE_TAG
 	pushImage2Registry gitlab-manager $MODULE_TAG
 
 	pushImage2Registry baseimage $BASEIMAGE_TAG
@@ -834,6 +868,7 @@ if [ "$PUSH2PRIVREGISTRY" = true ]; then
 	pushImage2Registry serverless-manager $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry analytics-engine-launcher-manager $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry plugin-manager $MODULE_TAG $PRIVATE_REGISTRY/
+	pushImage2Registry llm-flow-manager $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry gitlab-manager $MODULE_TAG $PRIVATE_REGISTRY/
 
 	pushImage2Registry baseimage $BASEIMAGE_TAG $PRIVATE_REGISTRY/

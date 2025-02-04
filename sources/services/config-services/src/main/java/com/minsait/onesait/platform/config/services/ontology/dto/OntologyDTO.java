@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -80,9 +80,21 @@ public class OntologyDTO extends AuditableEntityWithUUID {
 	@Getter
 	@Setter
 	private String connection;
-	
+
 	@Getter
 	@Setter
 	private String type;
+
+	@Getter
+	@Setter
+	private String showForm;
+
+	@Getter
+	@Setter
+	private String editForm;
+
+	@Getter
+	@Setter
+	private String listForm;
 
 }

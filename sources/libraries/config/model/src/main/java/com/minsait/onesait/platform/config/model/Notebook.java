@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,6 +22,7 @@ import java.util.List;
 import org.apache.commons.io.FileUtils;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.minsait.onesait.platform.commons.git.VersioningCommitContextHolder;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
@@ -123,10 +124,16 @@ public class Notebook extends OPResource implements Versionable<Notebook> {
 					new File(versionablePath).mkdirs();
 				}
 				VersioningUtils.zipFolder(new File(contentsPath + getIdzep()),
-						new File(versionablePath + File.separator + getIdentification() + ".zip"));
+						new File(versionablePath + File.separator + getIdentification() + ".zip"), null);
+			} else {
+				VersioningCommitContextHolder.setErrorMessage(
+						"Path: " + contentsPath + getIdzep() + " does not exist. Ensure PVC is configured");
+				logWarnMessage("Path: " + contentsPath + getIdzep() + " does not exist. Ensure PVC is configured");
 			}
 		} catch (final Exception e) {
-			e.printStackTrace();
+			VersioningCommitContextHolder.setErrorMessage(
+					"Path: " + contentsPath + getIdzep() + " does not exist. Ensure PVC is configured");
+			logErrorMessage("Path: " + contentsPath + getIdzep() + " does not exist. Ensure PVC is configured");
 		}
 		return v;
 	}
@@ -147,7 +154,7 @@ public class Notebook extends OPResource implements Versionable<Notebook> {
 				target.mkdirs();
 				VersioningUtils.unzipFolder(zip, target);
 			} catch (final Exception e) {
-				e.printStackTrace();
+				logErrorMessage(e.getMessage());
 			}
 		}
 		return n;

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -213,7 +213,10 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 
 							output = insertResult.toString();
 						} else if (rtdbDatasource.equals(RtdbDatasource.NO_PERSISTENCE)) {
-							insertResultData.setCount(results.size());
+							insertResultData.setCount(1);
+							final List<String> lIds = new ArrayList<>();
+							lIds.add("N/A");
+							insertResultData.setIds(lIds);
 							insertResult.setData(insertResultData);
 							output = insertResult.toString();
 						}

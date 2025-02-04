@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,6 +39,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -65,6 +66,9 @@ public class GitlabServiceImpl implements GitlabService {
 
 	@Value("${generation.temp.directory:/tmp}")
 	private String tempBaseDirectory;
+
+	@Value("${gitlab.maxretries}")
+	private int maxRetries;
 
 	private WebClient webClientGit;
 
@@ -191,70 +195,118 @@ public class GitlabServiceImpl implements GitlabService {
 
 	@Override
 	public void cloneDir(String projectId, String path, String ref) throws GitException {
-		try {
+		int retryCount = 0;
+		boolean success = false;
 
-			final GitProjectConfiguration gitProjectConfiguration = getGitDetails(projectId);
-			final Mono<List<Directory>> mono = getProjectDirectory(gitProjectConfiguration, ref, path);
-			final List<Directory> directories = mono.block();
+		while (retryCount < maxRetries && !success) {
+			try {
+				final GitProjectConfiguration gitProjectConfiguration = getGitDetails(projectId);
+				final Mono<List<Directory>> mono = getProjectDirectory(gitProjectConfiguration, ref, path);
+				final List<Directory> directories = mono.block();
 
-			final HashMap<String, String> map = new HashMap<>();
-			map.put("projectId", gitProjectConfiguration.getGitlabProjectId());
-			map.put("ref", ref);
+				final HashMap<String, String> map = new HashMap<>();
+				map.put("projectId", gitProjectConfiguration.getGitlabProjectId());
+				map.put("ref", ref);
 
-			final String gitUrl = gitProjectConfiguration.getUrl() + BASE_API_APPEND + INSTALL;
+				final String gitUrl = gitProjectConfiguration.getUrl() + BASE_API_APPEND + INSTALL;
 
-			final RestTemplate rest = new RestTemplate();
+				final RestTemplate rest = new RestTemplate();
 
-			final HttpHeaders headers = new HttpHeaders();
-			headers.set("Authorization", BEARER + " " + gitProjectConfiguration.getAccess_token());
+				final HttpHeaders headers = new HttpHeaders();
+				headers.set("Authorization", BEARER + " " + gitProjectConfiguration.getAccess_token());
 
-			for (final Directory d : directories) {
-				final String directory = d.getPath();
-				if (!d.getType().equalsIgnoreCase("tree")) {
+				for (final Directory d : directories) {
+					final String directory = d.getPath();
+					if (!d.getType().equalsIgnoreCase("tree")) {
 
-					map.put("path", URLEncoder.encode(directory, StandardCharsets.UTF_8.toString()));
+						map.put("path", URLEncoder.encode(directory, StandardCharsets.UTF_8.toString()));
 
-					final String url = UriComponentsBuilder.fromHttpUrl(gitUrl).build(false).expand(map).toUriString();
+						final String url = UriComponentsBuilder.fromHttpUrl(gitUrl).build(false).expand(map).toUriString();
 
-					log.info("Rest requet to gitlab");
-					final ResponseEntity<String> response = rest
-							.exchange(RequestEntity.get(new URI(url)).headers(headers).build(), String.class);
-					log.info("cloned file {}", url);
+						log.info("Rest request to gitlab");
+						try {
+							final ResponseEntity<String> response = rest
+									.exchange(RequestEntity.get(new URI(url)).headers(headers).build(), String.class);
 
-					final JSONObject json = new JSONObject(response.getBody());
-					final byte[] decodedBytes = Base64.getDecoder().decode(json.getString("content"));
-					log.info("Decoded file");
+							if (response.getStatusCode() == HttpStatus.FORBIDDEN) {
+								throw new HttpClientErrorException(HttpStatus.FORBIDDEN);
+							}
 
-					String temppath;
-					if (!tempBaseDirectory.endsWith(File.separator)) {
-						temppath = tempBaseDirectory + File.separator + projectId + File.separator + json.getString("file_path");
+							log.info("cloned file {}", url);
+
+							final JSONObject json = new JSONObject(response.getBody());
+							final byte[] decodedBytes = Base64.getDecoder().decode(json.getString("content"));
+							log.info("Decoded file");
+
+							String temppath;
+							if (!tempBaseDirectory.endsWith(File.separator)) {
+								temppath = tempBaseDirectory + File.separator + projectId + File.separator + json.getString("file_path");
+							} else {
+								temppath = tempBaseDirectory + projectId + File.separator + json.getString("file_path");
+							}
+							final File file = new File(temppath.replace("/" + d.getName(), ""));
+							if (!file.exists()) {
+								file.mkdirs();
+							}
+							final FileOutputStream outputStream = new FileOutputStream(temppath);
+							outputStream.write(decodedBytes);
+							outputStream.close();
+							log.info("writed file");
+						} catch (HttpClientErrorException e) {
+							if (e.getStatusCode() == HttpStatus.FORBIDDEN) {
+								retryCount++;
+								log.error("Attempt {} encountered a 403 Forbidden error: {}", retryCount, e.getMessage());
+								handleRetry(retryCount, e);
+							} else {
+								throw e;
+							}
+						} catch (WebClientRequestException e) {
+							retryCount++;
+							log.error("Attempt {} encountered a connectivity issue: {}", retryCount, e.getMessage());
+							handleRetry(retryCount, e);
+						}
 					} else {
-						temppath = tempBaseDirectory + projectId + File.separator + json.getString("file_path");
+						File file;
+						if (!tempBaseDirectory.endsWith(File.separator)) {
+							file = new File(tempBaseDirectory + File.separator + projectId + File.separator + directory);
+						} else {
+							file = new File(tempBaseDirectory + projectId + File.separator + directory);
+						}
+						if (!file.exists()) {
+							file.mkdirs();
+						}
+						cloneDir(projectId, directory, ref);
 					}
-					final File file = new File(temppath.replace("/" + d.getName(), ""));
-					if (!file.exists()) {
-						file.mkdirs();
-					}
-					final FileOutputStream outputStream = new FileOutputStream(temppath);
-					outputStream.write(decodedBytes);
-					outputStream.close();
-					log.info("writed file");
-				} else {
-					File file;
-					if (!tempBaseDirectory.endsWith(File.separator)) {
-						file = new File(tempBaseDirectory + File.separator + projectId + File.separator + directory);
-					} else {
-						file = new File(tempBaseDirectory + projectId + File.separator + directory);
-					}
-					if (!file.exists()) {
-						file.mkdirs();
-					}
-					cloneDir(projectId, directory, ref);
 				}
+				success = true;
+			} catch (HttpClientErrorException e) {
+				if (e.getStatusCode() == HttpStatus.FORBIDDEN) {
+					retryCount++;
+					log.error("Attempt {} encountered a 403 Forbidden error: {}", retryCount, e.getMessage());
+					handleRetry(retryCount, e);
+				} else {
+					throw new GitException("Error cloning directory", e);
+				}
+			} catch (WebClientRequestException e) {
+				retryCount++;
+				log.error("Attempt {} encountered a connectivity issue: {}", retryCount, e.getMessage());
+				handleRetry(retryCount, e);
+			} catch (final Exception e) {
+				log.error("Error cloning directory", e);
+				throw new GitException("Error cloning directory", e);
 			}
-		} catch (final Exception e) {
-			log.error("Error cloning directory", e);
-			throw new GitException("Error cloning directory", e);
+		}
+	}
+
+	private void handleRetry(int retryCount, Exception e) throws GitException {
+		if (retryCount >= maxRetries) {
+			throw new GitException("Error cloning directory after " + maxRetries + " attempts", e);
+		}
+		try {
+			Thread.sleep(2000);
+		} catch (InterruptedException interruptedException) {
+			Thread.currentThread().interrupt();
+			throw new GitException("Thread was interrupted during retry wait", interruptedException);
 		}
 	}
 

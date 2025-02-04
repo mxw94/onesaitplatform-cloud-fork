@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -64,6 +64,8 @@ public class DataflowUserManagementController {
 				principal.setPrincipalId(userToken.getUser().getUserId());
 				principal.setPrincipalName(userToken.getUser().getFullName());
 				principal.setRoles(new HashSet<>());
+				principal.setGroups(new HashSet<>());
+				principal.getGroups().add("onesaitPlatform");
 				if(userService.isUserAdministrator(userToken.getUser())) {
 					principal.getRoles().addAll(ImmutableList.of("datacollector:admin", "user"));
 				}else {

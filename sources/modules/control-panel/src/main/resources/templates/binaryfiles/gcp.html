@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -493,6 +493,7 @@
 	<script th:inline="javascript">	
 	var optionName = 'BINARYFILES';
 	var errorMaxSize = [[#{binaryfiles.maxsize.error}]];
+	var messageErrorNotMatch= [[#{binaryfiles.error.match}]];
 	function navigateUrl(url){  window.location.href = url;	}
 	function navigateWindow(url){ window.open(url,'_blank');	}
 	
@@ -610,7 +611,22 @@
 		})
 		
 		$('#submitUpdate').on('click', function(){
-			$('#form_update').submit();
+			var formUpdate = $('#form_update')[0];
+			var updateFile = formUpdate.elements["buttonLoadUpdateFile"].value;
+			
+			var fileName = updateFile.replace("C:\\fakepath\\", "");
+		 	$.ajax({url:'/controlpanel/files/gcp/identification/' + fileName, type:"GET", async: true, 	 
+				dataType:"json",
+				success: function(response){
+					if(response){
+						$('#form_update').submit();
+					}else{
+						console.log("File not found");
+						toastr.error(messageErrorNotMatch,'');
+					}
+				}
+			}); 
+			
 		})
 		
 		if ([[${appId}]]!=null){

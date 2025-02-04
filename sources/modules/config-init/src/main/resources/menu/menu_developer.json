@@ -54,7 +54,7 @@
 					"id" : "documentation",
                     "title": {
                         "EN": "Documentation",
-                        "ES": "Documentacion",
+                        "ES": "Documentación",
                         "FR": "Documentation"
                     },
                     "icon": "",
@@ -98,8 +98,8 @@
 					"id": "centralized-logs",
 					"title": {
 						"EN": "Centralized Logs",
-						"ES": "Logs centralizados",
-						"FR": "Registres centralisés"
+						"ES": "Logs Centralizados",
+						"FR": "Registres Centralisés"
 					},
 					"icon": "",
 					"url": "/controlpanel/logcentralizer/show",
@@ -110,7 +110,7 @@
 					"title": {
 						"EN": "Categorization Trees Management",
 						"ES": "Gestión de Árboles de Categorización",
-						"FR": "Gestion des arbres de catégorisation "
+						"FR": "Gestion des arbres de Catégorisation "
 					},
 					"icon": "",
 					"url": "/controlpanel/categorization/list",
@@ -119,9 +119,9 @@
 				{
 					"id": "modules",
 					"title": {
-						"EN": "Show installed modules",
-						"ES": "Ver módulos instalados",
-						"FR": "Montrer les modules installés"
+						"EN": "Show Installed Modules",
+						"ES": "Ver Módulos Instalados",
+						"FR": "Montrer les Modules Installés"
 					},
 					"icon": "",
 					"url": "/controlpanel/billingmodules/list",
@@ -146,7 +146,7 @@
 					"title": {
 						"EN": "JDBC Database Connections",
 						"ES": "Conexiones JDBC a Base de datos",
-						"FR": "Connexions JDBC au base de données"
+						"FR": "Connexions JDBC au Base de Données"
 					},
 					"icon": "",
 					"url": "/controlpanel/virtualdatasources/list",
@@ -156,8 +156,8 @@
 					"id": "internationalization",
 					"title": {
 						"EN": "Internationalization Configuration",
-						"ES": "Configuración internacionalizaciones",
-						"FR": "Configuration d'internationalisations"
+						"ES": "Configuración Internacionalizaciones",
+						"FR": "Configuration d'Internationalisations"
 					},
 					"icon": "",
 					"url": "/controlpanel/internationalizations/list",
@@ -167,8 +167,8 @@
 					"id": "load-data-entities",
 					"title": {
 						"EN": "Tool Load Data to Entities",
-						"ES": "Herramienta carga de datos a Entidades",
-						"FR": "Outil de chargement des données dans des entités"
+						"ES": "Herramienta Carga de Datos a Entidades",
+						"FR": "Outil de Chargement des Données dans des Entités"
 					},
 					"icon": "",
 					"url": "/controlpanel/jsontool/tools",
@@ -177,9 +177,9 @@
 				{
 					"id": "centralized-config",
 					"title": {
-						"EN": "Centralized configurations",
-						"ES": "Configuraciones centralizadas",
-						"FR": "Configurations centralisées"
+						"EN": "Centralized Configurations",
+						"ES": "Configuraciones Centralizadas",
+						"FR": "Configurations Centralisées"
 					},
 					"icon": "",
 					"url": "/controlpanel/configurations/list",
@@ -189,7 +189,7 @@
 					"id": "planner-rest",
 					"title": {
 						"EN": "REST Services Invocation Planner",
-						"ES": "Planificaciones de invocación de APIs REST",
+						"ES": "Planificaciones de Invocación de APIs REST",
 						"FR": "Planificacion des REST Services Invocation"
 					},
 					"icon": "",
@@ -200,8 +200,8 @@
 					"id": "mail-templates",
                     "title": {
                         "EN": "Send Mail with WORD Template",
-                        "ES": "Enviar correo con plantilla WORD",
-                        "FR": "Envoyer un courrier avec un modèle WORD"
+                        "ES": "Enviar Correo con Plantilla WORD",
+                        "FR": "Envoyer un Courrier avec un Modèle WORD"
                     },
                     "icon": "",
                     "url": "/controlpanel/emails/list",
@@ -211,8 +211,8 @@
 					"id": "mailboxes",
                     "title": {
                         "EN": "Mailboxes Management",
-                        "ES": "Gestión de buzones de correo",
-                        "FR": "Gestion de la messagerie"
+                        "ES": "Gestión de Buzones de Correo",
+                        "FR": "Gestion de la Messagerie"
                     },
                     "icon": "",
                     "url": "/controlpanel/mailbox/list",
@@ -232,9 +232,9 @@
 				{
 					"id": "tags",
                     "title": {
-                        "EN": "Platform elements Tags",
-                        "ES": "Etiquetas elementos plataforma",
-                        "FR": "Tags des éléments de la plateforme"
+                        "EN": "Platform Elements Tags",
+                        "ES": "Etiquetas Elementos Plataforma",
+                        "FR": "Tags des Éléments de la Plateforme"
                     },
                     "icon": "",
                     "url": "/controlpanel/tags",
@@ -261,6 +261,17 @@
 					"icon": "",
 					"url": "/controlpanel/virtualbuckets/list",
 					"active" : true
+				},
+				{
+					"id": "datamodels",
+					"title": {
+						"EN": "Data Models & Asset Type",
+						"ES": "Modelos de Datos y Gestión de Tipos de Activos",
+						"FR": "Modèles de Données et Gestion des Types d'Actifs"
+					},
+					"icon": "",
+					"url": "/controlpanel/datamodels/list",
+					"active" : true
 				}
 			]
 		},
@@ -279,8 +290,8 @@
 					"id": "reusable-bundles",
 					"title": {
 						"EN": "Reusable Bundles Market",
-						"ES": "Market de Assets reutilizables",
-						"FR": "Market des actifs réutilisables"
+						"ES": "Market de Assets Reutilizables",
+						"FR": "Market des Actifs Réutilisables"
 					},
 					"icon": "",
 					"url": "/controlpanel/bundlerepository/list",
@@ -301,7 +312,7 @@
 							"title": {
 								"EN": "View Elements Lineage",
 								"ES": "Visualizar Linaje de Elementos",
-								"FR": "Visualiser le lignage des éléments"
+								"FR": "Visualiser le Lignage des Éléments"
 							}
 						}
 					]
@@ -311,7 +322,7 @@
 					"title": {
 						"EN": "My Files",
 						"ES": "Mis Ficheros",
-						"FR": "Mes fichiers"
+						"FR": "Mes Fichiers"
 					},
 					"icon": "",
 					"url": "/controlpanel/files/list",
@@ -452,8 +463,8 @@
 					"id": "functions",
 					"title": {
 						"EN": "My Functions",
-						"ES": "Mis funciones",
-						"FR": "Mes fonctions"
+						"ES": "Mis Funciones",
+						"FR": "Mes Fonctions"
 					},
 					"icon": "",
 					"url": "/controlpanel/serverless/applications",
@@ -561,7 +572,7 @@
 					"title": {
 						"EN": "My Maps Project ",
 						"ES": "Mis Proyectos Mapas",
-						"FR": "Mes projets Cartes"
+						"FR": "Mes Projets Cartes"
 					},
 					"icon": "",
 					"url": "/controlpanel/mapsproject/list",
@@ -586,7 +597,7 @@
 					"title": {
 						"EN": "User Keys",
 						"ES": "Tokens de Usuario",
-						"FR": "Clés d'utilisateur"
+						"FR": "Clés d'Utilisateur"
 					},
 					"icon": "",
 					"url": "/controlpanel/apimanager/token/list?access=MENU",
@@ -619,9 +630,9 @@
 				{
 					"id": "version-restore-resource",
 					"title": {
-						"EN": "Restore resource",
-						"ES": "Restaurar recurso",
-						"FR": "Restaurer la ressource"
+						"EN": "Restore Resource",
+						"ES": "Restaurar Recurso",
+						"FR": "Restaurer la Ressource"
 					},
 					"icon": "",
 					"url": "/controlpanel/versioning/restore/resource",
@@ -630,9 +641,9 @@
 				{
 					"id": "version-bundle-generation",
                     "title": {
-                        "EN": "Bundle generation",
-                        "ES": "Generación de paquetes de recursos",
-                        "FR": "Generation des paquets des ressources"
+                        "EN": "Bundle Generation",
+                        "ES": "Generación de Paquetes de Recursos",
+                        "FR": "Generation des Paquets des Ressources"
                     },
                     "icon": "",
                     "url": "/controlpanel/bundles/generate",
@@ -642,8 +653,8 @@
                 	"id": "version-bundle-load",
                     "title": {
                         "EN": "Bundle load",
-                        "ES": "Carga de paquetes de recursos",
-                        "FR": "Charge des paquets des ressources"
+                        "ES": "Carga de Paquetes de Recursos",
+                        "FR": "Charge des Paquets des Ressources"
                     },
                     "icon": "",
                     "url": "/controlpanel/bundles/load",
@@ -667,7 +678,7 @@
 					"title": {
 						"EN": "Go to Open Data Portal",
 						"ES": "Ir a Portal de Datos Abiertos",
-						"FR": "Accéder au portail des données ouvertes"
+						"FR": "Accéder au Portail des Données Ouvertes"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/access",

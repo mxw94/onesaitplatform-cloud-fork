@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,8 +30,7 @@ public abstract class GitRestService {
 	protected static final String GITHUB = "github";
 	protected static final String GIT_CURRENT_USER = "/user";
 	protected static final String EMAIL_STR = "email";
-	protected static final RestTemplate restTemplate = new RestTemplate(
-			SSLUtil.getHttpRequestFactoryRuntime(true));
+	protected static final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	public abstract ResponseEntity<JsonNode> sendHttp(String url, HttpMethod httpMethod, String body, String token)
 			throws URISyntaxException;
@@ -65,4 +64,6 @@ public abstract class GitRestService {
 	public String getProjectPathFromURL(String projectURL) {
 		return projectURL.substring(projectURL.indexOf(".com") + 5).replace(".git", "");
 	}
+
+	public abstract List<GitDiffFile> getFileDiffs(GitlabConfiguration gitConfiguration, String destBranch);
 }

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@ import lombok.Getter;
 
 public enum Groups {
 	CAMUNDA_USER("camunda-user"), CAMUNDA_DEVELOPER("camunda-developer"), CAMUNDA_DATASCIENTIST(
-			"camunda-datascientist"), CAMUNDA_ADMIN("camunda-admin");
+			"camunda-datascientist"), CAMUNDA_ADMIN("camunda-admin"), CAMUNDA_USERAPL("camunda-userapl");
 	@Getter
 	private final String value;
 

@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -415,6 +415,11 @@
 		var intervalFunc;
 		var reader = new FileReader();
 		
+		var relatedResources = {};
+		var relatedRealms = {};
+		var relatedUsers = {};
+		var relatedRealmUsers = {};
+		
 		var checkAll = () =>{
 			if($('#versionablesJsTree a.jstree-checked').length > 0){
 				$('#versionablesJsTree').jstree().uncheck_all(true);
@@ -696,34 +701,115 @@
 		var versionables = [[${versionables}]];
 
 		var json = [];
-		var generateJson = () =>{
-			 
-			  classes.forEach((item, i) => {
-			    json.push({"id":`${item}-class`, "parent":"#" , "text": item});
-			  });
+		var generateJson = () => {
+			json = [];
+			classes.forEach((item) => {
+				json.push({"id": `${item}-class`, "parent": "#", "text": item});
+			});
 
-			  versionables.forEach(function(v){
-			      var r = {"id" : v.id , "identification": v.name, "parent" : `${v.className}-class`, "text": v.name, "icon": "flaticon-interface-5", state: {checked: false}};
-			      json.push(r);
-			  });
+			versionables.forEach(function(v) {
+				var r = {
+					"id": v.id,
+					"identification": v.name,
+					"parent": `${v.className}-class`,
+					"text": v.name,
+					"icon": "flaticon-interface-5",
+					state: {checked: false}
+				};
 
-			  $('#versionablesJsTree').jstree({
-			    "checkbox" : {
-			      "keep_selected_style" : true,
-			      "tie_selection": false
-			    },
-			    'core' : {
-			        'data' : json
-			    },
-			    "search" : {
-			    	"case_insensitive" : true
-			    },
-			    "plugins" : [
-			        "state", "changed", "checkbox", "search"
-			    ]
-			  });
+				// Relacionar recursos, realms y usuarios
+				if (v.resources) relatedResources[v.id] = v.resources;
+				if (v.realms) relatedRealms[v.id] = v.realms;
+				if (v.realmUsers) relatedRealmUsers[v.id] = v.realmUsers;
+				// Verificar y asignar usuarios
+				if (v.users) {
+				    console.log(`Usuarios relacionados para el nodo ${v.id}:`, v.users);
+				    relatedUsers[v.id] = v.users;
+				} else {
+				    console.log(`Nodo ${v.id} no tiene usuarios relacionados.`);
+				}
 
-		}
+				json.push(r);
+			});
+
+			$('#versionablesJsTree').jstree({
+			    "checkbox": { "keep_selected_style": true, "tie_selection": false },
+			    'core': { 'data': json },
+			    "plugins": ["state", "changed", "checkbox", "search"]
+			}).on("check_node.jstree uncheck_node.jstree", function(e, data) {
+			    let nodeId = data.node.id;
+
+			    if (relatedResources[nodeId]) {
+			        relatedResources[nodeId].forEach(function(resourceId) {
+			            let stillRelated = Object.keys(relatedResources).some(appId =>
+			                appId !== nodeId &&
+			                relatedResources[appId].includes(resourceId) &&
+			                $('#versionablesJsTree').jstree('is_checked', appId)
+			            );
+			            if (!stillRelated) {
+			                $('#versionablesJsTree').jstree(data.node.state.checked ? 'check_node' : 'uncheck_node', resourceId);
+			            }
+			        });
+			    }
+
+			    if (relatedRealms[nodeId]) {
+			        relatedRealms[nodeId].forEach(function(realmId) {
+			            $('#versionablesJsTree').jstree(data.node.state.checked ? 'check_node' : 'uncheck_node', realmId);
+			        });
+			    }
+
+			    if (relatedRealmUsers[nodeId]) {
+			        relatedRealmUsers[nodeId].forEach(function(userId) {
+			            let stillRelated = Object.keys(relatedRealmUsers).some(appId =>
+			                appId !== nodeId &&
+			                relatedRealmUsers[appId].includes(userId) &&
+			                $('#versionablesJsTree').jstree('is_checked', appId)
+			            ) || Object.keys(relatedUsers).some(appId =>
+			                appId !== nodeId &&
+			                relatedUsers[appId].includes(userId) &&
+			                $('#versionablesJsTree').jstree('is_checked', appId)
+			            );
+			            if (!stillRelated) {
+			                $('#versionablesJsTree').jstree(data.node.state.checked ? 'check_node' : 'uncheck_node', userId);
+			            }
+			        });
+			    }
+
+			    if (typeof relatedUsers[nodeId] !== 'undefined') {
+			        relatedUsers[nodeId].forEach(function(userId) {
+			            let stillRelated = false;
+
+			            Object.keys(relatedUsers).forEach(function(appId) {
+			                if (
+			                    appId !== nodeId &&
+			                    relatedUsers[appId].includes(userId) &&
+			                    $('#versionablesJsTree').jstree('is_checked', appId)
+			                ) {
+			                    stillRelated = true;
+			                }
+			            });
+
+			            Object.keys(relatedRealmUsers).forEach(function(appId) {
+			                if (
+			                    appId !== nodeId &&
+			                    relatedRealmUsers[appId].includes(userId) &&
+			                    $('#versionablesJsTree').jstree('is_checked', appId)
+			                ) {
+			                    stillRelated = true;
+			                }
+			            });
+
+			            if (!stillRelated) {
+			                if (data.node.state.checked) {
+			                    $('#versionablesJsTree').jstree('check_node', userId);
+			                } else {
+			                    $('#versionablesJsTree').jstree('uncheck_node', userId);
+			                }
+			            }
+			        });
+			    }
+			});
+		};
 		var checked = {};
 		var setCheckedVersionables = () =>{
 			var rootElements = $('#versionablesJsTree').jstree(true).get_node('#').children;

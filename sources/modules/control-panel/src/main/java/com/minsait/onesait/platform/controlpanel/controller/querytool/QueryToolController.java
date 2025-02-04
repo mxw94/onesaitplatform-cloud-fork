@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -198,37 +198,30 @@ public class QueryToolController {
 		 */
 
 		try {
-			final Ontology ontology = ontologyService.getOntologyByIdentification(ontologyIdentification,
-					utils.getUserId());
-			if (ontologyService.hasUserPermissionForQuery(utils.getUserId(), ontologyIdentification)) {
-				final ManageDBRepository manageDB = manageFactory.getInstance(ontologyIdentification);
-				if (!ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
-						&& !ontology.getRtdbDatasource().equals(RtdbDatasource.API_REST)
-						&& !ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)
-						&& manageDB.getListOfTables4Ontology(ontologyIdentification).isEmpty()) {
-					manageDB.createTable4Ontology(ontologyIdentification, "{}", null);
-				}
-				query = query.replace(CONTEXT_USER, utils.getUserId());
-				if (queryType.toUpperCase().equals(QUERY_SQL)
-						&& !ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
-						&& !ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
-					queryResult = queryToolService.querySQLAsJson(utils.getUserId(), ontologyIdentification, query, 0);
-					model.addAttribute(QUERY_RESULT_STR, queryResult);
-					return QUERY_TOOL_SHOW_QUERY;
-
-				} else if (queryType.toUpperCase().equals(QUERY_NATIVE)
-						|| ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
-						|| ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
-					queryResult = queryToolService.queryNativeAsJson(utils.getUserId(), ontologyIdentification, query);
-					model.addAttribute(QUERY_RESULT_STR, queryResult);
-					return QUERY_TOOL_SHOW_QUERY;
-				} else {
-					return utils.getMessage("querytool.querytype.notselected", "Please select queryType Native or SQL");
-				}
-			} else {
-				model.addAttribute(QUERY_RESULT_STR, utils.getMessage("querytool.ontology.access.denied.json",
-						"You don't have permissions for this ontology"));
+			final Ontology ontology = ontologyService.getOntologyByIdentification(ontologyIdentification);
+			final ManageDBRepository manageDB = manageFactory.getInstance(ontologyIdentification);
+			if (!ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
+					&& !ontology.getRtdbDatasource().equals(RtdbDatasource.API_REST)
+					&& !ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)
+					&& manageDB.getListOfTables4Ontology(ontologyIdentification).isEmpty()) {
+				manageDB.createTable4Ontology(ontologyIdentification, "{}", null);
+			}
+			query = query.replace(CONTEXT_USER, utils.getUserId());
+			if (queryType.toUpperCase().equals(QUERY_SQL)
+					&& !ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
+					&& !ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
+				queryResult = queryToolService.querySQLAsJson(utils.getUserId(), ontologyIdentification, query, 0);
+				model.addAttribute(QUERY_RESULT_STR, queryResult);
 				return QUERY_TOOL_SHOW_QUERY;
+
+			} else if (queryType.toUpperCase().equals(QUERY_NATIVE)
+					|| ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)
+					|| ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
+				queryResult = queryToolService.queryNativeAsJson(utils.getUserId(), ontologyIdentification, query);
+				model.addAttribute(QUERY_RESULT_STR, queryResult);
+				return QUERY_TOOL_SHOW_QUERY;
+			} else {
+				return utils.getMessage("querytool.querytype.notselected", "Please select queryType Native or SQL");
 			}
 
 		} catch (final QueryNativeFormatException e) {
@@ -255,8 +248,7 @@ public class QueryToolController {
 	@PostMapping("compile")
 	public String compile(Model model, @RequestParam String queryType, @RequestParam String query,
 			@RequestParam String ontologyIdentification) throws JsonProcessingException {
-		final Ontology ontology = ontologyService.getOntologyByIdentification(ontologyIdentification,
-				utils.getUserId());
+		final Ontology ontology = ontologyService.getOntologyByIdentification(ontologyIdentification);
 		try {
 			if (ontology != null && queryType.equalsIgnoreCase(QUERY_SQL)
 					&& !ontology.getRtdbDatasource().equals(RtdbDatasource.VIRTUAL)) {

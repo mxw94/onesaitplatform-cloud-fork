@@ -33,6 +33,8 @@ master:
         
 management.endpoints.web.exposure.include: "*"
 management.endpoint.health.show-details: always
+management.health.ldap.enabled: false
+management.health.elasticsearch.enabled: false
 
 spring:
   main:
@@ -156,4 +158,5 @@ logging:
       com.minsait: INFO 
       org.springframework.boot: INFO  
       org.zalando.logbook: TRACE  
+      com.vesoft.nebula: ERROR
      

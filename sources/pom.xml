@@ -10,7 +10,7 @@
 	<name>onesaitplatform-parent</name>
 	<description>onesait Platform is the Digital Platform of Minsait, aka Open Platform</description>
 	<properties>
-		<revision>6.1.0-ce</revision>
+		<revision>6.2.0-ce</revision>
 		<docker.image.username>onesaitplatform</docker.image.username>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -439,6 +439,7 @@
 		<module>modules/audit-router</module>
 		<module>modules/cache-server</module>
 		<module>modules/flow-engine</module>
+		<module>modules/llm-flow-manager</module>
 		<module>modules/dashboard-engine</module>
 		<module>modules/device-simulator</module>
 		<!--<module>modules/oauth-server</module-->

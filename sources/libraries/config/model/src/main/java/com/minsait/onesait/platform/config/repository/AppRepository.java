@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,7 +39,9 @@ public interface AppRepository extends JpaRepository<App, String> {
 	@Query("SELECT o FROM App AS o WHERE o.identification=:identification")
 	App findByIdentificationEquals(@Param("identification") String identification);
 
-	@Query("SELECT o FROM AppList AS o WHERE (o.user=:user AND o.identification like %:identification%) ORDER BY o.identification ASC")
+	@Query("SELECT o FROM AppList AS o WHERE (o.user = :user AND o.identification LIKE %:identification%) OR "
+			+ "(o IN (SELECT p.app FROM Project p JOIN p.usersAppDeveloper au "
+			+ "WHERE au = :user AND p.app.identification LIKE %:identification%)) " + "ORDER BY o.identification ASC")
 	List<AppList> findByUserANDIdentification(@Param("user") User user, @Param("identification") String identification);
 
 	@Query("SELECT o FROM AppList As o")
@@ -85,7 +87,7 @@ public interface AppRepository extends JpaRepository<App, String> {
 		deleteByIdNotInCustom(ids);
 	}
 
-	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.identification, o.id, 'App') FROM App AS o")
+	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.identification, o.id, 'App', o.user.userId) FROM App AS o")
 	public List<VersionableVO> findVersionableViews();
 
 }

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,14 +14,13 @@
  */
 package com.minsait.onesait.platform.config.services.project;
 
-import com.minsait.onesait.platform.config.model.Project.ProjectType;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+
 import org.springframework.web.multipart.MultipartFile;
 
-import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.model.Project.ProjectType;
 
 import lombok.Data;
 import lombok.Getter;
@@ -33,7 +32,7 @@ public class ProjectDTO {
 	private ProjectType type;
 	private String identification;
 	private String description;
-	private User user;
+	private String user;
 	@Getter
 	@Setter
 	private Boolean hasImage;
@@ -41,14 +40,15 @@ public class ProjectDTO {
 	private transient MultipartFile image;
 
 	public void setProjectType(String type) {
-		if(ProjectType.ENGINE.toString().equals(type)) {
+		if (ProjectType.ENGINE.toString().equals(type)) {
 			this.type = ProjectType.ENGINE;
-		}else if (ProjectType.INTELLIGENCE.toString().equals(type)) {
+		} else if (ProjectType.INTELLIGENCE.toString().equals(type)) {
 			this.type = ProjectType.INTELLIGENCE;
 		} else if (ProjectType.THINGS.toString().equals(type)) {
 			this.type = ProjectType.THINGS;
 		}
 	}
+
 	public void setImage(MultipartFile image) {
 		this.image = image;
 	}

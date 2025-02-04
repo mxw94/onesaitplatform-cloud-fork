@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -149,7 +149,7 @@
 							</div>
 							<div class="col-md-2 col-sm-6 col-xs-12">
 								<div class="form-group">
-									<label class="control-label"><span th:text="#{user.dateDeleted}">Deleted At</span></label>
+									<label class="control-label"><span th:text="#{user.dateInactive}">Inactive from</span></label>
 									<p class="form-control-static-block " th:text="${#dates.format(user.dateDeleted, 'dd/MM/yyyy')}" ><span th:if="*{dateDeleted}" th:text="*{dateDeleted}"> User deleting date </span></p>
 								</div>
 							</div>

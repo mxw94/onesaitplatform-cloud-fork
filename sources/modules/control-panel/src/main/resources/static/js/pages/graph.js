@@ -817,7 +817,7 @@ var GraphController = function() {
 					'</div>'+
 			    '</foreignObject>'+
 			'</svg>';			
-			console.log('SVG:',svg)
+			// console.log('SVG:',svg)
 			return svg;
 		};
 		

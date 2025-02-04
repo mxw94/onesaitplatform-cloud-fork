@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -218,7 +218,7 @@
 						<div class=" tabslistContainer  col-md-12 col-sm-12 col-xs-12">
 							<div class="pull-right btn-title-group">					
 								<button style="margin-bottom: 5px; margin-top: -20px;" sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="location.href='/controlpanel/digitaltwins/list'"><span th:text="#{digitaltwindevice.digitaltwins.wot}">Digital Twins WoT</span></button>
-								<button style="margin-bottom: 5px; margin-top: -20px;" sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="location.href='/controlpanel/digitaltwintemplates/list'"><span th:text="#{digitaltwindevice.type.definitions}">Definitions</span></button>
+								<button style="margin-bottom: 5px; margin-top: -20px;" sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="location.href='/controlpanel/digitaltwintemplates/list'"><span th:text="#{digitaltwindevice.type}">Definitions</span></button>
 							</div>
 						</div>
 					</div>
@@ -282,7 +282,6 @@
 				<!-- BEGIN PAGE BAR AND BREADCRUM-->
 				<div class="page-bar margin-bottom-20">
 					<ul class="page-breadcrumb">
-						<li><a th:href="@{/}">Home</a><i class="fa fa-angle-right"></i></li>
 						<li><span  th:text="#{digitaltwindisplay.breadcrumb.show}">DigitalTwin display</span></li>
 					</ul>						
 				</div>

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -85,8 +85,8 @@ import com.minsait.onesait.platform.config.services.generic.security.SecuritySer
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.ClientErrorException;
@@ -150,13 +150,6 @@ public class DataflowServiceImpl implements DataflowService {
 	private UserTokenService userTokenService;
 
 	private final ObjectMapper mapper = new ObjectMapper();
-	private DataflowInstance defaultinstance;
-
-	@PostConstruct
-	public void init() {
-		final DataflowInstance byDefault = instancesRepository.findByDefaultInstance(true);
-		setDefaultDataflowInstance(byDefault);
-	}
 
 	@Override
 	public ResponseEntity<String> sendHttp(HttpServletRequest requestServlet, HttpMethod httpMethod, Object body,
@@ -544,26 +537,32 @@ public class DataflowServiceImpl implements DataflowService {
 
 	@Override
 	public List<Pipeline> getPipelinesWithStatus(final String userId) {
+		MultitenancyContextHolder.setTenantName(MultitenancyContextHolder.getTenantName());
+		MultitenancyContextHolder.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
 		final User user = getUserById(userId);
 
 		final List<Pipeline> pipelines = getPipelines(userId).stream()
 				.map(pipeline -> addPipelineAccessType(pipeline, user)).collect(Collectors.toList());
 
-		try {
-			final ObjectNode response = getJSONPipelineStatus(user);
-			final Map<String, Pipeline.PipelineStatus> pipelineStatusMap = getPipelinesStatusMap(response);
-			for (final Pipeline pipeline : pipelines) {
+		final ObjectNode response = getJSONPipelineStatus(user);
+		final Map<String, Pipeline.PipelineStatus> pipelineStatusMap = getPipelinesStatusMap(response);
+		for (final Pipeline pipeline : pipelines) {
+			try {
 				final Pipeline.PipelineStatus status = pipelineStatusMap.get(pipeline.getIdstreamsets());
 				if (status == null) {
 					pipeline.setStatus(Pipeline.PipelineStatus.INSTANCE_ERROR);
 				} else {
 					pipeline.setStatus(status);
 				}
+			} catch (final Exception ignored) {
+				// Ignored
+				log.error("Ignoring Pipeline ID {} with name {} at instance {}", pipeline.getIdstreamsets(),
+						pipeline.getIdentification(), pipeline.getInstance().getIdentification());
+				log.error(ignored.getMessage(), ignored);
+				pipeline.setStatus(Pipeline.PipelineStatus.INSTANCE_ERROR);
 			}
-		} catch (final Exception ignored) {
-			// Ignored
-			log.error(ignored.getMessage(), ignored);
 		}
+
 		return pipelines;
 	}
 
@@ -669,10 +668,6 @@ public class DataflowServiceImpl implements DataflowService {
 
 	private void deletePipeline(final String pipelineId, final String userId, final boolean removeFromInstance) {
 		final Pipeline pipeline = getPipelineById(pipelineId);
-		if (resourceService.isResourceSharedInAnyProject(pipeline)) {
-			throw new BadRequestException(
-					"This DataFlow is shared within a Project, revoke access from project prior to deleting");
-		} else {
 			final User user = getUserById(userId);
 			checkUserEditPipelineAccess(pipeline, user);
 
@@ -693,7 +688,7 @@ public class DataflowServiceImpl implements DataflowService {
 			pipelineRepository.delete(pipeline);
 			log.info("Pipeline with id {} for user {} and , successfully deleted", pipeline.getIdentification(),
 					user.getUserId());
-		}
+		
 	}
 
 	@Override
@@ -1234,7 +1229,9 @@ public class DataflowServiceImpl implements DataflowService {
 				pipelineUserAccess.setPipeline(pipeline);
 				pipelineUserAccess.setUser(user);
 				pipelineUserAccess.setPipelineUserAccessType(pipelineUserAccessType);
-				return pipelineUserAccessRepository.save(pipelineUserAccess);
+				pipeline.getPipelineAccesses().add(pipelineUserAccess);
+				pipelineRepository.save(pipeline);
+				return pipelineUserAccess;
 			} else {
 				throw new BadRequestException("Access type " + accessType + " not found");
 			}
@@ -1261,7 +1258,9 @@ public class DataflowServiceImpl implements DataflowService {
 				throw new NotFoundException("Pipeline not found");
 			} else {
 				checkUserIsOwner(userAccess.getPipeline(), user);
-				pipelineUserAccessRepository.deleteById(pipelineUserAccessId);
+				Pipeline p = userAccess.getPipeline();
+				p.getPipelineAccesses().removeIf(a -> a.getId().equals(pipelineUserAccessId));
+				pipelineRepository.save(p);
 			}
 		} else {
 			throw new NotFoundException("User access not found");
@@ -1289,12 +1288,8 @@ public class DataflowServiceImpl implements DataflowService {
 
 	@Override
 	public DataflowInstance getDefaultDataflowInstance() {
-		return defaultinstance;
-	}
-
-	@Override
-	public void setDefaultDataflowInstance(final DataflowInstance newDataflowInstance) {
-		defaultinstance = newDataflowInstance;
+		final DataflowInstance byDefault = instancesRepository.findByDefaultInstance(true);
+		return byDefault;
 	}
 
 	@Override
@@ -1338,9 +1333,11 @@ public class DataflowServiceImpl implements DataflowService {
 	}
 
 	private DataflowInstance getDataflowInstanceForUser(final User user) {
+		MultitenancyContextHolder.setTenantName(MultitenancyContextHolder.getTenantName());
+		MultitenancyContextHolder.setVerticalSchema(MultitenancyContextHolder.getVerticalSchema());
 		final DataflowInstance instance = instancesRepository.findByUser(user);
 		if (instance == null) {
-			return defaultinstance;
+			return getDefaultDataflowInstance();
 		} else {
 			return instance;
 		}
@@ -1353,7 +1350,6 @@ public class DataflowServiceImpl implements DataflowService {
 
 		// Set default instance
 		if (instanceFromCreate.isDefaultInstance()) {
-			updateDefaultDataflowInstance(instanceFromCreate);
 			instanceFromCreate.setUser(null);
 		}
 
@@ -1370,7 +1366,6 @@ public class DataflowServiceImpl implements DataflowService {
 
 		// Set default instance
 		if (instanceFromUpdate.isDefaultInstance()) {
-			updateDefaultDataflowInstance(instance);
 
 			instance.setUser(null);
 			instance.setDefaultInstance(true);
@@ -1390,17 +1385,6 @@ public class DataflowServiceImpl implements DataflowService {
 		}
 
 		return instancesRepository.save(instance);
-	}
-
-	private void updateDefaultDataflowInstance(DataflowInstance newDefaultInstance) {
-		final DataflowInstance defaultInstance = getDefaultDataflowInstance();
-		// If its the same we do not persist in the DB as it's going to be updated later
-		if (!newDefaultInstance.getId().equalsIgnoreCase(defaultInstance.getId())) {
-			defaultInstance.setDefaultInstance(false);
-			instancesRepository.save(defaultInstance);
-		}
-		// Update the default instance with the new values
-		setDefaultDataflowInstance(newDefaultInstance);
 	}
 
 	@Override
@@ -1593,7 +1577,7 @@ public class DataflowServiceImpl implements DataflowService {
 			response.setResourceOwner(pipeline.getUser().getUserId());
 			response.setResourceType("PIPELINE");
 			Map<String, Permission> permissions = new HashMap<>();
-			//add owner permission
+			// add owner permission
 			Permission owner = new Permission();
 			owner.setSubjectId(pipeline.getUser().getUserId());
 			List<Action> allActions = new ArrayList<>();
@@ -1602,7 +1586,7 @@ public class DataflowServiceImpl implements DataflowService {
 			allActions.add(Action.EXECUTE);
 			owner.setActions(allActions);
 			permissions.put(pipeline.getUser().getUserId(), owner);
-			//add pipeline shared users
+			// add pipeline shared users
 			pipeline.getPipelineAccesses().stream().forEach(access -> {
 				Permission permission = new Permission();
 				permission.setSubjectId(access.getUser().getUserId());
@@ -1629,9 +1613,10 @@ public class DataflowServiceImpl implements DataflowService {
 			List<ProjectResourceAccess> resourceAccesses = resourceService.getProjectsByResource(pipeline);
 			List<Permission> appPermissions = new ArrayList<>();
 			for (ProjectResourceAccess access : resourceAccesses) {
-				// Get users from access in 2 ways
-				// 1.- Direct user access
-				// 2.- Realm
+				// Get users from access in 3 ways
+				// 1.- Direct user access, opResource - user
+				// 2.- Direct user access, opResource - all users of project
+				// 3.- Realm
 				if (access.getUser() != null) {
 					// user based
 					Permission perm = new Permission();
@@ -1644,12 +1629,12 @@ public class DataflowServiceImpl implements DataflowService {
 					}
 					perm.setActions(actions);
 					appPermissions.add(perm);
-				} else {
-					// Realm based
-					Set<AppUser> users = access.getAppRole().getAppUsers();
-					for (AppUser appUser : users) {
+				} else if (access.getAccess_all()) {
+					// all users
+					Set<User> users = access.getProject().getUsers();
+					for (User user : users) {
 						Permission perm = new Permission();
-						perm.setSubjectId(appUser.getUser().getUserId());
+						perm.setSubjectId(user.getUserId());
 						List<Action> actions = new ArrayList<>();
 						actions.add(Action.READ);
 						if (access.getAccess() == ResourceAccessType.MANAGE) {
@@ -1659,6 +1644,23 @@ public class DataflowServiceImpl implements DataflowService {
 						perm.setActions(actions);
 						appPermissions.add(perm);
 					}
+				} else {
+					// Realm based
+					if (access.getAppRole() != null) {
+						Set<AppUser> users = access.getAppRole().getAppUsers();
+						for (AppUser appUser : users) {
+							Permission perm = new Permission();
+							perm.setSubjectId(appUser.getUser().getUserId());
+							List<Action> actions = new ArrayList<>();
+							actions.add(Action.READ);
+							if (access.getAccess() == ResourceAccessType.MANAGE) {
+								actions.add(Action.WRITE);
+								actions.add(Action.EXECUTE);
+							}
+							perm.setActions(actions);
+							appPermissions.add(perm);
+						}
+					}
 				}
 			}
 
@@ -1667,8 +1669,9 @@ public class DataflowServiceImpl implements DataflowService {
 				Permission prevPermission = permissions.get(permission.getSubjectId());
 				if (prevPermission != null) {
 					// previuos permission exists for user
-					if(!prevPermission.getActions().contains(Action.WRITE) && !prevPermission.getActions().contains(Action.EXECUTE)) {
-						//previous only contained READ
+					if (!prevPermission.getActions().contains(Action.WRITE)
+							&& !prevPermission.getActions().contains(Action.EXECUTE)) {
+						// previous only contained READ
 						permissions.put(permission.getSubjectId(), permission);
 					}
 				} else {
@@ -1677,6 +1680,17 @@ public class DataflowServiceImpl implements DataflowService {
 			}
 
 			response.setPermissions(new ArrayList<Permission>(permissions.values()));
+
+			// add public if so
+			if (pipeline.isPublic()) {
+				Permission permission = new Permission();
+				permission.setSubjectId("onesaitPlatform");
+				List<Action> actions = new ArrayList<>();
+				actions.add(Action.READ);
+				permission.setActions(actions);
+				permission.setSubjectType("GROUP");
+				response.getPermissions().add(permission);
+			}
 		}
 		return response;
 	}

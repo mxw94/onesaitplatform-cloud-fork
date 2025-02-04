@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -176,11 +176,12 @@
 		<script th:if="${lang} == 'es'"
 		th:src="@{/static/vendor/jquery-validation/localization/messages_es.min.js}"
 		type="text/javascript"></script>
-	<script th:if="${dashboard.id} != null" >var require = { paths: { 'vs': '../../../static/vendor/vs' } };</script> 
-	<script th:if="${dashboard.id} == null" >var require = { paths: { 'vs': '../static/vendor/vs' } };</script> 
+	<script th:if="${dashboard.id} != null" >var require = { paths: { 'vs': '/static/vendor/vs' } };</script> 
+	<script th:if="${dashboard.id} == null" >var require = { paths: { 'vs': '/static/vendor/vs' } };</script> 
 	<script th:src="@{/static/vendor/vs/loader.js}"></script>
 	<script th:src="@{/static/vendor/vs/editor/editor.main.nls.js}"></script>
-	<script th:src="@{/static/vendor/vs/editor/editor.main.js}"></script>
+	<script th:src="@{/static/vendor/vs/editor/editor.main.js}"></script> 
+	<script th:src="@{/static/vendor/vs/language/json/jsonMode.js}"></script> 
 	<script th:inline="javascript">
 	
 		// <![CDATA[

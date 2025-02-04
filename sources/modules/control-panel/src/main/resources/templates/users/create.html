@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -72,7 +72,7 @@
 				<!-- BEGIN PAGE BAR AND BREADCRUM-->
 				<div class="page-bar margin-bottom-20">
 					<ul class="page-breadcrumb">	
-						<li><a th:href="@{/users/list}"> <span th:text="#{users.my}">User List</span></a><i class="fa fa-angle-right"></i></li>	
+						<li th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'"><a th:href="@{/users/list}"> <span th:text="#{users.my}">User List</span></a><i class="fa fa-angle-right"></i></li>	
 						<li>
 							<span th:if="${user.userId} == null" th:text="#{user.breadcrumb.create}">Show User</span>
 							<span th:if="${user.userId} != null" th:text="#{user.breadcrumb.update}">Update User</span>
@@ -114,8 +114,6 @@
 								<div class="pull-right">
 									<!-- DELETE -->
 									<button th:if="${user.userId} != null"  id="hardDeleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="hardDelete"  value="HardDelete" th:attr="onclick='UserCreateController.hardDeleteUser(\'' + ${user.userId} + '\');'" ><i class="icon-delete"></i> <span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
-									<!-- DEACTIVATE -->
-									<button th:if="${user.userId} != null AND ${user.active} == true" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='UserCreateController.deleteUser(\'' + ${user.userId} + '\');'" > <span th:text="#{user.deactivateBtn}"> Deactivate </span></button>
 																							
 									<span class="sep"></span>
 										
@@ -203,20 +201,22 @@
 										<div class="form-group">
 											<label class="control-label" th:text="#{user.rolTypeName}">Role</label><span class="required"> *</span>
 											<select id="roles" class="selectpicker form-control" data-live-search="true" data-width="100%" th:title="#{user.rolTypeName}" th:field="*{role.name}" th:required="true">
-												<option th:each="role:${roleTypes}" th:value="${role.name}" th:text="${role.name}" ></option>
+												<option th:each="role:${roleTypes}" th:value="${role.name}" th:text="${role.name}" th:placeholder="${role.name}"></option>
 											</select>
 										</div>
 									</div>
 									<div class="col-md-4 col-sm-6 col-xs-12">
 										<div class="form-group">
 											<label class="control-label"> <span th:text="#{user.dateCreated}">Created At</span></label>
-											<input id="datecreated" type="text"  th:required="true"  maxlength="50" th:field="*{createdAt}" class="form-control datetime no-remove"  disabled="disabled" th:placeholder="#{user.dateCreated}"/>
+											<input th:if="${user.userId} == null" id="datecreated" type="text"  th:required="true"  maxlength="50"  class="form-control datetime no-remove"  disabled="disabled" th:placeholder="${dateToday}"/>
+											<input th:if="${user.userId} != null" id="datecreated" name="datecreated" type="text"  th:required="true"  maxlength="50" class="form-control datetime no-remove"  disabled="disabled" th:placeholder="${#dates.format(user.createdAt, 'dd/MM/yyyy')}" />
 										</div>
 									</div>
 									<div class="col-md-2 col-sm-6 col-xs-12">
 										<div class="form-group">
-											<label class="control-label"> <span th:text="#{user.dateDeleted}">Deleted At</span></label>
-											<input id="datedeleted" th:field="*{dateDeleted}" th:disabled="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" type="text" maxlength="50" class="form-control datetime"  />
+											<label class="control-label"> <span th:text="#{user.dateInactive}">Inactive from</span></label>
+											<input th:if="${user.userId} != null"  id="datedeleted" name="datedeleted" th:disabled="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" type="text" maxlength="50" class="form-control datetime" th:value="${formattedDate}" th:readOnly="true"/>
+											<input th:if="${user.userId} == null" th:field="*{dateDeleted}" id="datedeleted" th:disabled="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" type="text" maxlength="50" class="form-control datetime" th:readOnly="true"/>
 										</div>
 									</div>
 									<div class="col-md-1 col-sm-1 col-xs-12">
@@ -235,7 +235,7 @@
 										<div class="form-group">
 											<label class="control-label" th:text="#{multitenancy.tenant}">Tenant</label>
 											<select name="tenant" id="tenants" class="selectpicker form-control" data-live-search="true" data-width="100%" th:required="true">
-												<option th:each="tenant:${tenants}" th:value="${tenant.name}" th:text="${tenant.name}" ></option>
+												<option th:placeholder="${tenant.name}" th:each="tenant:${tenants}" th:value="${tenant.name}" th:text="${tenant.name}" ></option>
 											</select>
 										</div>
 									</div>
@@ -304,9 +304,10 @@
 												<li class="" id="tab_viewData">
 													<a href="#tab_6_3" data-toggle="tab" aria-expanded="false" th:text ="#{user.template.tittle.subtab3}"> View my Data </a>
 												</li>
-												<li class="" id="tab_forgetAll">
-													<a href="#tab_6_4" data-toggle="tab" aria-expanded="false" th:text="#{user.template.tittle.subtab4}" > Forget me </a>
+												<li class="" id="tab_forgetAll" th:if="${user.role.id != 'ROLE_ADMINISTRATOR'}">
+												    <a href="#tab_6_4" data-toggle="tab" aria-expanded="false" th:text="#{user.template.tittle.subtab4}"> Forget me </a>
 												</li>
+
 											</ul>
 										</div>
 									</div>
@@ -550,7 +551,6 @@
 	<!-- MAIN INIT -->
 	<script  th:inline="javascript">
 	
-	
 	var currentLanguage = [[${lang}]];	
 	
 	var userCreateJson = { 
@@ -584,7 +584,6 @@
 	</script>
 	<!-- añadido -->
 	<script th:inline="javascript">	
-	
 	// TEMPLATE SEARCH FORM.
 	var search = new Array();
 	var search = [[${param.identification}]] || [];
@@ -640,28 +639,8 @@
 	}
 	
 	function removeDataFunction(ontologiesToSend, userId){ 
-		var csrf_value = $("meta[name='_csrf']").attr("content");
-		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
-		
-     	$.ajax({                        
-          type: "POST", 
-          headers: {
-				[csrf_header]: csrf_value
-		    },
-          url: "/controlpanel/users/deleteSimpleData/",                    
-          data:  JSON.stringify({"ontologies":ontologiesToSend, "userId" : userId}),
-          dataType: "json",
-          contentType: "application/json",
-          success: function(data){
-       	   	if(data!=null){
-		        navigateUrl("/controlpanel"+data.url);
-		    }
-           },
-           error: function(data, status){
-        	 console.log("error: "+ data+ "\nstatus:" + status);
-          }
-        });
-	}	
+		HeaderController.showConfirmDeleteEntity(ontologiesToSend, userId);
+	}
 	
     function revokeDataFunction(ontologiesToRevoke, userId){ 
     	var csrf_value = $("meta[name='_csrf']").attr("content");
@@ -690,13 +669,9 @@
 	}
 
 	function showButtons(){
+		
 		 	$('#createBtn').show();
 			$('#updateBtn').show();
-			if(userCreateReg.actionMode === null){
-				$('#deleteBtn').show();
-			}else{
-				$('#deleteBtn').hide();
-			}
 			$('#hardDeleteBtn').show();
 			$('#orText').show();
 			$('#delete_forgetData').hide();
@@ -705,7 +680,6 @@
 	function hideButtons(){
 	 	$('#createBtn').hide();
 		$('#updateBtn').hide();
-		$('#deleteBtn').hide();
 		$('#orText').hide();
 		$('#delete_forgetData').hide();
 		$('#delete_consent').hide();
@@ -731,7 +705,9 @@
 	$( document ).ready(function() {
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
-	
+		if(!$(' #tab-simpleData').hasClass('active')){
+			showButtons();
+		}
 		// AUTO COMPLETE ON ONTOLOGY IDENTIFICATION/NAME
 		$.ajax({ url: "/controlpanel/ontologies/getNamesForAutocomplete", headers: {[csrf_header]: csrf_value}, type: 'POST', dataType: 'json', contentType: 'text/html', mimeType: 'application/json',
 			success: function (source) {			 
@@ -777,7 +753,6 @@
 		$('#tab-simpleData').on('click', function(){
 		 	$('#createBtn').hide();
 			$('#updateBtn').hide();
-			$('#deleteBtn').hide();
 			$('#hardDeleteBtn').hide();
 			$('#delete_forgetData').show();
 			$("#delete_consent").hide();
@@ -882,6 +857,12 @@
 		 
 		if(prevAccess){
 			$(' #tab-simpleData a').trigger( "click" );
+			if(!$(' #tab-simpleData').hasClass('active')){
+				$(' #tab-simpleData').addClass('active')
+				$(' #tab-dataUser').removeClass('active')
+				$('#delete_forgetData').show();
+
+			}
 		}	
 		
 		// HIDE COLUMNS (DeESCRIPTION, DATAMODEL AND CREATEDAT)		

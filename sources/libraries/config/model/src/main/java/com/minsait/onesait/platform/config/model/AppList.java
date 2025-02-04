@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,7 +34,6 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -67,11 +66,10 @@ public class AppList extends AppParent {
 	@JsonIgnore
 	private Set<AppRoleList> appRoles = new HashSet<>();
 
-	@OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-	@JoinColumn(name = "PROJECT_ID")
-	@Getter
-	@Setter
-	private ProjectList project;
+	@OneToMany(mappedBy = "app", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @Getter
+    @Setter
+    private Set<ProjectList> projects = new HashSet<>();
 
 	@ManyToOne
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID", nullable = false)

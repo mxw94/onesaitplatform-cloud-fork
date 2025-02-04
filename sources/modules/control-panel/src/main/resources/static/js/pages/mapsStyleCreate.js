@@ -187,7 +187,8 @@ var MapsStyleController = function() {
 					auxForm.attr("action", "?" + csrfParameter + "=" + csrfValue)
 					auxForm.submit();
 				} else {
-					//validations fail 
+					//validations fail
+					toastr.error(messagesForms.validation.genFormError, ''); 
 				}
 			}
 		});
@@ -546,8 +547,11 @@ var MapsStyleController = function() {
 
 
 	var logicValidation = function() {
-
-		return true;
+		const identificationValue = $("#identification").val();
+		const descriptionValue = $("#description").val();
+		const errorForm = identificationValue.trim().length>=5 && descriptionValue.trim().length >=5 ;
+		
+		return errorForm;
 	}
 
 

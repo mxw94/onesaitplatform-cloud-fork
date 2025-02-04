@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,9 +21,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -68,6 +65,7 @@ import com.minsait.onesait.platform.config.services.app.dto.RealmUserAuth;
 import com.minsait.onesait.platform.config.services.app.dto.UserAppCreateDTO;
 import com.minsait.onesait.platform.config.services.exceptions.AppServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.UserServiceException;
+import com.minsait.onesait.platform.config.services.project.ProjectService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.controller.dashboard.dto.UserDTO;
 import com.minsait.onesait.platform.controlpanel.helper.app.AppHelper;
@@ -84,6 +82,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -91,7 +91,8 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping("api/realms")
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
-	@ApiResponse(responseCode = "500", description = "Internal server error"), @ApiResponse(responseCode = "403", description = "Forbidden") })
+		@ApiResponse(responseCode = "500", description = "Internal server error"),
+		@ApiResponse(responseCode = "403", description = "Forbidden") })
 public class AppRestController {
 
 	private static final String USER_STR = "User \"";
@@ -114,19 +115,21 @@ public class AppRestController {
 	private static final String ERROR_NOT_NAME_PROVIDED = "Not 'name' field provided";
 	private static final String ERROR_NOT_DESC_PROVIDED = "Not 'description' field provided";
 	private static final String ERROR_NOT_PARENT_REALM_PROVIDED = "Not 'parentRealmId' field provided";
-	private static final String ERROR_NOT_PARENT_ROLE_PROVIDED = "Not 'parentRoleName' field provided";	
+	private static final String ERROR_NOT_PARENT_ROLE_PROVIDED = "Not 'parentRoleName' field provided";
 	private static final String ERROR_NOT_CHILD_REALM_PROVIDED = "Not 'childRealmId' field provided";
 	private static final String ERROR_NOT_CHILD_ROLE_PROVIDED = "Not 'childRoleName' field provided";
 	private static final String ERROR_NOT_REALM_PROVIDED = "Not 'realmId' field provided";
 	private static final String ERROR_NOT_ROLE_PROVIDED = "Not 'roleName' field provided";
-	private static final String ERROR_NOT_USER_PROVIDED = "Not 'userId' field provided";	
-	
+	private static final String ERROR_NOT_USER_PROVIDED = "Not 'userId' field provided";
+
 	@Autowired
 	private AppService appService;
 	@Autowired
 	private AppHelper appHelper;
 	@Autowired
 	private AppWebUtils utils;
+	@Autowired
+	private ProjectService projectService;
 	@Autowired
 	private UserService userService;
 	@Autowired
@@ -138,17 +141,28 @@ public class AppRestController {
 
 	@Operation(summary = "Get single realm info")
 	@GetMapping("/{identification}")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=Realm.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = Realm.class)), responseCode = "200", description = "OK"))
 	@Transactional
 	public ResponseEntity<?> getRealm(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification) {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification) {
 
 		final App app = appService.getAppByIdentification(identification);
 		if (app != null) {
 			final Realm realm = appService.getRealmByAppIdentification(app.getId());
 			// user not administrator and not owner is not allowed to get
-			if (!utils.isAdministrator()
-					&& (null == realm.getUser() || !realm.getUser().getUserId().equals(utils.getUserId()))) {
+			boolean isAuthorized = false;
+			final User sessionUser = userService.getUser(utils.getUserId());
+			if (!app.getProjects().isEmpty()) {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == realm.getUser() || !realm.getUser().getUserId().equals(utils.getUserId()))
+						&& app.getProjects().stream().noneMatch(
+								pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+			} else {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == realm.getUser() || !realm.getUser().getUserId().equals(utils.getUserId())));
+			}
+
+			if (isAuthorized) {
 				return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 			}
 			return new ResponseEntity<>(realm, HttpStatus.OK);
@@ -159,17 +173,28 @@ public class AppRestController {
 
 	@Operation(summary = "Get realm's configured user extra fields")
 	@GetMapping("/{identification}" + "/user-extra-fields")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=JsonNode.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = JsonNode.class)), responseCode = "200", description = "OK"))
 	@Transactional
 	public ResponseEntity<?> getRealmUserExtraFields(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification)
-					throws IOException {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification)
+			throws IOException {
 
 		final App realm = appService.getAppByIdentification(identification);
 		if (realm != null) {
-			// user not administrator and not owner is not allowed to get
-			if (!utils.isAdministrator()
-					&& (null == realm.getUser() || !realm.getUser().getUserId().equals(utils.getUserId()))) {
+
+			boolean isAuthorized = false;
+			final User sessionUser = userService.getUser(utils.getUserId());
+			if (!realm.getProjects().isEmpty()) {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == realm.getUser() || !realm.getUser().getUserId().equals(utils.getUserId()))
+						&& realm.getProjects().stream().noneMatch(
+								pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+			} else {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == realm.getUser() || !realm.getUser().getUserId().equals(utils.getUserId())));
+			}
+
+			if (isAuthorized) {
 				return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 			}
 
@@ -187,9 +212,9 @@ public class AppRestController {
 
 	@Operation(summary = "Get all active realm users filtered by 'extra_fields' attribute")
 	@GetMapping("/{identification}/users/filter/extra-fields/{jsonPath}/{value}")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=RealmUser[].class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = RealmUser[].class)), responseCode = "200", description = "OK"))
 	public ResponseEntity<?> getAllFilter(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification,
 			@PathVariable(value = "jsonPath") String jsonPath, @PathVariable(value = "value") String value,
 			@RequestParam(required = false, name = "realmRole") String realmRole) {
 
@@ -198,10 +223,21 @@ public class AppRestController {
 		if (appDb == null) {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.BAD_REQUEST);
 		}
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser))
+					&& !appService.isUserInApp(utils.getUserId(), appDb.getIdentification()));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())
+							&& !appService.isUserInApp(utils.getUserId(), appDb.getIdentification())));
+		}
 
-		// user not administrator and not owner is not allowed to get Realm's users
-		if (!utils.isAdministrator() && !appDb.getUser().getUserId().equals(utils.getUserId())
-				&& !appService.isUserInApp(utils.getUserId(), appDb.getIdentification())) {
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
 		final List<RealmUser> users = new ArrayList<>();
@@ -241,9 +277,9 @@ public class AppRestController {
 
 	@Operation(summary = "Get all active realm users filtered by 'extra_fields' attribute and Json Path expression language")
 	@PostMapping("/{identification}/users/filter/extra-fields/json-path-evaluation")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=RealmUser[].class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = RealmUser[].class)), responseCode = "200", description = "OK"))
 	public ResponseEntity<?> getAllFilterJsonPathExpression(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification,
 			@RequestBody String jsonPathExpression,
 			@RequestParam(required = false, name = "realmRole") String realmRole) {
 
@@ -253,9 +289,21 @@ public class AppRestController {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.BAD_REQUEST);
 		}
 
-		// user not administrator and not owner is not allowed to get Realm's users
-		if (!utils.isAdministrator() && !appDb.getUser().getUserId().equals(utils.getUserId())
-				&& !appService.isUserInApp(utils.getUserId(), appDb.getIdentification())) {
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser))
+					&& !appService.isUserInApp(utils.getUserId(), appDb.getIdentification()));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())
+							&& !appService.isUserInApp(utils.getUserId(), appDb.getIdentification())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
 		final List<RealmUser> users = new ArrayList<>();
@@ -265,7 +313,8 @@ public class AppRestController {
 		arl.forEach(r -> users.addAll(r.getAppUsers().stream().filter(u -> {
 			if (!!StringUtils.hasText(u.getUser().getExtraFields())) {
 				try {
-					final List<Map<String, Object>> results = JsonPath.parse(u.getUser().getExtraFields()).read(jsonPathExpression);
+					final List<Map<String, Object>> results = JsonPath.parse(u.getUser().getExtraFields())
+							.read(jsonPathExpression);
 					return !results.isEmpty();
 				} catch (final Exception e) {
 					if (log.isDebugEnabled()) {
@@ -295,15 +344,25 @@ public class AppRestController {
 	@Transactional
 	public ResponseEntity<String> patchRealmUserExtraFields(
 			@ApiParam("Realm user's extra fields") @RequestBody String userExtraFields,
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification,
 			Errors errors) {
 
 		final App realm = appService.getAppByIdentification(identification);
 		if (realm != null) {
 
-			// user not administrator and not owner is not allowed to update
-			if (!utils.isAdministrator()
-					&& (null == realm.getUser() || !realm.getUser().getUserId().equals(utils.getUserId()))) {
+			boolean isAuthorized = false;
+			final User sessionUser = userService.getUser(utils.getUserId());
+			if (!realm.getProjects().isEmpty()) {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == realm.getUser() || !realm.getUser().getUserId().equals(utils.getUserId()))
+						&& realm.getProjects().stream().noneMatch(
+								pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+			} else {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == realm.getUser() || !realm.getUser().getUserId().equals(utils.getUserId())));
+			}
+
+			if (isAuthorized) {
 				return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 			}
 
@@ -322,7 +381,7 @@ public class AppRestController {
 
 	@Operation(summary = "Get all realms info")
 	@GetMapping
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=Realm[].class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = Realm[].class)), responseCode = "200", description = "OK"))
 	@Transactional
 	public ResponseEntity<?> getRealms() {
 		final List<AppRole> allRoles = appService.getAllRoles();
@@ -336,27 +395,29 @@ public class AppRestController {
 			return new ResponseEntity<>(realms, HttpStatus.OK);
 		}
 	}
-	
+
 	@Operation(summary = "get realm without association to project Id")
 	@GetMapping("/notAssociationByProjectId")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=Realm[].class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = Realm[].class)), responseCode = "200", description = "OK"))
 	@Transactional
 	public ResponseEntity<?> getRealmsNotAssociation() {
 		if (utils.isAdministrator()) {
-			 List<App> realms = appService.getAllApps();
-		     List<App> filteredRealms = realms.stream() .filter(app -> app.getProject() == null).collect(Collectors.toList());
+			final List<App> realms = appService.getAllApps();
+			final List<App> filteredRealms = realms.stream().filter(app -> app.getProjects().isEmpty())
+					.collect(Collectors.toList());
 			return new ResponseEntity<>(filteredRealms, HttpStatus.OK);
 		} else {
 			final List<App> realms = appService.getAppsByUser(utils.getUserId(), null);
-			List<App> filteredRealms = realms.stream().filter(app -> app.getProject() == null).collect(Collectors.toList());
+			final List<App> filteredRealms = realms.stream().filter(app -> app.getProjects().isEmpty())
+					.collect(Collectors.toList());
 			return new ResponseEntity<>(filteredRealms, HttpStatus.OK);
 		}
 	}
 
 	@Operation(summary = "Create a realm")
 	@PostMapping
-	public ResponseEntity<?> create(@Parameter(description= "Realm", required = true) @RequestBody @Valid RealmCreate realm,
-			Errors errors) {
+	public ResponseEntity<?> create(
+			@Parameter(description = "Realm", required = true) @RequestBody @Valid RealmCreate realm, Errors errors) {
 		if (errors.hasErrors()) {
 			return ErrorValidationResponse.generateValidationErrorResponse(errors);
 		}
@@ -375,6 +436,7 @@ public class AppRestController {
 
 		app.setDescription(realm.getDescription());
 		app.setUser(userService.getUser(utils.getUserId()));
+		app.setPublicClient(realm.isPublicClient());
 		if (null != realm.getSecret()) {
 			app.setSecret(realm.getSecret());
 		} else {
@@ -390,10 +452,10 @@ public class AppRestController {
 		}
 		try {
 			appService.createApp(app);
-		} catch (AppServiceException e) {
+		} catch (final AppServiceException e) {
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.CONFLICT);
 		}
-		
+
 		if (keycloakNotificator != null) {
 			keycloakNotificator.notifyRealmToKeycloak(app.getIdentification(), Type.CREATE);
 		}
@@ -418,8 +480,8 @@ public class AppRestController {
 	@Operation(summary = "Updates a realm")
 	@PutMapping("/{identification}")
 	public ResponseEntity<?> update(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "New Realm Description", required = true) @RequestBody @Valid RealmUpdate realm,
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "New Realm Description", required = true) @RequestBody @Valid RealmUpdate realm,
 			Errors errors) {
 		if (errors.hasErrors()) {
 			return ErrorValidationResponse.generateValidationErrorResponse(errors);
@@ -432,9 +494,19 @@ public class AppRestController {
 				return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 			}
 
-			// user not administrator and not owner is not allowed to update
-			if (!utils.isAdministrator()
-					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+			boolean isAuthorized = false;
+			final User sessionUser = userService.getUser(utils.getUserId());
+			if (!appDb.getProjects().isEmpty()) {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+						&& appDb.getProjects().stream().noneMatch(
+								pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+			} else {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+			}
+
+			if (isAuthorized) {
 				return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 			}
 
@@ -464,7 +536,7 @@ public class AppRestController {
 	@Operation(summary = "Deletes a realm")
 	@DeleteMapping("/{identification}")
 	public ResponseEntity<?> delete(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification) {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification) {
 
 		final App appDb = appService.getAppByIdentification(identification);
 
@@ -498,8 +570,20 @@ public class AppRestController {
 		if (appDb == null) {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
-		if (!utils.isAdministrator() && !appDb.getUser().getUserId().equals(utils.getUserId())
-				&& !appService.isUserInApp(utils.getUserId(), appDb.getIdentification())) {
+
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
 		final List<UserAppCreateDTO> authorizations = appHelper.getAuthorizations(identification, filter);
@@ -512,11 +596,11 @@ public class AppRestController {
 	@PostMapping("/authorization")
 	@Transactional
 	public ResponseEntity<?> createAuthorization(
-			@Parameter(description= "Realm Authorization", required = true) @Valid @RequestBody RealmUserAuth authorization,
+			@Parameter(description = "Realm Authorization", required = true) @Valid @RequestBody RealmUserAuth authorization,
 			Errors errors) {
 		if (log.isDebugEnabled()) {
 			log.debug("New realm authorization with user: {} and realm: {}", authorization.getUserId(),
-				authorization.getRealmId());
+					authorization.getRealmId());
 		}
 		if (errors.hasErrors()) {
 			return ErrorValidationResponse.generateValidationErrorResponse(errors);
@@ -529,15 +613,28 @@ public class AppRestController {
 		}
 
 		// user not administrator and not owner is not allowed to authorize
-		if (!utils.isAdministrator()
-				&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
 		final User user = userService.getUserByIdentification(authorization.getUserId());
 
 		if (user == null) {
 			log.warn("End realm authorization user does not exist");
-			return new ResponseEntity<>(USER_STR + authorization.getUserId() + NOT_EXIST_IN_REALM, HttpStatus.BAD_REQUEST);
+			return new ResponseEntity<>(USER_STR + authorization.getUserId() + NOT_EXIST_IN_REALM,
+					HttpStatus.BAD_REQUEST);
 		}
 		try {
 			final AppRoleListOauth role = appService.getByRoleNameAndAppListOauth(authorization.getRoleName(), appDb);
@@ -545,8 +642,8 @@ public class AppRestController {
 				return new ResponseEntity<>("Role \"" + authorization.getRoleName() + "\" does not exist in Realm "
 						+ authorization.getRealmId(), HttpStatus.BAD_REQUEST);
 			}
-			final List<AppUserListOauth> authList = appService.getAppUsersByUserIdAndRoleAndApp(authorization.getUserId(),
-					role.getName(), appDb.getIdentification());
+			final List<AppUserListOauth> authList = appService.getAppUsersByUserIdAndRoleAndApp(
+					authorization.getUserId(), role.getName(), appDb.getIdentification());
 			if (!authList.isEmpty()) {
 				return new ResponseEntity<>("This association already exists.", HttpStatus.CONFLICT);
 			}
@@ -559,12 +656,12 @@ public class AppRestController {
 		}
 
 	}
-	
+
 	@Operation(summary = "Authorizes multiple users with roles in a Realm")
 	@PostMapping("/authorization/{identification}/multiple")
 	@Transactional
 	public ResponseEntity<?> createAuthorizationMultipleOneRealm(@PathVariable("identification") String identification,
-			@Parameter(description= "Realm Authorization", required = true) @Valid @RequestBody String authorizationDTOsArrayString,
+			@Parameter(description = "Realm Authorization", required = true) @Valid @RequestBody String authorizationDTOsArrayString,
 			Errors errors) {
 
 		if (errors.hasErrors()) {
@@ -579,32 +676,45 @@ public class AppRestController {
 			}
 
 			// user not administrator and not owner is not allowed to authorize
-			if (!utils.isAdministrator()
-					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+
+			boolean isAuthorized = false;
+			final User sessionUser = userService.getUser(utils.getUserId());
+			if (!appDb.getProjects().isEmpty()) {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+						&& appDb.getProjects().stream().noneMatch(
+								pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+			} else {
+				isAuthorized = (!utils.isAdministrator()
+						&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+			}
+
+			if (isAuthorized) {
 				return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 			}
-			
+
 			final JsonArray jsonResponse = new JsonArray();
 			final JsonArray authorizationDTOs = new JsonParser().parse(authorizationDTOsArrayString).getAsJsonArray();
 			for (final JsonElement jsonElement : authorizationDTOs) {
 				final JsonObject authorizationDTOJson = jsonElement.getAsJsonObject();
-				final JsonObject jsonObjectResponse = tryCreateAuthorizationOneRealm(authorizationDTOJson, appDb, identification);
+				final JsonObject jsonObjectResponse = tryCreateAuthorizationOneRealm(authorizationDTOJson, appDb,
+						identification);
 				jsonResponse.add(jsonObjectResponse);
 			}
-			return new ResponseEntity<>(jsonResponse.toString(), HttpStatus.OK);		
+			return new ResponseEntity<>(jsonResponse.toString(), HttpStatus.OK);
 		} catch (final Exception exception) {
 			return new ResponseEntity<>(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-		}	
+		}
 	}
-	
+
 	private JsonObject tryCreateAuthorizationOneRealm(JsonObject authorizationDTOJson, AppList appDb, String realmId) {
 		String msg = "";
 		String status = "";
-		
-		if (!authorizationDTOJson.has("roleName")) { 
+
+		if (!authorizationDTOJson.has("roleName")) {
 			msg = ERROR_NOT_ROLE_PROVIDED;
 			status = ERROR_STR;
-		} else if (!authorizationDTOJson.has("userId")) { 
+		} else if (!authorizationDTOJson.has("userId")) {
 			msg = ERROR_NOT_USER_PROVIDED;
 			status = ERROR_STR;
 		} else {
@@ -625,7 +735,8 @@ public class AppRestController {
 					status = ERROR_STR;
 					log.warn("Role \"" + roleName + "\" does not exist in Realm ");
 				}
-				final List<AppUserListOauth> authList = appService.getAppUsersByUserIdAndRoleAndApp(userId,	roleName, realmId);
+				final List<AppUserListOauth> authList = appService.getAppUsersByUserIdAndRoleAndApp(userId, roleName,
+						realmId);
 				if (!authList.isEmpty()) {
 					msg = "This association already exists.";
 					status = ERROR_STR;
@@ -633,7 +744,8 @@ public class AppRestController {
 				}
 				if (!status.equals(ERROR_STR)) {
 					appService.createUserAccess(appDb.getId(), userId, role.getId());
-					msg = "New realm authorization with user: " + userId + " : Role : " + roleName + " : Realm : " + realmId;
+					msg = "New realm authorization with user: " + userId + " : Role : " + roleName + " : Realm : "
+							+ realmId;
 					status = OK_STR;
 					log.debug("End realm authorization successfully");
 				}
@@ -645,12 +757,12 @@ public class AppRestController {
 		}
 		return constructJsonResponse(authorizationDTOJson, USER_AUTHORIZATION, status, msg);
 	}
-	
+
 	@Operation(summary = "Authorizes multiple users with roles in existing Realms")
 	@PostMapping("/authorization/multiple")
 	@Transactional
 	public ResponseEntity<?> createAuthorizationMultiple(
-			@Parameter(description= "Realm Authorization", required = true) @Valid @RequestBody String authorizationDTOsArrayString,
+			@Parameter(description = "Realm Authorization", required = true) @Valid @RequestBody String authorizationDTOsArrayString,
 			Errors errors) {
 
 		if (errors.hasErrors()) {
@@ -664,23 +776,23 @@ public class AppRestController {
 				final JsonObject jsonObjectResponse = tryCreateAuthorization(authorizationDTOJson);
 				jsonResponse.add(jsonObjectResponse);
 			}
-			return new ResponseEntity<>(jsonResponse.toString(), HttpStatus.OK);		
+			return new ResponseEntity<>(jsonResponse.toString(), HttpStatus.OK);
 		} catch (final Exception exception) {
 			return new ResponseEntity<>(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-		}	
+		}
 	}
-	
+
 	private JsonObject tryCreateAuthorization(JsonObject authorizationDTOJson) {
 		String msg = "";
 		String status = "";
-		
+
 		if (!authorizationDTOJson.has("realmId")) {
 			msg = ERROR_NOT_REALM_PROVIDED;
 			status = ERROR_STR;
-		} else if (!authorizationDTOJson.has("roleName")) { 
+		} else if (!authorizationDTOJson.has("roleName")) {
 			msg = ERROR_NOT_ROLE_PROVIDED;
 			status = ERROR_STR;
-		} else if (!authorizationDTOJson.has("userId")) { 
+		} else if (!authorizationDTOJson.has("userId")) {
 			msg = ERROR_NOT_USER_PROVIDED;
 			status = ERROR_STR;
 		} else {
@@ -689,9 +801,9 @@ public class AppRestController {
 			final String userId = authorizationDTOJson.get("userId").getAsString();
 
 			try {
-			
+
 				final AppList appDb = appService.getAppListByIdentification(realmId);
-	
+
 				if (appDb == null) {
 					msg = "The specified realms does not exist";
 					status = ERROR_STR;
@@ -709,21 +821,23 @@ public class AppRestController {
 							msg = USER_STR + userId + NOT_EXIST_IN_REALM;
 							status = ERROR_STR;
 							log.warn(USER_STR + userId + NOT_EXIST_IN_REALM);
-						} else {	
+						} else {
 							final AppRoleListOauth role = appService.getByRoleNameAndAppListOauth(roleName, appDb);
 							if (role == null) {
 								msg = "Role \"" + roleName + "\" does not exist in Realm ";
 								status = ERROR_STR;
 								log.warn("Role \"" + roleName + "\" does not exist in Realm ");
 							} else {
-								final List<AppUserListOauth> authList = appService.getAppUsersByUserIdAndRoleAndApp(userId,	roleName, realmId);
+								final List<AppUserListOauth> authList = appService
+										.getAppUsersByUserIdAndRoleAndApp(userId, roleName, realmId);
 								if (!authList.isEmpty()) {
 									msg = "This association already exists.";
 									status = ERROR_STR;
 									log.warn("This association already exists.");
 								} else {
 									appService.createUserAccess(appDb.getId(), userId, role.getId());
-									msg = "New realm authorization with user: " + userId + " : Role : " + roleName + " : Realm : " + realmId;
+									msg = "New realm authorization with user: " + userId + " : Role : " + roleName
+											+ " : Realm : " + realmId;
 									status = OK_STR;
 									log.debug("End realm authorization successfully");
 								}
@@ -744,8 +858,8 @@ public class AppRestController {
 	@DeleteMapping("/authorization/realm/{identification}/user/{userId}")
 	@Transactional
 	public ResponseEntity<?> deleteAuthorization(
-			@Parameter(description= "Realm identification", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "User id", required = true) @PathVariable("userId") String userId) {
+			@Parameter(description = "Realm identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "User id", required = true) @PathVariable("userId") String userId) {
 		if (log.isDebugEnabled()) {
 			log.debug("Removing realm authorization for user: {} and realm: {}", userId, identification);
 		}
@@ -755,9 +869,19 @@ public class AppRestController {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
 
-		// user not administrator and not owner is not allowed to unauthorize
-		if (!utils.isAdministrator()
-				&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
 
@@ -769,26 +893,37 @@ public class AppRestController {
 			return new ResponseEntity<>(e, HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
-	
+
 	@Operation(summary = "Invalidates users authorizations for a Realm")
 	@DeleteMapping("/authorization/realm/{identification}/user/multiple")
 	@Transactional
 	public ResponseEntity<?> deleteAuthorizationMultiple(
-			@Parameter(description= "Realm identification", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "Users identifications", required = true) @Valid @RequestBody String userIdsArrayString) {
+			@Parameter(description = "Realm identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Users identifications", required = true) @Valid @RequestBody String userIdsArrayString) {
 		log.debug("Removing realm authorization for users");
 		final AppList appDb = appService.getAppListByIdentification(identification);
 
 		if (appDb == null) {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
-
 		// user not administrator and not owner is not allowed to unauthorize
-		if (!utils.isAdministrator()
-				&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
-		
+
 		try {
 			final JsonArray jsonResponse = new JsonArray();
 			final JsonArray UserIds = new JsonParser().parse(userIdsArrayString).getAsJsonArray();
@@ -802,18 +937,17 @@ public class AppRestController {
 			return new ResponseEntity<>(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
-	
 
 	private JsonObject tryDeleteAuthorizationUsers(JsonObject userIdJson, AppList appDb) {
 		String msg = "";
 		String status = "";
-		
+
 		if (!userIdJson.has("userId")) {
 			msg = ERROR_NOT_USER_PROVIDED;
 			status = ERROR_STR;
 		} else {
-			final String userId = userIdJson.get("userId").getAsString();	
-			
+			final String userId = userIdJson.get("userId").getAsString();
+
 			final User user = userService.getUserByIdentification(userId);
 
 			if (user == null) {
@@ -831,14 +965,14 @@ public class AppRestController {
 				log.warn("Not possible to remove authorizations for user: " + userId, e.getMessage());
 			}
 		}
-		return constructJsonResponse(userIdJson, USER, status, msg);	
+		return constructJsonResponse(userIdJson, USER, status, msg);
 	}
 
 	@Operation(summary = "Creates a realm association given parent and child realms, as well as respective roles")
 	@PostMapping("/association")
 	@Transactional
 	public ResponseEntity<?> createAssociation(
-			@Parameter(description= "Realm Association", required = true) @Valid @RequestBody RealmAssociation association,
+			@Parameter(description = "Realm Association", required = true) @Valid @RequestBody RealmAssociation association,
 			Errors errors) {
 		if (errors.hasErrors()) {
 			return ErrorValidationResponse.generateValidationErrorResponse(errors);
@@ -882,7 +1016,7 @@ public class AppRestController {
 		if (errors.hasErrors()) {
 			return ErrorValidationResponse.generateValidationErrorResponse(errors);
 		}
-		
+
 		try {
 			final JsonArray jsonResponse = new JsonArray();
 			final JsonArray rolesDTOs = new JsonParser().parse(associationDTOsArrayString).getAsJsonArray();
@@ -896,22 +1030,21 @@ public class AppRestController {
 			return new ResponseEntity<>(exception.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 	}
-	
 
 	private JsonObject tryCreateAssociation(JsonObject associationDTOJson) {
 		String msg = "";
 		String status = "";
-		
+
 		if (!associationDTOJson.has("parentRealmId")) {
 			msg = ERROR_NOT_PARENT_REALM_PROVIDED;
 			status = ERROR_STR;
-		} else if (!associationDTOJson.has("parentRoleName")) { 
+		} else if (!associationDTOJson.has("parentRoleName")) {
 			msg = ERROR_NOT_PARENT_ROLE_PROVIDED;
 			status = ERROR_STR;
-		} else if (!associationDTOJson.has("childRealmId")) { 
+		} else if (!associationDTOJson.has("childRealmId")) {
 			msg = ERROR_NOT_CHILD_REALM_PROVIDED;
 			status = ERROR_STR;
-		} else if (!associationDTOJson.has("childRoleName")) { 
+		} else if (!associationDTOJson.has("childRoleName")) {
 			msg = ERROR_NOT_CHILD_ROLE_PROVIDED;
 			status = ERROR_STR;
 		} else {
@@ -919,17 +1052,16 @@ public class AppRestController {
 				final String parentRealmId = associationDTOJson.get("parentRealmId").getAsString();
 				final String parentRoleName = associationDTOJson.get("parentRoleName").getAsString();
 				final String childRealmId = associationDTOJson.get("childRealmId").getAsString();
-				final String childRoleName = associationDTOJson.get("childRoleName").getAsString();	
-			
+				final String childRoleName = associationDTOJson.get("childRoleName").getAsString();
+
 				final App appDbParent = appService.getAppByIdentification(parentRealmId);
 				final App appDbChild = appService.getAppByIdentification(childRealmId);
-				
 
 				if (appDbChild == null || appDbParent == null) {
 					msg = "Any of the specified realms does not exist";
 					status = ERROR_STR;
 					log.warn("Any of the specified realms does not exist");
-				// user not administrator and not owner is not allowed to associate this realms
+					// user not administrator and not owner is not allowed to associate this realms
 				} else if (!utils.isAdministrator() && (null == appDbChild.getUser()
 						|| !appDbChild.getUser().getUserId().equals(utils.getUserId()) || null == appDbParent.getUser()
 						|| !appDbParent.getUser().getUserId().equals(utils.getUserId()))) {
@@ -942,9 +1074,10 @@ public class AppRestController {
 					status = ERROR_STR;
 					log.warn("Any Role does not exists");
 				} else {
-					if (status!=ERROR_STR) {
-						appService.createAssociation(parentRoleName, childRoleName,	parentRealmId, childRealmId);
-						msg = "Association: " + parentRealmId + ":" + parentRoleName + "-" + childRealmId + ":" + childRoleName +" successfully created";
+					if (status != ERROR_STR) {
+						appService.createAssociation(parentRoleName, childRoleName, parentRealmId, childRealmId);
+						msg = "Association: " + parentRealmId + ":" + parentRoleName + "-" + childRealmId + ":"
+								+ childRoleName + " successfully created";
 						status = OK_STR;
 					}
 				}
@@ -956,15 +1089,15 @@ public class AppRestController {
 		}
 		return constructJsonResponse(associationDTOJson, ROLE_ASSOCIATION, status, msg);
 	}
-	
+
 	@Operation(summary = "Deletes a realm's association")
 	@DeleteMapping("/association/parent-realm/{parentRealmId}/parent-role/{parentRole}/child-realm/{childRealmId}/child-role/{childRole}")
 	@Transactional
 	public ResponseEntity<?> deleteAssociation(
-			@Parameter(description= "Parent Realm id", required = true) @PathVariable("parentRealmId") String parentRealmId,
-			@Parameter(description= "Child Realm id", required = true) @PathVariable("childRealmId") String childRealmId,
-			@Parameter(description= "Parent role", required = true) @PathVariable("parentRole") String parentRole,
-			@Parameter(description= "Child role", required = true) @PathVariable("childRole") String childRole) {
+			@Parameter(description = "Parent Realm id", required = true) @PathVariable("parentRealmId") String parentRealmId,
+			@Parameter(description = "Child Realm id", required = true) @PathVariable("childRealmId") String childRealmId,
+			@Parameter(description = "Parent role", required = true) @PathVariable("parentRole") String parentRole,
+			@Parameter(description = "Child role", required = true) @PathVariable("childRole") String childRole) {
 
 		final App appDbChild = appService.getAppByIdentification(childRealmId);
 		final App appDbParent = appService.getAppByIdentification(parentRealmId);
@@ -997,10 +1130,10 @@ public class AppRestController {
 
 	@Operation(summary = "Get all roles in a Realm")
 	@GetMapping("/{identification}/roles")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=RealmRole[].class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = RealmRole[].class)), responseCode = "200", description = "OK"))
 	@Transactional
 	public ResponseEntity<?> getRoles(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification) {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification) {
 
 		final AppList appDb = appService.getAppListByIdentification(identification);
 
@@ -1008,9 +1141,19 @@ public class AppRestController {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
 
-		// user not administrator and not owner is not allowed to get Roles
-		if (!utils.isAdministrator()
-				&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
 
@@ -1022,21 +1165,31 @@ public class AppRestController {
 	@Operation(summary = "Creates a role in a Realm")
 	@PostMapping("/{identification}/roles")
 	public ResponseEntity<String> addRole(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "Realm role", required = true) @Valid @RequestBody RealmRole role) {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Realm role", required = true) @Valid @RequestBody RealmRole role) {
 
 		final App appDb = appService.getAppByIdentification(identification);
 
 		if (appDb == null) {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
-		
-		// user not administrator and not owner is not allowed to get Roles
-		if (!utils.isAdministrator()
-				&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
-		
+
 		if (appDb.getAppRoles().stream().anyMatch(r -> r.getName().equalsIgnoreCase(role.getName()))) {
 			return new ResponseEntity<>("Role already exists wiht name " + role.getName(), HttpStatus.CONFLICT);
 		}
@@ -1065,13 +1218,25 @@ public class AppRestController {
 		if (appDb == null) {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
-		
+
 		// user not administrator and not owner is not allowed to get Roles
-		if (!utils.isAdministrator()
-				&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
-		
+
 		try {
 			final JsonArray jsonResponse = new JsonArray();
 			final JsonArray rolesDTOs = new JsonParser().parse(roleDTOsArrayString).getAsJsonArray();
@@ -1089,18 +1254,18 @@ public class AppRestController {
 	private JsonObject tryCreateRole(JsonObject roleDTOJson, App appDb) {
 		String msg = "";
 		String status = "";
-		
+
 		if (!roleDTOJson.has(ROLE_NAME_STR)) {
 			msg = ERROR_NOT_NAME_PROVIDED;
 			status = ERROR_STR;
-		} else if (!roleDTOJson.has(ROLE_DESC_STR)) { 
+		} else if (!roleDTOJson.has(ROLE_DESC_STR)) {
 			msg = ERROR_NOT_DESC_PROVIDED;
 			status = ERROR_STR;
 		} else {
 			try {
 				final String name = roleDTOJson.get(ROLE_NAME_STR).getAsString();
 				final String description = roleDTOJson.get(ROLE_DESC_STR).getAsString();
-		
+
 				if (appDb.getAppRoles().stream().anyMatch(r -> r.getName().equalsIgnoreCase(name))) {
 					msg = "Role already exists wiht name " + name;
 					status = ERROR_STR;
@@ -1135,12 +1300,11 @@ public class AppRestController {
 		return jsonObjectResponse;
 	}
 
-	
 	@Operation(summary = "Deletes a role in a Realm")
 	@DeleteMapping("/{identification}/roles/{roleName}")
 	public ResponseEntity<?> deleteRole(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "Role name", required = true) @PathVariable("roleName") String roleName) {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Role name", required = true) @PathVariable("roleName") String roleName) {
 
 		final App appDb = appService.getAppByIdentification(identification);
 
@@ -1149,8 +1313,20 @@ public class AppRestController {
 		}
 
 		// user not administrator and not owner is not allowed to get Roles
-		if (!utils.isAdministrator()
-				&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
 
@@ -1169,19 +1345,29 @@ public class AppRestController {
 
 	@Operation(summary = "Get all users in a Realm")
 	@GetMapping("/{identification}/users")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=RealmUser[].class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = RealmUser[].class)), responseCode = "200", description = "OK"))
 	@Transactional
 	public ResponseEntity<?> getUsers(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification) {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification) {
 
 		final AppList appDb = appService.getAppListByIdentification(identification);
 
 		if (appDb == null) {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
 
-		// user not administrator and not owner is not allowed to get Realm's users
-		if (!utils.isAdministrator() && !appDb.getUser().getUserId().equals(utils.getUserId())) {
+		if (isAuthorized) {
 
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
@@ -1189,17 +1375,10 @@ public class AppRestController {
 		final List<RealmUser> users = new ArrayList<>();
 		List<RealmUser> filteredUsers = new ArrayList<>();
 		appService.getAppUsersByApp(identification)
-		.forEach(u -> users.add(
-				RealmUser.builder()
-				.avatar(u.getUser().getAvatar())
-				.extraFields(u.getUser().getExtraFields())
-				.fullName(u.getUser().getFullName())
-				.mail(u.getUser().getEmail())
-				.role(u.getRole().getName())
-				.username(u.getUser().getUserId())
-				.creationDate(u.getUser().getCreatedAt())
-				.active(u.getUser().isActive())
-				.build()));
+				.forEach(u -> users.add(RealmUser.builder().avatar(u.getUser().getAvatar())
+						.extraFields(u.getUser().getExtraFields()).fullName(u.getUser().getFullName())
+						.mail(u.getUser().getEmail()).role(u.getRole().getName()).username(u.getUser().getUserId())
+						.creationDate(u.getUser().getCreatedAt()).active(u.getUser().isActive()).build()));
 		for (final RealmUser realmUser : users) {
 			filteredUsers = usersWithRole(realmUser, filteredUsers);
 		}
@@ -1209,21 +1388,33 @@ public class AppRestController {
 
 	@Operation(summary = "Gets a user in a Realm")
 	@GetMapping("/{identification}/users/{userId}")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=RealmUser.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = RealmUser.class)), responseCode = "200", description = "OK"))
 	// @Transactional
 	public ResponseEntity<?> getUser(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "User id", required = true) @PathVariable("userId") String userId, HttpServletResponse response) {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "User id", required = true) @PathVariable("userId") String userId,
+			HttpServletResponse response) {
 		utils.cleanInvalidSpringCookie(response);
 		final AppList appDb = appService.getAppListByIdentification(identification);
 
 		if (appDb == null) {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = !utils.isAdministrator() && !appDb.getUser().getUserId().equals(utils.getUserId())
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser))
+					&& (appService.isUserInApp(utils.getUserId(), appDb.getIdentification())
+							&& !utils.getUserId().equals(userId));
+		} else {
+			isAuthorized = !utils.isAdministrator() && !appDb.getUser().getUserId().equals(utils.getUserId())
+					&& (appService.isUserInApp(utils.getUserId(), appDb.getIdentification())
+							&& !utils.getUserId().equals(userId));
+		}
 
-		// user not administrator and not owner is not allowed to get Realm's user
-		if (!utils.isAdministrator() && !appDb.getUser().getUserId().equals(utils.getUserId()) 
-				&& (appService.isUserInApp(utils.getUserId(), appDb.getIdentification()) && !utils.getUserId().equals(userId))) {
+		if (isAuthorized) {
 
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
@@ -1235,16 +1426,10 @@ public class AppRestController {
 		final List<RealmUser> users = new ArrayList<>();
 		List<RealmUser> filteredUsers = new ArrayList<>();
 		appService.getAppUsersByUserIdAndApp(userId, identification).forEach(u -> {
-			users.add(RealmUser.builder()
-					.avatar(u.getUser().getAvatar())
-					.extraFields(u.getUser().getExtraFields())
-					.fullName(u.getUser().getFullName())
-					.mail(u.getUser().getEmail())
-					.role(u.getRole().getName())
-					.username(u.getUser().getUserId())
-					.creationDate(u.getUser().getCreatedAt())
-					.active(u.getUser().isActive())
-					.build());
+			users.add(RealmUser.builder().avatar(u.getUser().getAvatar()).extraFields(u.getUser().getExtraFields())
+					.fullName(u.getUser().getFullName()).mail(u.getUser().getEmail()).role(u.getRole().getName())
+					.username(u.getUser().getUserId()).creationDate(u.getUser().getCreatedAt())
+					.active(u.getUser().isActive()).build());
 		});
 		for (final RealmUser realmUser : users) {
 			filteredUsers = usersWithRole(realmUser, filteredUsers);
@@ -1257,9 +1442,9 @@ public class AppRestController {
 	@DeleteMapping("/authorization/realm/{identification}/user/{userId}/rol/{rolId}")
 	@Transactional
 	public ResponseEntity<?> deleteUserRolAuthorization(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "User id", required = true) @PathVariable("userId") String userId,
-			@Parameter(description= "Rol id", required = true) @PathVariable("rolId") String rolId) {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "User id", required = true) @PathVariable("userId") String userId,
+			@Parameter(description = "Rol id", required = true) @PathVariable("rolId") String rolId) {
 		if (log.isDebugEnabled()) {
 			log.debug("Removing realm authorization for user: {} and realm: {}", userId, identification);
 		}
@@ -1269,9 +1454,19 @@ public class AppRestController {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
 
-		// user not administrator and not owner is not allowed to unauthorize
-		if (!utils.isAdministrator()
-				&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
 
@@ -1286,10 +1481,10 @@ public class AppRestController {
 
 	@Operation(summary = "Gets a user in a Realm by email")
 	@GetMapping("/{identification}/user")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=RealmUser.class)), responseCode = "200", description = "OK"))
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = RealmUser.class)), responseCode = "200", description = "OK"))
 	public ResponseEntity<?> getUserByEmail(
-			@Parameter(description= "Realm Identification", required = true) @PathVariable("identification") String identification,
-			@Parameter(description= "Email", required = true) @RequestParam("email") String email) {
+			@Parameter(description = "Realm Identification", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Email", required = true) @RequestParam("email") String email) {
 
 		final App appDb = appService.getAppByIdentification(identification);
 
@@ -1298,8 +1493,19 @@ public class AppRestController {
 			return new ResponseEntity<>(REALM_STR + identification + NOT_EXIST, HttpStatus.NOT_FOUND);
 		}
 
-		if (!utils.isAdministrator()
-				&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))) {
+		boolean isAuthorized = false;
+		final User sessionUser = userService.getUser(utils.getUserId());
+		if (!appDb.getProjects().isEmpty()) {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId()))
+					&& appDb.getProjects().stream().noneMatch(
+							pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser)));
+		} else {
+			isAuthorized = (!utils.isAdministrator()
+					&& (null == appDb.getUser() || !appDb.getUser().getUserId().equals(utils.getUserId())));
+		}
+
+		if (isAuthorized) {
 			log.info(USER_STR + utils.getUserId() + NOT_AUTH);
 			return new ResponseEntity<>(USER_STR + utils.getUserId() + NOT_AUTH, HttpStatus.FORBIDDEN);
 		}
@@ -1334,12 +1540,11 @@ public class AppRestController {
 
 	@Operation(summary = "Get a list of realms where the current user is member of")
 	@GetMapping("/member")
-	@ApiResponses(@ApiResponse(content=@Content(schema=@Schema(implementation=String[].class)), responseCode = "200", description = "OK"))
-	public ResponseEntity<List<String>> getRealmsForUser(HttpServletResponse response){
+	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = String[].class)), responseCode = "200", description = "OK"))
+	public ResponseEntity<List<String>> getRealmsForUser(HttpServletResponse response) {
 		utils.cleanInvalidSpringCookie(response);
 		return new ResponseEntity<>(appService.getAppNamesByUserIn(utils.getUserId()), HttpStatus.OK);
 	}
-
 
 	private List<RealmUser> usersWithRole(RealmUser realmUser, List<RealmUser> filteredUsers) {
 		boolean exist = false;

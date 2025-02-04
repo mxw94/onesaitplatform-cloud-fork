@@ -373,7 +373,7 @@ var MapsProjectController = function() {
 
 	var navigateUrl = function(url) { window.location.href = url; }
 
-	/*var deleteProject = function(id) {
+	var deleteProject = function(id) {
 		console.log('deleteConfirmation() -> formId: ' + id);
 
 		// no Id no fun!
@@ -385,7 +385,7 @@ var MapsProjectController = function() {
 
 		HeaderController.showConfirmDialogMapsGeneric('delete_mapsproject_form');
 
-	}*/
+	}
 
 
 	// FORM VALIDATION
@@ -477,6 +477,7 @@ var MapsProjectController = function() {
 					auxForm.submit();
 				} else {
 					//validations fail 
+					toastr.error(messagesForms.validation.genFormError, '');
 				}
 			}
 		});
@@ -1137,8 +1138,11 @@ var updateConfig = function() {
  
 
 	var logicValidation = function() {
-
-		return true;
+		const identificationValue = $("#identification").val();
+		const descriptionValue = $("#description").val();
+		const errorForm = identificationValue.trim().length>=5 && descriptionValue.trim().length >=5 ;
+		
+		return errorForm;
 	}
 
 

@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -170,6 +170,7 @@
 									<label th:text="#{serverless.yamlPath}" class="control-label"
 										style="margin-bottom: 9px;">Yaml Path</label>
 									<span class="required"> *</span>
+									<i class="la la-info-circle popovers" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{serverless.path.content},data-title=#{serverless.path.title}"></i>
 									<input id="yamlPath" type="text" name="yamlPath" th:required="true" maxlength="200"
 										th:field="*{pathToYaml}" class="form-control " placeholder="function/randomizer"
 										readonly />
@@ -196,7 +197,7 @@
 	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
 	<script th:src="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker.min.js}"></script>
 	<script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.min.js"></script>
-	<script th:src="@{/static/vendor/git-editor/git-editor.umd.js}"></script>
+	<script th:src="@{/static/vendor/git-editor-plus/git-editor.umd.js}"></script>
 	<!-- LOADING DEFAULT DATES IF NEEDED -->
 	<script th:if="${lang} == 'es'"
 		th:src="@{/static/vendor/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js}"

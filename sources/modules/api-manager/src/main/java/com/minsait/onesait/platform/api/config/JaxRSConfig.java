@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,10 +17,12 @@ package com.minsait.onesait.platform.api.config;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 
 import org.apache.cxf.Bus;
 import org.apache.cxf.endpoint.Server;
@@ -75,6 +77,9 @@ public class JaxRSConfig {
 		openApiFeature.setDescription("");
 		openApiFeature.setVersion("1.0.0");
 		openApiFeature.setSupportSwaggerUi(true);
+		Set<String> list = new HashSet<>();
+		list.add("com.minsait.onesait.platform.api.rest.api");
+		openApiFeature.setResourcePackages(list);
 		final OpenApiCustomizer customizer = new JaxRSOpenAPICustomizer();
 		customizer.setDynamicBasePath(true);
 		openApiFeature.setCustomizer(customizer);

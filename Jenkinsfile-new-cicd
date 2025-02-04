@@ -134,7 +134,7 @@ podTemplate(name: "imageBuilder",
             } catch(Exception e) {
                 sendEmail(e, 'FAILED')
                 throw e
-            }  
+            }   
           }
       }
     }

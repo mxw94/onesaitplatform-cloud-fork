@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.joda.time.LocalDate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
@@ -186,33 +187,34 @@ public class UserServiceImpl implements UserService {
 		}
 		return users;
 	}
-	
+
 	@Override
-	public List<UserAmplified> getAllUsersListPageable(String filter, String columName, String order, String user,  int page, int limit) {
-		
-		
+	public List<UserAmplified> getAllUsersListPageable(String filter, String columName, String order, String user,
+			int page, int limit) {
+
 		int offset = page;
-		if(page != 0) {
+		if (page != 0) {
 			offset = (page / limit);
 		}
 
-		final List<UserAmplified> users = userRepositoryPageable.listUsersPageable(filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName))).stream().map(UserAmplified::new)
-				.collect(Collectors.toList());
+		final List<UserAmplified> users = userRepositoryPageable
+				.listUsersPageable(filter,
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)))
+				.stream().map(UserAmplified::new).collect(Collectors.toList());
 		if (isMultitenancyEnabled) {
 			addTenantInfo(users, getMasterUsersForCurrentVertical());
 
 		}
-		return  users;
+		return users;
 	}
 
 	@Override
 	public Integer getCountAllUsersListPageable(String userId) {
-		
-		
+
 		Integer numUsers = 0;
 
-		 numUsers = userRepositoryPageable.listCountUsersPageable(userId);
-		
+		numUsers = userRepositoryPageable.listCountUsersPageable(userId);
+
 		return numUsers;
 	}
 
@@ -261,12 +263,17 @@ public class UserServiceImpl implements UserService {
 
 	private void addTenantInfo(List<UserAmplified> users, final List<MasterUser> masterUsers) {
 
-		final Map<String, String> mapUsers = masterUsers.stream()
-				.collect(Collectors.toMap(MasterUser::getUserId, mu -> mu.getTenant().getName()));
+		final Map<String, MasterUser> mapUsers = masterUsers.stream()
+				.collect(Collectors.toMap(MasterUser::getUserId, mu -> mu));
 		users.forEach(u -> {
-			final String tenant = mapUsers.get(u.getUsername());
-			if (StringUtils.hasText(tenant)) {
-				u.setTenant(tenant);
+			final MasterUser mUser = mapUsers.get(u.getUsername());
+			if (mUser != null) {
+				if (StringUtils.hasText(mUser.getTenant().getName())) {
+					u.setTenant(mUser.getTenant().getName());
+					u.setActive(mUser.isActive());
+				}
+			} else {
+				log.warn("User {} not found on master", u.getUsername());
 			}
 		});
 
@@ -294,37 +301,42 @@ public class UserServiceImpl implements UserService {
 		return usersDTO;
 
 	}
-	
-	
-	public List<UserAmplified>  getAllUsersByCriteriaListPageable(String filter, String userId, String fullName, String email, String roleType,
-			Boolean active, String columName, String order, String user, Integer page, Integer limit) {
 
+	@Override
+	public List<UserAmplified> getAllUsersByCriteriaListPageable(String filter, String userId, String fullName,
+			String email, String roleType, Boolean active, String columName, String order, String user, Integer page,
+			Integer limit) {
 
 		int offset = page;
-		if(page != 0) {
+		if (page != 0) {
 			offset = (page / limit);
 		}
-		final List<UserAmplified> usersDTO = getAllUsersByCriteriaPageable(filter, userId, fullName, email, roleType, active, columName, order, user, page, limit).stream()
-				.map(UserAmplified::new).collect(Collectors.toList());
+		final List<UserAmplified> usersDTO = getAllUsersByCriteriaPageable(filter, userId, fullName, email, roleType,
+				active, columName, order, user, page, limit).stream().map(UserAmplified::new)
+				.collect(Collectors.toList());
 
 		if (active == null) {
-			active = true;
+			addTenantInfo(usersDTO, getMasterUsersForCurrentVertical());
+		} else {
+			addTenantInfo(usersDTO, getActiveMasterUsersForCurrentVertical(active));
 		}
-		addTenantInfo(usersDTO, getActiveMasterUsersForCurrentVertical(active));
+
 		return usersDTO;
 
 	}
-	
-	public Integer getCountUsersByCriteriaListPageable(String filter, String userId, String fullName, String email, String roleType,
-			Boolean active) {
+
+	@Override
+	public Integer getCountUsersByCriteriaListPageable(String filter, String userId, String fullName, String email,
+			String roleType, Boolean active) {
 
 		Integer users;
-		
+
 		if (active != null) {
-			users = userRepositoryPageable.countByUserIdAndFullNameAndEmailAndRoleTypeAndActive(filter, userId, fullName, email, roleType,
-					active);
+			users = userRepositoryPageable.countByUserIdAndFullNameAndEmailAndRoleTypeAndActive(filter, userId,
+					fullName, email, roleType, active);
 		} else {
-			users = userRepositoryPageable.countByUserIdAndFullNameAndEmailAndRoleType( filter, userId, fullName, email, roleType);
+			users = userRepositoryPageable.countByUserIdAndFullNameAndEmailAndRoleType(filter, userId, fullName, email,
+					roleType);
 		}
 		return users;
 
@@ -358,11 +370,14 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public void createUser(User user) {
-		
+
 		if (!userExists(user)) {
 			log.debug("User no exist, creating...");
 			if (user.getRole().getName().equals(Role.Type.ROLE_PLATFORM_ADMIN.name())) {
 				throw new UserServiceException("Cannot create user with role ROLE_PLATFORM_ADMINISTRATOR");
+			}
+			if(!user.isActive()) {
+				user.setDateDeleted(LocalDate.now().toDate());
 			}
 			user.setUserId(user.getUserId().toLowerCase());
 			user.setRole(roleRepository.findByName(user.getRole().getName()));
@@ -608,33 +623,35 @@ public class UserServiceImpl implements UserService {
 		List<User> users;
 
 		if (active != null) {
-			users = userRepository.findByUserIdAndFullNameAndEmailAndRoleTypeAndActive(userId, fullName, email, roleType,
-					active);
+			users = userRepository.findByUserIdAndFullNameAndEmailAndRoleTypeAndActive(userId, fullName, email,
+					roleType, active);
 		} else {
 			users = userRepository.findByUserIdAndFullNameAndEmailAndRoleType(userId, fullName, email, roleType);
 		}
 		return users;
 	}
-	
+
 	@Override
-	public List<User> getAllUsersByCriteriaPageable(String filter, String userId, String fullName, String email, String roleType,
-			Boolean active, String columName, String order, String user, int page, int limit) {
+	public List<User> getAllUsersByCriteriaPageable(String filter, String userId, String fullName, String email,
+			String roleType, Boolean active, String columName, String order, String user, int page, int limit) {
 		List<User> users;
 
 		int offset = page;
-		if(page != 0) {
+		if (page != 0) {
 			offset = (page / limit);
 		}
 		if (active != null) {
-			users = userRepositoryPageable.findByUserIdAndFullNameAndEmailAndRoleTypeAndActive( filter, userId, fullName, email, roleType,
-					active, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			users = userRepositoryPageable.findByUserIdAndFullNameAndEmailAndRoleTypeAndActive(filter, userId, fullName,
+					email, roleType, active,
+					PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
 		} else {
-			users = userRepositoryPageable.findByUserIdAndFullNameAndEmailAndRoleType( filter, userId, fullName, email, roleType, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+			users = userRepositoryPageable.findByUserIdAndFullNameAndEmailAndRoleType(filter, userId, fullName, email,
+					roleType,
+					PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
 		}
 		return users;
 	}
-	
-	
+
 	@Override
 	public User getUserNoCache(String userId) {
 		return userRepository.findByUserNoCache(userId);
@@ -644,14 +661,5 @@ public class UserServiceImpl implements UserService {
 	public long countUsers() {
 		return userRepository.count();
 	}
-
-	
-
-	
-	
-	
-	
-
-	
 
 }

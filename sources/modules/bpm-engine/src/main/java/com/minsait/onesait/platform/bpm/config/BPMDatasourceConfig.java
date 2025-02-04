@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@ package com.minsait.onesait.platform.bpm.config;
 
 import javax.sql.DataSource;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,10 +25,21 @@ import com.zaxxer.hikari.HikariDataSource;
 
 @Configuration
 public class BPMDatasourceConfig {
+	
+	@Value("${camunda.datasource.maximum-pool-size:-1}")
+	private int MAX_DB_POOL_SIZE;
+	
+	@Value("${camunda.bpm.job-execution.max-pool-size:10}")
+	private int MAX_JOB_POOL_SIZE;
 
 	@Bean(name = "camundaBpmDataSource")
 	@ConfigurationProperties(prefix = "camunda.datasource")
 	public DataSource secondaryDataSource() {
+		
+		if(MAX_JOB_POOL_SIZE>=MAX_DB_POOL_SIZE) {
+			throw new RuntimeException("Property \"camunda.bpm.job-execution.max-pool-size\" must be lower than \"camunda.datasource.hikari.maximum-pool-size\"");
+		}
+		
 		return new HikariDataSource();
 	}
 }

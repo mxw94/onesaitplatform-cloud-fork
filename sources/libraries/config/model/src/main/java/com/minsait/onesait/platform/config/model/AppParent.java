@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -70,9 +70,10 @@ public abstract class AppParent extends AuditableEntityWithUUID {
 	@Setter
 	private String userExtraFields;
 
-	@Column(name = "PUBLIC_CLIENT", columnDefinition = "boolean default false")
+//	@Column(name = "PUBLIC_CLIENT", columnDefinition = "boolean default false")
 //	@JdbcTypeCode(SqlTypes.BOOLEAN)
 //	@ColumnDefault("false")
+	@Column(name = "public_client")
 	@Getter
 	@Setter
 	private boolean publicClient;

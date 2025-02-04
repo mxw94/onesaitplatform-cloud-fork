@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,8 @@ import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
@@ -65,6 +67,7 @@ public class OntologyRestOperation extends AuditableEntityWithUUID {
 	@JoinColumn(name = "ONTOLOGY_REST_ID", referencedColumnName = "ID", nullable = true)
 	@Getter
 	@Setter
+	@JsonIgnore
 	private OntologyRest ontologyRestId;
 
 	@Column(name = "NAME", length = 512, nullable = false)
@@ -111,5 +114,13 @@ public class OntologyRestOperation extends AuditableEntityWithUUID {
 	@Getter
 	@Setter
 	private Set<OntologyRestOperationParam> parameters = new HashSet<>();
+
+	@JsonSetter("parameters")
+	public void setParametersJson(Set<OntologyRestOperationParam> parameters) {
+		parameters.forEach(t -> {
+			t.setOperationId(this);
+			this.parameters.add(t);
+		});
+	}
 
 }

@@ -1,9 +1,12 @@
 package com.minsait.onesait.platform.camunda.connector;
 
+import java.time.Duration;
+
 import org.camunda.bpm.engine.delegate.BpmnError;
 import org.camunda.bpm.engine.delegate.DelegateExecution;
 import org.camunda.bpm.engine.delegate.JavaDelegate;
 import org.json.JSONObject;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -20,37 +23,31 @@ public class CheckDataflowStatusDelegate implements JavaDelegate {
 	private static final String ERROR_MESSAGE = "errorMessage";
 	private static final String ERROR_CODE = "errorCode";
 	private static final String DATAFLOW_RESPONSE = "dataflowStatus";
-	private static final String TIMEOUT = "500000";
-	private static final String CHECK_INTERVAL = "5000";
+	private static final String TIMEOUT_DEFAULT = "30000";
 
-	private RestTemplate restTemplate = new RestTemplate();
+	private RestTemplate restTemplate = null;
+	RestTemplateBuilder rtb = new RestTemplateBuilder();
+	
 
 	@Override
 	public void execute(DelegateExecution execution) throws Exception {
 
-		long timestamp = System.currentTimeMillis();
-		long timeoutLong;
-		int interval;
-
+		Long longTimeout;
 		String platformUrl = (String) execution.getVariable("platformUrl");
 		if (platformUrl == null) {
 			platformUrl = PLATFORM_URL;
 		}
+		String timeout = (String) execution.getVariable("timeout");
+		try {
+			longTimeout = Long.parseLong(timeout);
+		}catch (Exception e) {
+			timeout = TIMEOUT_DEFAULT;
+			longTimeout = Long.parseLong(timeout);
+		}
+		
 		String apikey = (String) execution.getVariable("apikey");
 		String dataflow = (String) execution.getVariable("dataflow");
-		String timeout = (String) execution.getVariable("timeout");
-		String checkInterval = (String) execution.getVariable("interval");
 
-		if (timeout == null) {
-			timeoutLong = Long.parseLong(TIMEOUT) * 1000;
-		} else {
-			timeoutLong = Long.parseLong(timeout) * 1000;
-		}
-		if (checkInterval == null) {
-			interval = Integer.parseInt(CHECK_INTERVAL) * 1000;
-		} else {
-			interval = Integer.parseInt(checkInterval) * 1000;
-		}
 		if (apikey == null || dataflow == null) {
 			log.error("All the parameters are required: apikey : {} - dataflow: {}", apikey, dataflow);
 			execution.setVariable(ERROR_MESSAGE, "All the parameters are required");
@@ -65,22 +62,15 @@ public class CheckDataflowStatusDelegate implements JavaDelegate {
 		HttpEntity<String> request = new HttpEntity<String>(headers);
 
 		String status = "";
-		while (true) {
-			Thread.sleep(interval);
-			if (System.currentTimeMillis() - timestamp > timeoutLong) {
-				status = "TIMEOUT";
-				break;
-			}
-
-			ResponseEntity<String> response = restTemplate.exchange(platformUrl, HttpMethod.GET, request, String.class);
-
-			String body = response.getBody();
-			JSONObject bodyJson = new JSONObject(body);
-			status = bodyJson.getString("status");
-			if (!status.equals("RUNNING") && !status.equals("STARTING")) {
-				break;
-			}
-		}
+		
+		Duration duration = Duration.ofMillis(longTimeout);
+		restTemplate = rtb.setConnectTimeout(duration).setReadTimeout(duration).build();
+		ResponseEntity<String> response = restTemplate.exchange(platformUrl, HttpMethod.GET, request, String.class);
+		
+		String body = response.getBody();
+		JSONObject bodyJson = new JSONObject(body);
+		status = bodyJson.getString("status");
+		
 		execution.setVariable(DATAFLOW_RESPONSE, status);
 	}
 }

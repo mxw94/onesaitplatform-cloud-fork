@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -76,7 +76,7 @@
 										<div class="row">
 											<div class="col-md-12 col-sm-12 col-xs-12 grid grid--effect-vega no-padding-both">	
 												<!-- Creation GridFS -->
-												<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" onclick="location.href='/controlpanel/files/gridfs'" class="col-md-3 col-sm-6 col-xs-12 grid__item grid__item--c1 no-margin-right" style="text-decoration: none">
+												<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST') or @securityService.hasAnyRole('ROLE_USER')" onclick="location.href='/controlpanel/files/gridfs'" class="col-md-3 col-sm-6 col-xs-12 grid__item grid__item--c1 no-margin-right" style="text-decoration: none">
 													<div>
 														<div class="icon-cards"><i class="icon-step-by-step"></i></div>
 														<h3 class="grid__item-title" th:text="#{binaryfiles.gridfs.card}" >GridFS</h3>	
@@ -90,7 +90,7 @@
 												</a>
 												<!-- end Creation GridFS -->		
 												<!-- Creation MinIO -->
-												<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" onclick="location.href='/controlpanel/files/minio'" class="col-md-3 col-sm-6 col-xs-12 grid__item grid__item--c1 no-margin-right" style="text-decoration: none">
+												<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST') or @securityService.hasAnyRole('ROLE_USER')" onclick="location.href='/controlpanel/files/minio'" class="col-md-3 col-sm-6 col-xs-12 grid__item grid__item--c1 no-margin-right" style="text-decoration: none">
 													<div>
 														<div class="icon-cards"><i class="icon-file"></i></div>
 													<h3 class="grid__item-title" th:text="#{binaryfiles.minio.card}" >MinIO</h3>	
@@ -104,7 +104,7 @@
 												</a>
 												<!-- end creation MinIO -->	
 												<!-- Creation GCP -->
-												<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" onclick="location.href='/controlpanel/files/gcp'" class="col-md-3 col-sm-6 col-xs-12 grid__item grid__item--c1 no-margin-right" style="text-decoration: none">
+												<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST') or @securityService.hasAnyRole('ROLE_USER')" onclick="location.href='/controlpanel/files/gcp'" class="col-md-3 col-sm-6 col-xs-12 grid__item grid__item--c1 no-margin-right" style="text-decoration: none">
 													<div>
 														<div class="icon-cards"><i class="icon-database"></i></div>
 													<h3 class="grid__item-title" th:text="#{binaryfiles.gcp.card}" >GCP</h3>			

@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -182,7 +182,7 @@
 										<label class="mt-checkbox popovers font-sm" data-trigger="hover" data-placement="top" data-container="body">
 										<div class="inline font-xs">
 											<a href="#tab_table_schema" data-toggle="tab" aria-expanded="true" class="disabled">
-												<span class="caption-subject " th:text="#{ontology.section.templates.schemas}"> TEMPLATES / SCHEMA</span><span class="required"> *</span>
+												<span class="caption-subject " th:text="#{ontology.section.templates.schemas.noasset}"> TEMPLATES / SCHEMA</span><span class="required"> *</span>
 											</a>
 										</div>
 											<input id="stepTwoCheckbox" class="form-control no-remove" type="checkbox" disabled="disabled"/>
@@ -257,7 +257,7 @@
 							</div>
 							<div id="tab-table-schema" class="option">
 								<a href="#tab_table_schema" data-toggle="tab" aria-expanded="true">
-									<span class="caption-subject " th:text="#{ontology.section.templates.schemas}"> TEMPLATES / SCHEMA</span>
+									<span class="caption-subject " th:text="#{ontology.section.templates.schemas.noasset}"> TEMPLATES / SCHEMA</span>
 								</a>
 							</div>
 							<div id="tab-advanced-options" class="option"  th:if="${historical == false and externalS3 == false}" >
@@ -761,7 +761,7 @@
 											<i th:if="${#lists.size(users)==0}" class="la la-info-circle popovers" style="color: #1168A6;" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{app.search.user},data-title=#{app.search.user.title}"></i>					
 											<select id="users" class="selectpicker form-control" data-live-search="true" data-width="100%" >
 												<option value="" th:text="#{ontology.userselect}"> Select User...</option>
-												<option th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>														
+												<option th:if="${user.userId} != ${#authentication.name}" th:each="user :${users}" th:value="${user.userId}" th:text="${user.fullName} +'('+ ${user.userId} +')'" ></option>														
 											</select>
 										</div>
 										<div class="form-group">
@@ -955,6 +955,7 @@
 	function navigateUrl(url){  window.location.href = url;	}		
 	var currentLanguage = [[${lang}]];	
 	var ontologyCreateJson = { 	
+		"userSession":  [[${#authentication.name}]],
 		"objectId" : [[${objId}]],
 		"objectGeometry" : [[${objGeometry}]],
 		"datasources" : [[${datasources}]],
@@ -1022,11 +1023,13 @@
 	
 	function searchUsers(value){
 		var apiUsersURL = [[@{/api/users/username/like/}]]
+		const userIdToRemove = ontologyCreateJson.userSession;
 		fetch(apiUsersURL+value)
 		.then(r => r.json())
 		.then(r =>{
 			$('#users').empty();
-			$('#users').append(r.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`))
+			$('#users').append(r.filter(u => u.username !== userIdToRemove) 
+        	.map(u => `<option value=${u.username}>${u.fullName}(${u.username})</option>`));
 			$('#users').selectpicker('refresh')
 			addListenerToUsersSearch()
 		})

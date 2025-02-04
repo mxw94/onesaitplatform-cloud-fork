@@ -12,8 +12,7 @@ var UserCreateController = function() {
 	var currentFormat = '' // date format depends on currentLanguage.
 	var internalFormat = 'yyyy/mm/dd';
 	var internalLanguage = 'en';
-	
-	
+	$.fn.datepicker.defaults.format = "dd/mm/yyyy";
 	// CONTROLLER PRIVATE FUNCTIONS	
 
 	
@@ -24,7 +23,6 @@ var UserCreateController = function() {
 	// CLEAN FIELDS FORM
 	var cleanFields = function (formId) {
 		logControl ? console.log('cleanFields() -> ') : '';
-		
 		//CLEAR OUT THE VALIDATION ERRORS
 		$('#'+formId).validate().resetForm(); 
 		$('#'+formId).find('input:text, input:password, input:file, select, textarea').each(function(){
@@ -45,30 +43,8 @@ var UserCreateController = function() {
 		$('.alert-danger').hide();
 	}
 	
-	// CHECK DATES AND LET THE FORM SUBMMIT
-	var checkCreate = function(){
-		logControl ? console.log('checkCreate() -> ') : '';
-        
-		var dateCreated = $("#datecreated").datepicker('getDate');
-        var dateDeleted = $("#datedeleted").datepicker('getDate');
-		
-		var diff = dateDeleted - dateCreated;
-		var days = diff / 1000 / 60 / 60 / 24;
-				
-		logControl ?  console.log('created: ' + dateCreated + '  deleted: ' + dateDeleted): '';		
-		
-        if (dateDeleted != ""){
-            if (dateCreated > dateDeleted){
-                toastr.error(userCreateReg.validation_dates);
-                $("#datedeleted").datepicker('update','');
-            }			           
-        }
-    } 
-	
-	
 	// FORMATDATES: format date to DDBB standard 'yyyy/mm/dd';
 	var formatDates = function(dates){
-		
 		var dateUnformatted = '';
 		var dateFormatted	= '';
 		
@@ -76,7 +52,8 @@ var UserCreateController = function() {
 		if (!dates) { return false;}
 		
 		// if current language is en , dates are in DDBB format so OK
-		if (currentLanguage == 'en') { return true; }
+		if (currentLanguage == 'en') { 
+			return true; }
 		
 		// change all dates to internal format
 		logControl ? console.log('formatDates() -> ' + dates + ' with CurrentLanguage: ' + currentLanguage) : '';
@@ -84,15 +61,11 @@ var UserCreateController = function() {
 		
 		$(dates).each(function( index, dateInput ) {		  
 			if ( $(dateInput).val() ){				
-				
-				// ES
-				if (currentLanguage === 'es'){
-					// change date es to en [ dd/mm/yyyy to yyyy/mm/dd ]
+
 					dateUnformatted = $(dateInput).val();
 					dateFormatted = dateUnformatted.split("/")[2] + '/' + dateUnformatted.split("/")[1] + '/' + dateUnformatted.split("/")[0];					
 					$(dateInput).val(dateFormatted);
 					logControl ? console.log('FormatDate -> ' + $(dateInput).attr('id') + ' current:' + dateUnformatted + ' formatted: ' + $(dateInput).val()) : '';					
-				}
 				// more languages to come...				
 			}		  
 		});
@@ -128,7 +101,7 @@ var UserCreateController = function() {
                 repeatpasswordbox:	{ required: true, minlength: 7, maxlength: 128,  equalTo : "#newpasswordbox" }, 
                 roles:				{ required: true },
 				datecreated:		{ date: true, required: true },
-				datedeleted:        { date: true }
+				/*datedeleted:        { date: true }*/
             },
 			// custom messages
             messages: {
@@ -173,9 +146,10 @@ var UserCreateController = function() {
 		                }else{
 		                	toastr.success(messagesForms.validation.genFormSuccess,userCreateJson.requestSend);
 		                	if ($('#datedeleted').val()=="") {
-		                		$('#datedeleted').prop('disabled',true);
+		                		
 		                	}
-		                	form.submit();
+		              
+		            	form.submit();
 		                }
 						
 					} 
@@ -193,7 +167,7 @@ var UserCreateController = function() {
 	// INIT TEMPLATE ELEMENTS
 	var initTemplateElements = function(){
 		logControl ? console.log('initTemplateElements() -> selectpickers, datepickers, resetForm, today->dateCreated currentLanguage: ' + currentLanguage) : '';
-		
+		$('#datedeleted').prop('disabled',true);
 		// selectpicker validate fix when handleValidation()
 		$('.selectpicker').on('change', function () {
 			$(this).valid();
@@ -206,24 +180,6 @@ var UserCreateController = function() {
 			}else{
 				$('#passwordmsg').html(userCreateReg.errorpasswordmsg).css('color','red');
 			}
-		});
-		
-				
-		// set current language and formats
-		currentLanguage = userCreateReg.language || LANGUAGE[0];
-		currentFormat = (currentLanguage == 'es') ? 'dd/mm/yyyy' : 'mm/dd/yyyy';		
-		
-		logControl ? console.log('|---> datepickers currentLanguage: ' + currentLanguage) : '';
-		
-		// init datepickers dateCreated and dateDeleted		
-		$("#datecreated").datepicker({dateFormat: currentFormat, showButtonPanel: true,  orientation: "bottom auto", todayHighlight: true, todayBtn: "linked", clearBtn: true, language: currentLanguage});
-        
-		var dd = $("#datedeleted").datepicker({dateFormat: currentFormat, showButtonPanel: true,  orientation: "bottom auto", todayHighlight: true, todayBtn: "linked", clearBtn: true, language: currentLanguage});
-		
-		// setting on changeDate to checkDates()
-		dd.on('changeDate', function(e){				
-			selectedDate = dd.data('datepicker').getFormattedDate(currentFormat);				
-			checkCreate();
 		});
 		
 		// Reset form
@@ -244,42 +200,54 @@ var UserCreateController = function() {
 			}
 		})
 		
-		
 		// INSERT MODE ACTIONS  (userCreateReg.actionMode = NULL ) 
 		if ( userCreateReg.actionMode === null){
 			logControl ? console.log('action-mode: INSERT') : '';
 			
 			//set TODAY to dateCreated depends on language
 			var f = new Date();         
-			today = (currentLanguage == 'es') ? ('0' + (f.getDate())).slice(-2) + "/" + ('0' + (f.getMonth()+1)).slice(-2) + "/" + f.getFullYear() : ('0' + (f.getMonth()+1)).slice(-2) + "/" + ('0' + (f.getDate())).slice(-2) + "/" + f.getFullYear();
-			$('#datecreated').datepicker('update',today);
-			
-			// Set active 
-			//$('#checkboxactive').trigger('click');
+			today = ('0' + (f.getDate())).slice(-2) + "/" + ('0' + (f.getMonth()+1)).slice(-2) + "/" + f.getFullYear();
+			$('#datecreated').value = today;
 			
 			// set date deleted to null 
-			 $('#datedeleted').datepicker('update',null);
+			 $('#datedeleted').value = null;
+			 
+ 			$('#checkboxactive').on('click', function(){					
+					if (( $('#datedeleted').placeholder != '' )&&( $(this).is(":checked") )) {
+						$('#datedeleted').attr('placeholder', ' ');
+						$('#datedeleted').val('');
+					}else{
+						$('#datedeleted').attr('placeholder', today);
+						$('#datedeleted').val(today);
+					}
+				console.log('checked in update with datedeleted: ' + $('#datedeleted').val());				
+			});
 		}
 		// EDIT MODE ACTION 
 		else {
 			// set DATE created in EDIT MODE
 			logControl ? console.log('action-mode: UPDATE') : '';
-			$('#deleteBtn').hide();
 			var f = new Date(userCreateReg.dateCreated);
-			regDate = (currentLanguage == 'es') ? ('0' + (f.getDate())).slice(-2) + "/" + ('0' + (f.getMonth()+1)).slice(-2) + "/" + f.getFullYear() : ('0' + (f.getMonth()+1)).slice(-2) + "/" + ('0' + (f.getDate())).slice(-2) + "/" + f.getFullYear();
-			$('#datecreated').datepicker('update',regDate);
+			regDate = ('0' + (f.getDate())).slice(-2) + "/" + ('0' + (f.getMonth()+1)).slice(-2) + "/" + f.getFullYear();
+			$('#datecreated').value = regDate;
 			
 			// set DATE deleted in EDIT MODE if exists
 			if ( userCreateReg.dateDeleted !== null ) {
 				console.log('entra?');
 				var d = new Date(userCreateReg.dateDeleted);
-				regDateDel = (currentLanguage == 'es') ? ('0' + (d.getDate())).slice(-2) + "/" + ('0' + (d.getMonth()+1)).slice(-2) + "/" + d.getFullYear() : ('0' + (d.getMonth()+1)).slice(-2) + "/" + ('0' + (d.getDate())).slice(-2) + "/" + d.getFullYear();
-				$('#datedeleted').datepicker('update',regDateDel);
-			}else { $('#datedeleted').datepicker('update',null); }			
+				regDateDel = ('0' + (d.getDate())).slice(-2) + "/" + ('0' + (d.getMonth()+1)).slice(-2) + "/" + d.getFullYear();
+				$('#datedeleted').value =regDateDel;
+			}else { $('#datedeleted').value = null; }			
 			
 			// if user deleted (active=false, and dateDeleted=date) active=true -> set datadeleted to null.
 			$('#checkboxactive').on('click', function(){					
-					if (( $('#datedeleted').val() != '' )&&( $(this).is(":checked") )) { $('#datedeleted').datepicker('update',null); $('#datedeleted').prop('disabled',true); }
+					if (( $('#datedeleted').val() != '' )&&( $(this).is(":checked") )) {
+						$('#datedeleted').val(' ');
+					}else{
+						var f = new Date();         
+						today = ('0' + (f.getDate())).slice(-2) + "/" + ('0' + (f.getMonth()+1)).slice(-2) + "/" + f.getFullYear();
+						$('#datedeleted').val(today);
+					}
 					console.log('checked in update with datedeleted: ' + $('#datedeleted').val());				
 			});
 			

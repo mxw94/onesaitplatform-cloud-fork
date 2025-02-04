@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -269,7 +269,9 @@
 	}
 	
 	var checkAll = () =>{
-		if($('#jsTree a.jstree-checked').length > 0){
+		var allNodes = $('#jsTree').jstree(true).get_json('#', { 'flat': true });
+		var checkedNodes = $('#jsTree').jstree('get_checked', null, true);
+		if (checkedNodes.length === allNodes.length) {
 			$('#jsTree').jstree().uncheck_all(true);
 		}else{
 			$('#jsTree').jstree().check_all(true);
@@ -299,31 +301,42 @@
 
 		  $('#jsTree').jstree({
 		    "checkbox" : {
-		      "keep_selected_style" : true,
-		      "tie_selection": false
+		      "keep_selected_style" : false
 		    },
 		    'core' : {
 		        'data' : json
 		    },
+	        "state": {
+	            "key": "jstree-state" 
+	        },
 		    "search" : {
 		    	"case_insensitive" : true
 		    },
 		    "plugins" : [
 		        "state", "changed", "checkbox", "search"
-		    ]
-		  });
+		    ]});
 		  
+ 		  $('#jsTree').on('ready.jstree', function() {
+		        json.forEach((node) => {
+		            if (node.state.checked) {
+		                $('#jsTree').jstree('check_node', node.id);
+		            }else{
+		            	 $('#jsTree').jstree('uncheck_node', node.id);
+		            }
+		        });
+		    }); 
+			
 		  $('#jsTree').jstree(true).refresh(true, true);
-		  if(!isUpdated){
+ 	 	  if(!isUpdated){
 				$('#jsTree').jstree().disable_node($('#jsTree').jstree().get_json(null, { flat: true }));
 				$('#jsTree').jstree(true).refresh(true, true);
-			}
+		}
 	}
 	
 	
 		
 	function navigateUrl(url){  window.location.href = url;	}
-	function navigateUrlBlank(url){ window.open(url, '_blank');};	
+	function navigateUrlBlank(url){ window.open(url, '_blank');};
 	
 	function editMenu(menuId) {
 		var editURL;

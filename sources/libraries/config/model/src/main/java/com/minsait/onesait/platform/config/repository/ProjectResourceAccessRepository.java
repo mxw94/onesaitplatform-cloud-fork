@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,6 +47,7 @@ public interface ProjectResourceAccessRepository extends JpaRepository<ProjectRe
 	@Query("SELECT pra FROM ProjectResourceAccess pra WHERE pra.resource.id= :#{#resource.id}")
 	public List<ProjectResourceAccess> findByResource(@Param("resource") OPResource resource);
 
+	// TO-DO Performance
 	@Query("SELECT pra FROM ProjectResourceAccess pra WHERE (pra.user.userId= :userIdentification OR pra.access_all = TRUE OR pra "
 			+ "IN (SELECT prar FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE au.user.userId= :userIdentification ))")
 	public List<ProjectResourceAccess> findByUserIdentification(@Param("userIdentification") String userIdentification);
@@ -61,55 +62,86 @@ public interface ProjectResourceAccessRepository extends JpaRepository<ProjectRe
 
 	public List<ProjectResourceAccess> findByAppRole(AppRole role);
 
+	// TO-DO Performance
 	@Query("SELECT pra FROM ProjectResourceAccess pra WHERE (pra.user.userId= :userId OR pra "
 			+ "IN (SELECT prar FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE (au.user.userId= :userId OR prar.access_all = TRUE)) )"
 			+ " AND (pra.resource.id= :resourceId AND pra.access= :accessType)")
 	public List<ProjectResourceAccess> findByUserIdAndResourceIdAndAccessType(@Param("userId") String userId,
 			@Param("resourceId") String resourceId, @Param("accessType") ResourceAccessType accessType);
 
+	// TO-DO Performance
 	@Query("SELECT pra FROM ProjectResourceAccessList pra WHERE ((pra.user.userId= :userId AND pra.resource.id= :resourceId) OR "
 			+ "(pra IN (SELECT prar FROM ProjectResourceAccessList prar JOIN prar.appRole.appUsers au WHERE (au.user.userId= :userId) AND prar.resource.id= :resourceId)) OR "
 			+ "(pra IN (SELECT prara FROM ProjectResourceAccessList prara JOIN prara.project.app.appRoles prarar JOIN prarar.appUsers aua WHERE (aua.user.userId= :userId AND prara.resource.id= :resourceId AND prara.accessAll = TRUE))) OR "
+			+ "(pra IN (SELECT praprdev FROM ProjectResourceAccessList praprdev JOIN praprdev.project.usersAppDeveloper prudev WHERE (prudev.userId=:userId OR praprdev.accessAll = TRUE) AND praprdev.resource.id= :resourceId)) OR "
 			+ "(pra IN (SELECT prapr FROM ProjectResourceAccessList prapr JOIN prapr.project.users pru WHERE (pru.userId=:userId OR prapr.accessAll = TRUE) AND prapr.resource.id= :resourceId)))")
 	public List<ProjectResourceAccessList> findByUserIdAndResourceId(@Param("userId") String userId,
 			@Param("resourceId") String resourceId);
 
-	@Query("SELECT pra FROM ProjectResourceAccessList pra WHERE ((pra.user.userId= :userId) OR "
-			+ "(pra IN (SELECT prar FROM ProjectResourceAccessList prar JOIN prar.appRole.appUsers au WHERE (au.user.userId= :userId))) OR "
-			+ "(pra IN (SELECT prara FROM ProjectResourceAccessList prara JOIN prara.project.app.appRoles prarar JOIN prarar.appUsers aua WHERE (aua.user.userId= :userId AND prara.accessAll = TRUE))) OR "
-			+ "(pra IN (SELECT prapr FROM ProjectResourceAccessList prapr JOIN prapr.project.users pru WHERE (pru.userId=:userId OR prapr.accessAll = TRUE))))")
-	public List<ProjectResourceAccessList> findByUserId(@Param("userId") String userId);
+	@Query(nativeQuery = true, value = "select pra.resource_id"
+			+ " from project_resource_access as pra where  pra.user_id= ?1"
+			+ "  OR pra.id IN (select pr.id from project_resource_access as pr JOIN user_project as up on up.project_id=pr.project_id WHERE up.user_id= ?1 OR pr.access_all is TRUE)"
+			+ "  OR pra.id IN (select pr1.id from project_resource_access as pr1 JOIN project p ON p.id=pr1.project_id JOIN app_role_type ar ON ar.app=p.app_id JOIN app_role_user ru ON ar.id = ru.role WHERE ru.user_id= ?1 OR pr1.access_all is TRUE)"
+			+ "  OR pra.id IN (select pr2.id from project_resource_access as pr2 JOIN user_app_developer_project uadp ON uadp.project_id=pr2.project_id WHERE uadp.user_id= ?1 OR pr2.access_all is TRUE)")
+	public List<String> findByUserId(@Param("userId") String userId);
 
+	// TO-DO merge with Jose Maria developers
+	@Query(nativeQuery = true, value = "select pra.access from project_resource_access as pra where (pra.resource_id = ?2 AND pra.user_id= ?1)"
+			+ "  OR pra.id IN (select pr.id from project_resource_access as pr JOIN user_project as up on up.project_id=pr.project_id WHERE pr.resource_id= ?2 AND (up.user_id= ?1 OR pr.access_all is TRUE))"
+			+ "  OR pra.id IN (select pr1.id from project_resource_access as pr1 JOIN project p ON p.id=pr1.project_id JOIN app_role_type ar ON ar.app=p.app_id JOIN app_role_user ru ON ar.id = ru.role WHERE (ru.user_id= ?1 OR pr1.access_all is TRUE) AND pr1.resource_id= ?2)"
+			+ "  OR pra.id IN (select pr2.id from project_resource_access as pr2 JOIN user_app_developer_project uadp ON uadp.project_id=pr2.project_id WHERE (uadp.user_id= ?1 OR pr2.access_all is TRUE) AND pr2.resource_id= ?2)")
+	public List<String> findAccessByUserIdAndResourceId(String userId, String resourceId);
+
+	@Query(nativeQuery = true, value = "select pra.resource_id"
+			+ " from project_resource_access as pra where  (pra.user_id= ?1 AND pra.access= ?2)"
+			+ "  OR pra.id IN (select pr.id from project_resource_access as pr JOIN user_project as up on up.project_id=pr.project_id WHERE (up.user_id= ?1 OR pr.access_all is TRUE) AND pr.access=?2)"
+			+ "  OR pra.id IN (select pr1.id from project_resource_access as pr1 JOIN project p ON p.id=pr1.project_id JOIN app_role_type ar ON ar.app=p.app_id JOIN app_role_user ru ON ar.id = ru.role WHERE (ru.user_id= ?1 OR pr1.access_all is TRUE) AND pr1.access= ?2)"
+			+ "  OR pra.id IN (select pr2.id from project_resource_access as pr2 JOIN user_app_developer_project uadp ON uadp.project_id=pr2.project_id WHERE (uadp.user_id= ?1 OR pr2.access_all is TRUE) AND pr2.access= ?2)")
+	public List<String> findByUserIdAndAccessType(String userId, String accessType);
+
+	@Query(nativeQuery = true, value = "select pra.id"
+			+ " from project_resource_access as pra where  (pra.user_id= ?1 AND pra.project_id= ?2) "
+			+ "  OR pra.id IN (select pr.id from project_resource_access as pr JOIN user_project as up on up.project_id=pr.project_id WHERE (up.user_id= ?1 OR pr.access_all is TRUE) AND pr.project_id= ?2)"
+			+ "  OR pra.id IN (select pr1.id from project_resource_access as pr1 JOIN project p ON p.id=pr1.project_id JOIN app_role_type ar ON ar.app=p.app_id JOIN app_role_user ru ON ar.id = ru.role WHERE (ru.user_id= ?1 OR pr1.access_all is TRUE) AND pr1.project_id= ?2)"
+			+ "  OR pra.id IN (select pr2.id from project_resource_access as pr2 JOIN user_app_developer_project uadp ON uadp.project_id=pr2.project_id WHERE (uadp.user_id= ?1 OR pr2.access_all is TRUE) AND pr2.project_id= ?2)")
+	public List<String> findAccessesByUserIdAndProjectId(String userId, String projectId);
+
+	// TO-DO Performance
 	@Query("SELECT pra FROM ProjectResourceAccess pra WHERE ((pra.user.userId= :userId) OR "
 			+ "(pra IN (SELECT prar FROM ProjectResourceAccess prar JOIN prar.appRole.appUsers au WHERE (au.user.userId= :userId))) OR "
 			+ "(pra IN (SELECT prara FROM ProjectResourceAccess prara JOIN prara.project.app.appRoles prarar JOIN prarar.appUsers aua WHERE (aua.user.userId= :userId AND prara.access_all = TRUE))) OR "
+			+ "(pra IN (SELECT praprdev FROM ProjectResourceAccess praprdev JOIN praprdev.project.usersAppDeveloper prudev WHERE (prudev.userId=:userId OR praprdev.access_all = TRUE))) OR "
 			+ "(pra IN (SELECT prapr FROM ProjectResourceAccess prapr JOIN prapr.project.users pru WHERE (pru.userId=:userId OR prapr.access_all = TRUE))))")
 	public List<ProjectResourceAccess> findByUserIdAccess(@Param("userId") String userId);
 
-	@Query("SELECT pra FROM ProjectResourceAccessVersioning pra WHERE (pra.user.userId= :userId OR pra.accessAll=TRUE OR pra "
-			+ "IN (SELECT prar FROM ProjectResourceAccessVersioning prar JOIN prar.appRole.appUsers au WHERE au.user.userId= :userId OR prar.accessAll = TRUE ) )")
+	@Query("SELECT pra FROM ProjectResourceAccessVersioning pra WHERE "
+	        + "(pra.user.userId = :userId OR "
+	        + "pra IN (SELECT praprdev FROM ProjectResourceAccessVersioning praprdev "
+	        + "JOIN praprdev.project.usersAppDeveloper prudev "
+	        + "WHERE prudev.userId = :userId))")
+
 	public List<ProjectResourceAccessVersioning> findByUserIdVersioning(@Param("userId") String userId);
 
 	@Query("SELECT pra FROM ProjectResourceAccess pra WHERE pra.project.id= :projectId AND pra.resource.id= :resourceId AND (pra.user.userId= :userId OR pra.access_all=TRUE)")
 	public ProjectResourceAccess findByResourceListAndProjectAndUserId(@Param("resourceId") String resourceId,
 			@Param("projectId") String projectId, @Param("userId") String userId);
-	
+
 	@Query("SELECT pra FROM ProjectResourceAccess pra WHERE pra.project.id= :projectId AND pra.resource.id= :resourceId")
 	public ProjectResourceAccess findByResourcetAndProject(@Param("resourceId") String resourceId, @Param("projectId") String projectId);
 
-	@Query("SELECT pra FROM ProjectResourceAccessList pra WHERE ((pra.user.userId= :userId AND pra.resource.id= :resourceId) OR "
-			+ "(pra IN (SELECT prar FROM ProjectResourceAccessList prar JOIN prar.appRole.appUsers au WHERE (au.user.userId= :userId) AND prar.resource.id= :resourceId)) OR "
-			+ "(pra IN (SELECT prara FROM ProjectResourceAccessList prara JOIN prara.project.app.appRoles prarar JOIN prarar.appUsers aua WHERE (aua.user.userId= :userId AND prara.resource.id= :resourceId AND prara.accessAll = TRUE))) OR "
-			+ "(pra IN (SELECT prapr FROM ProjectResourceAccessList prapr JOIN prapr.project.users pru WHERE (pru.userId=:userId OR prapr.accessAll = TRUE) AND prapr.resource.id= :resourceId)))")
-	public List<ProjectResourceAccessList> findByUserIdAndResourceIdOrALLAndAccessView(@Param("userId") String userId,
-			@Param("resourceId") String resourceId);
+	// TO-DO merge with Jose Maria developers
+	@Query(nativeQuery = true, value = "select count(*) from project_resource_access as pra where (pra.resource_id = ?2 AND pra.user_id= ?1)"
+			+ "  OR pra.id IN (select pr.id from project_resource_access as pr JOIN user_project as up on up.project_id=pr.project_id WHERE pr.resource_id= ?2 AND (up.user_id= ?1 OR pr.access_all is TRUE))"
+			+ "  OR pra.id IN (select pr1.id from project_resource_access as pr1 JOIN project p ON p.id=pr1.project_id JOIN app_role_type ar ON ar.app=p.app_id JOIN app_role_user ru ON ar.id = ru.role WHERE (ru.user_id= ?1 OR pr1.access_all is TRUE) AND pr1.resource_id= ?2)"
+			+ "  OR pra.id IN (select pr2.id from project_resource_access as pr2 JOIN user_app_developer_project uadp ON uadp.project_id=pr2.project_id WHERE (uadp.user_id= ?1 OR pr2.access_all is TRUE) AND pr2.resource_id= ?2)")
+	public long findByUserIdAndResourceIdOrALLAndAccessView(String userId, String resourceId);
 
-	@Query("SELECT pra FROM ProjectResourceAccessList pra WHERE ((pra.user.userId= :userId AND pra.resource.id= :resourceId AND pra.access= com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType.MANAGE) OR "
-			+ "(pra IN (SELECT prar FROM ProjectResourceAccessList prar JOIN prar.appRole.appUsers au WHERE (au.user.userId= :userId) AND prar.access= com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType.MANAGE AND prar.resource.id= :resourceId)) OR "
-			+ "(pra IN (SELECT prara FROM ProjectResourceAccessList prara JOIN prara.project.app.appRoles prarar JOIN prarar.appUsers aua WHERE (aua.user.userId= :userId AND prara.access= com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType.MANAGE AND prara.resource.id= :resourceId AND prara.accessAll = TRUE))) OR "
-			+ "(pra IN (SELECT prapr FROM ProjectResourceAccessList prapr JOIN prapr.project.users pru WHERE (pru.userId=:userId OR prapr.accessAll = TRUE) AND prapr.access= com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType.MANAGE AND prapr.resource.id= :resourceId)))")
-	public List<ProjectResourceAccessList> findByUserIdAndResourceIdOrALLAndAccessManage(@Param("userId") String userId,
-			@Param("resourceId") String resourceId);
+	// TO-DO merge with Jose Maria developers
+	@Query(nativeQuery = true, value = "select count(*) from project_resource_access as pra where (pra.resource_id = ?2 AND pra.user_id= ?1 AND pra.access='MANAGE')"
+			+ "  OR pra.id IN (select pr.id from project_resource_access as pr JOIN user_project as up on up.project_id=pr.project_id WHERE pr.resource_id=?2 AND (up.user_id= ?1 OR pr.access_all=true) AND pr.access='MANAGE')"
+			+ "  OR pra.id IN (select pr1.id from project_resource_access as pr1 JOIN project p ON p.id=pr1.project_id JOIN app_role_type ar ON ar.app=p.app_id JOIN app_role_user ru ON ar.id = ru.role WHERE (ru.user_id=?1 OR pr1.access_all=true) AND pr1.resource_id=?2 AND pr1.access='MANAGE')"
+			+ "  OR pra.id IN (select pr2.id from project_resource_access as pr2 JOIN user_app_developer_project uadp ON uadp.project_id=pr2.project_id WHERE (uadp.user_id= ?1 OR pr2.access_all is TRUE) AND pr2.resource_id= ?2 AND pr2.access='MANAGE')")
+	public long findByUserIdAndResourceIdOrALLAndAccessManage(String userId, String resourceId);
 
 	@Override
 	@Transactional
@@ -129,5 +161,9 @@ public interface ProjectResourceAccessRepository extends JpaRepository<ProjectRe
 
 	@Query("SELECT pra FROM ProjectResourceAccessList pra WHERE pra.resource.id= :id")
 	public ProjectResourceAccessList getResource_id(@Param("id") String id);
+
+	@Query("SELECT pra FROM ProjectResourceAccessList pra JOIN pra.project.usersAppDeveloper uadp WHERE uadp.userId = :userId AND pra.resource.id = :resourceId")
+	public List<ProjectResourceAccessList> findProjectResourceAccessByUserIdAndResourceId( @Param("userId") String userId, @Param("resourceId") String resourceId);
+
 
 }

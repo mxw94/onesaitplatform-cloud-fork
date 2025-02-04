@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,6 +30,7 @@ import com.minsait.onesait.platform.config.services.microservice.dto.JenkinsPara
 import com.minsait.onesait.platform.config.services.microservice.dto.MSConfig;
 import com.minsait.onesait.platform.config.services.microservice.dto.MicroserviceDTO;
 import com.minsait.onesait.platform.config.services.microservice.dto.ZipMicroservice;
+import com.minsait.onesait.platform.controlpanel.services.project.DeploymentStatus;
 import com.minsait.onesait.platform.git.GitlabConfiguration;
 import com.minsait.onesait.platform.git.GitlabException;
 
@@ -83,5 +84,11 @@ public interface MicroserviceBusinessService {
 	MicroserviceGlobalConfiguration getGlobalConfiguration();
 
 	void deleteGlobalConfiguration();
+
+	DeploymentStatus getDeploymentStatus(Microservice microservice);
+
+	void scaleDown(Microservice microservice);
+
+	void scaleUp(Microservice microservice);
 
 }

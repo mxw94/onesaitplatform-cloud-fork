@@ -567,7 +567,6 @@
 					<exclude>*.jks</exclude>
 					<exclude>*.p12</exclude>
 					<exclude>app-wizard/webapp.zip</exclude>
-					<exclude>i18n/messages_fr.properties</exclude>
 				</excludes>
 			</resource>
 			<resource>
@@ -579,10 +578,15 @@
 					<include>*.jks</include>
 					<include>*.p12</include>
 					<include>app-wizard/webapp.zip</include>
-					<include>i18n/messages_fr.properties</include>
-					
 				</includes>
 			</resource>
+			 <resource>
+        			<filtering>true</filtering> 
+        			<directory>src/main/resources/i18n</directory> 
+        			<includes>
+            			<include>messages_fr.properties</include>
+        			</includes>
+    		</resource>
 		</resources>
 		<plugins>
 			<plugin>

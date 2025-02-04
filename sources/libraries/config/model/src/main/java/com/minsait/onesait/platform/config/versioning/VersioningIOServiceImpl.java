@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -46,7 +46,7 @@ public class VersioningIOServiceImpl implements VersioningIOService {
 	@Autowired
 	private VersioningRepositoryFacade versioningRepositoryFacade;
 
-	private static final List<String> nonProcessableDirectories = List.of("bundle_extras");
+	private static final List<String> nonProcessableDirectories = List.of("bundle_extras", ".git");
 	private static final List<String> nonProcessableFiles = List.of("bundle.metainf", "README.md", "bundle.png");
 
 	@Override
@@ -117,7 +117,8 @@ public class VersioningIOServiceImpl implements VersioningIOService {
 		return absolutePath(versionable, null);
 	}
 
-	private <T> String absolutePath(Versionable<T> versionable, String directory) {
+	@Override
+	public <T> String absolutePath(Versionable<T> versionable, String directory) {
 		if (directory == null) {
 			return DIR
 					+ Tenant2SchemaMapper.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema())
@@ -131,6 +132,11 @@ public class VersioningIOServiceImpl implements VersioningIOService {
 	public <T> String relativePath(Versionable<T> versionable) {
 		return Tenant2SchemaMapper.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema()) + "/"
 				+ versionable.getClass().getSimpleName() + "/" + versionable.fileName();
+	}
+
+	@Override
+	public <T> String relativePathWithoutMultitenant(Versionable<T> versionable) {
+		return versionable.getClass().getSimpleName() + "/" + versionable.fileName();
 	}
 
 	@Override

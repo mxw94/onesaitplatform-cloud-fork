@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -66,8 +66,10 @@ import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyDTO;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.controlpanel.services.gateway.CloudGatewayService;
 import com.minsait.onesait.platform.controlpanel.services.microservice.MicroserviceBusinessService;
+import com.minsait.onesait.platform.controlpanel.services.project.DeploymentStatus;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
 import jakarta.servlet.http.HttpSession;
@@ -153,15 +155,17 @@ public class MicroserviceController {
 			microservices = microserviceService.getMicroservices(userService.getUser(utils.getUserId()));
 		}
 
-		return microservices.stream()
-				.map(m -> MicroserviceDTO.builder().caasUrl(getCaas(m)).caas(m.getCaas().name())
-						.gitlab(m.getGitlabRepository()).id(m.getId()).name(m.getIdentification())
-						.isDeployed(getDeployStatus(m)).deploymentUrl(cloudGatewayService.getDeployedMicroserviceURL(m))
-						.jenkins(m.getJobUrl()).owner(m.getUser().getUserId()).contextPath(m.getContextPath())
-						.template(m.getTemplateType())
-						.lastBuild(m.getJenkinsQueueId() == null ? null : String.valueOf(m.getJenkinsQueueId()))
-						.build())
-				.collect(Collectors.toList());
+		return microservices.stream().map(m -> {
+			final DeploymentStatus ds = microserviceBusinessService.getDeploymentStatus(m);
+			return MicroserviceDTO.builder().caasUrl(getCaas(m)).caas(m.getCaas().name())
+					.gitlab(m.getGitlabRepository()).id(m.getId()).name(m.getIdentification())
+					.isDeployed(getDeployStatus(m)).deploymentUrl(cloudGatewayService.getDeployedMicroserviceURL(m))
+					.jenkins(m.getJobUrl()).owner(m.getUser().getUserId()).contextPath(m.getContextPath())
+					.template(m.getTemplateType())
+					.lastBuild(m.getJenkinsQueueId() == null ? null : String.valueOf(m.getJenkinsQueueId()))
+					.totalReplicas(ds.getTotalReplicas()).readyReplicas(ds.getReadyReplicas())
+					.unreadyReplicas(ds.getUnreadyReplicas()).status(ds.getStatus().name()).build();
+		}).collect(Collectors.toList());
 	}
 
 	@GetMapping("create")
@@ -195,7 +199,7 @@ public class MicroserviceController {
 		model.addAttribute("ontologies", ontologies);
 		final List<Notebook> notebooks = notebookService.getNotebooks(utils.getUserId());
 		model.addAttribute("notebooks", notebooks);
-		
+
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
@@ -204,7 +208,7 @@ public class MicroserviceController {
 		if (projectWizardId != null) {
 			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
-		
+
 		return "microservice/create";
 	}
 
@@ -269,7 +273,7 @@ public class MicroserviceController {
 			} else {
 				microserviceBusinessService.createMicroservice(microservice, microservice.getConfig(), null);
 			}
-			
+
 			final Object projectId = httpSession.getAttribute(APP_ID);
 			if (projectId != null) {
 				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
@@ -277,7 +281,7 @@ public class MicroserviceController {
 				httpSession.removeAttribute(APP_ID);
 				return REDIRECT_PROJECT_SHOW + projectId.toString();
 			}
-			
+
 			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
 			if (projectWizardId != null) {
 				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
@@ -369,13 +373,10 @@ public class MicroserviceController {
 		} else {
 			if (upgrade) {
 				String dockerImage = "";
-				if (microservice.getDockerImage() == null) {
-					try {
-						dockerImage = microserviceBusinessService.getCurrentImage(microservice);
-					} catch (final Exception e) {
-						log.warn("Could not get Docker Image from deployment", e);
-					}
-				} else {
+				try {
+					dockerImage = microserviceBusinessService.getCurrentImage(microservice);
+				} catch (final Exception e) {
+					log.warn("Could not get Docker Image from deployment", e);
 					dockerImage = microservice.getDockerImage();
 				}
 				model.addAttribute("currentImageUrl", dockerImage);
@@ -464,6 +465,42 @@ public class MicroserviceController {
 
 	}
 
+	@PostMapping("scale-down/{id}")
+	public ResponseEntity<String> scaleDown(@PathVariable("id") String id) {
+		final Microservice microservice = microserviceService.getById(id);
+		if (microservice == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		if (!microserviceService.hasUserPermission(microservice, userService.getUser(utils.getUserId()))) {
+			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+		}
+
+		try {
+			microserviceBusinessService.scaleDown(microservice);
+		} catch (final Exception e) {
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+		return new ResponseEntity<>(HttpStatus.OK);
+	}
+
+	@PostMapping("scale-up/{id}")
+	public ResponseEntity<String> scaleUp(@PathVariable("id") String id) {
+		final Microservice microservice = microserviceService.getById(id);
+		if (microservice == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		if (!microserviceService.hasUserPermission(microservice, userService.getUser(utils.getUserId()))) {
+			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+		}
+
+		try {
+			microserviceBusinessService.scaleUp(microservice);
+		} catch (final Exception e) {
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+		return new ResponseEntity<>(HttpStatus.OK);
+	}
+
 	@PostMapping("stop/{id}")
 	public ResponseEntity<String> stop(@PathVariable("id") String id) {
 		final Microservice microservice = microserviceService.getById(id);
@@ -476,6 +513,24 @@ public class MicroserviceController {
 
 		try {
 			microserviceBusinessService.stopMicroservice(microservice);
+		} catch (final Exception e) {
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+		return new ResponseEntity<>(HttpStatus.OK);
+	}
+
+	@PostMapping("start/{id}")
+	public ResponseEntity<String> start(@PathVariable("id") String id) {
+		final Microservice microservice = microserviceService.getById(id);
+		if (microservice == null) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}
+		if (!microserviceService.hasUserPermission(microservice, userService.getUser(utils.getUserId()))) {
+			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+		}
+
+		try {
+			microserviceBusinessService.startMicroservice(microservice);
 		} catch (final Exception e) {
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}

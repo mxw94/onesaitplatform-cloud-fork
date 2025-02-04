@@ -10,7 +10,7 @@ var DigitalTwinCreateController = function() {
 	var internalLanguage = 'en';	
 	var hasId = false; // instance
 	var AceEditor;
-	var pattern= /^[A-Za-z_-]+$/;
+	var pattern= /^[A-Za-z-]+$/;
 	// CONTROLLER PRIVATE FUNCTIONS	--------------------------------------------------------------------------------
 	
 	
@@ -93,6 +93,8 @@ var DigitalTwinCreateController = function() {
 		if($("#locationCheck").is(':checked')){
 			$("#location").removeClass("hidden");
 		}else{
+			$("#latitude").val(null);
+            $("#longitude").val(null);
 			$("#location").addClass("hidden");
 		}
 	}
@@ -132,7 +134,7 @@ var DigitalTwinCreateController = function() {
 		logControl ? console.log('handleCodeMirror() on -> logicEditor') : '';	
 		
 		// INPUT MASK FOR ontology identification allow only letters, numbers and -_
-		$("#identification").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+		$("#identification").inputmask({ regex: "[a-zA-Z0-9-]*", greedy: false });
 		
         var myTextArea = document.getElementById('logicEditor');
         var myCodeMirror = CodeMirror.fromTextArea(myTextArea, {
@@ -279,6 +281,10 @@ var DigitalTwinCreateController = function() {
 			logControl ? console.log('|---> Load Digital Twin Types') : '';
 			if($("#typesDigitalTwin").val()!="" && $("#typesDigitalTwin").val()!=undefined){
 				var types = $("#typesDigitalTwin").val().replace("[","").replace("]","").split(", ");
+				if (types.length == 1) {
+				    $("#typeDigitalTwin").prop("disabled", true);
+				}
+
 				$("#typeDigitalTwin").append("<option id='null' value='-'>-</option>");
 				$.each(types, function(key, object){
 					$("#typeDigitalTwin").append("<option id='"+object+"' value='"+object+"'>"+object+"</option>");

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,8 +25,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -35,20 +33,21 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.converters.JPAHAS256ConverterCustom;
 import com.minsait.onesait.platform.config.converters.MasterUserConverter;
 import com.minsait.onesait.platform.config.model.FlowDomain;
+import com.minsait.onesait.platform.config.model.FlowiseInstance;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.security.UserPrincipal;
 import com.minsait.onesait.platform.config.repository.FlowDomainRepository;
+import com.minsait.onesait.platform.config.repository.FlowiseInstanceRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.client.ClientPlatformService;
 import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinService;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
-import com.minsait.onesait.platform.config.services.user.MasterUserAmplified;
-import com.minsait.onesait.platform.config.services.user.UserAmplified;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.user.dto.UsersAdditionalInfoDTO;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
@@ -102,6 +101,8 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 	private UserTokenService userTokenService;
 	@Autowired
 	private FlowDomainRepository flowDomainRepository;
+	@Autowired
+	private FlowiseInstanceRepository flowiseInstanceRepository;
 	@Autowired
 	private MasterUserHistoricRepository masterUserHistoricRepository;
 	@Autowired
@@ -319,6 +320,8 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 			singularity.ifPresent(u -> {
 				MultitenancyContextHolder.setVerticalSchema(vertical.getSchema());
 				MultitenancyContextHolder.setTenantName(tenant);
+				u.setProjects(null);
+				u.setProjectsUserAppDeveloper(null);
 				u = userService.saveExistingUser(u);
 				try {
 					userTokenService.generateToken(u);
@@ -368,6 +371,17 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 	}
 
 	@Override
+	public List<Integer> getAllFlowiseInstancePorts() {
+		final String currentVertical = MultitenancyContextHolder.getVerticalSchema();
+		final List<Integer> ports = getAllVerticals().stream().map(v -> {
+			MultitenancyContextHolder.setVerticalSchema(v.getSchema());
+			return flowiseInstanceRepository.findAllDomainPorts();
+		}).flatMap(List::stream).collect(Collectors.toList());
+		MultitenancyContextHolder.setVerticalSchema(currentVertical);
+		return ports;
+	}
+
+	@Override
 	public List<Integer> getAllDomainServicePorts() {
 		final String currentVertical = MultitenancyContextHolder.getVerticalSchema();
 		final List<Integer> ports = getAllVerticals().stream().map(v -> {
@@ -384,6 +398,17 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 		final FlowDomain domain = getAllVerticals().stream().map(v -> {
 			MultitenancyContextHolder.setVerticalSchema(v.getSchema());
 			return flowDomainRepository.findByIdentification(identification);
+		}).filter(Objects::nonNull).findFirst().orElse(null);
+		MultitenancyContextHolder.setVerticalSchema(currentVertical);
+		return domain;
+	}
+
+	@Override
+	public FlowiseInstance getFlowiseInstanceByIdentification(String identification) {
+		final String currentVertical = MultitenancyContextHolder.getVerticalSchema();
+		final FlowiseInstance domain = getAllVerticals().stream().map(v -> {
+			MultitenancyContextHolder.setVerticalSchema(v.getSchema());
+			return flowiseInstanceRepository.findByIdentification(identification);
 		}).filter(Objects::nonNull).findFirst().orElse(null);
 		MultitenancyContextHolder.setVerticalSchema(currentVertical);
 		return domain;
@@ -444,22 +469,21 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 		return true;
 
 	}
-	
+
 	@Override
 	public boolean checkCurrentPasword(String userId, String Pass) {
-		
-		int limit = 1;
-		final List<MasterUserHistoric> list = masterUserHistoricRepository.findByMasterUserLastNvalues(userId,
-				limit);
+
+		final int limit = 1;
+		final List<MasterUserHistoric> list = masterUserHistoricRepository.findByMasterUserLastNvalues(userId, limit);
 		final JPAHAS256ConverterCustom converter = new JPAHAS256ConverterCustom();
 		final String newPassConverted = converter.convertToDatabaseColumn(Pass);
-		
+
 		if (list.get(0).getPassword().equals(newPassConverted)) {
-		return true;
-		}else {
-		return false;
+			return true;
+		} else {
+			return false;
 		}
-		
+
 	}
 
 	@Override
@@ -568,22 +592,22 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 	public List<UsersAdditionalInfoDTO> getAllLazy() {
 
 		final List<User> users = userService.getAllUsers();
-		List<String> userIds = new ArrayList<>();
-		for (User user : users) {
-		    userIds.add(user.getUserId());
+		final List<String> userIds = new ArrayList<>();
+		for (final User user : users) {
+			userIds.add(user.getUserId());
 		}
-		List<MasterUser> userTenant =  masterUserRepository.getUserTenant(userIds);
-		
-		List<UsersAdditionalInfoDTO> usersWithInfo = new ArrayList<>();
+		final List<MasterUser> userTenant = masterUserRepository.getUserTenant(userIds);
+
+		final List<UsersAdditionalInfoDTO> usersWithInfo = new ArrayList<>();
 
 		for (int i = 0; i < userTenant.size(); i++) {
-			
-			MasterUser currentUserTenant = userTenant.get(i);
-		    UsersAdditionalInfoDTO userInfo = new UsersAdditionalInfoDTO(currentUserTenant, users);
-		    usersWithInfo.add(userInfo);
+
+			final MasterUser currentUserTenant = userTenant.get(i);
+			final UsersAdditionalInfoDTO userInfo = new UsersAdditionalInfoDTO(currentUserTenant, users);
+			usersWithInfo.add(userInfo);
 		}
 		return usersWithInfo;
-		
+
 	}
 
 	@Override

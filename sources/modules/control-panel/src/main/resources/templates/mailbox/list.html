@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -242,13 +242,18 @@
 	var deleteConfUrl = [[@{|/mailbox/|}]];
 	
 	//GET SEARCH DATA
-	identification ? $('#identification').val(identification) : identification = '';
-	description ? $('#description').val(description) : description = '';
+	var search = new Array();
+	var search = [[${param.identification}]] || [];
+/* 	identification ? $('#identification').val(identification) : identification = '';
+	description ? $('#description').val(description) : description = ''; */
 	
-
-	console.log('SEARCHING ... [ Identification: ' + identification +  ' description: ' +  description + ']');
+	search[0] ? $('#identification').val(search[0]) : search[0] = '';
+	description ? $('#description').val(description) : description = '';
+	console.log('SEARCHING ... [ Identification: ' + search[0] + ' Description: ' + description + ']');
+	if (( search[0] != '') || (description != '')) { $('#search-toggle').trigger('click'); }
+	
 	// OPEN SEARCH FORM IF SEARCH DATA EXISTS.
-	if ((  identification!= '')  || (description != '') ) { $('#search-toggle').trigger('click'); }
+/* 	if ((  identification!= '')  || (description != '') ) { $('#search-toggle').trigger('click'); } */
 	
 	// DATATABLES LANGUAJE FROM PROPERTIES.
 	datatable_lang = [[#{datatables_lang}]];	
@@ -402,17 +407,16 @@
 			$('#form_mailbox')[0].submit();
 		});
 		
-		// SEARCH FORM
-		$('#search_mailbox').on('click',function(){ 
+/* 		$('#search_mailbox').on('click',function(){ 
 			 var filters = {
 				        identificationFilter: $('#identification').val(),
 						descriptionFilter: $('#description').val(),	
 				        start: $('#mailboxTable').DataTable().page.info().start,
 				        length:  $('#mailboxTable').DataTable().page.info().length,
-				        draw: $('#mailboxTable').DataTable().ajax.params().draw + 1  ,
+				        draw: $('#mailboxTable').DataTable().ajax.params().draw,
 				        orderColumnIndex: $('#mailboxTable').DataTable().ajax.params().order[0].column,
 				        orderDir: $('#mailboxTable').DataTable().ajax.params().order[0].dir
-				    };
+				    }; 
 		    
 				    $.ajax({
 				        url: "/controlpanel/mailbox/listmailboxpageable",
@@ -427,7 +431,7 @@
 				            console.error(error);
 				        }
 				    });
-		});
+		}); */
 		
 		
 		oTable = $('#mailboxTable').DataTable({
@@ -480,7 +484,7 @@
 								if (data == true){
             						return '<i class="text-left" ><span text="1" style="display:none" ></span><i class="badge badge-empty-success"> </i><span style="color: #2E6B33;"></span><td >'+"  "+public +'</td>';
           						}else{ 
-									return '<i class="text-left" ><span text="0" style="display:none" ></span><i class="badge badge-empty-error"> </i><span style="color:  #A73535;">'+"  "+private +'</span>';
+									return '<i class="text-left" ><span text="0" style="display:none" ></span><i class="badge badge-empty-error"> </i><span style="color:  #A73535;"></span><td >'+"  "+private +'</td>';
 								}
 					        }},
 					          //<!-- CREATED UPDATED -->
@@ -511,11 +515,6 @@
 							}}]		
 						}); 
 		
-		
-		
-		
-		
-		
 		// TOGGLE SELECTION DATATABLES
 		$('#BtnToggleSel').on('click', function(){
 			var defaultSelection = $('.dataTable').DataTable().rows().nodes();			
@@ -545,9 +544,10 @@
 			}			
 		});
 		
+		// SEARCH FORM
+		$('#search_mailbox').on('click',function(){ $('#form_mailbox')[0].submit(); });
 		// SHOW/HIDE DATATABLES COLUMN INIT 		
-		//$.each([ 0 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
-		$('.dataTables_filter').append($('#dataTable-vis-toggle'));		
+		$('.dataTables_filter').append($('#dataTable-vis-toggle'));
 		//TABLE STYLES
 		$('#divcreate').prepend($('#dataTable-vis-toggle'));
 		$('#dataTable-vis-toggle').removeClass('hide');

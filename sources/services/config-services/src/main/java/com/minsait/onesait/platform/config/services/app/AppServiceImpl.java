@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,11 +25,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -42,6 +41,7 @@ import com.minsait.onesait.platform.config.model.AppRoleListOauth;
 import com.minsait.onesait.platform.config.model.AppUser;
 import com.minsait.onesait.platform.config.model.AppUserListOauth;
 import com.minsait.onesait.platform.config.model.Project;
+import com.minsait.onesait.platform.config.model.ProjectList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.AppListOauthRepository;
@@ -210,22 +210,21 @@ public class AppServiceImpl implements AppService {
 												+ " realm. Remove the association before removing the role.");
 							}
 						}
-						if (app.getProject() != null) {
-							final Project projectResource = projectService.getById(app.getProject().getId());
-							if (projectResource != null) {
-								for (final ProjectResourceAccess s : projectResource.getProjectResourceAccesses()) {
-
-									if (s.getAppRole()!=null && s.getAppRole().getId().equals(deletedRole.getId())) {
-										throw new AppServiceException(
-												"The deleted role is assigned to a resource from the assigned project:"
-														+ app.getProject().getIdentification());
-
-									}
-
-								}
-							}
-
+						if (!app.getProjects().isEmpty()) {
+	                        for (final ProjectList project : app.getProjects()) {
+	                            final Project projectResource = projectService.getById(project.getId());
+	                            if (projectResource != null) {
+	                                for (final ProjectResourceAccess s : projectResource.getProjectResourceAccesses()) {
+	                                    if (s.getAppRole()!=null && s.getAppRole().getId().equals(deletedRole.getId())) {
+	                                        throw new AppServiceException(
+	                                            "The deleted role is assigned to a resource from the assigned project: "
+	                                            + project.getIdentification());
+	                                    }
+						            }
+						        }
+						    }
 						}
+
 
 					}
 				}
@@ -622,42 +621,44 @@ public class AppServiceImpl implements AppService {
 	@Transactional
 	public void deleteAssociation(String fatherRoleName, String childRoleName, String fatherAppId, String childAppId) {
 
-		final App fatherApp = getAppByIdentification(fatherAppId);
-		final AppRole fatherRole = getByRoleNameAndApp(fatherRoleName, fatherApp);
-		final App childApp = getAppByIdentification(childAppId);
-		final AppRole childRole = getByRoleNameAndApp(childRoleName, childApp);
+	    final App fatherApp = getAppByIdentification(fatherAppId);
+	    final AppRole fatherRole = getByRoleNameAndApp(fatherRoleName, fatherApp);
+	    final App childApp = getAppByIdentification(childAppId);
+	    final AppRole childRole = getByRoleNameAndApp(childRoleName, childApp);
 
-		if (fatherRole.getChildRoles().stream().anyMatch(ar -> ar.getId().equals(childRole.getId()))) {
-			fatherRole.getChildRoles().removeIf(ar -> ar.getId().equals(childRole.getId()));
-			if (fatherApp.getProject() != null) {
-				final Project project = fatherApp.getProject();
-				project.getProjectResourceAccesses().removeIf(
-						pra -> pra.getAppRole() != null && pra.getAppRole().getId().equals(childRole.getId()));
-				projectService.updateProject(project);
-			}
-		}
-		appRoleRepository.save(fatherRole);
+	    if (fatherRole.getChildRoles().stream().anyMatch(ar -> ar.getId().equals(childRole.getId()))) {
+	        fatherRole.getChildRoles().removeIf(ar -> ar.getId().equals(childRole.getId()));
 
-		// Borramos la asociacion de apps solamente si no quedan roles asociados entre
-		// ellas
-		final List<AppRole> coincidentes = new ArrayList<>();
-		for (final AppRole rolPadre : fatherApp.getAppRoles()) {
-			if (rolPadre.getChildRoles() != null && !rolPadre.getChildRoles().isEmpty()) {
-				final boolean hasMoreRelations = rolPadre.getChildRoles().stream()
-						.anyMatch(ar -> ar.getApp().getId().equals(childApp.getId()));
-				if (hasMoreRelations) {
-					coincidentes.add(rolPadre);
-				}
-			}
-		}
+	        if (!fatherApp.getProjects().isEmpty()) {
+	            for (Project project : fatherApp.getProjects()) {
+	                project.getProjectResourceAccesses().removeIf(
+	                    pra -> pra.getAppRole() != null && pra.getAppRole().getId().equals(childRole.getId())
+	                );
+	                projectService.updateProject(project);
+	            }
+	        }
+	    }
 
-		if (coincidentes.isEmpty()
-				&& fatherApp.getChildApps().stream().anyMatch(a -> a.getId().equals(childApp.getId()))) {
-			fatherApp.getChildApps().removeIf(a -> a.getId().equals(childApp.getId()));
-		}
+	    appRoleRepository.save(fatherRole);
 
-		appRepository.save(fatherApp);
-		accessTokenRepository.deleteByClientId(fatherApp.getIdentification());
+	    final List<AppRole> coincidences = new ArrayList<>();
+	    for (final AppRole rolPadre : fatherApp.getAppRoles()) {
+	        if (rolPadre.getChildRoles() != null && !rolPadre.getChildRoles().isEmpty()) {
+	            final boolean hasMoreRelations = rolPadre.getChildRoles().stream()
+	                    .anyMatch(ar -> ar.getApp().getId().equals(childApp.getId()));
+	            if (hasMoreRelations) {
+	                coincidences.add(rolPadre);
+	            }
+	        }
+	    }
+
+	    if (coincidences.isEmpty()
+	            && fatherApp.getChildApps().stream().anyMatch(a -> a.getId().equals(childApp.getId()))) {
+	        fatherApp.getChildApps().removeIf(a -> a.getId().equals(childApp.getId()));
+	    }
+
+	    appRepository.save(fatherApp);
+	    accessTokenRepository.deleteByClientId(fatherApp.getIdentification());
 	}
 
 	@Override

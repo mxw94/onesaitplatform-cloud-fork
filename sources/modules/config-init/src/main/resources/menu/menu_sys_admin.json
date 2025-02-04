@@ -20,7 +20,7 @@
 					"title": {
 						"EN": "System Audit",
 						"ES": "Auditoría del Sistema",
-						"FR": "Audit du système"
+						"FR": "Audit du Système"
 					},
 					"icon": "",
 					"url": "/controlpanel/audit/show",
@@ -31,7 +31,7 @@
 					"title": {
 						"EN": "Monitoring UI",
 						"ES": "Consola Monitorización",
-						"FR": "UI du surveillance"
+						"FR": "UI du Surveillance"
 					},
 					"icon": "",
 					"url": "/controlpanel/monitoringui",
@@ -52,7 +52,7 @@
                     "title": {
                         "EN": "Files Management",
                         "ES": "Gestión de Fichero",
-                        "FR": "Gestion des fichiers"
+                        "FR": "Gestion des Fichiers"
                     },
                     "icon": "",
                     "url": "/controlpanel/objectstore/list",

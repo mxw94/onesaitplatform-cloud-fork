@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,6 +39,9 @@ public interface VersioningManager {
 	public <T> void serialize(Versionable<T> versionable, String userId, String message, EventType eventType,
 			String verticalShema, String tenantName);
 
+	public <T> void serializeSync(Versionable<T> versionable, String userId, String message, EventType eventType,
+			String verticalShema, String tenantName);
+
 	public <T> void removeSerialization(Versionable<T> versionable);
 
 	public <T> void removeSerialization(Versionable<T> versionable, String userId, String message, EventType eventType,
@@ -47,6 +50,9 @@ public interface VersioningManager {
 	public <T> void restoreSerialization(Versionable<T> versionable, String commitId);
 
 	public <T> void restoreSerialization(Versionable<T> versionable, String commitId, String userId, String message);
+
+	public <T> void restoreSerialization(Versionable<T> versionable, String commitId, String userId, String message,
+			String dir, GitlabConfiguration gitConfig);
 
 	public <T> void commit(Versionable<T> versionable, String userId, String message, EventType eventType);
 

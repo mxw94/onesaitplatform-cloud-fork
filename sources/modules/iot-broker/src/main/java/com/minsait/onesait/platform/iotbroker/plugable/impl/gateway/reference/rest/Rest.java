@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,6 +41,7 @@ import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.business.services.interceptor.MultitenancyInterceptor;
 import com.minsait.onesait.platform.comms.protocol.SSAPMessage;
 import com.minsait.onesait.platform.comms.protocol.body.SSAPBodyCommitTransactionMessage;
@@ -628,29 +629,67 @@ public class Rest implements WebMvcConfigurer {
 	}
 
 	private ResponseEntity<?> formResponseError(SSAPMessage<SSAPBodyReturnMessage> response) {
-		final SSAPErrorCode code = response.getBody().getErrorCode();
-		HttpStatus status;
+	    final SSAPErrorCode code = response.getBody().getErrorCode();
+	    HttpStatus status;
 
-		switch (code) {
-		case AUTENTICATION:
-			status = HttpStatus.UNAUTHORIZED;
-			break;
+	    switch (code) {
+	        case AUTENTICATION:
+	            status = HttpStatus.UNAUTHORIZED;
+	            break;
 
-		case AUTHORIZATION:
-			status = HttpStatus.FORBIDDEN;
-			break;
+	        case AUTHORIZATION:
+	            status = HttpStatus.FORBIDDEN;
+	            break;
 
-		case PROCESSOR:
-			status = HttpStatus.BAD_REQUEST;
-			break;
+	        case PROCESSOR:
+	            String errorMessage = response.getBody().getError();
+	            status = determineProcessorErrorStatusFromBroker(errorMessage);
+	            break;
 
-		default:
-			status = HttpStatus.INTERNAL_SERVER_ERROR;
-			break;
-		}
+	        default:
+	            status = HttpStatus.INTERNAL_SERVER_ERROR;
+	            break;
+	    }
 
-		return new ResponseEntity<>(response.getBody().getError(), status);
+	    return new ResponseEntity<>(response.getBody().getError(), status);
 	}
+
+	private HttpStatus determineProcessorErrorStatusFromBroker(String errorMessage) {
+	    try {
+	        JsonNode errorJson;
+
+	        if (errorMessage.startsWith("Error processing data:")) {
+	        	if (errorMessage.contains("required property") || errorMessage.contains("required properties") ) {
+	        		return HttpStatus.PRECONDITION_REQUIRED; 
+	        	}
+	        	return HttpStatus.UNPROCESSABLE_ENTITY; 
+	        } else {
+	            errorJson = new ObjectMapper().readTree(errorMessage);
+	        }
+	        
+	        if (errorJson.has("error") && errorJson.get("error").has("errors")) {
+	            for (JsonNode error : errorJson.get("error").get("errors")) {
+	                String originalMessage = error.get("originalMessage").asText();
+
+	                if (originalMessage.contains("[1364]")) {
+	                    return HttpStatus.PRECONDITION_REQUIRED; 
+	                } else if (originalMessage.contains("Duplicate entry")) {
+	                    return HttpStatus.CONFLICT; 
+	                } else if (originalMessage.contains("SQL type not found in table metadata")) {
+	                    return HttpStatus.UNPROCESSABLE_ENTITY; 
+	                }
+	                else if (originalMessage.contains("foreign key")) {
+	                    return HttpStatus.FAILED_DEPENDENCY; 
+	                }
+	            }
+	        }
+	    } catch (Exception e) {
+	        return HttpStatus.BAD_REQUEST;
+	    }
+	    return HttpStatus.BAD_REQUEST;
+	}
+
+
 
 	private GatewayInfo getGatewayInfo() {
 		final GatewayInfo info = new GatewayInfo();

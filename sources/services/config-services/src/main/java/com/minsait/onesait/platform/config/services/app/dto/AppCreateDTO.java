@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,6 +13,8 @@
  * limitations under the License.
  */
 package com.minsait.onesait.platform.config.services.app.dto;
+
+import com.minsait.onesait.platform.config.model.User;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -36,6 +38,9 @@ public class AppCreateDTO implements java.io.Serializable {
 	@Getter
 	@Setter
 	private String description;
+	@Getter
+	@Setter
+	private User user;
 	@Getter
 	@Setter
 	private String roles;

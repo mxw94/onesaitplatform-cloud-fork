@@ -8,11 +8,13 @@ onesaitplatform:
         osp-keycloak: ${USE_KEYCLOAK}
     camunda:
        admin-user: ${CAMUNDA_ADMIN_USER}
+    hazelcast.service.discovery:
+      strategy: ${HZ_SERVICE_DISCOVERY_STRATEGY}
+      zookeeper.url: ${HZ_ZOOKEEPER_URL}
     graylog:
        enabled: ${GRAYLOG_ENABLED}
        host: ${GRAYLOG_HOST}
        port: ${GRAYLOG_PORT}
-
 master:
    datasource:
      hikari:
@@ -43,16 +45,11 @@ camunda:
       jdbc-url: ${CAMUNDA_DB_URL}${DBADDPROPS}
       username: ${CONFIGDBUSER}
       password: ${CONFIGDBPASS}
-      max-wait: ${CAMUNDA_MAX_WAIT}
-      time-between-eviction-runs-millis: ${CAMUNDA_TIME_BETWEEN_EVICTION_RUNS_MILLIS}
-      min-evictable-idle-time-millis: ${CAMUNDA_MIN_EVICTABLE_IDLE_TIME_MILLIS}
-      max-active: ${CAMUNDA_MAX_ACTIVE}
-      initial-size: ${CAMUNDA_INITIAL_SIZE}
-      max-idle: ${CAMUNDA_MAX_IDLE}
-      min-idle: ${CAMUNDA_MIN_IDLE}
-      removeAbandonedTimeout: ${CAMUNDA_REMOVE_ABANDONED_TIMEOUT}
+      connection-timeout: ${CAMUNDA_MAX_WAIT}
+      maximum-pool-size: ${CAMUNDA_MAX_ACTIVE}
+      minimum-idle: ${CAMUNDA_MIN_IDLE}
       driver-class-name: ${CONFIGDB_DRIVER}
-
+      
 logging:
    file.path: /var/log/platform-logs
    level:

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,6 +20,8 @@ import java.util.Optional;
 import org.springframework.ui.Model;
 
 import com.minsait.onesait.platform.config.model.DigitalTwin;
+import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.dto.DigitalTwinDTO;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -80,4 +82,9 @@ public interface DigitalTwinService {
 	void updateDigitalTwin(DigitalTwin digitalTwin);
 
 	void deleteDigitalTwinById(String userId, String id);
+	
+	public List<DigitalTwinDTO> getAllByUserIdPageable(User user, String identification, String filter,
+			String columName, String order, Integer page, Integer limit);
+	
+	public int countAllByUserId(String userId, String filter);
 }

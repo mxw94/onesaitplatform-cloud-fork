@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -69,7 +69,10 @@
 				<!-- BEGIN PAGE BAR AND BREADCRUM-->
 				<div class="page-bar margin-bottom-20">
 					<ul class="page-breadcrumb">
-						<li><a th:href="@{/apps/list}"> <span th:text="#{app.breadcrumb.prev}">apps</span></a><i class="fa fa-angle-right"></i></li>
+						<li><a th:href="@{/apps/list}"> 
+						<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:text="#{app.breadcrumb.prev}">apps</span>
+						<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:text="#{app.breadcrumb.manage}">apps</span>
+						</a><i class="fa fa-angle-right"></i></li>
 						<li>
 							<span th:if="${app.id} == null" th:text="#{app.breadcrumb.create}">Create App</span>
 							<span th:if="${app.id} != null" th:text="#{app.breadcrumb.update}">Update App</span>
@@ -94,11 +97,11 @@
 						<div class="col-md-6 col-sm-6 col-xs-12">
 							<div class="pull-right">
 								<!-- DELETE -->
-								<button th:if="${app.id} != null" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" value="Remove" th:attr="onclick='AppCreateController.deleteAppConfirmation();'"><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
-								<span class="sep" th:if="${app.id} != null"></span>
+								<button th:if="${app.id} != null AND ${#authentication.name} == ${app.user} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" value="Remove" th:attr="onclick='AppCreateController.deleteAppConfirmation();'"><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
+								<span th:if="${app.id} != null AND ${#authentication.name} == ${app.user} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="sep" ></span>
 									
 								<!-- CANCEL -->											
-								<button	th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:AppCreateController.go(\'' + @{/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+								<button	th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:AppCreateController.go(\'' + @{/apps/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 								<button	th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:AppCreateController.go(\'' + @{/apps/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
 								<!-- RESET -->			
@@ -403,67 +406,36 @@
 							</div>
 						</div>
 						<div class="tab-pane fade in" id="tab_4">
-							<form th:if="${project != null}" role="form" id="project_create_form" th:object="${project}" method="post" class="form" th:action="@{/apps/project}">
+							<div th:if="${project != null}" class="row mt-5">
+								<div class="col-md-12 col-sm-12 col-xs-12">
+									<div class="alert alert-danger" th:text="#{app.projects.not.vinculated}"></div>
+								</div>
+							</div>
+							<form th:if="${!#lists.isEmpty(projects)}" role="form" id="project_create_form" method="post" class="form" th:action="@{/apps/project}">
 								<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 								<div class="row main">
 									<div class="col-md-8 col-sm-9 col-xs-9 panelHeader">
-										<span th:text="#{app.projects}" >PROJECTS </span>
-									</div>
-								</div>								
-								<div th:if="*{id == null}" class="row main">
-									<div th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" class="col-md-3 col-sm-6 col-xs-12">
-										<label class="mt-checkbox font-md popovers" >
-											<label class="control-label">New project</label>
-											<input id="check-new-project" name="active" type="checkbox" class="form-control no-remove"  th:checked="false"/>
-											<span></span><!-- needed by styles -->
-										</label>
+										<span th:text="#{app.projects}">PROJECTS </span>
 									</div>
 								</div>
-								<div th:if="*{id == null}" class="row main">
-									<div id="combo-projects" class="col-md-3 col-sm-6 col-xs-12">
-										<div class="form-group">
-											<label class="control-label" th:text="#{project.select}">Select Project</label>
-											<select name="existingProject" th:if="*{id == null}" id="projects-combo" class="selectpicker form-control" data-live-search="true" data-width="100%" >
-												<option value="" th:text="#{project.select}"> Select...</option>
-												<option th:each="p :${projects}" th:value="${p.id}" th:text="${p.identification}" ></option>
-											</select>
-										</div>
-									</div>
-								</div>
-								<div th:classappend="*{id} == null ? hide : ''" id="project-form-data">
-									<div class="row main">
-										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label class="control-label" th:text="#{project.name}">Name</label><span th:if="!*{id}" class="required"> *</span>
-											<input id="project-name" type="text" th:readonly="*{identification}"  maxlength="50" th:field="*{identification}" class="form-control"  th:placeholder="#{project.name}"/>
-										</div>
-									</div>
-									<div class="row main">
-										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label class="control-label" th:text="#{project.type}">Type</label><span th:if="!*{id}" class="required"> *</span>
-											<select th:if="*{type == null}" th:field="*{type}" th:readonly="*{type}" id="project-types" class="selectpicker form-control" data-live-search="true" data-width="100%" >
-												<option value="" th:text="#{project.selecttype}"> Select Type...</option>
-												<option th:each="type :${projectTypes}" th:value="${type}" th:text="${type}" ></option>
-											</select>
-											<input th:if="*{type}" id="project-type" type="text" th:readonly="*{type}" th:required="true" maxlength="50" th:field="*{type}" class="form-control"  th:placeholder="#{project.type}"/>
-										</div>
-									</div>
-									<div class="row main">
-										<div class="col-md-4 col-sm-6 col-xs-12">
-											<label class="control-label" th:text="#{project.description}">Description</label><span th:if="!*{id}" class="required"> *</span>
-											<input id="project-description" type="text" th:readonly="*{description}" maxlength="50" th:field="*{description}" class="form-control"  th:placeholder="#{project.description}"/>
-										</div>
-									</div>
-
-									<input name="appId" type="hidden" th:value="${app.id}"/>
-								</div>
-								<div class="row main">
-									<div class="col-md-12 col-sm-12 col-xs-12">
-										<div class="pull-right">	
-											<!-- CREATE -->
-											<button th:if="${project.id == null} AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')"  id="createBtn" type="submit" class="btn btn-primary btn-primary-save hide"><span th:text="#{gen.createBtn}"> New</span></button>
-											<button th:if="${project.id == null}"  id="linkAdmBtn" type="submit" class="btn btn-primary btn-primary-save hide"><span th:text="#{resources.link}"> New</span></button>
-											<!-- LINK -->
-											<button th:if="${project.id != null}" id="linkBtn" type="button" class="btn btn-primary btn-primary-save" th:attr="onclick='javascript:navigateUrl(\''+ @{|/projects/update/${project.id}/|} + '\');'"><span th:text="#{gen.show}"> Show</span></button>
+								<div th:each="projectInApp : ${projects}">
+									<div id="project-form-data">
+										<div class="row main">
+											<div class="col-md-4 col-sm-6 col-xs-12">
+												<label class="control-label" th:text="#{project.name}">Name</label>
+												<span th:if="${projectInApp.id == null}" class="required">*</span> 
+													<input id="project-name" type="text"th:value="${projectInApp.identification}" maxlength="50" th:readonly="${projectInApp.identification != null}" class="form-control" th:placeholder="#{project.name}" />
+											</div>
+										
+										    <div class="col-md-4 col-sm-6 col-xs-12">
+										        <label class="control-label" th:text="#{project.description}">Description</label>
+										        <span th:if="${projectInApp.id == null}" class="required"> *</span>
+										        <input id="project-description" type="text" th:readonly="${projectInApp.description != null}" maxlength="50" th:value="*{projectInApp.description}" class="form-control" th:placeholder="#{project.description}" />
+										    </div>
+										
+											<div class="col-md-4 col-sm-6 col-xs-4 d-flex align-items-center" style="margin-top: 25;">
+												<button th:if="${projectInApp.id != null}" id="linkBtn" type="button" class="btn btn-primary btn-primary-save" th:attr="onclick='javascript:navigateUrl(\''+ @{|/projects/update/${projectInApp.id}/|} + '\');'"><span th:text="#{gen.show}"> Show</span></button>
+											</div>
 										</div>
 									</div>
 								</div>

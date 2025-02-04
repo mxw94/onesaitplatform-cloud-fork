@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,9 +16,9 @@ package com.minsait.onesait.platform.config.versioning;
 
 import java.util.Map;
 
-import jakarta.validation.constraints.NotNull;
-
 import com.minsait.onesait.platform.commons.git.GitlabConfiguration;
+
+import jakarta.validation.constraints.NotNull;
 
 public interface VersioningTxBusinessService {
 
@@ -30,6 +30,9 @@ public interface VersioningTxBusinessService {
 
 	void createZipBundle(@NotNull RestoreReport report, Map<String, String> versionableClasses, String directory,
 			BundleGenerateDTO bundle);
+
+	void createProjectVersion(@NotNull RestoreReport report, Map<String, String> versionableClasses,
+			GitlabConfiguration configuration, String directory, String tagName);
 
 	public void restorePlatform(RestorePlatformDTO restoreDTO, RestoreReport report,
 			Map<String, String> versionableClasses, GitlabConfiguration gitConfig);

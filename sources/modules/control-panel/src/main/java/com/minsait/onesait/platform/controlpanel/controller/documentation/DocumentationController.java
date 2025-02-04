@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -268,11 +268,12 @@ public class DocumentationController {
 		List<DocumentationSelectionDTO> conceptItems = new ArrayList<DocumentationSelectionDTO>();
 		
 		List<Project> allProject = new ArrayList<Project>();
-		
+		String appId = null;
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			httpSession.setAttribute(DOC_ID, DOC_ID);
 			model.addAttribute(APP_ID, projectId.toString());
+			appId =  projectId.toString();
 			allProject.add(projectService.getById(projectId.toString()));
 		} else {
 			allProject = documentationService.getAllProject();
@@ -282,7 +283,7 @@ public class DocumentationController {
 			conceptItems = documentationService.getConceptItems(sessionUser);
 		}
 		
-		List<ApplicationsDTO> applicationList = documentationService.getApplicationDto(allProject, sessionUser);
+		List<ApplicationsDTO> applicationList = documentationService.getApplicationDto(allProject, sessionUser, appId );
 		
 		model.addAttribute("documentConfig", new DocumentationSaveDTO());
 		model.addAttribute("applications", applicationList);
@@ -295,11 +296,12 @@ public class DocumentationController {
 	public String updateInformationDocument(Model model,  @PathVariable("id") String id) {
 		
 		List<Project> allProject = new ArrayList<Project>();
-		
+		String appId = null;
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			httpSession.setAttribute(DOC_ID, DOC_ID);
 			model.addAttribute(APP_ID, projectId.toString());
+			appId =  projectId.toString();
 			allProject.add(projectService.getById(projectId.toString()));
 		} else {
 			allProject = documentationService.getAllProject();
@@ -309,7 +311,7 @@ public class DocumentationController {
 	
 		Ontology ontology = ontologyService.getOntologyByIdentification(PLATFORM_DOCUMENTATION,	USER_ADMINISTRATOR);
 		
-		List<ApplicationsDTO> applicationList = documentationService.getApplicationDto(allProject, sessionUser);
+		List<ApplicationsDTO> applicationList = documentationService.getApplicationDto(allProject, sessionUser, appId);
 		
 		DocumentationSaveDTO documentation = documentationService.getInfoDocumentationById(ontology.getId(), sessionUser , id);
 		
@@ -575,7 +577,7 @@ public class DocumentationController {
 	@PostMapping("/saveDocument")
 	public ResponseEntity<String> saveDocumentation(Model model,@Valid DocumentationSaveDTO documentationSave) {
 		final User sessionUser = userService.getUser(utils.getUserId());
-		
+			
 		Boolean identificationExist = documentationService.existIdentification(documentationSave.getIdentification(), sessionUser);
 		  
 		if(identificationExist) {
@@ -606,6 +608,10 @@ public class DocumentationController {
 		platformDocumentation.put("PlatformDocumentation", objectBody);
 		
 		String createDocument = documentationService.processQueryCreate(platformDocumentation.toString(2), sessionUser);
+		final Object appId = httpSession.getAttribute(APP_ID);
+		if (appId != null) {
+			httpSession.setAttribute(DOC_ID, DOC_ID);
+		}
 		return new ResponseEntity<String>(createDocument.toString(), HttpStatus.OK);
 	}
 	
@@ -636,6 +642,10 @@ public class DocumentationController {
 		JSONObject platformDocumentation = new JSONObject();
 		platformDocumentation.put("PlatformDocumentation", objectBody);
 		String updateDocument = documentationService.processQueryUpdate(platformDocumentation.toString(2), sessionUser, documentationSave.getEntityId());
+		final Object appId = httpSession.getAttribute(APP_ID);
+		if (appId != null) {
+			httpSession.setAttribute(DOC_ID, DOC_ID);
+		}
 		return new ResponseEntity<String>(updateDocument.toString(), HttpStatus.OK);
 	}
 	
@@ -868,7 +878,11 @@ public class DocumentationController {
 	@PostMapping("newVersion/information-document/{id}/{identification}")
 	public ResponseEntity<String> reloadInformationDocument(Model model,  @PathVariable("id") String id, @PathVariable("identification") String identification) {
 		final User sessionUser = userService.getUser(utils.getUserId());
-
+		
+		final Object appId = httpSession.getAttribute(APP_ID);
+		if (appId != null) {
+			httpSession.setAttribute(DOC_ID, DOC_ID);
+		}
 		Boolean identificationExist = documentationService.existIdentification(identification, sessionUser);
 		
 		if(identificationExist) {

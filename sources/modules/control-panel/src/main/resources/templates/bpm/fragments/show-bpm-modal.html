@@ -1,0 +1,332 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2024 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      media="all"
+      th:href="@{/static/bpmnio/vendor/bpmn-js/assets/diagram-js.css}"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      media="all"
+      th:href="@{/static/bpmnio/vendor/bpmn-js/assets/bpmn-font/css/bpmn-embedded.css}"
+    />
+    <link
+      rel="stylesheet"
+      th:href="@{/static/bpmnio/vendor/bpmn-js/assets/bpmn-js.css}"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      media="all"
+      th:href="@{/static/bpmnio/vendor/bpmn-js-properties-panel/assets/properties-panel.css}"
+    />
+
+    <link rel="stylesheet" th:href="@{/static/bpmnio/app.css}" />
+    <style>
+      .loading-center {
+        height: calc(100vh - 406px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal-content{
+		  max-height: 1200px;
+	  }
+      .highlight:not(.djs-connection) .djs-visual > :nth-child(1) {
+  fill: rgba(32, 216, 32, 0.63) !important; /* color elements as green */
+}
+
+/* Element Highlight (not sequence flows) */
+.highlight-running:not(.djs-connection) .djs-visual > :nth-child(1) {
+  fill: rgba(32, 81, 216, 0.63) !important; /* color elements as blue */
+}
+/* Seqence Flow Highlight */
+.highlight-connection.djs-connection .djs-visual > :nth-child(1) {
+  stroke: rgba(24, 155, 24, 0.822) !important;
+}
+
+.transaction-boundary {
+  background-color: rgb(231, 21, 21);
+  border-radius: 1px;
+  min-height: 20px;
+  width: 5px;
+}
+.user-transaction-boundary {
+  background-color: rgba(30, 255, 183, 1);
+  border-radius: 1px;
+  min-height: 40px;
+  width: 3px;
+}
+
+.receivetask-transaction-boundary {
+  background-color: rgba(30, 255, 183, 1);
+  border-radius: 1px;
+  min-height: 40px;
+  width: 3px;
+}
+
+.externaltask-transaction-boundary {
+  background-color: rgb(208, 26, 224);
+  border-radius: 1px;
+  min-height: 40px;
+  width: 3px;
+}
+
+.intermediatecatchevent-transaction-boundary {
+  background-color: rgba(30, 255, 183, 1);
+  border-radius: 1px;
+  min-height: 40px;
+  width: 3px;
+}
+
+pre code {
+  background-color: #f6f8fa;
+  border: 1px solid #f6f8fa;
+  display: block;
+  padding: 20px;
+}
+
+.activity-instance-count {
+  background-color: rgb(52, 120, 246);
+  color: rgba(0, 0, 0, 0.9);
+  border-radius: 10px;
+  font-family: Arial;
+  font-size: 15px;
+  padding: 5px;
+  min-height: 20px;
+  min-width: 30px;
+  text-align: center;
+}
+
+.activity-instance-variable-execution {
+  color: rgba(5, 163, 5, 0.9);
+  border-radius: 5px;
+  font-family: Arial;
+  font-size: 15px;
+  padding: 3px;
+  min-height: 15px;
+  min-width: 15px;
+  text-align: center;
+}
+    </style>
+  </head>
+
+  <div>
+    <div id="openShowBpmModal" class="modal fade" role="dialog">
+      <div class="modal-dialog modal-sm">
+        <!-- Modal content-->
+        <div class="modal-content">
+          <div class="modal-header">
+            <button type="button" class="close" data-dismiss="modal"></button>
+            <h4
+              id="modalBpmTitle"
+              class="modal-title"
+              th:text="#{bpm.showdiagram}"
+            >
+             Información del proceso
+            </h4>
+          </div>
+          <div id="bpm-body" class="modal-body">
+            <div
+              id="bpmLoadingIndicator"
+              class="loading-center"
+              style="display: none"
+            >
+              <div class="loading-indicator text-center">
+                <div id="pulse-custom" class="col-md-12">
+                  <div class="pulsating-circle"></div>
+                </div>
+              </div>
+            </div>
+            <div style="display: none" class="canvas" id="js-canvas"></div>
+          </div>
+          <div class="modal-footer">
+            <button
+              data-dismiss="modal"
+              id="btn-cancel"
+              name="btn-cancel"
+              type="button"
+              class="btn btn-circle btn-outline blue no-border"
+              th:value="#{gen.cancelBtn}"
+              value="cancel"
+            >
+              <span th:text="#{gen.closeBtn}" > Cerrar </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- END PORTLET BASIC LIGHT -->
+    <!-- Modal UPLOAD-->
+  </div>
+  <script
+    th:src="@{/static/bpmn-js/dist/bpmn-navigated-viewer.development.js}"
+  ></script>
+
+  <script th:inline="javascript">
+    //<![CDATA[
+
+    function openShowBpmModal(data, modalType) {
+      const parsedData = JSON.parse(unescape(data));
+
+      //$("#modalBpmTitle").text(modalTitle);
+
+      //$("#diagram-name-label").text(diagramNameLabel);
+      openDiagram(parsedData);
+
+      $("#openShowBpmModal").modal("show");
+    }
+    function createHeaders(token) {
+      return {
+        "content-type": "application/json",
+        accept: "*/*",
+      };
+    }
+    function getXml(info) {
+      const headers = createHeaders();
+     
+      return $.ajax({
+        url: `/controlpanel/api/bpm-diagram/xml/${encodeURIComponent(info.processElement.key)}`,
+        type: "GET",
+        headers: headers,
+        success: function (data) {
+          console.log("XML fetched successfully:",  JSON.parse(data).bpmn20Xml);
+          return JSON.parse(data).bpmn20Xml;
+        },
+        error: function (xhr, status, error) {
+          console.error("Error fetching XML:", error);
+        },
+      });
+    }
+    function getBpnStatistics(info,incidents) {
+     const headers = createHeaders();
+
+      return $.ajax({
+        url: `/controlpanel/api/bpm-diagram/statistics/${encodeURIComponent(info.processElement.key)}/${incidents}`,
+        type: "GET",
+        headers: headers,
+        success: function (data) {
+          console.log("BPM statistics fetched successfully:", data);
+          return JSON.parse(data);
+        },
+        error: function (xhr, status, error) {
+          console.error("Error fetching BPM statistics:", error);
+        },
+      });
+    }
+    function getProcessDefinition({ baseURL, token, role }) {
+      const headers = createHeaders(token);
+
+      return $.ajax({
+        url: `/controlpanel/api/bpm-diagram/processDefinition`,
+        type: "GET",
+        headers: headers,
+        success: function (data) {
+          console.log("Process definition fetched successfully:", JSON.parse(data));
+          return JSON.parse(data);
+        },
+        error: function (xhr, status, error) {
+          console.error("Error fetching process definition:", error);
+        },
+      });
+    }
+    function getActivityInstances({ baseURL, token, role }, processId) {
+      const headers = createHeaders(token);
+
+      return $.ajax({
+        url: `/controlpanel/api/bpm-diagram/activity-instances/${processId}`,
+        type: "GET",
+        headers: headers,
+        success: function (data) {
+          console.log("Activity instances fetched successfully:", data);
+          return data;
+        },
+        error: function (xhr, status, error) {
+          console.error("Error fetching activity instances:", error);
+        },
+      });
+    }
+
+     const bpmnViewer = new BpmnJS({
+          container: "#js-canvas",
+          height: "1000px",
+          width: "100%",
+        });
+       
+   $("#openShowBpmModal").on("hidden.bs.modal", function () {
+      clearCanvas();
+    });
+   function clearCanvas() {
+      if (bpmnViewer && !bpmnViewer.isDestroyed) {
+        bpmnViewer.get('overlays').clear();
+ 		bpmnViewer.clear(); 
+        
+        console.log("Canvas cleared.");
+      } else {
+        console.warn("BPMN Viewer is not initialized or already destroyed.");
+      }
+    }
+async function openDiagram(xmlHelper) {
+  try {
+    $("#bpmLoadingIndicator").show();
+
+    const xml = await getXml(xmlHelper);
+    const activityInstances = await getBpnStatistics(xmlHelper,"true");
+    const elementsToColor = JSON.parse(activityInstances);
+
+    await bpmnViewer.importXML(JSON.parse(xml).bpmn20Xml);
+
+    const canvas = bpmnViewer.get("canvas");
+    const overlays = bpmnViewer.get("overlays");
+    const initialScale = 0.5; 
+    canvas.zoom(initialScale);
+    elementsToColor.forEach((element) => {
+      const activityId = element.id;
+      canvas.addMarker(activityId, "highlight-instances");
+
+      overlays.add(activityId, {
+        position: {
+          bottom: 0,
+          right: 0,
+        },
+        html: `<div class="activity-instance-count">${element.instances}</div>`,
+      });
+    });
+
+    const currentActivityId = elementsToColor[0]?.activityId;
+    if (currentActivityId) {
+      canvas.addMarker(currentActivityId, "highlight");
+    }
+
+    $("#bpmLoadingIndicator").hide();
+    $("#js-canvas").show();
+
+
+  } catch (err) {
+    console.error("Error al abrir el diagrama:", err);
+  }
+}
+
+    $(document).ready(function () {});
+  </script>
+</html>

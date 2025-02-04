@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,6 +20,7 @@ import java.util.Optional;
 import org.springframework.security.core.Authentication;
 
 import com.minsait.onesait.platform.config.model.FlowDomain;
+import com.minsait.onesait.platform.config.model.FlowiseInstance;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.user.dto.UsersAdditionalInfoDTO;
 import com.minsait.onesait.platform.multitenant.config.model.MasterDeviceToken;
@@ -126,5 +127,9 @@ public interface MultitenancyService {
 	boolean checkCurrentPasword(String userId, String Pass);
 
 	public void replicateUser(String userId, String vertical, String tenant);
+
+	public FlowiseInstance getFlowiseInstanceByIdentification(String identification);
+
+	List<Integer> getAllFlowiseInstancePorts();
 
 }

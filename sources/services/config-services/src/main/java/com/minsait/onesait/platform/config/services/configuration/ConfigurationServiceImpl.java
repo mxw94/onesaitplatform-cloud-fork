@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -77,7 +77,7 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 
 	@Autowired
 	private ConfigurationRepository configurationRepository;
-	
+
 	@Autowired(required = false)
 	private HazelcastInstance hazelcastClient;
 
@@ -97,6 +97,11 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 		} else {
 			return configurationRepository.findByUser(user);
 		}
+	}
+
+	@Override
+	public List<Configuration> getByType(Type type) {
+		return configurationRepository.findByType(type);
 	}
 
 	@Override
@@ -127,33 +132,34 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 	public Configuration getConfiguration(String id) {
 		return configurationRepository.findById(id).orElse(null);
 	}
-	
+
 	public enum NotificationTopics {
-		
-		//They should be defined in hazelcast configuration files.
+
+		// They should be defined in hazelcast configuration files.
 		JsonSchemaRefs("changeJsonSchemaRefsConfig");
-		
-		private String topicName;
-		
+
+		private final String topicName;
+
 		private NotificationTopics(String topicName) {
 			this.topicName = topicName;
 		}
-		
+
 		public String getValue() {
 			return topicName;
 		}
-		
+
 		public String getName() {
 			return topicName;
 		}
- 		
+
 	}
-	
+
 	private void sendConfigurationChangeNotification(Configuration configuration) {
 		if (hazelcastClient != null) {
 			switch (configuration.getType()) {
-			case JSONSCHEMA_REFS:				
-				ITopic<Object> reliableTopic = hazelcastClient.getReliableTopic(NotificationTopics.JsonSchemaRefs.getValue());
+			case JSONSCHEMA_REFS:
+				final ITopic<Object> reliableTopic = hazelcastClient
+						.getReliableTopic(NotificationTopics.JsonSchemaRefs.getValue());
 				reliableTopic.publish(true);
 				break;
 			default:
@@ -181,6 +187,7 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 		oldConfiguration.setDescription(configuration.getDescription());
 		oldConfiguration.setIdentification(configuration.getIdentification());
 		oldConfiguration.setEnvironment(configuration.getEnvironment());
+		oldConfiguration.setFormat(configuration.getFormat());
 		Configuration persistedConfiguration = configurationRepository.save(oldConfiguration);
 		sendConfigurationChangeNotification(persistedConfiguration);
 		return persistedConfiguration;
@@ -204,6 +211,7 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 			oc.setDescription(configuration.getDescription());
 			oc.setIdentification(configuration.getIdentification());
 			oc.setEnvironment(configuration.getEnvironment());
+			oc.setFormat(configuration.getFormat());
 			Configuration persistedConfiguration = configurationRepository.save(oc);
 			sendConfigurationChangeNotification(persistedConfiguration);
 		});
@@ -596,7 +604,8 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 
 	@Override
 	public JsonSchemaRefsOnesaitPlatform getJsonSchemaRefs(String identification) {
-		Configuration conf = configurationRepository.findByTypeAndIdentificationIgnoreCase(Configuration.Type.JSONSCHEMA_REFS, identification);
+		final Configuration conf = configurationRepository
+				.findByTypeAndIdentificationIgnoreCase(Configuration.Type.JSONSCHEMA_REFS, identification);
 		if (conf != null) {
 			final Constructor constructor = new Constructor(JsonSchemaRefsOnesaitPlatform.class, new LoaderOptions());
 			final Yaml yaml = new Yaml(constructor);
@@ -605,6 +614,10 @@ public class ConfigurationServiceImpl implements ConfigurationService {
 			return null;
 		}
 	}
-	
+
+	@Override
+	public Configuration update(Configuration config) {
+		return configurationRepository.save(config);
+	}
 
 }

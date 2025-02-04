@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -127,12 +127,11 @@ public class QueryToolServiceImpl implements QueryToolService {
 	}
 
 	private void hasUserPermission(String user, String ontology, String query) {
-		if (!ontologyService.hasUserPermissionForQuery(user, ontology)) {
-			log.error("Error: no permission to query ontology");
-			throw new DBPersistenceException(USER + user + HASNT_PERMISSION_QUERY + ontology);
-		}
 		if (isJoin(query)) {
 			try {
+				query = query.replaceAll("\\n", " ");
+				query = query.replaceAll("\\t", " ");
+
 				SQLParser.getTables(query).stream().forEach(s -> {
 					if (excludeParse.indexOf(s.toLowerCase()) == -1) {
 						if (!ontologyService.hasUserPermissionForQuery(user, s)) {
@@ -153,8 +152,7 @@ public class QueryToolServiceImpl implements QueryToolService {
 				throw new DBPersistenceException("Malformed query");
 			}
 
-		}
-		if (query.toLowerCase().indexOf("insert ") != -1 && query.toLowerCase().indexOf("select ") != -1) {
+		} else if (query.toLowerCase().indexOf("insert ") != -1 && query.toLowerCase().indexOf("select ") != -1) {
 			try {
 				SQLParser.getTables(query).stream().forEach(s -> {
 					if (excludeParse.indexOf(s.toLowerCase()) == -1) {
@@ -176,13 +174,16 @@ public class QueryToolServiceImpl implements QueryToolService {
 				throw new DBPersistenceException("Malformed query");
 			}
 
-		}
-		if ((query.toLowerCase().indexOf("update") != -1 || query.toLowerCase().indexOf("remove") != -1
+		} else if ((query.toLowerCase().indexOf("update") != -1 || query.toLowerCase().indexOf("remove") != -1
 				|| query.toLowerCase().indexOf("delete") != -1 || query.toLowerCase().indexOf("createindex") != -1
 				|| query.toLowerCase().indexOf("insert") != -1)
 				&& !ontologyService.hasUserPermissionForInsert(user, ontology)) {
 			throw new DBPersistenceException(
 					USER + user + " has not permission to update, insert or remove on ontology " + ontology);
+		} else if (!ontologyService.hasUserPermissionForQuery(user, ontology)) {
+			log.error("Error: no permission to query ontology");
+			throw new DBPersistenceException(USER + user + HASNT_PERMISSION_QUERY + ontology);
+
 		}
 	}
 

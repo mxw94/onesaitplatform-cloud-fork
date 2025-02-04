@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -139,14 +139,21 @@ public class AuditController {
 		try {
 			final String queryResult = auditService.getCustomQueryData(query, userQuery);
 			JsonNode json = mapper.readTree(queryResult);
-			for (JsonNode item : json) {
-				String cipherData = item.get("cipherData").asText();
-				((ObjectNode) item).remove("_id");
-				((ObjectNode) item).remove("contextData");
-				((ObjectNode) item).remove("cipherData");
-
-				if (!auditService.verifyCipherData(mapper.writeValueAsString(item), cipherData))
-					return false;
+			if (auditService.isCipher()) {
+				for (JsonNode item : json) {
+					
+					if (!item.has("cipherData")) {
+				          log.warn("Field 'cipherData' not found in one of the elements.");
+				          continue;
+				    }	
+					String cipherData = item.get("cipherData").asText();
+					((ObjectNode) item).remove("_id");
+					((ObjectNode) item).remove("contextData");
+					((ObjectNode) item).remove("cipherData");
+	
+					if (!auditService.verifyCipherData(mapper.writeValueAsString(item), cipherData))
+						return false;
+				}
 			}
 			return true;
 		} catch (final Exception e) {

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,10 +16,6 @@ package com.minsait.onesait.platform.controlpanel.controller.datamodel;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
-import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -39,17 +35,20 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.minsait.onesait.platform.config.model.DataModel;
-import com.minsait.onesait.platform.config.model.Ontology;
+import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.datamodel.DataModelService;
 import com.minsait.onesait.platform.config.services.exceptions.DataModelServiceException;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
 @RequestMapping("/datamodels")
-@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+//@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR','ROLE_DEVELOPER', 'ROLE_DATASCIENTIST')")
 @Slf4j
 public class DataModelController {
 
@@ -69,6 +68,8 @@ public class DataModelController {
 	private static final String REDIRECT_DATAMOD_LIST = "redirect:/datamodels/list";
 	private static final String APP_ID = "appId";
 	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
+	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
 
 	@GetMapping(value = "/list", produces = "text/html")
 	public String list(Model model, @RequestParam(required = false) String dataModelId,
@@ -97,12 +98,19 @@ public class DataModelController {
 
 		if ((dataModelId == null) && (name == null) && (description == null)) {
 			log.debug("No params for filtering, loading all Data Models");
-			model.addAttribute("dataModels", this.dataModelService.getAllDataModels());
+			this.dataModelService.getAllDataModels();
+			List<DataModel> dataModels = new ArrayList<>();
+			this.dataModelService.getAllDataModels().forEach(dt ->{
+				if(dt.isPublic() || dt.getUser().getUserId().equals(utils.getUserId()) || utils.isAdministrator()) {
+					dataModels.add(dt);
+				}
+			});
+			model.addAttribute("dataModels", dataModels);
 
 		} else {
 			log.debug("Params detected, filtering Data Models...");
-			model.addAttribute("dataModels",
-					this.dataModelService.getDataModelsByCriteria(dataModelId, name, description));
+			
+			model.addAttribute("dataModels", this.dataModelService.getDataModelsByCriteria(dataModelId, name, description, utils.getUserId()));
 		}
 
 		return "datamodels/list";
@@ -133,8 +141,18 @@ public class DataModelController {
 	public String create(Model model, @Valid DataModel dataModel, BindingResult bindingResult) {
 
 		this.populateFormData(model);
-
-		model.addAttribute("datamodel", new DataModel());
+		DataModel dataModelCreate = new DataModel();
+		dataModelCreate.setVersion(1);
+		dataModelCreate.setPublic(utils.isAdministrator() ? true : false);
+		model.addAttribute("datamodel", dataModelCreate);
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 		return DATAMOD_CREATE;
 	}
 
@@ -153,10 +171,26 @@ public class DataModelController {
 				return "redirect:/datamodels/create";
 				
 			}
-
 			datamodel.setUser(userService.getUserByIdentification(utils.getUserId()));
 			dataModelService.createDataModel(datamodel);
 			log.error("DataModel created correctly");
+			
+			final Object projectId = httpSession.getAttribute(APP_ID);
+			if (projectId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.DATAMODEL.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", datamodel.getIdentification());
+				httpSession.removeAttribute(APP_ID);
+				return REDIRECT_PROJECT_SHOW + projectId.toString();
+			}
+			
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.DATAMODEL.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", datamodel.getIdentification());
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				return REDIRECT_PROJECT_WIZARD;
+			}
 			return REDIRECT_DATAMOD_LIST;
 
 		} catch (Exception e) {
@@ -172,6 +206,7 @@ public class DataModelController {
 		try {
 			this.populateFormData(model);
 			DataModel datamodel = this.dataModelService.getDataModelById(id);
+			
 			if (datamodel != null) {
 				log.debug("Update Data Model");
 				model.addAttribute("datamodel", datamodel);
@@ -218,8 +253,10 @@ public class DataModelController {
 		if(ontologies == "") {
 			if (dataModel != null) {
 				try {
-					this.dataModelService.deleteDataModel(id);
-					return new ResponseEntity<>("messageDeletedSuccessfully", HttpStatus.OK);
+					if(this.dataModelService.deleteDataModel(id)) {
+						return new ResponseEntity<>("messageDeletedSuccessfully", HttpStatus.OK);
+					}
+					return new ResponseEntity<>("messageNotLastVersion", HttpStatus.INTERNAL_SERVER_ERROR);
 				} catch (DataModelServiceException e) {
 					return new ResponseEntity<>("messageNotDeleteDataModel", HttpStatus.INTERNAL_SERVER_ERROR);
 				}
@@ -230,5 +267,4 @@ public class DataModelController {
 			return new ResponseEntity<>(ontologies, HttpStatus.BAD_REQUEST);
 		}
 	}
-
 }

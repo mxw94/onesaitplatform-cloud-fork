@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -155,11 +155,21 @@ public class AppController {
 	public String update(Model model, @PathVariable("id") String id) {
 		final AppList app = appService.getAppListById(id);
 
-		if (app != null) {
+		final User sessionUser = userService.getUser(utils.getUserId());
 
-			final User sessionUser = userService.getUser(utils.getUserId());
-			if (null != app.getUser() && app.getUser().getUserId().equals(sessionUser.getUserId())
-					|| sessionUser.isAdmin()) {
+		if (app != null) {
+			boolean isAuthorized = false;
+
+			if (!app.getProjects().isEmpty()) {
+				isAuthorized = (app.getUser() != null && app.getUser().getUserId().equals(sessionUser.getUserId()))
+						|| sessionUser.isAdmin() || app.getProjects().stream().anyMatch(
+								pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser));
+			} else {
+				isAuthorized = (app.getUser() != null && app.getUser().getUserId().equals(sessionUser.getUserId()))
+						|| sessionUser.isAdmin();
+			}
+
+			if (isAuthorized) {
 
 				appHelper.populateAppUpdate(model, app, sessionUser, ldapBaseDn, ldapActive());
 
@@ -190,10 +200,22 @@ public class AppController {
 		try {
 
 			final AppList app = appService.getAppListById(id);
+
+			final User sessionUser = userService.getUser(utils.getUserId());
+
 			if (app != null) {
-				final User sessionUser = userService.getUser(utils.getUserId());
-				if (null != app.getUser() && app.getUser().getUserId().equals(sessionUser.getUserId())
-						|| sessionUser.isAdmin()) {
+				boolean isAuthorized = false;
+
+				if (!app.getProjects().isEmpty()) {
+					isAuthorized = (app.getUser() != null && app.getUser().getUserId().equals(sessionUser.getUserId()))
+							|| sessionUser.isAdmin() || app.getProjects().stream().anyMatch(pl -> projectService
+									.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser));
+				} else {
+					isAuthorized = (app.getUser() != null && app.getUser().getUserId().equals(sessionUser.getUserId()))
+							|| sessionUser.isAdmin();
+				}
+
+				if (isAuthorized) {
 
 					appDTO.setAppId(id);
 					appService.updateApp(appDTO);
@@ -223,11 +245,21 @@ public class AppController {
 	public String show(Model model, @PathVariable("id") String id, RedirectAttributes redirect) {
 		final AppList app = appService.getAppListById(id);
 
-		if (app != null) {
+		final User sessionUser = userService.getUser(utils.getUserId());
 
-			final User sessionUser = userService.getUser(utils.getUserId());
-			if (null != app.getUser() && app.getUser().getUserId().equals(sessionUser.getUserId())
-					|| sessionUser.isAdmin()) {
+		if (app != null) {
+			boolean isAuthorized = false;
+
+			if (!app.getProjects().isEmpty()) {
+				isAuthorized = (app.getUser() != null && app.getUser().getUserId().equals(sessionUser.getUserId()))
+						|| sessionUser.isAdmin() || app.getProjects().stream().anyMatch(
+								pl -> projectService.getById(pl.getId()).getUsersAppDeveloper().contains(sessionUser));
+			} else {
+				isAuthorized = app.getUser() != null && app.getUser().getUserId().equals(sessionUser.getUserId())
+						|| sessionUser.isAdmin();
+			}
+
+			if (isAuthorized) {
 				appHelper.populateAppShow(model, app);
 
 				return "apps/show";
@@ -248,7 +280,7 @@ public class AppController {
 			if (app != null) {
 				final User sessionUser = userService.getUser(utils.getUserId());
 				if ((null != app.getUser() && app.getUser().getUserId().equals(sessionUser.getUserId())
-						|| sessionUser.isAdmin()) && app.getProject() == null) {
+						|| sessionUser.isAdmin()) && app.getProjects().isEmpty()) {
 
 					appService.deleteApp(app);
 					if (keycloakNotificator != null) {
@@ -398,17 +430,17 @@ public class AppController {
 		} else {
 			final App realm = appService.getById(appId);
 			if (StringUtils.hasText(project.getIdentification()) && StringUtils.hasText(project.getDescription())) {
-				project.setUser(userService.getUser(utils.getUserId()));
+				project.setUser(utils.getUserId());
 				final Project p = projectService.createProject(project);
 				p.getProjectResourceAccesses().clear();
 				p.setApp(realm);
 
-				project.setUser(userService.getUser(utils.getUserId()));
-				realm.setProject(p);
+				project.setUser(utils.getUserId());
+				realm.getProjects().add(p);
 
 			} else {
 				final Project projectDB = projectService.getById(existingProject);
-				realm.setProject(projectDB);
+				realm.getProjects().add(projectDB);
 				projectDB.setApp(realm);
 				projectService.updateProject(projectDB);
 			}

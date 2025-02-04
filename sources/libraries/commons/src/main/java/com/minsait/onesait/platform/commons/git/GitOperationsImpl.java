@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -443,6 +443,29 @@ public class GitOperationsImpl implements GitOperations {
 				url = url.replaceAll("://", "://" + user + ":" + token + "@");
 			}
 			final ProcessBuilder pb = new ProcessBuilder("git", "clone", url, CLONED_FOLDER);
+			pb.redirectErrorStream(true);
+			log.info(pb.command().toString());
+			pb.directory(new File(directory));
+			executeAndReadOutput(pb.start());
+		} catch (final Exception e) {
+			log.error(COULD_NOT_PUSH_TO_ORIGIN_MSSG, e.getMessage());
+			throw new GitException(COULD_NOT_PUSH_TO_ORIGIN, e);
+		}
+
+	}
+
+	@Override
+	public void cloneRepository(String directory, String url, String user, String token, boolean cloneToSpecificDir) {
+		try {
+			if (StringUtils.hasText(user) && StringUtils.hasText(token)) {
+				url = url.replaceAll("://", "://" + user + ":" + token + "@");
+			}
+			final ProcessBuilder pb;
+			if (cloneToSpecificDir) {
+				pb = new ProcessBuilder("git", "clone", url, directory);
+			} else {
+				pb = new ProcessBuilder("git", "clone", url, CLONED_FOLDER);
+			}
 			pb.redirectErrorStream(true);
 			log.info(pb.command().toString());
 			pb.directory(new File(directory));

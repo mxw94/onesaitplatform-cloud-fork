@@ -81,6 +81,9 @@ ENV JAVA_OPTS="$JAVA_OPTS -javaagent:/usr/local/opentelemetry-javaagent-1.27.0.j
     REALTIMEDBNAME=onesaitplatform_rtdb \
     CAMUNDA_ADMIN_USER=administrator \
     CAMUNDA_DB_URL="jdbc:mysql://configdb:3306/onesaitplatform_bpm?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true&nullDatabaseMeansCurrent=true" \
+    CAMUNDA_MAX_WAIT=10000 \
+    CAMUNDA_MAX_ACTIVE=30 \
+    CAMUNDA_MIN_IDLE=5 \
     REALM_CLIENT_ID=onesaitplatform \
     LOG_LEVEL=INFO \
     DS_TIME_BETWEEN_EVICTION_RUNS_MILLIS=10000 \
@@ -103,7 +106,9 @@ ENV JAVA_OPTS="$JAVA_OPTS -javaagent:/usr/local/opentelemetry-javaagent-1.27.0.j
 	OTEL_JAVAAGENT_ENABLED=false \
 	OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger-service:4317 \
 	OTEL_SERVICE_NAME=bpm-engine \
-	OTEL_METRICS_EXPORTER=none
+	OTEL_METRICS_EXPORTER=none \
+	HZ_SERVICE_DISCOVERY_STRATEGY=service \
+    HZ_ZOOKEEPER_URL=zookeeper:2181
 
 COPY docker-entrypoint.sh /usr/local/bin/
 ENTRYPOINT ["docker-entrypoint.sh"]

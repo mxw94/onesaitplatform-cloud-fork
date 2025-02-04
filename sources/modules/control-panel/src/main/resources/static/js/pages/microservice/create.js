@@ -58,6 +58,20 @@ Microservice.Create = (function(){
 			$('#mstemplatetext').hide();
 		}
 		
+		$("#checkbox-jenkins-skip").on('change', function(){
+			if( $(this).is(':checked')) {
+				$("#jenkins-configuration").hide();
+				$("#checkbox-gitlab-default").hide();
+				$("#jenkins-info").hide();
+			} else {
+				$("#jenkins-configuration").show();
+				$("#checkbox-gitlab-default").show();
+				$("#jenkins-info").show();
+			}
+		});
+		
+		$("#checkbox-jenkins-skip").change()
+		
 		if(exists.gitlab){
 			$('.gitlab-configuration').hide();
 			$("#checkbox-gitlab-default").on('change', function(){
@@ -349,6 +363,7 @@ Microservice.Create = (function(){
 			$("#defaultJenkins").val($("#checkbox-jenkins-default").is(':checked'));
 		if(exists.caas)
 			$("#defaultCaaS").val($("#checkbox-caas-default").is(':checked'));
+		$("#skipJenkins").val($("#checkbox-jenkins-skip").is(':checked'));
 		$('.run-checkbox').each(function(i, checkbox){
 			let next = $(this).closest('tr').find("input[name='id\\[\\]']").val();
 			let gitNext = $(this).closest('tr').find("input[name='gitUrl\\[\\]']").val();

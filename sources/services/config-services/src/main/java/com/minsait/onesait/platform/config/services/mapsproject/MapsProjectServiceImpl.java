@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -138,7 +138,7 @@ public class MapsProjectServiceImpl implements MapsProjectService {
 	@Transactional
 	public MapsProject getByIdANDUser(String id, String userId) {
 		if (hasUserPermission(id, userId)) {
-			return mapsProjectRepository.findById(id).orElse(null);
+			return mapsProjectRepository.findById(id).orElse(null);	
 		}
 		throw new MapsProjectServiceException("Cannot get MapsProject does not exist or don't have permission");
 	}
@@ -229,231 +229,89 @@ public class MapsProjectServiceImpl implements MapsProjectService {
 	public boolean hasUserEditPermission(String id, String userId) {
 		return hasUserPermission(id, userId) || resourceService.hasAccess(userId, id, ResourceAccessType.MANAGE);
 	}
-
+	
 	@Override
-	public void delete(String id, boolean deleteDepencies, String userId) {
-		if (hasUserEditPermission(id, userId)) {
-			final MapsProject mapsProject = mapsProjectRepository.findById(id).orElse(null);
-			if (mapsProject != null) {
-				if (!deleteDepencies) {
-					mapsProjectRepository.delete(mapsProject);
-				} else {
-					// Delete styles
-					JSONObject obj = new JSONObject(mapsProject.getConfig());
+	public void delete(String id, boolean deleteDependencies, String userId) {
+	    if (hasUserEditPermission(id, userId)) {
+	        final MapsProject mapsProject = mapsProjectRepository.findById(id).orElse(null);
+	        if (mapsProject != null) {
+	            if (!deleteDependencies) {
+	                mapsProjectRepository.delete(mapsProject);
+	            } else {
+	                // Delete styles
+	                JSONObject obj = new JSONObject(mapsProject.getConfig());
 
-					if (obj.has("mapConfig") && obj.getJSONObject("mapConfig").has("toolsOptions")) {
+	                if (obj.has("mapConfig") && obj.getJSONObject("mapConfig").has("toolsOptions")) {
+	                    handleStylesDeletionWithChecks(obj.getJSONObject("mapConfig").getJSONObject("toolsOptions"), userId);
 
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("measureToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("measureToolOptions").has("style")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("measureToolOptions").getString("style"),
-												userId);
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-								.has("selectByGeomToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("selectByGeomToolOptions").has("style")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("selectByGeomToolOptions").getString("style"),
-												userId);
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("showCoordToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("showCoordToolOptions").has("style")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("showCoordToolOptions").getString("style"),
-												userId);
+	                }
 
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("infoToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("infoToolOptions").has("style")) {
-								mapsStyleService.deleteByIdentification(
-										obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-												.getJSONObject("infoToolOptions").getString("style"),
-										userId);
+	                // Delete maps
+	                if (obj.has("mapConfig") && obj.getJSONObject("mapConfig").has("mapOptions")) {
+	                    JSONArray mapOptions = obj.getJSONObject("mapConfig").getJSONArray("mapOptions");
+	                    for (int i = 0; i < mapOptions.length(); i++) {
+	                        JSONObject map = mapOptions.getJSONObject(i);
+	                        deleteMapsMap(map, userId);
+	                    }
+	                }
 
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("geocoderToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("geocoderToolOptions").has("style")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("geocoderToolOptions").getString("style"),
-												userId);
+	                mapsProjectRepository.delete(mapsProject);
+	            }
+	        } else {
+	            throw new MapsProjectServiceException("Cannot delete MapsProject that does not exist");
+	        }
+	    }
+	}
 
-							}
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("geocoderToolOptions").has("styleSelect")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("geocoderToolOptions").getString("styleSelect"),
-												userId);
+	private void handleStylesDeletionWithChecks(JSONObject toolsOptions, String userId) {
+	    String[] styleFields = {
+	        "measureToolOptions.style", 
+	        "selectByGeomToolOptions.style", 
+	        "showCoordToolOptions.style", 
+	        "infoToolOptions.style", 
+	        "geocoderToolOptions.style", 
+	        "geocoderToolOptions.styleSelect", 
+	        "routingToolOptions.style", 
+	        "routingToolOptions.stopStyle", 
+	        "routingToolOptions.blockStyle", 
+	        "routingToolOptions.routeStyle", 
+	        "selectByAttrToolOptions.style", 
+	        "bufferToolOptions.style", 
+	        "intersectToolOptions.style", 
+	        "proximityToolOptions.style", 
+	        "gotoToolOptions.style", 
+	        "gotoToolOptions.styleSelect", 
+	        "editionOptions.modifyStyle", 
+	        "editionOptions.addStyle", 
+	        "editionOptions.deleteStyle"
+	    };
 
-							}
-						}
+	    for (String field : styleFields) {
+	    	deleteStyleIfExistsWithChecks(toolsOptions, field, userId);
+	    }
+	}
 
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("routingToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("routingToolOptions").has("style")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("routingToolOptions").getString("style"),
-												userId);
+	private void deleteStyleIfExistsWithChecks(JSONObject toolsOptions, String fieldPath, String userId) {
+	    String[] pathParts = fieldPath.split("\\.");
+	    JSONObject current = toolsOptions;
 
-							}
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("routingToolOptions").has("stopStyle")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("routingToolOptions").getString("stopStyle"),
-												userId);
+	    // Traverse path
+	    for (int i = 0; i < pathParts.length - 1; i++) {
+	        if (current.has(pathParts[i]) && current.get(pathParts[i]) instanceof JSONObject) {
+	            current = current.getJSONObject(pathParts[i]);
+	        } else {
+	            return; // Path does not exist
+	        }
+	    }
 
-							}
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("routingToolOptions").has("blockStyle")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("routingToolOptions").getString("blockStyle"),
-												userId);
-
-							}
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("routingToolOptions").has("routeStyle")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("routingToolOptions").getString("routeStyle"),
-												userId);
-
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-								.has("selectByAttrToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("selectByAttrToolOptions").has("style")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("selectByAttrToolOptions").getString("style"),
-												userId);
-
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("bufferToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("bufferToolOptions").has("style")) {
-								mapsStyleService.deleteByIdentification(
-										obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-												.getJSONObject("bufferToolOptions").getString("style"),
-										userId);
-
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("intersectToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("intersectToolOptions").has("style")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("intersectToolOptions").getString("style"),
-												userId);
-
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("proximityToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("proximityToolOptions").has("style")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("proximityToolOptions").getString("style"),
-												userId);
-
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("gotoToolOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("gotoToolOptions").has("style")) {
-								mapsStyleService.deleteByIdentification(
-										obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-												.getJSONObject("gotoToolOptions").getString("style"),
-										userId);
-
-							}
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("gotoToolOptions").has("styleSelect")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("gotoToolOptions").getString("styleSelect"),
-												userId);
-
-							}
-						}
-						if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions").has("editionOptions")) {
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("editionOptions").has("modifyStyle")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("editionOptions").getString("modifyStyle"),
-												userId);
-
-							}
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("editionOptions").has("addStyle")) {
-								mapsStyleService.deleteByIdentification(
-										obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-												.getJSONObject("editionOptions").getString("addStyle"),
-										userId);
-
-							}
-							if (obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-									.getJSONObject("editionOptions").has("deleteStyle")) {
-								mapsStyleService
-										.deleteByIdentification(
-												obj.getJSONObject("mapConfig").getJSONObject("toolsOptions")
-														.getJSONObject("editionOptions").getString("deleteStyle"),
-												userId);
-							}
-						}
-					}
-
-					// Delete Maps
-
-					if (obj.has("mapConfig") && obj.getJSONObject("mapConfig").has("mapOptions")) {
-						JSONArray mapOptions = obj.getJSONObject("mapConfig").getJSONArray("mapOptions");
-						for (int i = 0; i < mapOptions.length(); i++) {
-							JSONObject map = mapOptions.getJSONObject(i);
-
-							deleteMapsMap(map, userId);
-						}
-					}
-
-					mapsProjectRepository.delete(mapsProject);
-				}
-			} else {
-				throw new MapsProjectServiceException("Cannot delete MapsProject that does not exist");
-			}
-		}
-
+	    String lastField = pathParts[pathParts.length - 1];
+	    if (current.has(lastField)) {
+	        Object value = current.get(lastField);
+	     
+	        if (value instanceof String && !((String) value).isEmpty()) {
+	            mapsStyleService.deleteByIdentification((String) value, userId);
+	        }
+	    }
 	}
 
 	@Override

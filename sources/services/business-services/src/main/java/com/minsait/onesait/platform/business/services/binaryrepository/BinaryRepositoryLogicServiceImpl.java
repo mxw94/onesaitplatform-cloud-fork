@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,6 +36,7 @@ import com.minsait.onesait.platform.config.model.BinaryFileAccess;
 import com.minsait.onesait.platform.config.services.binaryfile.BinaryFileService;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
+
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
@@ -57,13 +58,12 @@ public class BinaryRepositoryLogicServiceImpl implements BinaryRepositoryLogicSe
 	private BinaryFileService binaryFileService;
 	@Autowired
 	private MultitenancyService multitenancyService;
-	@Autowired
-	@Lazy
-	private OPResourceService resourceService;
 
 	@Value("${onesaitplatform.binary-repository.filepath:/usr/local/files/}")
 	private String filePath;
-
+	@Autowired
+	@Lazy
+	private OPResourceService resourceService;
 	@Override
 	public String addBinary(MultipartFile file, String metadata, String filePath)
 			throws BinaryRepositoryException, IOException {

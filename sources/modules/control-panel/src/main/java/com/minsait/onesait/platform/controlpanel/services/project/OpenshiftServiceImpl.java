@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,6 +45,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 import org.yaml.snakeyaml.Yaml;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.mustachejava.DefaultMustacheFactory;
@@ -60,6 +61,7 @@ import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.model.Microservice.CaaS;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
+import com.minsait.onesait.platform.controlpanel.services.project.DeploymentStatus.Status;
 import com.minsait.onesait.platform.git.GitlabConfiguration;
 import com.minsait.onesait.platform.git.GitlabException;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
@@ -117,8 +119,7 @@ public class OpenshiftServiceImpl implements MSAService {
 	private String remedyToken;
 
 	private static final ObjectMapper mapper = new ObjectMapper();
-	private final RestTemplate remedyTemplate = new RestTemplate(
-			SSLUtil.getHttpRequestFactoryRuntime(true));
+	private final RestTemplate remedyTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	static final ImmutableMap<String, String> SERVICE_TO_TEMPLATE = new ImmutableMap.Builder<String, String>()
 			.put("quasar", "/modulestemplates/11-template-quasar.yml")
@@ -264,13 +265,13 @@ public class OpenshiftServiceImpl implements MSAService {
 			loginOc(openshiftConfigId, url);
 			if (log.isDebugEnabled()) {
 				log.debug("Setting project {}", project);
-			}			
+			}
 			setProject(project);
 			log.debug("Proccesing templates and creating deploy + service in oc");
 			templates.forEach(s -> processTemplate(s, allServices.contains("kafka")));
 			if (log.isDebugEnabled()) {
 				log.debug("Deleting template directory {}", tmpPath);
-			}			
+			}
 			gitOperations.deleteDirectory(tmpPath);
 
 		} catch (final GitlabException e) {
@@ -289,22 +290,22 @@ public class OpenshiftServiceImpl implements MSAService {
 		}
 		if (log.isDebugEnabled()) {
 			log.debug("Creating directory {}", tmpPath);
-		}		
+		}
 		gitOperations.createDirectory(tmpPath);
 		if (log.isDebugEnabled()) {
 			log.debug("Configure git with username: {} , email: {}", gitlabConfig.getUser(), gitlabConfig.getEmail());
-		}		
+		}
 		gitOperations.configureGitlabAndInit(gitlabConfig.getUser(), gitlabConfig.getEmail(), tmpPath);
 		log.debug("Setting sparseCheckout true");
 		gitOperations.sparseCheckoutConfig(tmpPath);
 		final String compiledOrigin = getCompiledGitOrigin(gitlabConfig.getUser(), gitlabConfig.getPassword());
 		if (log.isDebugEnabled()) {
 			log.debug("Adding origin {}", compiledOrigin);
-		}		
+		}
 		gitOperations.addOrigin(compiledOrigin, tmpPath, true);
 		if (log.isDebugEnabled()) {
 			log.debug("Adding path {} to sparse checkout file", gitPath);
-		}		
+		}
 		gitOperations.sparseCheckoutAddPath(gitPath, tmpPath);
 		log.debug("Checkin out on branch master");
 		gitOperations.checkout("master", tmpPath);
@@ -408,7 +409,8 @@ public class OpenshiftServiceImpl implements MSAService {
 	}
 
 	private void updateImagePullSecrets(Microservice microservice) {
-		scaleDown(microservice.getIdentification());
+		final int replicas = getDeploymentReplicaInfo(microservice.getIdentification()).getTotalReplicas();
+		scale(microservice.getIdentification(), 0);
 		ProcessBuilder pb = new ProcessBuilder("oc", "get", "deployment/" + microservice.getIdentification(), "-o",
 				"yaml");
 
@@ -430,7 +432,7 @@ public class OpenshiftServiceImpl implements MSAService {
 		} catch (final Exception e) {
 			log.error("Couldnt update ImagePullSecrets: " + COULD_NOT_EXECUTE_COMMAND + pb.command(), e);
 		}
-		scaleUp(microservice.getIdentification());
+		scale(microservice.getIdentification(), replicas);
 	}
 
 	@Override
@@ -454,8 +456,8 @@ public class OpenshiftServiceImpl implements MSAService {
 			if (params.size() > 1) {
 				final Map<String, String> envVars = new HashMap<String, String>();
 				for (final String param : params.subList(1, params.size())) {
-					final String key = param.split("=")[0];
-					final String value = param.split("=")[1];
+					final String key = param.subSequence(0, param.indexOf('=')).toString();
+					final String value = param.subSequence(param.indexOf('=') + 1, param.length()).toString();
 					envVars.put(key, value);
 				}
 				return envVars;
@@ -541,11 +543,12 @@ public class OpenshiftServiceImpl implements MSAService {
 		try {
 			loginOc(microservice.getOpenshiftConfiguration());
 			setProject(project);
-			scaleDown(microservice.getIdentification());
+			final int replicas = getDeploymentReplicaInfo(microservice.getIdentification()).getTotalReplicas();
+			scale(microservice.getIdentification(), 0);
 			unsetVarEnv(microservice, project);
 			setVarEnv(microservice.getIdentification(), mapEnv);
 			setImage(microservice.getIdentification(), microservice.getDockerImage());
-			scaleUp(microservice.getIdentification());
+			scale(microservice.getIdentification(), replicas);
 			if (remedyEnabled) {
 				toRemedyWebhookDCM(project, microservice.getIdentification());
 			}
@@ -557,7 +560,7 @@ public class OpenshiftServiceImpl implements MSAService {
 
 	private String setImage(String microserviceName, String dockerImage) {
 		final ProcessBuilder pb = new ProcessBuilder("oc", "set", "image", "deployment/" + microserviceName,
-				microserviceName + "=" + dockerImage);
+				"*=" + dockerImage);
 
 		pb.redirectErrorStream(true);
 		try {
@@ -572,7 +575,7 @@ public class OpenshiftServiceImpl implements MSAService {
 		try {
 			loginOc(openshift);
 			setProject(project);
-			scaleDown(service);
+			scale(service, 0);
 		} catch (final Exception e) {
 			log.error("Could not stop microservice", e);
 		}
@@ -583,27 +586,16 @@ public class OpenshiftServiceImpl implements MSAService {
 		try {
 			loginOc(openshift);
 			setProject(project);
-			scaleUp(service);
+			scale(service, 1);
 		} catch (final Exception e) {
 			log.error("Could not stop microservice", e);
 		}
 		return openshift.getUrl();
 	}
 
-	private String scaleDown(String microserviceName) {
-		final ProcessBuilder pb = new ProcessBuilder("oc", "scale", "--replicas=0", "deployment/" + microserviceName);
-
-		pb.redirectErrorStream(true);
-		try {
-			return executeProcess(pb);
-		} catch (IOException | InterruptedException e) {
-			log.error(COULD_NOT_EXECUTE_COMMAND + pb.command());
-			return null;
-		}
-	}
-
-	private String scaleUp(String microserviceName) {
-		final ProcessBuilder pb = new ProcessBuilder("oc", "scale", "--replicas=1", "deployment/" + microserviceName);
+	private String scale(String microserviceName, int replicas) {
+		final ProcessBuilder pb = new ProcessBuilder("oc", "scale", "--replicas=" + replicas,
+				"deployment/" + microserviceName);
 
 		pb.redirectErrorStream(true);
 		try {
@@ -759,17 +751,17 @@ public class OpenshiftServiceImpl implements MSAService {
 		verticalCreation.put(Tenant2SchemaMapper.extractVerticalNameFromSchema(verticalSchema), false);
 		loginOc(server, user, credentials);
 		setProject(namespace);
-		scaleDown(MSAService.CONFIG_INIT);
+		scale(MSAService.CONFIG_INIT, 0);
 		final Map<String, String> var = new HashMap<String, String>();
 		var.put(MSAService.MULTITENANT_SCHEMA_ENV, verticalSchema);
 		if (StringUtils.hasText(multitenantAPIKey)) {
 			var.put(MSAService.MULTITENANT_API_KEY, multitenantAPIKey);
 		}
 		setVarEnv(MSAService.CONFIG_INIT, var);
-		scaleUp(MSAService.CONFIG_INIT);
+		scale(MSAService.CONFIG_INIT, 1);
 		try {
 			Thread.sleep(300000);
-			scaleDown(MSAService.CONFIG_INIT);
+			scale(MSAService.CONFIG_INIT, 0);
 			var.put(MSAService.MULTITENANT_SCHEMA_ENV, "onesaitplatform_config");
 			var.put(MSAService.MULTITENANT_API_KEY, "");
 			setVarEnv(MSAService.CONFIG_INIT, var);
@@ -795,5 +787,77 @@ public class OpenshiftServiceImpl implements MSAService {
 			log.error(COULD_NOT_EXECUTE_COMMAND + pb.command());
 			return null;
 		}
+	}
+
+	@Override
+	public DeploymentStatus getDeploymentStatus(Microservice microservice) {
+		try {
+			loginOc(microservice.getOpenshiftConfiguration());
+			setProject(microservice.getOpenshiftNamespace());
+			return getDeploymentReplicaInfo(microservice.getIdentification());
+		} catch (final Exception e) {
+			log.error("Could not get current deployed pods", e);
+		}
+		return DeploymentStatus.builder().readyReplicas(0).totalReplicas(0).unreadyReplicas(0)
+				.status(Status.UNAVAILABLE).build();
+	}
+
+	private DeploymentStatus getDeploymentReplicaInfo(String microservice) {
+		try {
+			final ProcessBuilder pb = new ProcessBuilder("oc", "get", "deployment/" + microservice, "-o",
+					"jsonpath={.status}");
+
+			pb.redirectErrorStream(true);
+			final JsonNode response = MAPPER.readTree(executeProcess(pb));
+			int replicas = 0;
+			if (!response.path("replicas").isMissingNode()) {
+				replicas = response.get("replicas").asInt();
+			}
+			int ready = 0;
+			if (!response.path("readyReplicas").isMissingNode()) {
+				ready = response.get("readyReplicas").asInt();
+			}
+			int unready = 0;
+			if (!response.path("unavailableReplicas").isMissingNode()) {
+				unready = response.get("unavailableReplicas").asInt();
+			}
+			Status s = Status.UNAVAILABLE;
+			if (ready == replicas) {
+				s = Status.READY;
+			}
+			return DeploymentStatus.builder().status(s).totalReplicas(replicas).readyReplicas(ready)
+					.unreadyReplicas(unready).build();
+		} catch (final Exception e) {
+			log.error("Error while getting deployment status", e);
+		}
+
+		return DeploymentStatus.builder().readyReplicas(0).totalReplicas(0).unreadyReplicas(0)
+				.status(Status.UNAVAILABLE).build();
+	}
+
+	@Override
+	public void scaleDown(Microservice microservice) {
+		try {
+			loginOc(microservice.getOpenshiftConfiguration());
+			setProject(microservice.getOpenshiftNamespace());
+			final int replicas = getDeploymentReplicaInfo(microservice.getIdentification()).getTotalReplicas();
+			scale(microservice.getIdentification(), replicas == 0 ? 0 : replicas - 1);
+		} catch (final Exception e) {
+			log.error("Could not scale down deployment", e);
+		}
+
+	}
+
+	@Override
+	public void scaleUp(Microservice microservice) {
+		try {
+			loginOc(microservice.getOpenshiftConfiguration());
+			setProject(microservice.getOpenshiftNamespace());
+			final int replicas = getDeploymentReplicaInfo(microservice.getIdentification()).getTotalReplicas();
+			scale(microservice.getIdentification(), replicas + 1);
+		} catch (final Exception e) {
+			log.error("Could not scale down deployment", e);
+		}
+
 	}
 }

@@ -29,6 +29,9 @@ onesaitplatform:
       oauth:
         osp-keycloak: true
 
+gitlab:
+  maxretries: 3
+
   
 # Logging Conf
 logging:

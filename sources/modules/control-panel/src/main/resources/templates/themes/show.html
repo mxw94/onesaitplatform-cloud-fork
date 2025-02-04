@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -81,7 +81,7 @@
     				<div class="page-bar margin-bottom-20">
     					<ul class="page-breadcrumb">
     						<li><a th:href="@{/themes/list}"> <span th:text="#{themes.name}">Theme Management</span></a><i class="fa fa-angle-right"></i></li>
-                            <li><span id="edit" th:text="#{gen.edit}">Edit</span></li>
+                            <li><span th:if="${type == 'edit'}" id="edit" th:text="#{gen.edit}">Edit</span> <span th:if="${type == 'show'}" id="show" th:text="#{gen.show}">Show</span></li>
     					</ul>
     				</div>
     				<!-- END PAGE BAR -->

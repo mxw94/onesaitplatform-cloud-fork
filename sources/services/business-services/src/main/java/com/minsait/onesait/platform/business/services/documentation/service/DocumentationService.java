@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,7 +30,7 @@ public interface DocumentationService {
 	public List<DocumentationSelectionDTO> getResources(String projectId, String userId);
 	public List<Project> getAllProject();
 	public String projectCount(List<Project> allProject);
-	public List<ApplicationsDTO> getApplicationDto(List<Project> projects, User sessionUser);
+	public List<ApplicationsDTO> getApplicationDto(List<Project> projects, User sessionUser, String appId);
 	public KeyValuesDTO getResources(ProjectResourceAccess resource);
 	List<DocumentationSelectionDTO> getSpecificResources(String projectId, String userId);
 	public List<DocumentationSelectionDTO> getConceptItems(User sessionUser);

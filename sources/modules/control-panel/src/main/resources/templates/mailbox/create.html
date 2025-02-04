@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -189,13 +189,13 @@
  						 <div id="authDiv" class="row main hidden">
  						 	<div class="col-md-2 col-sm-4 col-xs-12">
    					    		<div class="form-group">
-	   					        	<label th:text="#{mailbox.user}">User</label>
+	   					        	<label th:text="#{mailbox.user}">User</label><span class="required"> *</span>
 	   							    <input id="username" type="text" name="username" th:required="true" maxlength="100" th:field="*{username}" class="form-control " th:placeholder="#{mailbox.user}"/>
 	  							</div>
 	  						</div>
   							<div id="div-credentials" class="col-md-2 col-sm-4 col-xs-12">
 	   					    	<div class="form-group">
-	   					        	<label th:text="#{mailbox.password}">Password</label>
+	   					        	<label th:text="#{mailbox.password}">Password</label><span class="required"> *</span>
 	   							    <input id="credentials" type="password" name="credentials" th:required="true" maxlength="100" th:field="*{credentials}" class="form-control " th:placeholder="#{mailbox.password}"/>
   							  	</div>
   						  	</div>

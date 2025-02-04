@@ -48,7 +48,6 @@ var PrestoDatasourceCreateController = function() {
 		$('input:checkbox').not('.no-remove').removeAttr('checked');
 		
 		// CLEAN PROPERTIES
-		$("#").val('');
 		cleanPropertiesSelector();
 		cleanPropertiesTable();
 		showHideImagePropertiesTable();

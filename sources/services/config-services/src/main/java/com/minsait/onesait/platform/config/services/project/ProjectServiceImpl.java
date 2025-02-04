@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +28,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.transaction.annotation.Transactional;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,37 +35,55 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.google.common.collect.Lists;
+import com.minsait.onesait.platform.commons.git.GitlabConfiguration;
 import com.minsait.onesait.platform.commons.metrics.MetricsManager;
 import com.minsait.onesait.platform.config.model.App;
 import com.minsait.onesait.platform.config.model.AppRole;
+import com.minsait.onesait.platform.config.model.AppRoleList;
 import com.minsait.onesait.platform.config.model.AppUser;
+import com.minsait.onesait.platform.config.model.AppUserList;
+import com.minsait.onesait.platform.config.model.DataModel;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessList;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
+import com.minsait.onesait.platform.config.repository.AppRoleRepository;
+import com.minsait.onesait.platform.config.repository.AppUserRepository;
 import com.minsait.onesait.platform.config.repository.ProjectRepository;
 import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.services.app.AppService;
+import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
+import com.minsait.onesait.platform.config.services.datamodel.DataModelService;
 import com.minsait.onesait.platform.config.services.entity.cast.EntitiesCast;
 import com.minsait.onesait.platform.config.services.exceptions.AppServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.ProjectServiceException;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.webproject.WebProjectDTO;
 import com.minsait.onesait.platform.config.services.webproject.WebProjectService;
+import com.minsait.onesait.platform.config.versioning.RestoreReport;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Service
+@Slf4j
 public class ProjectServiceImpl implements ProjectService {
 
 	@Autowired
 	private ProjectRepository projectRepository;
 	@Autowired
 	private ProjectResourceAccessRepository projectResourceAccessRepository;
+	@Autowired
+	private AppUserRepository appUserRepository;
 	@Autowired
 	private AppService appService;
 	@Autowired
@@ -78,7 +94,13 @@ public class ProjectServiceImpl implements ProjectService {
 	private WebProjectService webProjectService;
 	@Autowired(required = false)
 	private MetricsManager metricsManager;
-	
+	@Autowired
+	private AppRoleRepository appRoleRepository;
+	@Autowired
+	private ConfigurationService configurationService;
+	@Autowired
+	private DataModelService dataModelService;
+
 	@Override
 	public Project createProject(ProjectDTO project) {
 
@@ -91,19 +113,18 @@ public class ProjectServiceImpl implements ProjectService {
 		p.setIdentification(project.getIdentification());
 		p.setDescription(project.getDescription());
 		p.setType(project.getType());
-		p.setUser(project.getUser());
+		p.setUser(userService.getUser(project.getUser()));
 		try {
-			if(project.getImage() != null) {
+			if (project.getImage() != null) {
 				p.setImage(project.getImage().getSize() != 0 ? project.getImage().getBytes() : null);
 			}
 		} catch (final IOException e1) {
-			//log.error("Could not read image");
+			// log.error("Could not read image");
 		}
 		p = projectRepository.save(p);
-		
 
 		if (null != metricsManager) {
-			metricsManager.logControlPanelProjectsCreation(project.getUser().getUserId(), "OK");
+			metricsManager.logControlPanelProjectsCreation(project.getUser(), "OK");
 		}
 		return p;
 	}
@@ -115,7 +136,7 @@ public class ProjectServiceImpl implements ProjectService {
 			final App app = project.getApp();
 			if (app != null) {
 				project.setApp(null);
-				app.setProject(null);
+				app.setProjects(null);
 				appService.updateApp(app);
 			}
 			if (!project.getUsers().isEmpty()) {
@@ -126,6 +147,7 @@ public class ProjectServiceImpl implements ProjectService {
 		});
 
 	}
+
 	@Override
 	public byte[] getImgBytes(String id) {
 		final Project p = projectRepository.findById(id).orElse(new Project());
@@ -179,8 +201,8 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Override
 	@Transactional
-	public void updateProject(Project project) {
-		projectRepository.save(project);
+	public Project updateProject(Project project) {
+		return projectRepository.save(project);
 	}
 
 	@Override
@@ -188,37 +210,36 @@ public class ProjectServiceImpl implements ProjectService {
 		projectRepository.findById(project.getId()).ifPresent(projectDb -> {
 			projectDb.setDescription(project.getDescription());
 			projectDb.setType(project.getType());
-			
+
 			try {
 				if (!project.getHasImage()) {
-				if (project.getImage() != null && !project.getImage().isEmpty()) {
-				projectDb.setImage(project.getImage().getBytes());
-				}else {
-					projectDb.setImage(null);	
+					if (project.getImage() != null && !project.getImage().isEmpty()) {
+						projectDb.setImage(project.getImage().getBytes());
+					} else {
+						projectDb.setImage(null);
+					}
 				}
-				}
-			} catch (IOException e) {
+			} catch (final IOException e) {
 				e.printStackTrace();
 			}
 			projectRepository.save(projectDb);
 		});
 
 	}
-	
+
 	@Override
-	public void updateProjectWithImage(String id,  Project.ProjectType type, String description,
-			MultipartFile image ) {
+	public void updateProjectWithImage(String id, Project.ProjectType type, String description, MultipartFile image) {
 		projectRepository.findById(id).ifPresent(projectDb -> {
 			projectDb.setDescription(description);
 			projectDb.setType(type);
-			if(image != null) {
-				try {	
+			if (image != null) {
+				try {
 					if (!image.isEmpty()) {
-					projectDb.setImage(image.getBytes());
-					}else {
-						projectDb.setImage(null);	
+						projectDb.setImage(image.getBytes());
+					} else {
+						projectDb.setImage(null);
 					}
-				} catch (IOException e) {
+				} catch (final IOException e) {
 					e.printStackTrace();
 				}
 			}
@@ -226,50 +247,53 @@ public class ProjectServiceImpl implements ProjectService {
 		});
 
 	}
-	
 
 	@Override
 	@Transactional
 	public List<ProjectUserDTO> getProjectMembers(String projectId) {
-		final Project project = projectRepository.findById(projectId).orElse(null);
-		if (project != null) {
-			final List<?> users = getProjectUsers(project);
+		final List<?> users = getProjectUsers(projectId);
+		return getMembersDTO(users);
+
+	}
+
+	@Override
+	@Transactional
+	public List<ProjectUserDTO> getProjectMembersAppDeveloper(String projectId) {
+		final List<String> appUsers = projectRepository.findUserAppDevelopersIdByProject(projectId);
+		if (!appUsers.isEmpty()) {
+			final List<User> users = userRepository.findAllById(appUsers);
 			return getMembersDTO(users);
 		} else {
 			return new ArrayList<>();
 		}
 	}
 
-	private List<?> getProjectUsers(Project project) {
-		if (project.getApp() != null) {
-			final List<AppUser> users = new ArrayList<>();
-			final App app = project.getApp();
-			if (!CollectionUtils.isEmpty(app.getChildApps())) {
-				app.getChildApps().forEach(a -> a.getAppRoles().forEach(r -> r.getAppUsers().forEach(au -> {
-					if (!users.contains(au)) {
-						users.add(au);
-					}
-				})
-
-				));
+	private List<?> getProjectUsers(String projectId) {
+		final String appId = projectRepository.getAppIdFromProject(projectId);
+		if (appId != null) {
+			final List<AppUserList> users = new ArrayList<>();
+			final List<String> appUsersId = projectRepository.findAppUsersByProjectId(projectId);
+			if (appUsersId.isEmpty()) {
+				appUsersId.add("0");
 			}
-			app.getAppRoles().forEach(r -> r.getAppUsers().forEach(au -> {
-				if (!users.contains(au)) {
-					users.add(au);
-				}
-			}));
+			users.addAll(appUserRepository.findUsersList(appUsersId));
 			return users;
 		} else {
-			return Lists.newArrayList(project.getUsers());
+			return projectRepository.findUsers(projectId);
 		}
+	}
+
+	private List<?> getProjectUsersAppDeveloper(Project project) {
+		return Lists.newArrayList(project.getUsersAppDeveloper());
 	}
 
 	private List<ProjectUserDTO> getMembersDTO(List<?> members) {
 		return members.stream().map(o -> {
-			if (o instanceof AppUser) {
-				return ProjectUserDTO.builder().userId(((AppUser) o).getUser().getUserId())
-						.roleName(((AppUser) o).getRole().getName()).fullName(((AppUser) o).getUser().getFullName())
-						.realm(((AppUser) o).getRole().getApp().getIdentification()).build();
+			if (o instanceof AppUserList) {
+				return ProjectUserDTO.builder().userId(((AppUserList) o).getUser().getUserId())
+						.roleName(((AppUserList) o).getRole().getName())
+						.fullName(((AppUserList) o).getUser().getFullName())
+						.realm(((AppUserList) o).getRole().getApp().getIdentification()).build();
 			} else if (o instanceof User) {
 				return ProjectUserDTO.builder().userId(((User) o).getUserId()).roleName(((User) o).getRole().getId())
 						.fullName(((User) o).getFullName()).build();
@@ -281,8 +305,7 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Override
 	public List<App> getAvailableRealmsForUser(String userId) {
-		return appService.getAppsByUser(userId, null).stream().filter(a -> a.getProject() == null)
-				.collect(Collectors.toList());
+		return appService.getAppsByUser(userId, null).stream().collect(Collectors.toList());
 	}
 
 	@Override
@@ -303,9 +326,12 @@ public class ProjectServiceImpl implements ProjectService {
 				projects.add(EntitiesCast.castProjectList(pl, false));
 			}
 		}
-		final List<Project> filteredProjects = projects.stream()
-				.filter(p -> p.getUser().equals(user) || p.getUsers().contains(user)).collect(Collectors.toList());
+		final List<Project> filteredProjects = projects.stream().filter(
+				p -> p.getUser().equals(user) || p.getUsers().contains(user) || p.getUsersAppDeveloper().contains(user))
+				.collect(Collectors.toList());
+
 		projects.forEach(p -> addAppRelatedProjects(p, filteredProjects, user));
+
 		return filteredProjects;
 	}
 
@@ -330,77 +356,92 @@ public class ProjectServiceImpl implements ProjectService {
 			});
 		}
 	}
-	
+
 	@Override
-	public List<ProjectTableDTO> findProjectIdentification (String filter, String columName, String order, String user,  int page, int limit) {
-		 List<ProjectList> projectForList = new ArrayList<>();
+	public List<ProjectTableDTO> findProjectIdentification(String filter, String columName, String order, String user,
+			int page, int limit) {
+		List<ProjectList> projectForList = new ArrayList<>();
 
 		int offset = page;
-		if(page != 0) {
+		if (page != 0) {
 			offset = (page / limit);
 		}
 
-		if(filter == null ) {
+		if (filter == null) {
 			filter = "";
 		}
 		final User sessionUser = userRepository.findByUserId(user);
-		
+
 		try {
 			if (sessionUser.isAdmin()) {
-				
-				projectForList =  projectRepository.findByIdentificationProject(filter,  PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
-				
+
+				projectForList = projectRepository.findByIdentificationProject(filter,
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+
 			} else {
-				projectForList =  projectRepository.findByUserAndPermissionsProjects(sessionUser, filter, PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
+				projectForList = projectRepository.findByUserAndPermissionsProjects(sessionUser, filter,
+						PageRequest.of(offset, limit, Sort.by(Direction.fromString(order.toUpperCase()), columName)));
 			}
 		} catch (final Exception e) {
-			//log.error(e.getMessage());
+			// log.error(e.getMessage());
 		}
-		
+
 		return projectForList.stream().map(temp -> {
-			
+
 			final ProjectTableDTO obj = new ProjectTableDTO();
-			if (temp.getApp() != null)
+			if (temp.getApp() != null) {
 				obj.setRealm(temp.getApp().getIdentification());
-			else
+			} else {
 				obj.setRealm("");
+			}
 			obj.setId(temp.getId());
 			obj.setIdentification(temp.getIdentification());
 			obj.setDescription(temp.getDescription());
+			if (temp.getApp() != null) {
+				final Set<String> allUserRealm = temp.getApp().getAppRoles().stream()
+						.flatMap(ar -> ar.getAppUsers().stream().map(au -> {
+							final User userRealm = au.getUser();
+							return userRealm != null ? userRealm.getUserId() : null;
+						})).filter(Objects::nonNull).collect(Collectors.toSet());
+
+				obj.setUsersRealm(allUserRealm);
+			}
 			obj.setType(temp.getType());
 			obj.setUser(temp.getUser());
+			obj.setUsers(temp.getUsers().stream().map(User::getUserId).collect(Collectors.toSet()));
 			obj.setWebProject(temp.getWebProject());
 			obj.setUpdatedAt(temp.getUpdatedAt());
-	
+			obj.setUsersAppDeveloper(
+					temp.getUsersAppDeveloper().stream().map(User::getUserId).collect(Collectors.toSet()));
 			obj.setCreatedAt(temp.getCreatedAt());
 			obj.setImage(getImgBytes(temp.getId()));
-			obj.setResources(Collections.emptyList()); 
+			obj.setResources(Collections.emptyList());
 			return obj;
 		}).collect(Collectors.toList());
-		
+
 	}
-	
+
+	@Override
 	public Integer countProjectIdentification(String identification, String user) {
 		Integer numProjects = 0;
-		
-		if(identification == null ) {
+
+		if (identification == null) {
 			identification = "";
-		}		
+		}
 		final User sessionUser = userRepository.findByUserId(user);
 		try {
 			if (sessionUser.isAdmin()) {
-				numProjects =  projectRepository.countByIdentificationProject(identification);
+				numProjects = projectRepository.countByIdentificationProject(identification);
 
 			} else {
 				numProjects = projectRepository.countByUserAndPermissionsProjects(sessionUser, identification);
 			}
 		} catch (final Exception e) {
-			//log.error(e.getMessage());
+			// log.error(e.getMessage());
 		}
 		return numProjects;
-		
+
 	}
-	
 
 	@Override
 	@Transactional
@@ -418,13 +459,42 @@ public class ProjectServiceImpl implements ProjectService {
 
 	@Override
 	@Transactional
+	public void addUserAppDeveloperToProject(String userId, String projectId) {
+		final User user = userService.getUserNoCache(userId);
+		final Project project = projectRepository.findById(projectId).orElse(null);
+		if (user != null && project != null && !project.getUsersAppDeveloper().contains(user)) {
+			project.getUsersAppDeveloper().add(user);
+			user.getProjectsUserAppDeveloper().add(project);
+			projectRepository.save(project);
+			userService.saveExistingUser(user);
+			userService.evictFromCache(user);
+		}
+	}
+
+	@Override
+	@Transactional
 	public void removeUserFromProject(String userId, String projectId) {
 		final User user = userService.getUserNoCache(userId);
 		final Project project = projectRepository.findById(projectId).orElse(null);
 		if (user != null && project != null && project.getApp() == null && !project.getUser().equals(user)) {
 			project.getUsers().remove(user);
 			user.getProjects().removeIf(p -> p.getId().equals(project.getId()));
-			project.getProjectResourceAccesses().removeIf(pra -> pra.getUser()!=null && pra.getUser().equals(user));
+			project.getProjectResourceAccesses().removeIf(pra -> pra.getUser() != null && pra.getUser().equals(user));
+			projectRepository.save(project);
+			userService.saveExistingUser(user);
+			userService.evictFromCache(user);
+		}
+	}
+
+	@Override
+	@Transactional
+	public void removeUserAppDeveloperFromProject(String userId, String projectId) {
+		final User user = userService.getUserNoCache(userId);
+		final Project project = projectRepository.findById(projectId).orElse(null);
+		if (user != null && project != null && project.getUsersAppDeveloper().contains(user)) {
+			project.getUsersAppDeveloper().remove(user);
+			user.getProjectsUserAppDeveloper().removeIf(p -> p.getId().equals(project.getId()));
+			project.getProjectResourceAccesses().removeIf(pra -> pra.getUser() != null && pra.getUser().equals(user));
 			projectRepository.save(project);
 			userService.saveExistingUser(user);
 			userService.evictFromCache(user);
@@ -444,22 +514,25 @@ public class ProjectServiceImpl implements ProjectService {
 	@Transactional
 	public void setRealm(String realmId, String projectId) {
 		final App app = appService.getAppByIdentification(realmId);
-		if (app.getProject() != null) {
-			throw new AppServiceException("Realm is assigned to project " + app.getProject().getIdentification());
+
+		if (app == null) {
+			throw new AppServiceException("Realm not found");
 		}
-		if (app != null) {
-			projectRepository.findById(projectId).ifPresent(project -> {
-				if (!project.getUsers().isEmpty()) {
-					removeUsersFromProject(project);
-					project.getUsers().clear();
-				}
-				projectResourceAccessRepository.deleteByProjectId(projectId);
-				project.setApp(app);
-				app.setProject(project);
-				projectRepository.save(project);
-				appService.updateApp(app);
-			});
-		}
+
+		projectRepository.findById(projectId).ifPresent(project -> {
+			if (!project.getUsers().isEmpty()) {
+				removeUsersFromProject(project);
+				project.getUsers().clear();
+			}
+
+			projectResourceAccessRepository.deleteByProjectId(projectId);
+
+			project.setApp(app);
+			app.getProjects().add(project);
+
+			projectRepository.save(project);
+			appService.updateApp(app);
+		});
 	}
 
 	@Override
@@ -469,7 +542,7 @@ public class ProjectServiceImpl implements ProjectService {
 		if (app != null) {
 			projectRepository.findById(projectId).ifPresent(project -> {
 				project.setApp(null);
-				app.setProject(null);
+				app.setProjects(null);
 				project.getProjectResourceAccesses().clear();
 				projectRepository.save(project);
 				projectResourceAccessRepository.deleteByProjectId(projectId);
@@ -505,23 +578,18 @@ public class ProjectServiceImpl implements ProjectService {
 	@Override
 	@Transactional
 	public boolean isUserInProject(String userId, String projectId) {
-		final User user = userService.getUserNoCache(userId);
+		return projectRepository.countUserInProject(userId, projectId) > 0;
+	}
+
+	@Override
+	public boolean isUserDeveloperInProject(String userId, String projectId) {
 		final Optional<Project> opt = projectRepository.findById(projectId);
 		if (!opt.isPresent()) {
-			return false;
+			throw new ProjectServiceException("Project not found");
 		}
 		final Project project = opt.get();
-		if (project.getUser().equals(user)) {
-
-			return true;
-		} else if (project.getApp() != null) {
-			return project.getApp().getAppRoles().stream()
-					.map(ar -> ar.getAppUsers().stream().map(au -> au.getUser().equals(user))
-							.filter(Boolean::booleanValue).findFirst().orElse(false))
-					.filter(Boolean::booleanValue).findFirst().orElse(false);
-		} else {
-			return project.getUsers().contains(user);
-		}
+		final User user = userService.getUserNoCache(userId);
+		return project.getUsersAppDeveloper().contains(user) || project.getUser().equals(user);
 	}
 
 	@Transactional
@@ -536,6 +604,18 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 	}
 
+	@Transactional
+	@Override
+	public Set<User> getUsersAppDeveloperInProject(String projectId) {
+		final Project project = projectRepository.findById(projectId).orElse(null);
+		if (project != null) {
+
+			return project.getUsersAppDeveloper().stream().collect(Collectors.toSet());
+		} else {
+			return new HashSet<>();
+		}
+	}
+
 	@Override
 	public Map<AppRole, Set<AppUser>> getAllRoleUsersInProject(Set<AppRole> projectRoles) {
 		final Map<AppRole, Set<AppUser>> projectUserRoles = new HashMap<>();
@@ -544,7 +624,7 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 		return projectUserRoles;
 	}
-	
+
 	@Override
 	public List<ProjectResourceAccess> getResourcesAccessesForUserAdminOrOwner(String projectId, String userId) {
 		final Set<ProjectResourceAccess> pr = getById(projectId).getProjectResourceAccesses();
@@ -567,26 +647,19 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 		return pra;
 	}
-	
+
 	@Override
 	public Set<ProjectResourceAccess> getResourcesAccessesForUser(String projectId, String userId) {
-		final User user = userService.getUserNoCache(userId);
-		final Optional<Project> opt = projectRepository.findById(projectId);
-		if (!opt.isPresent()) {
-			throw new ProjectServiceException("Project not found");
-		}
-		final Project project = opt.get();
-		if (project.getApp() != null) {
-			final Set<AppRole> roles = project
-					.getApp().getAppRoles().stream().filter(ar -> null != ar.getAppUsers().stream()
-							.map(AppUser::getUser).filter(u -> u.equals(user)).findFirst().orElse(null))
-					.collect(Collectors.toSet());
-			return project.getProjectResourceAccesses().stream().filter(pra -> roles.contains(pra.getAppRole()) || (pra.getAppRole()==null && pra.getAccess_all()))
-					.collect(Collectors.toSet());
-		} else {
-			return project.getProjectResourceAccesses().stream().filter(pra -> ((pra.getUser()!=null && pra.getUser().equals(user)) || (pra.getUser()==null && pra.getAccess_all())))
-					.collect(Collectors.toSet());
-		}
+		final List<String> praIds = projectResourceAccessRepository.findAccessesByUserIdAndProjectId(userId, projectId);
+		return new HashSet<>(projectResourceAccessRepository.findAllById(praIds));
+	}
+
+	@Override
+	public Set<ProjectResourceAccess> getResourcesAccessesForUser(Project project, String userId) {
+		final List<String> praIds = projectResourceAccessRepository.findAccessesByUserIdAndProjectId(userId,
+				project.getId());
+		return project.getProjectResourceAccesses().stream().filter(pra -> praIds.contains(pra.getId()))
+				.collect(Collectors.toSet());
 	}
 
 	@Override
@@ -599,7 +672,9 @@ public class ProjectServiceImpl implements ProjectService {
 		final Project project = opt.get();
 		if (project.getApp() != null) {
 			return project.getProjectResourceAccesses().stream()
-					.filter(pra -> (pra.getAppRole()==null && pra.getAccess_all()) || (pra.getAppRole().getName().equals(appRole.getName()))).collect(Collectors.toSet());
+					.filter(pra -> (pra.getAppRole() == null && pra.getAccess_all())
+							|| (pra.getAppRole().getName().equals(appRole.getName())))
+					.collect(Collectors.toSet());
 		} else {
 			return new HashSet<>();
 		}
@@ -667,15 +742,27 @@ public class ProjectServiceImpl implements ProjectService {
 	}
 
 	@Override
+	@Transactional
+	public Set<AppRoleList> getProjectRoles(ProjectList project) {
+		final Set<AppRoleList> roles = new HashSet<>();
+		roles.addAll(project.getApp().getAppRoles());
+		final List<String> childRoles = appRoleRepository.findChildRoleIdsFromProject(project.getId());
+		if (childRoles.isEmpty()) {
+			childRoles.add("0");
+		}
+		roles.addAll(appRoleRepository.findRolesFromIds(childRoles));
+		return roles;
+	}
+
+	@Override
 	public boolean isUserAuthorized(String projectId, String userId) {
-		final Optional<Project> opt = projectRepository.findById(projectId);
-		if (!opt.isPresent()) {
+		final String u = projectRepository.findUserIdByProjectId(projectId);
+		if (u == null) {
 			throw new ProjectServiceException("Project not found");
 		}
-		final Project project = opt.get();
-
 		final User user = userService.getUserNoCache(userId);
-		return project.getUser().equals(user) || user.isAdmin();
+		return u.equals(userId) || user.isAdmin()
+				|| projectRepository.findUserAppDevelopersIdByProject(projectId).contains(userId);
 	}
 
 	@Override
@@ -718,6 +805,21 @@ public class ProjectServiceImpl implements ProjectService {
 		}
 	}
 
+	@Transactional
+	@Override
+	public boolean isUserAppDeveloperInProjectWithoutOwner(String userId, String projectId) {
+		final User user = userService.getUserNoCache(userId);
+
+		final Optional<Project> opt = projectRepository.findById(projectId);
+		if (!opt.isPresent()) {
+			throw new ProjectServiceException("Project not found");
+		}
+		final Project project = opt.get();
+
+		return project.getUsersAppDeveloper().contains(user);
+
+	}
+
 	@Override
 	public List<ProjectList> getProjectByUser(String userId) {
 
@@ -733,15 +835,12 @@ public class ProjectServiceImpl implements ProjectService {
 	public List<Project> findWebprojectProjects(String id) {
 		return projectRepository.findByWebProject(id);
 	}
-	
+
 	@Override
 	public JSONArray resourceAccessestoJson(Set<ProjectResourceAccess> userAccesses, Project project) {
-		JSONArray responseInfo = new JSONArray();
-		Iterator<ProjectResourceAccess> i1 = userAccesses.iterator();
-		
-		while (i1.hasNext()) {
-			ProjectResourceAccess currentUserAccess = i1.next();
-			JSONObject jsonAccess = new JSONObject();
+		final JSONArray responseInfo = new JSONArray();
+		for (final ProjectResourceAccess currentUserAccess : userAccesses) {
+			final JSONObject jsonAccess = new JSONObject();
 			jsonAccess.put("accessType", currentUserAccess.getAccess().name());
 			jsonAccess.put("id", currentUserAccess.getResource().getId());
 			jsonAccess.put("resource", currentUserAccess.getResource().getIdentification());
@@ -751,58 +850,54 @@ public class ProjectServiceImpl implements ProjectService {
 						((com.minsait.onesait.platform.config.model.Api) currentUserAccess.getResource())
 								.getNumversion());
 			}
-			if(currentUserAccess.getAccess_all() == null || !currentUserAccess.getAccess_all()) {
-				if (project.getApp() == null)
+			if (currentUserAccess.getAccess_all() == null || !currentUserAccess.getAccess_all()) {
+				if (project.getApp() == null) {
 					jsonAccess.put("userId", currentUserAccess.getUser().getUserId());
-				else {
+				} else {
 					jsonAccess.put("realm", currentUserAccess.getAppRole().getApp().getIdentification());
 					jsonAccess.put("role", currentUserAccess.getAppRole().getName());
 				}
 				responseInfo.put(jsonAccess);
 			} else {
 				if (project.getApp() == null) {
-					for(User user : project.getUsers()) {
-						JSONObject json = new JSONObject(jsonAccess.toString());
+					for (final User user : project.getUsers()) {
+						final JSONObject json = new JSONObject(jsonAccess.toString());
 						json.put("userId", user.getUserId());
 						responseInfo.put(json);
 					}
 				} else {
 					jsonAccess.put("realm", project.getApp().getIdentification());
-					for(AppRole rol : project.getApp().getAppRoles()) {
-						JSONObject json = new JSONObject(jsonAccess.toString());
+					for (final AppRole rol : project.getApp().getAppRoles()) {
+						final JSONObject json = new JSONObject(jsonAccess.toString());
 						json.put("role", rol.getName());
 						responseInfo.put(json);
 					}
 				}
 			}
-			
+
 		}
 		return responseInfo;
 	}
-	
+
 	@Override
 	public JSONArray projectUserstoJson(Project project) {
-		JSONArray responseInfo = new JSONArray();
+		final JSONArray responseInfo = new JSONArray();
 		if (project.getApp() == null) {
-			Set<User> projectUsers = getUsersInProject(project.getId());
+			final Set<User> projectUsers = getUsersInProject(project.getId());
 
-			Iterator<User> i1 = projectUsers.iterator();
-			while (i1.hasNext()) {
-				User currentUser = i1.next();
-				JSONObject jsonAccess = new JSONObject();
+			for (final User currentUser : projectUsers) {
+				final JSONObject jsonAccess = new JSONObject();
 				jsonAccess.put("userId", currentUser.getUserId());
 				responseInfo.put(jsonAccess);
 			}
 		} else {
-			Set<AppRole> roles = getProjectRoles(project.getId());
+			final Set<AppRole> roles = getProjectRoles(project.getId());
 			if (!roles.isEmpty()) {
-				Map<AppRole, Set<AppUser>> projectUserRoles = getAllRoleUsersInProject(roles);
+				final Map<AppRole, Set<AppUser>> projectUserRoles = getAllRoleUsersInProject(roles);
 
-				for (Map.Entry<AppRole, Set<AppUser>> entry : projectUserRoles.entrySet()) {
-					Iterator<AppUser> i2 = entry.getValue().iterator();
-					while (i2.hasNext()) {
-						AppUser currentUser = i2.next();
-						JSONObject jsonAccess = new JSONObject();
+				for (final Map.Entry<AppRole, Set<AppUser>> entry : projectUserRoles.entrySet()) {
+					for (final AppUser currentUser : entry.getValue()) {
+						final JSONObject jsonAccess = new JSONObject();
 						jsonAccess.put("roleId", entry.getKey().getName());
 						jsonAccess.put("userId", currentUser.getUser().getUserId());
 						responseInfo.put(jsonAccess);
@@ -811,6 +906,79 @@ public class ProjectServiceImpl implements ProjectService {
 			}
 		}
 		return responseInfo;
+	}
+
+	@Override
+	public JSONArray projectUsersAppDevelopertoJson(Project project) {
+		final JSONArray responseInfo = new JSONArray();
+
+		final Set<User> projectUsers = getUsersAppDeveloperInProject(project.getId());
+
+		for (final User currentUser : projectUsers) {
+			final JSONObject jsonAccess = new JSONObject();
+			jsonAccess.put("userId", currentUser.getUserId());
+			responseInfo.put(jsonAccess);
+		}
+
+		return responseInfo;
+	}
+
+	@Override
+	public List<String> getProjectNames() {
+		return projectRepository.findProjectNames();
+	}
+
+	@Override
+	public String getProjectName(String projectId) {
+		return projectRepository.findProjectName(projectId);
+	}
+
+	@Override
+	public RestoreReport setProjectVersioningResources(RestoreReport report, GitlabConfiguration gitConfig,
+			String projectId) {
+		final Map<String, Set<String>> inclusions = new HashMap<>();
+		inclusions.put(Project.class.getSimpleName(), Set.of(projectId));
+		addAllResources(projectId, inclusions);
+		final String appId = projectRepository.getAppIdFromProject(projectId);
+		if (appId != null) {
+			inclusions.put(App.class.getSimpleName(), Set.of(appId));
+			final List<String> appUsersId = projectRepository.findAppUsersByProjectId(projectId);
+			if (appUsersId.isEmpty()) {
+				appUsersId.add("0");
+			}
+			inclusions.put(User.class.getSimpleName(),
+					new HashSet<>(appUserRepository.findUsersIdsByIdsList(appUsersId)));
+		} else {
+			inclusions.put(User.class.getSimpleName(), new HashSet<>(projectRepository.findUserIds(projectId)));
+		}
+		if (inclusions.get(User.class.getSimpleName()) == null) {
+			inclusions.put(User.class.getSimpleName(), Set.of(projectRepository.findUserIdOwner(projectId)));
+		} else {
+			inclusions.get(User.class.getSimpleName()).add(projectRepository.findUserIdOwner(projectId));
+		}
+		report.setIncludeResources(inclusions);
+		return report;
+
+	}
+
+	// TO-DO añadir datamodels y otras relaciones no presentes
+	private void addAllResources(String projectId, Map<String, Set<String>> inclusions) {
+		final List<ProjectResourceAccessList> resources = projectRepository.getProjectResourceAccesses(projectId);
+		resources.stream().map(ProjectResourceAccessList::getResource).forEach(r -> {
+			final String className = r.getClass().getSimpleName();
+			if (inclusions.get(className) == null) {
+				inclusions.put(className, new HashSet<>());
+			}
+			inclusions.get(className).add(r.getId());
+		});
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public Collection<Versionable<AuditableEntity>> getVersionablesInProject(String projectId, String clazz) {
+		final List<ProjectResourceAccessList> resources = projectRepository.getProjectResourceAccesses(projectId);
+		return resources.stream().map(ProjectResourceAccessList::getResource)
+				.filter(r -> r.getClass().getName().equals(clazz)).map(r -> (Versionable<AuditableEntity>) r).toList();
 	}
 
 }

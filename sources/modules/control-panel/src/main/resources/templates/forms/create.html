@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -105,7 +105,7 @@
 								<!-- CREATE -->
 								<button th:if="${form?.id} == null" id="btn-save" type="submit" class="btn btn-primary btn-primary-save" name="create" th:value="#{gen.createBtn}" onclick="submitForm()"><span th:text="#{gen.createBtn}"> New</span></button>
 								<!-- UPDATE -->
-								<button th:if="${form?.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="btn-save" type="submit" class="btn btn-primary btn-primary-save" name="create" th:value="#{gen.createBtn}" onclick="submitForm()"><span th:text="#{gen.changes}"> Save Changes</span></button>
+								<button th:if="${form?.id} != null AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${form.userId} OR ${user_app_developer} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="btn-save" type="submit" class="btn btn-primary btn-primary-save" name="create" th:value="#{gen.createBtn}" onclick="submitForm()"><span th:text="#{gen.changes}"> Save Changes</span></button>
 							</div>
 						</div>
 					</div>
@@ -116,7 +116,7 @@
 
 						</div>
 						<div class="col-md-3 col-sm-3 col-xs-3">
-							<span class="denotesRequired">* Denotes Required Field</span>
+							<span class="denotesRequired" th:text="#{gen.denotesRequired}">* Denotes Required Field</span>
 						</div>
 					</div>
 					<div class="row main">
@@ -207,7 +207,7 @@
 										<div class="btn-group btn-group-xs" role="group">
 											<button type="button"
 												class="btn btn-primary btn-primary-save" id="button2"
-												th:title="#{gen.add}"
+												th:text="#{gen.add}"
 												onclick="addDatasourceRow()">
 												<span>Add</span>
 											</button>
@@ -615,6 +615,7 @@
 			const errorFormCreate = [[#{forms.error.create}]]
 			const errorFormFields = [[#{forms.error.create.fields}]]
 			const errorForm = [[#{forms.error.download}]]
+			const deleteForm = [[#{forms.delete}]];
 			const csrfParameter = [[${_csrf.parameterName}]];
 			const csrfValue = [[${_csrf.token}]];
 			let datasourcesList = [];
@@ -632,6 +633,7 @@
 			const textEntity = /*[[#{forms.main.entity}]]*/'';
 			const textSimpleValue = /*[[#{layer.simbology.value}]]*/'';
 			const textFromEntityField = /*[[#{forms.filter.from.entity}]]*/'';
+			const textSelectCondition = /*[[#{forms.filter.select.condition}]]*/'';
 			const textInfoQueryParameters = /*[[#{forms.info.query.parameters}]]*/'';
 			const fieldsSelectTitle	= [[#{querytool.select.fields}]] || 'SELECT FIELDS';
 			const labelOperator		= [[#{crud.operador}]];
@@ -708,6 +710,7 @@
 
 			
 			function submitForm() {
+		
 				let name = $('#identification').val();
 				let description = $('#description').val();
 				let i18n = $('#i18n').val();
@@ -776,7 +779,7 @@
 
 				// jquery-confirm DIALOG SYSTEM.
 				$.confirm({
-					title: textField,
+					title: deleteForm,
 					theme: 'light',
 					columnClass: 'medium',
 					content: Content,
@@ -1078,7 +1081,7 @@ var deleteFilter = function(elem,indexFilter){
 				 
   				<div style="    display: flex;align-items: center;" >
 				<div   style="width: 45%;">
-					<label >Select condition</label>
+					<label >${textSelectCondition}</label>
 					<select id="selectConditionType" editable="true" onchange="showhideCondition()" class="form-control querySelect margin-bottom-10" data-width="100%">
 					 ${optionsSelectConditionType}
 				</select>

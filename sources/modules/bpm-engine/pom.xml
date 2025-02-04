@@ -17,7 +17,7 @@
 		<version.connect>1.5.3</version.connect>
 		<license.dir>${project.parent.basedir}</license.dir>
 		<lombok.version>1.16.18</lombok.version>
-		<camunda-connector.version>1.0.1</camunda-connector.version>
+		<camunda-connector.version>1.1.1</camunda-connector.version>
 	</properties>
 	<dependencies>
 		<!-- mysql dependency -->
@@ -31,8 +31,8 @@
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 		</dependency>
-		<!-- <dependency> <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-oauth2-client</artifactId> 
-			</dependency> <dependency> <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-webflux</artifactId> 
+		<!-- <dependency> <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-oauth2-client</artifactId>
+			</dependency> <dependency> <groupId>org.springframework.boot</groupId> <artifactId>spring-boot-starter-webflux</artifactId>
 			</dependency> -->
 		<dependency>
 			<groupId>com.minsait.onesait.platform</groupId>
@@ -43,6 +43,17 @@
 			<groupId>com.minsait.onesait.platform</groupId>
 			<artifactId>onesaitplatform-security-ui-ri</artifactId>
 			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.minsait.onesait.platform</groupId>
+			<artifactId>onesaitplatform-cache</artifactId>
+			<version>${project.version}</version>
+			<exclusions>
+				<exclusion>
+					<groupId>log4j</groupId>
+					<artifactId>log4j</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<!-- OneLog -->
 		<dependency>

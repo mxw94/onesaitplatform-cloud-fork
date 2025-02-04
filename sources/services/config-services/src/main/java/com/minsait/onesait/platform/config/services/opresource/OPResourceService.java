@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,14 +31,14 @@ import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
-import com.minsait.onesait.platform.config.services.project.ProjectResourceDTO;
 import com.minsait.onesait.platform.config.services.project.ProjectResourceAccessDTO;
+import com.minsait.onesait.platform.config.services.project.ProjectResourceDTO;
 
 public interface OPResourceService {
 
 	public Collection<OPResource> getResources(String userId, String identification);
 
-	public void createUpdateAuthorization(ProjectResourceAccess projectResourceAccess);
+	public Project createUpdateAuthorization(ProjectResourceAccess projectResourceAccess);
 
 	public OPResource getResourceById(String id);
 
@@ -51,7 +51,7 @@ public interface OPResourceService {
 	public Map<String, ResourceAccessType> getResourcesAccessMapByUserAndResourceIdList(User user,
 			List<String> resourceIdList);
 
-	public void insertAuthorizations(Set<ProjectResourceAccess> accesses);
+	public Project insertAuthorizations(Set<ProjectResourceAccess> accesses);
 
 	public boolean isResourceSharedInAnyProject(OPResource resource);
 
@@ -82,7 +82,7 @@ public interface OPResourceService {
 			String currentUser, String idFile);
 
 	public Collection<OPResource> getResourcesByType(String userId, String type);
-	
+
 	public List<ProjectResourceDTO> getResourcesByUser(String userId);
 
 	public Collection<Versionable<?>> getResourcesVersionablesForUserAndType(User user, Class<?> type);
@@ -98,9 +98,14 @@ public interface OPResourceService {
 	public List<ProjectResourceAccess> getAccessesForUser(String userId);
 
 	public <T extends OPResource> List<T> getResourcesForUser(String userId, Class<T> clazz);
-	
-	public void insertAuthorization(Project project, @Valid ProjectResourceAccessDTO authorization);
+
+	public Project insertAuthorization(Project project, @Valid ProjectResourceAccessDTO authorization);
 
 	public ProjectResourceAccessList getAutorizationALL(@NotNull String resource, @NotNull String project);
+
+	public Collection<Versionable<?>> getResourcesVersionablesOfType(Collection<Versionable<?>> resources,
+			Class<?> type);
+
+	public Collection<Versionable<?>> getAllResourcesForUserTypeManage(User user);
 
 }

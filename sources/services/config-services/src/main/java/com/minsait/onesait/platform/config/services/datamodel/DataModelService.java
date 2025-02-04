@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ import com.minsait.onesait.platform.config.model.Ontology;
 
 public interface DataModelService {
 
-	void deleteDataModel(String id);
+	boolean deleteDataModel(String id);
 
 	DataModel createDataModel(DataModel dataModel);
 
@@ -29,7 +29,7 @@ public interface DataModelService {
 
 	List<DataModel> getAllDataModels();
 
-	List<DataModel> getDataModelsByCriteria(String dataModelId, String name, String description);
+	List<DataModel> getDataModelsByCriteria(String dataModelId, String name, String description, String userId);
 
 	DataModel getDataModelById(String dataModelId);
 
@@ -42,5 +42,17 @@ public interface DataModelService {
 	boolean validateJSON(DataModel datamodel);
 	
 	String getOntologiesById(DataModel datamodel);
+
+	DataModel getDataModelByNameLastVersion(String dataModelName);
+
+	List<DataModel> getDataModelByNameAllVersion(String dataModelName);
+
+	DataModel getDataModelByNameAndVersion(String dataModelName, int version);
+
+	List<DataModel> getDataModelByLabel(String label);
+
+	List<DataModel> getAllDataModelsByUser(String userId);
+
+	List<DataModel> getDataModelByIdAllVersions(String dataModelId);
 
 }

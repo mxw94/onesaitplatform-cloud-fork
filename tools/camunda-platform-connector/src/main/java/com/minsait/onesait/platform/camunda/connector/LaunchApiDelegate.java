@@ -61,6 +61,7 @@ public class LaunchApiDelegate implements JavaDelegate {
 		}
 		HttpEntity<String> request;
 		if (body != null) {
+			headers.add(HttpHeaders.CONTENT_TYPE, "application/json");
 			request = new HttpEntity<String>(body, headers);
 		} else {
 			request = new HttpEntity<String>(headers);

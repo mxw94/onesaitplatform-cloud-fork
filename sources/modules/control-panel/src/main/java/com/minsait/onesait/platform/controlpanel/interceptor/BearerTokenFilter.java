@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -74,8 +74,9 @@ public class BearerTokenFilter implements Filter {
 		final HttpServletResponse resp = (HttpServletResponse) response;
 		final String header = req.getHeader(HttpHeaders.AUTHORIZATION);
 		// continue chain
-		if (!StringUtils.hasText(header)
-				|| (!header.toLowerCase().startsWith("bearer ") || header.toLowerCase().contains("null"))) {
+
+		if (!StringUtils.hasText(header) || !header.toLowerCase().startsWith("bearer ") || header.toLowerCase().contains("null")) {
+
 			chain.doFilter(request, response);
 			return;
 		}

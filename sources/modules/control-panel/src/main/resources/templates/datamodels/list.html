@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -98,13 +98,14 @@
 				<div class="page-bar margin-bottom-20">
 					<ul class="page-breadcrumb">
 						<!--<li><a th:href="@{/}">Home</a><i class="fa fa-angle-right"></i></li>-->
-						<li><a th:href="@{/datamodels/list}"> <span th:text="#{datamodel.template.list}">Data Models</span></a></li>						
+						<li><a th:href="@{/datamodels/list}"> <span th:if="${#strings.arrayJoin(#authentication.authorities, '') != 'ROLE_ADMINISTRATOR'}" th:text="#{datamodel.template.list.user}">Manage Data Models</span>
+															  <span th:if="${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'}" th:text="#{datamodel.template.list}">Data Models</span></a></li>						
 					</ul>						
 				</div>
 				<!-- END PAGE BAR -->
 				
 				<!-- BEGIN PAGE TITLE-->
-				<h1 class="page-title hide "><span th:text="#{datamodel.template.show}">Manage DataModels</span></h1>
+				<h1 class="page-title hide "><span  th:text="#{datamodel.template.show}">Manage DataModels</span></h1>
 				<!-- END PAGE TITLE-->			
 				
 				<!-- MAIN ROW -->
@@ -112,8 +113,8 @@
 						<div class="portlet light ">
 							<div class="portlet-title">
 								<div class="caption">
-									
-									<span class="caption-subject" th:text="#{datamodel.template.list}"> Manage Data Models</span>
+									<span th:if="${#strings.arrayJoin(#authentication.authorities, '') != 'ROLE_ADMINISTRATOR'}" class="caption-subject" th:text="#{datamodel.template.list.user}"> Data Models</span>
+									<span th:if="${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'}" class="caption-subject" th:text="#{datamodel.template.list}"> Manage Data Models</span>
 								</div>
 								<div class="caption" style="padding: 22px 8px 8px 10px">
 									<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon" style="margin-left: 18px;"><i class="icon-search"></i></a>
@@ -130,7 +131,7 @@
 									<span id="typefilter" class="hide" style="display:inline-block" > </span>
 									<span class="separator"></span>
 									<div class="pull-right btn-group " id="divcreate" style="margin-left:30px;">
-										<button sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" type="button" class="btn btn-primary button-plus-create" onclick="location.href='../datamodels/create'" ><a><i class="icon-new" style="color:white;"></i></a></button>
+										<button type="button" class="btn btn-primary button-plus-create" onclick="location.href='../datamodels/create'" ><a><i class="icon-new" style="color:white;"></i></a></button>
 									</div>		
 								</div>
 								<!--<div class="actions margin-right-20">
@@ -206,6 +207,8 @@
 															<th id="roleType" dt:filterable="true" dt:filterType="select" dt:selector="roleFilter" dt:filterCssClass="input-small" class="titulo-columnas" ><span th:text="#{datamodel.type}">Type</span></th>
 															<th class="titulo-columnas" ><span th:text="#{datamodel.labels}">Labels </span></th>														
 															<th class="titulo-columnas" ><span th:text="#{datamodel.jsonschema}">JSON Schema</span></th>
+															<th class="titulo-columnas" ><span th:text="#{datamodel.version}" >Version</span></th>
+															<th class="titulo-columnas" ><span th:text="#{gen.public}" >Public</span></th>
 															<th class="titulo-columnas text-left" ><span th:text="#{gen.created}"> Created At </span></th>
 															<th class="titulo-columnas text-left" ><span th:text="#{gen.updated}"> Updated At </span></th>
 															<th class="titulo-columnas text-center" dt:sortable="false" style="width:85px;"> <span th:text="#{gen.options}"> Options</span></th>															
@@ -228,7 +231,12 @@
 																<span class="label label-primary" style="margin-right: 3px" th:each="label : ${#strings.arraySplit(datamodel.labels, ',')}" th:text="${label}">A Smoke Test</span>
 															</td>
 															<!-- JSONSCHEMA -->
-															<td class="text-left text-truncate-sm" th:text="${datamodel.jsonSchema}" th:title="${datamodel.jsonSchema}"></td>		
+															<td class="text-left text-truncate-sm" th:text="${datamodel.jsonSchema}" th:title="${datamodel.jsonSchema}"></td>	
+															<!-- VERSION -->						
+															<td class="text-left" th:text="${datamodel.version}"></td>	
+															<!-- PUBLIC -->																					
+															<td class="text-left" th:if="${datamodel.isPublic == true}"><i class="badge badge-empty-success"></i><span style="color: #2E6B33;"> Public</span></td>
+															<td class="text-left" th:if="${datamodel.isPublic == false}"><i class="badge badge-empty-error"></i><span style="color: #A73535;"> Private</span></td>	
 															<!-- DATE --> 
 			 												<td class="text-left" th:if="${datamodel.createdAt!=null}"><span th:text="${#dates.format(datamodel.createdAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(datamodel.createdAt,'dd/MM/yyyy')}" ></span></td>
 															<td class="text-left" th:if="${datamodel.createdAt==null}" th:text="'---'"></td>
@@ -246,7 +254,7 @@
 																	<span th:tittle="#{gen.edit}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{gen.edit}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/datamodels/update/${datamodel.id}|} + '\');'"><i class="icon-edit"></i></span>
 																	
 																	<!-- DELETE -->
-																	<span th:tittle="#{gen.delete}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{gen.delete}" th:attr="onclick='deleteDataModelConfirmation(\'' +  ${datamodel.id} + '\');'"><i class="icon-delete"></i></span>
+																	<span th:if="${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR' OR #strings.arrayJoin(#authentication.authorities, '') == datamodel.user.role.id}" th:tittle="#{gen.delete}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{gen.delete}" th:attr="onclick='deleteDataModelConfirmation(\'' +  ${datamodel.id} + '\');'"><i class="icon-delete"></i></span>
 																	
 																</div>
 															</td>													
@@ -291,11 +299,20 @@
 															<input class="toggle-vis" type="checkbox" data-column="6" checked/>
 															<label th:text="#{datamodel.jsonschema}"> JSON Schema</label>
 														</span>
+					
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="7" checked/>
-															<label th:text="#{gen.created}"> Created at</label>
+															<label th:text="#{datamodel.version}"> Version</label>
+														</span>	
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="8" checked/>
+															<label th:text="#{gen.public}"> Public</label>
+														</span>	
+														<span class="checkbox-column">
+															<input class="toggle-vis" type="checkbox" data-column="9" checked/>
+															<label th:text="#{gen.created}"> Created at</label>
+														<span class="checkbox-column">
+															<input class="toggle-vis" type="checkbox" data-column="10" checked/>
 															<label th:text="#{gen.updated}"> Updated at</label>
 														</span>
 														
@@ -336,11 +353,10 @@
 	var name = [[${param.name}]] || '';
 	var description = [[${param.description}]] || '';
 	var messageNotDeleteDataModel = [[#{datamodel.not.delete}]];
+	var messageNotLastVersion = [[#{datamodel.delete.not.version}]];
 	var messageNotExistDataModel =  [[#{datamodel.delete.not.exist}]];
 	var messageDeletedSuccessfully =  [[#{datamodel.success.deleted}]];
 					
-						
-			
 	
 	//GET SEARCH DATA
 	datamodelid ? $('#dataModelId').val(datamodelid) : datamodelid = '';
@@ -455,7 +471,10 @@
 		});
 		
 		// SEARCH FORM
-		$('#search_datamodel').on('click',function(){ $('#form_datamodel')[0].submit(); });
+		$('#search_datamodel').on('click',function(){
+			$('#form_datamodel')[0].submit();
+			console.log($('#form_datamodel')[0]);
+		});
 		
 		// TOGGLE SELECTION DATATABLES
 		$('#BtnToggleSel').on('click', function(){

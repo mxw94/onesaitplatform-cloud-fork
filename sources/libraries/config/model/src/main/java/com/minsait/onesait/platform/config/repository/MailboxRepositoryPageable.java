@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,14 +26,14 @@ import com.minsait.onesait.platform.config.model.User;
 
 public interface MailboxRepositoryPageable extends PagingAndSortingRepository<Mailbox, String> {
 
-	@Query("SELECT m FROM Mailbox AS m WHERE (m.id LIKE %:filter% OR  m.identification LIKE %:filter% OR m.description LIKE %:filter% OR m.user.userId LIKE %:filter%) AND "
-			+ "m.user=:user AND m.identification like %:identification% AND m.description like %:description% OR m.isPublic = true")
+	@Query("SELECT m FROM Mailbox AS m WHERE (m.id LIKE %:filter% OR  LOWER(m.identification) LIKE %:filter% OR LOWER(m.description) LIKE %:filter% OR LOWER(m.user.userId) LIKE %:filter%) AND "
+			+ "(m.user=:user OR m.isPublic = true) AND LOWER(m.identification) like %:identification% AND LOWER(m.description) like %:description% ")
 	List<Mailbox> findMailboxesByUserAndIdentificationLikeAndDescriptionLikePageable(@Param("user") User user,
 			@Param("identification") String identification, @Param("description") String description,
 			@Param("filter") String filter, Pageable pageable);
 
-	@Query("SELECT m FROM Mailbox AS m WHERE (m.id LIKE %:filter% OR  m.identification LIKE %:filter% OR m.description LIKE %:filter% OR m.user.userId LIKE %:filter%) AND "
-			+ "m.identification like %:identification% AND m.description like %:description%")
+	@Query("SELECT m FROM Mailbox AS m WHERE (m.id LIKE %:filter% OR  LOWER(m.identification) LIKE %:filter% OR LOWER(m.description) LIKE %:filter% OR LOWER(m.user.userId) LIKE %:filter%) AND "
+			+ "LOWER(m.identification) like %:identification% AND LOWER(m.description) like %:description%")
 	List<Mailbox> findMailboxesByIdentificationLikeAndDescriptionLikePageable(
 			@Param("identification") String identification, @Param("description") String description,
 			@Param("filter") String filter, Pageable pageable);

@@ -75,9 +75,9 @@ var MenuController = (function () {
               submenus
           )
         : "";
-
-      if (hasSubmenus(item)) {
-		  if(item.active){
+        
+		if(item.active){
+	      if (hasSubmenus(item)) {
 	        submenus = true;
 	        menu_HTML +=
 	          '<li id="nav-' +
@@ -174,7 +174,6 @@ var MenuController = (function () {
 	        markUp_HTML += menu_HTML;
 	        $(markUp_HTML).appendTo($(".page-sidebar-menu"));
 	        findAndApplyTopPosition(item.id);
-        }
       } else {
         // NAV-ITEM WITHOUT SUBMENU
         submenus = false;
@@ -215,6 +214,7 @@ var MenuController = (function () {
 
         // ADD AND APPENTO MENU (.page-sidebar-menu)
         $(menu_HTML).appendTo($(".page-sidebar-menu"));
+      }
       }
     });
     // SET ACTIVE NAV.
@@ -312,9 +312,21 @@ var MenuController = (function () {
         // Extract the central part of the URL
 
         var centralPart = navUrl.split("/controlpanel/")[1].split("/")[0];
+		
+		if((currentPath.indexOf("versioning")  !== -1 || currentPath.indexOf("bundles") !== -1)  && currentPath === navUrl){
+			// Add active class to the current navigation item
+          navItem.closest("li.nav-item").addClass("active");
+          currentLi = $(this).closest("li.nav-item");
+          currentNav = currentLi.parents(".nav-item");
 
+          // APPLY ACTIVE CLASSES
+          currentLi.addClass("active open");
+          currentNav.addClass("active open");
+          currentNav.find(".arrow").addClass("open");
+          return false;
+		}
         // Check if the current path includes the central part of the navigation URL
-        if (currentPath.includes(centralPart)) {
+        if (currentPath.indexOf("versioning") === -1 && currentPath.indexOf("bundles") === -1 && currentPath.includes(centralPart)) {
           // Add active class to the current navigation item
           navItem.closest("li.nav-item").addClass("active");
           currentLi = $(this).closest("li.nav-item");
@@ -356,7 +368,7 @@ var MenuController = (function () {
       consoleMenu();
 
       // INICIALIZACIÓN DE BUSCADORES LIVE-SEARCH
-      $("#search-query").keyup(function () {
+      $("#search-query").on('input', function () {
         var searchValue = $(this).val().toLowerCase();
 
         var parentMenus = $(
@@ -388,9 +400,6 @@ var MenuController = (function () {
         var matchProjects = "";
         if (searchValue !== "") {
           Menus.each(function (index) {
-            if (index < 0) {
-              return;
-            }
             var menuTitle = $(this).text().toLowerCase();
             if (menuTitle.includes(searchValue)) {
               //lo incluye: hacemos algo para remarcar el título o lo que se nos ocurra, o nada.
@@ -410,6 +419,9 @@ var MenuController = (function () {
                 .hide();
             }
           });
+          } else {
+       		 Menus.parents("li.nav-item > ul.sub-menu > li.nav-item").show();
+       	  }
 
           // CONTROL DE MENUS PPALES completamente ocultos
           var submenus = $(".page-sidebar-menu > li.nav-item > ul.sub-menu");
@@ -448,8 +460,7 @@ var MenuController = (function () {
                 .show();
               $(this).parents("li.nav-item").removeClass("hided").show();
             }
-          });
-        }
+         });
       });
     },
   };

@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -72,7 +72,10 @@
                 <!-- BEGIN PAGE BAR AND BREADCRUM-->
                 <div class="page-bar margin-bottom-20">
                     <ul class="page-breadcrumb">
-                        <li><a th:href="@{/internationalizations/list}"> <span th:text="#{internationalizations.my}">My Internationalizations</span></a><i class="fa fa-angle-right"></i></li>
+                        <li><a th:href="@{/internationalizations/list}"> 
+                        	<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="caption-subject" th:text="#{internationalizations.manage}"> Manage Internationalization </span>
+							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" class="caption-subject" th:text="#{internationalizations.my}"> My Internationalization </span>	
+                        </a><i class="fa fa-angle-right"></i></li>
                         <li><span th:if="${internationalization.identification} == null" th:text="#{internationalizations.create}">Create Internationalizations</span>
                             <span th:if="${internationalization.identification} != null" th:text="#{internationalizations.update}">Update Internationalization Authorizations</span>
                         </li>

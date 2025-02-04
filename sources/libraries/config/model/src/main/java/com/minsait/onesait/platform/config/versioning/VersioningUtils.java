@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -59,53 +59,42 @@ public class VersioningUtils {
 		return new Yaml(new HTMLConstructor(), rep, opts);
 	}
 
-	public static void zipFolder(File srcFolder, File destZipFile) throws Exception {
-		log.info("Zipping folder: " + srcFolder.getPath() + " to " + destZipFile.getPath());
+	public static void zipFolder(File srcFolder, File destZipFile, List<String> excluded) throws Exception {
 		try (FileOutputStream fileWriter = new FileOutputStream(destZipFile);
-			 ZipOutputStream zip = new ZipOutputStream(fileWriter)) {
+				ZipOutputStream zip = new ZipOutputStream(fileWriter)) {
 
-			addFolderToZip(srcFolder, srcFolder, zip);
-			log.info("Successfully zipped folder: " + srcFolder.getPath());
-		} catch (Exception e) {
-			log.error("Error while zipping folder: " + srcFolder.getPath(), e);
-			throw e;
+			addFolderToZip(srcFolder, srcFolder, zip, excluded);
 		}
 	}
 
+	private static void addFileToZip(File rootPath, File srcFile, ZipOutputStream zip, List<String> excluded)
+			throws Exception {
 
-	private static void addFileToZip(File rootPath, File srcFile, ZipOutputStream zip) throws Exception {
 		if (srcFile.isDirectory()) {
-			log.info("Entering directory: " + srcFile.getPath());
-			addFolderToZip(rootPath, srcFile, zip);
+			addFolderToZip(rootPath, srcFile, zip, excluded);
 		} else {
 			final byte[] buf = new byte[1024];
 			int len;
 			try (FileInputStream in = new FileInputStream(srcFile)) {
 				String name = srcFile.getPath();
 				name = name.replace(rootPath.getPath(), "");
-				name = name.startsWith(File.separator) ? name.substring(1) : name;
-				log.info("Adding file to ZIP: " + name);
 				zip.putNextEntry(new ZipEntry(name));
 				while ((len = in.read(buf)) > 0) {
 					zip.write(buf, 0, len);
 				}
-				zip.closeEntry();
-				log.info("File added to ZIP: " + srcFile.getPath());
 			} catch (final Exception e) {
-				log.error("Could not add file to ZIP: " + srcFile.toString(), e);
+				log.error("Could not add file {}, message:{}", srcFile.toString(), e.getMessage());
 			}
 		}
 	}
 
-	private static void addFolderToZip(File rootPath, File srcFolder, ZipOutputStream zip) throws Exception {
-		File[] files = srcFolder.listFiles();
-		if (files != null && files.length > 0) {
-			for (final File fileName : files) {
-				log.info("Adding file/folder to ZIP: " + fileName.getPath());
-				addFileToZip(rootPath, fileName, zip);
+	private static void addFolderToZip(File rootPath, File srcFolder, ZipOutputStream zip, List<String> excluded)
+			throws Exception {
+		for (final File fileName : srcFolder.listFiles()) {
+			if ((excluded != null && excluded.stream().noneMatch(s -> fileName.getPath().contains(s)))
+					|| excluded == null) {
+				addFileToZip(rootPath, fileName, zip, excluded);
 			}
-		} else {
-			log.warn("No files found in the folder to zip: " + srcFolder.getPath());
 		}
 	}
 

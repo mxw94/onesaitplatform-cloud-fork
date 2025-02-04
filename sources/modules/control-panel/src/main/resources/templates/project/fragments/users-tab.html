@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -37,7 +37,7 @@
 	</div>
 	<div th:if="${projectObj.app != null}" class="col-md-4 col-sm-6 col-xs-12">
 		<span class="panelHeader padding-right-10" th:text="#{app.realm}">Realm</span>
-		<a th:href="@{|/apps/update/${projectObj.app.identification}|}" target="_blank"><h4 class="" style="display: inline-block;" th:text="${projectObj.app.identification}"></h4></a>
+		<a th:href="@{|/apps/update/${projectObj.app.id}|}" target="_blank"><h4 class="" style="display: inline-block;" th:text="${projectObj.app.identification}"></h4></a>
 		<button id="unsetRealm" type="button" class="btn btn-circle btn-primary pull-right" onclick="ProjectCreateController.unsetRealm()" >
 			<span th:text="#{project.unlink.realm}"> Unlink</span>
 		</button>

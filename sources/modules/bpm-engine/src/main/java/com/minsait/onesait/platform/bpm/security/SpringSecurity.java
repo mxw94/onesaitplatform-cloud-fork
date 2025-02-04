@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,6 +32,7 @@ import org.springframework.security.oauth2.client.userinfo.OAuth2UserRequest;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.ExceptionTranslationFilter;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
@@ -90,6 +91,7 @@ public class SpringSecurity {
 			o.successHandler(successHandler);
 		});
 
+		http.addFilterBefore(new AnchorURLReplacementFilter(), ExceptionTranslationFilter.class);
 		http.addFilterBefore(new BearerAuthenticationFilter(), BasicAuthenticationFilter.class);
 		http.logout(l -> l.logoutSuccessHandler(logoutSuccessHandler).permitAll());
 

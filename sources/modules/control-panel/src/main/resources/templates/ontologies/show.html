@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -135,12 +135,22 @@
 							</div>
 							<div id="tab-data-schema" class="option" th:classappend="${'NEBULA_GRAPH' == ontology.rtdbDatasource.name() ? 'hide' : ''}">
 								<a href="#tab_data_schema" data-toggle="tab" aria-expanded="true">
-									<span class="caption-subject " th:text="#{ontology.section.templates.schemas}"> TEMPLATES / SCHEMA</span>
+									<span th:if="${ontologyType == 'ASSET_TYPE'}" class="caption-subject" th:text="#{ontology.section.templates.schemas}">
+									    Data Models & Asset Type (JSON Schema)
+									</span>
+									<span th:unless="${ontologyType == 'ASSET_TYPE'}" class="caption-subject" th:text="#{ontology.section.templates.schemas.noasset}">
+									    Data Models (JSON Schema)
+									</span>			
 								</a>
 							</div>
 							<div th:if="${'NEBULA_GRAPH' == ontology.rtdbDatasource.name()}" id="tab-table-schema" class="option">
 								<a href="#tab_table_schema" data-toggle="tab" aria-expanded="true">
 									<span class="caption-subject " th:text="#{nebula.graph.vertices.edges}"> NEBULA SCHEMA</span>
+								</a>
+							</div>
+							<div id="tab-entity-forms" class="option"  th:if="${ontology.id != null} AND ${ontology.rtdbDatasource.name() == 'MONGO' } and ${ontology.dataModel.id} != 'MASTER-DataModel-30' " >
+								<a href="#tab_entity_forms" data-toggle="tab" aria-expanded="true">
+									<span th:text="#{ontology.section.entityforms}" > Entity Forms(Visualizations)</span>
 								</a>
 							</div>
 							<div id="tab-advanced-options" class="option">
@@ -263,7 +273,7 @@
 										<input id="contextDataEnabled" class="margin-right-10" name="public" type="checkbox" checked="checked" th:field="*{contextDataEnabled}" disabled="disabled" />
 										<label class="control-label margin-right-5" th:text="#{ontology.contextDataEnabled}">contextDataEnabled</label>
 									</div>
-                                    <div th:if="${ontology.rtdbDatasource.name() != 'PRESTO'}" class="col-md-2 col-xs-12">
+                                    <div th:if="${ontology.rtdbDatasource.name() != 'PRESTO'}" class="col-md-2 col-xs-12 hide">
                                         <input id="supportsJsonLd" class="margin-right-10" name="supportsJsonLd" type="checkbox" checked="checked" th:field="*{supportsJsonLd}" disabled="disabled" />
                                         <label class="control-label margin-right-5" th:text="#{ontology.supportsJsonLd}">Supports JSON-LD</label>
                                     </div>
@@ -857,7 +867,39 @@
 									</div>
 								</div>
 							</div>
+							<div class="tab-pane " id="tab_entity_forms">
+								<div class="row main">
+									<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
+										<span th:text="#{ontology.section.entityforms}"> Entity Forms(Visualizations)</span>
+									</div>
+								</div>
+								<div class="row main">													
+									<div class="col-md-4 col-sm-6 col-xs-12">
+										<div class="form-group">
+											<label class="control-label" th:text="#{forms.form.list}">List form</label>
+											<p class="form-control-static-block " th:text="*{listForm}">  </p>
+										</div>
+									</div>
+								</div>
+								<div class="row main">													
+									<div class="col-md-4 col-sm-6 col-xs-12">
+										<div class="form-group">
+											<label class="control-label" th:text="#{forms.form.edit}">Edit form</label>
+											<p class="form-control-static-block " th:text="*{editForm}">  </p>
+										</div>
+									</div>
+								</div>
+								<div class="row main">													
+									<div class="col-md-4 col-sm-6 col-xs-12">
+										<div class="form-group">
+											<label class="control-label" th:text="#{forms.form.show}">Show form</label>
+											<p class="form-control-static-block " th:text="*{showForm}">  </p>
+										</div>
+									</div>
+								</div>
 							
+								
+							</div>
 							
 								<!-- END TAB INDEX  -->	
 							<div class="tab-pane" id="tab_table_schema">

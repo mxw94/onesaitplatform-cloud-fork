@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -111,9 +111,8 @@
 									<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${digitaltwintype.user.userId}" class="sep" ></span>
 															
 									<!-- CANCEL -->
-									<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/digitaltwintemplates/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
-									<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>	
-
+									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/digitaltwintemplates/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									
 									<!-- UPDATE -->
 									<button th:if="${#authentication.name} == ${digitaltwintype.user.userId}" id="editBtn" type="button" class="btn btn-primary btn-primary-save" name="edit"  value="Edit" th:attr="onclick='javascript:navigateUrl(\'' + @{|/digitaltwintemplates/update/${digitaltwintype.id}/|} + '\');'" ><span th:text="#{gen.editBtn}"> Edit </span></button>
 								</div>
@@ -140,10 +139,22 @@
 							<div class="col-md-12 col-sm-12 col-xs-12">
 								<div class="form-group">
 									<label class="control-label" th:text="#{gen.description}">Description</label>
-									<p class="form-control-static-block " th:text="*{description}"> Description </p>
+									<p class="form-control-static-block" th:text="*{description}"> Description </p>
 								</div>
 							</div>
-						</div>	
+						</div>
+						<div class="row main">
+						    <div class="col-md-12 col-sm-12 col-xs-12">
+						        <div class="form-group" th:if="${digitaltwintype.isPublic}">
+						            <label class="control-label" th:text="#{gadgets.privacy}">Privacy</label>
+						            <label class="form-control-static-block" th:text="#{gen.public}">Public</label>
+						        </div>
+						        <div class="form-group" th:if="${!digitaltwintype.isPublic}">
+						        	<label class="control-label" th:text="#{gadgets.privacy}">Privacy</label>
+						            <label class="form-control-static-block" th:text="#{gen.private}">Private</label>
+						        </div>
+						    </div>
+						</div>
 						<div class="row main" id="secciones" >
 							<div class="col-md-12">
 								<div class="portlet-title tabbable-line">

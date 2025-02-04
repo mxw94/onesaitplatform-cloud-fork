@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,12 +18,14 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.Form;
+import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.User;
 
 public interface FormRepository extends JpaRepository<Form, String> {
@@ -35,4 +37,10 @@ public interface FormRepository extends JpaRepository<Form, String> {
 	@Modifying
 	@Transactional
 	void deleteByIdNotIn(Collection<String> ids);
+
+	List<Form> findByOntology(Ontology ontology);
+
+	@Query("SELECT o.code FROM Form AS o where o.ontology.identification=:ontology ORDER BY o.identification ASC")
+	List<String> findcodeByOntology(@Param("ontology") String ontology);
+
 }

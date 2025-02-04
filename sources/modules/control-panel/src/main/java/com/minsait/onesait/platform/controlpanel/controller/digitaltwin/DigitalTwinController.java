@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,6 +47,8 @@ import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.digitaltwin.device.DigitalTwinService;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.dto.DigitalTwinDTO;
+import com.minsait.onesait.platform.config.services.digitaltwin.device.dto.DigitalTwinTablePaginationDTO;
 import com.minsait.onesait.platform.config.services.exceptions.DigitalTwinServiceException;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
@@ -111,7 +113,7 @@ public class DigitalTwinController {
 		model.addAttribute("digitaltwindevice", new DigitalTwin());
 		model.addAttribute("logic", "");
 		model.addAttribute("typesDigitalTwin", digitalTwinService.getAllDigitalTwinTemplateNames(utils.getUserId()));
-		model.addAttribute("location", true);
+		model.addAttribute("location", false);
 
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
@@ -123,6 +125,49 @@ public class DigitalTwinController {
 		}
 
 		return DIGITAL_TWIN_DEV_CREATE;
+	}
+	
+	
+	
+	@PostMapping(value = "/listdigitaltwinspageable")
+	public @ResponseBody DigitalTwinTablePaginationDTO listDigitalTwinsPageable(Model model, HttpServletRequest request) {
+		log.info("Get paginated list");
+		User user = userService.getUser(utils.getUserId());
+		final Integer page = Integer.valueOf(request.getParameter("start"));
+		final Integer limit = Integer.valueOf(request.getParameter("length"));
+		final Integer draw = Integer.valueOf(request.getParameter("draw"));
+		final String filter = request.getParameter("search[value]");
+
+		final String columnIndex = request.getParameter("order[0][column]");
+		String columName = request.getParameter("columns[" + columnIndex + "][name]");
+		String order = request.getParameter("order[0][dir]");
+		String identification = request.getParameter("identificationFilter");
+
+		if (columName == null) {
+			columName = "identification";
+		}
+		if (order == null) {
+			order = "ASC";
+		}
+		
+		List<DigitalTwinDTO> digitaltwindevices = new ArrayList<>();
+		Integer countDigitaltwindevices=0;
+		
+		digitaltwindevices = digitalTwinService.getAllByUserIdPageable(user, identification, filter,
+				columName, order, page, limit);
+		countDigitaltwindevices = digitalTwinService.countAllByUserId(utils.getUserId(), filter);
+		
+
+		
+		final DigitalTwinTablePaginationDTO digitalTwinTable = new DigitalTwinTablePaginationDTO();
+		
+		digitalTwinTable.setITotalRecords(countDigitaltwindevices);
+		digitalTwinTable.setITotalDisplayRecords(countDigitaltwindevices);
+		digitalTwinTable.setDraw(draw);
+		digitalTwinTable.setAaData(digitaltwindevices);
+		
+		return digitalTwinTable;
+		
 	}
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
@@ -162,6 +207,8 @@ public class DigitalTwinController {
 		}
 
 		model.addAttribute("digitalTwinDevices", digitaltwindevices);
+		model.addAttribute("userRole", utils.getRole());
+	    model.addAttribute("userId", utils.getUserId());
 		return DIGITAL_TWIN_DEV_LIST;
 	}
 
@@ -233,17 +280,24 @@ public class DigitalTwinController {
 	@GetMapping(value = "/show/{id}")
 	public String show(Model model, @PathVariable("id") String id, RedirectAttributes redirect) {
 		final DigitalTwin device = digitalTwinService.getDigitalTwinById(id);
+		boolean location = false;
 		if (device != null) {
-			if (!digitalTwinService.hasUserAccess(id, utils.getUserId())) {
+			if (device.isPublic() || digitalTwinService.hasUserAccess(id, utils.getUserId())) {
+				
+				ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(), device.getId());
+				if(!device.getLongitude().isEmpty() && !device.getLatitude().isEmpty()) {
+					location = true;
+				}
+				model.addAttribute("location", location);
+				model.addAttribute("digitaltwindevice", device);
+				model.addAttribute("logic", device.getTemplateId().getLogic());
+				model.addAttribute("defaultGitlab", configurationService.getDefautlGitlabConfiguration() != null);
+				model.addAttribute(APP_USER_ACCESS, resourceAccess);
+
+				return DIGITAL_TWIN_DEV_SHOW;
+			}else {
 				return ERROR_403;
 			}
-			ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(), device.getId());
-
-			model.addAttribute("digitaltwindevice", device);
-			model.addAttribute("logic", device.getTemplateId().getLogic());
-			model.addAttribute("defaultGitlab", configurationService.getDefautlGitlabConfiguration() != null);
-			model.addAttribute(APP_USER_ACCESS, resourceAccess);
-			return DIGITAL_TWIN_DEV_SHOW;
 		} else {
 			utils.addRedirectMessage("digitaltwindevice.notfound.error", redirect);
 			return REDIRECT_DIGITAL_TWIN_DEV_LIST;
@@ -253,17 +307,28 @@ public class DigitalTwinController {
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	@GetMapping(value = "/update/{id}", produces = "text/html")
 	public String update(Model model, @PathVariable("id") String id) {
-		if (!digitalTwinService.hasUserEditAccess(id, utils.getUserId()))
-			return ERROR_403;
-		digitalTwinService.getDigitalTwinToUpdate(model, id);
-		model.addAttribute(ResourcesInUseService.RESOURCEINUSE, resourcesInUseService.isInUse(id, utils.getUserId()));
-		resourcesInUseService.put(id, utils.getUserId());
-
-		model.addAttribute("typesDigitalTwin", digitalTwinService.getAllDigitalTwinTemplateNames(utils.getUserId()));
-		return DIGITAL_TWIN_DEV_CREATE;
+		
+		final DigitalTwin device = digitalTwinService.getDigitalTwinById(id);
+		
+		if (device.isPublic() || digitalTwinService.hasUserEditAccess(id, utils.getUserId())) {
+			
+			digitalTwinService.getDigitalTwinToUpdate(model, id);
+			model.addAttribute(ResourcesInUseService.RESOURCEINUSE, resourcesInUseService.isInUse(id, utils.getUserId()));
+			resourcesInUseService.put(id, utils.getUserId());
+			String twinTemplate = device.getTemplateId().getIdentification();
+			List<String> templates = digitalTwinService.getAllDigitalTwinTemplateNames(utils.getUserId());
+			if (templates.contains(twinTemplate)) {
+				model.addAttribute("typesDigitalTwin", templates);
+			} else {
+				model.addAttribute("typesDigitalTwin", twinTemplate);
+			}
+			
+			return DIGITAL_TWIN_DEV_CREATE;
+		}
+		return ERROR_403;
 	}
 
-	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_ANALYTICS')")
 	@PutMapping(value = "/update/{id}", produces = "text/html")
 	public String updateDigitalTwinDevice(Model model, @PathVariable("id") String id, DigitalTwin digitalTwinDevice,
 			BindingResult bindingResult, RedirectAttributes redirect, HttpServletRequest httpServletRequest) {
@@ -315,6 +380,7 @@ public class DigitalTwinController {
 			@PathVariable("compile") Boolean compile, @PathVariable("sensehat") Boolean sensehat)
 			throws FileNotFoundException {
 
+		identification = identification.replace("_", "-");
 		final File zipFile = digitalTwinHelper.generateProject(identification, compile, sensehat);
 
 		final HttpHeaders respHeaders = new HttpHeaders();
@@ -331,6 +397,7 @@ public class DigitalTwinController {
 			@RequestParam(value = "gitlabUrl", required = false) String gitlabUrl,
 			@RequestParam(value = "gitlabToken", required = false) String gitlabToken, RedirectAttributes ra) {
 		try {
+			identification = identification.replace("_", "-");
 			digitalTwinHelper.createMicroservice(identification, sensehat, gitlabUrl, gitlabToken);
 		} catch (final Exception e) {
 			utils.addRedirectException(e, ra);

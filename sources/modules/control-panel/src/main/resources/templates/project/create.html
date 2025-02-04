@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -34,7 +34,73 @@
         <!-- PLUGINS STYLE SHEETS: BOOSTRAP-SELECT AND BOOSTRAP-TIMEPICKER  -->
         <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}" />
         <link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-datepicker/bootstrap-datepicker3.min.css}" />
+        <!-- PLUGINS -->
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}" />
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-tagsinput/bootstrap-tagsinput.css}" />
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/json/jsoneditor.css}" />
+	        
+
+	<style>
+		.nested-row {
+			margin-left: 20px;
+		}
+
+		.nested-row>td {
+			padding: 0px 8px 0px 8px;
+			line-height: 1.42857143;
+			vertical-align: top;
+			border-top: 1px solid #ddd;
+		}
+
+		.nested-row input[type="text"] {
+
+			margin-left: 10px;
+		}
+
+		.add-button {
+			background-color: transparent;
+			border: none;
+			cursor: pointer;
+		}
+
+		.delete-button {
+			background-color: transparent;
+			border: none;
+			cursor: pointer;
+		}
+
+		#representation-buttons .btn {
+			border-radius: 0;
+			width: 140px;
+			box-shadow: none !important;
+			border: none;
+			border-bottom: 2px solid grey;
+		}
+
+		#representation-buttons .btn:not(.active) {
+			background-color: transparent;
+			color: #333;
+		}
+
+
+		#representation-buttons .btn.active {
+			background-color: transparent;
+			color: #1168A6;
+			border-bottom: 2px solid #1168A6;
+		}
+
+		.text-area {
+			min-height: 400px;
+		}
+
+		.jsoneditor textarea.text {
+
+			background-color: #F0F1F2;
+			color: black
+		}
+	</style>
     </head>
+    
 
     <!-- page-sidebar-closed to START WITH MENU COLLAPSED. -->
     <body class="page-header-fixed  page-content-white page-sidebar-closed">
@@ -69,7 +135,7 @@
     						<li><a th:href="@{/projects/list}"> <span th:text="#{projects.my}">Projects</span></a><i class="fa fa-angle-right"></i></li>
     						<li>
                                 <span th:if="${projectObj.id} == null" th:text="#{project.breadcrumb.create}">Create Project</span> 
-                                <span th:if="${projectObj.id} != null" th:text="#{project.breadcrumb.update}">Update Project</span>
+                                <span th:if="${projectObj.id} != null" th:text="#{project.breadcrumb.edit}">Update Project</span>
                             </li>
     					</ul>
     				</div>
@@ -96,8 +162,8 @@
                             <div class="col-md-6 col-sm-6 col-xs-12">
                                 <div class="pull-right">
                                     <!-- REMOVE -->
-                                    <button th:if="${projectObj.id} != null" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteConfirmation(\''+${projectObj.id}+'\');'"> <i class="icon-delete"></i> <span th:text="#{gen.deleteBtn}"> Delete </span></button>
-                                    <span th:if="${projectObj.id} != null" class="sep"></span>
+                                    <button th:if="((${projectObj.id} != null) AND !(${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteConfirmation(\''+${projectObj.id}+'\');'"> <i class="icon-delete"></i> <span th:text="#{gen.deleteBtn}"> Delete </span></button>
+                                    <span th:if="((${projectObj.id} != null) AND !(${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="sep"></span>
                                     
                                     <!-- CANCEL -->
                                     <button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:ProjectCreateController.go(\'' + @{/projects/list} + '\');'"> <span th:text="#{gen.cancelBtn}"> Cancel </span></button>
@@ -120,10 +186,27 @@
                     
     				<!-- MAIN ROW -->
     				<div id="divPortlet" class="row equal flex-container">
+    				<div id="pulseVersioning" class="col-md-12 hide">
+						<div class="pulsating-circle"></div>
+					</div>
                         <div th:if="${projectObj.id} != null" class="tabContainer flex-tabs-left">
-                            <div id="tab-datos" class="option active">
+							 
+							 
+							 <div id="tab-basic-info"  th:class="${projectObj.id} != null ? ' option active' : 'option'">
+								<a href="#tab_graph" data-toggle="tab" aria-expanded="false">
+									<span class="caption-subject" th:text="#{project.environment}">Project env</span>
+								</a>
+							</div>
+							
+                            <div id="tab-datos" class="option">
                                 <a href="#tab_1" data-toggle="tab" aria-expanded="false"> 
-                                    <span class="caption-subject" th:text="#{gen.generalInformation}"> General Information </span> 
+                                    <span class="" th:text="#{gen.generalInformation}"> General Information </span> 
+                                </a>
+                            </div>
+
+                            <div id="tab-users-appDeveloper" class="option">
+                                <a href="#tab_users_appDeveloper" data-toggle="tab" th:attr="onclick=${!users.isEmpty() ? '' : 'addListenerToUsersAppDeveloperSearch()'}" th:classappend="${projectObj?.id} == null ? disabled : ''" aria-expanded="true">
+                                    <span class="" th:text="#{project.resource.users.appDeveloper}">App developer </span>
                                 </a>
                             </div>
                             <div id="tab-users" class="option">
@@ -145,8 +228,8 @@
 	                            </div>
                           		<th:block th:each="type :${resourceTypes}">
 	                            	<div th:id="'div_' + ${type}">
-	                            		<input  th:id="'checkbox_' + ${type}" class="no-remove checkbox-filter" type="checkbox" onclick="ProjectCreateController.filterTable(($(this).attr('id')).split('_')[1])" th:disabled="((${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')) OR (${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')"/>
-										
+	                            		<input  th:if="${#strings.toUpperCase(type)} != 'VIRTUALBUCKET'" th:id="'checkbox_' + ${type}" class="no-remove checkbox-filter" type="checkbox" onclick="ProjectCreateController.filterTable(($(this).attr('id')).split('_')[1])" th:disabled="((${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')) OR (${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')"/>
+									
 										<label th:if="${#strings.toUpperCase(type)} == 'ONTOLOGY'" class="control-label margin-left-5 small" th:text="${#strings.toUpperCase('__#{gen.ontology}__')}">Type</label>
 										<label th:if="${#strings.toUpperCase(type)} == 'ONTOLOGYVIRTUALDATASOURCE'" class="control-label margin-left-5 small" th:text="${#strings.toUpperCase('__#{datasource.breadcrumb.list}__')}">Type</label>
 										<label th:if="${#strings.toUpperCase(type)} != 'ONTOLOGY' AND ${#strings.toUpperCase(type)} != 'ONTOLOGYVIRTUALDATASOURCE' AND ${#strings.toUpperCase(type)} != 'NOTEBOOK' AND ${#strings.toUpperCase(type)} != 'DATAFLOW' AND ${#strings.toUpperCase(type)} != 'VIRTUALBUCKET'"class="control-label margin-left-5 small" th:text="${type}">Type</label>
@@ -154,16 +237,12 @@
 										<label th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.toUpperCase(type)} != 'VIRTUALBUCKET') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')" class="control-label-disabled margin-left-5 small" th:text="${type}">Type</label>
 										<label th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.toUpperCase(type)} != 'VIRTUALBUCKET') AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="control-label margin-left-5 small" th:text="${type}">Type</label>
 
-										<label th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')" class="control-label-disabled margin-left-5 small" th:text="${type}">Type</label>
-										<label th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" class="control-label margin-left-5 small" th:text="${type}">Type</label>
-
 										<span th:if="${#strings.toUpperCase(type)} == 'DATAFLOW' AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" th:id="'new_' + ${type}" class='pull-right badge badge-primary-action text-light' th:attr="onclick='javascript:navigateUrl(\'' + @{|/${urlsMap.get(#strings.toUpperCase(type))}/${(#strings.toUpperCase(type) == 'BINARYFILE' || #strings.toUpperCase(type) == 'DATAFLOW' || #strings.toUpperCase(type) == 'NOTEBOOK') ? 'list/true' : 'create'}|} + '\');'" th:title="#{project.resources.tooltip}">+</span>
+
 										<span th:if="${#strings.toUpperCase(type)} == 'NOTEBOOK' AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_DATASCIENTIST' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" th:id="'new_' + ${type}" class='pull-right badge badge-primary-action text-light' th:attr="onclick='javascript:navigateUrl(\'' + @{|/${urlsMap.get(#strings.toUpperCase(type))}/${(#strings.toUpperCase(type) == 'BINARYFILE' || #strings.toUpperCase(type) == 'DATAFLOW' || #strings.toUpperCase(type) == 'NOTEBOOK') ? 'list/true' : 'create'}|} + '\');'" th:title="#{project.resources.tooltip}">+</span>
 										
-										<span th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:id="'new_' + ${type}" class='pull-right badge badge-default text-light' th:title="#{project.resources.tooltip}">+</span>
 										<span th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')" th:id="'new_' + ${type}" class='pull-right badge badge-default text-light' th:title="#{project.resources.tooltip}">+</span>
 										<span th:if="${#strings.toUpperCase(type)} != 'NOTEBOOK' AND ${#strings.toUpperCase(type)} != 'DATAFLOW' AND ${#strings.toUpperCase(type)} != 'VIRTUALBUCKET'" th:id="'new_' + ${type}" class='pull-right badge badge-primary-action text-light' th:attr="onclick='javascript:navigateUrl(\'' + @{|/${urlsMap.get(#strings.toUpperCase(type))}/${(#strings.toUpperCase(type) == 'BINARYFILE' || #strings.toUpperCase(type) == 'DATAFLOW' || #strings.toUpperCase(type) == 'NOTEBOOK') ? 'list/true' : 'create'}|} + '\');'" th:title="#{project.resources.tooltip}">+</span>
-										<span th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:id="'new_' + ${type}" class='pull-right badge badge-primary-action text-light' th:attr="onclick='javascript:navigateUrl(\'' + @{|/${urlsMap.get(#strings.toUpperCase(type))}/${(#strings.toUpperCase(type) == 'BINARYFILE' || #strings.toUpperCase(type) == 'DATAFLOW' || #strings.toUpperCase(type) == 'NOTEBOOK') ? 'list/true' : 'create'}|} + '\');'" th:title="#{project.resources.tooltip}">+</span>
 										
 										<span th:id="'count_' + ${type}" class='pull-right badge badge-default' th:if="${#strings.toUpperCase(type)} == 'VIRTUALBUCKET' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'"></span>
 										<span th:id="'count_' + ${type}" class='pull-right badge badge-default' th:if="(${#strings.toUpperCase(type)} == 'NOTEBOOK' OR ${#strings.toUpperCase(type)} == 'DATAFLOW') AND (${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_DATASCIENTIST' AND ${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR')"></span>
@@ -178,9 +257,40 @@
                                     <span class="" th:text="#{gen.webproject}">WEB PROJECT </span>
                                 </a>
                             </div>
+                            <div id="tab-documentation" class="option">
+								<a href="#tab_5" data-toggle="tab" aria-expanded="true">
+									<span class="" th:text="#{project.documentation.title}">Documentation</span>
+								</a>
+							</div>
+							<div id="tab-form-graph" class="option">
+								<a href="#tab_6" data-toggle="tab" aria-expanded="true">
+									<span class="" th:text="#{project.forms.title}">Form graph</span>
+								</a>
+							</div>
+							<div th:if="${isAllowedGitConfig}" id="tab-git-versioning" class="option">
+								<a href="#tab_7" data-toggle="tab" aria-expanded="true">
+									<span class="" th:text="#{versioning.versioning}">Git Versioning</span>
+								</a>
+							</div>
+							<div th:if="${gitConfig.site != null}" id="tab-generate-version" class="option">
+								<a href="#tab_8" data-toggle="tab" aria-expanded="true">
+									<span class="" th:text="#{versioning.generate.version}">Generate version</span>
+								</a>
+							</div>
+							<div th:if="${gitConfig.site != null}" id="tab-restore-version" class="option">
+								<a href="#tab_9" data-toggle="tab" aria-expanded="true">
+									<span class="" th:text="#{versioning.restore.version}">Restore version</span>
+								</a>
+							</div>
+							<div th:if="${gitConfig.site != null}" id="tab-restore-resource" class="option">
+								<a href="#tab_10" data-toggle="tab" aria-expanded="true">
+									<span class="" th:text="#{versioning.restore.resource}">Restore resource</span>
+								</a>
+							</div>
+                            
                         </div>
                         <div th:class="${projectObj.id} == null ? 'tab-content col-md-12 padding-left-48' : 'tab-content flex-content-right'">
-                            <div class="tab-pane fade in active" id="tab_1"><!--Begin tab1 -->
+                            <div  th:class="${projectObj.id} == null ? ' tab-pane fade in active' : 'tab-pane fade in'" id="tab_1"><!--Begin tab1 -->
                                  <form role="form" id="project_create_form" th:object="${projectObj}" method="post" class="form" enctype="multipart/form-data">
                                     <!-- FORM ACTIONS FOR INSERT-->
                                     <input th:if="*{id} == null" type="hidden" name="action" th:value="@{/projects/create}" />
@@ -197,57 +307,92 @@
                                             <span th:text="#{gen.denotesRequired}" class="denotesRequired">* Denotes Required Field</span>
                                         </div>
                                     </div>
-									<div class="col-md-8 col-sm-6 col-xs-6" style="position: absolute; overflow: hidden; max-width: 750px; right: -300px; padding-top: 12px; ">
+								<div class="parent-container" style="display: flex; justify-content: space-between; align-items: flex-start;">
+		    						<div class="col-md-8 col-sm-6 col-xs-6" style="max-width: 750px; padding-top: 12px;">
+		                                <div class="row main" style="margin-left: -30px;">
+		                                    <div class="col-md-10 col-sm-6 col-xs-12">
+		                                        <div class="form-group">
+		                                            <label class="control-label" th:text="#{project.name}">Name</label><span class="required"> *</span>
+													<input id="projectname" type="text" th:readonly="*{identification}" th:required="true" maxlength="50" th:field="*{identification}" class="form-control" th:placeholder="#{project.name}" />
+		                                        </div>
+		                                    </div>
+										</div>
+										<div th:if="${projectObj.id} != null" class="row main" style="margin-left: -30px;">
+		                                    <div class="col-md-10 col-sm-6 col-xs-12">
+		                                        <div class="form-group">
+		                                            <label class="control-label" th:text="#{gen.owner}">Owner</label>
+													<input id="owner" type="text" th:readonly="*{user}" th:required="true" maxlength="50" th:field="*{user}" class="form-control" th:placeholder="#{project.owner}" />
+		                                        </div>
+		                                    </div>
+										</div>
+										<!--<div class="row main hide">
+		                                    <div class="col-md-10 col-sm-6 col-xs-12">
+		                                        <div class="form-group">
+		                                            <label class="control-label" th:text="#{project.type}">Type</label><span class="required"> *</span> 
+		                                            <select th:field="*{type}" id="projecttypes" class="selectpicker form-control" data-live-search="true" data-width="100%">
+		                                                <option th:each="type :${projectTypes}" th:value="${type}" th:text="${type}"></option>
+		                                            </select>
+		                                        </div>
+		                                    </div>
+		                                </div>-->
+										<div class="row main" style="margin-left: -30px;">
+		                                    <div class="col-md-10 col-sm-6 col-xs-12">
+		                                        <div class="form-group">
+		                                            <label class="control-label" th:text="#{project.description}">Description</label><span class="required"> *</span>
+													<textarea id="projectdescription" th:required="true" maxlength="50" th:readonly="${(projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0) && !(#authentication.name == projectObj.user.userId) ? 'readonly' : null}" th:field="*{description}" class="form-control" th:placeholder="#{project.description}" style="height : 100px;">
+													</textarea>
+		                                        </div>
+		                                    </div>
+										</div>
+									</div>
+											
+									<div class="col-md-4 col-sm-6 col-xs-6" style="max-width: 750px; padding-top: 12px;">
 										<div class="form-group" ><!-- IMAGE -->
 											<label id="imageText" class="control-label" th:text="#{dashboards.image}">Image</label>
 											<div class="clearfix"></div>
 											<div id="imageShow" th:style="*{id} != null  ? 'display:block' : 'display:none'">
-												<button id="removeImgBtn"  type="button" class="btn btn-sm btn-outline red-sunglo" name="removeImgBtn" onclick="manageImg()"><i class="fa fa-times"></i> <span th:text="#{gen.deleteBtn} + ' ' + #{dashboards.image}"> Delete Image</span></button>
+												<button id="removeImgBtn" th:if="!(${(projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0) && !(#authentication.name == projectObj.user.userId)})"  type="button" class="btn btn-sm btn-outline red-sunglo" name="removeImgBtn" onclick="manageImg()"><i class="fa fa-times"></i> <span th:text="#{gen.deleteBtn} + ' ' + #{dashboards.image}"> Delete Image</span></button>
 												<img id="showedImg" th:if="*{id} != null and ${projectObj.image} != null" th:src="@{/projects/} + ${projectObj.id + '/getImage'}" class="img-responsive thumbnail" style="max-height: 135px; margin-top: 10px;"/>
 												<img id="showedImg" th:if="*{id} == null or ${projectObj.image} == null" th:src="@{/img/DASHBOARD.png}" class="img-responsive thumbnail" style="max-height: 135px; margin-top: 10px;"/>
 											</div>
 											<div id="imageForm" th:style="*{id} != null ? 'display:none' : 'display:block'">
-												<input id="image" class="btn btn-default" type="file" th:field="*{image}" onchange="ProjectCreateController.validateImageSize();" style="width:100%"/>
+												<input id="image" class="btn btn-default" type="file" th:field="*{image}" onchange="ProjectCreateController.validateImageSize();"/>
 												<img id="showedImgPreview" class="img-responsive thumbnail" th:src="@{/img/DASHBOARD.png}" style="max-height: 135px;  margin-top: 10px;"/>
 											</div>															
 										</div>
 									</div>
-                                    <div class="row main">
-                                        <div class="col-md-5 col-sm-6 col-xs-12">
-                                            <div class="form-group">
-                                                <label class="control-label" th:text="#{project.name}">Name</label><span class="required"> *</span>
-												<input id="projectname" type="text" th:readonly="*{identification}" th:required="true" maxlength="50" th:field="*{identification}" class="form-control" th:placeholder="#{project.name}" />
-                                            </div>
-                                        </div>
-									</div>
-									<div class="row main hide">
-                                        <div class="col-md-5 col-sm-6 col-xs-12">
-                                            <div class="form-group">
-                                                <label class="control-label" th:text="#{project.type}">Type</label><span class="required"> *</span> 
-                                                <select th:field="*{type}" id="projecttypes" class="selectpicker form-control" data-live-search="true" data-width="100%">
-                                                    <option th:each="type :${projectTypes}" th:value="${type}" th:text="${type}"></option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                    </div>
-									<div class="row main">
-                                        <div class="col-md-5 col-sm-6 col-xs-12">
-                                            <div class="form-group">
-                                                <label class="control-label" th:text="#{project.description}">Description</label><span class="required"> *</span>
-												<textarea id="projectdescription" th:required="true" maxlength="50" th:field="*{description}" class="form-control" th:placeholder="#{project.description}" style="height : 100px;">
-												</textarea>
-                                            </div>
-                                        </div>
-									</div>
-									<input id="hasImage" type="hidden" name="hasImage"/>
-                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                                </form> 
-                            </div>
+								</div>
+								<input id="hasImage" type="hidden" name="hasImage"/>
+		                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    			</form> 
+                			</div>
+                            
+                          <div th:class="${projectObj.id} != null ? ' tab-pane fade in active' : 'tab-pane fade in'" id="tab_graph">
+							<!-- VIEW -->
+							<div class="row">
+								<div class="col-md-12 alert-zone">
+									<!-- ALERTS ZONE -->
+								</div>
+								<div class="col-md-12">
+									<!-- BEGIN GRAPH INCLUDE -->
+									<div id="formGraphInclude" th:insert="~{project/fragments/graph::#graphFragment}"
+										class="margin-bottom-10"></div>
+									<!-- END GRAPH -->
+								</div>
+							</div>
+						</div>
+					
     					
     						<div class="tab-pane fade in" id="tab_2">
     							<div th:insert="project/fragments/users-tab" id="users-tab-fragment"></div>
     						</div>
-                            
+    						
+    						<div class="tab-pane fade in" id="tab_users_appDeveloper">
+    							<div th:insert="project/fragments/users-app-developer" id="users-app-developer-fragment"></div>
+    						</div>
+    					
+	                            
+						
     						<div class="tab-pane fade in" id="tab_3">
     							<!-- SEARCH FORM -->
 
@@ -283,7 +428,155 @@
     						<div class="tab-pane fade in" id="tab_4">
     							<div th:insert="~{project/fragments/webprojects-tab}" id="webprojects-tab-fragment"></div>
     						</div>
+    						<div class="tab-pane fade in" id="tab_5"  th:insert="~{project/fragments/documentation-tab::#documentationFragment}">
+							</div>
+							<div class="tab-pane fade in" id="tab_6">
+								<!-- VIEW -->
+								<div class="row">
+									<div class="col-md-12 alert-zone">
+										<!-- ALERTS ZONE -->
+									</div>
+									<div class="col-md-12">
+										<!-- BEGIN GRAPH INCLUDE -->
+										<div id="formGraphInclude"
+											th:insert="~{project/fragments/formGraph::#formGraphFragment}"
+											class="margin-bottom-10"></div>
+										<!-- END GRAPH -->
+									</div>
+								</div>
+							</div>
+							<div th:if="${isAllowedGitConfig}" class="tab-pane fade in" id="tab_7"  th:insert="~{project/fragments/git-versioning-configuration}"></div>
+							<div th:if="${gitConfig.site != null}" class="tab-pane fade in" id="tab_8"  th:insert="~{project/fragments/git-versioning-generate}"></div>
+							<div th:if="${gitConfig.site != null}" class="tab-pane fade in" id="tab_9"  th:insert="~{project/fragments/git-versioning-restore}"></div>
+							<div th:if="${gitConfig.site != null}" class="tab-pane fade in" id="tab_10"  th:insert="~{project/fragments/git-versioning-restore-resource}"></div>
+	    					
     					</div>
+	
+    						<div id="parametersModal" class="modal fade" role="dialog">
+									<div class="modal-dialog modal-xl">
+										<!-- Modal content-->
+										<div class="modal-content" style="width: calc(100% - 200px)">
+											<div class="modal-header">
+												<button type="button" class="close" data-dismiss="modal"></button>
+												<h4 class="modal-title" th:text="#{reports.parametrize}">Parametría</h4>
+											</div>
+											<div class="modal-body">
+												<!-- PARAMETERS -->
+												<div class="row">
+													<input type="hidden" id="authFileId" />
+													<div class="col-md-12 col-sm-6 col-xs-12">
+														<div class="col-md-4 col-sm-6 col-xs-12">
+															<!-- USER SELECTION -->
+															<div class="form-group">
+																<label class="control-label"
+																	th:text="#{reports.extension}">Export
+																	extension</label>
+																<select id="export-type" class="selectpicker "
+																	data-live-search="true" data-width="100%">
+																	<option value=""
+																		th:text="#{reports.extension.select}"> Select
+																		extension for output report...</option>
+																	<option th:each="type :${types}"
+																		th:value="${type.name()}"
+																		th:text="${type.name()}"></option>
+																</select>
+															</div>
+														</div>
+													</div>
+													<div class="col-md-12 col-sm-6 col-xs-12">
+														<!-- Fill parameters -->
+														<div id="representation-buttons" class="btn-group" role="group">
+															<button type="button" class="btn btn-primary active"
+																id="form-button">Form</button>
+															<button type="button" class="btn btn-primary"
+																id="json-button">JSON</button>
+														</div>
+														<div class="form-group">
+
+															<label style="display: none;" class="control-label"
+																th:text="#{reports.parameters} + ':'">Parameters</label>
+															<input type="hidden" id="current-report" />
+
+															<div id="parameters" class="margin-bottom-20 hide">
+
+																<input type="hidden" id="current-report" />
+
+																<div id="representation-buttons" class="btn-group"
+																	role="group">
+
+																</div>
+																<div id="form-representation" class="mt-3">
+
+																	<table class="table" id="table_parameters"
+																		data-loaded="false">
+																		<thead>
+																			<tr class="cabecera-tabla" role="row">
+																				<th class="titulo-columnas"
+																					th:text="#{reports.parameter.send}">
+																					Send
+																					parameter</th>
+																				<th class="titulo-columnas"
+																					th:text="#{reports.parameter.name}">
+																					Parameter name</th>
+																				<th class="titulo-columnas"
+																					th:text="#{reports.parameter.name.value}">
+																					Parameter value</th>
+																				<!-- <th class="titulo-columnas text-center" th:text="#{gen.options}">Options</th> -->
+																			</tr>
+																		</thead>
+																		<tbody id="table-body">
+																			<tr class="parameters-model"
+																				style="display:none">
+																				<td
+																					style="text-align:center; vertical-align:middle;">
+																					<input name="checkparameter[]"
+																						type="checkbox"
+																						style="width: 20px; height: 20px;" />
+																				</td>
+																				<td>
+																					<input type="text" name="type[]"
+																						readonly="readonly"
+																						class="form-control hide" />
+																					<input type="text" name="name[]"
+																						readonly="readonly"
+																						class="form-control" />
+																				</td>
+																				<td><input type="text" name="value[]"
+																						class="form-control" /></td>
+																			</tr>
+																		</tbody>
+																	</table>
+																</div>
+																<div id="json-representation" class="mt-3 hide">
+
+
+																	<div class="tab-pane" id="tab_7">
+																		<div class="row main padding-left-10">
+																			<div id="jsoneditor"
+																				style="padding-top: 10px;height: 400px">
+																			</div>
+																		</div>
+																	</div>
+
+																</div>
+															</div>
+														</div>
+													</div>
+
+												</div>
+											</div>
+											<div class="modal-footer">
+												<button id="submit-params" type="button" disabled="disabled"
+													class="btn btn-circle btn-outline btn-primary" data-dismiss="modal"
+													th:text="#{reports.run}"
+													onclick="runReportWithParameters()">
+												<button type="button" class="btn btn-circle btn-outline btn-primary"
+													data-dismiss="modal" th:text="#{binaryfiles.close}">Close</button>
+											</div>
+										</div>
+
+									</div>
+								</div>
     				</div>
     				<!-- END MAIN ROW -->
     			</div>
@@ -322,9 +615,20 @@
     	<script th:src="@{/static/vendor/datatable/features/filtering/jquery.dataTables.yadcf.js}" ></script>
     	<script th:src="@{/static/vendor/jquery/jquery.dataTables.min.js}"></script>
 		<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
+		<script th:src="@{/static/vendor/codemirror/lib/codemirror.js}"></script>
+		<script th:src="@{/static/vendor/codemirror/mode/javascript/javascript.js}"></script>
+		<script th:src="@{/static/vendor/codemirror/addon/edit/matchbrackets.js}"></script>
+		<script th:src="@{/static/vendor/codemirror/addon/edit/closebrackets.js}"></script>
+		<script th:src="@{/static/vendor/codemirror/addon/selection/active-line.js}"></script>
+		<script th:src="@{/static/vendor/codemirror/addon/comment/comment.js}"></script>
+		<script th:src="@{/static/vendor/codemirror/addon/comment/continuecomment.js}"></script>
     	<script th:src="@{/static/vendor/blockUI.js}"></script>
     
     	<script th:src="@{/static/vendor/json/mountable.min.js}" type="text/javascript"></script>
+    	<!-- JSON EDITOR -->
+	<script th:src="@{/static/vendor/json/json2.min.js}"></script>
+	<script th:src="@{/static/vendor/json/jsoneditor.js}"></script>
+    	
     	<!-- LOADING DEFAULT DATES IF NEEDED -->
     	<script th:if="${lang} == 'es'" th:src="@{/static/vendor/bootstrap-datepicker/locales/bootstrap-datepicker.es.min.js}" type="text/javascript"></script>
     	<script th:src="@{/static/vendor/jquery-validation/jquery.validate.min.js}" type="text/javascript"></script>
@@ -335,19 +639,60 @@
     		
     	<!-- TEMPLATE CONTROLLER  -->
     	<script th:src="@{/static/js/pages/projectCreate.js}"></script>
+    	<script th:src="@{/static/js/pages/reports/util.js}" th:inline="javascript"></script>
+    	<!-- MONACO/VSC -->
+		<script >
+		  var require = { paths: { 'vs': '/controlpanel/static/vendor/vs' } };
+		</script>
+
+		<script src="/controlpanel/static/vendor/vs/loader.js"></script>
+
+		<script src="/controlpanel/static/vendor/vs/editor/editor.main.nls.js"></script>
+
+		<script src="/controlpanel/static/vendor/vs/editor/editor.main.js"></script>
     
     	<!-- MAIN INIT -->
     	<script th:inline="javascript">
-    	
+			var optionsReport = {
+				mode: 'text',
+				theme: 'bootstrap2',
+				modes: ['text'], // allowed modes
+				error: function (err) {
+					$.alert({ title: 'ERROR!', theme: 'light', style: 'red', content: err.toString() });
+					return false;
+				}
+			};
+			var urlRestoreResource = [[@{/projects/restore/resource}]];
+			var urlSaveLocalChanges = [[@{/versioning/save/local-changes}]];
+			var container = document.getElementById('jsoneditor');
+			var mountableModel = $("#table_parameters").find("tr.parameters-model")[0].outerHTML
         	function navigateUrl(url){  window.location.href = url;	}
         	function navigateUrlBlank(url){ window.open(url, '_blank');};
+        	var flowdomainEndpoint = [[@{/flows/startstop}]];
+			var start = [[#{domain.start}]];
+			var stop = [[#{domain.stop}]];
         	var currentLanguage = [[${lang}]];
         	var csrfParameter = [[${_csrf.parameterName}]];
+        	const jasperOptions = [[${ reportTypes }]]
 			var csrfValue = [[${_csrf.token}]];
+        	var csrfHeader = headerJson.csrfHeaderName;
+			var csrfToken = headerJson.csrfToken;
+			var headersObj = {};
+			headersObj[csrfHeader] = csrfToken;
+			headersObj['Content-Type'] = 'application/json';
+			var restoredOk = [[#{versioning.msg.ok}]];
+			var restoredError = [[#{versioning.msg.error}]];
+			var saveOk = [[#{versioning.msg.save.ok}]];
+			var saveError = [[#{versioning.msg.save.error}]];
+			var saveLocalChangesPopUp = [[#{versioning.restore.savelocal.popup}]]
+			var restoreResourceContent = [[#{versioning.restore.resource.popup}]]
+			var restoreResourceTitle = [[#{versioning.restore}]]
+			var saveLocalChangesTitle =  [[#{versioning.savelocal.btn}]]
         	var projectCreateJson = { 
         		"validation_dates" : [[#{app.valid.dateDeleted}]],
         		"close" : [[#{gen.closeBtn}]],		
         		"language" : currentLanguage,
+        		"documentationId": [[${docId}]],
         		"actionMode" : [[${projectObj.id}]],
         		"projectId":  [[${projectObj.id}]],
         		"authorizations" : [[${authorizations}]],
@@ -378,6 +723,7 @@
         		"resourceIdentificationAdded" : [[${resourceIdentificationAdded}]],
         		"resourceIdAdded": [[${resourceIdAdded}]]
         	};
+        	
     	</script>
         
         <script type="text/javascript" th:inline="javascript">  
@@ -395,7 +741,1065 @@
 		
 	}
 	
-	function searchUsers(value) {
+	 function addListenerToUsersAppDeveloperSearch(){
+		$('#users-appDeveloper').closest('div').find('input').off().on('keydown',function(event){
+			if (event.keyCode === 13) {
+				searchUsersAppDeveloper(event.target.value);
+			}
+		})
+		
+	}
+	
+	$(document).ready(function () {
+			initTableEvents();
+			const resources = [[${objResources}]];
+			// checkeo si tiene forms
+			const hasForm = checkForm(resources);
+
+			const tabFormGraphLink = $('#tab-form-graph a');
+			const tabFormGraphLinkDiv = $('#tab-form-graph');
+			if (!hasForm) {
+				tabFormGraphLink.css({
+					'pointer-events': 'none',
+					'color': 'gray',
+					'text-decoration': 'none'
+				});
+				tabFormGraphLinkDiv.css({
+					'pointer-events': 'none',
+
+				});
+			} else {
+				tabFormGraphLink.css({
+					'pointer-events': 'auto',
+					'color': '',
+					'text-decoration': ''
+				});
+				tabFormGraphLinkDiv.css({
+					'pointer-events': 'auto',
+
+				});
+			}
+			
+			$('a[data-toggle="tab"][href="#tab_6"]').on('shown.bs.tab', function () {
+
+				const resources = [[${objResources}]];
+				const projectId = [[${projectObj.id}]];
+		
+				const formIds = extractFormIds(resources);
+				const csrf_value = $("meta[name='_csrf']").attr("content");
+				const csrf_header = $("meta[name='_csrf_header']").attr("content");
+				$.ajax({
+					url: '/controlpanel/api/projects/' + projectId + '/forms',
+					method: 'POST',
+					headers: {
+						[csrf_header]: csrf_value
+					},
+					contentType: 'application/json',
+					data: JSON.stringify(formIds),
+					success: function (data) {
+						dataForForm = data
+						fillFormGraph(JSON.parse(data))
+					},
+					error: function (error) {
+						console.error('Error al realizar la llamada:', error);
+					}
+				});
+			});
+			
+			$('#restore-from').on('change', function(){
+		    	if($('#restore-from').val() !== '')
+		    		loadBranchesAndTags();
+		    })
+		    
+		    if(executionId != null){
+				$('#pulseVersioning').attr('class', 'col-md-12');
+				intervalFunc = window.setInterval(checkExecution, 5000, executionId);
+			}
+			initialize();
+			
+			
+		});
+	
+		 function initialize(){
+			 $('#classes-select').off().on('change', function(){
+					$('#versionables-select').prop('disabled', true);
+					$('#versionables-select').selectpicker('refresh');
+					let clazz = $('#classes-select').val();
+					$('#versionables').load(`${urlRestoreResource}/${clazz}?projectId=${idProject}`, function (){
+						$('#versionables-select').prop('disabled', false);
+						$('#commits-select').prop('disabled', true);
+						$('#commits-select').empty();
+						$('#diff-file-wrapper').addClass('hide')
+						$('#btn-save-local').prop("disabled", true);
+						$('#btn-restore-existing').prop("disabled", true);
+						$('#classes-select').selectpicker('refresh');
+						
+						initialize();
+					})
+				})
+				
+				$('#versionables-select').off().on('change', function(){
+					$('#commits-select').prop('disabled', true);
+					$('#commits-select').selectpicker('refresh');
+					let clazz = $('#classes-select').val();
+					let versionableId =  $('#versionables-select').val();
+					$('#commits').load(`${urlRestoreResource}/${versionableId}/commits?class=${clazz}&projectId=${idProject}`, function (){
+						$('#commits-select').prop('disabled', false);
+						$('#diff-file-wrapper').addClass('hide')
+						$('#btn-save-local').prop("disabled", true);
+						$('#btn-restore-existing').prop("disabled", true);
+						initialize();
+						getFileContent(clazz, versionableId, null, /*currentFileMonaco*/ null, false, true, false);
+						//currentFileMonaco.setValue($('#versionables-select').children(":selected").data('file_content'));
+						
+					})
+				})
+				$('#commits-select').off().on('change', function(){
+					$('#commit-message').val($('#commits-select').val())
+					let clazz = $('#classes-select').val();
+					let versionableId =  $('#versionables-select').val();
+					let commitId = $('#commits-select').val();
+					if(commitId !== ''){
+						getFileContent(clazz, versionableId, commitId, /*committedFileMonaco*/ null, true, false, false);
+					}
+				})
+
+				$('#btn-restore-existing').off().on('click', function(){
+					let clazz = $('#classes-select').val();
+					let versionableId =  $('#versionables-select').val();
+					let versionableFile =  $('#versionables-select').children(":selected").text();
+					let commitId = $('#commits-select').val();
+					//TO-DO restore message
+					restoreRequest(clazz, versionableId, versionableFile, commitId, null, true);
+				})
+				$('#versionables-select').selectpicker('refresh');
+				$('#commits-select').selectpicker('refresh');
+				$('#commit-message').text('')
+				    
+		 }
+		 var getFileContent = (clazz, entityId, commitId, monacoObj, diffMode, currentFile, isFilePath) =>{
+				let appendVars = "";
+				if(isFilePath){
+					appendVars = `&filePath=${entityId}`;
+					entityId = "id";
+				}
+				fetch(`${urlRestoreResource}/${entityId}/commit/${commitId}/file-content?projectId=${idProject}&class=${clazz}&isFilePath=${isFilePath}${appendVars}`)
+				.then(r => r.text())
+				.then(t => {
+					if(currentFile)
+						currentFileValue = t;
+					else
+						modifiedFileValue= t;
+					if(diffMode){
+						$('#diff-file-wrapper').removeClass('hide')
+						$('#btn-save-local').prop("disabled", false);
+						$('#btn-restore-existing').prop("disabled", false);
+						initializeMonacoDiffMode(currentFileValue, modifiedFileValue );
+					}
+						/*$('#diff-file-wrapper').addClass('hide')
+						$('#btn-save-local').prop("disabled", true);
+						$('#btn-restore-existing').prop("disabled", true);*/
+						//monacoObj.setValue(t)
+					
+				})
+				.catch(e => console.log(e))
+			}
+			var restoreResourceContent = [[#{versioning.restore.resource.popup}]]
+			var restoreResourceTitle = [[#{versioning.restore}]]
+			var  restoreRequest = (clazz, entityId, fileName, commitId, restoreCommitMessage, isExisting) => {
+				let payload = {
+						existingVersionable: isExisting,
+						clazz,
+						commitId,
+						commitMessage: restoreCommitMessage,
+						fileName,
+						entityId
+				};
+			    $.confirm({
+					title: restoreResourceTitle,
+					theme: 'light',
+					content: restoreResourceContent + '<br/><input style="margin-top:10px" id="commit-message-input" type="text" name="commit-message" class="form-control " placeholder="Commit Message"/>',
+					draggable: true,
+					dragWindowGap: 100,
+					backgroundDismiss: true,
+					buttons: {
+						close: {
+							text: headerJson.btnClose,
+							btnClass: 'btn btn-outline blue dialog',
+							action: function (){} //GENERIC CLOSE.
+						},
+						OK: {
+							text: 'OK',
+							btnClass: 'btn btn-primary',
+							action: function (){
+								let commitMsg = $('#commit-message-input').val();
+								payload.commitMessage=commitMsg;
+								fetch(`${urlRestoreResource}?projectId=${idProject}`, {
+									method: 'POST',
+									headers: headersObj,
+									body: JSON.stringify(payload)
+								})
+								.then(r => {
+								    return r.json();
+								})
+								.then(r => {
+									if(r.operationResult === 'SUCCESS')
+										toastr.info(messagesForms.operations.genOpSuccess,`${r.resultMessage}`);
+									else
+										toastr.info(messagesForms.operations.genOpError,`${r.resultMessage}`);
+								})
+								.catch(r => {
+									console.error(r)
+								})
+							}
+						}
+					}
+				});
+
+
+			}
+			var saveModifiedLocalFile = () =>{
+			    let fileContent = diffEditor.getModel().modified.getValue();
+			    let clazz = $('#classes-select').val();
+				let versionableId =  $('#versionables-select').val();
+			    $.confirm({
+					title: saveLocalChangesTitle,
+					theme: 'light',
+					content: saveLocalChangesPopUp + '<br/><input style="margin-top:10px" id="commit-message-input" type="text" name="commit-message" class="form-control " placeholder="Commit Message"/>',
+					draggable: true,
+					dragWindowGap: 100,
+					backgroundDismiss: true,
+					buttons: {
+						close: {
+							text: headerJson.btnClose,
+							btnClass: 'btn btn-outline blue dialog',
+							action: function (){} //GENERIC CLOSE.
+						},
+						OK: {
+							text: 'OK',
+							btnClass: 'btn btn-primary',
+							action: function (){
+								let commitMsg = $('#commit-message-input').val();
+								let payload = {
+										clazz,
+										fileContent,
+										entityId: versionableId,
+										commitMsg
+								};
+								fetch(`${urlSaveLocalChanges}?projectId=${idProject}`, {
+									method: 'POST',
+									headers: headersObj,
+									body: JSON.stringify(payload)
+								})
+								.then(r => {
+								    return r.json();
+								})
+								.then(r => {
+									if(r.operationResult === 'SUCCESS')
+										toastr.info(messagesForms.operations.genOpSuccess,`${r.resultMessage}`);
+									else
+										toastr.info(messagesForms.operations.genOpError,`${r.resultMessage}`);
+								})
+								.catch(r => {
+									console.error(r)
+								})
+							}
+						}
+					}
+				});
+			}
+		
+		
+			function getFormInfo(id, mode) {
+			const resources = [[${objResources}]];
+			const projectId = [[${projectObj.id}]];
+			
+			const formIds = extractFormIds(id);
+			const csrf_value = $("meta[name='_csrf']").attr("content");
+			const csrf_header = $("meta[name='_csrf_header']").attr("content");
+			$.ajax({
+				url: '/controlpanel/api/forms/getFormById/' + id,
+				method: 'GET',
+				headers: {
+					[csrf_header]: csrf_value
+				},
+
+				success: function (data) {
+
+					let changedUrl = ''
+
+					changedUrl = '/controlpanel/forms/' + mode + '/' + data.code;
+
+
+					window.open(changedUrl, '_blank');
+				},
+				error: function (error) {
+					console.error('Error al realizar la llamada:', error);
+				}
+			});
+		}
+		function extractFormIds(resources) {
+			const formIds = [];
+
+			if (Array.isArray(resources) && resources.length > 0) {
+				resources.forEach(resource => {
+
+					if (resource.resource && resource.resource.endsWith('@Form')) {
+
+						const formId = resource.resource.replace('@Form', '');
+						formIds.push(formId);
+					}
+				});
+			}
+			return formIds;
+		}
+
+		function checkForm(data) {
+			for (let i = 0; i < data.length; i++) {
+				const resourceType = data[i].resource.split('@')[1];
+				if (resourceType === 'Form') {
+					return true;
+				}
+			}
+			return false;
+		}
+		
+		
+		function parseArrayToProps(arr) {
+
+		const newElement = {
+			name: arr.name,
+			value: arr.value
+		};
+
+		if (Array.isArray(arr.childs)) {
+			const groupedProps = {};
+			newElement.value = []
+			arr.childs.forEach(child => {
+				if (child.id) {
+					if (!groupedProps[child.id]) {
+						groupedProps[child.id] = [];
+					}
+
+					groupedProps[child.id].push({
+						name: child.name,
+						value: child.value
+					});
+				}
+			});
+
+			for (const id in groupedProps) {
+				if (groupedProps.hasOwnProperty(id)) {
+					const propsArr = groupedProps[id];
+
+					if (Array.isArray(newElement.value))
+						newElement.value.push({ props: propsArr });
+				}
+			}
+		}
+
+		return newElement;
+	}
+		
+		var ajaxDownload = function (url, httpMethod, payload, extension) {
+			var http = new XMLHttpRequest();
+			var params = "parameters=" + JSON.stringify(payload) + "&extension="
+				+ extension;
+			http.open(httpMethod, url, true);
+			http.setRequestHeader('Content-type',
+				'application/x-www-form-urlencoded');
+			http.setRequestHeader(headerReg.csrfHeaderName,
+				headerReg.csrfToken);
+			http.responseType = 'blob';
+
+			http.onload = function () {
+				if (http.status === 200) {
+					var filename = http.getResponseHeader('content-disposition')
+						.split('=')[1];
+					var contentType = http.getResponseHeader('content-type');
+					var blob = new Blob([http.response], {
+						type: contentType
+					});
+					var link = document.createElement('a');
+					link.href = window.URL.createObjectURL(blob);
+					link.download = filename;
+
+					document.body.appendChild(link);
+
+					link.click();
+
+					document.body.removeChild(link);
+				} else {
+					$.alert({
+						title: 'ERROR!',
+						type: 'red',
+						theme: 'light',
+						content: 'Problem executing your Report' + http.getResponseHeader('X-Download-Error')
+					});
+				}
+			}
+			http.send(params);
+		}
+		
+		var runReportWithParameters = function() {
+		let parametersArray = [];
+		let url = "";
+
+		if (reportType === "WORD") {
+			url = "/controlpanel/reports/download/MSTemplate/report/";
+
+			if (isJSON) {
+				var editedJson = editor.get();
+				parametersArray = { jsonParameters: editedJson };
+				//var jsonTextarea = document.getElementById('json-textarea');
+				//parametersArray = jsonTextarea.value;
+			} else {
+				let checkedRows = [];
+				let checkboxes = document.querySelectorAll('input[type="checkbox"]');
+				checkboxes.forEach(function(checkbox) {
+					if (checkbox.checked) {
+						let row = checkbox.closest("tr");
+						if (row) {
+							let nameInput = row.querySelector('input[name="name[]"]');
+							let valueInput = row.querySelector('input[name="value[]"]');
+							let type = row.dataset.type;
+							let id = row.getAttribute("id");
+							if (nameInput && valueInput && type) {
+								let name = nameInput.value;
+								let value = valueInput.value;
+
+								let rowData = {
+									name: name,
+									value: value,
+									id: id
+								};
+
+								let nestedRows = row.querySelectorAll(".nested-row");
+								let nestedData = [];
+
+								nestedRows.forEach(function(nestedRow) {
+									let row = checkbox.closest("tr");
+									let nestedNameInput = nestedRow.querySelector(
+										'input[name="name[]"]'
+									);
+									let nestedValueInput = nestedRow.querySelector(
+										'input[name="value[]"]'
+									);
+									let typeChild = nestedRow.dataset.type;
+
+									if (nestedNameInput && nestedValueInput) {
+										let nestedName = nestedNameInput.value;
+										let nestedValue = nestedValueInput.value;
+										let idChild = nestedRow.getAttribute("id");
+
+										let nestedRowData = {
+											name: nestedName,
+											value: nestedValue,
+											id: idChild
+										};
+
+										nestedData.push(nestedRowData);
+									}
+								});
+
+								if (nestedData.length > 0) {
+									rowData.childs = nestedData;
+
+									// Eliminar los elementos hijos del array principal
+									checkedRows = checkedRows.filter(function(item) {
+										return !nestedData.some(function(nestedItem) {
+											return (
+												item.name === nestedItem.name &&
+												item.value === nestedItem.value
+											);
+										});
+									});
+								}
+
+								checkedRows.push(rowData);
+							}
+						}
+					} else {
+						let row = checkbox.closest("tr");
+
+
+						if (row) {
+							let nameInput = row.querySelector('input[name="name[]"]');
+							let valueInput = row.querySelector('input[name="value[]"]');
+							let type = row.dataset.type;
+
+							if (nameInput && valueInput == null) {
+
+							  let name = nameInput.value;
+							  let value = false;
+ 							  let rowData = {
+							      name: name,
+								  value: value,
+								  id:id
+							  };
+							checkedRows.push(rowData);
+							}
+							
+						}
+					}
+				});
+				checkedRows.forEach((el) => {
+					return el.childs ? (el.value = "") : el.value;
+				});
+
+				parametersArray = checkedRows;
+				parametersArray = parametersArray.map(item => parseArrayToProps(item));
+
+			}
+			//LOGICA SI NO ES WORD
+		} else {
+			var id = $("#current-report").val();
+			var elements = $("#table-body").find("tr");
+			url = "/controlpanel/reports/download/report/";
+			elements.each(function() {
+				var check = $(this).find("input[name='checkparameter\\[\\]']");
+				if (check.is(":checked")) {
+					var name = $(this).find("input[name='name\\[\\]']").val();
+					var value = $(this).find("input[name='value\\[\\]']").val();
+					var type = $(this).find("input[name='type\\[\\]']").val();
+					var parameter = {
+						name: name,
+						type: type,
+						value: value,
+						description: "",
+					};
+					parametersArray.push(parameter);
+				}
+			});
+		}
+
+		var extension = $("#export-type").val();
+
+		if (extension == null || extension == "") extension = PDF;
+		ajaxDownload(url + idReport, "POST", parametersArray, extension);
+	};
+		
+		function getReportType(type) {
+		const fileExtension = type.toLowerCase();
+		let newType = "";
+		if (fileExtension === "docx") {
+			newType = "WORD";
+		} else if (fileExtension === "jasper" || fileExtension === "jrxml") {
+			newType = "JASPER";
+		} else {
+			newType = "";
+		}
+		return newType;
+	}
+	
+	function updateOptions(optionsReport) {
+		var select = $("#export-type");
+		select.empty();
+		select.prepend(
+			$("<option>").val("").text("Select extension for output report...")
+		);
+
+		optionsReport.forEach(function(option) {
+			select.append($("<option>").val(option).text(option));
+		});
+		select.selectpicker('refresh');
+	}
+	
+	
+			
+	let formButton = document.getElementById("form-button");
+	let jsonButton = document.getElementById("json-button");
+	let formRepresentation = document.getElementById("form-representation");
+	let jsonRepresentation = document.getElementById("json-representation");
+		
+		var getWordParameters = function(id, item) {
+		$.ajax({
+			url: "/controlpanel/reports/" + id + "/parameters",
+			type: "GET",
+		})
+			.done(function(data) {
+				let parameters = null;
+				let tableBody = document.getElementById("table-body");
+				parameters = data.jsonParameters;
+				isJSON = data.formType === "TEXTAREA";
+				if (parameters == null || parameters.length == 0) {
+					$("#table_parameters > tbody").html("");
+					$.alert({
+						title: "ERROR!",
+						type: "red",
+						theme: "light",
+						content: "Error: Parameters are null or empty",
+					});
+				item.toggleClass("spinner la la-spinner la-spin icon-play ");
+					return;
+				} else {
+					if ($("#parameters").attr("data-loaded") === "true") {
+						$("#table_parameters > tbody").html("");
+					}
+					if (!isJSON) {
+						jsonButton.style.display = "none";
+						jsonRepresentation.style.display = "none";
+						formButton.classList.add("active");
+						formRepresentation.style.display = "block";
+						formRepresentation.classList.remove("hide");
+					} else {
+						formButton.style.display = "none";
+						formRepresentation.style.display = "none";
+						jsonButton.style.display = "block";
+						jsonRepresentation.classList.remove("hide");
+						jsonRepresentation.style.display = "block";
+					}
+					
+				}
+				if (!isJSON) {
+					parameters.forEach(function(element) {
+						var row = createRow(element, false, tableBody, 0);
+						tableBody.appendChild(row);
+					});
+				} else {
+					editor = new jsoneditor.JSONEditor(container, optionsReport,
+						parameters,
+					);
+				}
+				$("#parameters").removeClass("hide");
+				$("#parameters").attr("data-loaded", true);
+
+				$("#parametersModal").modal("show");
+				$("#current-report").val(id);
+				item.toggleClass("spinner la la-spinner la-spin icon-play ");
+			})
+
+			.fail(function(error) {
+				
+				item.toggleClass("spinner la la-spinner la-spin icon-play ");
+				$.alert({
+					title: "ERROR!",
+					type: "red",
+					theme: "light",
+					content: "Could not get report parameters: " + error.responseText,
+				});
+			});
+	};
+		
+		function createRow(element, isChild, parentRow, level) {
+		let row = document.createElement("tr");
+		row.setAttribute("data-type", element.type);
+
+		let checkboxCell = document.createElement("td");
+		checkboxCell.style.width = "40px";
+		if (!isChild) {
+			let checkbox = document.createElement("input");
+			checkbox.setAttribute("type", "checkbox");
+			checkbox.style.width = "20px";
+			checkbox.style.height = "20px";
+			checkbox.checked = true;
+			checkboxCell.appendChild(checkbox);
+		}
+
+		let nameCell = document.createElement("td");
+		let nameInput = document.createElement("input");
+		nameInput.setAttribute("type", "text");
+		nameInput.setAttribute("name", "name[]");
+		nameInput.setAttribute("readonly", "readonly");
+		nameInput.classList.add("form-control");
+		nameInput.value = element.name;
+		nameCell.appendChild(nameInput);
+
+		let valueCell = document.createElement("td");
+		if (!element.childs || isChild) {
+			let valueInput = document.createElement("input");
+			valueInput.setAttribute("type", "text");
+			valueInput.setAttribute("name", "value[]");
+			valueInput.classList.add("form-control");
+			valueInput.value = element.value;
+			valueCell.appendChild(valueInput);
+		}
+
+		let actionCell = document.createElement("td");
+		actionCell.classList.add("action-cell");
+		const randomId = function(length = 6) {
+			return Math.random()
+				.toString(36)
+				.substring(2, length + 2);
+		};
+		if (element.childs && element.childs.length > 0) {
+			//if (element.type === "LIST") {
+			row.style.display = "contents";
+			if (!isChild) {
+				let addButton = document.createElement("button");
+				addButton.innerHTML = '<i class="la la-plus"></i>';
+				addButton.classList.add("add-button");
+
+				addButton.addEventListener("click", function() {
+					if (element.childs) {
+						const id = randomId();
+						element.childs.forEach(function(child, index) {
+							var childRow = createRow(child, true, row);
+							if (parentRow) {
+								row.appendChild(childRow);
+								childRow.classList.add("nested-row");
+								childRow.setAttribute("id", id);
+
+								if (index === element.childs.length - 1) {
+									deleteTr(childRow, index);
+								}
+							} else {
+								console.error("El elemento padre es nulo:", parentRow);
+							}
+						});
+					} else {
+						let childRow = createRow(
+							{
+								name: element.name,
+								value: null,
+							},
+							true,
+							row
+						);
+						const id = randomId();
+						childRow.classList.add("nested-row");
+						childRow.setAttribute("id");
+						deleteTr(childRow);
+
+						if (parentRow) {
+							row.appendChild(childRow);
+						} else {
+							console.error("El elemento padre es nulo:", parentRow);
+						}
+					}
+				});
+				actionCell.appendChild(addButton);
+			} else {
+				row.classList.add("nested-row");
+				checkboxCell.style.width = "40px";
+			}
+		} else {
+			actionCell.innerHTML = "&nbsp;";
+			row.classList.add("no-add-child");
+		}
+
+		row.appendChild(checkboxCell);
+		row.appendChild(nameCell);
+		row.appendChild(valueCell);
+		row.appendChild(actionCell);
+
+		if (element.childs) {
+			//   if (element.type === "LIST" && element.childs) {
+			const id = randomId();
+			element.childs.forEach(function(child, index) {
+				let nestedRow = createRow(child, true, row, level + 1);
+				nestedRow.classList.add("nested-row");
+				nestedRow.setAttribute("id", `${id}`);
+				nestedRow.style.marginLeft = level * 20 + "px";
+				if (index === element.childs.length - 1) {
+					deleteTr(nestedRow, index);
+				}
+				row.appendChild(nestedRow, row.nextSibling);
+			});
+		}
+
+		return row;
+	}
+
+		function deleteTr(childRow, index) {
+				var deleteButton = document.createElement("button");
+				deleteButton.innerHTML = '<i class="la la-minus"></i>';
+				deleteButton.classList.add("delete-button");
+				deleteButton.addEventListener("click", function() {
+					var id = childRow.getAttribute("id");
+					var siblings = Array.from(childRow.parentNode.children);
+					var elementsToDelete = siblings.filter(function(sibling) {
+						return sibling.getAttribute("id") === id;
+					});
+					elementsToDelete.forEach(function(element) {
+						element.parentNode.removeChild(element);
+					});
+				});
+				var actionCell = childRow.querySelector(".action-cell");
+				if (actionCell) {
+					actionCell.appendChild(deleteButton);
+				}
+			}
+		
+		var getParameters = function(id, item) {
+		$.ajax({
+			url: "/controlpanel/reports/" + id + "/parameters",
+			type: "GET",
+		})
+			.done(function(data) {
+				let parameters = null;
+				document.getElementById("table-body");
+				parameters = data;
+
+				if (parameters == null || parameters.length == 0) {
+					$("#table_parameters > tbody").html("");
+				} else {
+					if ($("#parameters").attr("data-loaded") === "true") {
+						$("#table_parameters > tbody").html("");
+						$("#table_parameters > tbody").append(mountableModel);
+					}
+					$("#table_parameters").mounTable(parameters, {
+						model: ".parameters-model",
+						noDebug: false,
+					});
+					jsonButton.style.display = "none";
+					$("#parameters").removeClass("hide");
+					$("#parameters").attr("data-loaded", true);
+				}
+				$("#parametersModal").modal("show");
+				$("#current-report").val(id);
+				item.toggleClass("spinner la la-spinner la-spin icon-play ");
+				
+			})
+			.fail(function(error) {
+				item.toggleClass("spinner la la-spinner la-spin icon-play ");
+				$.alert({
+					title: "ERROR!",
+					type: "red",
+					theme: "light",
+					content: "Could not get report parameters: " + error.responseText,
+				});
+			});
+	};
+	
+	
+	
+		
+		$("#export-type").on("change", function() {
+			var val = $("#export-type").val();
+			if (val == "") $("#submit-params").prop("disabled", true);
+			else $("#submit-params").removeAttr("disabled");
+		});
+	
+		// Agregar eventos click a los botones
+
+	formButton.addEventListener("click", function() {
+		formButton.classList.add("active");
+		jsonButton.classList.remove("active");
+		formRepresentation.classList.remove("hide");
+		jsonRepresentation.classList.add("hide");
+	});
+
+	jsonButton.addEventListener("click", function() {
+		formButton.classList.remove("active");
+		jsonButton.classList.add("active");
+		formRepresentation.classList.add("hide");
+		jsonRepresentation.classList.remove("hide");
+	});
+	
+	function initTableEvents() {
+		$(".icon-report-play").each(function() {
+			$(this)
+				.off()
+				.on("click", function(e) {
+					e.preventDefault();
+					const wordOptions = ["PDF", "DOCX"];
+
+					const button = $(this);
+					let icon = button.find("i.icon-play");
+					button.prop("disabled", true);
+					button.addClass("loading");
+					icon.toggleClass("icon-play spinner la la-spinner la-spin");
+
+					const id = $(this).data("id");
+					idReport = id;
+					reportType = getReportType($(this).data("type"));
+					$("#submit-params").prop("disabled", true);
+					if (reportType === "WORD") {
+						$("#jsoneditor").html("");
+						getWordParameters(id,icon);
+						updateOptions(wordOptions);
+					} else {
+						getParameters(id,icon);
+						updateOptions(jasperOptions);
+					}
+				});
+		});
+
+		$("#export-type").on("change", function() {
+			var val = $("#export-type").val();
+			if (val == "") $("#submit-params").prop("disabled", true);
+			else $("#submit-params").removeAttr("disabled");
+		});
+
+		$(".report-trash").each(function() {
+			$(this)
+				.off()
+				.on("click", function(e) {
+					e.preventDefault();
+					var id = $(this).data("id");
+					deleteReportDialog(id);
+				});
+		});
+
+		$(".report-download").each(function() {
+			$(this)
+				.off()
+				.on("click", function(e) {
+					e.preventDefault();
+					var id = $(this).data("id");
+					$.fileDownload("/controlpanel/reports/download/report-design/" + id, {
+						httpMethod: "GET",
+						successCallback: function(url) { },
+						failCallback: function(response, url) {
+							$.alert({
+								title: "ERROR!",
+								type: "red",
+								theme: "light",
+								content: "Could not download report" + response,
+							});
+						},
+					});
+				});
+		});
+
+		$(".report-edit").each(function() {
+			$(this)
+				.off()
+				.on("click", function(e) {
+					e.preventDefault();
+					var id = $(this).data("id");
+					window.location = "/controlpanel/reports/edit/" + id;
+				});
+		});
+	}
+	
+		var showDashboardURLDialog = function (url) {
+			$.confirm({
+				icon: 'fas fa-chart-pie',
+				title: "URL Dashboard",
+				theme: 'light',
+				columnClass: 'medium',
+				content: '<input class="col-md-12 form-control" readonly="readonly" value="' + window.location.origin + url + '" type="text"/>',
+				draggable: true,
+				dragWindowGap: 100,
+				backgroundDismiss: true,
+				closeIcon: true,
+				buttons: {
+					Ok: {
+						text: "Ok",
+						btnClass: 'btn btn-sm btn-circle btn-outline btn-primary',
+						action: function () {
+						}
+					}
+				}
+			});
+		};
+		
+
+		var startStopDomain = function (domainId, obj) {
+			startStopAJAX(domainId).done(updateStateSuccess(obj)).fail(updateStateFail);
+		}
+		var updateStateSuccess = function (obj) {
+
+			var span = $(obj).closest('span')
+			var iTag = span.find('i');
+			if (iTag.attr('class') == 'la la-stop font-hg') {
+				iTag.attr('class', 'la la-play-circle font-hg');
+				span.attr('data-original-title', start);
+			} else {
+				iTag.attr('class', 'la la-stop font-hg');
+				span.attr('data-original-title', stop);
+			}
+			//$('.tooltips').tooltip();
+		}
+		var updateStateFail = function (result) {
+			$.alert({
+				title: 'ERROR!',
+				type: 'red',
+				theme: 'light',
+				content: result.responseText
+			});
+		}
+		var startStopAJAX = function (domainId) {
+			var csrf_value = $("meta[name='_csrf']").attr("content");
+			var csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+			return $.ajax({
+				url: flowdomainEndpoint + '/' + domainId,
+				headers: {
+					[csrf_header]: csrf_value
+				},
+				type: 'POST'
+			});
+		}
+
+		var showCloneNotebookDialog = function (initNotebook) {
+			$.confirm({
+				icon: 'fas fa-chart-pie',
+				title: [[#{notebook.newnotebook.popup}]],
+				theme: 'light',
+				columnClass: 'medium',
+				content: "<input class='col-md-12 form-control' type=text id='newNotebook' minlength='5'></input><br/><label id='patternAlert'  class='hidden col-md-12 alert alert-warning'>Pattern [a-zA-Z0-9_ ]+</label>",
+				draggable: true,
+				dragWindowGap: 100,
+				backgroundDismiss: true,
+				closeIcon: true,
+				buttons: {
+					close: {
+						text: "Cancel",
+						btnClass: 'btn btn-sm btn-outline btn-circle blue',
+						action: function () { } //GENERIC CLOSE.
+					},
+					Ok: {
+						text: "Ok",
+						btnClass: 'btn btn-sm btn-outline btn-circle btn-primary',
+						action: function () {
+							if ($("#newNotebook").val() == "" || !$("#newNotebook").val()) {
+								console.log("notebook empty");
+								return;
+							}
+
+							var notebookName = $("#newNotebook").val().trim()
+							if (/^[a-zA-Z0-9_ ]+$/.test(notebookName)) {
+								cloneNotebook(notebookName, initNotebook);
+							}
+							else {
+								$("#patternAlert").removeClass("hidden");
+								return false;
+							}
+						}
+					}
+				}
+			});
+		}
+		function cloneNotebook(name, initId) {
+			$.post(
+				"/controlpanel/notebooks/cloneNotebook",
+				{
+					name: name,
+					idzep: initId
+				}
+			).done(function (data) {
+				localStorage.setItem("reload", "true");//Created notebook, reload forced
+				navigateUrl("/controlpanel/notebooks/app/#/notebook/" + data)
+			}
+			).fail(
+				function (e) {
+					if (e.status == 409) {
+						$.alert({
+							title: 'ERROR!', theme: 'light', content: /*[[#{notebook.error.duplicate}]]*/ 'Error'
+						}
+						)
+					}
+					console.log("Error clone note, message detail, " + " error: " + e.error + ", " + e.responseText);
+				}
+			)
+		}
+		
+		var copyUrl = function (url) {
+			var context = window.location.href.split(window.location.pathname)[0];
+			var $temp = $("<input />");
+			$("body").append($temp);
+			$temp.val(context + url).select();
+			document.execCommand("copy");
+			$temp.remove();
+
+		}
+	
+		
+	
+		function searchUsers(value) {
 			    var apiFilterURL = '/controlpanel/users/custom/filter/username';
 			    $.ajax({
 			        url: apiFilterURL,
@@ -421,6 +1825,34 @@
 			    });
 			}	
             
+     function searchUsersAppDeveloper(value) {
+			    var apiFilterURL = '/controlpanel/users/custom/filter/username';
+			    $.ajax({
+			        url: apiFilterURL,
+			        type: 'POST',
+			        data: {
+			            type: "APP",
+			            id: "",
+			            filter: value,
+			            userId:  ""
+			        },
+			        dataType: 'json',
+			        success: function(r) {
+		            $('#users-appDeveloper').empty();
+		            const owner = [[${projectObj.user}]];
+		            $.each(r, function(index, u) {
+						if (u.role.id != "ROLE_USER_APL") {
+		                $('#users-appDeveloper').append(`<option value="${u.userId}">${u.fullName}(${u.userId})</option>`);
+		                }
+		            });
+		            $('#users-appDeveloper').selectpicker('refresh');
+		            addListenerToUsersAppDeveloperSearch();
+		        },
+			        error: function(jqXHR, textStatus, errorThrown) {
+			            console.error('Error:', textStatus, errorThrown);
+			        }
+			    });
+			}	
             function manageImg(){
 				$('#imageShow').css('display','none');
 				$('#imageForm').css('display','block');
@@ -463,6 +1895,130 @@
 					}
 				}
 			}
+			
+			
+			var showMicroserviceURLDialog = function(mscontrol){
+					
+			var contextpath = mscontrol.getAttribute('data-contextpath');
+			var type = mscontrol.getAttribute('data-template');
+			var caas = mscontrol.getAttribute('data-caas');
+			var rancherstack = mscontrol.getAttribute('data-rancherstack');
+			var osnamespace = mscontrol.getAttribute('data-osnamespace');
+			var osdeployURL = mscontrol.getAttribute('data-osdeployURL');
+			var openshiftUrl = "";
+			var deployed = false;
+			
+			if (caas=="RANCHER") {
+				if (rancherstack && rancherstack!=""){
+					deployed = true;
+					openshiftUrl= gatewayUrl + contextpath;
+				}
+			} else if (osnamespace && osnamespace!="" && osdeployURL && osdeployURL!=""){
+				deployed = true;
+				openshiftUrl = OPdeployURL + contextpath
+			}
+			
+		
+			var messageInfo = "URL Information";
+			var messageCopied = "copied";
+			var messageBase = "BASE URL";
+			var messageGetNoteInformation = "GET NOTEBOOK INFO URL";
+			var messageRunNotebook = "RUN NOTEBOOK URL";
+			var messageRunParagraphSync = "RUN PARAGRAPH SYNC URL";
+			var messageRunParagraphAsync = "RUN PARAGRAPH ASYNC URL";
+			var messageGetParagrapInformation = "GET PARAGRAPH INFO URL";
+			
+			var pathGetNoteInformation =  "/api/notebook/0IDSTATIC";
+			var pathRunNotebook =  "/api/notebook/job/0IDSTATIC";
+			var pathRunParagraphSync =  "/api/notebook/run/0IDSTATIC/<paragraph>";
+			var pathRunParagraphAsync =  "/api/notebook/job/0IDSTATIC/<paragraph>";
+			var pathGetParagrapInformation =  "/api/notebook/0IDSTATIC/paragraph/<paragraph>";
+	
+			var dialogContent="";
+			if(caas=="RANCHER" || !deployed)
+			{
+				dialogContent = `	
+				<div class="alert alert-info alert-dismissable">
+						<button type="button" class="close" data-dismiss="alert" aria-hidden="true"></button>
+					<i class="fa fa-info-circle"></i> 
+					<span>${messageInfo}</span>			
+				</div>
+				<div id="infoCopied" class="alert alert-success display-hide">
+					<button class="close" data-close="alert"></button> <span >${messageCopied}</span>
+				</div>
+				<div><label>${messageBase}</label>
+					<input class="col-md-12 form-control" readonly="readonly" value="${window.location.origin}${contextpath}" onclick=" this.select();document.execCommand('copy'); $('#infoCopied').show();" type="text"/>	
+				</div>
+				`
+			}
+			else {
+				dialogContent = `	
+				<div class="alert alert-info alert-dismissable">
+						<button type="button" class="close" data-dismiss="alert" aria-hidden="true"></button>
+					<i class="fa fa-info-circle"></i> 
+					<span>${messageInfo}</span>			
+				</div>
+				<div id="infoCopied" class="alert alert-success display-hide">
+					<button class="close" data-close="alert"></button> <span >${messageCopied}</span>
+				</div>
+				<div><label>${messageBase}</label>
+					<input class="col-md-12 form-control" readonly="readonly" value="${window.location.origin}${contextpath}" onclick=" this.select();document.execCommand('copy'); $('#infoCopied').show();" type="text"/>	
+				</div>
+				`
+			}
+				
+			if (type === "NOTEBOOK_ARCHETYPE") {
+			dialogContent += `	
+				<div><label>${messageGetNoteInformation}</label>
+					<input class="col-md-12 form-control" readonly="readonly" value="${window.location.origin}${pathGetNoteInformation}" onclick=" this.select();document.execCommand('copy'); $('#infoCopied').show();" type="text"/>	
+				</div>
+				<div><label>${messageRunNotebook}</label>
+					<input class="col-md-12 form-control" readonly="readonly" value="${window.location.origin}${pathRunNotebook}" onclick=" this.select();document.execCommand('copy'); $('#infoCopied').show();" type="text"/>	
+				</div>
+				<div><label>${messageRunParagraphSync}</label>
+					<input class="col-md-12 form-control" readonly="readonly" value="${window.location.origin}${pathRunParagraphSync}" onclick=" this.select();document.execCommand('copy'); $('#infoCopied').show();" type="text"/>	
+				</div>
+				<div><label>${messageRunParagraphAsync}</label>
+					<input class="col-md-12 form-control" readonly="readonly" value="${window.location.origin}${pathRunParagraphAsync}" onclick=" this.select();document.execCommand('copy'); $('#infoCopied').show();" type="text"/>	
+				</div>
+				<div><label>${messageGetParagrapInformation}</label>
+					<input class="col-md-12 form-control" readonly="readonly" value="${window.location.origin}${pathGetParagrapInformation}" onclick=" this.select();document.execCommand('copy'); $('#infoCopied').show();" type="text"/>	
+				</div>
+				`
+			} 
+			
+			
+			$.confirm({
+				title: headerJson.microserviceUrl,
+				theme: 'light',
+				columnClass: 'medium',
+				content:dialogContent,
+				draggable: true,
+				dragWindowGap: 100,
+				backgroundDismiss: true,
+				buttons: {
+					Ok: {
+						text: headerReg.btnCancelar,
+						btnClass: 'btn btn-outline blue dialog',
+						action: function(){ 
+						}											
+					},
+					Copy: {
+						text: headerReg.btnCopiar,
+						btnClass: 'btn btn-primary',
+						action: function(){ 
+							if(caas=="RANCHER" || !deployed)
+							{
+								copyURL(window.location.origin + contextpath);
+							}
+							else {
+								copyURL(openshiftUrl);
+							}
+						}	
+					}
+				}
+			});
+		};
 	
 
 	
@@ -512,6 +2068,79 @@
                     }
                 });
             } 
+    		
+    		var loadBranchesAndTags = () =>{
+    			let site = $('#git-project-url').val();
+    			let username = $('#git-username').val();
+    			let token = $('#git-token').val();
+    			let payload = {'gitProject':site,'gitUser': username, 'gitToken':token}
+				let h = {}
+    			h[csrfHeader] = csrfToken;
+    			h['Content-Type'] = 'application/json'
+    			fetch('/controlpanel/versioning/restore/platform/branches',
+    				{	
+    				
+    					method: 'POST',
+    					headers:h,
+    					body: JSON.stringify(payload)
+    				}		
+    			)
+    			.then(r => r.json())
+    			.then(r => {
+    				let mode = $('#restore-from').val()
+    				if(mode === 'TAG'){
+    					loadOptions(r.tags)
+    				}else if(mode === 'BRANCH'){
+    					loadOptions(r.branches)
+    				}
+    			})
+    			.catch(e => {
+    				toastr.info(messagesForms.operations.genOpError,`${constants.loadBranchesMsg}`);
+    				console.log(e)
+    			})
+    			
+    		}
+    		
+    		var loadOptions = (options) => {
+    			$('#git-branch-restore').empty()
+    			$.each(options, function (i, option) {
+    			    $('#git-branch-restore').append($('<option>', { 
+    			        value: option,
+    			        text : option 
+    			    }));
+    			});
+    			$('#git-branch-restore').removeAttr("disabled");
+    			$('#git-branch-restore').selectpicker('refresh');
+    			
+    		}
+    		var executionURL = [[@{/versioning/execution/}]]
+    		var executionId = [[${executionId}]]
+    		var checkExecution = (execution) =>{
+    			fetch(`${executionURL}${executionId}`)
+    			.then( r => {
+    				if (r.status !== 200 ) {
+    					throw Error(response.statusText);
+    				}
+    				$('#pulseVersioning').attr('class', 'col-md-12 hide');
+    				clearInterval(intervalFunc);
+    		 		return r.json();
+    			})
+    			.then( r => {
+    				if(r.operationResult === 'SUCCESS'){
+    					toastr.info(messagesForms.operations.genOpSuccess,`${r.resultMessage}. Time taken: ${r.timeTaken} ms`);
+    					setTimeout(reloadProject, 10000);
+    				}else{
+    					toastr.info(messagesForms.operations.genOpError,`${r.resultMessage}. Time taken: ${r.timeTaken} ms`);
+    					setTimeout(reloadProject, 10000);
+    				}
+    			}
+    			)
+    			.catch(e => console.log("Waiting for background execution to finish"))
+    		}
+    		
+    		var reloadProject = () =>{
+    			window.location.reload()
+    		}
             
             //]]>
     </script>

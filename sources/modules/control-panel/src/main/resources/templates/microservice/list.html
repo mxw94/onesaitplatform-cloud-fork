@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -163,7 +163,9 @@
 															<th dt:property="gitlab"  dt:renderFunction="Microservice.List.dtRenderLinks" class="titulo-columnas">Git URL</th>
 															<th dt:property="jenkins"  dt:renderFunction="Microservice.List.dtRenderLinksJenkins" class="titulo-columnas">Jenkins URL</th>
 															<!-- <th dt:property="lastBuild"  class="titulo-columnas" th:text="#{microservice.last.build}">Last Successful Build</th> -->
-															<th dt:property="caasUrl"  dt:renderFunction="Microservice.List.dtRenderLinks" class="titulo-columnas">Caas URL</th>	
+															<th dt:property="caasUrl"  dt:renderFunction="Microservice.List.dtRenderLinks" class="titulo-columnas">Caas URL</th>
+															<th dt:property="status"  dt:renderFunction="Microservice.List.dtRenderStatus" class="titulo-columnas">Status</th>
+															<th dt:property="replicas"  dt:renderFunction="Microservice.List.dtRenderReplicas" class="titulo-columnas">Replicas</th>	
 															<th dt:sortable="false" dt:renderFunction="Microservice.List.dtRenderCICD" class="titulo-columnas text-center"><span>CI/CD</span></th>
 															<th dt:sortable="false" dt:renderFunction="Microservice.List.dtRenderOptions" class="titulo-columnas text-center" style="width:120px"><span th:text="#{gen.options}">Options</span></th>
 														</tr>
@@ -200,6 +202,14 @@
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="6" checked/>
+															<label>Status</label>
+														</span>
+														<span class="checkbox-column">
+															<input class="toggle-vis" type="checkbox" data-column="7" checked/>
+															<label>Replicas</label>
+														</span>
+														<span class="checkbox-column">
+															<input class="toggle-vis" type="checkbox" data-column="8" checked/>
 															<label>CI/CD</label>
 														</span>
 													</div>
@@ -414,12 +424,15 @@
 		upgrade: [[#{microservice.upgrade}]],
 		go: [[#{microservice.link.go}]],
 		stop: [[#{gen.stop}]],
+		start: [[#{gen.start}]],
 		jenkinsbuilding: [[#{microservice.jenkinsbuilding}]],
 		genDelete: [[#{gen.deleteBtn}]],
 		genUpdate:  [[#{gen.edit}]],
 		genView:  [[#{gen.view}]],
 		genUrl:  [[#{gen.url}]],
-		ide: [[#{microservice.ide}]]
+		ide: [[#{microservice.ide}]],
+		scaleUp : [[#{microservice.scaleup}]],
+		scaleDown: [[#{microservice.scaledown}]]
 		
 	};
 	
@@ -506,7 +519,7 @@
 		
 		$("#contenedor-tabla-outside").removeClass("hidden");	
 		
-		$.each([ 0 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
+		$.each([ 0, 2 ],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
 		
 		loadGlobalConfig();
 		

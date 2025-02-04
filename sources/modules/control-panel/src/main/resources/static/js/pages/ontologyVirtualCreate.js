@@ -1825,8 +1825,8 @@ var OntologyCreateController = function() {
 				        $("#identification").val(virtualdatasource.domain + "_" + collection);				       
 				        $("#identification").text(virtualdatasource.domain + "_" +collection);
 					 } else {
-					    $("#identification").val(collection);				       
-					    $("#identification").text(collection);
+//					    $("#identification").val(collection);				       
+//					    $("#identification").text(collection);
 					 }
 				 }
 			});

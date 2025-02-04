@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -67,10 +67,11 @@ public interface DataflowService {
 	boolean hasUserEditPermission(Pipeline pipeline, String userId);
 
 	List<Pipeline> getPipelines(String userId);
-	
+
 	void deletePipeline(String pipelineId, String userId);
 
-	Pipeline renamePipeline(String pipelineId, String userId, String newIdentification) throws JsonMappingException, JsonProcessingException;
+	Pipeline renamePipeline(String pipelineId, String userId, String newIdentification)
+			throws JsonMappingException, JsonProcessingException;
 
 	ResponseEntity<String> startPipeline(String userId, String pipelineIdentification, String parameters);
 
@@ -112,8 +113,6 @@ public interface DataflowService {
 	List<DataflowInstance> getAllDataflowInstances();
 
 	DataflowInstance getDefaultDataflowInstance();
-
-	void setDefaultDataflowInstance(DataflowInstance newDataflowInstance);
 
 	DataflowInstance getDataflowInstanceByIdentification(String identification);
 

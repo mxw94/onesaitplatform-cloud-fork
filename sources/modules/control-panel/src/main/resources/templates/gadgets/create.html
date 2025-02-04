@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -603,11 +603,11 @@
 														<button th:if="${gadget.identification} == null and ${iframe}" id="createIframeBtn" type="button" onclick="createGadgetIframe();" class="btn btn-circle btn-outline btn-primary" style="display:none;" name="create"><span th:text="#{gen.createBtn}"> New</span></button>
 														
 														<!-- UPDATE FULL SCREEN -->
-														<button th:if="${gadget.id} != null AND !${iframe} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="updateBtn" type="button" onclick="createGadgetFull();" class="btn btn-circle btn-outline btn-primary" name="update"><span th:text="#{gen.changes}"> Save Changes</span></button>
+														<button th:if="${gadget.id} != null AND !${iframe} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR ${user_app_developer} OR  (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="updateBtn" type="button" onclick="createGadgetFull();" class="btn btn-circle btn-outline btn-primary" name="update"><span th:text="#{gen.changes}"> Save Changes</span></button>
 														
 														
 														<!-- UPDATE IFRAME-->
-														<button th:if="${gadget.id} != null AND ${iframe} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${owner} OR (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="updateIframeBtn" type="button" onclick="updateGadgetIframe();" class="btn btn-circle btn-outline btn-primary" name="update"><span th:text="#{gen.editBtn}"> Edit</span></button>
+														<button th:if="${gadget.id} != null AND ${iframe} AND (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${owner} OR ${user_app_developer} OR  (${app_user_access}!= null AND ${app_user_access.name()} =='MANAGE'))" id="updateIframeBtn" type="button" onclick="updateGadgetIframe();" class="btn btn-circle btn-outline btn-primary" name="update"><span th:text="#{gen.editBtn}"> Edit</span></button>
 													</div>
 												</div>
 										

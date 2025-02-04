@@ -94,7 +94,6 @@ onesaitplatform: #Config onesaitplatform specific
       host: 127.0.0.1
       port: 12201
 
-      
 management.endpoints.web.exposure.include: "*"
 management.endpoint.health.show-details: always
 spring: ## General Config  
@@ -136,12 +135,14 @@ spring: ## General Config
       multipart:
          max-file-size: 200MB
          max-request-size: 200MB
-spring.elasticsearch.jest.uris: ${onesaitplatform.database.elasticsearch.sql.connector.http.endpoint}
-spring.elasticsearch.jest.read-timeout: ${onesaitplatform.database.elasticsearch.sql.connectionTimeout.millis}
+
 
 ## CXF      
 cxf:
   path: /services/management
+  jaxrs:
+    component-scan: true
+    component-scan-packages: com.minsait.onesait.onesaitplatform.api.rest
   servlet.init: 
     component-scan: true
     classes-scan-packages: com.minsait.onesait.onesaitplatform.api.rest

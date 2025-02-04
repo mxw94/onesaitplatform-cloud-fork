@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,7 +43,7 @@ public interface OntologyPrestoRepository extends JpaRepository<OntologyPresto, 
 
 	List<OntologyPresto> findOntologyPrestoByDatasourceCatalog(@Param("catalog") String catalog);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.ontologyId.identification, o.id, 'OntologyPresto') FROM OntologyPresto AS o")
+	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.ontologyId.identification, o.id, 'OntologyPresto', o.ontologyId.user.userId) FROM OntologyPresto AS o")
 	public List<VersionableVO> findVersionableViews();
 
 	@Modifying

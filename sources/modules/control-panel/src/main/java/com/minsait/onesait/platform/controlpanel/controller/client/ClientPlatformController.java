@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -128,6 +128,7 @@ public class ClientPlatformController {
 	private static final String ACCESS_LEVEL_STR = "accessLevel";
 	private static final String DEVICE_STR = "device";
 	private static final String APP_USER_ACCESS = "app_user_access";
+	private static final String USER_APP_DEVELOPER = "user_app_developer";
 	private static final String REDIRECT_DEV_CREATE = "redirect:/devices/create";
 	private static final String REDIRECT_DEV_LIST = "redirect:/devices/list";
 	private static final String REDIRECT_UPDATE = "redirect:/devices/update/";
@@ -350,7 +351,7 @@ public class ClientPlatformController {
 			final ResourceAccessType resourceAccess = resourceService.getResourceAccess(utils.getUserId(),
 					device.getId());
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
-
+			model.addAttribute(USER_APP_DEVELOPER, resourceService.hasAccess(utils.getUserId(), id, ResourceAccessType.VIEW));
 			model.addAttribute(ResourcesInUseService.RESOURCEINUSE,
 					resourcesInUseService.isInUse(id, utils.getUserId()));
 			resourcesInUseService.put(id, utils.getUserId());
@@ -486,6 +487,7 @@ public class ClientPlatformController {
 			mapTokensToJson(device, deviceDTO);
 
 			model.addAttribute(APP_USER_ACCESS, resourceAccess);
+			model.addAttribute(USER_APP_DEVELOPER, resourceService.hasAccess(utils.getUserId(), id, ResourceAccessType.VIEW));
 			model.addAttribute(DEVICE_STR, deviceDTO);
 			model.addAttribute(ACCESS_LEVEL_STR, clientPlatformService.getClientPlatformOntologyAccessLevel());
 			return "devices/show";

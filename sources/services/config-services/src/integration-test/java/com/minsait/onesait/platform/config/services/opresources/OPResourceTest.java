@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.config.services.opresources;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.junit.Assert;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
@@ -28,6 +26,7 @@ import org.junit.runners.MethodSorters;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.commons.testing.IntegrationTest;
 import com.minsait.onesait.platform.config.model.App;
@@ -80,7 +79,7 @@ public class OPResourceTest {
 		realm.getAppRoles().add(role);
 		realm = appRepository.save(realm);
 		pdb.setApp(realm);
-		realm.setProject(pdb);
+		realm.getProjects().add(pdb);
 		realm = appRepository.save(realm);
 		final OPResource resource = ((Set<OPResource>) resourceService.getResources("developer", "")).iterator().next();
 		final ProjectResourceAccess pra = new ProjectResourceAccess(null, ResourceAccessType.VIEW, resource, pdb,
@@ -91,7 +90,7 @@ public class OPResourceTest {
 		Assert.assertTrue(resourceService.hasAccess(user.getUserId(), resource.getId(), ResourceAccessType.VIEW));
 		Assert.assertTrue(!resourceService.getResourceAccess(user.getUserId(), resource.getId())
 				.equals(ResourceAccessType.MANAGE));
-		realm.setProject(null);
+		realm.getProjects().add(pdb);
 		pdb.setApp(null);
 		appRepository.delete(realm);
 		projectRepository.delete(pdb);

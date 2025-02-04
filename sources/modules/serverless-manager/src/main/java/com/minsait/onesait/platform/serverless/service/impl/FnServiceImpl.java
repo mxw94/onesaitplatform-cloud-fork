@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -270,7 +270,7 @@ public class FnServiceImpl implements FnService {
 	}
 
 	@Override
-	public FnFunction deploy(Application app, Function function, String basePath) {
+	public String deploy(Application app, Function function, String basePath) {
 		if (log.isDebugEnabled()) {
 			log.debug("Deploying app {}, function {}", app.getName(), function.getName());
 		}
@@ -284,39 +284,21 @@ public class FnServiceImpl implements FnService {
 			final BufferedReader reader = new BufferedReader(new InputStreamReader(p.getInputStream()));
 
 			String line = null;
-			p.waitFor(2, TimeUnit.MINUTES);
+			p.waitFor(10, TimeUnit.MINUTES);
 			while ((line = reader.readLine()) != null) {
 				builder.append(line);
 				builder.append(System.getProperty(LINE_SEPARATOR));
 			}
-			if (log.isDebugEnabled()) {
-				log.debug("Result of deploy: {}", builder.toString());
-			}
 			if (builder.toString().toLowerCase().contains("could not find function file")) {
 				log.error(EXECUTED_COMMAND_WITH_RESULT, pb.command(), builder.toString());
-				throw new FnException("Yaml file not found for function", Code.BAD_REQUEST);
 			} else {
 				log.debug(EXECUTED_COMMAND_WITH_RESULT, pb.command(), builder.toString());
 			}
-
+			return builder.toString();
 		} catch (final Exception e) {
 			log.error(COULD_NOT_EXECUTE_COMMAND + pb.command(), e);
-			return null;
+			return e.getMessage();
 		}
-		final Matcher matcher = DEPLOY_PATTERN.matcher(builder.toString());
-
-		if (matcher.find()) {
-			final String fnName = matcher.group(1);
-			final FnFunctionWrapper wrapper = getFunctions(app.getAppId());
-			if (wrapper != null) {
-				final Optional<FnFunction> fnFunction = wrapper.getFunctions().stream()
-						.filter(f -> f.getName().equals(fnName)).findFirst();
-				if (fnFunction.isPresent()) {
-					return fnFunction.get();
-				}
-			}
-		}
-		return null;
 	}
 
 	@Override
@@ -372,6 +354,24 @@ public class FnServiceImpl implements FnService {
 
 		}
 
+	}
+
+	@Override
+	public FnFunction getFnFromRawResult(String rawResult, Application app) {
+		final Matcher matcher = DEPLOY_PATTERN.matcher(rawResult);
+
+		if (matcher.find()) {
+			final String fnName = matcher.group(1);
+			final FnFunctionWrapper wrapper = getFunctions(app.getAppId());
+			if (wrapper != null) {
+				final Optional<FnFunction> fnFunction = wrapper.getFunctions().stream()
+						.filter(f -> f.getName().equals(fnName)).findFirst();
+				if (fnFunction.isPresent()) {
+					return fnFunction.get();
+				}
+			}
+		}
+		return null;
 	}
 
 }

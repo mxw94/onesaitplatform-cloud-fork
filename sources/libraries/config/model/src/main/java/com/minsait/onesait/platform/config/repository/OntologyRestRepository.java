@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,12 +14,19 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
-import org.springframework.transaction.annotation.Transactional;
+import java.util.Collection;
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyRest;
+import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.versioning.VersionableVO;
 
 public interface OntologyRestRepository extends JpaRepository<OntologyRest, String> {
 
@@ -27,5 +34,15 @@ public interface OntologyRestRepository extends JpaRepository<OntologyRest, Stri
 
 	@Transactional
 	void deleteByOntologyId(Ontology ontology);
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
+
+	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.ontologyId.identification, o.id, 'OntologyRest') FROM OntologyRest AS o")
+	public List<VersionableVO> findVersionableViews();
+
+	@Query("SELECT o FROM OntologyRest AS o WHERE o.ontologyId.user=:user")
+	List<OntologyRest> findByUser(@Param("user") User user);
 
 }

@@ -21,41 +21,57 @@ var DashboardController = function() {
 	var handleVS = function () {
 		logControl ? console.log('handleCodeMirror() on -> templateCode') : '';	
 		
-       
-        var myTextAreaJS = document.getElementById('templateCodeJS');        
-     
-        
-        var valueMyVSJS ="";
-        try {
-			valueMyVSJS = JSON.stringify(JSON.parse(myTextAreaJS.value), null, 2);
-		} catch (e) {
-			valueMyVSJS = myTextAreaJS.value;
-		}
-        
-        myVSJS = monaco.editor.create(document.getElementById('jscode'), {
-    		value: valueMyVSJS,
-    		language: 'json',
-    		readOnly: myTextAreaJS.disabled,
-    		scrollBeyondLastLine: false,
-    		theme: "vs-dark",
-    		automaticLayout: true
-    	});
-     
-        myVSJS.addCommand(monaco.KeyCode.F11, function() {
-        	if(!myVSJS_isfullscreen){
-	        	document.getElementById("jscode").style.maxWidth = "100%";
-	            document.getElementById("jscode").style.maxHeight = "100%";
-	            document.getElementById("jscode").style.height = "100%";
-	            document.getElementById("jscode").style.left = "0";
-	            document.getElementById("jscode").style.right = "0";
-	            document.getElementById("jscode").style.top = "0";
-	            document.getElementById("jscode").style.bottom = "0";
-	            document.getElementById("jscode").style.position = "fixed";
-	            document.getElementById("jscode").style.zIndex = "1000";
-	            myVSJS_isfullscreen=true;
-        	}
-        	else{
-        		document.getElementById("jscode").style.maxWidth = "";
+       require(['vs/editor/editor.main'], function () {
+	        var myTextAreaJS = document.getElementById('templateCodeJS');        
+	     
+	        
+	        var valueMyVSJS ="";
+	        try {
+				valueMyVSJS = JSON.stringify(JSON.parse(myTextAreaJS.value), null, 2);
+			} catch (e) {
+				valueMyVSJS = myTextAreaJS.value;
+			}
+	        
+	        myVSJS = monaco.editor.create(document.getElementById('jscode'), {
+	    		value: valueMyVSJS,
+	    		language: 'json',
+	    		readOnly: myTextAreaJS.disabled,
+	    		scrollBeyondLastLine: false,
+	    		theme: "vs-dark", 
+	    		inherit: true,
+	    		automaticLayout: true
+	    	});
+	    	//monaco.editor.colorizeElement(document.getElementById("templateCodeJS"), {});
+	 
+	        myVSJS.addCommand(monaco.KeyCode.F11, function() {
+	        	if(!myVSJS_isfullscreen){
+		        	document.getElementById("jscode").style.maxWidth = "100%";
+		            document.getElementById("jscode").style.maxHeight = "100%";
+		            document.getElementById("jscode").style.height = "100%";
+		            document.getElementById("jscode").style.left = "0";
+		            document.getElementById("jscode").style.right = "0";
+		            document.getElementById("jscode").style.top = "0";
+		            document.getElementById("jscode").style.bottom = "0";
+		            document.getElementById("jscode").style.position = "fixed";
+		            document.getElementById("jscode").style.zIndex = "1000";
+		            myVSJS_isfullscreen=true;
+	        	}
+	        	else{
+	        		document.getElementById("jscode").style.maxWidth = "";
+		            document.getElementById("jscode").style.maxHeight = "";
+		            document.getElementById("jscode").style.height = "400px";
+		            document.getElementById("jscode").style.left = "";
+		            document.getElementById("jscode").style.right = "";
+		            document.getElementById("jscode").style.top = "";
+		            document.getElementById("jscode").style.bottom = "";
+		            document.getElementById("jscode").style.position = "";
+		            document.getElementById("jscode").style.zIndex = "";
+		            myVSJS_isfullscreen=false;
+	        	}
+	        });
+	        
+	        myVSJS.addCommand(monaco.KeyCode.Escape, function() {
+	        	document.getElementById("jscode").style.maxWidth = "";
 	            document.getElementById("jscode").style.maxHeight = "";
 	            document.getElementById("jscode").style.height = "400px";
 	            document.getElementById("jscode").style.left = "";
@@ -65,36 +81,21 @@ var DashboardController = function() {
 	            document.getElementById("jscode").style.position = "";
 	            document.getElementById("jscode").style.zIndex = "";
 	            myVSJS_isfullscreen=false;
-        	}
-        });
-        
-        myVSJS.addCommand(monaco.KeyCode.Escape, function() {
-        	document.getElementById("jscode").style.maxWidth = "";
-            document.getElementById("jscode").style.maxHeight = "";
-            document.getElementById("jscode").style.height = "400px";
-            document.getElementById("jscode").style.left = "";
-            document.getElementById("jscode").style.right = "";
-            document.getElementById("jscode").style.top = "";
-            document.getElementById("jscode").style.bottom = "";
-            document.getElementById("jscode").style.position = "";
-            document.getElementById("jscode").style.zIndex = "";
-            myVSJS_isfullscreen=false;
-        });
-          
-        
-      
-    	myVSJS.onDidChangeModelContent(function() {
-    		if(timerWrite){
-        		clearTimeout(timerWrite)
-        	}
-        	timerWrite = window.setTimeout(
-        			function(){        				
-        				$('#templateCodeJS').val(myVSJS.getValue());
-        			},
-        			1000
-        	);
-    	})
-    }	
+	        });
+	      
+	    	myVSJS.onDidChangeModelContent(function() {
+	    		if(timerWrite){
+	        		clearTimeout(timerWrite)
+	        	}
+	        	timerWrite = window.setTimeout(
+	        			function(){        				
+	        				$('#templateCodeJS').val(myVSJS.getValue());
+	        			},
+	        			1000
+	        	);
+	    	})
+    	});	
+ 	}
 	
 	// FORM VALIDATION
 	var handleValidation = function() {

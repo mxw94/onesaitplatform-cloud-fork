@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,12 +34,14 @@ public interface FnService {
 
 	public FnFunction getFunction(String fnId);
 
-	public FnFunction deploy(Application app, Function function, String basePath);
+	public String deploy(Application app, Function function, String basePath);
 
 	public void deleteFunction(String fnId);
 
 	void updateFunction(FnFunction function);
 
 	void removeVar(String appName, String fnName, String var);
+
+	FnFunction getFnFromRawResult(String rawResult, Application app);
 
 }

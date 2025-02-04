@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,6 @@ package com.minsait.onesait.platform.config.services.deletion;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -35,9 +34,12 @@ import com.minsait.onesait.platform.config.model.ClientPlatformInstance;
 import com.minsait.onesait.platform.config.model.ClientPlatformInstanceSimulation;
 import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
 import com.minsait.onesait.platform.config.model.DashboardUserAccess;
+import com.minsait.onesait.platform.config.model.DataModel;
 import com.minsait.onesait.platform.config.model.DroolsRule;
+import com.minsait.onesait.platform.config.model.Form;
 import com.minsait.onesait.platform.config.model.GadgetDatasource;
 import com.minsait.onesait.platform.config.model.GadgetMeasure;
+import com.minsait.onesait.platform.config.model.Layer;
 import com.minsait.onesait.platform.config.model.MapsLayer;
 import com.minsait.onesait.platform.config.model.MapsMap;
 import com.minsait.onesait.platform.config.model.MapsProject;
@@ -52,6 +54,7 @@ import com.minsait.onesait.platform.config.model.OntologyVirtual;
 import com.minsait.onesait.platform.config.model.PipelineUserAccess;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.Token;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserApi;
@@ -67,9 +70,11 @@ import com.minsait.onesait.platform.config.repository.ClientPlatformRepository;
 import com.minsait.onesait.platform.config.repository.DashboardUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.DatasetResourceRepository;
 import com.minsait.onesait.platform.config.repository.DroolsRuleRepository;
+import com.minsait.onesait.platform.config.repository.FormRepository;
 import com.minsait.onesait.platform.config.repository.GadgetDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.GadgetMeasureRepository;
 import com.minsait.onesait.platform.config.repository.GadgetRepository;
+import com.minsait.onesait.platform.config.repository.LayerRepository;
 import com.minsait.onesait.platform.config.repository.LineageRelationsRepository;
 import com.minsait.onesait.platform.config.repository.NotebookUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.OPResourceRepository;
@@ -96,10 +101,12 @@ import com.minsait.onesait.platform.config.services.app.AppService;
 import com.minsait.onesait.platform.config.services.bpm.notification.BPMNotificationService;
 import com.minsait.onesait.platform.config.services.dashboard.DashboardService;
 import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
+import com.minsait.onesait.platform.config.services.exceptions.LayerServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.QueryTemplateServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.UserServiceException;
+import com.minsait.onesait.platform.config.services.form.FormService;
 import com.minsait.onesait.platform.config.services.gadget.GadgetDatasourceService;
 import com.minsait.onesait.platform.config.services.kafka.KafkaAuthorizationService;
 import com.minsait.onesait.platform.config.services.mapslayer.MapsLayerService;
@@ -126,6 +133,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	private ApiRepository apiRepository;
 	@Autowired
 	private OntologyRepository ontologyRepository;
+	@Autowired
+	private LayerRepository layerRepository;
 	@Autowired
 	private OntologyUserAccessRepository ontologyUserAccessRepository;
 
@@ -165,6 +174,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	@Autowired
 	private OntologyDataAccessRepository ontologyDataAccessRepository;
 	@Autowired
+	private FormRepository formRepository;
+	@Autowired
 	@Lazy
 	private OPResourceService resourceService;
 	@Autowired
@@ -184,6 +195,9 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	private TokenRepository tokenRepository;
 	@Autowired
 	private ProjectService projectService;
+
+	@Autowired
+	private FormService formService;
 
 	@Autowired
 	private QueryTemplateRepository queryTemplateRepository;
@@ -208,6 +222,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	private BPMNotificationService bpmNotificationService;
 
 	private static final String ADMINISTRATOR = "administrator";
+	private static final String USER_NOT_AUTHORIZED = "The user is not authorized";
 	@Autowired
 	private MapsStyleService mapsStyleService;
 	@Autowired
@@ -240,7 +255,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 
 		final User user = userService.getUser(userId);
 		Boolean isShared = false;
-		Ontology ontology = ontologyService.getOntologyById(id, userId);
+		final Ontology ontology = ontologyService.getOntologyById(id, userId);
 		if (ontology.isPublic()) {
 			isShared = true;
 		}
@@ -249,7 +264,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 					"This Ontology is shared within a Project, revoke access from project prior to deleting");
 		}
 		if (ontologyService.hasUserPermisionForChangeOntology(user, ontology)) {
-			for (ClientPlatformOntology cpo : clientPlatformOntologyRepository.findByOntology(ontology)) {
+			for (final ClientPlatformOntology cpo : clientPlatformOntologyRepository.findByOntology(ontology)) {
 				final ClientPlatform client = cpo.getClientPlatform();
 				if (!isHardDeleted || (isHardDeleted && client.getUser().equals(ontology.getUser()))) {
 					client.getClientPlatformOntologies().removeIf(r -> r.getOntology().equals(ontology));
@@ -260,7 +275,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 				}
 			}
 
-			for (Api a : apiRepository.findByOntology(ontology)) {
+			for (final Api a : apiRepository.findByOntology(ontology)) {
 				if (!isHardDeleted || (isHardDeleted && a.getUser().equals(ontology.getUser()))) {
 					projectService.deleteResourceFromProjects(a.getId());
 					apiRepository.delete(a);
@@ -270,48 +285,66 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			}
 
 			if (!ontologyUserAccessRepository.findByOntology(ontology).isEmpty()) {
-				if (!isHardDeleted)
+				if (!isHardDeleted) {
 					ontologyUserAccessRepository.deleteByOntology(ontology);
-				else
+				} else {
 					isShared = true;
+				}
 			}
 
-			
 			if (!deviceSimulationRepository.findByOntology(ontology).isEmpty()) {
-				if (!isHardDeleted)
+				if (!isHardDeleted) {
 					deviceSimulationRepository.deleteByOntology(ontology);
-				else
+				} else {
 					isShared = true;
-			}
-
-			if (ontologyRestRepository.findByOntologyId(ontology) != null) {
-				ontologyRestHeaderRepository.delete(ontologyRestRepository.findByOntologyId(ontology).getHeaderId());
+				}
 			}
 			if (ontologyRestRepository.findByOntologyId(ontology) != null) {
-				ontologyRestSecurityRepository
-						.delete(ontologyRestRepository.findByOntologyId(ontology).getSecurityId());
+				ontologyRestRepository.deleteByOntologyId(ontology);
 			}
+//			if (ontologyRestRepository.findByOntologyId(ontology) != null) {
+//				ontologyRestHeaderRepository.delete(ontologyRestRepository.findByOntologyId(ontology).getHeaderId());
+//			}
+//			if (ontologyRestRepository.findByOntologyId(ontology) != null) {
+//				ontologyRestSecurityRepository
+//						.delete(ontologyRestRepository.findByOntologyId(ontology).getSecurityId());
+//			}
 			if (!datasetResourceRepository.findByOntology(ontology).isEmpty()) {
 				datasetResourceRepository.findByOntology(ontology).forEach(a -> {
 					datasetResourceRepository.delete(a);
 				});
 			}
 
-			for (DroolsRule dr : droolsRuleRepository
+			for (final DroolsRule dr : droolsRuleRepository
 					.findBySourceOntologyOrTargetOntology(ontology.getIdentification())) {
-				if (!isHardDeleted || (isHardDeleted && dr.getUser().equals(ontology.getUser())))
+				if (!isHardDeleted || (isHardDeleted && dr.getUser().equals(ontology.getUser()))) {
 					droolsRuleRepository.delete(dr);
+				} else {
+					isShared = true;
+				}
+			}
+
+			for (final GadgetDatasource gd : gadgetDatasourceRepository.findByOntology(ontology)) {
+				if (!isHardDeleted || (isHardDeleted && gd.getUser().equals(ontology.getUser()))) {
+					deleteGadgetDataSource(gd.getId(), userId);
+				} else {
+					isShared = true;
+				}
+			}
+
+			for (Layer la : layerRepository.findByOntology(ontology)) {
+				if (!isHardDeleted || (isHardDeleted && la.getUser().equals(ontology.getUser())))
+					deleteLayer(la, userId);
+				else
+					isShared = true;
+			}
+			for (Form form : formRepository.findByOntology(ontology)) {
+				if (!isHardDeleted || (isHardDeleted && form.getUser().equals(ontology.getUser())))
+					deleteForm(form.getCode(), userId);
 				else
 					isShared = true;
 			}
 
-			for (GadgetDatasource gd : gadgetDatasourceRepository.findByOntology(ontology)) {
-				if (!isHardDeleted || (isHardDeleted && gd.getUser().equals(ontology.getUser())))
-					deleteGadgetDataSource(gd.getId(), userId);
-				else
-					isShared = true;
-			}
-			
 			for (OntologyDataAccess da : ontologyDataAccessRepository.findByOntology(ontology)) {
 				ontologyDataAccessRepository.delete(da);
 			}
@@ -328,8 +361,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 				ontologyRepository.save(ontology);
 			} else {
 				if (!kpi.isEmpty()) {
-					for (Iterator iterator = kpi.iterator(); iterator.hasNext();) {
-						OntologyKPI ontokpi = (OntologyKPI) iterator.next();
+					for (final Object element : kpi) {
+						final OntologyKPI ontokpi = (OntologyKPI) element;
 						kpiRepository.delete(ontokpi);
 					}
 					ontologyRepository.deleteById(id);
@@ -352,7 +385,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 						ontologyRepository.deleteById(stats.getId());
 
 					}
-				} else if(elastic != null){
+				} else if (elastic != null) {
 					ontologyElasticRepository.deleteByOntologyId(ontology);
 					final Ontology stats = ontologyRepository
 							.findByIdentification(elastic.getOntologyId().getIdentification());
@@ -370,7 +403,6 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 		}
 
 	}
-
 
 	@Override
 	@Transactional
@@ -461,6 +493,18 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 		}
 
 	}
+	@Override
+	public void deleteLayer(Layer layer, String userId) {
+		final User user = userService.getUser(userId);
+		if (userService.isUserAdministrator(user) || layer.getUser().equals(user) || layer.isPublic()) {
+			if (!layer.getViewers().isEmpty()) {
+				throw new LayerServiceException("This Layer is associated to a Viewer.");
+			}
+			layerRepository.delete(layer);
+		} else {
+			throw new LayerServiceException(USER_NOT_AUTHORIZED);
+		}
+	}
 
 	@Override
 	@Transactional
@@ -480,8 +524,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			final GadgetDatasource gadgetDS = gadgetDatasourceRepository.findById(id).orElse(null);
 			if (gadgetDS != null) {
 				if (resourceService.isResourceSharedInAnyProject(gadgetDS)) {
-					throw new OPResourceServiceException(
-							"This Datasource is shared within a Project, revoke access from project prior to deleting");
+					throw new OPResourceServiceException("This Datasource " + gadgetDS.getIdentification()
+							+ " is shared within a Project, revoke access from project prior to deleting");
 				}
 
 				// find measures with this datasource
@@ -489,18 +533,35 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 				if (!list.isEmpty()) {
 					for (final GadgetMeasure gm : list) {
 						// Delete gadget measure by gadget id (it's the same)
-						String gadgetId= gm.getGadget().getId();
+						String gadgetId = gm.getGadget().getId();
 						gm.setDatasource(null);
 						gm.setGadget(null);
 						gadgetMeasureRepository.delete(gm);
 						gadgetRepository.deleteById(gadgetId);
 					}
 				}
-				
+
 				gadgetDatasourceRepository.deleteById(id);
-				
+
 			} else {
 				throw new OntologyServiceException("Couldn't delete gadgetDataSource");
+			}
+		}
+	}
+
+	@Override
+	public void deleteForm(String id, String userId) {
+		if (formService.hasUserAccess(userId, id, ResourceAccessType.MANAGE)) {
+			final Form form = formService.getDBForm(id);
+			if (form != null) {
+				if (resourceService.isResourceSharedInAnyProject(form)) {
+					throw new OPResourceServiceException("This Form " + form.getCode()
+							+ " is shared within a Project, revoke access from project prior to deleting");
+				}
+
+				formRepository.deleteById(form.getId());
+			} else {
+				throw new OntologyServiceException("Couldn't delete Form " + form.getCode());
 			}
 		}
 	}
@@ -514,26 +575,26 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			userRepository.deleteByUserId(userId);
 		} catch (final Exception e) {
 			try {
-				User user = userRepository.findByUserId(userId);
+				final User user = userRepository.findByUserId(userId);
 
 				ontologyUserAccessRepository.findByUser(user).forEach(oua -> {
 					ontologyService.deleteOntologyUserAccess(oua.getId(), userId);
 				});
 
-				List<DashboardUserAccess> das = dashboardUserAccessRepository.findByUser(user);
+				final List<DashboardUserAccess> das = dashboardUserAccessRepository.findByUser(user);
 				if (das.size() > 0) {
 					dashboardService.deleteDashboardUserAccessForAUser(userId);
 				}
-				List<NotebookUserAccess> not = notebookUserAccessRepository.findByUser(user);
+				final List<NotebookUserAccess> not = notebookUserAccessRepository.findByUser(user);
 				if (not.size() > 0) {
 					notebookUserAccessRepository.deleteAll(not);
 				}
 
-				List<UserApi> userap = userApiRepository.findByUser(user);
+				final List<UserApi> userap = userApiRepository.findByUser(user);
 				if (userap.size() > 0) {
 					apiManagerService.deleteUserApiForAUser(userId);
 				}
-				List<PipelineUserAccess> pipe = pipelineUserAccessRepository.findByUser(user);
+				final List<PipelineUserAccess> pipe = pipelineUserAccessRepository.findByUser(user);
 				if (pipe.size() > 0) {
 					dataflowService.deletePipeUserAccessForAUser(userId);
 				}
@@ -570,27 +631,28 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	public void hardDeleteUser(String userId) {
 
 		try {
-			User user = userService.getUserNoCache(userId);
+			final User user = userService.getUserNoCache(userId);
 			lineageRelationsRepository.deleteByUser(userId);
-			User admin = userService.getUser(ADMINISTRATOR);
+			final User admin = userService.getUser(ADMINISTRATOR);
 
-			for (Project p : projectService.getProjectsForUser(userId)) {
-				Set<ProjectResourceAccess> pra = projectService.getAllResourcesAccesses(p.getId());
+			for (final Project p : projectService.getProjectsForUser(userId)) {
+				final Set<ProjectResourceAccess> pra = projectService.getAllResourcesAccesses(p.getId());
 				if (pra.isEmpty()) {
 					projectService.deleteProject(p.getId());
-					if (p.getApp() != null)
+					if (p.getApp() != null) {
 						appRepository.delete(p.getApp());
+					}
 				} else {
 					if (p.getApp() != null) {
 						appUserRepository.deleteByUserId(userId);
-						App appDb = appRepository.findById(p.getApp().getId()).orElse(null);
+						final App appDb = appRepository.findById(p.getApp().getId()).orElse(null);
 						if (appDb != null) {
 							if (appDb.getChildApps().isEmpty()) {
 								appDb.setUser(admin);
 								appRepository.save(appDb);
 							} else {
 								appDb.getChildApps().forEach(ac -> {
-									App appDbChild = appRepository.findById(ac.getId()).orElse(null);
+									final App appDbChild = appRepository.findById(ac.getId()).orElse(null);
 									appDbChild.setUser(admin);
 									appRepository.save(appDbChild);
 								});
@@ -603,12 +665,13 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 						userService.evictFromCache(user);
 					}
 
-					if (p.getUser().equals(user))
+					if (p.getUser().equals(user)) {
 						p.setUser(admin);
+					}
 					projectRepository.save(p);
 
 					pra.forEach(ra -> {
-						if (ra.getUser().equals(user)) {
+						if (ra.getUser() != null && ra.getUser().equals(user)) {
 							praRepository.delete(ra);
 						} else if (ra.getResource().getUser().equals(user)) {
 							ra.getResource().setUser(admin);
@@ -625,30 +688,37 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			});
 
 			ontologyRepository.findByUserNotChacheable(userService.getUser(userId)).forEach(o -> {
-				if (resourceAccessRepository.findProjectsWithResourceId(o.getId()).isEmpty())
+				if (resourceAccessRepository.findProjectsWithResourceId(o.getId()).isEmpty()) {
 					this.deleteOntology(o.getId(), userId, true);
+				}
 			});
 
 			resourceRepository.findByUser(user).forEach(r -> {
-				if (resourceAccessRepository.findProjectsWithResourceId(r.getId()).isEmpty())
+				if (resourceAccessRepository.findProjectsWithResourceId(r.getId()).isEmpty()) {
+					if (r instanceof DataModel) {
+						ontologyRepository.findByDataModelId(r.getId()).forEach(o -> {
+							this.deleteOntology(o.getId(), userId, true);
+						});
+					}
 					resourceRepository.deleteById(r.getId());
+				}
 			});
 
-			List<DashboardUserAccess> das = dashboardUserAccessRepository.findByUser(user);
+			final List<DashboardUserAccess> das = dashboardUserAccessRepository.findByUser(user);
 			if (das.size() > 0) {
 				dashboardService.deleteDashboardUserAccessForAUser(userId);
 			}
 
-			List<NotebookUserAccess> not = notebookUserAccessRepository.findByUser(user);
+			final List<NotebookUserAccess> not = notebookUserAccessRepository.findByUser(user);
 			if (not.size() > 0) {
 				notebookUserAccessRepository.deleteAll(not);
 			}
 
-			List<UserApi> userap = userApiRepository.findByUser(user);
+			final List<UserApi> userap = userApiRepository.findByUser(user);
 			if (userap.size() > 0) {
 				apiManagerService.deleteUserApiForAUser(userId);
 			}
-			List<PipelineUserAccess> pipe = pipelineUserAccessRepository.findByUser(user);
+			final List<PipelineUserAccess> pipe = pipelineUserAccessRepository.findByUser(user);
 			if (pipe.size() > 0) {
 				dataflowService.deletePipeUserAccessForAUser(userId);
 			}

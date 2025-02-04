@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -87,7 +87,7 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 	@Autowired
 	private MetricQueryResolver metricQueryResolver;
 
-	private static final String QUASAR_QUERY_ERROR = "Error executing query in Quasar: {}";
+	private static final String QUERY_ERROR = "Error executing query : {}";
 	private static final String UPDATE = "update";
 	private static final String DB_PERSISTENCE_EXCEPTION = "DBPersistenceException: {}";
 
@@ -549,8 +549,8 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 			log.error(DB_PERSISTENCE_EXCEPTION, e.getMessage(), e);
 			throw e;
 		} catch (final Exception e) {
-			log.error(QUASAR_QUERY_ERROR, query, e);
-			throw new DBPersistenceException(QUASAR_QUERY_ERROR + query, e);
+			log.error(QUERY_ERROR, query, e);
+			throw new DBPersistenceException(QUERY_ERROR + query, e);
 		}
 	}
 
@@ -567,8 +567,8 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 				throw e;
 			}
 		} catch (final Exception e) {
-			log.error(QUASAR_QUERY_ERROR + query, e);
-			throw new DBPersistenceException(QUASAR_QUERY_ERROR + query, e);
+			log.error(QUERY_ERROR + query, e);
+			throw new DBPersistenceException(QUERY_ERROR + query, e);
 		}
 	}
 
@@ -592,8 +592,8 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 				throw e;
 			}
 		} catch (final Exception e) {
-			log.error(QUASAR_QUERY_ERROR, query, e);
-			throw new DBPersistenceException(QUASAR_QUERY_ERROR + query, e);
+			log.error(QUERY_ERROR, query, e);
+			throw new DBPersistenceException(QUERY_ERROR + query, e);
 		}
 	}
 
@@ -617,8 +617,8 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 				throw e;
 			}
 		} catch (final Exception e) {
-			log.error(QUASAR_QUERY_ERROR, query, e);
-			throw new DBPersistenceException(QUASAR_QUERY_ERROR + query, e);
+			log.error(QUERY_ERROR, query, e);
+			throw new DBPersistenceException(QUERY_ERROR + query, e);
 		}
 	}
 
@@ -630,8 +630,8 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 			log.error(DB_PERSISTENCE_EXCEPTION, e.getMessage(), e);
 			throw e;
 		} catch (final Exception e) {
-			log.error(QUASAR_QUERY_ERROR, query, e);
-			throw new DBPersistenceException(QUASAR_QUERY_ERROR + query, e);
+			log.error(QUERY_ERROR, query, e);
+			throw new DBPersistenceException(QUERY_ERROR + query, e);
 		}
 	}
 

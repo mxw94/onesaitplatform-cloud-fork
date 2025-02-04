@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -89,6 +89,7 @@ public class VirtualDatasourceController {
 	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 	private static final String APP_USER_ACCESS = "app_user_access";
+	private static final String USER_APP_DEVELOPER = "user_app_developer";
 
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	@GetMapping(value = "/list", produces = "text/html")
@@ -166,6 +167,7 @@ public class VirtualDatasourceController {
 				model.addAttribute("fieldDisabled", "disabled");
 				model.addAttribute(DATASOURCE_STR, datasource);
 				model.addAttribute(APP_USER_ACCESS, resourceAccess);
+				model.addAttribute(USER_APP_DEVELOPER, resourceService.hasAccess(utils.getUserId(), id, ResourceAccessType.VIEW));
 				model.addAttribute("oldCredentials", datasource.getCredentials());
 				model.addAttribute("rdbs",
 						Arrays.stream(VirtualDatasourceType.values()).filter(

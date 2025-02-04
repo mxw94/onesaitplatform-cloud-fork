@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.controlpanel.helper.app;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,7 @@ import com.minsait.onesait.platform.config.services.app.dto.AppCreateDTO;
 import com.minsait.onesait.platform.config.services.app.dto.AppDTO;
 import com.minsait.onesait.platform.config.services.app.dto.RoleAppCreateDTO;
 import com.minsait.onesait.platform.config.services.app.dto.UserAppCreateDTO;
+import com.minsait.onesait.platform.config.services.entity.cast.EntitiesCast;
 import com.minsait.onesait.platform.config.services.project.ProjectService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
@@ -138,6 +140,7 @@ public class AppHelper {
 
 		final AppCreateDTO appDTO = new AppCreateDTO();
 		appDTO.setId(app.getId());
+		appDTO.setUser(app.getUser());
 		appDTO.setIdentification(app.getIdentification());
 		appDTO.setSecret(app.getSecret());
 		appDTO.setDescription(app.getDescription());
@@ -164,6 +167,16 @@ public class AppHelper {
 				}
 			}
 		}
+		if (!app.getProjects().isEmpty()) {
+		    Set<Project> projects = app.getProjects().stream()
+		                                .map(pl -> EntitiesCast.castProjectList(pl, true)) 
+		                                .collect(Collectors.toSet());
+		    
+		    model.addAttribute("projects", projects);
+		} else {
+		    model.addAttribute("project", new Project());
+		}
+
 
 		mapRolesAndUsersToJson(app, roles, appDTO);
 
@@ -293,11 +306,16 @@ public class AppHelper {
 						.collect(Collectors.toList());
 			}
 		}
-		if (app.getProject() != null) {
-			model.addAttribute("project", app.getProject());
+		if (!app.getProjects().isEmpty()) {
+		    Set<Project> projects = app.getProjects().stream()
+		                                .map(pl -> EntitiesCast.castProjectList(pl, true)) 
+		                                .collect(Collectors.toSet());
+		    
+		    model.addAttribute("projects", projects);
 		} else {
-			model.addAttribute("project", new Project());
+		    model.addAttribute("project", new Project());
 		}
+
 
 		model.addAttribute("app", appDTO);
 		model.addAttribute("roles", roles);
@@ -309,7 +327,7 @@ public class AppHelper {
 		model.addAttribute("baseDn", ldapBaseDn);
 		model.addAttribute("projectTypes", Project.ProjectType.values());
 		model.addAttribute("authorizationsCount", appService.countUsersInApp(app.getIdentification()));
-		model.addAttribute("projects",
+		model.addAttribute("projectsAvailable",
 				projectService.getAllProjects().stream()
 						.filter(p -> p.getApp() == null && (CollectionUtils.isEmpty(p.getUsers())
 								|| (p.getUsers().contains(p.getUser()) && p.getUsers().size() == 1)))

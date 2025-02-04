@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -52,5 +53,11 @@ public interface AppRoleRepository extends JpaRepository<AppRole, String> {
 
 	@Query("SELECT o FROM AppRoleListOauth As o")
 	List<AppRoleListOauth> findAllRolesList();
+
+	@Query(nativeQuery = true, value = "select apr.child_role from app_role_type art JOIN app_associated_roles apr ON apr.parent_role=art.id WHERE art.app= ?1")
+	List<String> findChildRoleIdsFromProject(String projectId);
+
+	@Query("select al from AppRoleList al where al.id IN :ids")
+	List<AppRoleList> findRolesFromIds(@Param("ids") Collection<String> ids);
 
 }

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,7 +28,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyFieldDTO;
 
 public class FormUtilsTemplate {
@@ -303,8 +302,12 @@ public class FormUtilsTemplate {
 		components.add(component);
 	}
 
-	public static void createHeaderPlusButton(ObjectMapper mapper, ArrayNode components)
-			throws JsonParseException, IOException {
+	public static void createHeaderPlusButton(ObjectMapper mapper, ArrayNode components, boolean isCrud,
+			String formCodeEdit) throws JsonParseException, IOException {
+		String formCode = "";
+		if (isCrud) {
+			formCode = "\"formCode\": \"" + formCodeEdit + "\",";
+		}
 
 		String jsonString = "{\n" + "  \"label\": \"Table\",\n" + "  \"cellAlignment\": \"right\",\n"
 				+ "  \"float\": \"float-end\",\n" + "  \"condensed\": true,\n" + "  \"fitcontent\": true,\n"
@@ -314,7 +317,8 @@ public class FormUtilsTemplate {
 				+ "            \"action\": \"redirect\",\n" + "            \"showValidations\": false,\n"
 				+ "            \"leftIcon\": \"op-icon-plus\",\n" + "            \"tableView\": false,\n"
 				+ "            \"key\": \"button\",\n" + "            \"type\": \"button\",\n"
-				+ "            \"saveOnEnter\": false,\n" + "            \"filtersubmission\": false,\n"
+
+				+ formCode + "            \"saveOnEnter\": false,\n" + "            \"filtersubmission\": false,\n"
 				+ "            \"input\": \"false\"\n" + " , \"persistent\":\"client-only\"  }\n" + "        ]\n"
 				+ "      }\n" + "    ]\n" + "  ]\n" + "}";
 
@@ -324,8 +328,9 @@ public class FormUtilsTemplate {
 		components.add(component);
 	}
 
-	public static void createTableFromEntity(ObjectMapper mapper, Collection<OntologyFieldDTO> fields, Ontology o,
-			String uniqueColumn, ArrayNode components) throws JsonParseException, IOException {
+	public static void createTableFromEntity(ObjectMapper mapper, Collection<OntologyFieldDTO> fields,
+			String entityIdentification, String uniqueColumn, ArrayNode components)
+			throws JsonParseException, IOException {
 
 		String attrs = "";
 		for (final OntologyFieldDTO ofDTO : fields) {
@@ -347,14 +352,20 @@ public class FormUtilsTemplate {
 				+ "  \"refreshOnChange\": false,\n" + "  \"hideSearch\": false,\n" + "  \"key\": \"tablePag\",\n"
 				+ "  \"type\": \"tablepag\",\n" + "  \"input\": false,\n" + "  \"tableView\": false,\n"
 				+ "  \"content\": \"\\n    <div  class=\\\"input-group mb-3\\\" style=\\\"margin-left: 4px;\\\">\\n    <!-- <div  style=\\\"background-color: white; padding-left: 8px; margin-top: 8px; margin-left: 0px; position: absolute; z-index: 10;\\\">\\n       <i class=\\\"op-icon-search  bg-white\\\"></i>\\n    </div> -->\\n      <input oninput=\\\"window.listThat.renderData( window.listThat,window.showformbase,true)\\\" id=\\\"inputsearcheh1g2fh\\\" type=\\\"search\\\" class=\\\"form-control input-sm input-inline\\\" aria-controls=\\\"formsTable\\\" placeholder=\\\"Search\\\" style=\\\"height: 24px;max-width:260px;\\\">\\n    </div>\\n    <div id=\\\"listpageh1g2fh\\\"></div>\",\n"
-				+ "  \"dsEntity\": \"" + o.getIdentification() + "\"\n" + "}";
+				+ "  \"dsEntity\": \"" + entityIdentification + "\"\n" + "}";
 
 		JsonNode component = mapper.readTree(jsonString);
 		components.add(component);
 	}
 
 	public static void createTablePaginateOnServerFromEntity(ObjectMapper mapper, Collection<OntologyFieldDTO> fields,
-			Ontology o, String uniqueColumn, ArrayNode components) throws JsonParseException, IOException {
+			String entityIdentification, String uniqueColumn, ArrayNode components, boolean isCrud, String formCodeEdit,
+			String formCodeShow) throws JsonParseException, IOException {
+
+		String formCode = "";
+		if (isCrud) {
+			formCode = "\"formCodeButton\": \"" + formCodeEdit + "\",";
+		}
 
 		String attrs = "";
 		for (final OntologyFieldDTO ofDTO : fields) {
@@ -364,8 +375,15 @@ public class FormUtilsTemplate {
 
 		String jsonString = "{\n" + "  \"label\": \"Table Paginated From Server\",\n"
 				+ "  \"typedatasource\": \"entity\",\n" + "  \"loadFields\": true,\n" + "  \"attrs\": [" + attrs
-				+ "],\n" + "  \"options\": [\n" + "    {\n" + "      \"icon\": \"pencil\",\n"
-				+ "      \"iconcolor\": \"\",\n" + "      \"path\": \"\",\n" + "      \"formCodeButton\": \"\",\n"
+				+ "],\n" + "  \"options\": [\n" + " {\n" + "      \"icon\": \"eye\",\n" + "      \"iconcolor\": \"\",\n"
+				+ "      \"path\": \"\",\n" + "      \"formCodeButton\": \"" + formCodeShow + "\",\n"
+				+ "      \"idPathButton\": \"_id.$oid\",\n" + "      \"isdelete\": false,\n"
+				+ "      \"isclone\": false,\n" + "      \"onclick\": \"\",\n" + "      \"disablebutton\": {\n"
+				+ "        \"option\": \"\",\n" + "        \"show\": \"\",\n" + "        \"when\": \"\",\n"
+				+ "        \"eq\": \"\"\n" + "      }\n" + "    },"
+
+				+ "    {\n" + "      \"icon\": \"pencil\",\n" + "      \"iconcolor\": \"\",\n"
+				+ "      \"path\": \"\",\n" + "      \"formCodeButton\": \"" + "\",\n" + formCode
 				+ "      \"idPathButton\": \"" + uniqueColumn + "\",\n" + "      \"isdelete\": false,\n"
 				+ "      \"isclone\": false,\n" + "      \"onclick\": \"\",\n" + "      \"disablebutton\": {\n"
 				+ "        \"option\": \"\",\n" + "        \"show\": \"\",\n" + "        \"when\": \"\",\n"
@@ -376,7 +394,7 @@ public class FormUtilsTemplate {
 				+ "        \"show\": \"\",\n" + "        \"when\": \"\",\n" + "        \"eq\": \"\"\n" + "      },\n"
 				+ "      \"deleteMessage\": \"\"\n" + "    }\n" + "  ],\n" + "  \"elementsPerPage\": 10,\n"
 				+ "  \"refreshOnChange\": false,\n" + "  \"hideSearch\": false,\n" + "  \"key\": \"tablePagServer\",\n"
-				+ "  \"type\": \"tablepagserver\",\n" + "  \"dsEntity\": \"" + o.getIdentification() + "\",\n"
+				+ "  \"type\": \"tablepagserver\",\n" + "  \"dsEntity\": \"" + entityIdentification + "\",\n"
 				+ "  \"input\": false,\n" + "  \"tableView\": false,\n"
 				+ "  \"content\": \"\\n    <div  class=\\\"input-group mb-3\\\" style=\\\"margin-left: 4px;\\\">\\n    <!-- <div  style=\\\"background-color: white; padding-left: 8px; margin-top: 8px; margin-left: 0px; position: absolute; z-index: 10;\\\">\\n       <i class=\\\"op-icon-search  bg-white\\\"></i>\\n    </div> -->\\n      <input oninput=\\\"window.listThat.renderData( window.listThat,window.showformbase,true)\\\" id=\\\"inputsearchef9xnd\\\" type=\\\"search\\\" class=\\\"form-control input-sm input-inline\\\" aria-controls=\\\"formsTable\\\" placeholder=\\\"Search\\\" style=\\\"height: 24px;max-width:260px;\\\">\\n    </div>\\n    <div id=\\\"listpagef9xnd\\\"></div>\"\n"
 				+ "}";
@@ -385,15 +403,20 @@ public class FormUtilsTemplate {
 		components.add(component);
 	}
 
-	public static void createHeaderCreateCancelResetButtons(ObjectMapper mapper, ArrayNode components)
-			throws JsonParseException, IOException {
+	public static void createHeaderCreateCancelResetButtons(ObjectMapper mapper, ArrayNode components, boolean isCrud,
+			String formCodeList) throws JsonParseException, IOException {
+
+		String formCode = "";
+		if (isCrud) {
+			formCode = "\"formCode\": \"" + formCodeList + "\",";
+		}
 
 		String jsonString = "{\n" + "  \"label\": \"Table\",\n" + "  \"cellAlignment\": \"left\",\n"
 				+ "  \"float\": \"float-end\",\n" + "  \"condensed\": true,\n" + "  \"fitcontent\": true,\n"
 				+ "  \"key\": \"table\",\n" + "  \"type\": \"table\",\n" + "  \"numRows\": 1,\n"
 				+ "  \"input\": false,\n" + "  \"tableView\": false,\n" + "  \"rows\": [\n" + "    [\n" + "      {\n"
 				+ "        \"components\": [\n" + "          {\n" + "            \"label\": \"Cancel\",\n"
-				+ "            \"action\": \"redirect\",\n" + "            \"showValidations\": false,\n"
+				+ "            \"action\": \"redirect\",\n" + formCode + "            \"showValidations\": false,\n"
 				+ "            \"theme\": \"secondary\",\n" + "            \"tableView\": false,\n"
 				+ "            \"key\": \"cancel\",\n" + "            \"type\": \"button\",\n"
 				+ "            \"input\": false\n" + " ,\"persistent\":\"client-only\"         }\n" + "        ]\n"
@@ -405,7 +428,7 @@ public class FormUtilsTemplate {
 				+ ",\"persistent\":\"client-only\"          }\n" + "        ]\n" + "      },\n" + "      {\n"
 				+ "        \"components\": [\n" + "          {\n" + "            \"label\": \"Create\",\n"
 				+ "            \"showValidations\": false,\n" + "            \"tableView\": false,\n"
-				+ "            \"key\": \"create\",\n" + "            \"type\": \"button\",\n"
+				+ "            \"key\": \"create\",\n" + "            \"type\": \"button\",\n" + formCode
 				+ "            \"input\": false,\n"
 				+ " \"persistent\":\"client-only\",           \"saveOnEnter\": false,\n"
 				+ "            \"filtersubmission\": false\n" + "          }\n" + "        ]\n" + "      }\n"
@@ -415,14 +438,18 @@ public class FormUtilsTemplate {
 		components.add(component);
 	}
 
-	public static void createHeaderCancelButtons(ObjectMapper mapper, ArrayNode components)
-			throws JsonParseException, IOException {
+	public static void createHeaderCancelButtons(ObjectMapper mapper, ArrayNode components, boolean isCrud,
+			String formCodeList) throws JsonParseException, IOException {
+		String formCode = "";
+		if (isCrud) {
+			formCode = "\"formCode\": \"" + formCodeList + "\",";
+		}
 
 		String jsonString = "{\n" + "  \"label\": \"Table\",\n" + "  \"cellAlignment\": \"left\",\n"
 				+ "  \"float\": \"float-end\",\n" + "  \"condensed\": true,\n" + "  \"fitcontent\": true,\n"
 				+ "  \"key\": \"table\",\n" + "  \"type\": \"table\",\n" + "  \"numRows\": 1, \"numCols\": 1,\n"
 				+ "  \"input\": false,\n" + "  \"tableView\": false,\n" + "  \"rows\": [\n" + "    [\n" + "      {\n"
-				+ "        \"components\": [\n" + "          {\n" + "            \"label\": \"Cancel\",\n"
+				+ "        \"components\": [\n" + "          {\n" + "            \"label\": \"Cancel\",\n" + formCode
 				+ "            \"action\": \"redirect\",\n" + "            \"showValidations\": false,\n"
 				+ "            \"theme\": \"secondary\",\n" + "            \"tableView\": false,\n"
 				+ "            \"key\": \"cancel\",\n" + "            \"type\": \"button\",\n"
@@ -434,7 +461,7 @@ public class FormUtilsTemplate {
 	}
 
 	public static void createPanelColumnsEntityParameters(ObjectMapper mapper, Collection<OntologyFieldDTO> fields,
-			Ontology o, String uniqueColumn, ArrayNode components, boolean disabled)
+			String entityIdentification, String uniqueColumn, ArrayNode components, boolean disabled)
 			throws JsonParseException, IOException {
 
 		Collection<OntologyFieldDTO> fields1 = new ArrayList<OntologyFieldDTO>();

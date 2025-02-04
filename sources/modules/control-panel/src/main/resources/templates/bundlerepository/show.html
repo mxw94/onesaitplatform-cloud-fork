@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -102,11 +102,10 @@
 									<button id="downloadBtn" type="button" class="btn btn-primary btn-primary-save" name="download"  th:value="download" value="download" th:attr="onclick='javascript:$(\'#form_download_document\').submit()'"><span th:text="#{gen.download}"> Download </span></button>
 		
 									<!-- INSTALL -->
-									<button id="installBtn" type="button" class="btn btn-primary btn-primary-save" name="install"  value="install" th:attr="onclick='javascript:$(\'#form_install\').submit()'"><span th:text="#{gen.install}"> Load</span></button>
+									<button th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_USER'" id="installBtn" type="button" class="btn btn-primary btn-primary-save" name="install"  value="install" th:attr="onclick='javascript:$(\'#form_install\').submit()'"><span th:text="#{gen.install}"> Load</span></button>
 								</div>
 							</div>
 						</div>
-						
 					</div>
 					<div class="row main">
    						<div id="pulse" class="col-md-12 hide">	

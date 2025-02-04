@@ -47,10 +47,49 @@ export default [
     data: {
       values: [
         { label: 'Datasource', value: 'datasource' },
-        { label: 'Entity', value: 'entity' }
+        { label: 'Entity', value: 'entity' },
+        { label: 'URL', value: 'url' }
       ]
     }
-  },{
+  },
+  {
+    type: 'textfield',
+    input: true,
+    key: 'url',
+    weight: 11,
+    label: 'Data Source URL',
+    placeholder: 'Data Source URL',
+    tooltip: 'A URL that returns a JSON array to use as the data source.',
+    conditional: {
+        json: { '===': [{ var: 'data.typedatasource' }, 'url'] },
+    },
+},
+{
+    type: 'datagrid',
+    input: true,
+    label: 'Request Headers',
+    key: 'headers',
+    tooltip: 'Set any headers that should be sent along with the request to the url. This is useful for authentication.',
+    weight: 12,
+    components: [
+      {
+        label: 'Key',
+        key: 'key',
+        input: true,
+        type: 'textfield',
+      },
+      {
+        label: 'Value',
+        key: 'value',
+        input: true,
+        type: 'textfield',
+      },
+    ],
+    conditional: {
+      json: { '===': [{ var: 'data.typedatasource' }, 'url'] },
+    },
+},
+  {
     type: 'select',
     input: true,
     dataSrc: 'url',
@@ -216,7 +255,18 @@ export default [
     key: 'loadFields',
     type: 'button',
     input: true,
-    event: 'updateattributestablepag'
+    event: 'updateattributestablepag',
+    conditional: {
+      json: {
+        in: [
+          { var: 'data.typedatasource' },
+          [
+            'datasource',
+            'entity'
+          ],
+        ],
+      }
+    },
   },
   {
     type: 'datagrid',
@@ -238,6 +288,28 @@ export default [
         key: 'value',
         input: true,
         type: 'textfield'
+      },
+      {
+        key: 'maxTextLength',
+        label: 'Max text length',
+        mask: false,
+        tableView: false,
+        delimiter: false,
+        requireDecimal: false,
+        inputFormat: 'plain',
+        truncateMultipleSpaces: false,
+        type: 'number',
+        input: true,
+        defaultValue: 0
+      },
+      {
+        key: 'initiallyHiddenBooleanValue',
+        label: 'initially hidden',
+        tableView: false,
+        type: 'checkbox',
+        tooltip: 'Checking it will hide the column initially',
+        input: true,
+        defaultValue: false
       },
       {
         key: 'replaceBooleanValue',
@@ -275,8 +347,36 @@ export default [
             value: 'const request = new XMLHttpRequest(); request.open("GET", data.typedatasource==="datasource"?"../api/gadgetdatasources/getFields/"+data.dsDatasource: "../api/forms/entityparameters/"+data.dsEntity, false);  request.send(null); if (request.status === 200) {  let resu = JSON.parse(request.responseText); value=[]; if(resu.length && resu.length>0){  for(var i = 0;i<resu.length;i++){value.push({attr:resu[i].name,value:resu[i].name})}};  } else {value=[];};'
           }
         ]
+      },
+      {
+        name: 'loadFieldsTablePagurl',
+        trigger: {
+          type: 'event',
+          event: 'updateattributestablepagurl'
+        },
+        actions: [
+          {
+            name: 'loadFieldsTablePagurl',
+            type: 'value',
+            value: 'value = data.urlSchemaParams'
+          }
+        ]
       }
-    ],
+    ]
+  },
+  {
+    weight: 69,
+    label: 'Load Fields url',
+    action: 'event',
+    showValidations: false,
+    tableView: false,
+    key: 'loadFieldsurl',
+    type: 'button',
+    input: true,
+    event: 'updateattributestablepagurl',
+    conditional: {
+      json: { '===': [{ var: 'data.typedatasource' }, 'url'] },
+    },
   },
   {
     type: 'editgrid',
@@ -306,6 +406,12 @@ export default [
         label: 'Path',
         key: 'path',
         tooltip: 'https://... type url that will be accessed by clicking on this element',
+        input: true,
+        type: 'textfield'
+      },
+      {
+        label: 'Icon tooltip',
+        key: 'icontooltip',
         input: true,
         type: 'textfield'
       },
@@ -351,6 +457,29 @@ export default [
         label: 'Delete Message',
         placeholder: 'Message',
         tooltip: 'Delete message',
+        conditional: {
+          eq: 'true',
+          when: 'isdelete',
+          show: 'true'
+        }
+      },
+      {
+        type: 'select',
+        input: true,
+        dataSrc: 'url',
+        weight: 19,
+        data: {
+          url: '../api/forms/minimumDatalist'
+        },
+        searchEnabled: false,
+        template: '<span>{{ item.code }}</span>',
+        widget: 'choicesjs',
+        tooltip: 'If this form does not have the entity of the item to be deleted assigned, select a form that does have it assigned.',
+        disableLimit: true,
+        label: 'Delete Form Code',
+        valueProperty: 'code',
+        key: 'formCodeDeleteButton',
+        lazyLoad: false,
         conditional: {
           eq: 'true',
           when: 'isdelete',

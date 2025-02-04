@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.controlpanel.services.project;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.model.Microservice.CaaS;
@@ -26,6 +27,7 @@ public interface MSAService {
 	public static final String MULTITENANT_SCHEMA_ENV = "CONFIGDB_SCHEMA";
 	public static final String MULTITENANT_API_KEY = "ADMIN_VERTICAL_TOKEN";
 	public static final String CONFIG_INIT = "configinit";
+	public static final ObjectMapper MAPPER = new ObjectMapper();
 
 	public List<String> getNamespacesOrProjects(String configId);
 
@@ -58,6 +60,12 @@ public interface MSAService {
 
 	public String startService(Object configuration, String stack, String namespace, String service);
 
+	public void scaleDown(Microservice microservice);
+
+	public void scaleUp(Microservice microservice);
+
+	public DeploymentStatus getDeploymentStatus(Microservice microservice);
+
 	// RANCHER 1.6 specific
 
 	public String deployMicroservice(RancherConfiguration config, String environment, String name,
@@ -76,4 +84,5 @@ public interface MSAService {
 	public boolean supports(CaaS caas);
 
 	public String getCurrentDockerImage(Microservice microservice, String openshiftNamespace);
+
 }

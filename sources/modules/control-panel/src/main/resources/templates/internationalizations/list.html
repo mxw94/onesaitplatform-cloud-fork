@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -65,7 +65,7 @@
 						<div class="col-md-3 col-sm-4 col-xs-12">
 							<div class="input-icon">
 								<i class="icon-search font-grey-mint"></i>
-								<input id="identification" th:placeholder="#{gen.name}" name="identification" class="form-control" type="text" maxlength="50" value=""/>
+								<input id="identification" th:placeholder="#{gen.identification}" name="identification" class="form-control" type="text" maxlength="50" value=""/>
 							</div>
 						</div>
 						<div class="col-md-2 col-sm-4 col-xs-12 pull-right">
@@ -84,8 +84,8 @@
 					<ul class="page-breadcrumb">
 						<!--<li><a th:href="@{/}">Home</a><i class="fa fa-angle-right"></i></li>-->
 						<li><a th:href="@{/internationalizations/list}">
-							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:text="#{internationalizations.manage}">My Internationalizations</span>
-							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:text="#{internationalizations.my}">My Internationalizations</span>
+							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:text="#{internationalizations.auth.title}"> Internationalization Configuration</span>
+							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:text="#{internationalizations.auth.title}"> Internationalization Configuration </span>
 						</a></li>
 					</ul>						
 				</div>
@@ -159,11 +159,12 @@
 												<table id="internationalizations" class="table table-hover table-striped" dt:table="true" dt:paginationtype="full">
 													<thead>
 														<tr class="cabecera-tabla">
-															<th class="titulo-columnas" th:text="#{gen.name}">Name</th>
-															<th class="titulo-columnas text-left" ><span th:text="#{gen.owner}" >Owner</span></th>
+															<th class="titulo-columnas" th:text="#{gen.identification}">Name</th>
+															<th class="titulo-columnas text-left" ><span th:text="#{ontology.userId}" >Owner</span></th>
 															<th class="titulo-columnas" th:text="#{gen.description}">Description</th>
 															<th class="titulo-columnas text-left" th:text="#{gen.public}">Public</th>															
-															<th class="titulo-columnas text-left" ><span th:text="#{gen.created}"> Created At </span></th>
+															<th class="titulo-columnas text-left" ><span th:text="#{ontology.createdAt}"> Created At </span></th>
+															<th class="titulo-columnas text-left" ><span th:text="#{ontology.updatedAt}"> Updated At </span></th>
 															<th class="titulo-columnas text-center" dt:sortable="false" style="width:85px;"><span th:text="#{gen.options}"> Options</span></th>
 														</tr>
 													</thead>
@@ -181,6 +182,8 @@
 															<!-- DATE --> 
 			 												<td class="text-left" th:if="${internationalization.createdAt!=null}"><span th:text="${#dates.format(internationalization.createdAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(internationalization.createdAt,'dd/MM/yyyy')}" ></span></td>
 															<td class="text-left" th:if="${internationalization.createdAt==null}" th:text="'---'"></td>
+															<td class="text-left" th:if="${internationalization.updatedAt!=null}"><span th:text="${#dates.format(internationalization.updatedAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(internationalization.updatedAt,'dd/MM/yyyy')}" ></span></td>
+															<td class="text-left" th:if="${internationalization.updatedAt==null}" th:text="'---'"></td>
 															<!-- OPTIONS -->
 															<td class="icon" style="white-space: nowrap">
 																<div class="grupo-iconos text-center">
@@ -188,7 +191,7 @@
 																	<span  th:title="#{gen.view}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{gen.view}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/internationalizations/show/${internationalization.id}/|} + '\');'"><i class="la la-eye font-hg"></i></span>																																																			
 																	
 																	<!-- EDIT ACCESS-->
-																	<span sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" th:if="${#authentication.name} == ${internationalization.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{internationalizations.auth.title} " th:data-original-title="#{internationalizations.auth.title} " th:attr="onclick='javascript:navigateUrl(\'' + @{|/internationalizations/internationalizationconf/${internationalization.id}/|} + '\');'"><i class="icon-edit"></i></span>
+																	<span sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" th:if="${#authentication.name} == ${internationalization.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{gen.edit} " th:data-original-title="#{gen.edit} " th:attr="onclick='javascript:navigateUrl(\'' + @{|/internationalizations/internationalizationconf/${internationalization.id}/|} + '\');'"><i class="icon-edit"></i></span>
 																	
 																    <!-- DELETE -->
 																    <span sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR') or @securityService.hasAnyRole('ROLE_DEVELOPER') or @securityService.hasAnyRole('ROLE_DATASCIENTIST')" th:if="${#authentication.name} == ${internationalization.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" data-placement="bottom" th:title="#{gen.deleteBtn} " th:data-original-title="#{gen.deleteBtn} " th:attr="onclick='deleteInternationalizationConfirmation(\''+${internationalization.id}+'\');'"><i class="icon-delete"></i></span>
@@ -204,11 +207,11 @@
 													<div id="column_toggler" data-container="body" class="dropdown-menu hold-on-click pull-right">
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="0" checked/>
-															<label th:text="#{gen.name}"> Name </label>
+															<label th:text="#{gen.identification}"> Name </label>
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="1" checked/>
-															<label th:text="#{gen.owner}"> Owner </label>
+															<label th:text="#{ontology.userId}"> Owner </label>
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="2" checked/>
@@ -220,8 +223,13 @@
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="4" checked/>
-															<label th:text="#{gen.created}"> Created at</label>
+															<label th:text="#{ontology.createdAt}"> Created at</label>
 														</span>
+														<span class="checkbox-column">
+															<input class="toggle-vis" type="checkbox" data-column="5" checked/>
+															<label th:text="#{ontology.updatedAt}"> Updated at</label>
+														</span>
+														
 													</div>
 												</div>											
 											</div>

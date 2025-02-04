@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -50,6 +50,7 @@ import com.minsait.onesait.platform.multitenant.config.services.MultitenancyServ
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
 
+import io.swagger.models.HttpMethod;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -89,6 +90,12 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 	private MultitenancyService multitenancyService;
 	@Autowired(required = false)
 	private PlugableOauthAuthenticator plugableOauthAuthenticator;
+	
+	@Value("${onesaitplatform.authentication.oauth.enabled}")
+    private boolean oauthEnabled;
+
+    @Value("${oauth2.client.logoutUrl:}")
+    private String keycloakLogoutUrl;
 
 	@Override
 	public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
@@ -176,14 +183,23 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 	}
 
 	private void loadMenuAndUrlsToSession(HttpServletRequest request) {
-		final String jsonMenu = menuService.loadMenuByRole(userService.getUser(utils.getUserId()));
-		// Remove PrettyPrinted
-		final String menu = utils.validateAndReturnJson(jsonMenu, null);
-		utils.setSessionAttribute(request, "menu", menu);
-		if (request.getSession().getAttribute("apis") == null) {
-			utils.setSessionAttribute(request, "apis", integrationResourcesService.getSwaggerUrls());
-		}
+	    final Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+	    
+	    if (auth != null && auth.getAuthorities().stream().noneMatch(grantedAuthority -> 
+	        grantedAuthority.getAuthority().equals(Role.Type.ROLE_USER_APL.name()))) {
+
+	        final String jsonMenu = menuService.loadMenuByRole(userService.getUser(utils.getUserId()));
+	        final String menu = utils.validateAndReturnJson(jsonMenu, null);
+	        utils.setSessionAttribute(request, "menu", menu);
+	    } else {
+	        utils.setSessionAttribute(request, "menu", null); 
+	    }
+
+	    if (request.getSession().getAttribute("apis") == null) {
+	        utils.setSessionAttribute(request, "apis", integrationResourcesService.getSwaggerUrls());
+	    }
 	}
+
 
 	@Bean
 	@ConditionalOnProperty(value = "onesaitplatform.authentication.twofa.enabled", havingValue = "true")
@@ -225,6 +241,96 @@ public class Securityhandler implements AuthenticationSuccessHandler {
 		filter.setOrder(Ordered.LOWEST_PRECEDENCE);
 		return filter;
 	}
+	
+	@Bean
+	public FilterRegistrationBean<OncePerRequestFilter> userAplFilter() {
+	    final FilterRegistrationBean<OncePerRequestFilter> filter = new FilterRegistrationBean<>();
+	    filter.setFilter(new OncePerRequestFilter() {
+
+	        @Override
+	        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+	                                        FilterChain filterChain) throws ServletException, IOException {
+	            final Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+	            HttpSession session = request.getSession();
+
+	            if (auth != null && auth.isAuthenticated()
+	                    && auth.getAuthorities().stream().anyMatch(grantedAuthority ->
+	                    grantedAuthority.getAuthority().equals(Role.Type.ROLE_USER_APL.name()))) {
+
+	                if (shouldNotFilter(request)) {
+	                    filterChain.doFilter(request, response);
+	                    return;
+	                }
+
+	                if (session != null && session.getAttribute("invalidateAfter403") != null) {
+	                	session.invalidate();
+	                    SecurityContextHolder.clearContext();
+	                    performLogout(response, request);
+	                    return;
+	                }
+
+	                if (session != null) {
+	                    session.setAttribute("invalidateAfter403", true);
+	                }
+	                response.sendRedirect(request.getContextPath() + "/403");
+	                return;
+	            }
+
+	            filterChain.doFilter(request, response);
+	        }
+
+	        private void performLogout(HttpServletResponse response, HttpServletRequest request) throws IOException {
+	            if (oauthEnabled && keycloakLogoutUrl != null && !keycloakLogoutUrl.isEmpty()) {
+	                response.sendRedirect(keycloakLogoutUrl);
+	            } else {
+	                response.sendRedirect(request.getContextPath() + "/login");
+	            }
+	        }
+
+
+	        @Override
+	        protected boolean shouldNotFilter(HttpServletRequest request) {
+	            final String path = request.getServletPath();
+	            final String method = request.getMethod();
+
+	            return path.equals("/") || path.contains("/home") || path.contains("favicon.ico") || path.contains("/blocked") || path.contains("/oauth2/")
+	                    || path.contains("/loginerror") || path.contains("/api/applications") 
+	                    || path.contains("/swagger-ui.html") || path.contains("/swagger-ui/index.html") 
+	                    || path.contains("/api/themes/css/") || path.contains("/opendata/register")
+	                    || path.contains("/users/register") || path.contains("/oauth/authorize") 
+	                    || path.contains("/oauth/token") || path.contains("/oauth/check_token")
+	                    || (path.contains("/users/reset-password") && method.equals(HttpMethod.POST.name()))
+	                    || path.contains("/resources/") || path.contains("/static/") 
+	                    || path.contains("/css/") || path.contains("/js/") 
+	                    || path.contains("/images/") || path.contains("/webjars/")
+	                    || (path.contains("/users/update") && (method.equals(HttpMethod.PUT.name()) || method.equals(HttpMethod.GET.name())))
+	                    || path.contains("/health") || path.contains("/info") || path.contains("/metrics") 
+	                    || path.contains("/trace") || path.contains("/logfile") 
+	                    || path.contains("/nodered/auth/") || path.contains("/api/") 
+	                    || path.contains("/dashboards/view/") || path.contains("/dashboards/model/")
+	                    || path.contains("/dashboards/editfulliframe/") || path.contains("/dashboards/viewiframe/")
+	                    || path.contains("/viewers/view/") || path.contains("/viewers/viewiframe/")
+	                    || path.contains("/gadgets/") || path.contains("/viewers/") 
+	                    || path.contains("/datasources/") || path.contains("/v3/api-docs/") 
+	                    || path.contains("/swagger-resources/") || path.contains("/swagger-ui/")
+	                    || path.contains("/layer/") || path.contains("/notebooks/app/")
+	                    || path.contains("/403") || path.contains("/500") || path.contains("/gadgettemplates/getGadgetTemplateByIdentification/")
+	                    || path.contains("/modelsmanager/api/") || path.contains("/datamodelsjsonld/")
+	                    || path.contains("/environments/")
+	                    || path.contains("/actuator/health") || path.contains("/binary-repository")
+	                    || path.contains("/notebook-ops/") || path.contains("/api-ops") 
+	                    || path.contains("/management") || path.contains("/files/list") 
+	                    || path.startsWith("/login") || path.matches("^/cas.*") || path.matches("^/saml*");
+	        }
+
+	    });
+
+	    filter.addUrlPatterns("/*");
+	    filter.setName("userAplFilter");
+	    filter.setOrder(Ordered.LOWEST_PRECEDENCE);
+	    return filter;
+	}
+
 
 	@Bean
 	@ConditionalOnProperty(value = "onesaitplatform.multitenancy.enabled", havingValue = "true")

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -142,11 +142,11 @@ public class GcpBinaryRepositoryServiceImpl implements BinaryRepositoryLogicServ
 		String fileName;
 		String filePath = bf.getPath();
 		if (!filePath.isEmpty() && filePath != null) {
-			fileName = user.getUserId() + SLASH + (filePath.startsWith(SLASH) ? filePath.substring(1) : filePath)
+			fileName = bf.getUser().getUserId() + SLASH + (filePath.startsWith(SLASH) ? filePath.substring(1) : filePath)
 					+ (file.getOriginalFilename().startsWith(SLASH) ? file.getOriginalFilename()
 							: SLASH + file.getOriginalFilename());
 		} else {
-			fileName = user.getUserId() + (file.getOriginalFilename().startsWith(SLASH) ? file.getOriginalFilename()
+			fileName = bf.getUser().getUserId() + (file.getOriginalFilename().startsWith(SLASH) ? file.getOriginalFilename()
 					: SLASH + file.getOriginalFilename());
 		}
 		String bucketId = getBucketId(user);
@@ -156,25 +156,23 @@ public class GcpBinaryRepositoryServiceImpl implements BinaryRepositoryLogicServ
 			throw new BinaryRepositoryException("User " + user.getUserId()
 					+ " does not have permission to update the file " + fileName + " on GCP bucket " + bucketId);
 		}
-		try {
-
-			BlobId blobId = BlobId.of(bucketId, fileName);
-			Blob blob = storage.get(blobId);
-			if (blob != null) {
+		BlobId blobId = BlobId.of(bucketId, fileName);
+		Blob blob = storage.get(blobId);
+		if (blob != null) {
+			try {
 				WritableByteChannel channel = blob.writer();
 				channel.write(ByteBuffer.wrap(file.getBytes()));
 				channel.close();
 				log.info("File {} updated on GCP bucket.", fileName);
 				binaryFileService.updateBinaryFile(fileId, metadata, file.getContentType(), fileName);
-			} else {
-				log.error("File {} doesn't exist on GCP Bucket {}", fileName, bucketId);
-				throw new BinaryRepositoryException("File " + fileName + " cannot be found on GCP bucket " + bucketId);
+			} catch (Exception e) {
+				log.error("Error updating file to GCP bucket {}.", bucketId, e);
+				throw new BinaryRepositoryException("Error updating file. " + e.getMessage());
 			}
-		} catch (Exception e) {
-			log.error("Error updating file to GCP bucket {}.", bucketId, e);
-			throw new BinaryRepositoryException("Error updating file. " + e.getMessage());
+		}else {
+			log.error("File {} doesn't exist on GCP Bucket {}", fileName, bucketId);
+			throw new BinaryRepositoryException("File " + fileName + " cannot be found on GCP bucket " + bucketId);
 		}
-
 	}
 
 	@Override

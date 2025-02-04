@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,16 +14,17 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
-
-import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.AppUser;
+import com.minsait.onesait.platform.config.model.AppUserList;
 import com.minsait.onesait.platform.config.model.AppUserListOauth;
 import com.minsait.onesait.platform.config.model.User;
 
@@ -40,8 +41,15 @@ public interface AppUserRepository extends JpaRepository<AppUser, String> {
 	@Query("SELECT ur FROM AppUserListOauth AS ur WHERE ur.user.userId = :user and ur.role.app.identification = :id")
 	List<AppUserListOauth> findAppUserListByUserAndIdentification(@Param("user") String user, @Param("id") String id);
 
-	@Query("SELECT ur FROM AppUserListOauth AS ur WHERE ur.user.userId = :user and ur.role.app.id = :appId and ur.role.id= :roleId" )
-	List<AppUserListOauth> findAppUserListOauthByUserAndAppIdAndRoleName(@Param("user") String user, @Param("appId") String appId, @Param("roleId") String roleId);
+	@Query("select al from AppUserList al where al.id IN :ids")
+	List<AppUserList> findUsersList(@Param("ids") Collection<String> ids);
+
+	@Query("select u.userId from AppUserList al JOIN al.user u where al.id IN :ids")
+	List<String> findUsersIdsByIdsList(@Param("ids") Collection<String> ids);
+
+	@Query("SELECT ur FROM AppUserListOauth AS ur WHERE ur.user.userId = :user and ur.role.app.id = :appId and ur.role.id= :roleId")
+	List<AppUserListOauth> findAppUserListOauthByUserAndAppIdAndRoleName(@Param("user") String user,
+			@Param("appId") String appId, @Param("roleId") String roleId);
 
 	@Query("SELECT ur FROM AppUserListOauth AS ur WHERE ur.user.userId = :user")
 	List<AppUserListOauth> findAppUserListByUser(@Param("user") String user);
@@ -50,13 +58,15 @@ public interface AppUserRepository extends JpaRepository<AppUser, String> {
 	List<AppUserListOauth> findAppUserListByAppIdentification(@Param("identification") String identification);
 
 	@Query("SELECT ur FROM AppUserListOauth AS ur WHERE ur.role.app.identification = :identification AND ur.user.userId LIKE :userIdLike")
-	List<AppUserListOauth> findAppUserListByAppIdentificationAndUserIdLike(@Param("identification") String identification, @Param("userIdLike") String userIdLike);
+	List<AppUserListOauth> findAppUserListByAppIdentificationAndUserIdLike(
+			@Param("identification") String identification, @Param("userIdLike") String userIdLike);
 
 	@Query("SELECT count(ur) FROM AppUserListOauth AS ur WHERE ur.role.app.identification = :identification")
 	long countAppUserListByAppIdentification(@Param("identification") String identification);
 
 	@Query("SELECT ur.role.name FROM AppUserList ur WHERE (ur.user.userId= :userId AND ur.role.app.identification= :appIdentification)")
-	List<String> findRoleNamesByUserIdAndAppIdentification(@Param("userId") String userId, @Param("appIdentification") String appIdentification);
+	List<String> findRoleNamesByUserIdAndAppIdentification(@Param("userId") String userId,
+			@Param("appIdentification") String appIdentification);
 
 	@Transactional
 	@Modifying
@@ -74,10 +84,12 @@ public interface AppUserRepository extends JpaRepository<AppUser, String> {
 	void deleteAppUserByAppRoleAndUserId(@Param("appRoleId") String appRoleId, @Param("userId") String userId);
 
 	@Query("SELECT aul FROM AppUserListOauth aul WHERE aul.user.userId= :userId AND aul.role.name= :role AND aul.role.app.identification= :appIdentification")
-	List<AppUserListOauth> findAppUserByUserIdAndRoleAndApp(@Param("userId") String userId, @Param("role") String role,@Param("appIdentification") String appIdentification);
+	List<AppUserListOauth> findAppUserByUserIdAndRoleAndApp(@Param("userId") String userId, @Param("role") String role,
+			@Param("appIdentification") String appIdentification);
 
 	@Query("SELECT aul FROM AppUserListOauth aul WHERE aul.user.userId= :userId AND aul.role.app.identification= :appIdentification")
-	List<AppUserListOauth> findAppUserByUserIdAndApp(@Param("userId") String userId,@Param("appIdentification") String appIdentification);
+	List<AppUserListOauth> findAppUserByUserIdAndApp(@Param("userId") String userId,
+			@Param("appIdentification") String appIdentification);
 
 	@Transactional
 	@Modifying
@@ -86,6 +98,5 @@ public interface AppUserRepository extends JpaRepository<AppUser, String> {
 
 	@Query("SELECT ur.role.app.identification FROM AppUserList AS ur WHERE ur.user.userId = :user")
 	List<String> findAppListListByUser(@Param("user") String user);
-
 
 }

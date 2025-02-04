@@ -69,9 +69,6 @@ management.endpoints.web.exposure.include: "*"
 management.endpoint.health.show-details: always
 management.health.elasticsearch.enabled: false
 
-spring.elasticsearch.jest.uris: ${onesaitplatform.database.elasticsearch.sql.connector.http.endpoint}
-spring.elasticsearch.jest.read-timeout: ${onesaitplatform.database.elasticsearch.sql.connectionTimeout.millis}
-
     
 onesaitplatform: #Config onesait Platform specific
   audit.global.notify: true

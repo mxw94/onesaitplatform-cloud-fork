@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,8 +25,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-
-import jakarta.annotation.PostConstruct;
 
 import org.bson.BsonArray;
 import org.bson.BsonInvalidOperationException;
@@ -73,6 +71,7 @@ import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import com.mongodb.connection.ServerDescription;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -118,7 +117,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public List<String> getCollectionNames(String database) throws DBPersistenceException {
 		if (log.isDebugEnabled()) {
 			log.debug("Retrieving collection names. Database = {}.", database);
-		}		
+		}
 		try {
 			return util.toJavaList(mongoDBClientManager.electClient().getDatabase(database).listCollectionNames());
 		} catch (final Throwable e) {
@@ -159,7 +158,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		try {
 			if (log.isDebugEnabled()) {
 				log.debug("Retrieving database stats. Database = {}.", database);
-			}			
+			}
 			return mongoDBClientManager.electClient().getDatabase(database).runCommand(new Document("dbstats", 1));
 		} catch (final Throwable e) {
 			log.error("Unable to retrieve database stats. Database = {}, cause = {}, errorMessage = {}.", database,
@@ -173,7 +172,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		try {
 			if (log.isDebugEnabled()) {
 				log.debug("Retrieving collection stats. Database = {}, collection = {}.", database, collection);
-			}			
+			}
 			return mongoDBClientManager.electClient().getDatabase(database)
 					.runCommand(new Document("collStats", collection));
 		} catch (final Throwable e) {
@@ -189,7 +188,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		try {
 			if (log.isDebugEnabled()) {
 				log.debug("Retrieving indexes. Database = {}, collection = {}.", database, collection);
-			}			
+			}
 			final ListIndexesIterable<Document> indexes = getCollection(database, collection, BasicDBObject.class)
 					.listIndexes();
 			final List<String> result = new ArrayList<>();
@@ -211,7 +210,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		try {
 			if (log.isDebugEnabled()) {
 				log.debug("Retrieving indexes. Database = {}, collection = {}.", database, collection);
-			}			
+			}
 			final ListIndexesIterable<Document> indexes = getCollection(database, collection, BasicDBObject.class)
 					.listIndexes();
 			final List<MongoDbIndex> result = new ArrayList<>();
@@ -231,8 +230,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	@Override
 	public long count(String database, String collection, String query) throws DBPersistenceException {
 		if (log.isDebugEnabled()) {
-			log.debug("Running count command. Database = {}, collection = {}, query = {}.", database, collection, query);
-		}	
+			log.debug("Running count command. Database = {}, collection = {}, query = {}.", database, collection,
+					query);
+		}
 		try {
 			if (!query.trim().equals("{}") && query.contains("count(")) {
 				query = query.substring(query.indexOf("count(") + 6, query.indexOf(")"));
@@ -241,7 +241,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 				final BasicDBObject queryObject = BasicDBObject.parse(query);
 				return getCollection(database, collection, BasicDBObject.class).countDocuments(queryObject);
 			} else {
-				return getCollection(database, collection, BasicDBObject.class).countDocuments();
+				return getCollection(database, collection, BasicDBObject.class).estimatedDocumentCount();
 			}
 		} catch (final Throwable e) {
 			final String errorMessage = String.format(
@@ -256,7 +256,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public void createCollection(String database, String collection) {
 		if (log.isDebugEnabled()) {
 			log.debug("Creating the collection...Database = {}, Collection = {} .", database, collection);
-		}		
+		}
 		try {
 			final String normalizedCollectionName = getNormalizedCollectionName(database, collection);
 			final CreateCollectionOptions options = new CreateCollectionOptions();
@@ -278,7 +278,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public String createIndex(String database, String collection, MongoDbIndex index) {
 		if (log.isDebugEnabled()) {
 			log.debug("Creating indexes. Database = {}, Collection = {}, Index = {}.", database, collection, index);
-		}		
+		}
 		try {
 			final MongoCollection<?> dbCollection = getCollection(database, collection, BasicDBObject.class);
 			final BasicDBObject indexKey = new BasicDBObject(index.getKey());
@@ -304,7 +304,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public void createIndex(String database, String collection, Bson geo2dsphere) {
 		if (log.isDebugEnabled()) {
 			log.debug("Creating geo2dsphere indexes. Database = {}, Collection = {}", database, collection);
-		}		
+		}
 		try {
 			final MongoCollection<?> dbCollection = getCollection(database, collection, BasicDBObject.class);
 			dbCollection.createIndex(geo2dsphere);
@@ -321,9 +321,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public MongoIterable<BasicDBObject> aggregate(String database, String collection, List<BasicDBObject> pipeline,
 			boolean allowDiskUse) throws DBPersistenceException {
 		if (log.isDebugEnabled()) {
-			log.debug("Running aggregate command. Database = {} , Collection = {} , Pipeline = {} ", database, collection,
-				pipeline);
-		}		
+			log.debug("Running aggregate command. Database = {} , Collection = {} , Pipeline = {} ", database,
+					collection, pipeline);
+		}
 		log.debug("Execution of method aggregate without maxTimeMS");
 		try {
 			if (pipeline == null || pipeline.isEmpty()) {
@@ -345,10 +345,10 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public MongoIterable<BasicDBObject> aggregate(String database, String collection, List<Bson> pipeline,
 			boolean allowDiskUse, long queryExecutionTimeoutMillis) throws DBPersistenceException {
 		if (log.isDebugEnabled()) {
-			log.debug("Running aggregate command. Database = {} , Collection = {} , Pipeline = {} ", database, collection,
-				pipeline);
+			log.debug("Running aggregate command. Database = {} , Collection = {} , Pipeline = {} ", database,
+					collection, pipeline);
 			log.debug("Execution of method aggregate with execution timeout {}", queryExecutionTimeoutMillis);
-		}		
+		}
 		try {
 			final MongoCollection<BasicDBObject> dbCollection = getCollection(database, collection,
 					BasicDBObject.class);
@@ -367,9 +367,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			Class<T> resultType) {
 		if (log.isDebugEnabled()) {
 			log.debug(
-				"Retrieving the distinct values from the given key/query. Database = {} , collection = {} , key = {} , query = {}.",
-				database, collection, key, query);
-		}		
+					"Retrieving the distinct values from the given key/query. Database = {} , collection = {} , key = {} , query = {}.",
+					database, collection, key, query);
+		}
 		try {
 			if (key == null || key.isEmpty()) {
 				throw new IllegalArgumentException("The distinct field is required");
@@ -395,8 +395,8 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public void dropIndex(String database, String collection, MongoDbIndex index) {
 		if (log.isDebugEnabled()) {
 			log.debug("Deleting the given index. Database = {} , collection = {} , index = {}.", database, collection,
-				index);
-		}		
+					index);
+		}
 		try {
 			final MongoCollection<?> col = getCollection(database, collection, BasicDBObject.class);
 			col.dropIndex(index.getName());
@@ -440,9 +440,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			long queryExecutionTimeoutMillis) {
 		if (log.isDebugEnabled()) {
 			log.debug(
-				"Running query. Database = {} , collection = {} , query = {}, projection = {} , sort = {} , skip = {} , limit = {}, executionTimeOut = {}.",
-				database, collection, skip, limit, queryExecutionTimeoutMillis);
-		}		
+					"Running query. Database = {} , collection = {} , query = {}, projection = {} , sort = {} , skip = {} , limit = {}, executionTimeOut = {}.",
+					database, collection, skip, limit, queryExecutionTimeoutMillis);
+		}
 		try {
 			if (queryExecutionTimeoutMillis < 0) {
 				throw new IllegalArgumentException("The query execution timeout must be greater than or equal to zero");
@@ -456,7 +456,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			final MongoCollection<BasicDBObject> dbCollection = getCollection(database, collection,
 					BasicDBObject.class);
 			FindIterable<BasicDBObject> result = null;
-			result = dbCollection.find((Bson) BasicDBObject.parse("{}"));
+			result = dbCollection.find(BasicDBObject.parse("{}"));
 			result = result.skip(skip);
 			result = result.limit(limit);
 			if (queryExecutionTimeoutMillis > 0) {
@@ -492,9 +492,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			int skip, int limit, long queryExecutionTimeoutMillis) throws DBPersistenceException {
 		if (log.isDebugEnabled()) {
 			log.debug(
-				"Running query. Database = {} , collection = {} , query = {}, projection = {} , sort = {} , skip = {} , limit = {}, executionTimeOut = {}.",
-				database, collection, query, projection, sort, skip, limit, queryExecutionTimeoutMillis);
-		}		
+					"Running query. Database = {} , collection = {} , query = {}, projection = {} , sort = {} , skip = {} , limit = {}, executionTimeOut = {}.",
+					database, collection, query, projection, sort, skip, limit, queryExecutionTimeoutMillis);
+		}
 		try {
 			if (queryExecutionTimeoutMillis < 0) {
 				throw new IllegalArgumentException("The query execution timeout must be greater than or equal to zero");
@@ -523,7 +523,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			if (queryExecutionTimeoutMillis > 0) {
 				if (log.isDebugEnabled()) {
 					log.debug("Executing find with maxTimeMs {}", queryExecutionTimeoutMillis);
-				}				
+				}
 				result = result.maxTime(queryExecutionTimeoutMillis, TimeUnit.MILLISECONDS);
 			}
 			return result;
@@ -574,8 +574,8 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public ObjectId insert(String database, String collection, BasicDBObject doc) throws DBPersistenceException {
 		if (log.isDebugEnabled()) {
 			log.debug(
-				"Inserting the object into MongoDB. Database = {} , collection = {} , document = {}, writeConcern = {}.",
-				database, collection, doc, writeConcern);
+					"Inserting the object into MongoDB. Database = {} , collection = {} , document = {}, writeConcern = {}.",
+					database, collection, doc, writeConcern);
 		}
 
 		fixPosibleNonCapitalizedGeometryPoint(doc);
@@ -608,9 +608,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		final BulkWriteResult[] bwResults = new BulkWriteResult[data.size()];
 		if (log.isDebugEnabled()) {
 			log.debug(
-				"Performing bulk insert operation. Database= {}, collection = {} , data = {} , writeConcern = {} , orderedOperation = {}, includeObjectIds = {}.",
-				database, collection, data, writeConcern, orderedOp, includeObjectIds);
-		}		
+					"Performing bulk insert operation. Database= {}, collection = {} , data = {} , writeConcern = {} , orderedOperation = {}, includeObjectIds = {}.",
+					database, collection, data, writeConcern, orderedOp, includeObjectIds);
+		}
 		// mapa con indice de lDatos y Object
 		final Map<Integer, BasicDBObject> mapDocs = new HashMap<>();
 
@@ -620,7 +620,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			for (int i = 0; i < data.size(); i++) {
 				errorMsg = null;
 				BasicDBObject doc = null;
-				boolean jsonParseError = false;
+				final boolean jsonParseError = false;
 				try {
 					doc = BasicDBObject.parse(data.get(i));
 				} finally {
@@ -715,8 +715,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public MultiDocumentOperationResult remove(String database, String collection, BasicDBObject query,
 			boolean includeIds) throws DBPersistenceException {
 		if (log.isDebugEnabled()) {
-			log.debug("Removing from MongoDB...Database= {} , collection = {} , query = {}.", database, collection, query);
-		}	
+			log.debug("Removing from MongoDB...Database= {} , collection = {} , query = {}.", database, collection,
+					query);
+		}
 
 		DeleteResult dbResult = null;
 		try {
@@ -768,7 +769,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public void dropCollection(String database, String collection) throws DBPersistenceException {
 		if (log.isDebugEnabled()) {
 			log.debug("Dropping collection. Database = {}, collection = {}.", database, collection);
-		}		
+		}
 		try {
 			final MongoCollection<?> dbCollection = getCollection(database, collection, BasicDBObject.class);
 			dbCollection.drop();
@@ -780,74 +781,74 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			throw new DBPersistenceException(errorMessage, e);
 		}
 	}
-	
+
 	public MongoDBUpdateMultiResponse updatePipeline(String database, String collection, String query, String update,
 			boolean multi, boolean includeIds) throws DBPersistenceException {
 
 		UpdateResult dbResult = null;
-		
+
 		try {
-		//Split pipeline from options
-		int endOfPipeline = endOfUpdatePipelineQuery(update);
-		String finalPipelineUpdate = update.substring(0, endOfPipeline + 1).trim();
-		
-		//Split pipeline stages
-		List<BasicDBObject> updatePipeline = new ArrayList<>();
-		
-		//remove tailing and leading square bracket
-		finalPipelineUpdate = finalPipelineUpdate.substring(1, finalPipelineUpdate.length()-1);
-		//loop, retrieve all stages and parse to document
-		
-		boolean end = false;
-		String pipelineToParse = finalPipelineUpdate;
-		while (!end) {
-			int endOfQuery = endOfQuery(pipelineToParse);
-			String stage = pipelineToParse.substring(0, endOfQuery + 1);
-			final BasicDBObject parsedUpdate = BasicDBObject.parse(stage);
-			updatePipeline.add(parsedUpdate);
-			pipelineToParse = pipelineToParse.substring(endOfQuery+1,pipelineToParse.length()).trim();
-			if(pipelineToParse.startsWith(",")) {
-				pipelineToParse = pipelineToParse.substring(1);
-			}
-			if(pipelineToParse.trim().length()<3 ||  endOfQuery <1) {
-				end = true;
-			}
-			
-		}
-		
-		//Split options
-		String options = update.substring(endOfPipeline + 1, update.length());
-		options = options.substring(options.indexOf(',') + 1, options.length());
-		if (options.indexOf('{') == -1) {
-			options = "{" + options + "}";
-		}
-		
-		final BasicDBObject parsedQuery = BasicDBObject.parse(query);
-		final BasicDBObject parsedOptions = BasicDBObject.parse(options);
-		
-		final UpdateOptions updateOptions = new UpdateOptions().upsert(parsedOptions.getBoolean("upsert", false));
-		final MongoCollection<?> dbCollection = getCollection(database, collection, BasicDBObject.class);
+			// Split pipeline from options
+			final int endOfPipeline = endOfUpdatePipelineQuery(update);
+			String finalPipelineUpdate = update.substring(0, endOfPipeline + 1).trim();
 
-		final MultiDocumentOperationResult updateResult = new MultiDocumentOperationResult();
-		if (multi) {
-			dbResult = dbCollection.updateMany(parsedQuery, updatePipeline, updateOptions);
-		} else {
-			dbResult = dbCollection.updateOne(parsedQuery, updatePipeline, updateOptions);
-		}
-		updateResult.setCount(dbResult.getModifiedCount());
-		
-		if (dbResult != null) {
-			final int upserted = dbResult.getUpsertedId() != null ? 1 : 0;
-			log.info("Executed update, with query {}, rows found and {} rows updated and {} rows upserted", query,
-					dbResult.getMatchedCount(), dbResult.getModifiedCount(), upserted);
-		}
-		log.info("Executed update, with query {}, rows found and 0 rows updated and 0 rows upserted", query);
+			// Split pipeline stages
+			final List<BasicDBObject> updatePipeline = new ArrayList<>();
 
-		MongoDBUpdateMultiResponse updateMultiResponse = new MongoDBUpdateMultiResponse();
-		updateMultiResponse.setMultiDocumentOperationResult(updateResult);
-		updateMultiResponse.setUpdateResult(dbResult);
-		return updateMultiResponse;
-		
+			// remove tailing and leading square bracket
+			finalPipelineUpdate = finalPipelineUpdate.substring(1, finalPipelineUpdate.length() - 1);
+			// loop, retrieve all stages and parse to document
+
+			boolean end = false;
+			String pipelineToParse = finalPipelineUpdate;
+			while (!end) {
+				final int endOfQuery = endOfQuery(pipelineToParse);
+				final String stage = pipelineToParse.substring(0, endOfQuery + 1);
+				final BasicDBObject parsedUpdate = BasicDBObject.parse(stage);
+				updatePipeline.add(parsedUpdate);
+				pipelineToParse = pipelineToParse.substring(endOfQuery + 1, pipelineToParse.length()).trim();
+				if (pipelineToParse.startsWith(",")) {
+					pipelineToParse = pipelineToParse.substring(1);
+				}
+				if (pipelineToParse.trim().length() < 3 || endOfQuery < 1) {
+					end = true;
+				}
+
+			}
+
+			// Split options
+			String options = update.substring(endOfPipeline + 1, update.length());
+			options = options.substring(options.indexOf(',') + 1, options.length());
+			if (options.indexOf('{') == -1) {
+				options = "{" + options + "}";
+			}
+
+			final BasicDBObject parsedQuery = BasicDBObject.parse(query);
+			final BasicDBObject parsedOptions = BasicDBObject.parse(options);
+
+			final UpdateOptions updateOptions = new UpdateOptions().upsert(parsedOptions.getBoolean("upsert", false));
+			final MongoCollection<?> dbCollection = getCollection(database, collection, BasicDBObject.class);
+
+			final MultiDocumentOperationResult updateResult = new MultiDocumentOperationResult();
+			if (multi) {
+				dbResult = dbCollection.updateMany(parsedQuery, updatePipeline, updateOptions);
+			} else {
+				dbResult = dbCollection.updateOne(parsedQuery, updatePipeline, updateOptions);
+			}
+			updateResult.setCount(dbResult.getModifiedCount());
+
+			if (dbResult != null) {
+				final int upserted = dbResult.getUpsertedId() != null ? 1 : 0;
+				log.info("Executed update, with query {}, rows found and {} rows updated and {} rows upserted", query,
+						dbResult.getMatchedCount(), dbResult.getModifiedCount(), upserted);
+			}
+			log.info("Executed update, with query {}, rows found and 0 rows updated and 0 rows upserted", query);
+
+			final MongoDBUpdateMultiResponse updateMultiResponse = new MongoDBUpdateMultiResponse();
+			updateMultiResponse.setMultiDocumentOperationResult(updateResult);
+			updateMultiResponse.setUpdateResult(dbResult);
+			return updateMultiResponse;
+
 		} catch (final MongoException e) {
 			final String errorMessage = String.format(
 					"Unable to update the document. Database = %s, collection = %s, document = %s, update = %s, cause = %s , errorMessage = %s.",
@@ -869,20 +870,22 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		}
 	}
 
+	@SuppressWarnings("unchecked")
 	private MongoDBUpdateMultiResponse updateBasicOp(String database, String collection, String query, String update,
 			boolean multi, boolean includeIds) throws DBPersistenceException {
 		log.info("Updating document. Database= {} , collection = {}, document = {} , update = {}.", database,
 				collection, query, update);
-		
+
 		if (update.trim().startsWith("[")) {
-			//this is an aggregate pipeline, we need to split the pipeline into a list of objects
+			// this is an aggregate pipeline, we need to split the pipeline into a list of
+			// objects
 			return updatePipeline(database, collection, query, update, multi, includeIds);
 		}
-		
+
 		UpdateResult dbResult = null;
-		MongoDBUpdateMultiResponse updateMultiResponse = new MongoDBUpdateMultiResponse();
+		final MongoDBUpdateMultiResponse updateMultiResponse = new MongoDBUpdateMultiResponse();
 		try {
-			
+
 			final int endOfQuery = endOfQuery(update);
 
 			String finalUpdate = update.substring(0, endOfQuery + 1);
@@ -905,6 +908,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			final BasicDBObject parsedOptions = BasicDBObject.parse(options);
 
 			final UpdateOptions updateOptions = new UpdateOptions().upsert(parsedOptions.getBoolean("upsert", false));
+			if (parsedOptions.containsKey("arrayFilters")) {
+				updateOptions.arrayFilters((List<BasicDBObject>) parsedOptions.get("arrayFilters"));
+			}
 
 			// Bson filter = Filters.eq("user", "other");
 			// Bson toUpdate = Filters.eq("user", "developer");
@@ -974,10 +980,10 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			boolean multi, boolean includeIds) throws DBPersistenceException {
 		return updateBasicOp(database, collection, query, update, multi, includeIds).getMultiDocumentOperationResult();
 	}
-	
+
 	@Override
-	public UpdateResult updateWithOriginalTemplateResult(String database, String collection, String query, String update,
-			boolean multi, boolean includeIds) throws DBPersistenceException {
+	public UpdateResult updateWithOriginalTemplateResult(String database, String collection, String query,
+			String update, boolean multi, boolean includeIds) throws DBPersistenceException {
 		return updateBasicOp(database, collection, query, update, multi, includeIds).getUpdateResult();
 	}
 
@@ -1011,7 +1017,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		}
 		return i;
 	}
-	
+
 	private int endOfUpdatePipelineQuery(String query) {
 		int i = -1;
 		int countDoubleQuotes = 0;
@@ -1023,11 +1029,11 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		while (i < query.length() && !found) {
 			i++;
 			final char c = query.charAt(i);
-			if(c == '"' && i > 0 && query.charAt(i-1) != '\\' ) {
+			if (c == '"' && i > 0 && query.charAt(i - 1) != '\\') {
 				if (countDoubleQuotes == 0) {
-					countDoubleQuotes ++;
+					countDoubleQuotes++;
 				} else {
-					countDoubleQuotes --;
+					countDoubleQuotes--;
 				}
 			}
 
@@ -1111,9 +1117,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 
 	@Override
 	public ServerAddress getReplicaSetMaster() {
-		MongoClient client = mongoDBClientManager.electClient();
+		final MongoClient client = mongoDBClientManager.electClient();
 
-		for (ServerDescription server : client.getClusterDescription().getServerDescriptions()) {
+		for (final ServerDescription server : client.getClusterDescription().getServerDescriptions()) {
 			if (server.isPrimary()) {
 				return server.getAddress();
 			}
@@ -1130,7 +1136,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public String getNormalizedCollectionName(String database, String collectionName) {
 		if (log.isDebugEnabled()) {
 			log.debug("Normalizing collection name. Database = {}, collection = {}.", database, collectionName);
-		}		
+		}
 		final String key = database + "::" + collectionName;
 		String result = normalizedCollectionNames.get(key);
 		if (result == null) {
@@ -1154,8 +1160,8 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		}
 		if (log.isDebugEnabled()) {
 			log.debug("The collection name has been normalized. Database = {}, collection = {}, result = {}.", database,
-				collectionName, result);
-		}		
+					collectionName, result);
+		}
 		return result;
 	}
 
@@ -1185,14 +1191,14 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 	public Document getCurrentOps(int secsRunning) {
 		final String command = "{\"currentOp\": 1, \"active\": true, \"secs_running\" : { \"$gte\" : " + secsRunning
 				+ " }}";
-		return mongoDBClientManager.electClient().getDatabase(ADMIN_DB).runCommand((Bson) BasicDBObject.parse(command));
+		return mongoDBClientManager.electClient().getDatabase(ADMIN_DB).runCommand(BasicDBObject.parse(command));
 
 	}
 
 	@Override
 	public Document killOp(long opID) {
 		final String command = "{ \"killOp\": 1, \"op\": " + opID + " }";
-		return mongoDBClientManager.electClient().getDatabase(ADMIN_DB).runCommand((Bson) BasicDBObject.parse(command));
+		return mongoDBClientManager.electClient().getDatabase(ADMIN_DB).runCommand(BasicDBObject.parse(command));
 
 	}
 
@@ -1202,9 +1208,9 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 		final BulkWriteResult[] bwResults = new BulkWriteResult[bulkWrites.size()];
 		if (log.isDebugEnabled()) {
 			log.debug(
-				"Performing bulk upsert operation. Database= {}, collection = {}  , writeConcern = {} , orderedOperation = {}, includeObjectIds = {}.",
-				database, collection, writeConcern, orderedOp, includeIds);
-		}		
+					"Performing bulk upsert operation. Database= {}, collection = {}  , writeConcern = {} , orderedOperation = {}, includeObjectIds = {}.",
+					database, collection, writeConcern, orderedOp, includeIds);
+		}
 		// mapa con indice de lDatos y Object
 		final Map<Integer, DBObject> mapDocs = new HashMap<>();
 
@@ -1214,10 +1220,10 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 			for (int i = 0; i < instances.size(); i++) {
 				errorMsg = null;
 				DBObject doc = null;
-				boolean jsonParseError = false;
+				final boolean jsonParseError = false;
 				try {
 					doc = BasicDBObject.parse(instances.get(i));
-				}catch(BsonInvalidOperationException ex) {
+				} catch (final BsonInvalidOperationException ex) {
 					// If instance is an array, BasicDBObject will fail parse method
 					// then try as a List
 					final BsonArray parse = BsonArray.parse(instances.get(i));
@@ -1266,7 +1272,7 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 					} else {
 						bwResult.setOk(true);
 						if (includeIds) {
-							bwResult.setId(((BasicDBObject)(mapDocs.get(i))).getObjectId("_id").toString());
+							bwResult.setId(((BasicDBObject) (mapDocs.get(i))).getObjectId("_id").toString());
 						}
 						bwResults[i] = bwResult;
 					}

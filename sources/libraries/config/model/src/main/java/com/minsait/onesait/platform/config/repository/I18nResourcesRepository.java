@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,13 +42,13 @@ public interface I18nResourcesRepository extends JpaRepository<I18nResources, St
 	@Transactional
 	void deleteByIdNotIn(Collection<String> ids);
 
-	@Query("SELECT ir FROM I18nResources AS ir WHERE ir.i18n.user = :user")
-	List<I18nResources> findByUser(@Param("user") User opResource);
-
 	@Modifying
 	@Transactional
 	@Query("DELETE FROM I18nResources AS ir WHERE ir.i18n.id = :internazionalitationId")
 	void deleteByInternazionalitationId(@Param("internazionalitationId") String internazionalitationId);
+
+	@Query("SELECT ir FROM I18nResources AS ir WHERE ir.i18n.user = :user")
+	List<I18nResources> findByUser(@Param("user") User opResource);
 
 	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.id, o.id, 'I18nResources') FROM I18nResources AS o")
 	public List<VersionableVO> findVersionableViews();

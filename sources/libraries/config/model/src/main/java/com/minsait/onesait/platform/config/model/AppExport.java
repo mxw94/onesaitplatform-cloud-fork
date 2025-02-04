@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,7 +35,6 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -51,11 +50,10 @@ public class AppExport extends AppParent {
 	 */
 	private static final long serialVersionUID = 2199595602818161052L;
 
-	@OneToOne(cascade = CascadeType.ALL)
-	@JoinColumn(name = "PROJECT_ID")
+	@OneToMany(mappedBy = "app", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
 	@Getter
 	@Setter
-	private ProjectExport project;
+	private Set<ProjectExport> projects = new HashSet<>();
 
 	@ManyToOne(cascade = CascadeType.ALL)
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID", nullable = false)

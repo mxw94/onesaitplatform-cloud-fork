@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -65,6 +65,7 @@ import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.persistence.external.virtual.VirtualOntologyOpsDBRepository;
 import com.minsait.onesait.platform.persistence.external.virtual.constraints.TableKeysHolder;
 import com.minsait.onesait.platform.persistence.nebula.model.NebulaSpace;
+import com.minsait.onesait.platform.persistence.opensearch.OpenSearchManageDBRepository;
 import com.minsait.onesait.platform.persistence.presto.PrestoManageDBRepository;
 import com.minsait.onesait.platform.persistence.presto.PrestoOntologyBasicOpsDBRepository;
 import com.minsait.onesait.platform.persistence.presto.object.storage.PrestoObjectStorageException;
@@ -138,6 +139,9 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 	@Autowired
 	private OntologyMqttTopicService mqttTopicService;
 
+	@Autowired(required = false)
+	private OpenSearchManageDBRepository openSearchManageDBRepository;
+
 	@Autowired
 	private BPMNotificationService bpmNotificationService;
 	ObjectMapper mapper = new ObjectMapper();
@@ -145,6 +149,7 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 	@Autowired
 	private TimeSeriesOntologyBusinessService timeseriesBusinessService;
 
+	@Transactional
 	@Override
 	public void createOntology(Ontology ontology, String userId, OntologyConfiguration config)
 			throws OntologyBusinessServiceException {
@@ -182,9 +187,9 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 			throws OntologyBusinessServiceException {
 		if (ontology.isAllowsNotificationBpm()) {
 			try {
-				JsonNode bpmNotifications = mapper.readTree(config.getBpmNotifications());
+				final JsonNode bpmNotifications = mapper.readTree(config.getBpmNotifications());
 				bpmNotificationService.createNotification(ontology, bpmNotifications);
-			} catch (JsonProcessingException e) {
+			} catch (final JsonProcessingException e) {
 				throw new OntologyBusinessServiceException(OntologyBusinessServiceException.Error.CONFIG_CREATION_ERROR,
 						"The BPM notifications cannot be created", e);
 			}
@@ -215,7 +220,8 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 			ontologyLogicService.createOntology(ontology, config == null ? null : configToConfigMap(config));
 		} catch (final Exception e) {
 			log.error("Error creaing ontology", e);
-			ontologyService.delete(ontology);
+			// ontologyService.delete(ontology);
+			entityDeleteionService.deleteOntology(ontology.getId(), ontology.getUser().getUserId(), false);
 			throw new OntologyBusinessServiceException(
 					OntologyBusinessServiceException.Error.PERSISTENCE_CREATION_ERROR,
 					errorRollingBack + ": " + e.getMessage(), e);
@@ -331,7 +337,7 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 
 		if (ontology.getRtdbDatasource().equals(RtdbDatasource.PRESTO)) {
 
-			OntologyPresto ontologyPresto = ontologyPrestoRepository
+			final OntologyPresto ontologyPresto = ontologyPrestoRepository
 					.findOntologyPrestoByOntologyIdentification(ontology.getIdentification());
 			config.setDatasourceTableName(ontologyPresto.getDatasourceTableName());
 			config.setDatasourceCatalog(ontologyPresto.getDatasourceCatalog());
@@ -343,7 +349,7 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 
 		try {
 			this.invokeCreateOntologyLogic(clone, config);
-		} catch (OntologyBusinessServiceException e) {
+		} catch (final OntologyBusinessServiceException e) {
 			log.error("Error", e);
 		}
 
@@ -672,26 +678,37 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 			throws OntologyBusinessServiceException, JsonProcessingException {
 		final Ontology o = ontologyService.getOntologyByIdForDelete(id, userId);
 		final String identification = o.getIdentification();
-		if (!RtdbDatasource.PRESTO.equals(o.getRtdbDatasource())) {
+		if (!RtdbDatasource.PRESTO.equals(o.getRtdbDatasource())
+				&& !RtdbDatasource.OPEN_SEARCH.equals(o.getRtdbDatasource())) {
 			log.error("Error deleting ontology: Ontology Database Instance is not Presto - MinIO");
 			throw new OntologyBusinessServiceException(OntologyBusinessServiceException.Error.ILLEGAL_ARGUMENT,
 					"Ontology Database Instance is not Presto - MinIO");
 		}
-		final String catalog = ontologyService.getOntologyPrestoByOntologyId(o).getDatasourceCatalog();
-		if (catalog != null && prestoDatasourceConfigurationService.isHistoricalCatalog(catalog)) {
+		if (RtdbDatasource.OPEN_SEARCH.equals(o.getRtdbDatasource()) && deleteData) {
+			// Remove Indexes and/or template
 			try {
-				prestoManageDBRepository.removeTable4Ontology(identification, deleteData);
-			} catch (Exception e) {
+				openSearchManageDBRepository.removeTable4Ontology(identification);
+			} catch (final Exception e) {
 				log.error("Error", e);
 			}
-			OntologyPresto ontologyPresto = ontologyPrestoRepository
-					.findOntologyPrestoByOntologyIdentification(identification);
-			if (null != ontologyPresto) {
-				ontologyPrestoRepository.delete(ontologyPresto);
+		}
+		if (RtdbDatasource.PRESTO.equals(o.getRtdbDatasource())) {
+			final String catalog = ontologyService.getOntologyPrestoByOntologyId(o).getDatasourceCatalog();
+			if (catalog != null && prestoDatasourceConfigurationService.isHistoricalCatalog(catalog)) {
+				try {
+					prestoManageDBRepository.removeTable4Ontology(identification, deleteData);
+				} catch (final Exception e) {
+					log.error("Error", e);
+				}
+				final OntologyPresto ontologyPresto = ontologyPrestoRepository
+						.findOntologyPrestoByOntologyIdentification(identification);
+				if (null != ontologyPresto) {
+					ontologyPrestoRepository.delete(ontologyPresto);
+				}
 			}
-
 		}
 		entityDeleteionService.deleteOntology(id, userId, false);
+
 	}
 
 	@Override

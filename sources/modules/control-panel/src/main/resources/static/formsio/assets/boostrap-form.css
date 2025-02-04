@@ -9548,3 +9548,33 @@ a.text-dark:hover {
 }
 
 /*# sourceMappingURL=bootstrap.min.css.map */
+
+ 
+[data-title]:hover:after {
+    opacity: 1;
+    transition: all 0.1s ease 0.5s;
+    visibility: visible;
+}
+[data-title]:after {
+    content: attr(data-title);
+	background-color: white;
+	color:black !important;
+    position: absolute;
+    padding: 6px 6px 6px 6px;
+    bottom: -1.6em;
+   right:10px;
+    white-space: nowrap;
+    opacity: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+	 border-radius: 2px; 
+	 border-top-left-radius: 2px; 
+	 border-top-right-radius: 2px; 
+	 border-bottom-right-radius: 2px; 
+	 border-bottom-left-radius: 2px;
+    z-index: 99999;
+    visibility: hidden;
+	font-family: var(--bs-font-sans-serif)
+}
+[data-title] {
+    position: relative;
+}

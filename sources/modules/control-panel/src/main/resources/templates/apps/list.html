@@ -1,7 +1,7 @@
 <!--
 
     Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
-    2013-2023 SPAIN
+    2013-2024 SPAIN
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -157,12 +157,14 @@
 																th:text="#{gen.id}">ID</span></th>
 															<th class="titulo-columnas"> <span
 																th:text="#{app.appId}">Identification</span></th>
+																<th class="titulo-columnas"> <span
+																th:text="#{ontology.userId}">Owner</span></th>
 															<th class="titulo-columnas"> <span
 																th:text="#{app.description}">Description</span></th>
 															<th class="titulo-columnas"> <span
 																th:text="#{app.roles}">Roles</span></th>
 															<th class="titulo-columnas"> <span
-																th:text="#{app.dateCreated}">Created At</span></th>
+																th:text="#{ontology.createdAt}">Created At</span></th>
 																<th class="titulo-columnas"> <span
 																th:text="#{app.dateUpdated}">Updated At</span></th>
 															<th class="titulo-columnas text-center" dt:sortable="false" style="width:85px;"> <span th:text="#{gen.options}">
@@ -177,6 +179,9 @@
 															<!-- IDENTIFICATION -->
 															<td class="text-left no-wrap  internalId"
 																th:text="${app.identification}"></td>
+																<!-- OWNER -->
+															<td class="text-left text-truncate-md"
+																th:text="${app.user}"></td>
 															<!-- DESCRIPTION -->
 															<td class="text-left text-truncate-md"
 																th:text="${app.description}"></td>
@@ -242,18 +247,22 @@
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="2" checked/>
-															<label th:text="#{app.description}"> Description </label>
+															<label th:text="#{ontology.userId}"> Owner </label>
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="3" checked/>
-															<label th:text="#{app.roles}"> Roles</label>
+															<label th:text="#{app.description}"> Description </label>
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="4" checked/>
-															<label th:text="#{app.dateCreated}"> Created At</label>
+															<label th:text="#{app.roles}"> Roles</label>
 														</span>
 														<span class="checkbox-column">
 															<input class="toggle-vis" type="checkbox" data-column="5" checked/>
+															<label th:text="#{ontology.createdAt}"> Created At</label>
+														</span>
+														<span class="checkbox-column">
+															<input class="toggle-vis" type="checkbox" data-column="6" checked/>
 															<label th:text="#{app.dateUpdated}"> Updated At</label>
 														</span>
 													</div>

@@ -1,6 +1,6 @@
 /*
  * Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
- * 2013-2023 SPAIN
+ * 2013-2024 SPAIN
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,6 +47,7 @@ import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.model.Microservice.CaaS;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
+import com.minsait.onesait.platform.controlpanel.services.project.DeploymentStatus.Status;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -749,6 +750,27 @@ public class RancherServiceImpl implements MSAService {
 	@Override
 	public String getCurrentDockerImage(Microservice microservice, String openshiftNamespace) {
 		throw new RuntimeException("Not implemented");
+	}
+
+	@Override
+	public DeploymentStatus getDeploymentStatus(Microservice microservice) {
+		// NOT IMPLEMENTED YET
+		return DeploymentStatus.builder().readyReplicas(1).totalReplicas(1).unreadyReplicas(0).status(Status.READY)
+				.build();
+	}
+
+	@Override
+	public void scaleDown(Microservice microservice) {
+		stopService(microservice.getCaaSConfiguration(), microservice.getStackOrNamespace(),
+				microservice.getRancherEnv(), microservice.getIdentification());
+
+	}
+
+	@Override
+	public void scaleUp(Microservice microservice) {
+		startService(microservice.getCaaSConfiguration(), microservice.getStackOrNamespace(),
+				microservice.getRancherEnv(), microservice.getIdentification());
+
 	}
 
 }
