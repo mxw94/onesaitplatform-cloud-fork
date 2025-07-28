@@ -297,8 +297,32 @@ public class RouterFlowManagerService {
 		fallback.setStatus(false);
 		fallback.setMessage("Operation Not Executed due to lack of OperationType");
 		compositeModel.setOperationResultModel(fallback);
-
+		
 		try {
+			//Check validation 
+			if (model.getSource().equals(Source.DATAFLOW_INTERNAL)) {
+				boolean hasUserPermission = false;
+				if((METHOD.equalsIgnoreCase(ApiOperation.Type.GET.name())
+						|| METHOD.equalsIgnoreCase(OperationModel.OperationType.QUERY.name()))){
+					hasUserPermission = ontologyService.hasUserPermissionForQuery(model.getUser(), model.getOntologyName());
+				} else {
+					hasUserPermission= ontologyService.hasUserPermissionForInsert(model.getUser(), model.getOntologyName());
+				}
+
+				if (!hasUserPermission) {
+					final OperationResultModel result = new OperationResultModel();
+					compositeModel.setOperationResultModel(result);
+					String OUTPUT = "";
+					result.setMessage("OK");
+					result.setStatus(true);
+					result.setResult(OUTPUT);
+					result.setStatus(false);
+					result.setMessage("User:" + model.getUser() + " has not permission to query ontology " + model.getOntologyName());
+					log.error("User:{} has not permission to query ontology {}",model.getUser(),model.getOntologyName());
+					throw new RouterCrudServiceException("User:" + model.getUser() + " has not permission to query ontology " + model.getOntologyName(),result);
+				}
+			}
+			
 			if (METHOD.equalsIgnoreCase(ApiOperation.Type.GET.name())
 					|| METHOD.equalsIgnoreCase(OperationModel.OperationType.QUERY.name())) {
 				final OperationResultModel result = routerCrudService.query(model);
@@ -414,7 +438,7 @@ public class RouterFlowManagerService {
 						MultitenancyContextHolder.setTenantName(tenant);
 						MultitenancyContextHolder.setVerticalSchema(vertical);
 						log.debug("notifyBPM Processes: Begin");
-						final String bpmServer = resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.BASE);
+						final String bpmServer = resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.INTERNAL);
 						bpmNotificationManager.notifyBpmWithMessage(bpmNotification.getMessageName(),
 								objectMapper.readTree(model.getNotificationModel().getOperationModel().getBody()),
 								userService.getUser(model.getNotificationModel().getOperationModel().getUser()),

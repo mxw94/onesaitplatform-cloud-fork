@@ -26,6 +26,7 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,13 +36,23 @@ import java.util.stream.Collectors;
 import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
 import org.yaml.snakeyaml.Yaml;
 
 import com.github.mustachejava.DefaultMustacheFactory;
 import com.github.mustachejava.Mustache;
 import com.github.mustachejava.MustacheFactory;
+import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Microservice;
@@ -81,7 +92,7 @@ public class RancherServiceImpl implements MSAService {
 	private String imageTag;
 	@Value("${onesaitplatform.docker.tmp: /tmp/}")
 	private String tmpPath;
-	@Value("${onesaitplatform.docker.mandatory-services:elasticdb,configdb,configinit,quasar,realtimedb,controlpanelservice,schedulerdb,monitoringuiservice,loadbalancerservice,routerservice,cacheservice}")
+	@Value("${onesaitplatform.docker.mandatory-services:elasticdb,configdb,configinit,realtimedb,controlpanelservice,schedulerdb,monitoringuiservice,loadbalancerservice,routerservice,cacheservice}")
 	private String[] mandatoryServ;
 	private static final String DEFAULT_STACK_NAME = "onesait-platform";
 	public static final String RANCHER = "rancher";
@@ -771,6 +782,62 @@ public class RancherServiceImpl implements MSAService {
 		startService(microservice.getCaaSConfiguration(), microservice.getStackOrNamespace(),
 				microservice.getRancherEnv(), microservice.getIdentification());
 
+	}
+	
+	@Override
+	public Map<String, Object> checkConnection(Object configuration) {
+	    if (!(configuration instanceof Map<?, ?> configMap)) {
+	        return Map.of("success", false, "message", "Invalid Rancher configuration provided.");
+	    }
+
+	    String url = (String) configMap.get("url");
+	    String accessKey = (String) configMap.get("accessKey");
+	    String secretKey = (String) configMap.get("secretKey");
+
+	    if (url == null || url.isBlank() ||
+	        accessKey == null || accessKey.isBlank() ||
+	        secretKey == null || secretKey.isBlank()) {
+	        return Map.of("success", false, "message", "Please enter Rancher URL, Access Key and Secret Key");
+	    }
+
+	    String requestUrl = url + "/v2-beta";
+	    Map<String, Object> response = new HashMap<>();
+
+	    try {
+	        RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
+	        HttpHeaders headers = new HttpHeaders();
+	        headers.setBasicAuth(accessKey, secretKey);
+	        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+
+	        HttpEntity<String> entity = new HttpEntity<>(headers);
+	        ResponseEntity<String> rancherResponse = restTemplate.exchange(requestUrl, HttpMethod.GET, entity, String.class);
+
+	        if (rancherResponse.getStatusCode().is2xxSuccessful()) {
+	            response.put("success", true);
+	            response.put("message", "Rancher connection successful");
+	        } else {
+	            response.put("success", false);
+	            response.put("message", "Rancher connection failed: " + rancherResponse.getStatusCode().value());
+	        }
+	    } catch (HttpClientErrorException e) {
+	        HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());
+	        String errorMessage = switch (status) {
+	            case UNAUTHORIZED -> "Invalid Rancher credentials. Please check your Access Key and Secret Key.";
+	            case FORBIDDEN -> "Access denied to Rancher. Check your permissions.";
+	            default -> "Rancher connection failed: " + status.value();
+	        };
+
+	        response.put("success", false);
+	        response.put("message", errorMessage);
+	    } catch (ResourceAccessException e) {
+	        response.put("success", false);
+	        response.put("message", "The provided Rancher URL is not valid or unreachable.");
+	    } catch (Exception e) {
+	        response.put("success", false);
+	        response.put("message", "Rancher connection failed: " + e.getMessage());
+	    }
+
+	    return response;
 	}
 
 }

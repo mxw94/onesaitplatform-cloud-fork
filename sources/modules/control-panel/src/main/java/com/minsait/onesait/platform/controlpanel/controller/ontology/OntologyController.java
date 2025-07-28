@@ -31,12 +31,14 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import com.minsait.onesait.platform.business.services.ontology.MissingOntologyDependenciesException;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -195,7 +197,7 @@ public class OntologyController {
 
 	@Autowired
 	private VirtualDatasourceService virtualDatasourceService;
-
+	
 	@Autowired
 	private OntologyService ontologyConfigService;
 	@Autowired
@@ -318,6 +320,7 @@ public class OntologyController {
 	private static final String VAL_ERROR = "validation error";
 	private static final String ONT_VAL_ERROR = "ontology.validation.error";
 	private static final String ONT_DEL_ERROR = "ontology.delete.error";
+	private static final String ONT_DEL_ERROR_BPM = "ontology.delete.error.bpm";
 	private static final String CAUSE_STR = "cause";
 	private static final String REDIRECT_STR = "redirect";
 	private static final String GEN_INTERN_ERROR_CREATE_ONT = "Generic internal error creating ontology: ";
@@ -477,8 +480,8 @@ public class OntologyController {
 		final Ontology ontology = ontologyConfigService.getOntologyById(id, utils.getUserId());
 
 		final List<String> listIndexTrue = new ArrayList<>();
-		Map<String, List<String>> virtualIndexConfigMap = new HashMap<>();
-		List<OntologyPropertiesIndexConfDTO> listProperties = new ArrayList<OntologyPropertiesIndexConfDTO>();
+		final Map<String, List<String>> virtualIndexConfigMap = new HashMap<>();
+		final List<OntologyPropertiesIndexConfDTO> listProperties = new ArrayList<OntologyPropertiesIndexConfDTO>();
 
 		model.addAttribute(ONTOLOGYPROPINDEXCONFSDTO, listProperties);
 		model.addAttribute(ONTOLOGYTSDTO, ontology);
@@ -785,14 +788,24 @@ public class OntologyController {
 
 	@PostMapping(value = "/clone")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
-	public ResponseEntity<Map<String, String>> cloneOntology(Model model, @RequestParam String id,
+	public ResponseEntity<?> cloneOntology(Model model, @RequestParam String id,
 			@RequestParam String identification, HttpServletRequest request) {
 
-		final Map<String, String> response = new HashMap<>();
+		final Map<String, Object> response = new HashMap<>();
 		final OntologyConfiguration config = new OntologyConfiguration(request);
 
 		try {
 			ontologyBusinessService.cloneOntology(id, identification, utils.getUserId(), config);
+		} catch (final MissingOntologyDependenciesException e) {
+			final String suggestionMessage = messageSource.getMessage("ontology.clone.suggestion.missing_dependencies",
+					null, LocaleContextHolder.getLocale());
+			response.put(STATUS_STR, ERROR_STR);
+			response.put(CAUSE_STR, "The ontology cannot be cloned due to unresolved dependencies.");
+			response.put("missing_dependencies", e.getMissingEntities());
+			response.put("suggestion", suggestionMessage);
+
+			return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+
 		} catch (final Exception e) {
 			log.error("Error clonning ontology", e);
 			response.put(STATUS_STR, ERROR_STR);
@@ -855,7 +868,7 @@ public class OntologyController {
 			if (ontology.getListForm() != null && ontology.getListForm().trim().length() > 0
 					&& ontology.getListForm().equals("createForms")) {
 				// create codeform and set ontolgy
-				String identificationForm = ontology.getIdentification();
+				final String identificationForm = ontology.getIdentification();
 				ontology.setListForm(identificationForm + "-list-" + utils.getUserId());
 				ontology.setShowForm(identificationForm + "-show-" + utils.getUserId());
 				ontology.setEditForm(identificationForm + "-edit-" + utils.getUserId());
@@ -1091,7 +1104,8 @@ public class OntologyController {
 		ontology.setActive(ontologyKPIDTO.isActive());
 		ontology.setPublic(ontologyKPIDTO.isPublic());
 		ontology.setDataModel(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME));
-		ontology.setDataModelVersion(String.valueOf(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME).getVersion()));
+		ontology.setDataModelVersion(String
+				.valueOf(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME).getVersion()));
 		ontology.setDescription(ontologyKPIDTO.getDescription());
 		ontology.setUser(userService.getUser(utils.getUserId()));
 		ontology.setMetainf(ontologyKPIDTO.getMetainf());
@@ -1147,7 +1161,7 @@ public class OntologyController {
 
 				final List<String> propdclasses = new ArrayList<>();
 				final List<String> entitydclasses = new ArrayList<>();
-				
+
 				final List<Configuration> configs = configurationRepository.findByType(Type.DATACLASS);
 				for (final Configuration config : configs) {
 					final String dcname = config.getIdentification();
@@ -1286,7 +1300,7 @@ public class OntologyController {
 							.getIndexesOptions(ontology.getIdentification());
 					listIndex = ontologyConfigService.getIndexTrue(getindexMongoDB);
 					listProperties = ontologyConfigService.getPropertiesOntology(ontology, listIndexTrue);
-					if(ontology.getDataModel().getType().equals(ASSET_TYPE)) {
+					if (ontology.getDataModel().getType().equals(ASSET_TYPE)) {
 						model.addAttribute(ASSETWIZARD, true);
 					}
 					model.addAttribute(ONTOLOGYPROPINDEXCONFSDTO, listProperties);
@@ -1445,6 +1459,7 @@ public class OntologyController {
 			if (ontologyFound != null && ontologyFound.getOntologyKPI() != null
 					&& ontologyFound.getOntologyKPI().getId() != null) {
 				ontologyKPIRepository.save(ontology.getOntologyKPI());
+				ontologyRepository.save(ontology);
 			}
 
 			if (ontologyFound != null && ontologyFound.getOntologyKPI() != null
@@ -1546,6 +1561,20 @@ public class OntologyController {
 				if (ontology.getOntologyKPI() != null) {
 					ontologyKPIService.unscheduleKpi(ontology.getOntologyKPI());
 				}
+				if(ontology.isAllowsNotificationBpm()) {
+					
+					List<BpmNotification> bpmNotifications = bpmNotificationService.getNotificationsByOntology(ontology);
+					List<String> processNames = bpmNotifications.stream()
+					        .map(BpmNotification::getProcessName) 
+					        .filter(Objects::nonNull)
+					        .collect(Collectors.toList());
+					String bpmNotificationName = String.join(", ", processNames);
+					
+					utils.addRedirectMessageWithParam(ONT_DEL_ERROR,
+							" It is not possible to delete this entity, you must first delete this bpm notification: " + bpmNotificationName,
+							redirect);
+					return REDIRECT_ONTOLOGIES_LIST;
+				}
 				ontologyBusinessService.deleteOntology(id, utils.getUserId());
 
 			} catch (final Exception e) {
@@ -1571,7 +1600,7 @@ public class OntologyController {
 					utils.addRedirectMessageWithParam(ONT_DEL_ERROR, e.getMessage(), redirect);
 				}
 				log.error("Error deleting ontology. ", e);
-				return "redirect:/ontologies/update/" + id;
+				return REDIRECT_ONTOLOGIES_LIST;
 			}
 			return REDIRECT_ONTOLOGIES_LIST;
 		} else {
@@ -1584,10 +1613,10 @@ public class OntologyController {
 		try {
 			final Ontology ontology = ontologyConfigService.getOntologyById(id, utils.getUserId());
 			if (ontology != null) {
-				
-				String ontologyType = ontology.getDataModel() != null ? ontology.getDataModel().getType() : "Unknown";
-				model.addAttribute("ontologyType", ontologyType);
 
+				final String ontologyType = ontology.getDataModel() != null ? ontology.getDataModel().getType()
+						: "Unknown";
+				model.addAttribute("ontologyType", ontologyType);
 
 				final List<OntologyUserAccess> authorizations = ontologyConfigService
 						.getOntologyUserAccesses(ontology.getId(), utils.getUserId());
@@ -1643,9 +1672,9 @@ public class OntologyController {
 									+ ontology.getIdentification());
 				}
 				model.addAttribute(AUTHORIZATIONS, authorizationsDTO);
-				final User sessionUser = userService.getUser(id);
+				final User sessionUser = userService.getUser(utils.getUserId());
 				for (final OntologyUserAccessDTO permission : authorizationsDTO) {
-					if (permission.getTypeName() == "ALL" && permission.getUserId().equals(sessionUser)) {
+					if (permission.getTypeName() == "ALL" && permission.getUserId().equals(sessionUser.getUserId())) {
 						final OntologyDataAccessDTO obj = new OntologyDataAccessDTO(null);
 						obj.setOntologyPermission(true);
 					}
@@ -1764,31 +1793,34 @@ public class OntologyController {
 	@GetMapping("/getBpmMessageEvents/{process}")
 	public @ResponseBody List<BpmEventMessageDto> getBpmMesagessEvents(@PathVariable("process") String process) {
 		try {
-			String token = userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken();
+			final String token = userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken();
 			return bpmHelper.getEventMessages(process, token);
 		} catch (final OntologyServiceException e) {
 			return new ArrayList<BpmEventMessageDto>();
 		}
 	}
 
-
 	private void populateForm(Model model, String typeDataModels) {
 
 		if (typeDataModels.equals(ASSET_TYPE)) {
-			List<String> list = new ArrayList<String>();
+			final List<String> list = new ArrayList<String>();
 			list.add(ASSET_TYPE);
 			model.addAttribute(DATA_MODEL_TYPES_STR, list);
-			model.addAttribute(DATA_MODELS_STR, ontologyConfigService.getAllDataModelsByType(ASSET_TYPE, utils.getUserId()));
+			model.addAttribute(DATA_MODELS_STR,
+					ontologyConfigService.getAllDataModelsByType(ASSET_TYPE, utils.getUserId()));
 		} else if (typeDataModels.equals(UPDATE)) {
-			List<String> list = new ArrayList<String>();
+			final List<String> list = new ArrayList<String>();
 			list.addAll(ontologyConfigService.getAllDataModelTypes());
-			List<DataModel> allDataModels = ontologyConfigService.getAllDataModelsByType(ASSET_TYPE, utils.getUserId());
+			final List<DataModel> allDataModels = ontologyConfigService.getAllDataModelsByType(ASSET_TYPE,
+					utils.getUserId());
 			allDataModels.addAll(ontologyConfigService.getAllDataModelsOtherThanAssettype(utils.getUserId()));
+
 			model.addAttribute(DATA_MODEL_TYPES_STR, list);
 			model.addAttribute(DATA_MODELS_STR, allDataModels);
 		} else {
 			model.addAttribute(DATA_MODEL_TYPES_STR, ontologyConfigService.getAllDataModelTypes());
-			model.addAttribute(DATA_MODELS_STR, ontologyConfigService.getAllDataModelsOtherThanAssettype(utils.getUserId()));
+			model.addAttribute(DATA_MODELS_STR,
+					ontologyConfigService.getAllDataModelsOtherThanAssettype(utils.getUserId()));
 		}
 
 		final List<Ontology.RtdbDatasource> listRtdbs = ontologyConfigService.getDatasources().stream()
@@ -1822,9 +1854,7 @@ public class OntologyController {
 		model.addAttribute(PROPDATACLASSES, propdclasses);
 		model.addAttribute(ENTITYDATACLASSES, entitydclasses);
 
-
 	}
-	
 
 	private List<RtdbDatasource> filterRtdbForKPIs(List<RtdbDatasource> list) {
 		final List<RtdbDatasource> result = new ArrayList<RtdbDatasource>();
@@ -2409,12 +2439,8 @@ public class OntologyController {
 	public @ResponseBody String runQueryOne(Model model, @RequestParam String queryType, @RequestParam String query,
 			@RequestParam String ontologyIdentification) throws JsonProcessingException {
 		String queryResult = null;
+		query = "select * from ( " + query + " ) as onequeryontology limit 1";
 
-		if (useQuasar()) {
-			query = "select onequeryontology from ( " + query + " ) as onequeryontology limit 1";
-		} else {
-			query = "select * from ( " + query + " ) as onequeryontology limit 1";
-		}
 		final Ontology ontology = ontologyConfigService.getOntologyByIdentification(ontologyIdentification,
 				utils.getUserId());
 
@@ -2483,6 +2509,8 @@ public class OntologyController {
 		oKPI.setPostProcess(ontologyKPIDTO.getPostProcess());
 		ontologyKPIRepository.save(oKPI);
 		ontologyKPIService.scheduleKpi(oKPI);
+		ontology.setOntologyKPI(oKPI);
+		ontologyRepository.save(ontology);
 		response.put(REDIRECT_STR, "/controlpanel/ontologies/list");
 
 		final Object projectId = httpSession.getAttribute(APP_ID);
@@ -2767,15 +2795,6 @@ public class OntologyController {
 		return false;
 	}
 
-	private boolean useQuasar() {
-		try {
-			return ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
-					.get("mongodb-use-quasar")).booleanValue();
-		} catch (final RuntimeException e) {
-			return true;
-		}
-	}
-
 	private OntologyElasticDTO getDefaultElasticValues() {
 
 		final OntologyElasticDTO elasticOntology = new OntologyElasticDTO();
@@ -3051,7 +3070,8 @@ public class OntologyController {
 				+ "\"additionalProperties\": true}");
 		ontology.setRtdbDatasource(RtdbDatasource.PRESTO);
 		ontology.setDataModel(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME));
-		ontology.setDataModelVersion(String.valueOf(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME).getVersion()));
+		ontology.setDataModelVersion(String
+				.valueOf(dataModelService.getDataModelByName(OntologyService.DATAMODEL_DEFAULT_NAME).getVersion()));
 		model.addAttribute(ONTOLOGY_STR, ontology);
 		model.addAttribute(HISTORICAL, false);
 		model.addAttribute(EXTERNALS3, false);
@@ -3173,6 +3193,7 @@ public class OntologyController {
 					messageSource.getMessage("service.presto.down", null, LocaleContextHolder.getLocale()));
 			return "redirect:/ontologies/create";
 		}
+		model.addAttribute(USERS, new ArrayList<>());
 		model.addAttribute(ONTOLOGY_STR, new Ontology());
 		model.addAttribute(HISTORICAL, false);
 		model.addAttribute(EXTERNALS3, true);

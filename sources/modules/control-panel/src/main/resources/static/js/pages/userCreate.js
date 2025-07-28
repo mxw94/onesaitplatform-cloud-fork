@@ -324,10 +324,13 @@ var UserCreateController = function() {
 							headers: csrf,
 							success : function(response){
 								toastr.success(messagesForms.validation.genFormSuccess,'');
-								navigateUrl("/controlpanel/users/list");
+								if(userId != response){
+									navigateUrl("/controlpanel/users/list");
+								}else{
+									logout();
+								}
 							},
 						    error :  function (dataError) {
-						    	
 						  		 if(dataError!=null && dataError.responseText!=null 
 						  		  	&& typeof dataError.responseText!='undefined' 
 						  		 	&& dataError.responseText.indexOf(', there are resources owned')>-1){
@@ -344,6 +347,14 @@ var UserCreateController = function() {
 			}
 		});
 	}
+	function logout() {
+	    const form = document.createElement("form");
+	    form.action = "/controlpanel/logout";
+	    form.method = "POST";
+	    document.body.appendChild(form);
+	    form.submit();
+	}
+
 	
 	// CONTROLLER PUBLIC FUNCTIONS 
 	return{		

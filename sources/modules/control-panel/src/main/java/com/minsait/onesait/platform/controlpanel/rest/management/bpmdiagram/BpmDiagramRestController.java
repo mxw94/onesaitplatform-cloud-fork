@@ -43,10 +43,12 @@ import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.BPMTenant;
 import com.minsait.onesait.platform.config.model.BpmDiagram;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramCreateDTO;
 import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramDTO;
 import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramService;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
@@ -82,6 +84,8 @@ public class BpmDiagramRestController {
 	private UserService userService;
 	@Autowired
 	private IntegrationResourcesService resourcesService;
+	@Autowired
+	private OPResourceService opResourceService;
 
 	
 	private String camundaUrl;
@@ -240,12 +244,20 @@ public class BpmDiagramRestController {
 		 * log.warn("User {} does not have access to form {}", utils.getUserId(), id);
 		 * return ResponseEntity.status(HttpStatus.FORBIDDEN).build(); }
 		 */
+	
 		final BpmDiagramDTO f = bpmDiagramService.getBpmById(id);
 		if (f == null) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}
-
-		return ResponseEntity.ok(f);
+		;
+		if(userService.getUser(utils.getUserId()).getRole().getId().equals("ROLE_ADMINISTRATOR") ||
+				f.getUserId().equals(utils.getUserId()) || 
+				opResourceService.hasAccess(utils.getUserId(), id, ResourceAccessType.MANAGE)) {
+			return ResponseEntity.ok(f);
+		} else {
+			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+		}
+		
 	}
 
 	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK"))

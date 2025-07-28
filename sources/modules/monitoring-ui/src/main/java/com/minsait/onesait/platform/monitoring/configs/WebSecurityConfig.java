@@ -65,7 +65,7 @@ public class WebSecurityConfig {
 		http.authorizeHttpRequests(r -> {
 			r.requestMatchers(new AntPathRequestMatcher("/login**"), new AntPathRequestMatcher("/**/*.js"),
 					new AntPathRequestMatcher("/**/*.css"), new AntPathRequestMatcher("/img/**"),
-					new AntPathRequestMatcher("/third-party/**"), new AntPathRequestMatcher("/assets/**")).permitAll();
+					new AntPathRequestMatcher("/third-party/**"), new AntPathRequestMatcher("/assets/**"),new AntPathRequestMatcher("/actuator/**")).permitAll();
 		});
 
 		http.authorizeHttpRequests(r -> {

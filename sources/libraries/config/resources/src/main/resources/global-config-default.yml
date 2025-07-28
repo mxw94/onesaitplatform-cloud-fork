@@ -15,11 +15,10 @@ onesaitplatform:
       mongodb-read-preference: secondaryPreferred
       mongodb-write-concern: UNACKNOWLEDGED
       mongodb-ssl-enabled: false
-      mongodb-use-quasar: false
       mongodb-use-legacysql: false
-      mongodb-quasar-timeout: 10000
-      mongodb-quasar-compile: true
-      mongodb-quasar-allow-mapreduce: true
+      mongodb-timeout: 10000
+      mongodb-compile: true
+      mongodb-allow-mapreduce: true
       monogdb-ttl: !!java.lang.Long 77760000
       elasticsearch:
         sql:

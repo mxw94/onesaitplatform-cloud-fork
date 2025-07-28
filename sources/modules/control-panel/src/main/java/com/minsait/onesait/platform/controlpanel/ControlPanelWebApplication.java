@@ -92,6 +92,9 @@ public class ControlPanelWebApplication implements WebMvcConfigurer {
 
 	@Value("${onesaitplatform.web.staticresurces.cache.minutes:0}")
 	private int timeCacheStaticResources;
+	
+	@Value("${onesaitplatform.controlpanel.internationalization.basename:i18n/messages}")
+	private String i18nBasePath;
 
 	@Autowired
 	private CheckSecurityFilter securityCheckInterceptor;
@@ -137,7 +140,7 @@ public class ControlPanelWebApplication implements WebMvcConfigurer {
 	public ResourceBundleMessageSource messageSource() {
 		final ResourceBundleMessageSource resourceBundleMessageSource = new ResourceBundleMessageSource();
 		// resourceBundleMessageSource.setBasename("i18n/messages");
-		resourceBundleMessageSource.setBasenames("i18n/messages", "i18n/project");
+		resourceBundleMessageSource.setBasenames(i18nBasePath, "i18n/project");
 		resourceBundleMessageSource.setDefaultEncoding("UTF-8");
 		return resourceBundleMessageSource;
 	}

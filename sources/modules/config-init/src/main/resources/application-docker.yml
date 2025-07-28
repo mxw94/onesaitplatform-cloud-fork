@@ -35,7 +35,6 @@ onesaitplatform:
       wait-time: ${MONGO_WAIT_TIME}
       pool-size: ${MONGO_POOL_SIZE}
       sslEnabled: ${MONGO_SSL_ENABLED}
-      useQuasar: ${MONGO_USE_QUASAR}
    database.elasticsearch:
       enabled: ${ELASTICSEARCH_ENABLED}
       sql.connector.http.endpoint: http://${ELASTICDBHOST}:${ELASTICDBPORT}

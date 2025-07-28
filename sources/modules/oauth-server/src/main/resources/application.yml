@@ -82,10 +82,9 @@ onesaitplatform:
 
 sofia2: #Config onesaitplatform specific
    database.mongodb:
-      quasar.maxHttpConnections: 10
-      quasar.maxHttpConnectionsPerRoute: 10
-      quasar.connectionTimeout.millis: 10000
-      quasar.connector.http.endpoint: http://localhost:18200/query/fs/ 
+      maxHttpConnections: 10
+      maxHttpConnectionsPerRoute: 10
+      connectionTimeout.millis: 10000
    database.elasticsearch:
       database: onesaitplatform_rtdb_es
       sql.maxHttpConnections: 10

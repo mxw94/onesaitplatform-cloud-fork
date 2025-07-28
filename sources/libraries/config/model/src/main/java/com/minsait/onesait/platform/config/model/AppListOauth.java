@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import org.eclipse.persistence.annotations.CascadeOnDelete;
+import org.eclipse.persistence.config.CacheIsolationType;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -34,7 +35,6 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -43,6 +43,7 @@ import lombok.Setter;
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "APP")
 @Configurable
+@org.eclipse.persistence.annotations.Cache(isolation = CacheIsolationType.ISOLATED)
 public class AppListOauth extends AppParent {
 
 	/**

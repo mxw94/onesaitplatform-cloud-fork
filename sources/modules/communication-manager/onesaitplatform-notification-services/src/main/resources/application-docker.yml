@@ -1,0 +1,69 @@
+server.port: 8080
+onesaitplatform:
+  rest-client:
+    connect-timeout: ${REST_CLIENT_TIMEOUT}
+    read-timeout: ${REST_CLIENT_TIMEOUT}
+  iotclient:  
+    token: ${DEVICE_TOKEN}
+    deviceTemplate: ${DEVICE_TEMPLATE}
+    urlRestIoTBroker: https://${SERVER_NAME}
+  notifierclient:
+    server: https://${SERVER_NAME}
+    username: ${NOTIFIER_USERNAME}
+    apikey: ${NOTIFIER_API_TOKEN}  
+  graylog:
+    host: ${GRAYLOG_HOST}
+    port: ${GRAYLOG_PORT}
+
+azure:
+  notification:
+    hub-name: ${HUB_NAME}
+    connection-string: ${HUB_CONN_STRING}
+
+
+spring.jpa:
+  show-sql: ${SHOW_SQL}
+spring.datasource:
+  url: ${CONFIGDBURL}
+  username: ${CONFIGDBUSER}
+  password: ${CONFIGDBPASS}
+  driver-class-name: ${CONFIGDB_DRIVER}
+spring.data.mongodb:
+  uri: ${MONGODB_URL}
+  database: ${MONGODB_DB}
+spring.mail:
+  from: ${MAIL_FROM}
+  host: ${MAIL_HOST}
+  port: ${MAIL_PORT}
+  username: ${MAIL_USERNAME}
+  password: ${MAIL_TOKEN}
+  properties.mail:
+    smtp:
+      port: ${MAIL_PORT}
+      auth: ${MAIL_IS_AUTH}
+      starttls.enable: ${MAIL_IS_START_TTLS}
+      starttls.required: ${MAIL_IS_START_TTLS_REQUIRED}
+   
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        failureRateThreshold: ${BREAKER_RATE_THRESHOLD}
+        slidingWindowSize: ${BREAKER_WINDOW_SIZE}
+        minimumNumberOfCalls: ${BREAKER_MIN_CALLS}
+        waitDurationInOpenState: ${BREAKER_OPEN_DURATION}
+        permittedNumberOfCallsInHalfOpenState: ${BREAKER_NCALLS_OPEN}
+  retry:
+    configs:
+      default:
+        maxAttempts: ${RETRY_MAX_ATTEMPS}
+        waitDuration: ${RETRY_WAIT_DURATION}
+        exponentialBackoffMultiplier: ${RETRY_MAX_MULTIPLIER}
+  
+logging:
+   file.path: /var/log/platform-logs
+   file.name: ${spring.application.name}
+
+
+  
+    

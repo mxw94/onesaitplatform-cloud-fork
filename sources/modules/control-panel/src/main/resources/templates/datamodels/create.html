@@ -109,7 +109,7 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="${datamodel.identification} != null AND (${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'} OR ${#strings.arrayJoin(#authentication.authorities, '')} == ${datamodel.user.role.id})" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  th:value="#{gen.deleteBtn}" th:attr="onclick='dataModelCreateController.deleteDataModel(\'' + ${datamodel?.id} + '\');'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>																																								
+									<button th:if="${datamodel.identification} != null AND (${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'} OR ${currentUser} == ${datamodel.user.userId})" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  th:value="#{gen.deleteBtn}" th:attr="onclick='dataModelCreateController.deleteDataModel(\'' + ${datamodel?.id} + '\');'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>																																								
 																								
 									<span class="sep" th:if="(${datamodel?.id} != null)"></span>
 										
@@ -198,6 +198,9 @@
 			</div><!-- END CONTENT BODY -->
 		</div><!-- END CONTENT page-content-wrapper -->		
 	</div>
+	<span th:if="${datamodel.id != null}" style="display:none;" id="data-container" th:text="${datamodel.user.userId}"></span>
+	<span  style="display:none;" id="data-user" th:text="${currentUser}"></span>
+
 	<!-- END MAIN PAGE WRAPPER -->
 	
 	<!-- FOOTER-INCLUDE -->
@@ -245,7 +248,8 @@
 	var messageDeletedSuccessfully =  [[#{datamodel.success.deleted}]];
 	var messageNotLastVersion = [[#{datamodel.delete.not.version}]];
 	var messageNotExistDataModel =  [[#{datamodel.delete.not.exist}]];
-
+	var messageNotDeleteDataModelApp = [[#{datamodel.not.delete.app}]];
+ 
 	var dataModelCreateJson = { 	
 			"language" : currentLanguage,
 			"validform": {

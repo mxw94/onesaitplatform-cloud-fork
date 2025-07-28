@@ -67,10 +67,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.extern.slf4j.Slf4j;
 
 @Tag(name = "Projects Management")
 @RestController
 @RequestMapping("api/projects")
+@Slf4j
 public class ProjectManagementController {
 
 	@Autowired
@@ -667,39 +669,41 @@ public class ProjectManagementController {
 	@GetMapping(value = "/{project}/resources/{user}")
 	public ResponseEntity<?> resourcesFromProjectAndUser(
 			@Parameter(description = "Project Name", required = true) @PathVariable("project") String projectId,
-			@Parameter(description = "User Id", required = true) @PathVariable("user") String userId) {
+			@Parameter(description = "User Id", required = true) @PathVariable("user") String userId,
+			HttpServletResponse response) {
 
 		try {
-			final Project project = projectService.getByName(projectId);
-
+			utils.cleanInvalidSpringCookie(response);
+			final ProjectList project = projectService.getByNameForList(projectId);
+			
 			if (project == null) {
 				return new ResponseEntity<>(String.format("Project not found with id %s", projectId),
 						HttpStatus.BAD_REQUEST);
 			}
-
+			
 			final String loggedUserId = utils.getUserId();
 			final User loggedUser = userService.getUser(loggedUserId);
 			if (loggedUser == null) {
 				return new ResponseEntity<>(String.format("User not found with id %s", loggedUserId),
 						HttpStatus.BAD_REQUEST);
 			}
-
+			
 			final User user = userService.getUser(userId);
 			if (user == null) {
 				return new ResponseEntity<>(String.format("User not found with id %s", userId), HttpStatus.BAD_REQUEST);
 			}
-
+			
 			if (!projectService.isUserInProject(userId, project.getId())) {
 				return new ResponseEntity<>(String.format("User with id %s is not in project", userId),
 						HttpStatus.UNAUTHORIZED);
 			}
-
+			
 			if (!(loggedUserId.equals(userId) || projectService.isUserAuthorized(project.getId(), loggedUserId))) {
 				return new ResponseEntity<>(
 						String.format("User %s is not allowed to perform the operation", loggedUserId),
 						HttpStatus.UNAUTHORIZED);
 			}
-
+			
 			Set<ProjectResourceAccess> userAccesses = null;
 
 			if (projectService.isUserAuthorized(project.getId(), userId)) {
@@ -708,14 +712,14 @@ public class ProjectManagementController {
 			} else {
 				userAccesses = projectService.getResourcesAccessesForUser(project.getId(), userId);
 			}
-
+			
 			userAccesses.forEach(userAccess -> userAccess.setUser(user));
 			userAccesses.forEach(userAccess -> userAccess.setAccess_all(null));
-
+			
 			project.setApp(null);
 
 			final JSONArray responseInfo = projectService.resourceAccessestoJson(userAccesses, project);
-
+			
 			return new ResponseEntity<>(responseInfo.toString(), HttpStatus.OK);
 
 		} catch (final Exception exception) {

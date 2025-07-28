@@ -193,6 +193,7 @@ public class FlowDomain extends OPResource implements Versionable<FlowDomain> {
 				logErrorMessage(e.getMessage());
 			}
 		}
+		fd.setState(State.STOP.name());
 		return fd;
 	}
 

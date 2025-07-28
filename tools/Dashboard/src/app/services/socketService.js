@@ -61,6 +61,7 @@
                 vm.enableListenerCallback();
               }
               vm.firstShot=true;
+              window.dispatchEvent(new CustomEvent("dsengineconnected",{protocol: 'ws'}));
             }
             else{
               console.log("Error websockets, reconnecting... " + new Date())

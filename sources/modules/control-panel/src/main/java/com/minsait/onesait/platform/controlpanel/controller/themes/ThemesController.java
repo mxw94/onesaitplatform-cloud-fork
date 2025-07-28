@@ -34,12 +34,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.minsait.onesait.platform.config.model.Themes;
 import com.minsait.onesait.platform.config.model.Themes.editItems;
 import com.minsait.onesait.platform.config.repository.ThemesRepository;
 import com.minsait.onesait.platform.config.services.themes.ThemesServiceImpl;
 import com.minsait.onesait.platform.config.services.themes.dto.ThemesDTO;
+import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -58,6 +60,9 @@ public class ThemesController {
 
 	@Autowired
 	private HttpSession httpSession;
+	
+	@Autowired
+	private AppWebUtils utils;
 
 	private static final String LOGIN_TITLE = editItems.LOGIN_TITLE.toString();
 	private static final String APP_TITLE = editItems.APP_TITLE.toString();
@@ -120,11 +125,12 @@ public class ThemesController {
 
 	@PostMapping(value = "/create")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
-	public String createTheme(@Valid ThemesDTO theme) {
+	public String createTheme(@Valid ThemesDTO theme, RedirectAttributes redirect) {
 		try {
 			populateJsonTheme(theme);
 			themesService.createTheme(theme);
 		} catch (final Exception e) {
+			utils.addRedirectException(e, redirect);
 			log.error("Could not create the Theme");
 			return "redirect:/themes/create";
 		}
@@ -206,12 +212,8 @@ public class ThemesController {
 
 	@Transactional
 	@RequestMapping(value = "/getThemeJson", method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
-	public ResponseEntity<String> getThemeJson() {
-		final List<Themes> activeThemes = themesRepository.findActive();
-		if (activeThemes.size() == 1) {
-			return new ResponseEntity<>(activeThemes.get(0).getJson(), HttpStatus.OK);
-		}
-		return new ResponseEntity<>("{}", HttpStatus.OK);
+	public ResponseEntity<String> getThemeJson() {		 
+		return new ResponseEntity<>(themesService.getThemeJson(), HttpStatus.OK);
 	}
 
 	private void populateJsonTheme(ThemesDTO theme) {
@@ -255,7 +257,9 @@ public class ThemesController {
 
 		try {
 			themeDTO.setIdentification(theme.getIdentification());
-
+			if(theme!=null && theme.getId()!=null && theme.getId().length()>0) {
+				themeDTO.setId(theme.getId());
+			}
 			final JSONObject json = new JSONObject(theme.getJson());
 			final Iterator<String> jsonKeys = json.keys();
 

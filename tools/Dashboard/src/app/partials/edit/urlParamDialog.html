@@ -45,8 +45,8 @@
 
             <md-input-container flex="25">
               <label>{{targetDatasource?'Target Field' + '(' + targetDatasource + ')':'Target Field'}}</label>
-              <input class="flex"  list=targetGadgetFieldlist ng-model="targetGadgetField" />
-              <datalist id=targetGadgetFieldlist>
+              <input class="flex" id="targetGadgetFieldlis" list="targetGadgetFieldlist" ng-model="targetGadgetField" />
+              <datalist id="targetGadgetFieldlist">
               <option  ng-repeat="field in gadgetTargetFields" ng-value="field.field">{{field.field}}</option>          
               </datalist>
             </md-input-container>

@@ -62,12 +62,11 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.commons.metrics.MetricsManager;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
 import com.minsait.onesait.platform.config.dto.PipelineForList;
-import com.minsait.onesait.platform.config.model.AppUser;
+import com.minsait.onesait.platform.config.dto.ProjectResourceAccesAndUserDTO;
 import com.minsait.onesait.platform.config.model.DataflowInstance;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.PipelineUserAccess;
 import com.minsait.onesait.platform.config.model.PipelineUserAccessType;
-import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.DataflowInstanceRepository;
@@ -1609,59 +1608,22 @@ public class DataflowServiceImpl implements DataflowService {
 			// the ones from applications
 
 			// get permissions by applications/projects
-
-			List<ProjectResourceAccess> resourceAccesses = resourceService.getProjectsByResource(pipeline);
 			List<Permission> appPermissions = new ArrayList<>();
-			for (ProjectResourceAccess access : resourceAccesses) {
-				// Get users from access in 3 ways
-				// 1.- Direct user access, opResource - user
-				// 2.- Direct user access, opResource - all users of project
-				// 3.- Realm
-				if (access.getUser() != null) {
-					// user based
-					Permission perm = new Permission();
-					perm.setSubjectId(access.getUser().getUserId());
-					List<Action> actions = new ArrayList<>();
-					actions.add(Action.READ);
-					if (access.getAccess() == ResourceAccessType.MANAGE) {
-						actions.add(Action.WRITE);
-						actions.add(Action.EXECUTE);
-					}
-					perm.setActions(actions);
-					appPermissions.add(perm);
-				} else if (access.getAccess_all()) {
-					// all users
-					Set<User> users = access.getProject().getUsers();
-					for (User user : users) {
-						Permission perm = new Permission();
-						perm.setSubjectId(user.getUserId());
-						List<Action> actions = new ArrayList<>();
-						actions.add(Action.READ);
-						if (access.getAccess() == ResourceAccessType.MANAGE) {
-							actions.add(Action.WRITE);
-							actions.add(Action.EXECUTE);
-						}
-						perm.setActions(actions);
-						appPermissions.add(perm);
-					}
-				} else {
-					// Realm based
-					if (access.getAppRole() != null) {
-						Set<AppUser> users = access.getAppRole().getAppUsers();
-						for (AppUser appUser : users) {
-							Permission perm = new Permission();
-							perm.setSubjectId(appUser.getUser().getUserId());
-							List<Action> actions = new ArrayList<>();
-							actions.add(Action.READ);
-							if (access.getAccess() == ResourceAccessType.MANAGE) {
-								actions.add(Action.WRITE);
-								actions.add(Action.EXECUTE);
-							}
-							perm.setActions(actions);
-							appPermissions.add(perm);
-						}
-					}
+
+			List<ProjectResourceAccesAndUserDTO> userAccessList = resourceService
+					.getAccessAndUserByResourceId(pipeline.getId());
+
+			for (ProjectResourceAccesAndUserDTO userAccess : userAccessList) {
+				Permission perm = new Permission();
+				perm.setSubjectId(userAccess.getUserId());
+				List<Action> actions = new ArrayList<>();
+				actions.add(Action.READ);
+				if (userAccess.getAccess().equals(ResourceAccessType.MANAGE.toString())) {
+					actions.add(Action.WRITE);
+					actions.add(Action.EXECUTE);
 				}
+				perm.setActions(actions);
+				appPermissions.add(perm);
 			}
 
 			// compare one by one to share permissions
@@ -1695,4 +1657,111 @@ public class DataflowServiceImpl implements DataflowService {
 		return response;
 	}
 
+	@Override
+	public List<AclDTO> multiplePipelineAcls(List<String> streamsetsIds, String user) {
+		final List<AclDTO> result = new ArrayList<>();
+		// find all pipelines by id
+		final List<Pipeline> pipelines = pipelineRepository.findAllByidstreamsetsIn(streamsetsIds);
+		// find all permissions over those pipelines
+		List<ProjectResourceAccesAndUserDTO> resourceAccesList = new ArrayList<>();
+		if (!pipelines.isEmpty()) {
+			resourceAccesList = resourceService.getAccessAndUserByResourceIdList(
+					pipelines.stream().map(p -> p.getId()).collect(Collectors.toList()));
+		}
+
+		for (Pipeline pipeline : pipelines) {
+			// one AclDTO per valid pipeline
+			AclDTO acl = new AclDTO();
+			if (pipeline != null) {
+				// Create Acl
+				acl.setLastModifiedBy(pipeline.getUser().getUserId());
+				acl.setLastModifiedOn(pipeline.getUpdatedAt().getTime());
+				acl.setResourceCreatedTime(pipeline.getCreatedAt().getTime());
+				acl.setResourceId(pipeline.getIdstreamsets());
+				acl.setResourceOwner(pipeline.getUser().getUserId());
+				acl.setResourceType("PIPELINE");
+
+				// Permissions
+				Map<String, Permission> permissions = new HashMap<>();
+
+				// 1.- Add owner permission
+				Permission owner = new Permission();
+				owner.setSubjectId(pipeline.getUser().getUserId());
+				List<Action> allActions = new ArrayList<>();
+				allActions.add(Action.READ);
+				allActions.add(Action.WRITE);
+				allActions.add(Action.EXECUTE);
+				owner.setActions(allActions);
+				permissions.put(pipeline.getUser().getUserId(), owner);
+
+				// 2.- Add pipeline shared users
+				pipeline.getPipelineAccesses().stream().forEach(access -> {
+					Permission permission = new Permission();
+					permission.setSubjectId(access.getUser().getUserId());
+					List<Action> actions = new ArrayList<>();
+					switch (access.getPipelineUserAccessType().getName()) {
+					// this is EDIT or VIEW
+					case "VIEW":
+						actions.add(Action.READ);
+						break;
+					case "EDIT":
+						actions.add(Action.READ);
+						actions.add(Action.WRITE);
+						actions.add(Action.EXECUTE);
+						break;
+					}
+					permission.setActions(actions);
+					permissions.put(access.getUser().getUserId(), permission);
+				});
+
+				// 3.- Add resourceAccess Permissions
+
+				for (ProjectResourceAccesAndUserDTO resourceAcces : resourceAccesList) {
+					// this list contains all resource accesses for all pipelines in original
+					// request
+					if (resourceAcces.getResourceId().equals(pipeline.getId())) {
+						// Create Permission from resource ACcess
+						Permission perm = new Permission();
+						perm.setSubjectId(resourceAcces.getUserId());
+						List<Action> actions = new ArrayList<>();
+						actions.add(Action.READ);
+						if (resourceAcces.getAccess().equals(ResourceAccessType.MANAGE.toString())) {
+							actions.add(Action.WRITE);
+							actions.add(Action.EXECUTE);
+						}
+						perm.setActions(actions);
+
+						// if there is some permissions for the same user on the pulled resourceAccess
+						Permission prevPermission = permissions.get(resourceAcces.getUserId());
+						if (prevPermission != null) {
+							// previuos permission exists for user
+							if (!prevPermission.getActions().contains(Action.WRITE)
+									&& !prevPermission.getActions().contains(Action.EXECUTE)) {
+								// previous only contained READ
+								permissions.put(perm.getSubjectId(), perm);
+							}
+						} else {
+							permissions.put(resourceAcces.getUserId(), perm);
+						}
+					}
+				}
+
+				acl.setPermissions(new ArrayList<Permission>(permissions.values()));
+
+				// 4.- add public if so
+				if (pipeline.isPublic()) {
+					Permission permission = new Permission();
+					permission.setSubjectId("onesaitPlatform");
+					List<Action> actions = new ArrayList<>();
+					actions.add(Action.READ);
+					permission.setActions(actions);
+					permission.setSubjectType("GROUP");
+					acl.getPermissions().add(permission);
+				}
+				result.add(acl);
+			}
+		}
+
+		return result;
+	}
 }

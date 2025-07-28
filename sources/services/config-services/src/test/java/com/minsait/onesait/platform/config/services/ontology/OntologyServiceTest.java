@@ -144,5 +144,22 @@ public class OntologyServiceTest {
 		assertTrue(propertiesOntology.get(0).getProperty().equals("Command"));
 		assertTrue(propertiesOntology.get(1).getProperty().equals("Command.id"));
 	}
+	
+	@Test
+	public void given_OneEntityWithTimestampAndRef_When_PropertiesOfEntityAreRequested_Then_ListOfPropertiesIsReturned() {
+		service.setObjectMapper(objectMapper);
+		
+		Ontology ontology = createOntology();
+		ontology.setJsonSchema(TestResources.mongoDate);
+		when(jsonSchemaFactory.getJsonSchemaFactory()).thenReturn(internalFactory);
+		
+		List<String> indexes = new ArrayList<>();
+		List<OntologyPropertiesIndexConfDTO> propertiesOntology = service.getPropertiesOntology(ontology, indexes);
+		
+		assertTrue(propertiesOntology.get(0).getProperty().equals("testIndex1"));
+		assertTrue(propertiesOntology.get(0).getType().equals("object"));
+		assertTrue(propertiesOntology.get(1).getProperty().equals("testIndex1.timestamp1"));
+		assertTrue(propertiesOntology.get(2).getProperty().equals("testIndex1.text"));
+	}
 
 }

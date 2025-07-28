@@ -347,8 +347,13 @@ public class DataflowController {
 				return new ResponseEntity<>(
 						"This DataFlow is shared within a Project, revoke access from project prior to deleting", HttpStatus.FORBIDDEN);
 			} else {
-	        dataflowService.deleteHardPipeline(id, utils.getUserId());
-	        return new ResponseEntity<>("Pipeline deleted successfully", HttpStatus.OK);
+				try {	
+			        dataflowService.deleteHardPipeline(id, utils.getUserId());
+			        return new ResponseEntity<>("Pipeline deleted successfully", HttpStatus.OK);
+				} catch (Exception e) {
+					e.printStackTrace();
+					return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+				} 
 			}
 	}
 

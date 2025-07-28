@@ -1,0 +1,10 @@
+com.minsait.onesait.platform.keycloak.authenticator.VerticalChoiceAuthenticatorFactory
+com.minsait.onesait.platform.keycloak.authenticator.VerticalChoiceRestAuthenticatorFactory
+com.minsait.onesait.platform.keycloak.authenticator.IdpLoginProcessorFactory
+com.minsait.onesait.platform.keycloak.authenticator.UserActiveValidatorFactory
+com.minsait.onesait.platform.keycloak.authenticator.PostLoginIdpProcessorFactory
+com.minsait.onesait.platform.keycloak.authenticator.PostLoginIdpRealmProcessorFactory
+com.minsait.onesait.platform.keycloak.authenticator.X509AuthenticatorFactory
+com.minsait.onesait.platform.keycloak.authenticator.LDAPImportFactory
+com.minsait.onesait.platform.keycloak.authenticator.ResetPasswordAuthenticatorFactory
+com.minsait.onesait.platform.keycloak.authenticator.RegisterUserAuthenticationFactory

@@ -14,8 +14,6 @@
  */
 package com.minsait.onesait.platform.security;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -33,6 +31,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.minsait.onesait.platform.commons.security.PasswordPatternMatcher;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Component
@@ -57,15 +56,18 @@ public class AppWebUtils {
 
 	public String getUserId() {
 		final Authentication auth = getAuthentication();
-		if (auth == null)
+		if (auth == null) {
 			return null;
+		}
+		log.info("Logged user is {}", auth.getName());
 		return auth.getName();
 	}
 
 	public String getRole() {
 		final Authentication auth = getAuthentication();
-		if (auth == null)
+		if (auth == null) {
 			return null;
+		}
 		return auth.getAuthorities().toArray()[0].toString();
 	}
 
@@ -90,7 +92,7 @@ public class AppWebUtils {
 		} catch (final Exception e) {
 			if (log.isDebugEnabled()) {
 				log.debug("Key:{} not found. Returns:", key, valueDefault);
-			}			
+			}
 			return valueDefault;
 		}
 	}

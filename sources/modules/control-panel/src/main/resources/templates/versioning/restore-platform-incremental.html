@@ -363,14 +363,15 @@
 		
 		var loadBranchesAndTags = () =>{
 			
+			let h = {}
+    		h[csrfHeader] = csrfToken;
+    		h['Content-Type'] = 'application/json'
 
 			fetch('/controlpanel/versioning/restore/platform/branches',
 				{	
 				
 					method: 'POST',
-					headers: {
-						csrfHeader: csrfToken
-					}
+					headers:h
 				}		
 			)
 			.then(r => r.json())

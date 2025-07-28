@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import org.eclipse.persistence.annotations.CascadeOnDelete;
+import org.eclipse.persistence.config.CacheIsolationType;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -42,6 +43,7 @@ import lombok.Setter;
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "APP")
 @Configurable
+@org.eclipse.persistence.annotations.Cache(isolation = CacheIsolationType.ISOLATED)
 public class AppList extends AppParent {
 
 	/**
@@ -67,9 +69,9 @@ public class AppList extends AppParent {
 	private Set<AppRoleList> appRoles = new HashSet<>();
 
 	@OneToMany(mappedBy = "app", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @Getter
-    @Setter
-    private Set<ProjectList> projects = new HashSet<>();
+	@Getter
+	@Setter
+	private Set<ProjectList> projects = new HashSet<>();
 
 	@ManyToOne
 	@JoinColumn(name = "USER_ID", referencedColumnName = "USER_ID", nullable = false)

@@ -228,7 +228,7 @@
 																			</li>
 																			<li>
 																				<!-- DELETE -->
-																				<span th:if="${categorization.authorizationType} == 'OWNER'" class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom" th:attr="onclick='javascript:deleteTree(\''+${categorization.categorization.Id}+'\');'"><i class="icon-delete"></i><span class="span-title-three-dots-icons" th:text="#{gen.deleteBtn}" >Delete</span></span>
+																				<span th:if="${categorization.authorizationType} == 'OWNER' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom" th:attr="onclick='javascript:deleteTree(\''+${categorization.categorization.Id}+'\');'"><i class="icon-delete"></i><span class="span-title-three-dots-icons" th:text="#{gen.deleteBtn}" >Delete</span></span>
 																			</li>
 																		</ul>
 																	</span>

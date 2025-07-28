@@ -23,8 +23,13 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,15 +38,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 import org.yaml.snakeyaml.Yaml;
 
@@ -71,13 +83,15 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 public class OpenshiftServiceImpl implements MSAService {
+	
+	private static final String TOKEN_REGEX = "access_token=([^&]+)";
 
 	private static final String LINE_SEPARATOR = "line.separator";
 	private static final String COULD_NOT_EXECUTE_COMMAND = "Could not execute command {}";
 	private static final String LIMITS = "--limits=cpu=400m,memory=1024Mi";
 	private static final String REQUESTS = "--requests=cpu=1m,memory=1Mi";
 
-	@Value("${onesaitplatform.docker.mandatory-services:elasticdb,configdb,configinit,quasar,realtimedb,controlpanelservice,schedulerdb,monitoringuiservice,loadbalancerservice,routerservice,cacheservice}")
+	@Value("${onesaitplatform.docker.mandatory-services:elasticdb,configdb,configinit,realtimedb,controlpanelservice,schedulerdb,monitoringuiservice,loadbalancerservice,routerservice,cacheservice}")
 	private String[] mandatoryServices;
 	@Value("${onesaitplatform.docker.openshift.imagenamespace:onesait}")
 	private String imageNameSpace;
@@ -122,7 +136,6 @@ public class OpenshiftServiceImpl implements MSAService {
 	private final RestTemplate remedyTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
 
 	static final ImmutableMap<String, String> SERVICE_TO_TEMPLATE = new ImmutableMap.Builder<String, String>()
-			.put("quasar", "/modulestemplates/11-template-quasar.yml")
 			.put("controlpanelservice", "/modulestemplates/12-template-controlpanel-persistent.yml")
 			.put("apimanagerservice", "/modulestemplates/13-template-apimanager.yml")
 			.put("flowengineservice", "17-template-flowengine-persistent.yml")
@@ -860,4 +873,127 @@ public class OpenshiftServiceImpl implements MSAService {
 		}
 
 	}
+	
+	@Override
+	public Map<String, Object> checkConnection(Object config) {
+	    if (!(config instanceof Map<?, ?> configMap)) {
+	        return Map.of("success", false, "message", "Invalid OpenShift configuration format.");
+	    }
+
+	    String url = (String) configMap.get("url");
+	    String user = (String) configMap.get("user");
+	    String password = (String) configMap.get("password");
+
+	    if (!StringUtils.hasText(url) || !StringUtils.hasText(user) || !StringUtils.hasText(password)) {
+	        return Map.of("success", false, "message", "Please enter OpenShift URL, User, and Password.");
+	    }
+
+	    final Map<String, Object> response = new HashMap<>();
+
+	    try {
+	        final String token = getOpenShiftToken(url, user, password);
+	        if (!StringUtils.hasText(token)) {
+	            return Map.of("success", false, "message", "Failed to authenticate with OpenShift. Check your credentials.");
+	        }
+
+	        final RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
+	        final HttpHeaders headers = new HttpHeaders();
+	        log.error(token);
+	        headers.setBearerAuth(token);
+	        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+
+	        final HttpEntity<String> entity = new HttpEntity<>(headers);
+	        final ResponseEntity<String> openshiftResponse = restTemplate.exchange(url + "/apis",
+	                HttpMethod.GET, entity, String.class);
+
+	        if (openshiftResponse.getStatusCode().is2xxSuccessful()) {
+	            response.put("success", true);
+	            response.put("message", "OpenShift connection successful.");
+	        } else {
+	            response.put("success", false);
+	            response.put("message", "OpenShift connection failed with status: " + openshiftResponse.getStatusCode().value());
+	        }
+
+	    } catch (HttpClientErrorException e) {
+	        HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());
+	        String errorMsg;
+	        if (status == HttpStatus.UNAUTHORIZED) {
+	            errorMsg = "Invalid OpenShift credentials.";
+	        } else if (status == HttpStatus.FORBIDDEN) {
+	            errorMsg = "Access denied to OpenShift resources. Check your permissions.";
+	        } else {
+	            errorMsg = "OpenShift connection failed with HTTP Status: " + status.value();
+	        }
+	        response.put("success", false);
+	        response.put("message", errorMsg);
+	    } catch (ResourceAccessException e) {
+	        response.put("success", false);
+	        response.put("message", "OpenShift URL is unreachable. Please verify.");
+	    } catch (Exception e) {
+	        response.put("success", false);
+	        response.put("message", "Unexpected error: " + e.getMessage());
+	    }
+
+	    return response;
+	}
+
+	public String getOpenShiftToken(String url, String user, String password) {
+	    try {
+	        final String credentials = user + ":" + password;
+	        final String encodedCredentials = Base64.getEncoder()
+	                .encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
+
+	        final String authUrl = url + "/oauth/authorize?response_type=token&client_id=openshift-challenging-client";
+
+	        final HttpClient httpClient = HttpClientBuilder.create()
+	                .disableRedirectHandling()
+	                .build();
+
+	        final RestTemplate restTemplate = new RestTemplate(new HttpComponentsClientHttpRequestFactory(httpClient));
+
+	        final HttpHeaders headers = new HttpHeaders();
+	        headers.set("Authorization", "Basic " + encodedCredentials);
+
+	        final HttpEntity<String> entity = new HttpEntity<>(headers);
+
+	        final ResponseEntity<String> response = restTemplate.exchange(authUrl, HttpMethod.GET, entity, String.class);
+
+	        if (response.getStatusCode() == HttpStatus.FOUND && response.getHeaders().containsKey(HttpHeaders.LOCATION)) {
+	            final String locationHeader = response.getHeaders().getFirst(HttpHeaders.LOCATION);
+	            return extractTokenFromLocation(locationHeader);
+	        } else {
+	            log.error("No redirect URL found in OpenShift authentication response.");
+	        }
+	    } catch (Exception e) {
+	        log.error("Error obtaining OpenShift token: {}", e.getMessage(), e);
+	    }
+	    return null;
+	}
+
+	private String extractTokenFromLocation(String locationHeader) {
+	    try {
+	        final URI uri = new URI(locationHeader);
+	        final String fragment = uri.getFragment();
+	        if (fragment != null) {
+	            final String[] params = fragment.split("&");
+	            for (String param : params) {
+	                if (param.startsWith("access_token=")) {
+	                    return param.substring("access_token=".length());
+	                }
+	            }
+	        }
+	    } catch (URISyntaxException e) {
+	        log.error("Invalid redirect URL syntax: {}", locationHeader, e);
+	    }
+	    log.error("OpenShift token not found in redirect URL.");
+	    return null;
+	}
+
+
+
+
+
+
+
+
 }

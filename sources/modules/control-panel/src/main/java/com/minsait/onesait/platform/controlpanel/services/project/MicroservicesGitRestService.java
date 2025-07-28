@@ -99,6 +99,8 @@ public abstract class MicroservicesGitRestService {
 
 	abstract void unprotectBranch(String url, String token, int projectId, boolean isPrivateToken, String branch)
 			throws GitlabException;
+	
+	public abstract Map<String, Object> checkConnection(GitlabConfiguration gitConfiguration);
 
 	protected void scafold(File file, Microservice microservice, MSConfig config, GitlabConfiguration gitConfig,
 			JsonNode projectInfo, GitlabConfiguration cloneConfig) throws GitlabException {

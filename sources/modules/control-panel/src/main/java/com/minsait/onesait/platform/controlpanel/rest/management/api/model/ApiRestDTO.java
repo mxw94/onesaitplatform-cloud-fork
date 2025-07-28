@@ -212,10 +212,7 @@ public class ApiRestDTO implements Serializable {
 
 		if (api.getGraviteeId() != null) {
 			graviteeId = api.getGraviteeId();
-		}
-
-		if (api.getGraviteeId() != null) {
-			graviteeId = api.getGraviteeId();
+			publishInGravitee = true;
 		}
 
 	}

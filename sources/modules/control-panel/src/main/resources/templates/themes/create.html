@@ -126,6 +126,7 @@
                                         <label class="control-label" th:text="#{themes.theme}">Theme name</label><span class="required"> *</span>
                                         <input id="identification" type="text" name="identification" th:required="true" th:field="*{identification}" class="form-control"  th:placeholder="#{themes.themeName}" th:readonly="*{identification}" th:classappend="${theme.id} ? no-remove : ''"/>
                                         <span id="identificationerror" class="help-block font-red hide" th:text="#{gen.requiredField}"><i class="la la-warning"></i> Required field</span>
+                                        <span id="identificationlengtherror" class="help-block font-red hide" th:text="#{gen.minLength}"><i class="la la-warning"></i> Required field</span>
                                 	</div>
                                 </div>                              
                                 <div class="col-md-3 col-sm-6 col-xs-12">
@@ -148,7 +149,7 @@
                                 </div>
 							</div>
 
-							<div class="row main">
+							<div class="row main" style="display:none;">
 								<div class="col-md-3 col-sm-6 col-xs-12">
 									<div class="form-group">
 										<label class="control-label" th:text="#{themes.backgroundColorLogin}">Background color</label>
@@ -303,6 +304,11 @@
         			obj.parent().addClass('has-error');
         			obj.nextAll('span:first').removeClass('hide').addClass('help-block-error font-red');
         			return false;
+        		} 
+        		if (obj.val().length < 5){
+        			obj.parent().addClass('has-error');
+        			obj.nextAll('span:last').removeClass('hide').addClass('help-block-error font-red');
+        			return false;
         		} else { 
         			obj.parent().removeClass('has-error');
         			obj.nextAll('span:first').addClass('hide');
@@ -313,15 +319,26 @@
         	// INPUT MASK FOR ontology identification allow only letters, numbers and -_
         	$("#identification").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
         	
-        	$("#identification").bind('blur', function (ev) { 			// fires on every blur
-        		if ($("#identification").val()==''){
-        			$("#identification").closest('.form-group').addClass('has-error'); 
-        			$('#identificationerror').removeClass('hide');
-        		} else {
-        			$("#identification").closest('.form-group').removeClass('has-error');
-        			$('#identificationerror').addClass('hide');
-        		}
+        	$("#identification").bind('blur', function (ev) {
+        	    $("#identification").closest('.form-group').removeClass('has-error');
+        	    $('#identificationerror').addClass('hide');
+        	    $('#identificationlengtherror').addClass('hide');
+
+        	    if ($("#identification").val() == '') {
+        	        $("#identification").closest('.form-group').addClass('has-error');
+        	        $('#identificationerror').removeClass('hide');
+        	    } 
+        	    else if ($("#identification").val().length < 5) {
+        	        $("#identification").closest('.form-group').addClass('has-error');
+        	        $('#identificationlengtherror').removeClass('hide');
+        	    } 
+        	    else {
+        	        $("#identification").closest('.form-group').removeClass('has-error');
+        	        $('#identificationerror').addClass('hide');
+        	        $('#identificationlengtherror').addClass('hide');
+        	    }
         	});
+
         	
         	$("#createBtn").on('click',function(){
         		var validateIdentification = validate($("#identification"));

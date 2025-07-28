@@ -87,7 +87,6 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	private static final String TAG_BRANCH_PREFIX = "snapshot/";
 
 	@Override
-	@Transactional(readOnly = true)
 	public void generateSnapShot(String tagName, @NotNull RestoreReport report, Map<String, String> versionableClasses,
 			GitlabConfiguration configuration) {
 		try {
@@ -106,16 +105,16 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 								report.getExcludeResources().get("User")))
 						.filter(Objects::nonNull).collect(Collectors.toList());
 				log.info("Finished exclusions, current size: {}", dbVersionables.size());
-				// TO-DO if tagname is null
+				cleanDirectories(true, false);
 				gitOperations.checkout(TAG_BRANCH_PREFIX + tagName, VersioningIOService.DIR, true);
+			} else {
+				cleanDirectories(true, true);
 			}
 			final long temp1 = System.currentTimeMillis();
 			if (log.isDebugEnabled()) {
 				log.debug("Retrieving db versionables took: {} ms", temp1 - start);
 			}
 			report.setVersionablesInRepository(dbVersionables.size());
-			FileSystemUtils.deleteRecursively(new File(VersioningIOService.DIR + Tenant2SchemaMapper
-					.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema())));
 			dbVersionables.forEach(versioningManager::serialize);
 			final long temp2 = System.currentTimeMillis();
 			if (log.isDebugEnabled()) {
@@ -151,7 +150,6 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public void createBundle(@NotNull RestoreReport report, Map<String, String> versionableClasses,
 			GitlabConfiguration configuration, String directory, BundleGenerateDTO bundle) {
 		try {
@@ -204,7 +202,6 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public void createZipBundle(@NotNull RestoreReport report, Map<String, String> versionableClasses, String directory,
 			BundleGenerateDTO bundle) {
 		try {
@@ -249,7 +246,6 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public void createProjectVersion(@NotNull RestoreReport report, Map<String, String> versionableClasses,
 			GitlabConfiguration configuration, String directory, String tagName) {
 		try {
@@ -609,6 +605,56 @@ public class VersioningTxBusinessServiceImpl implements VersioningTxBusinessServ
 
 	private boolean isVersionableToDelete(String absolutePath) {
 		return !new File(absolutePath).exists();
+	}
+
+	private void cleanDirectories() {
+		final String currentVertical = Tenant2SchemaMapper
+				.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema());
+
+		final File baseDir = new File(VersioningIOService.DIR);
+
+		if (baseDir.exists() && baseDir.isDirectory()) {
+			final File[] verticalDirs = baseDir.listFiles(File::isDirectory);
+			if (verticalDirs != null) {
+				for (final File verticalDir : verticalDirs) {
+					if (!verticalDir.getName().equals(currentVertical)
+							&& !VersioningIOService.nonProcessableDirectories.contains(verticalDir.getName())) {
+						try {
+							FileSystemUtils.deleteRecursively(verticalDir);
+						} catch (final Exception e) {
+							log.warn("Could not delete vertical directory {}: {}",
+									VersioningIOService.DIR + verticalDir.getName(), e.getMessage());
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private void cleanDirectories(boolean deleteCurrentVertical, boolean deleteOnlyCurrentvertical) {
+		final String currentVertical = Tenant2SchemaMapper
+				.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema());
+
+		final File baseDir = new File(VersioningIOService.DIR);
+
+		if (baseDir.exists() && baseDir.isDirectory()) {
+			final File[] verticalDirs = baseDir.listFiles(File::isDirectory);
+			if (verticalDirs != null) {
+				for (final File verticalDir : verticalDirs) {
+					if (!VersioningIOService.nonProcessableDirectories.contains(verticalDir.getName())) {
+						try {
+							if ((!verticalDir.getName().equals(currentVertical) && !deleteOnlyCurrentvertical)
+									|| deleteCurrentVertical) {
+								FileSystemUtils.deleteRecursively(verticalDir);
+							}
+						} catch (final Exception e) {
+							log.warn("Could not delete vertical directory {}: {}",
+									VersioningIOService.DIR + verticalDir.getName(), e.getMessage());
+						}
+					}
+				}
+			}
+		}
 	}
 
 	// FROM ENTITY DELETION SERVICE TO DELETE USERS

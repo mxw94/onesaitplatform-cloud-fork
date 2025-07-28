@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.config.repository;
 import java.util.Collection;
 import java.util.List;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -49,5 +50,9 @@ public interface OntologyPrestoRepository extends JpaRepository<OntologyPresto, 
 	@Modifying
 	@Transactional
 	void deleteByIdNotIn(Collection<String> ids);
+
+	@CacheEvict(cacheNames = { "OntologyRepositoryByIdentification" }, allEntries = true, beforeInvocation = true)
+	@Transactional
+	void deleteByOntologyId(Ontology ontology);
 
 }

@@ -65,6 +65,8 @@ public interface MSAService {
 	public void scaleUp(Microservice microservice);
 
 	public DeploymentStatus getDeploymentStatus(Microservice microservice);
+	
+	public Map<String, Object> checkConnection(Object configuration);
 
 	// RANCHER 1.6 specific
 

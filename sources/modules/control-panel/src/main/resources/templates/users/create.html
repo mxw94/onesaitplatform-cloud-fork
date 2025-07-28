@@ -113,7 +113,7 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="${user.userId} != null"  id="hardDeleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="hardDelete"  value="HardDelete" th:attr="onclick='UserCreateController.hardDeleteUser(\'' + ${user.userId} + '\');'" ><i class="icon-delete"></i> <span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
+									<button th:if="${user.userId} != null"  id="hardDeleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="hardDelete"  value="HardDelete" th:attr="onclick='hardDeleteUser(\'' + ${user.userId} + '\');'" ><i class="icon-delete"></i> <span th:text="#{user.template.list.hard.delete}" class="delete-btn-text"> Delete </span></button>
 																							
 									<span class="sep"></span>
 										
@@ -576,7 +576,10 @@
 		"validform": {
 			"emptyfields": [[#{gen.requiredField}]],
 			"minLength": [[#{gen.minLength}]]
-		}
+		},
+		"userId" : [[${user.userId}]], 
+		"loggedUserId": [[${#authentication.name}]] 
+	
 	};
 	// LOAD DATA TO USE IN MENUCONTROLLER
 	// MENU CONTROLLER LOAD AND INIT ITSELF
@@ -699,6 +702,39 @@
 		if (codeEditor){
 			return codeEditor.getValue();
 		}
+	}
+	
+	
+	function hardDeleteUser(id) {
+		var Close = headerReg.btnCancelar;
+
+		$.confirm({
+			title: userCreateJson.deleteTitle,
+			theme: 'light',
+			columnClass: 'medium',
+			content: userCreateJson.deleteText,
+			draggable: true,
+			dragWindowGap: 100,
+			backgroundDismiss: true,
+			buttons: {
+				close: {
+					text: Close,
+					btnClass: 'btn btn-circle btn-outline blue',
+					action: function () {} 
+				},
+				remove: {
+					text: userCreateJson.confirmBtn,
+					btnClass: 'btn btn-primary',
+					action: function () {
+						if (userCreateJson.roleType === 'ROLE_ADMINISTRATOR' && userCreateJson.loggedUserId !== id) {
+							navigateUrl("/controlpanel/users/forgetDataUser/" + id);
+						} else {
+							logout();
+						}
+					}
+				}
+			}
+		});
 	}
 	 
 	// MAIN WHEN READY

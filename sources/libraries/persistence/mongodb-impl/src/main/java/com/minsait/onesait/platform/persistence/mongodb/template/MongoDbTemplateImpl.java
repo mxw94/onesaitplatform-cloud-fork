@@ -924,13 +924,22 @@ public class MongoDbTemplateImpl implements MongoDbTemplate {
 				synchronized (this) {
 					final FindIterable<BasicDBObject> findIds = (FindIterable<BasicDBObject>) dbCollection
 							.find(parsedQuery);
-					for (final BasicDBObject obj : findIds) {
-						dbResult = dbCollection.updateOne(obj, parsedUpdate, updateOptions);
-						if (dbResult.getModifiedCount() > 0) {
+					if (findIds.iterator().hasNext()) {
+						for (final BasicDBObject obj : findIds) {
+							dbResult = dbCollection.updateOne(obj, parsedUpdate, updateOptions);
+							if (dbResult.getModifiedCount() > 0) {
+								count++;
+								ids.add(obj.get("_id").toString());
+							}
+						}
+					} else {
+						dbResult = dbCollection.updateOne(parsedQuery, parsedUpdate, updateOptions);
+						if (dbResult.getUpsertedId() != null) {
 							count++;
-							ids.add(obj.get("_id").toString());
+							ids.add(dbResult.getUpsertedId().asObjectId().getValue().toHexString());
 						}
 					}
+
 				}
 				updateResult.setCount(count);
 				updateResult.setIds(ids);

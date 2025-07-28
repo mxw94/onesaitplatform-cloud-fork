@@ -31,6 +31,9 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -49,6 +52,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.facebook.presto.jdbc.internal.common.Utils;
 import com.google.common.net.HttpHeaders;
 import com.minsait.onesait.platform.binaryrepository.exception.BinaryRepositoryException;
 import com.minsait.onesait.platform.binaryrepository.model.BinaryFileData;
@@ -58,6 +62,7 @@ import com.minsait.onesait.platform.commons.ActiveProfileDetector;
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.comms.protocol.binary.BinarySizeException;
 import com.minsait.onesait.platform.config.components.Urls;
+import com.minsait.onesait.platform.config.dto.ApiForList;
 import com.minsait.onesait.platform.config.model.BinaryFile;
 import com.minsait.onesait.platform.config.model.BinaryFile.RepositoryType;
 import com.minsait.onesait.platform.config.model.BinaryFileAccess;
@@ -65,6 +70,7 @@ import com.minsait.onesait.platform.config.model.ODBinaryFilesDataset;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.binaryfile.BinaryFileGridfsPaginationDTO;
+import com.minsait.onesait.platform.config.services.binaryfile.BinaryFileMinIOPaginationDTO;
 import com.minsait.onesait.platform.config.services.binaryfile.BinaryFileService;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.objectstorage.MinioObjectStorageService;
@@ -675,7 +681,10 @@ public class BinaryFileController {
 					messageSource.getMessage("service.minio.down", null, LocaleContextHolder.getLocale()));
 			return "redirect:/files/list";
 		}
-
+		final String userRole = webUtils.getRoleOrParent();
+		model.addAttribute("userRole", userRole);
+		final String userId = webUtils.getUserId();
+		model.addAttribute("userlogin", userId);
 		final String requesterUser = webUtils.getUserId();
 
 		final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
@@ -709,26 +718,30 @@ public class BinaryFileController {
 			// tiene embebida la consola
 			final String userTokenForCookie = this.objectStorageService.logIntoBrowserObjectStorage(requesterUser,
 					requesterUserToken, objectStoreAuthToken);
-			if (!userTokenForCookie.startsWith("token=")) {
+			
+			if (!userTokenForCookie.startsWith("token=") && (("token=" + userTokenForCookie).length()  < 4*1024)) {
 				response.setHeader("Set-Cookie", "token=" + userTokenForCookie + "; Domain=" + this.cookieDomain
 						+ "; Path=/; Secure; SameSite=None");
 
 				model.addAttribute("url", this.minioBrowserExternalUrl + "buckets/"
 						+ this.objectStorageService.getUserBucketName(requesterUser) + "/browse");
-
-			} else {
+				model.addAttribute("cookieSizeExceded", false);
+			} else if(userTokenForCookie.length() < 4*1024) {
 				response.setHeader("Set-Cookie",
 						userTokenForCookie + "; Domain=" + this.cookieDomain + "; Path=/; Secure; SameSite=None");
 
 				model.addAttribute("url", this.minioBrowserExternalUrl + "browser/"
 						+ this.objectStorageService.getUserBucketName(requesterUser));
+				model.addAttribute("cookieSizeExceded", false);
+			} else {
+				model.addAttribute("cookieSizeExceded", true);
 			}
 
 		} catch (final ObjectStoreLoginException e) {
 			log.error("Error login user in MinIO", e);
 		}
 
-		final List<BinaryFile> lFilesOwner = this.objectStorageService.listUserFiles(requesterUser);
+		//final List<BinaryFile> lFilesOwner = this.objectStorageService.listUserFiles(requesterUser);
 
 		final List<BinaryFile> lFilesAllowed = binaryFileService
 				.getAllFilesUserIsAllowed(userService.getUser(webUtils.getUserId())).stream()
@@ -742,24 +755,25 @@ public class BinaryFileController {
 			}
 		}));
 
-		final List<BinaryFile> lAllFiles = Stream.concat(lFilesOwner.stream(), lFilesAllowed.stream())
-				.collect(Collectors.toList());
+
+		//final List<BinaryFile> lAllFiles = Stream.concat(lFilesOwner.stream(), lFilesAllowed.stream())
+		//		.collect(Collectors.toList());
 
 		// Elimina duplicados (Hechos públicos por el propio usuario)
-		final Map<String, BinaryFile> mFiles = new HashMap<String, BinaryFile>();
-		lAllFiles.forEach(file -> {
-			final BinaryFile storedFile = mFiles.get(file.getPath());
-			if (null == storedFile) {
-				mFiles.put(file.getPath(), file);
-			} else {
-				mFiles.put(file.getPath(), file.isPublic() ? file : storedFile);// Conserva el publico
-			}
-		});
+		//final Map<String, BinaryFile> mFiles = new HashMap<String, BinaryFile>();
+		//lAllFiles.forEach(file -> {
+		//	final BinaryFile storedFile = mFiles.get(file.getPath());
+		//	if (null == storedFile) {
+		//		mFiles.put(file.getPath(), file);
+		//} else {
+		//	mFiles.put(file.getPath(), file.isPublic() ? file : storedFile);// Conserva el publico
+				//	}
+		//});
 
-		lAllFiles.clear();
-		mFiles.values().forEach(v -> lAllFiles.add(v));
+		//lAllFiles.clear();
+		//mFiles.values().forEach(v -> lAllFiles.add(v));
 
-		model.addAttribute("files", lAllFiles);
+		//model.addAttribute("files", lAllFiles);
 		model.addAttribute("accessMap", accessMap);
 		model.addAttribute("accessTypes", BinaryFileAccess.Type.values());
 		List<User> users;
@@ -774,6 +788,77 @@ public class BinaryFileController {
 		model.addAttribute("s3Server", minioBaseUrl);
 		return "binaryfiles/minio"; // Embebe la consola en un iframe
 	}
+	
+	@Transactional
+	@PostMapping(value = "/listMinioSearchFixed")
+    @ResponseBody 
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR, ROLE_DEVELOPER, ROLE_DATASCIENTIST, ROLE_SYS_ADMIN')")
+	public List<BinaryFile> listMinioSearchFixed(HttpServletResponse response, Model model, RedirectAttributes redirect,@RequestParam("filter") String filter) {
+		
+		final String requesterUser = webUtils.getUserId();
+
+		return this.objectStorageService.listUserFilesFixed(requesterUser, filter);
+	}
+	
+	
+	@Transactional
+	@PostMapping(value = "/minioPaginated")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR, ROLE_DEVELOPER, ROLE_DATASCIENTIST, ROLE_SYS_ADMIN')")
+	public @ResponseBody BinaryFileMinIOPaginationDTO listMinioPaginated(HttpServletRequest request, Model model) {
+
+		final Integer start = Integer.valueOf(request.getParameter("start"));
+		final Integer limit = Integer.valueOf(request.getParameter("length"));
+		final Integer draw = Integer.valueOf(request.getParameter("draw"));
+		String filter = request.getParameter("search[value]");
+		final String columnIndex = request.getParameter("order[0][column]");
+		String columName = request.getParameter("columns[" + columnIndex + "][name]");
+		String order = request.getParameter("order[0][dir]");
+
+		if (columName == null) {
+			columName = "id";
+		}
+		if (order == null) {
+			order = "ASC";
+		}
+		if (filter == null || filter.equals("")) {
+			filter = "%%";
+		} else {
+			filter = "%" + filter + "%";
+		}
+		final String requesterUser = webUtils.getUserId();
+		// CLEANING APP_ID FROM SESSION
+		 final List<BinaryFile> lFilesAllowed = binaryFileService
+				.getAllFilesUserIsAllowedPaginated(userService.getUser(webUtils.getUserId()), filter, columName, order, start / limit, limit);
+		 
+		 final List<BinaryFile> lFilesOwner = this.objectStorageService.listUserFilesWithId(requesterUser, lFilesAllowed);
+		
+		 final List<BinaryFile> lAllFiles = Stream.concat(lFilesOwner.stream(), lFilesAllowed.stream())
+						.collect(Collectors.toList());
+
+				 //Elimina duplicados (Hechos públicos por el propio usuario)
+				final Map<String, BinaryFile> mFiles = new HashMap<String, BinaryFile>();
+				lAllFiles.forEach(file -> {
+					final BinaryFile storedFile = mFiles.get(file.getPath());
+					if (null == storedFile) {
+						mFiles.put(file.getPath(), file);
+				} else {
+					mFiles.put(file.getPath(), file.isPublic() ? file : storedFile);// Conserva el publico
+							}
+				});
+
+				lAllFiles.clear();
+				mFiles.values().forEach(v -> lAllFiles.add(v));
+
+		Integer countMinioList = binaryFileService.countFilesUserIsAllowedPaginated(userService.getUser(webUtils.getUserId()), filter);
+	
+		BinaryFileMinIOPaginationDTO minioPaginable = new BinaryFileMinIOPaginationDTO();
+		minioPaginable.setITotalRecords(countMinioList);		
+		minioPaginable.setITotalDisplayRecords(countMinioList);
+		minioPaginable.setDraw(draw);
+		minioPaginable.setAaData(lAllFiles);
+		return minioPaginable; 
+	}
+
 
 	@GetMapping("/minio/{id}")
 	public ResponseEntity<Resource> getBinaryMinio(@PathVariable("id") String fileId,

@@ -16,8 +16,6 @@ package com.minsait.onesait.platform.config.services.microservice;
 
 import java.util.List;
 
-import jakarta.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -30,6 +28,8 @@ import com.minsait.onesait.platform.config.services.exceptions.MicroserviceExcep
 import com.minsait.onesait.platform.config.services.microservice.dto.MicroserviceDTO;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+
+import jakarta.annotation.PostConstruct;
 
 @Service
 public class MicroserviceServiceImpl implements MicroserviceService {
@@ -88,9 +88,7 @@ public class MicroserviceServiceImpl implements MicroserviceService {
 
 	@Override
 	public void delete(Microservice service) {
-		service.setActive(false);
-		microserviceRepository.save(service);
-
+		microserviceRepository.delete(service);
 	}
 
 	@Override

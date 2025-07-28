@@ -14,18 +14,32 @@
  */
 package com.minsait.onesait.platform.persistence.mongodb;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.security.InvalidParameterException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import jakarta.annotation.PostConstruct;
-
+import org.apache.commons.lang3.NotImplementedException;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -34,28 +48,38 @@ import org.springframework.web.client.ResourceAccessException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hazelcast.map.IMap;
 import com.minsait.onesait.platform.commons.model.BulkWriteResult;
 import com.minsait.onesait.platform.commons.model.ComplexWriteResult;
 import com.minsait.onesait.platform.commons.model.ComplexWriteResultType;
 import com.minsait.onesait.platform.commons.model.MultiDocumentOperationResult;
 import com.minsait.onesait.platform.commons.model.TimeSeriesResult;
 import com.minsait.onesait.platform.config.repository.OntologyTimeSeriesRepository;
+import com.minsait.onesait.platform.config.services.objectstorage.ObjectStorageService;
+import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
+import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
 import com.minsait.onesait.platform.persistence.exceptions.QueryNativeFormatException;
 import com.minsait.onesait.platform.persistence.interfaces.BasicOpsDBRepository;
 import com.minsait.onesait.platform.persistence.mongodb.metrics.MetricQueryResolver;
-import com.minsait.onesait.platform.persistence.mongodb.quasar.connector.QuasarMongoDBbHttpConnector;
 import com.minsait.onesait.platform.persistence.mongodb.template.MongoDbTemplate;
 import com.minsait.onesait.platform.persistence.mongodb.timeseries.MongoDBTimeSeriesProcessor;
 import com.minsait.onesait.platform.persistence.mongodb.timeseries.exception.WindowNotSupportedException;
+import com.minsait.onesait.platform.persistence.querytofile.DeleteFileScheduler;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
+import com.minsait.onesait.platform.router.service.app.model.OperationModel.QueryToFileResponseType;
+import com.minsait.onesait.platform.router.service.app.querytofile.QueryToFileContextHolder;
 import com.mongodb.BasicDBObject;
+import com.mongodb.client.MongoCursor;
 import com.mongodb.client.MongoIterable;
 import com.mongodb.client.model.UpdateManyModel;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.WriteModel;
 
+import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -65,18 +89,28 @@ import lombok.extern.slf4j.Slf4j;
 @Lazy
 @Slf4j
 public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
+	
+	private static final String DEFAULT_VERTICAL = "onesaitplatform";
 
 	@Value("${onesaitplatform.database.timeseries.timezone:UTC}")
 	private String timeZone;
+	
+	@Value("${onesaitplatform.database.querytofile.tempdir:/tmp}")
+	private String queryToFileTempDir;
+	
+	@Value("${onesaitplatform.filequeries.web.rootfolder.path:/tmp}")
+	private String queryToFileWebDirectory;
+	
+	@Value("${onesaitplatform.filequeries.web.basepath:http://localhost/s3_queries}")
+	private String queryToFileWebUrl;
+	
+	private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH:mm:ss.SSS");
 
 	@Autowired
 	private UtilMongoDB util;
 
 	@Autowired
 	private MongoDbTemplate mongoDbConnector;
-
-	@Autowired
-	private QuasarMongoDBbHttpConnector quasarMongoConnector;
 
 	@Autowired
 	private OntologyTimeSeriesRepository ontologyTimeSeriesRepository;
@@ -86,15 +120,41 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 
 	@Autowired
 	private MetricQueryResolver metricQueryResolver;
+	
+	@Autowired
+	private ObjectStorageService objectStorageService;
+	
+	@Autowired
+	private UserTokenService userTokenService;
+	
+	@Autowired
+	private UserService userService;
+	
+	@Autowired
+	private MultitenancyService masterUserService;
+	
+	@Autowired(required=false)
+	@Qualifier("queriesToFileStatus")
+	public IMap<String, Boolean> queriesToFileStatusMap;
+	
+	private ExecutorService exService = Executors.newFixedThreadPool(5);
 
 	private static final String QUERY_ERROR = "Error executing query : {}";
 	private static final String UPDATE = "update";
 	private static final String DB_PERSISTENCE_EXCEPTION = "DBPersistenceException: {}";
+	private static final String NOT_IMPLEMENTED_METHOD = "Not implemented method";
+	private static final String NOT_SUPPORTED_OPERATION = "Operation not supported for Mongo Ontologies";
 
 	private static final List<String> METRICS_ONTOLOGIES = Arrays.asList(new String[] { "MetricsOntology",
 			"MetricsOperation", "MetricsApi", "MetricsControlPanel", "MetricsQueriesControlPanel" });
 
 	public static final String METRICS_BASE = "MetricsBase";
+	
+	private static final String LIMIT_REGEX = "\\.limit\\s*\\(\\s*(\\d+)\\s*\\)";
+	private static final String SKIP_REGEX = "\\.skip\\s*\\(\\s*(\\d+)\\s*\\)";
+	
+    private Pattern limitPattern;
+    private Pattern skipPattern;
 
 	@Getter
 	@Setter
@@ -106,11 +166,17 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 	private IntegrationResourcesService resourcesServices;
 
 	protected ObjectMapper objectMapper;
+	
+	@Autowired
+	private DeleteFileScheduler deleteFileScheduler;
+	
 
 	@PostConstruct
 	public void init() {
 		objectMapper = new ObjectMapper();
 		objectMapper.configure(JsonParser.Feature.ALLOW_SINGLE_QUOTES, true);
+		limitPattern = Pattern.compile(LIMIT_REGEX);
+		skipPattern = Pattern.compile(SKIP_REGEX);
 	}
 
 	private int getMaxRegisters() {
@@ -164,8 +230,8 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 		final ComplexWriteResult result = new ComplexWriteResult();
 		try {
 			if (ontologyTimeSeriesRepository.isTimeSeries(ontology)) {
-				final List<TimeSeriesResult> data = timeSeriesProcessor.processTimeSerieBulk(Tenant2SchemaMapper.getRtdbSchema(), ontology,
-						instances);
+				final List<TimeSeriesResult> data = timeSeriesProcessor
+						.processTimeSerieBulk(Tenant2SchemaMapper.getRtdbSchema(), ontology, instances);
 				result.setType(ComplexWriteResultType.TIME_SERIES);
 				result.setData(data);
 			} else {
@@ -315,34 +381,33 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 				dataToUpdate = dataToUpdate.replace(",{\"upsert\":true}", "");
 			}
 			if (dataToUpdate.startsWith("[")) {
-				//this is a pipeline
-				
-				//loop, retrieve all stages and parse to document
-				//Split pipeline stages
+				// this is a pipeline
+
+				// loop, retrieve all stages and parse to document
+				// Split pipeline stages
 				List<BasicDBObject> updatePipeline = new ArrayList<>();
 				boolean end = false;
-				//remove tailing and leading square bracket
-				String pipelineToParse = dataToUpdate.substring(1, dataToUpdate.length()-1);
+				// remove tailing and leading square bracket
+				String pipelineToParse = dataToUpdate.substring(1, dataToUpdate.length() - 1);
 				while (!end) {
 					int endOfPipeline = endOfQuery(pipelineToParse);
 					String stage = pipelineToParse.substring(0, endOfPipeline + 1);
 					final BasicDBObject parsedUpdate = BasicDBObject.parse(stage);
 					updatePipeline.add(parsedUpdate);
-					pipelineToParse = pipelineToParse.substring(endOfPipeline+1,pipelineToParse.length()).trim();
-					if(pipelineToParse.startsWith(",")) {
+					pipelineToParse = pipelineToParse.substring(endOfPipeline + 1, pipelineToParse.length()).trim();
+					if (pipelineToParse.startsWith(",")) {
 						pipelineToParse = pipelineToParse.substring(1);
 					}
-					if(pipelineToParse.trim().length()<3 ||  endOfPipeline <1) {
+					if (pipelineToParse.trim().length() < 3 || endOfPipeline < 1) {
 						end = true;
 					}
-					
+
 				}
-				
-				UpdateManyModel upsert = new UpdateManyModel(Document.parse(query),
-						updatePipeline, options);
+
+				UpdateManyModel upsert = new UpdateManyModel(Document.parse(query), updatePipeline, options);
 				instances.add(dataToUpdate);
 				bulkWrites.add(upsert);
-				
+
 			} else {
 				UpdateManyModel upsert = new UpdateManyModel(Document.parse(query),
 						new Document("$set", Document.parse(dataToUpdate)), options);
@@ -387,11 +452,145 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 			log.debug("queryNativeAsJson", query, ontology);
 
 			try {
-				return this.serializeMongoIterableOfBasicDBObject(queryNativeMongo(ontology, query, offset, limit));
+				if(!QueryToFileContextHolder.isQueryToFile()) {
+					return this.serializeMongoIterableOfBasicDBObject(queryNativeMongo(ontology, query, offset, limit));
+				}else {
+					return this.serializeToFile(ontology, preparedQuery, offset, limit);
+				}
+			
 			} catch (final jakarta.persistence.PersistenceException e) {
 				log.error("find", e, query, ontology);
 				throw new DBPersistenceException(e);
 			}
+		}
+	}
+
+	private String serializeToFile(String ontology, String query, int offset, int limit) {
+		LocalDateTime now = LocalDateTime.now();
+	    
+		String filePath; //Where the file is physically located
+		String fileUrl = queryToFileWebUrl; //In case of URL, the URL of the file
+		
+		String fileName=ontology+"_"+now.format(formatter)+".json";//Unique filename 
+		
+		if(QueryToFileContextHolder.getQueryToFileResponseType()==QueryToFileResponseType.URL) { //Create the file in the shared web folder
+				final String vertical_name = masterUserService
+					.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
+			
+			
+			if (!vertical_name.equals(DEFAULT_VERTICAL)) { //Adjust URL to Multitenantcy
+				fileUrl+="/"+vertical_name;
+
+			}
+			fileUrl+="/"+fileName;
+			
+			
+			File f=new File(queryToFileWebDirectory);
+			f.mkdirs();
+			
+			filePath = queryToFileWebDirectory+File.separator+fileName;//Build the Physical path for the file in the shared web folder
+			
+		}else {//Create the file in the default folder
+			File f=new File(queryToFileTempDir);
+			f.mkdirs();
+			
+			filePath = queryToFileTempDir+File.separator+fileName;
+		}
+		
+		String queryUUID=UUID.randomUUID().toString();
+		
+		if(queriesToFileStatusMap!=null) {
+			queriesToFileStatusMap.put(queryUUID, Boolean.FALSE, 24, TimeUnit.HOURS);
+		}
+		
+		Future<?> queryFuture = this.exService.submit(()->{
+			int internalOffset=offset;
+			String internalQuery=query;
+			
+			//Check if there is a limit clausule in the query
+			Matcher matcherLimit = limitPattern.matcher(internalQuery);
+			
+			Integer queryLimitValue=null;
+		    if (matcherLimit.find()) {
+		    	// Extraer el valor dentro de los paréntesis
+		    	queryLimitValue = Integer.valueOf(matcherLimit.group(1));
+		        internalQuery=limitPattern.matcher(internalQuery).replaceAll("");
+		    }
+		    
+		    //Check if there is a skip clausule in the query
+			Matcher matcherSkip = skipPattern.matcher(internalQuery);
+			int initialOffset=0;
+		    if (matcherSkip.find()) {
+		    	// Extraer el valor dentro de los paréntesis
+		    	initialOffset = internalOffset = Integer.valueOf(matcherSkip.group(1));
+		    	
+		        internalQuery=skipPattern.matcher(internalQuery).replaceAll("");
+		    }
+			
+		    //Iterates the query by offset-limit writing the file
+		    try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+				writer.write("[");
+				writer.newLine();
+
+				int count;
+				int iterationLimit;
+				boolean first = true;
+				do {
+					count = 0;
+					iterationLimit = limit;
+					
+					if(queryLimitValue!=null && queryLimitValue - (internalOffset - initialOffset) < iterationLimit) {
+						iterationLimit = queryLimitValue - (internalOffset - initialOffset);
+					}
+					if(iterationLimit>0) {
+						MongoIterable<BasicDBObject> result = queryNativeMongo(ontology, internalQuery, internalOffset, iterationLimit);
+						
+						for (final BasicDBObject o : result) {
+							if (first) {
+								first = false;
+							} else {
+								writer.write(",");
+								writer.newLine();
+							}
+							writer.write(o.toJson());
+							count++;
+						}
+						internalOffset += limit;
+					}
+				} while (count == limit);
+				
+
+				writer.newLine();
+				writer.write("]");
+				if(queriesToFileStatusMap!=null) {
+					queriesToFileStatusMap.replace(queryUUID, Boolean.TRUE);
+				}
+		    } catch (IOException e) {
+		    	log.error("Error writing query as file", e);
+		    	if(queriesToFileStatusMap!=null) {
+		    		queriesToFileStatusMap.remove(queryUUID);
+		    	}
+		    	throw new DBPersistenceException("Error querying native", e);
+		    }catch(Exception ex) {
+		    	log.error("Error",ex);
+		    	throw new DBPersistenceException("Error querying native", ex);
+		    }
+		    deleteFileScheduler.scheduleFileDeletion(filePath);
+		});
+							
+		
+		switch(QueryToFileContextHolder.getQueryToFileResponseType()){
+			case DISK:
+				return "{\"type\": \"disk\", \"path\": \""+filePath+"\", \"queryId\": \""+queryUUID+"\"}";
+			case S3_MINIO:
+				final String requesterUser = QueryToFileContextHolder.getUser();
+				final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
+				String path = objectStorageService.uploadLocalFile(requesterUser, requesterUserToken, "/s3_queries", filePath, true, queryFuture);
+				return "{\"type\": \"S3\", \"path\": \""+path+"\", \"queryId\": \""+queryUUID+"\"}";
+			case URL:
+				return "{\"type\": \"URL\", \"path\": \""+fileUrl+"\", \"queryId\": \""+queryUUID+"\"}";
+			default:
+				return "{\"error\": \"NOT SUPPORTED TYPE\"}";
 		}
 	}
 
@@ -544,7 +743,8 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 			if (isMetricsOntology(ontology)) {
 				return processMetricsQuery(ontology, query);
 			}
-			return quasarMongoConnector.queryAsJson(ontology, query, 0, getMaxRegisters());
+			throw new DBPersistenceException(NOT_IMPLEMENTED_METHOD,
+					new NotImplementedException(NOT_SUPPORTED_OPERATION));
 		} catch (final DBPersistenceException e) {
 			log.error(DB_PERSISTENCE_EXCEPTION, e.getMessage(), e);
 			throw e;
@@ -556,20 +756,7 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 
 	@Override
 	public String querySQLAsTable(String ontology, String query) {
-		try {
-			return quasarMongoConnector.queryAsTable(query, 0, getMaxRegisters());
-		} catch (final DBPersistenceException e) {
-			log.error(DB_PERSISTENCE_EXCEPTION, e.getMessage(), e);
-			if (e.getCause().getClass().equals(ResourceAccessException.class)) {
-				mongoDbConnector.createCollection(Tenant2SchemaMapper.getRtdbSchema(), ontology);
-				return "{}";
-			} else {
-				throw e;
-			}
-		} catch (final Exception e) {
-			log.error(QUERY_ERROR + query, e);
-			throw new DBPersistenceException(QUERY_ERROR + query, e);
-		}
+		throw new DBPersistenceException(NOT_IMPLEMENTED_METHOD, new NotImplementedException(NOT_SUPPORTED_OPERATION));
 	}
 
 	@Override
@@ -578,7 +765,8 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 			if (isMetricsOntology(ontology)) {
 				return processMetricsQuery(ontology, query);
 			}
-			return quasarMongoConnector.queryAsJson(ontology, query, offset, getMaxRegisters());
+			throw new DBPersistenceException(NOT_IMPLEMENTED_METHOD,
+					new NotImplementedException(NOT_SUPPORTED_OPERATION));
 		} catch (final QueryNativeFormatException e) {
 			log.error("QueryNativeFormatException: {}", e.getMessage(), e);
 			throw e;
@@ -603,7 +791,8 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 			if (isMetricsOntology(ontology)) {
 				return processMetricsQuery(ontology, query);
 			}
-			return quasarMongoConnector.queryAsJson(ontology, query, offset, limit > 0 ? limit : getMaxRegisters());
+			throw new DBPersistenceException(NOT_IMPLEMENTED_METHOD,
+					new NotImplementedException(NOT_SUPPORTED_OPERATION));
 		} catch (final QueryNativeFormatException e) {
 			log.error("QueryNativeFormatException: {}" + e.getMessage(), e);
 			throw e;
@@ -624,15 +813,7 @@ public class MongoBasicOpsDBRepository implements BasicOpsDBRepository {
 
 	@Override
 	public String querySQLAsTable(String ontology, String query, int offset) {
-		try {
-			return quasarMongoConnector.queryAsTable(query, offset, getMaxRegisters());
-		} catch (final DBPersistenceException e) {
-			log.error(DB_PERSISTENCE_EXCEPTION, e.getMessage(), e);
-			throw e;
-		} catch (final Exception e) {
-			log.error(QUERY_ERROR, query, e);
-			throw new DBPersistenceException(QUERY_ERROR + query, e);
-		}
+		throw new DBPersistenceException(NOT_IMPLEMENTED_METHOD, new NotImplementedException(NOT_SUPPORTED_OPERATION));
 	}
 
 	private boolean isMetricsOntology(String ontology) {

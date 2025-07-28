@@ -82,10 +82,9 @@ onesaitplatform: #Config onesaitplatform specific
       tools.mongoimport.path: mongoimport
       tools.mongoshell.path: mongo
       tools.useSequentialOps: true
-      quasar.maxHttpConnections: 100
-      quasar.maxHttpConnectionsPerRoute: 100
-      quasar.connectionTimeout.millis: 60000
-      quasar.connector.http.endpoint: http://localhost:18200/query/fs/
+      maxHttpConnections: 100
+      maxHttpConnectionsPerRoute: 100
+      connectionTimeout.millis: 60000
    database.timeseries.timezone: UTC
    database.timescaledb:
       enabled: true
@@ -96,6 +95,7 @@ onesaitplatform: #Config onesaitplatform specific
    database.minio:
       access-key: ENC(d6bDYa5aGMyXndGA0edIGWFtcw3UygXi)
       secret-key: ENC(kV79KowPOv0J8QGeQ6iSQcFUqoZalNVj)
+   database.querytofile.tempdir: /tmp
    router.metrics.query.enabled: false
    router.avoidsslverification: true
    router.audit:
@@ -114,6 +114,9 @@ onesaitplatform: #Config onesaitplatform specific
       enabled: false
       host: 127.0.0.1
       port: 12201
+   filequeries.web:
+     basepath: http://localhost:8080/s3_queries
+     rootfolder.path: /tmp/webprojects/
 
 management.endpoints.web.exposure.include: "*"
 management.endpoint.health.show-details: always

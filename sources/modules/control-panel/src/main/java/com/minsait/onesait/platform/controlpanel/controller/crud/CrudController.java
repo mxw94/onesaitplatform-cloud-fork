@@ -14,8 +14,6 @@
  */
 package com.minsait.onesait.platform.controlpanel.controller.crud;
 
-import jakarta.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -27,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.minsait.onesait.platform.business.services.crud.CrudService;
@@ -35,8 +34,12 @@ import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.controlpanel.controller.crud.dto.OntologyDTO;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.persistence.external.generator.model.statements.SelectStatement;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
+
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/crud")
@@ -44,6 +47,8 @@ public class CrudController {
 
 	@Autowired
 	private OntologyService ontologyService;
+	@Autowired
+	private MultitenancyService multitenancyService;
 
 	@Autowired
 	private CrudService crudService;
@@ -67,14 +72,15 @@ public class CrudController {
 		ontologyDTO.setDatasource(ontology.getRtdbDatasource().name());
 		model.addAttribute("ontology", ontologyDTO);
 		model.addAttribute("uniqueId", crudService.getUniqueColumn(ontology.getIdentification(), false));
-		model.addAttribute("quasar", crudService.useQuasar());
 		model.addAttribute("querylimitdefined", getMaxRegisters());
+		model.addAttribute("tenants", multitenancyService.getTenantsInVerticalOrdered());
 		return "crud/admin";
 	}
 
 	@PostMapping(value = { "/query" }, produces = "application/json")
-	public @ResponseBody String query(String ontologyID, String query) {
+	public @ResponseBody String query(String ontologyID, String query, @RequestParam(required = false) String tenant) {
 		try {
+			setTenant(tenant);
 			return crudService.processQuery(query, ontologyID, ApiOperation.Type.GET, "", "", utils.getUserId());
 		} catch (final Exception e) {
 			return ERROR_TRUE;
@@ -83,8 +89,9 @@ public class CrudController {
 
 	@RequestMapping(path = "/queryParams", method = RequestMethod.POST, produces = "application/json")
 	public @ResponseBody String queryParams(@Valid @RequestBody final SelectStatement selectStatement,
-			final BindingResult result) {
+			@RequestParam(required = false) String tenant, final BindingResult result) {
 		try {
+			setTenant(tenant);
 			if (!result.hasErrors()) {
 				return crudService.queryParams(selectStatement, utils.getUserId());
 			} else {
@@ -96,13 +103,17 @@ public class CrudController {
 	}
 
 	@PostMapping(value = { "/findById" }, produces = "application/json")
-	public @ResponseBody String findById(final String ontologyID, final String oid) {
+	public @ResponseBody String findById(final String ontologyID, final String oid,
+			@RequestParam(required = false) String tenant) {
+		setTenant(tenant);
 		return crudService.findById(ontologyID, oid, utils.getUserId());
 	}
 
 	@PostMapping(value = { "/deleteById" }, produces = "application/json")
-	public @ResponseBody String deleteById(String ontologyID, String oid) {
+	public @ResponseBody String deleteById(String ontologyID, String oid,
+			@RequestParam(required = false) String tenant) {
 		try {
+			setTenant(tenant);
 			return crudService.processQuery("", ontologyID, ApiOperation.Type.DELETE, "", oid, utils.getUserId());
 		} catch (final Exception e) {
 			return ERROR_TRUE;
@@ -110,8 +121,9 @@ public class CrudController {
 	}
 
 	@PostMapping(value = { "/insert" }, produces = "application/json")
-	public @ResponseBody String insert(String ontologyID, String body) {
+	public @ResponseBody String insert(String ontologyID, String body, @RequestParam(required = false) String tenant) {
 		try {
+			setTenant(tenant);
 			return crudService.processQuery("", ontologyID, ApiOperation.Type.POST, body, "", utils.getUserId());
 		} catch (final Exception e) {
 			return "{\"exception\":\"true\"}";
@@ -119,8 +131,10 @@ public class CrudController {
 	}
 
 	@PostMapping(value = { "/update" }, produces = "application/json")
-	public @ResponseBody String update(String ontologyID, String body, String oid) {
+	public @ResponseBody String update(String ontologyID, String body, String oid,
+			@RequestParam(required = false) String tenant) {
 		try {
+			setTenant(tenant);
 			return crudService.processQuery("", ontologyID, ApiOperation.Type.PUT, body, oid, utils.getUserId());
 		} catch (final Exception e) {
 			return "{\"exception\":\"true\"}";
@@ -133,6 +147,12 @@ public class CrudController {
 					.intValue();
 		} catch (final Exception e) {
 			return queryDefaultLimit;
+		}
+	}
+
+	private void setTenant(String tenant) {
+		if (tenant != null) {
+			multitenancyService.getTenant(tenant).ifPresent(t -> MultitenancyContextHolder.setTenantName(t.getName()));
 		}
 	}
 

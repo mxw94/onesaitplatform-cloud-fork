@@ -38,7 +38,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
@@ -273,33 +272,32 @@ public class AppController {
 	}
 
 	@DeleteMapping("/{id}")
-	public @ResponseBody String delete(Model model, @PathVariable("id") String id, RedirectAttributes redirect) {
+	public ResponseEntity<String> delete(Model model, @PathVariable("id") String id, RedirectAttributes redirect) {
 
-		try {
-			final App app = appService.getById(id);
-			if (app != null) {
-				final User sessionUser = userService.getUser(utils.getUserId());
-				if ((null != app.getUser() && app.getUser().getUserId().equals(sessionUser.getUserId())
-						|| sessionUser.isAdmin()) && app.getProjects().isEmpty()) {
+	    try {
+	        final App app = appService.getById(id);
+	        if (app != null) {
+	            final User sessionUser = userService.getUser(utils.getUserId());
+	            if ((null != app.getUser() && app.getUser().getUserId().equals(sessionUser.getUserId())
+	                    || sessionUser.isAdmin()) && app.getProjects().isEmpty()) {
 
-					appService.deleteApp(app);
-					if (keycloakNotificator != null) {
-						keycloakNotificator.notifyRealmToKeycloak(app.getIdentification(), Type.DELETE);
-					}
-				} else {
-					return URL_APP_LIST;
-				}
-			} else {
-				return URL_APP_LIST;
-			}
-
-		} catch (final Exception e) {
-			utils.addRedirectMessage("app.delete.error", redirect);
-			return URL_APP_LIST;
-		}
-
-		return URL_APP_LIST;
+	                appService.deleteApp(app);
+	                if (keycloakNotificator != null) {
+	                    keycloakNotificator.notifyRealmToKeycloak(app.getIdentification(), Type.DELETE);
+	                }
+	                return ResponseEntity.ok(URL_APP_LIST); 
+	            } else {
+	                return ResponseEntity.badRequest().build(); 
+	            }
+	        } else {
+	            return ResponseEntity.notFound().build(); 
+	        }
+	    } catch (final Exception e) {
+			utils.addRedirectMessage(e.getMessage(), redirect);
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+	    }
 	}
+
 
 	@PostMapping(value = "/authorization", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
 	public ResponseEntity<UserAppCreateDTO> createAuthorization(@RequestParam String roleId, @RequestParam String appId,

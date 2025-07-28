@@ -17,17 +17,26 @@ package com.minsait.onesait.platform.controlpanel.services.project;
 import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang.NotImplementedException;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.services.microservice.dto.MSConfig;
 import com.minsait.onesait.platform.git.GitlabConfiguration;
@@ -201,6 +210,56 @@ public class MicroservicesGitHubRestServiceImpl extends MicroservicesGitRestServ
 			throws GitlabException {
 		// TODO Auto-generated method stub
 		return null;
+	}
+	
+	@Override
+	public Map<String, Object> checkConnection(GitlabConfiguration gitConfiguration) {
+	    Map<String, Object> response = new HashMap<>();
+
+	    if (gitConfiguration == null || gitConfiguration.getSite().isBlank() || gitConfiguration.getPrivateToken().isBlank()) {
+	        response.put("success", false);
+	        response.put("message", "Missing required parameters (URL or Token).");
+	        return response;
+	    }
+
+	    try {
+	        String url = gitConfiguration.getSite() + "/api/v4/projects";
+
+	        RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
+
+	        HttpHeaders headers = new HttpHeaders();
+	        headers.set("PRIVATE-TOKEN", gitConfiguration.getPrivateToken());
+	        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+
+	        HttpEntity<String> entity = new HttpEntity<>(headers);
+	        ResponseEntity<String> gitlabResponse = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+
+	        if (gitlabResponse.getStatusCode().is2xxSuccessful()) {
+	            response.put("success", true);
+	            response.put("message", "GitHub connection successful");
+	        } else {
+	            response.put("success", false);
+	            response.put("message", "GitHub connection failed: " + gitlabResponse.getStatusCode().value());
+	        }
+
+	    } catch (HttpClientErrorException e) {
+	        HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());
+	        if (status == HttpStatus.UNAUTHORIZED || status == HttpStatus.FORBIDDEN) {
+	            response.put("success", false);
+	            response.put("message", "Invalid GitHub token or insufficient permissions.");
+	        } else {
+	            response.put("success", false);
+	            response.put("message", "GitHub connection failed: " + status.value());
+	        }
+	    } catch (ResourceAccessException e) {
+	        response.put("success", false);
+	        response.put("message", "The provided GitHub URL is not valid or unreachable.");
+	    } catch (Exception e) {
+	        response.put("success", false);
+	        response.put("message", "GitHub connection failed: " + e.getMessage());
+	    }
+
+	    return response;
 	}
 
 }

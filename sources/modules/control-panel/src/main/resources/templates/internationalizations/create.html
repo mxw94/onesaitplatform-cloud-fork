@@ -123,12 +123,14 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="${internationalization.identification} != null" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" value="Remove" th:attr="onclick='deleteInternationalizationConfirmation(\''+${internationalization.id}+'\');'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
+									<button th:if="${internationalization.identification} != null AND (${#authentication.name} == ${internationalization.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR')" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" value="Remove" th:attr="onclick='deleteInternationalizationConfirmation(\''+${internationalization.id}+'\');'"> <i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
 																								
-									<span class="sep" th:if="(${internationalization.identification} != null)"></span>
+									<span class="sep" th:if="${internationalization.identification} != null AND (${#authentication.name} == ${internationalization.user.userId} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR') "></span>
 										
-									<!-- CANCEL -->											
-									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:InternationalizationCreateController.cancel(\''+${internationalization.id}+'\',\'' + @{/internationalizations/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<!-- CANCEL -->	
+									<button th:if="(${appId} == null) and (${appWizardId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:InternationalizationCreateController.cancel(\''+${internationalization.id}+'\',\'' + @{/internationalizations/list} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>	
+									<button th:if="(${appId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'"><span th:text="#{gen.cancelBtn}"> Cancel </span></button>                              									
 									
 									<!-- RESET -->
 									<button id="resetBtn" type="button" th:if="${internationalization.identification} == null" class="btn btn-primary-cancel" name="reset" th:attr="onclick='InternationalizationCreateController.go(\'' + @{/internationalizations/create} + '\');'" th:value="#{gen.resetBtn}"><span th:text="#{gen.resetBtn}"> Reset</span></button>
@@ -365,6 +367,7 @@
 										<option value="UK">Ukrainian (UK)</option>
 										<option value="UR">Urdu (UR)</option>
 										<option value="UZ">Uzbek (UZ)</option>
+										<option value="VA">Valencian (VA) </option>
 										<option value="VI">Vietnamese (VI)</option>
 										<option value="VO">Volapuk (VO)</option>
 										<option value="WA">Walloon (WA)</option>

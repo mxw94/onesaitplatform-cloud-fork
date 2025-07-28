@@ -21,22 +21,30 @@ import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.config.model.Microservice;
 import com.minsait.onesait.platform.config.model.Microservice.TemplateType;
 import com.minsait.onesait.platform.config.model.MicroserviceTemplate;
@@ -235,9 +243,9 @@ public class MicroservicesGitlabRestServiceImpl extends MicroservicesGitRestServ
 					.user(response.getBody().get(USERNAME_STR).asText()).privateToken(privateToken).build();
 		} catch (final HttpClientErrorException | HttpServerErrorException e) {
 			log.error("Could not retrieve user info from private token {}", e.getResponseBodyAsString());
-			throw new GitlabException("Could not retrieve user info from private token" + e.getResponseBodyAsString());
+			throw new GitlabException("Could not retrieve user info from private token: " + e.getResponseBodyAsString());
 		} catch (final Exception e) {
-			throw new GitlabException("Could not retrieve user info from private token" + e.getMessage());
+			throw new GitlabException("Could not retrieve user info from private token: " + e.getMessage());
 		}
 	}
 
@@ -487,5 +495,56 @@ public class MicroservicesGitlabRestServiceImpl extends MicroservicesGitRestServ
 	public boolean supports(GitlabConfiguration gitlabConfig) {
 		return !gitlabConfig.getSite().toLowerCase().contains(GITHUB);
 	}
+	
+	@Override
+	public Map<String, Object> checkConnection(GitlabConfiguration gitConfiguration) {
+	    Map<String, Object> response = new HashMap<>();
+
+	    if (gitConfiguration == null || gitConfiguration.getSite().isBlank() || gitConfiguration.getPrivateToken().isBlank()) {
+	        response.put("success", false);
+	        response.put("message", "Missing required parameters (URL or Token).");
+	        return response;
+	    }
+
+	    try {
+	        String url = gitConfiguration.getSite() + "/api/v4/projects";
+
+	        RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
+
+	        HttpHeaders headers = new HttpHeaders();
+	        headers.set("PRIVATE-TOKEN", gitConfiguration.getPrivateToken());
+	        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+
+	        HttpEntity<String> entity = new HttpEntity<>(headers);
+	        ResponseEntity<String> gitlabResponse = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+
+	        if (gitlabResponse.getStatusCode().is2xxSuccessful()) {
+	            response.put("success", true);
+	            response.put("message", "GitLab connection successful");
+	        } else {
+	            response.put("success", false);
+	            response.put("message", "GitLab connection failed: " + gitlabResponse.getStatusCode().value());
+	        }
+
+	    } catch (HttpClientErrorException e) {
+	        HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());
+	        if (status == HttpStatus.UNAUTHORIZED || status == HttpStatus.FORBIDDEN) {
+	            response.put("success", false);
+	            response.put("message", "Invalid GitLab token or insufficient permissions.");
+	        } else {
+	            response.put("success", false);
+	            response.put("message", "GitLab connection failed: " + status.value());
+	        }
+	    } catch (ResourceAccessException e) {
+	        response.put("success", false);
+	        response.put("message", "The provided GitLab URL is not valid or unreachable.");
+	    } catch (Exception e) {
+	        response.put("success", false);
+	        response.put("message", "GitLab connection failed: " + e.getMessage());
+	    }
+
+	    return response;
+	}
+
 
 }

@@ -14,12 +14,29 @@
  */
 package com.minsait.onesait.platform.config.services.menu;
 
+import java.util.List;
+import java.util.Optional;
+
+import com.minsait.onesait.platform.config.model.ConsoleMenu;
+import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.User;
 
 public interface MenuService {
 
-	public String loadMenuByRole(User user);
-	
-	public void updateMenu(String menuId, String menuJson);
-	
+	String loadMenuByRole(User user);
+
+	List<ConsoleMenu> findAll();
+
+	Optional<ConsoleMenu> findById(String idMenu);
+
+	ConsoleMenu findByRoleType(Role roleType);
+
+	void saveMenu(ConsoleMenu menu);
+
+	ConsoleMenu rollbackMenu(ConsoleMenu consoleMenu);
+
+	boolean updateMenuJson(ConsoleMenu menu, String menuJson);
+
+	void updateMenu(String menuId, String menuJson);
+
 }

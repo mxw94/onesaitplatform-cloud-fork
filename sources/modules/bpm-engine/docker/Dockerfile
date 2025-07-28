@@ -107,6 +107,7 @@ ENV JAVA_OPTS="$JAVA_OPTS -javaagent:/usr/local/opentelemetry-javaagent-1.27.0.j
 	OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger-service:4317 \
 	OTEL_SERVICE_NAME=bpm-engine \
 	OTEL_METRICS_EXPORTER=none \
+    BPM_CONF_RUNTIME_CONF_LOCATION=/etc/bpmengine/bpm.properties \ 
 	HZ_SERVICE_DISCOVERY_STRATEGY=service \
     HZ_ZOOKEEPER_URL=zookeeper:2181
 

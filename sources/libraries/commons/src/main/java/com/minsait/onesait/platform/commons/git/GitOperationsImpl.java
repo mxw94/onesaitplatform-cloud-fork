@@ -46,6 +46,7 @@ public class GitOperationsImpl implements GitOperations {
 	private static final String COULD_NOT_PUSH_TO_ORIGIN_MSSG = "Could not push to origin {}";
 	private static final String COULD_NOT_PUSH_TO_ORIGIN = "Could not push to origin";
 	public static final String CLONED_FOLDER = "cloned";
+	public static final boolean isWindows = System.getProperty("os.name").toLowerCase().contains("win");
 
 	/**
 	 * on windows --> change var directory!! (e.g. "c:\\Users\\mywindowsuser\\test")
@@ -145,10 +146,18 @@ public class GitOperationsImpl implements GitOperations {
 	@Override
 	public void addAll(String directory) {
 		try {
-			final ProcessBuilder pb = new ProcessBuilder("git", "add", ".");
+			final ProcessBuilder pb;
+
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "add", ".");
+			} else {
+				pb = new ProcessBuilder("git", "add", ".");
+			}
+
 			pb.redirectErrorStream(true);
 			pb.directory(new File(directory));
 			executeAndReadOutput(pb.start(), 5L);
+
 		} catch (final Exception e) {
 			log.error("Could not add file for commit {}", e.getMessage());
 			throw new GitException("Could not add file for commit", e);
@@ -158,15 +167,22 @@ public class GitOperationsImpl implements GitOperations {
 	@Override
 	public void commit(String message, String directory) {
 		try {
-			final ProcessBuilder pb = new ProcessBuilder("git", "commit", "-m", message);
+			final ProcessBuilder pb;
+
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "commit", "-m", message);
+			} else {
+				pb = new ProcessBuilder("git", "commit", "-m", message);
+			}
+
 			pb.redirectErrorStream(true);
 			pb.directory(new File(directory));
 			executeAndReadOutput(pb.start(), 5L);
+
 		} catch (final Exception e) {
 			log.error("Could not commit {}", e.getMessage());
 			throw new GitException("Could not commit", e);
 		}
-
 	}
 
 	@Override
@@ -203,15 +219,20 @@ public class GitOperationsImpl implements GitOperations {
 			ProcessBuilder pb;
 			if (mirror) {
 				if (force) {
-					pb = new ProcessBuilder("git", "push", "--force", "--mirror", "-u", url);
+					pb = isWindows
+							? new ProcessBuilder("cmd.exe", "/c", "git", "push", "--force", "--mirror", "-u", url)
+							: new ProcessBuilder("git", "push", "--force", "--mirror", "-u", url);
 				} else {
-					pb = new ProcessBuilder("git", "push", "--mirror", "-u", url);
+					pb = isWindows ? new ProcessBuilder("cmd.exe", "/c", "git", "push", "--mirror", "-u", url)
+							: new ProcessBuilder("git", "push", "--mirror", "-u", url);
 				}
 			} else {
 				if (force) {
-					pb = new ProcessBuilder("git", "push", "--force", "-u", url, branch);
+					pb = isWindows ? new ProcessBuilder("cmd.exe", "/c", "git", "push", "--force", "-u", url, branch)
+							: new ProcessBuilder("git", "push", "--force", "-u", url, branch);
 				} else {
-					pb = new ProcessBuilder("git", "push", "-u", url, branch);
+					pb = isWindows ? new ProcessBuilder("cmd.exe", "/c", "git", "push", "-u", url, branch)
+							: new ProcessBuilder("git", "push", "-u", url, branch);
 				}
 			}
 			pb.redirectErrorStream(true);
@@ -379,15 +400,27 @@ public class GitOperationsImpl implements GitOperations {
 	public void checkout(String branch, String directory, boolean isNew) {
 		try {
 			final ProcessBuilder pb;
-			if (isNew) {
-				pb = new ProcessBuilder("git", "checkout", "-b", branch);
+
+			if (isWindows) {
+				if (isNew) {
+					pb = new ProcessBuilder("cmd.exe", "/c", "git", "checkout", "-b", branch);
+				} else {
+					pb = new ProcessBuilder("cmd.exe", "/c", "git", "checkout", branch);
+				}
 			} else {
-				pb = new ProcessBuilder("git", "checkout", branch);
+				if (isNew) {
+					pb = new ProcessBuilder("git", "checkout", "-b", branch);
+				} else {
+					pb = new ProcessBuilder("git", "checkout", branch);
+				}
 			}
+
 			pb.redirectErrorStream(true);
-			log.info(pb.command().toString());
+			log.info("Executing: {}", pb.command());
 			pb.directory(new File(directory));
+
 			final String result = executeAndReadOutput(pb.start());
+
 			if (result.toLowerCase().contains(FATAL) && isNew) {
 				log.warn("Error :{}", result);
 				checkout(branch, directory);
@@ -397,7 +430,6 @@ public class GitOperationsImpl implements GitOperations {
 			log.error(COULD_NOT_PUSH_TO_ORIGIN_MSSG, e.getMessage());
 			throw new GitException(COULD_NOT_PUSH_TO_ORIGIN, e);
 		}
-
 	}
 
 	/**
@@ -616,7 +648,12 @@ public class GitOperationsImpl implements GitOperations {
 			if (!StringUtils.hasText(commitId) || "null".equals(commitId)) {
 				commitId = "HEAD";
 			}
-			final ProcessBuilder pb = new ProcessBuilder("git", "show", commitId + ":" + relativeFilePath);
+			final ProcessBuilder pb;
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "show", commitId + ":" + relativeFilePath);
+			} else {
+				pb = new ProcessBuilder("git", "show", commitId + ":" + relativeFilePath);
+			}
 			pb.redirectErrorStream(true);
 			log.info(pb.command().toString());
 			pb.directory(new File(directory));
@@ -643,7 +680,13 @@ public class GitOperationsImpl implements GitOperations {
 	@Override
 	public void createTag(String directory, String tagName) {
 		try {
-			final ProcessBuilder pb = new ProcessBuilder("git", "tag", tagName);
+			ProcessBuilder pb;
+
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "tag", tagName);
+			} else {
+				pb = new ProcessBuilder("git", "tag", tagName);
+			}
 			pb.redirectErrorStream(true);
 			log.info(pb.command().toString());
 			pb.directory(new File(directory));
@@ -659,7 +702,13 @@ public class GitOperationsImpl implements GitOperations {
 	@Override
 	public void pushTags(String directory) throws GitSyncException {
 		try {
-			final ProcessBuilder pb = new ProcessBuilder("git", "push", "--tags");
+			ProcessBuilder pb;
+
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "push", "--tags");
+			} else {
+				pb = new ProcessBuilder("git", "push", "--tags");
+			}
 			pb.redirectErrorStream(true);
 			log.info(pb.command().toString());
 			pb.directory(new File(directory));
@@ -692,7 +741,12 @@ public class GitOperationsImpl implements GitOperations {
 	@Override
 	public String getCurrentSHA(String directory) {
 		try {
-			final ProcessBuilder pb = new ProcessBuilder("git", "rev-parse", "HEAD");
+			final ProcessBuilder pb;
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "rev-parse", "HEAD");
+			} else {
+				pb = new ProcessBuilder("git", "rev-parse", "HEAD");
+			}
 			pb.redirectErrorStream(true);
 			log.info(pb.command().toString());
 			pb.directory(new File(directory));
@@ -705,7 +759,12 @@ public class GitOperationsImpl implements GitOperations {
 	@Override
 	public List<String> getFilesChanged(String directory, String SHA1, String SHA2) {
 		try {
-			final ProcessBuilder pb = new ProcessBuilder("git", "diff", "--name-only", SHA1, SHA2);
+			final ProcessBuilder pb;
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "diff", "--name-only", SHA1, SHA2);
+			} else {
+				pb = new ProcessBuilder("git", "diff", "--name-only", SHA1, SHA2);
+			}
 			pb.redirectErrorStream(true);
 			log.info(pb.command().toString());
 			pb.directory(new File(directory));
@@ -718,7 +777,12 @@ public class GitOperationsImpl implements GitOperations {
 	@Override
 	public void pullWithNoPrompt(String directory) {
 		try {
-			final ProcessBuilder pb = new ProcessBuilder("git", "pull", "--rebase");
+			final ProcessBuilder pb;
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "pull", "--rebase");
+			} else {
+				pb = new ProcessBuilder("git", "pull", "--rebase");
+			}
 			pb.redirectErrorStream(true);
 			log.info(pb.command().toString());
 			pb.directory(new File(directory));
@@ -739,6 +803,44 @@ public class GitOperationsImpl implements GitOperations {
 		} catch (final Exception e) {
 			throw new GitException("Could not reset hard repository", e);
 		}
+	}
+
+	@Override
+	public void fetchAndRebase(String directory, String url, String user, String token, String branch) {
+		try {
+			ProcessBuilder pb;
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "branch", "--set-upstream-to=origin/" + branch);
+			} else {
+				pb = new ProcessBuilder("git", "branch", "--set-upstream-to=origin/" + branch);
+			}
+			pb.redirectErrorStream(true);
+			log.info(pb.command().toString());
+			pb.directory(new File(directory));
+			executeAndReadOutput(pb.start());
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "fetch");
+			} else {
+				pb = new ProcessBuilder("git", "fetch");
+			}
+			pb.redirectErrorStream(true);
+			log.info(pb.command().toString());
+			pb.directory(new File(directory));
+			executeAndReadOutput(pb.start());
+			if (isWindows) {
+				pb = new ProcessBuilder("cmd.exe", "/c", "git", "rebase");
+			} else {
+				pb = new ProcessBuilder("git", "rebase");
+			}
+			pb.redirectErrorStream(true);
+			log.info(pb.command().toString());
+			pb.directory(new File(directory));
+			executeAndReadOutput(pb.start());
+
+		} catch (final Exception e) {
+			throw new GitException("Could not pullWithNoPrompt", e);
+		}
+
 	}
 
 }

@@ -29,6 +29,8 @@ import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 import com.minsait.onesait.platform.config.versioning.VersioningUtils;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 
 import jakarta.persistence.Column;
@@ -83,8 +85,13 @@ public class WebProject extends OPResource implements Versionable<WebProject> {
 	public String serialize() throws IOException {
 		final String v = Versionable.super.serialize();
 		final String versionablePath = pathToVersionable(false);
-		final String contentsPath = BeanUtil.getEnv().getProperty("onesaitplatform.webproject.rootfolder.path",
+		String contentsPath = BeanUtil.getEnv().getProperty("onesaitplatform.webproject.rootfolder.path",
 				"/usr/local/webprojects/");
+		final String vertical = Tenant2SchemaMapper
+				.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema());
+		if (!Tenant2SchemaMapper.DEFAULT_VERTICAL_NAME.equals(vertical)) {
+			contentsPath = contentsPath + vertical + File.separator;
+		}
 		try {
 			if (new File(contentsPath + getIdentification()).exists()) {
 				if (!new File(versionablePath).exists()) {
@@ -112,8 +119,14 @@ public class WebProject extends OPResource implements Versionable<WebProject> {
 		final WebProject wp = Versionable.super.deserialize(content);
 		setIdentification(wp.getIdentification());
 		final String versionablePath = pathToVersionable(false);
-		final String contentsPath = BeanUtil.getEnv().getProperty("onesaitplatform.webproject.rootfolder.path",
+		String contentsPath = BeanUtil.getEnv().getProperty("onesaitplatform.webproject.rootfolder.path",
 				"/usr/local/webprojects/");
+		final String vertical = Tenant2SchemaMapper
+				.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema());
+		if (!Tenant2SchemaMapper.DEFAULT_VERTICAL_NAME.equals(vertical)) {
+			contentsPath = contentsPath + vertical + File.separator;
+		}
+
 		final File zip = new File(versionablePath + File.separator + wp.getIdentification() + ".zip");
 		if (zip.exists()) {
 			try {

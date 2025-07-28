@@ -5,7 +5,6 @@ sofia2: #Config Sofia2 specific
       port: 9300
    database.mongodb:
       servers: realtimedb:27017
-      quasar.connector.http.endpoint: http://quasar:18200/query/fs/
 
 spring: ## General Config  
    datasource: ## JPA Config

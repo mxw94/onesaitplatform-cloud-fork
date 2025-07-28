@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+<include
+		resource="org/springframework/boot/logging/logback/defaults.xml" />
+    <!-- Definir variables para el host y puerto de Graylog -->
+    <property scope="context" resource="application.yml" />
+    <springProperty scope="context" name="graylogHost" source="onesaitplatform.graylog.host"/>
+    <springProperty scope="context" name="graylogPort" source="onesaitplatform.graylog.port"/>
+	<appender name="stdoutAppender"
+		class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<pattern>%boldGreen(${LOG_FILE}) %d{HH:mm:ss.SSS} [%thread] %yellow(%X{correlationId}) %highlight(%-5level) %cyan(%logger{50}) - %msg%n</pattern>
+		</encoder>
+		<target>System.out</target>
+	</appender>
+    <!-- Configuración del appender GELF para Graylog
+    <appender name="centralized-logs" class="biz.paluch.logging.gelf.logback.GelfLogbackAppender">
+        <host>tcp:localhost</host>
+        <port>12201</port>
+        <version>1.0</version>
+        <facility>logstash-gelf</facility>
+        <extractStackTrace>true</extractStackTrace>
+        <filterStackTrace>true</filterStackTrace>
+        <includeLocation>true</includeLocation>
+        <mdcProfiling>true</mdcProfiling>
+        <timestampPattern>yyyy-MM-dd HH:mm:ss,SSS</timestampPattern>
+        <maximumMessageSize>8192</maximumMessageSize>
+        <additionalFields>app_name=SeggiturIdentityServices</additionalFields>
+        <additionalFieldTypes>app_name=String</additionalFieldTypes>
+        <includeFullMdc>true</includeFullMdc>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>INFO</level>
+        </filter>
+    </appender> -->
+    <appender name="rollingFileAppender"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+			<fileNamePattern>${LOG_PATH}/${LOG_FILE}-%d{yyyy-MM-dd}-${PID}_%i.log
+			</fileNamePattern>
+			<maxFileSize>100MB</maxFileSize>
+			<maxHistory>5</maxHistory>
+			<totalSizeCap>500MB</totalSizeCap>
+		</rollingPolicy>
+		<encoder>
+			<pattern>%boldGreen(${LOG_FILE}) %d{HH:mm:ss.SSS} [%thread] %yellow(%X{correlationId}) %highlight(%-5level) %cyan(%logger{50}) - %msg%n</pattern>
+		</encoder>
+	</appender>
+	
+	<appender name="ASYNC"
+		class="ch.qos.logback.classic.AsyncAppender">
+		<appender-ref ref="rollingFileAppender" />
+	</appender>
+
+    <!-- Activar el appender dependiendo del perfil -->
+    <springProfile name="dev,default">
+       	<root level="INFO">
+			<appender-ref ref="stdoutAppender" />
+			<appender-ref ref="rollingFileAppender" />
+		</root>
+    </springProfile>
+
+    <springProfile name="production,docker">
+    	<root level="INFO">
+			<appender-ref ref="ASYNC" />
+			<appender-ref ref="stdoutAppender" />
+		</root>
+    </springProfile>
+
+</configuration>

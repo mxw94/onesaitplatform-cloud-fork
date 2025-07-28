@@ -121,6 +121,7 @@
 					<th:block th:insert="~{versioning/fragments/form-commit}"></th:block>
 					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 					<input type="hidden" name="current_tab" id="current_tab" />
+					<input type="hidden" name="zipNameForm" id="zipNameForm" th:field="*{zipNameForm}"/>
 
 					<!-- FORM ACTIONS FOR INSERT-->
 					<input th:if="${webproject.id} == null" type="hidden" name="action"

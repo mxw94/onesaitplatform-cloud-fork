@@ -25,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.model.DigitalTwin;
 import com.minsait.onesait.platform.config.model.Microservice;
+import com.minsait.onesait.platform.config.model.Microservice.CaaS;
 import com.minsait.onesait.platform.config.services.microservice.dto.DeployParameters;
 import com.minsait.onesait.platform.config.services.microservice.dto.JenkinsParameter;
 import com.minsait.onesait.platform.config.services.microservice.dto.MSConfig;
@@ -90,5 +91,11 @@ public interface MicroserviceBusinessService {
 	void scaleDown(Microservice microservice);
 
 	void scaleUp(Microservice microservice);
+	
+	public Map<String, Object> checkGitlabConnection(GitlabConfiguration gitConfiguration);
+	
+	Map<String, Object> checkJenkinsConnection(String url, String user, String token);
+
+	Map<String, Object> checkCaasConnection(CaaS caas, Object configuration);
 
 }

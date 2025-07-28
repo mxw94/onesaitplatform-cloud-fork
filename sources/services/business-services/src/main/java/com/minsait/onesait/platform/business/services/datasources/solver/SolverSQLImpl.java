@@ -313,6 +313,39 @@ public class SolverSQLImpl implements SolverInterface {
 		sb.append(" ");
 		sb.append(f.getOp());
 		sb.append(" ");
+		if(f.getOp().trim().toLowerCase().equals("in")) {
+			   String str = f.getExp();
+			int firstIndex = str.indexOf('(');
+	            if (firstIndex != -1) {
+	                str = str.substring(0, firstIndex) + str.substring(firstIndex + 1);
+	            }int lastIndex = str.lastIndexOf(')');
+	            if (lastIndex != -1) {
+	                str = str.substring(0, lastIndex) + str.substring(lastIndex + 1);
+	            }
+			 String[] tokens = str.split(",\\s*");
+			 
+				 for (int i = 0; i < tokens.length; i++) {
+				long counter = tokens[i].chars().filter(c -> c == '\'').count();
+				if((counter == 1 || counter > 2)||(counter == 2 && tokens[i].charAt(0) != '\'')) {
+					tokens[i] = tokens[i].replaceFirst("^'", "\"");
+		            tokens[i] = tokens[i].replaceFirst("'$", "\"");
+				}				
+			}
+				 String exp = "("+String.join(", ",tokens)+")";
+			f.setExp(exp);
+		}
+		else if(f.getExp()!=null) {
+			String str = f.getExp();
+			long counter = str.chars().filter(c -> c == '\'').count();
+			if((counter == 1 || counter > 2)||(counter == 2 && str.charAt(0) != '\'')) {
+				 if (str != null && str.length() > 1 && str.startsWith("'") && str.endsWith("'")) {
+					 f.setExp("\"" + str.substring(1, str.length() - 1) + "\"");
+			        }
+				 else {
+					 f.setExp("\""+str+"\"");
+				 }
+			}
+		}
 		sb.append(f.getExp());
 		return CCJSqlParserUtil.parseCondExpression(sb.toString());
 	}

@@ -199,6 +199,7 @@ export default [
             { label: '&#60=', value: '<=' },
             { label: '=', value: '=' },
             { label: '!=', value: '!=' },
+            { label: 'like', value: 'like' }
           ]
         }
       },

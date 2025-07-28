@@ -91,7 +91,7 @@ var DigitalTwinCreateController = function() {
 	
 	//INIT UPDATE SCHEMA
 	$('#btn-updateSchema').on('click',function(){ 
-		if($("#identification").val()!='' && $("#identification").val()!=undefined && $("#description").val()!='' && $("#description").val()!=undefined){
+		if($("#identification").val()!='' && $("#identification").val().length > 4 && $("#identification").val()!=undefined && $("#description").val()!='' && $("#description").val().length > 4 && $("#description").val()!=undefined){
 			generateSchema=true;
 			updateSchema(); 
 		}else{
@@ -451,6 +451,7 @@ var validateDescription = function (obj) {
 			
 			// INPUT MASK FOR ontology identification allow only letters, numbers and -_
 			$("#identification").inputmask({ regex: "[a-zA-Z0-9-]*", greedy: false });
+			$("#description").inputmask({ regex: "[a-zA-Z0-9-.:/ ]*", greedy: false });
 			
 			// PROTOTYPEs
 			// ARRAY PROTOTYPE FOR CHECK UNIQUE PROPERTIES.

@@ -134,7 +134,7 @@ public class BpmDiagramServiceImpl implements BpmDiagramService {
 		final Optional<BpmDiagram> f = bpmDiagramRepository.findById(id);
 		if (f.isPresent()) {
 			return BpmDiagramDTO.builder().id(f.get().getId()).userId(f.get().getUserJson())
-					.identification(f.get().getIdentification()).xmlSchema(f.get().getXmlSchema())
+					.identification(f.get().getIdentification()).xmlSchema(f.get().getXmlSchema()).processId(f.get().getProcessId())
 					.dateCreated(f.get().getCreatedAt()).dateUpdated(f.get().getUpdatedAt())
 					.description(f.get().getDescription()).build();
 

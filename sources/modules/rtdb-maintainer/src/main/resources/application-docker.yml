@@ -16,7 +16,6 @@ onesaitplatform:
       username: ${REALTIMEDBUSER}
       password: ${REALTIMEDBPASS}
       writeConcern: ${REALTIMEDBWRITECONCERN} 
-      quasar.connector.http.endpoint: http://${QUASARHOST}:${QUASARPORT}/query/fs/
    database.elasticsearch.enabled: ${ELASTICSEARCH_ENABLED}
    router.alternativeURL: http://routerservice:20000/router/router/
    audit.global.notify: ${AUDITGLOBALNOTIFY}

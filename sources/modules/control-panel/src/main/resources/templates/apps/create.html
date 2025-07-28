@@ -302,7 +302,7 @@
 											<button type="button" class="btn btn-primary btn-primary-save pull-right" onclick="AppCreateController.getGroups()" th:text="#{gen.search}">Search</button>																		
 										</div>
 									</div>
-									<div th:if="${!authorizations?.isEmpty() && authorizationsCount>0}">
+									<div th:if="${authorizationsCount>0}">
 										<div class="row" style="padding-right: 10px; padding-left: 10px;">
 											<label class="control-label" th:text="#{app.sarch.authorizations}">Search for existing authorizations</label>
 											<input type="text" class="form-control" onkeydown="searchAuthorizations(event)" />

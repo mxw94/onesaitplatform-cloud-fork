@@ -70,7 +70,7 @@ public class WebProjectController {
 
 	@Autowired
 	private ProjectService projectService;
-	
+
 	@Autowired
 	private AppWebUtils utils;
 
@@ -311,22 +311,23 @@ public class WebProjectController {
 
 		final WebProjectDTO webProject = webProjectService.getWebProjectById(id, utils.getUserId());
 		if (webProject != null) {
-			
-			List<Project> projects = projectService.findWebprojectProjects(id);
-			
-			if (projects!=null && projects.size()>0) {
-				log.error("Cannot delete web project because is assigned to a project: " + projects.get(0).getIdentification());
+
+			final List<Project> projects = projectService.findWebprojectProjects(id);
+
+			if (projects != null && projects.size() > 0) {
+				log.error("Cannot delete web project because is assigned to a project: "
+						+ projects.get(0).getIdentification());
 				utils.addRedirectMessage("webproject.delete.error.app", redirect);
 				return REDIRECT_WEBPROJ_LIST;
 			}
-			
+
 			try {
-				webProjectService.deleteWebProject(id, utils.getUserId());
+				webProjectService.deleteWebProjectById(id, utils.getUserId());
 			} catch (final WebProjectServiceException e) {
 				log.error("Cannot delete web project because of: " + e);
 				utils.addRedirectMessage("webproject.delete.error", redirect);
 				return REDIRECT_WEBPROJ_LIST;
-			} catch (Exception e) {
+			} catch (final Exception e) {
 				log.error("Cannot delete web project because of: " + e);
 				utils.addRedirectMessage("webproject.delete.error", redirect);
 				return REDIRECT_WEBPROJ_LIST;

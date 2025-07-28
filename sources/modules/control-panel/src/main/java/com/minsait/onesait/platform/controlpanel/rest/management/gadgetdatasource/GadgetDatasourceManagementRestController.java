@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -89,8 +90,9 @@ public class GadgetDatasourceManagementRestController {
 	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK"))
 	@Operation(summary = "Get datasources")
 	@GetMapping
-	public ResponseEntity<?> getDatasources() {
+	public ResponseEntity<?> getDatasources(HttpServletResponse response) {
 		try {
+			utils.cleanInvalidSpringCookie(response);
 			final List<GadgetDatasource> datasourceList = datasourceService.getUserGadgetDatasources(utils.getUserId());
 			final List<DatasourceDTO> dtos = new ArrayList<>(datasourceList.size());
 			for (final GadgetDatasource ds : datasourceList) {

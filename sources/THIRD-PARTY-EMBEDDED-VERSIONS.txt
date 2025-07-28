@@ -1,6 +1,6 @@
 Dataflow3233:
  File: /devops/build-deploy/docker/dockerfiles/opdataflow3233/Dockerfile
- Entry: FROM registry.onesaitplatform.com/onesaitplatform/dataflow:3.23.3
+ Entry: FROM europe-west1-docker.pkg.dev/dcme-npro-onst-snbx-osp-dev-00/platformregistry/onesaitplatform/dataflow:3.23.3
 
 Spring-Boot:
  File: /sources/pom.xml

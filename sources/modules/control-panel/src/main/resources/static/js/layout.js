@@ -495,6 +495,7 @@ var Layout = (function() {
 			$(".sidebar-search", sidebar).removeClass("open");
 
 			if (body.hasClass("page-sidebar-closed")) {
+				sessionStorage.setItem('page-sidebar-state', 'open');
 				body.removeClass("page-sidebar-closed");
 				sidebarMenu.removeClass("page-sidebar-menu-closed");
 				sidebarMenu.css("overflow-y", "auto");
@@ -502,8 +503,8 @@ var Layout = (function() {
 				$("#button-sidebar-toggler")
 					.removeClass("icon-double-right")
 					.addClass("icon-double-left")
-					.css("color", "white");
-				$("#div-button-sidebar-toggler").css("background", "#0e668c");
+				//	.css("color", "white");
+				//$("#div-button-sidebar-toggler").css("background", "#0e668c");
 
 				$(
 					"body > div > div.page-sidebar-wrapper > div > div.menu-items-box  > ul > li > a.dropdown-toggle"
@@ -529,6 +530,7 @@ var Layout = (function() {
 					}
 				}
 			} else {
+				sessionStorage.setItem('page-sidebar-state', 'closed');
 				$("#search-query").val("");
 				$("#search-query").keyup();
 				$("#search-form").hide();
@@ -541,8 +543,8 @@ var Layout = (function() {
 				$("#button-sidebar-toggler")
 					.removeClass("icon-double-left")
 					.addClass("icon-double-right")
-					.css("color", "#051724");
-				$("#div-button-sidebar-toggler").css("background", "white");
+				//	.css("color", "#051724");
+				//$("#div-button-sidebar-toggler").css("background", "white");
 
 				sidebarMenu.css("overflow-y", "");
 
@@ -590,6 +592,118 @@ var Layout = (function() {
 			$(window).trigger("resize");
 		});
 	};
+	
+	// Hanles sidebar toggler
+		var initialPageSideBarState = function() {
+			 
+			var session = sessionStorage.getItem('page-sidebar-state');
+				$("#search-query").val("");
+				$("#search-query").keyup();
+				$("#search-form").show();
+
+				var body = $("body");
+				var sidebar = $(".page-sidebar");
+				var sidebarMenu = $(".page-sidebar-menu");
+				$(".sidebar-search", sidebar).removeClass("open");
+
+				if (session==='open') {
+					
+					body.removeClass("page-sidebar-closed");
+					sidebarMenu.removeClass("page-sidebar-menu-closed");
+					sidebarMenu.css("overflow-y", "auto");
+
+					$("#button-sidebar-toggler")
+						.removeClass("icon-double-right")
+						.addClass("icon-double-left")
+					//	.css("color", "white");
+					//$("#div-button-sidebar-toggler").css("background", "#0e668c");
+
+					$(
+						"body > div > div.page-sidebar-wrapper > div > div.menu-items-box  > ul > li > a.dropdown-toggle"
+					)
+						.removeClass("dropdown-toggle")
+						.addClass("nav-toggle")
+						.attr("data-toggle", "");
+					$("body > div > div.page-sidebar-wrapper > div > div.menu-items-box > ul > li > ul")
+						.removeClass("dropdown-menu")
+						.addClass("sub-menu")
+
+					$(
+						"body > div > div.page-sidebar-wrapper > div > div.menu-items-box  > ul > li > "
+					)
+						.removeClass("open")
+					$(".info-parent-submenu").hide();
+					if (typeof jQuery !== 'undefined') {
+
+						if ($.fn.tooltip) {
+							$(
+								"body > div > div.page-sidebar-wrapper > div > div.menu-items-box > ul > li > a"
+							).tooltip("disable");
+						}
+					}
+				} else {
+				 
+					$("#search-query").val("");
+					$("#search-query").keyup();
+					$("#search-form").hide();
+
+					body.addClass("page-sidebar-closed");
+					sidebarMenu.addClass("page-sidebar-menu-closed");
+					if (body.hasClass("page-sidebar-fixed")) {
+						sidebarMenu.trigger("mouseleave");
+					}
+					$("#button-sidebar-toggler")
+						.removeClass("icon-double-left")
+						.addClass("icon-double-right")
+					//	.css("color", "#051724");
+					//$("#div-button-sidebar-toggler").css("background", "white");
+
+					sidebarMenu.css("overflow-y", "");
+
+					$(
+						"body > div > div.page-sidebar-wrapper >  div > div.menu-items-box  > ul > li > a.tooltips"
+					)
+						.removeClass("nav-toggle")
+						.addClass("dropdown-toggle")
+						.attr("data-toggle", "dropdown");
+					$(
+						" body > div > div.page-sidebar-wrapper > div > div.menu-items-box  > ul > li > ul"
+					)
+						.removeClass("sub-menu")
+						.addClass("dropdown-menu")
+						.removeAttr("style");
+					$(
+						"body > div > div.page-sidebar-wrapper >  div > div.menu-items-box  > ul > li"
+					).removeClass("open")
+					$(
+						"body > div > div.page-sidebar-wrapper >  div > div.menu-items-box  > ul > li > a > span"
+					).removeClass("open")
+					$(
+						" body > div > div.page-sidebar-wrapper > div > div.menu-items-box  > ul > li > ul > li"
+					).css("display", "block");
+					$(
+						"body > div > div.page-sidebar-wrapper > div > div.menu-items-box > ul > li "
+					)
+						.removeClass("hided")
+						.css("display", "block");
+					$("#a-home-nav-item")
+						.removeClass("dropdown-toggle")
+						.addClass("nav-toggle")
+						.attr("data-toggle", "");
+					$(".info-parent-submenu").show();
+					if (typeof jQuery !== 'undefined') {
+
+						if ($.fn.tooltip) {
+							$(
+								"body > div > div.page-sidebar-wrapper > div > div.menu-items-box  > ul > li > a"
+							).tooltip("enable");
+						}
+					}
+				}
+
+				$(window).trigger("resize");
+			 
+		};
 
 	// Handles the horizontal menu
 	var handleHorizontalMenu = function() {
@@ -787,7 +901,8 @@ var Layout = (function() {
 			this.initSidebar(null);
 			this.initContent();
 			this.initFooter();
-
+			
+			initialPageSideBarState();
 			//menu for mobile
 			function validateMediaSize(x) {
 				if (x.matches) {
@@ -808,8 +923,8 @@ var Layout = (function() {
 						$("#button-sidebar-toggler")
 							.removeClass("icon-double-right")
 							.addClass("icon-double-left")
-							.css("color", "white");
-						$("#div-button-sidebar-toggler").css("background", "#0e668c");
+					//		.css("color", "white");
+					//	$("#div-button-sidebar-toggler").css("background", "#0e668c");
 						$(
 							"body > div > div.page-sidebar-wrapper > div > div.menu-items-box   > ul > li > a"
 						)

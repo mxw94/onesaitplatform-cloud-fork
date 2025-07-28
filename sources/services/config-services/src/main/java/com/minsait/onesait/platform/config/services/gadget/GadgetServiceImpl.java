@@ -306,6 +306,7 @@ public class GadgetServiceImpl implements GadgetService {
 		final Gadget gadgetDB = gadgetRepository.findById(gadget.getId()).orElse(null);
 		gadget.setId(gadgetDB.getId());
 		gadget.setUser(gadgetDB.getUser());
+		gadget.setCreatedAt(gadgetDB.getCreatedAt());
 		saveGadgetAndMeasures(gadget, gadgetDatasourceIds, jsonMeasures, user, gadgetdto);
 	}
 
@@ -322,6 +323,7 @@ public class GadgetServiceImpl implements GadgetService {
 		gadget.setId(gadgetDB.getId());
 		gadget.setIdentification(gadgetDB.getIdentification());
 		gadget.setUser(gadgetDB.getUser());
+		gadget.setCreatedAt(gadgetDB.getCreatedAt());
 		saveGadgetAndMeasures(gadget, datasourceId, measures, category, subcategory);
 	}
 

@@ -26,8 +26,6 @@ import java.nio.file.Paths;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import jakarta.persistence.PersistenceException;
-
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.bson.types.ObjectId;
@@ -42,6 +40,7 @@ import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
 import com.minsait.onesait.platform.persistence.mongodb.gridfs.GridFSConnector;
 import com.mongodb.client.gridfs.GridFSDownloadStream;
 
+import jakarta.persistence.PersistenceException;
 import lombok.extern.slf4j.Slf4j;
 
 @Service("BinaryRepositoryMongo")
@@ -134,6 +133,12 @@ public class BinaryRepositoryMongo implements BinaryRepository {
 			// If startLine=1, we change for 0
 			startLine = startLine == 1 ? 0 : startLine;
 			File file = new File(filepath + id);
+			
+	        File parentDir = file.getParentFile();
+	        if (!parentDir.exists()) {
+	            parentDir.mkdirs();
+	        }
+	        
 			if (!file.exists()) {
 
 				final GridFSDownloadStream downloadStream = gridFSConnector

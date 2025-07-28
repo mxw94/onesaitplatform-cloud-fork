@@ -1,0 +1,23 @@
+keycloak:
+   url: http://keycloak:8080/auth
+   username: ${KEYCLOAK_USERNAME}
+   password: ${KEYCLOAK_PASSWORD}
+
+onesaitplatform:
+   api-key: ${PLATFORM_ADMIN_APIKEY}
+   controlpanel-url: http://controlpanelservice:18000/controlpanel
+   graylog:
+      enabled: ${GRAYLOG_ENABLED}
+      host: ${GRAYLOG_HOST}
+      port: ${GRAYLOG_PORT}
+
+spring:
+   boot.admin: #Spring Boot Admin Config
+      client.url: http://monitoringuiservice:18100/monitoring
+      client.instance.service-url: http://keycloakmanager:${server.port}${server.servlet.contextPath}/
+      client.username: ${SBA_USERNAME}
+      client.password: ${SBA_SECRET}
+
+
+logging:
+   path: /var/log/platform-logs  

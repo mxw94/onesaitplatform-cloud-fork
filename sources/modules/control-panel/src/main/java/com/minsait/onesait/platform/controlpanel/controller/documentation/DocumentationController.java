@@ -243,23 +243,24 @@ public class DocumentationController {
 	
 	@PostMapping("generate/document/{projectId}")
 	@ResponseBody
-	public List<DocumentationSelectionDTO> generateAppDocuments(Model model, @PathVariable("projectId") String projectId) {
+	public List<DocumentationSelectionDTO> generateAppDocuments(Model model,
+			@PathVariable("projectId") String projectId) {
 		final User sessionUser = userService.getUser(utils.getUserId());
-	    String userId = sessionUser.getUserId();
-		
-	    if (!projectId.equals("ALL")) {
-	    List<DocumentationSelectionDTO> documentationSelectionList = documentationService.getResources(projectId, userId);
-	    return documentationSelectionList;	
-	    
-		}else {
-		List<DocumentationSelectionDTO> conceptItems = new ArrayList<DocumentationSelectionDTO>();
-		if (sessionUser.getUserId().equals("administrator") || sessionUser.getUserId().equals("developer") || sessionUser.getUserId().equals("analytics")) {
-			conceptItems = documentationService.getConceptItems(sessionUser);
+		String userId = sessionUser.getUserId();
+
+		if (!projectId.equals("ALL") && !projectId.equals("null")) {
+				List<DocumentationSelectionDTO> documentationSelectionList = documentationService
+						.getResources(projectId, userId);
+				return documentationSelectionList;
+		} else {
+			List<DocumentationSelectionDTO> conceptItems = new ArrayList<DocumentationSelectionDTO>();
+			if (sessionUser.getUserId().equals("administrator") || sessionUser.getUserId().equals("developer")
+					|| sessionUser.getUserId().equals("analytics")) {
+				conceptItems = documentationService.getConceptItems(sessionUser);
+			}
+			model.addAttribute("idproject", utils.getUserId());
+			return conceptItems;
 		}
-		model.addAttribute("idproject", utils.getUserId());
-		return conceptItems;	
-		}
-	   
 	}
 
 	@GetMapping("getInformationDocument")

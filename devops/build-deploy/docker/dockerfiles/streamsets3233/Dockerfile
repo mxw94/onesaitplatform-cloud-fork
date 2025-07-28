@@ -30,7 +30,7 @@ RUN chown -R onesait:onesait /etc/sdc && \
     chown -R onesait:onesait /opt/streamsets-datacollector-3.23.3/streamsets-libs-extras && \
     chmod -R 777 /opt/streamsets-datacollector-3.23.3 && \
     chown -R onesait:onesait /opt/streamsets-datacollector-3.23.3/resources && \
-    chmod 600 /etc/sdc/form-realm.properties
+    chmod 777 /etc/sdc/form-realm.properties
 
 # Install Python 3
 RUN apk add --no-cache python3 && \
@@ -57,7 +57,7 @@ ENV OP_STREAMSETS_XMX=2048m \
     GRAYLOG_HOST=log-centralizer \
     GRAYLOG_PORT=12201 \
     GRAYLOG_APP_NAME=Streamsets-server-1 \
-    SDC_CONF_PACKAGE_MANAGER_REPOSITORY_LINKS=http://dataflow-repository/libs/ \
+    SDC_CONF_PACKAGE_MANAGER_REPOSITORY_LINKS=http://dataflow-repository/3.23.3/libs/ \
     SDC_CONF_UI_HOSTED_HELP_BASE_URL=http://dataflow-docs \
     SDC_CONF_ANTENNADOCTOR.UPDATE.ENABLE='false'
 

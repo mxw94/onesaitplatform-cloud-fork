@@ -590,22 +590,32 @@
       }
     }
 
-    vm.concatAndRemoveDuplicatedFieldFilter = function(filterKeep, filterAdd) {
+    vm.concatAndRemoveDuplicatedFieldFilter = function (filterKeep, filterAdd) {
+      if (filterKeep && filterKeep.length > 0 && filterKeep[0].data && filterAdd && filterAdd.length > 0 && !filterAdd[0].data) {
+         var auxFilterKeep = filterAdd
+         var filterAdd = filterKeep
+         var filterKeep = auxFilterKeep
+      }
       if (!filterAdd) {
-        return filterKeep;
+         return filterKeep;
       } else {
-        filterAdd.forEach(
-          function(fa) {
-            var sameFieldList = filterKeep.filter(function(fk) {
-              return fk.field === fa.field
-            });
-            if (!(sameFieldList && sameFieldList.length > 0)) {
-              filterKeep.push(fa);
+         filterAdd.forEach(
+            function (fa) {
+               var sameFieldList = filterKeep.filter(function (fk) {
+                  if (fa.data) {
+                     return fk.field === fa.data[0].field
+                  } else {
+                     return fk.field === fa.field
+                  }
+               });
+               if (!(sameFieldList && sameFieldList.length > 0)) {
+                  filterKeep.push(fa);
+               }
             }
-          }
-        );
-        return filterKeep;
+         );
+         return filterKeep;
       }
     }
+
   }
 })();

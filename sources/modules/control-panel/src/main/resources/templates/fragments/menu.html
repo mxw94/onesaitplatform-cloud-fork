@@ -107,15 +107,7 @@
       >
         <i
           id="button-sidebar-toggler"
-          class="icon-double-right"
-          style="
-            width: 3rem;
-            height: 3rem;
-            font-size: 3rem;
-            color: #000000;
-            align-items: center;
-            display: flex;
-          "
+          class="icon-double-right "         
         ></i>
       </div>
     </div>
@@ -142,6 +134,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // MENU CONTROLLER LOAD AND INIT ITSELF
     // LIST INIT FOR MENU SEARCH
       $('body').removeClass().addClass("page-header-fixed  page-content-white page-sidebar-closed");
+      
+          $(function () {
+  $('[data-toggle="tooltip"]').tooltip();
+});
   </script>
 </th:block>
 <!-- END SOFIA2 CONTROL PANEL MENU -->

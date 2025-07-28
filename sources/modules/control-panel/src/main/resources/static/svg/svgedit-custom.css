@@ -120,7 +120,7 @@ body {
     top: 0px;
     bottom: 40px;
     right: 0;
-    width: 2px;
+    width: 275px;
     padding: 6px;
     border-color: #808080;
     border-style: solid;
@@ -155,6 +155,7 @@ body {
 
 #layerpanel{
 	height: 476px;
+	width: 275px;
 	
 }
 

@@ -14,10 +14,16 @@
  */
 package com.minsait.onesait.platform.persistence.external.virtual;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -29,6 +35,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -55,6 +66,7 @@ import org.springframework.util.Assert;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.hazelcast.map.IMap;
 import com.minsait.onesait.platform.commons.exception.GenericRuntimeOPException;
 import com.minsait.onesait.platform.commons.model.ComplexWriteResult;
 import com.minsait.onesait.platform.commons.model.ComplexWriteResultType;
@@ -65,7 +77,12 @@ import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource.VirtualDatasourceType;
 import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
+import com.minsait.onesait.platform.config.services.objectstorage.ObjectStorageService;
 import com.minsait.onesait.platform.config.services.ontology.dto.VirtualDatasourceInfoDTO;
+import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
 import com.minsait.onesait.platform.persistence.external.exception.NotSupportedOperationException;
 import com.minsait.onesait.platform.persistence.external.generator.SQLGenerator;
@@ -86,6 +103,9 @@ import com.minsait.onesait.platform.persistence.external.virtual.constraints.Tab
 import com.minsait.onesait.platform.persistence.external.virtual.parser.DatabaseEntityKeysParser;
 import com.minsait.onesait.platform.persistence.external.virtual.parser.JSONResultsetExtractor;
 import com.minsait.onesait.platform.persistence.models.ErrorResult;
+import com.minsait.onesait.platform.persistence.querytofile.DeleteFileScheduler;
+import com.minsait.onesait.platform.router.service.app.model.OperationModel.QueryToFileResponseType;
+import com.minsait.onesait.platform.router.service.app.querytofile.QueryToFileContextHolder;
 
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jsqlparser.JSQLParserException;
@@ -105,9 +125,42 @@ public class VirtualRelationalOntologyOpsDBRepository implements VirtualOntology
 	private static final String QUERY_NOTNULLEMPTY = "Query can't be null or empty";
 	private static final String OFFSET_GREATERTHANZERO = "Offset must be greater or equals to 0";
 	private static final String NO_UNIQUE_ID = "Virtual ontology does not have an unique id registered";
+	private static final String DEFAULT_VERTICAL = "onesaitplatform";
+	
+	@Value("${onesaitplatform.database.querytofile.tempdir:/tmp}")
+	private String queryToFileTempDir;
+	
+	@Value("${onesaitplatform.filequeries.web.rootfolder.path:/tmp}")
+	private String queryToFileWebDirectory;
+	
+	@Value("${onesaitplatform.filequeries.web.basepath:http://localhost/s3_queries}")
+	private String queryToFileWebUrl;
+	
+	@Value("#{'${onesaitplatform.database.excludeParse:dual}'.split(',')}")
+	private List<String> excludeParse;
+	
+	private ExecutorService exService = Executors.newFixedThreadPool(5);
+	
+	private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH:mm:ss.SSS");
+	
+	@Autowired(required=false)
+	@Qualifier("queriesToFileStatus")
+	public IMap<String, Boolean> queriesToFileStatusMap;
+	
+	@Autowired
+	private ObjectStorageService objectStorageService;
 
 	@Autowired
 	private OntologyVirtualRepository ontologyVirtualRepository;
+	
+	@Autowired
+	private MultitenancyService masterUserService;
+	
+	@Autowired
+	private UserTokenService userTokenService;
+	
+	@Autowired
+	private UserService userService;
 
 	@Autowired
 	@Qualifier("VirtualDatasourcesManagerImpl")
@@ -115,9 +168,11 @@ public class VirtualRelationalOntologyOpsDBRepository implements VirtualOntology
 
 	@Autowired
 	private SQLGenerator sqlGenerator;
+	
+	@Autowired
+	private DeleteFileScheduler deleteFileScheduler;
 
-	@Value("#{'${onesaitplatform.database.excludeParse:dual}'.split(',')}")
-	private List<String> excludeParse;
+	
 
 	private NamedParameterJdbcTemplate getJdbTemplate(final String ontology) {
 		try {
@@ -429,13 +484,22 @@ public class VirtualRelationalOntologyOpsDBRepository implements VirtualOntology
 				final SQLHelper helper = virtualDatasourcesManager.getOntologyHelper(dataSource.getSgdb());
 				ps.setStatement(helper.parseGeometryFields(ps.getStatement(), ontology));
 
-				ps.setStatement(
-						helper.addLimit(ps.getStatement(), Math.min(limit, dataSource.getQueryLimit()), offset));
-
 				final NamedParameterJdbcTemplate jdbcTemplate = getJdbTemplate(ontology);
-				log.info("Invoke SGDB with jdbcTemplate");
-				List<String> result = jdbcTemplate.query(ps.getStatement(), ps.getParams(),
-						new JSONResultsetExtractor(ps.getStatement(), originalStatement));
+
+				List<String> result;
+				if(!QueryToFileContextHolder.isQueryToFile()) {
+					ps.setStatement(
+							helper.addLimit(ps.getStatement(), Math.min(limit, dataSource.getQueryLimit()), offset));
+					
+					log.info("Invoke SGDB with jdbcTemplate");
+					result = jdbcTemplate.query(ps.getStatement(), ps.getParams(),
+							new JSONResultsetExtractor(ps.getStatement(), originalStatement));
+				
+				}else {
+					result = this.serializeToFile(ontology, ps, offset, limit, helper, jdbcTemplate, originalStatement);
+				}
+				
+				
 				log.info("Receive result from SGDB with jdbcTemplate");
 
 				return result;
@@ -448,6 +512,136 @@ public class VirtualRelationalOntologyOpsDBRepository implements VirtualOntology
 					"Error querying data on virtual ontology");
 		}
 	}
+	
+	private List<String> serializeToFile(String ontology, PreparedStatement ps, int offset, int limit, SQLHelper helper, NamedParameterJdbcTemplate jdbcTemplate, String originalStatement) {
+		LocalDateTime now = LocalDateTime.now();
+	    
+		String filePath; //Where the file is physically located
+		String fileUrl = queryToFileWebUrl; //In case of URL, the URL of the file
+		
+		String fileName=ontology+"_"+now.format(formatter)+".json";//Unique filename 
+		
+		if(QueryToFileContextHolder.getQueryToFileResponseType()==QueryToFileResponseType.URL) { //Create the file in the shared web folder
+				final String vertical_name = masterUserService
+					.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
+			
+			
+			if (!vertical_name.equals(DEFAULT_VERTICAL)) { //Adjust URL to Multitenantcy
+				fileUrl+="/"+vertical_name;
+
+			}
+			fileUrl+="/"+fileName;
+			
+			
+			File f=new File(queryToFileWebDirectory);
+			f.mkdirs();
+			
+			filePath = queryToFileWebDirectory+File.separator+fileName;//Build the Physical path for the file in the shared web folder
+			
+		}else {//Create the file in the default folder
+			File f=new File(queryToFileTempDir);
+			f.mkdirs();
+			
+			filePath = queryToFileTempDir+File.separator+fileName;
+		}
+		
+		String queryUUID=UUID.randomUUID().toString();
+		
+		if(queriesToFileStatusMap!=null) {
+			queriesToFileStatusMap.put(queryUUID, Boolean.FALSE, 24, TimeUnit.HOURS);
+		}
+		
+		Future<?> queryFuture = this.exService.submit(()->{
+			
+			int internalOffset=offset;
+			
+			//Check if there is a limit clausule in the query
+			Integer queryLimitValue=null;
+		    if (helper.getLimitValue(ps.getStatement()).isPresent()) {
+		    	// Extraer el valor dentro de los paréntesis
+		    	queryLimitValue = helper.getLimitValue(ps.getStatement()).get();
+		    }
+		    
+		    //Check if there is a skip clausule in the query
+			int initialOffset=0;
+		    if (helper.getOffsetValue(ps.getStatement()).isPresent()) {
+		    	// Extraer el valor dentro de los paréntesis
+		    	initialOffset = internalOffset = helper.getOffsetValue(ps.getStatement()).get();
+		    }
+			
+			
+		    //Iterates the query by offset-limit writing the file
+		    try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+				writer.write("[");
+				writer.newLine();
+
+				int count;
+				int iterationLimit;
+				boolean first = true;
+				do {
+					count = 0;
+					iterationLimit = limit;
+					
+					if(queryLimitValue!=null && queryLimitValue - (internalOffset - initialOffset) < iterationLimit) {
+						iterationLimit = queryLimitValue - (internalOffset - initialOffset);
+					}
+					if(iterationLimit>0) {
+						ps.setStatement(helper.addLimit(ps.getStatement(), iterationLimit, internalOffset));
+						
+						log.info("Invoke SGDB with jdbcTemplate");
+						List<String> result = jdbcTemplate.query(ps.getStatement(), ps.getParams(),
+								new JSONResultsetExtractor(ps.getStatement(), originalStatement));
+						
+						
+						for (final String str : result) {
+							if (first) {
+								first = false;
+							} else {
+								writer.write(",");
+								writer.newLine();
+							}
+							writer.write(str);
+							count++;
+						}
+						internalOffset += limit;
+					}
+				} while (count == limit);
+				
+
+				writer.newLine();
+				writer.write("]");
+				if(queriesToFileStatusMap!=null) {
+					queriesToFileStatusMap.replace(queryUUID, Boolean.TRUE);
+				}
+		    } catch (IOException e) {
+		    	log.error("Error writing query as file", e);
+		    	if(queriesToFileStatusMap!=null) {
+		    		queriesToFileStatusMap.remove(queryUUID);
+		    	}
+		    	throw new DBPersistenceException("Error querying native", e);
+		    }catch(Exception ex) {
+		    	log.error("Error",ex);
+		    	throw new DBPersistenceException("Error querying native", ex);
+		    }
+		    deleteFileScheduler.scheduleFileDeletion(filePath);
+		});
+							
+		
+		switch(QueryToFileContextHolder.getQueryToFileResponseType()){
+			case DISK:
+				return List.of("{\"type\": \"disk\", \"path\": \""+filePath+"\", \"queryId\": \""+queryUUID+"\"}");
+			case S3_MINIO:
+				final String requesterUser = QueryToFileContextHolder.getUser();
+				final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
+				String path = objectStorageService.uploadLocalFile(requesterUser, requesterUserToken, "/s3_queries", filePath, true, queryFuture);
+				return List.of("{\"type\": \"S3\", \"path\": \""+path+"\", \"queryId\": \""+queryUUID+"\"}");
+			case URL:
+				return List.of("{\"type\": \"URL\", \"path\": \""+fileUrl+"\", \"queryId\": \""+queryUUID+"\"}");
+			default:
+				return List.of("{\"error\": \"NOT SUPPORTED TYPE\"}");
+		}
+	}
+	
 
 	private List<String> queryNativeExpand(final String ontology, PreparedStatement ps, final int offset,
 			final int limit) {
@@ -509,7 +703,8 @@ public class VirtualRelationalOntologyOpsDBRepository implements VirtualOntology
 		}
 		return jsonResult.toString();
 	}
-
+	
+	
 	@Override
 	public String findById(final String ontology, final String objectId) {
 		final String objId;

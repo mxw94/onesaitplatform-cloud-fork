@@ -185,10 +185,10 @@ style>.dropdown-submenu {
 						<li class="divider"></li>
 						<!--  LANGUAGE -->
 						<li>
-							<select id="select_location" class="form-control"  name="languaje" onchange="location = this.value;">
-								<option value="?lang=en" th:selected="#{head.language}=='English'" th:text="#{head.lang.en}">EN</option>
-								<option value="?lang=es" th:selected="#{head.language}=='Español'" th:text="#{head.lang.es}">ES</option>
-								<option value="?lang=fr" th:selected="#{head.language}=='Français'" th:text="#{head.lang.fr}">FR</option>
+							<select id="select_location" class="form-control"  name="languaje" onchange="var url = new window.URL(window.location.href); url.searchParams.set('lang',this.value); location.href = url.toString();">
+								<option value="en" th:selected="#{head.language}=='English'" th:text="#{head.lang.en}">EN</option>
+								<option value="es" th:selected="#{head.language}=='Español'" th:text="#{head.lang.es}">ES</option>
+								<option value="fr" th:selected="#{head.language}=='Français'" th:text="#{head.lang.fr}">FR</option>
 							</select>
 						</li>
 						<!-- END LANGUAGE -->
@@ -227,7 +227,7 @@ style>.dropdown-submenu {
 					<div id="separator-vertical"></div> 
 					<a href="#" class="dropdown-toggle tooltips noHover" data-container="body" data-placement="bottom" style="padding-right: 8px !important; margin-top: -5;"> 
 					<!-- th:attr="data-original-title=#{multitenancy.vertical}+': ' +${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}" -->
-						<span class="text-logo-panel" th:text="${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}">Vertical</span>
+						<span id="textvertical" class="text-logo-panel"></span>
 					</a>
 				</li>
 			</ul>
@@ -336,6 +336,7 @@ style>.dropdown-submenu {
 			"configurationDelete":[[#{configuration.delete.title}]],
 			"dataModelDelete":[[#{datamodel.delete.title}]],
 			"dataModelUpdate":[[#{datamodel.update.title}]],
+			"dataModelConfirm":[[#{datamodel.delete}]],
 			"dataModelConfirmUpdate": [[#{datamodel.update.confirm}]],
 			"gadgetDatasourceConfirm":[[#{datasources.del.confirm}]],
 			"gadgetDatasourceDelete":[[#{datasources.delete.title}]],
@@ -427,8 +428,8 @@ style>.dropdown-submenu {
 			"messageErrorDeleteDatamodelExistOntology":[[#{datamodel.delete.exist.ontology.error}]],
 			"messageErrorImportPipelineToInstace": [[#{dataflow.instances.duplication.error}]], 
 			"messageSuccessImportPipelineToInstace": [[#{dataflow.instances.duplication.success}]],
-			"messageError": [[#{gen.error.message}]]
-			
+			"messageError": [[#{gen.error.message}]],
+			"vertical":[[${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}]]
 			
 		};
 		var messagesForms = {

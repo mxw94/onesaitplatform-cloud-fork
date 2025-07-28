@@ -16,8 +16,6 @@ onesaitplatform:
             active: ${ENABLE_LLM_FLOW_LOG}
             log: ${LLM_FLOW_LOG_PATH}
             retain.days: ${LLM_FLOW_LOG_RETAIN_DAYS}
-   database.mongodb:
-      quasar.connector.http.endpoint: http://${QUASARHOST}:${QUASARPORT}/query/fs/
    router.alternativeURL: http://routerservice:20000/router/router/
    platform.base.url: http://controlpanelservice:18000/controlpanel
    audit.global.notify: ${AUDITGLOBALNOTIFY}

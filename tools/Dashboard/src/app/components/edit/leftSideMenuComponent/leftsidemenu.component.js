@@ -21,7 +21,15 @@
       drag: false,
       label: 'Predefined',
       type: 'predefined',
-      children: []
+      children: [{
+        id: 'gadgetfilter',
+        type: 'gadgetfilter',
+        drag: true,
+        image: '/controlpanel/static/images/dashboards/filter.svg',
+        new:true,
+        label: 'Filter',
+        desc: 'Create a new Gadget Filter'
+      }]
     }, {
       id: 'Custom',
       drag: false,
@@ -257,16 +265,29 @@
                 }
                 that.data = JSON.parse(JSON.stringify(vm.estructure));
                 that.dataPrebuild = JSON.parse(JSON.stringify(vm.estructurePrebuild));
-                //Sort
-                function compare( a, b ) {
-                  return a.order - b.order;
-                }
+               
 
-                that.data[0].children = that.data[0].children.sort(compare);
-                that.data[1].children = that.data[1].children.sort(compare);
+                that.data[0].children = that.data[0].children.sort((a, b) => {
+                  if (a.label.toLowerCase() < b.label.toLowerCase()) {
+                      return -1;
+                  }
+                  if (a.label.toLowerCase() > b.label.toLowerCase()) {
+                      return 1;
+                  }
+                  return 0;
+              });
+                that.data[1].children = that.data[1].children.sort((a, b) => {
+                  if (a.label.toLowerCase() < b.label.toLowerCase()) {
+                      return -1;
+                  }
+                  if (a.label.toLowerCase() > b.label.toLowerCase()) {
+                      return 1;
+                  }
+                  return 0;
+              });
 
-                that.dataPrebuild[0].children = that.dataPrebuild[0].children.sort(compare);
-                that.dataPrebuild[1].children = that.dataPrebuild[1].children.sort(compare);
+                that.dataPrebuild[0].children = that.dataPrebuild[0].children.sort((a, b) => a.order - b.order);
+                that.dataPrebuild[1].children = that.dataPrebuild[1].children.sort((a, b) => a.order - b.order);
               }
             ).catch(function (error) {
               console.error('Can not load gadget: ', error)

@@ -15,10 +15,9 @@ onesaitplatform:
       mongodb-read-preference: secondaryPreferred
       mongodb-write-concern: UNACKNOWLEDGED
       mongodb-ssl-enabled: false
-      mongodb-use-quasar: true
-      mongodb-quasar-timeout: 10000
-      mongodb-quasar-compile: true
-      mongodb-quasar-allow-mapreduce: true
+      mongodb-timeout: 10000
+      mongodb-compile: true
+      mongodb-allow-mapreduce: true
       elasticsearch:
         sql:
           endpoint: http://elasticdb:9200

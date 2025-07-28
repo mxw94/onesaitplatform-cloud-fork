@@ -23,34 +23,43 @@ import com.minsait.onesait.platform.config.model.User;
 
 public interface CacheBusinessService {
 
-    public <K,V> Cache createCache(Cache cache) throws CacheBusinessServiceException;
+	public <K, V> Cache createCache(Cache cache) throws CacheBusinessServiceException;
 
-    public List<String> findCachesWithIdentification(String identification);
-    
-    public <K,V> void putIntoMap(String identification, K key, V valueObject, User user) throws CacheBusinessServiceException;
+	public List<String> findCachesWithIdentification(String identification);
 
-    public <K,V> void putAllIntoMap(String identification, Map<K, V> map, User user) throws CacheBusinessServiceException;
+	public <K, V> void putIntoMap(String identification, K key, V valueObject, User user)
+			throws CacheBusinessServiceException;
 
-    public <K,V> void deleteMap(String identification, User user) throws CacheBusinessServiceException;
+	public <K, V> void putAllIntoMap(String identification, Map<K, V> map, User user)
+			throws CacheBusinessServiceException;
 
-    public <K,V> V getFromMap(String identification, User user, K key) throws CacheBusinessServiceException;
+	public <K, V> void deleteMap(String identification, User user) throws CacheBusinessServiceException;
 
-    public <K,V> Map<K, V> getAllFromMap(String identification, User user) throws CacheBusinessServiceException;
+	public <K, V> V getFromMap(String identification, User user, K key) throws CacheBusinessServiceException;
 
-    public <K,V> Map<K, V> getManyFromMap(String identification, User user, Set<K> keys) throws CacheBusinessServiceException;
+	public <K, V> Map<K, V> getAllFromMap(String identification, User user) throws CacheBusinessServiceException;
 
-    public void updateCache(String identification, Cache editCache, User user) throws CacheBusinessServiceException;
-    
-    public void initializeAll();
-    
-    boolean cacheExists(String identification);
+	public <K, V> Map<K, V> getManyFromMap(String identification, User user, Set<K> keys)
+			throws CacheBusinessServiceException;
 
-    public List<String> getCachesIdentifications(String userId);
+	public void updateCache(String identification, Cache editCache, User user) throws CacheBusinessServiceException;
 
-    public Cache getCacheWithId(String id);
-    
-    public void deleteCacheById(String identification);
+	public void initializeAll();
+
+	boolean cacheExists(String identification);
+
+	public List<String> getCachesIdentifications(String userId);
+
+	public Cache getCacheWithId(String id);
+
+	public void deleteCacheById(String identification);
 
 	public List<Cache> getByIdentificationLikeOrderByIdentification(String identification);
+
+	public void deleteSecondLevelCache();
+
+	public void deleteHazelcastCaches();
+
+	public void deleteAllCaches();
 
 }

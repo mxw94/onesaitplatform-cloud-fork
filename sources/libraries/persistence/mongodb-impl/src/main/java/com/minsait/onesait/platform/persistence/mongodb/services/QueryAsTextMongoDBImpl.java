@@ -14,8 +14,6 @@
  */
 package com.minsait.onesait.platform.persistence.mongodb.services;
 
-import jakarta.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Scope;
@@ -31,6 +29,7 @@ import com.minsait.onesait.platform.persistence.mongodb.UtilMongoDB;
 import com.minsait.onesait.platform.persistence.mongodb.tools.sql.Sql2NativeTool;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Component("QueryAsTextMongoDBRepository")
@@ -57,17 +56,10 @@ public class QueryAsTextMongoDBImpl implements QueryAsTextDBRepository {
 
 	private static final String ERROR_QUERYSQLASJSON = "Error querySQLAsJson:{} .Query {}, ontology {}";
 
-	private boolean useQuasar;
 	private boolean useLegacySQL;
 
 	@PostConstruct
 	public void init() {
-		try {
-			useQuasar = ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
-					.get("mongodb-use-quasar")).booleanValue();
-		} catch (final RuntimeException e) {
-			useQuasar = true;
-		}
 
 		try {
 			useLegacySQL = ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
@@ -119,7 +111,7 @@ public class QueryAsTextMongoDBImpl implements QueryAsTextDBRepository {
 		try {
 			if (log.isDebugEnabled()) {
 				log.debug("queryNativeAsJson ontology {} query {}", ontology, query);
-			}			
+			}
 			checkQueryIs4Ontology(ontology, query, false);
 			queryContent = utils.getQueryContent(query);
 			if (query.indexOf(".createIndex(") != -1) {
@@ -167,10 +159,10 @@ public class QueryAsTextMongoDBImpl implements QueryAsTextDBRepository {
 		try {
 			if (log.isDebugEnabled()) {
 				log.debug("querySQLAsJson ontology {} query {}", ontology, query);
-			}			
+			}
 			checkQueryIs4Ontology(ontology, query, true);
 			if (query.trim().toLowerCase().startsWith("update") || query.trim().toLowerCase().startsWith("delete")
-					|| query.trim().toLowerCase().startsWith("select") && !useQuasar) {
+					|| query.trim().toLowerCase().startsWith("select")) {
 				final String result = surroundNativeWithValueNode(
 						this.queryNativeAsJson(ontology, sql2NativeTool.translateSql(query)));
 				if (useLegacySQL) {
@@ -195,10 +187,10 @@ public class QueryAsTextMongoDBImpl implements QueryAsTextDBRepository {
 		try {
 			if (log.isDebugEnabled()) {
 				log.debug("querySQLAsJson ontology {} query {}", ontology, query);
-			}			
+			}
 			checkQueryIs4Ontology(ontology, query, true);
 			if (query.trim().toLowerCase().startsWith("update") || query.trim().toLowerCase().startsWith("delete")
-					|| query.trim().toLowerCase().startsWith("select") && !useQuasar) {
+					|| query.trim().toLowerCase().startsWith("select")) {
 				final String result = surroundNativeWithValueNode(
 						this.queryNativeAsJson(ontology, sql2NativeTool.translateSql(query), offset, limit));
 				if (useLegacySQL) {

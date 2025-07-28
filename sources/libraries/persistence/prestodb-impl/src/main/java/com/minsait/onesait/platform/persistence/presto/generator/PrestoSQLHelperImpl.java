@@ -168,6 +168,24 @@ public class PrestoSQLHelperImpl implements PrestoSQLHelper {
 			return query;
 		}
 	}
+	
+	@Override
+	public Optional<Integer> getLimitValue(final String query) {
+		final Optional<PlainSelect> selectStatement = parseQuery(query, false);
+		if (selectStatement.isPresent() && selectStatement.get().getLimit()!=null) {
+			return Optional.of(Integer.valueOf(selectStatement.get().getLimit().getRowCount().toString()));
+		}
+		return Optional.empty();
+	}
+	
+	@Override
+	public Optional<Integer> getOffsetValue(final String query) {
+		final Optional<PlainSelect> selectStatement = parseQuery(query, false);
+		if (selectStatement.isPresent() && selectStatement.get().getOffset()!=null) {
+			return Optional.of(Integer.valueOf(selectStatement.get().getOffset().getOffset().toString()));
+		}
+		return Optional.empty();
+	}
 
 	private Optional<PlainSelect> parseQuery(final String query, final boolean swapLimitOffset) {
 		try {

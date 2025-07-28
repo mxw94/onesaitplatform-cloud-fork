@@ -44,7 +44,7 @@ public class RtdbExportDeleteServiceImpl implements RtdbExportDeleteService {
 	private static final String DEFAULT_PATH = "default";
 
 	@Override
-	@RtdbMaintainerAuditable
+	//@RtdbMaintainerAuditable
 	public String performExport(Ontology ontology) {
 		long millisecondsQuery = System.currentTimeMillis();
 		if (ontology.getRtdbCleanLapse() != null)
@@ -53,10 +53,9 @@ public class RtdbExportDeleteServiceImpl implements RtdbExportDeleteService {
 
 		if (ontology.isRtdbToHdb()) {
 			final SimpleDateFormat format = new SimpleDateFormat("yyyy-dd-MM-hh-mm");
-
+			String fileNameTimestamp = format.format(new Date(System.currentTimeMillis()));
 			path = pathToExport + ontology.getUser().getUserId() + File.separator + ontology.getIdentification() + "_"
-					+ format.format(new Date(millisecondsQuery)) + ".json";
-
+			        + fileNameTimestamp + ".json";
 		} else {
 			path = DEFAULT_PATH;
 		}
@@ -72,7 +71,7 @@ public class RtdbExportDeleteServiceImpl implements RtdbExportDeleteService {
 	}
 
 	@Override
-	@RtdbMaintainerAuditable
+	//@RtdbMaintainerAuditable
 	public void performDelete(Ontology ontology, String query) {
 		manageDBPersistenceServiceFacade.deleteAfterExport(ontology.getRtdbDatasource(), ontology.getIdentification(),
 				query);

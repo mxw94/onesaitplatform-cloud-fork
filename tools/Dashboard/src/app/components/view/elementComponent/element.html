@@ -270,12 +270,13 @@
 
      
      </div>
-    <md-sidenav style=" min-width: 50px !important;    width: 100% !important;    max-width: 257px !important;" ng-if="(vm.element.filtersInModal === undefined || vm.element.filtersInModal === false) && vm.element.type != 'gadgetfilter' "  class="md-sidenav-right" md-component-id="{{vm.element.id}}rightSidenav" md-disable-backdrop="" md-whiteframe="4">
+    <md-sidenav style=" min-width: 50px !important;    width: 100% !important;    max-width: 300px !important;" ng-if="(vm.element.filtersInModal === undefined || vm.element.filtersInModal === false) && vm.element.type != 'gadgetfilter' "  class="md-sidenav-right" md-component-id="{{vm.element.id}}rightSidenav" md-disable-backdrop="" md-whiteframe="4">
       <md-content style="padding: 24px">
           <div layout="row" layout-align="end start">
           <button type="button" aria-label="Close" style=" background: 0 0;border: none; outline: 0; cursor: pointer;" ng-click="vm.toggleRight(vm.element.id+'rightSidenav')"><span style="font-size: 16px !important;"class="ods-dialog__close ods-icon ods-icon-close"></span></button>         
           </div>
-          <div id="_{{vm.element.id}}filters">
+          <h3 style="margin-top: -15px;">{{'Filters' | translate}}:</h3>
+          <div id="_{{vm.element.id}}filters" class="gadget-filters">
               <filter id="vm.element.id" datasource="vm.element.datasource" config="vm.config" hidebuttonclear="vm.element.hidebuttonclear" buttonbig="false"></filter> 
           </div>        
       </md-content>

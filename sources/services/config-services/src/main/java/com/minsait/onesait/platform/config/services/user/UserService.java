@@ -138,7 +138,6 @@ public interface UserService {
 	Integer getCountUsersByCriteriaListPageable(String filter ,String userId, String fullName, String email, String roleType,
 			Boolean active);
 
-
-
+	boolean validatePassword(String userId, String rawPassword);
 
 }

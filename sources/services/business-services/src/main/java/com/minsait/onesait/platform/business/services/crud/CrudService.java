@@ -24,8 +24,6 @@ public interface CrudService {
 
 	public String queryParams(SelectStatement selectStatement, String userId);
 
-	public boolean useQuasar();
-
 	public String getUniqueColumn(String ontology, boolean findById);
 
 	public String findById(String ontologyID, String oid, String userId);

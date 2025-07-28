@@ -87,8 +87,9 @@ public class InternalOntologyApiProcessor implements ApiProcessor {
 	public Map<String, Object> process(Map<String, Object> data) throws GenericOPException {
 		final StopWatch watch = new StopWatch();
 		try {
+			final String method = (String) data.get(Constants.METHOD);
 			final Api api = (Api) data.get(Constants.API);
-			if (api.getApicachetimeout() != null) {
+			if (api.getApicachetimeout() != null && "GET".equals(method)) {
 				data = apiCacheService.getCache(data, api.getApicachetimeout());
 			}
 
@@ -103,7 +104,7 @@ public class InternalOntologyApiProcessor implements ApiProcessor {
 				log.info("API PostProcess in {} ms", watch.getTotalTimeMillis());
 			}
 
-			if (api.getApicachetimeout() != null) {
+			if (api.getApicachetimeout() != null && "GET".equals(method)) {
 				apiCacheService.putCache(data, api.getApicachetimeout());
 			}
 

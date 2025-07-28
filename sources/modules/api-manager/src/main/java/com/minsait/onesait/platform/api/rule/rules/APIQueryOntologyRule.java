@@ -18,14 +18,13 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import org.apache.commons.lang3.StringUtils;
 import org.jeasy.rules.annotation.Action;
 import org.jeasy.rules.annotation.Condition;
 import org.jeasy.rules.annotation.Priority;
 import org.jeasy.rules.annotation.Rule;
 import org.jeasy.rules.api.Facts;
+import org.json.JSONException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -43,6 +42,7 @@ import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.Data;
 
 @Component
@@ -63,15 +63,6 @@ public class APIQueryOntologyRule extends DefaultRuleBase {
 	@Priority
 	public int getPriority() {
 		return 4;
-	}
-
-	private boolean useQuasar() {
-		try {
-			return ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
-					.get("mongodb-use-quasar")).booleanValue();
-		} catch (final RuntimeException e) {
-			return true;
-		}
 	}
 
 	@Condition
@@ -129,8 +120,6 @@ public class APIQueryOntologyRule extends DefaultRuleBase {
 					queryDb = "SELECT * FROM " + ontology.getIdentification();
 				} else if (ontology.getRtdbDatasource().equals(RtdbDatasource.COSMOS_DB)) {
 					queryDb = "select * from c";
-				} else if (useQuasar()) {
-					queryDb = "select c,_id from " + ontology.getIdentification() + " as c";
 				} else {
 					queryDb = "select * from " + ontology.getIdentification() + " as c";
 				}
@@ -149,7 +138,7 @@ public class APIQueryOntologyRule extends DefaultRuleBase {
 					queryDb = result.getQueryDb();
 					targetDb = result.getTargetDb();
 					isCustomSQL = true;
-				} catch (final IllegalArgumentException e) {
+				} catch (final IllegalArgumentException | JSONException e) {
 					stopAllNextRules(facts, e.getMessage(), ReasonType.DEVELOPMENT, HttpStatus.INTERNAL_SERVER_ERROR);
 				}
 			}
@@ -180,7 +169,7 @@ public class APIQueryOntologyRule extends DefaultRuleBase {
 		switch (dataSource) {
 		case VIRTUAL:
 			final String id = ontologyVirtualRepository
-			.findOntologyVirtualObjectIdByOntologyIdentification(ontology.getIdentification());
+					.findOntologyVirtualObjectIdByOntologyIdentification(ontology.getIdentification());
 			if (id != null && !id.isEmpty()) {
 				queryDb = "SELECT * FROM " + ontology.getIdentification() + " WHERE " + id + "="
 						+ apiManagerService.getFieldValue(objectId);
@@ -189,12 +178,7 @@ public class APIQueryOntologyRule extends DefaultRuleBase {
 			}
 			break;
 		case MONGO:
-			if (useQuasar()) {
-				queryDb = "select *, _id from " + ontology.getIdentification() + " as c where _id = OID(\"" + objectId
-						+ "\")";
-			} else {
-				queryDb = "select * from " + ontology.getIdentification() + " as c where _id = OID('" + objectId + "')";
-			}
+			queryDb = "select * from " + ontology.getIdentification() + " as c where _id = OID('" + objectId + "')";
 			break;
 		case ELASTIC_SEARCH:
 		case OPEN_SEARCH:
@@ -207,7 +191,7 @@ public class APIQueryOntologyRule extends DefaultRuleBase {
 	}
 
 	private CustomQueryData buildCustomQuery(ApiOperation customSQL, Map<String, Object> data, String body,
-			HttpServletRequest request, User user) {
+			HttpServletRequest request, User user) throws JSONException {
 		String queryDb = "";
 		String queryType = (String) data.get(Constants.QUERY_TYPE);
 		String targetDb = "";
@@ -231,14 +215,15 @@ public class APIQueryOntologyRule extends DefaultRuleBase {
 			}
 		}
 
-		//		if (body == null || body.equals("") || (Boolean) data.get(Constants.IS_CUSTOM_SQL)) {
+		// if (body == null || body.equals("") || (Boolean)
+		// data.get(Constants.IS_CUSTOM_SQL)) {
 		final Map<String, String> queryParametersValues = apiManagerService.getCustomParametersValues(request, body,
 				queryParametersCustomQuery, customSQL);
 		queryDb = apiManagerService.buildQuery(queryDb, queryParametersValues, user);
-		//		}
-		//		else {
-		//			queryDb = body;
-		//		}
+		// }
+		// else {
+		// queryDb = body;
+		// }
 
 		final CustomQueryData result = new CustomQueryData();
 		result.setQueryDb(queryDb);

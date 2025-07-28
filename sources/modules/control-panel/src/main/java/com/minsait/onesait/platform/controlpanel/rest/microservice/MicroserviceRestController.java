@@ -18,8 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.minsait.onesait.platform.config.components.MicroserviceGlobalConfiguration;
 import com.minsait.onesait.platform.config.model.Microservice;
+import com.minsait.onesait.platform.config.model.Microservice.CaaS;
 import com.minsait.onesait.platform.config.services.exceptions.MicroserviceException;
 import com.minsait.onesait.platform.config.services.microservice.MicroserviceService;
 import com.minsait.onesait.platform.config.services.microservice.dto.DeployParameters;
@@ -45,6 +44,7 @@ import com.minsait.onesait.platform.config.services.microservice.dto.Microservic
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.services.microservice.MicroserviceBusinessService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.git.GitlabConfiguration;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -53,6 +53,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @RestController
@@ -292,5 +293,40 @@ public class MicroserviceRestController {
 		return ResponseEntity.ok().build();
 
 	}
+	
+	 @PostMapping("/check-gitlab")
+	    public ResponseEntity<Map<String, Object>> checkGitlabConnection(@RequestBody GitlabConfiguration gitConfiguration) {
+	        Map<String, Object> response = microserviceBusinessService.checkGitlabConnection(gitConfiguration);
+	        return ResponseEntity.ok(response);
+	    }
+
+	 @Operation(summary = "Check Jenkins Connection")
+	 @PostMapping("/check-jenkins")
+	 public ResponseEntity<Map<String, Object>> checkJenkins(
+	         @RequestParam String url,
+	         @RequestParam String user,
+	         @RequestParam String token) {
+
+	     Map<String, Object> response = microserviceBusinessService.checkJenkinsConnection(url, user, token);
+
+	     if (Boolean.TRUE.equals(response.get("success"))) {
+	         return ResponseEntity.ok(response);
+	     } else {
+	         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+	     }
+	 }
+
+	 @Operation(summary = "Check CaaS Connection")
+	 @PostMapping("/check-caas")
+	 public ResponseEntity<Map<String, Object>> checkCaas(
+	         @RequestParam CaaS caas,
+	         @RequestBody Object config) {
+
+	     Map<String, Object> response = microserviceBusinessService.checkCaasConnection(caas, config);
+
+	     return response.get("success").equals(true) ?
+	             ResponseEntity.ok(response) :
+	             ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+	 }
 
 }

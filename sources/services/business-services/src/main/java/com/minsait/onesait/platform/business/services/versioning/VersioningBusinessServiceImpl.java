@@ -27,6 +27,8 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -377,7 +379,8 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 
 	@Override
 	@Transactional
-	public void createGitConfiguration(GitlabConfiguration gitConfiguration, boolean createGit, String projectName) throws Exception{
+	public void createGitConfiguration(GitlabConfiguration gitConfiguration, boolean createGit, String projectName)
+			throws Exception {
 		Configuration config = configurationService.getConfiguration(Type.VERSIONING, projectName, null);
 		try {
 			if (createGit) {
@@ -976,6 +979,7 @@ public class VersioningBusinessServiceImpl implements VersioningBusinessService 
 		opResourceService.getAllResourcesVersionablesVOs()
 				.forEach(v -> versionables.add(addRelatedResourcesToOPResource(v)));
 		log.info("op resources loaded in {} ms", System.currentTimeMillis() - secondTime);
+		Collections.sort(versionables, Comparator.comparing(VersionableVO::getName, String.CASE_INSENSITIVE_ORDER));
 		return versionables;
 
 	}

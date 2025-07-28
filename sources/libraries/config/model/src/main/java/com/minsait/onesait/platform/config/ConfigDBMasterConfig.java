@@ -171,6 +171,7 @@ public class ConfigDBMasterConfig {
 		final LocalContainerEntityManagerFactoryBean emfBean = new LocalContainerEntityManagerFactoryBean();
 		// All tenant related entities, repositories and service classes must be scanned
 		emfBean.setPackagesToScan("com.minsait.onesait.platform.config");
+
 		emfBean.setJpaVendorAdapter(jpaVendorAdapter());
 
 		emfBean.setPersistenceUnitName(PERSISTENCE_UNIT_NAME_TENANT);

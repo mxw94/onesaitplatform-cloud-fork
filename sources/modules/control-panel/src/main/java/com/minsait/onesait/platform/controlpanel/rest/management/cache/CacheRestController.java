@@ -41,215 +41,218 @@ import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-
-
 import lombok.extern.slf4j.Slf4j;
 
 @Tag(name = "Cache Management")
 @RestController
 @ApiResponses({ @ApiResponse(responseCode = "400", description = "Bad request"),
-        @ApiResponse(responseCode = "500", description = "Internal server error"), @ApiResponse(responseCode = "403", description = "Forbidden") })
+		@ApiResponse(responseCode = "500", description = "Internal server error"),
+		@ApiResponse(responseCode = "403", description = "Forbidden") })
 @RequestMapping("api/caches")
 @Slf4j
 public class CacheRestController {
 
-    @Autowired
-    private CacheBusinessService cacheBS;
-    
-    @Autowired
-    private UserService userService;
-    
-    @Autowired
-    private AppWebUtils utils; 
-    
-    private ObjectMapper om = new ObjectMapper();
-    
-    private static final String STATUS_OK = "{\"status\": \"ok\"}";
+	@Autowired
+	private CacheBusinessService cacheBS;
 
-    @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
-    @Operation(summary = "Create a new cache structure")
-    @PostMapping("/{identification}/")
-    public ResponseEntity<String> create(
-            @Parameter(description= "Identification for the cache structure", required = true) 
-            @PathVariable("identification") 
-            String identification,
-            @RequestBody(required=true) CacheDTO cacheDTO) throws JsonProcessingException {
-    	if (log.isDebugEnabled()) {
-    		 log.debug("Recieved request to create a new cached map {}", identification);
-    	}
-        
-        if (!identification.matches(AppWebUtils.IDENTIFICATION_PATERN)) {
-            return new ResponseEntity<>("Identification Error: Use alphanumeric characters and '-', '_'", HttpStatus.BAD_REQUEST);
-        }
-        
-        User user = userService.getUserByIdentification(utils.getUserId());
-        
-        Cache cache = new Cache();
-        
-        //asign the correct user
-        cache.setUser(user);
-        cache.setIdentification(identification);
-        
-        cache.setType(cacheDTO.getType());
-        cache.setEvictionPolicy(cacheDTO.getEvictionPolicy());
-        cache.setMaxSizePolicy(cacheDTO.getMaxSizePolicy());
-        cache.setSize(cacheDTO.getSize());        
-        
-        try {            
-            Cache cacheMapInfo = cacheBS.<String,String>createCache(cache);
-            return ResponseEntity.ok().body(om.writeValueAsString(cacheMapInfo));
-        } catch (CacheBusinessServiceException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-        }      
-    }
-    
-    @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
-    @Operation(summary = "Delete a map")
-    @DeleteMapping("/maps/{identification}/")
-    public ResponseEntity<String> deleteMap(
-            @Parameter(description= "Identification for the map", required = true) 
-            @PathVariable("identification") 
-            String identification) {
-    	if (log.isDebugEnabled()) {
-    		log.debug("Recieved request to delete a cached map {}", identification);
-    	}
-        
-        User user = userService.getUserByIdentification(utils.getUserId());
-        
-        try {
-            cacheBS.deleteMap(identification, user);
-            return ResponseEntity.ok().body(STATUS_OK);
-        } catch (CacheBusinessServiceException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-        }
-    }
-    
-    @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
-    @Operation(summary = "Put value of a type in map")
-    @PostMapping("/maps/{identification}/put/{key}/")
-    public ResponseEntity<String> putIntoMap(
-            @Parameter(description= "Identification of the map where put data", required = true) 
-            @PathVariable("identification") 
-            String identification,
-            @Parameter(description= "Key to store the data", required = true) 
-            @PathVariable("key") 
-            String key,
-            @RequestBody(required=true) String value) {
-    	if (log.isDebugEnabled()) {
-    		log.debug("Recieved request to put data into cached map {} with key {} and value {}", identification, key , value);
-    	}
-        
-        User user = userService.getUser(utils.getUserId());
-        
-        try {
-            cacheBS.putIntoMap(identification, key, value, user);
-            return ResponseEntity.ok().body(STATUS_OK);
-        } catch (CacheBusinessServiceException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-        }
-    }
-    
-    @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
-    @Operation(summary = "Put values of a type in map")
-    @PostMapping("/maps/{identification}/putMany/")
-    public ResponseEntity<String> putManyIntoMap(
-            @Parameter(description= "Identification of the map where put data", required = true) 
-            @PathVariable("identification") 
-            String identification,
-            @RequestBody(required=true) Map<String, String> values) throws IOException {
-    	if (log.isDebugEnabled()) {
-    		log.debug("Recieved request to put several data into cached map {}", identification);
-    	}
-        
-        User user = userService.getUser(utils.getUserId());
-        
-        try {
-            cacheBS.putAllIntoMap(identification, values, user);
-            return ResponseEntity.ok().body(STATUS_OK);
-        } catch (CacheBusinessServiceException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-        }
-        
-    }
-    
-    @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
-    @Operation(summary = "Get one value from a map")
-    @GetMapping("/maps/{identification}/get/{key}/")
-    public ResponseEntity<String> getFromMap(
-            @Parameter(description= "Identification of the map to get data", required = true) 
-            @PathVariable("identification") 
-            String identification,
-            @Parameter(description= "Key to search the data", required = true) 
-            @PathVariable("key") 
-            String key){
-    	if (log.isDebugEnabled()) {
-    		log.debug("Recieved request to get data from cached map {} with key {}", identification, key);
-    	}
-        
-        User user = userService.getUser(utils.getUserId());
-        
-        try {
-            String value = cacheBS.getFromMap(identification, user, key);
-            if (value != null) {
-            	return ResponseEntity.ok().body(value);
-            } else {
-            	return ResponseEntity.notFound().build();
-            }
-        } catch (CacheBusinessServiceException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
-        }
-        
-    }
-    
-    @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
-    @Operation(summary = "Get all values from a map")
-    @GetMapping("/maps/{identification}/getAll/")
-    public ResponseEntity<Map<String, String>> getAllFromMap(
-            @Parameter(description= "Identification of the map to get data", required = true) 
-            @PathVariable("identification") 
-            String identification){
-    	if (log.isDebugEnabled()) {
-    		 log.debug("Recieved request to get all data from cached map {}", identification);
-    	}
-        
-        User user = userService.getUser(utils.getUserId());
-        
-        try {
-            Map<String, String> values = cacheBS.getAllFromMap(identification, user);            
-            return ResponseEntity.ok().body(values);
-        } catch (CacheBusinessServiceException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
-        
-    }
-    
-    @PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
-    @Operation(summary = "Get all values from a map")
-    @PostMapping("/maps/{identification}/getMany/")
-    public ResponseEntity<Map<String, String>> getManyFromMap(
-            @Parameter(description= "Identification of the map to get data", required = true) 
-            @PathVariable("identification") 
-            String identification,
-            @RequestBody(required=true) Set<String> keys){
-    	if (log.isDebugEnabled()) {
-    		log.debug("Recieved request to get several data from cached map {}", identification);
-    	}
-       
-        User user = userService.getUser(utils.getUserId());
-        
-        try {
-            Map<String, String> values = cacheBS.getManyFromMap(identification, user, keys);
-            return ResponseEntity.ok().body(values);
-        } catch (CacheBusinessServiceException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
-        
-    }
+	@Autowired
+	private UserService userService;
+
+	@Autowired
+	private AppWebUtils utils;
+
+	private final ObjectMapper om = new ObjectMapper();
+
+	private static final String STATUS_OK = "{\"status\": \"ok\"}";
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Create a new cache structure")
+	@PostMapping("/{identification}/")
+	public ResponseEntity<String> create(
+			@Parameter(description = "Identification for the cache structure", required = true) @PathVariable("identification") String identification,
+			@RequestBody(required = true) CacheDTO cacheDTO) throws JsonProcessingException {
+		if (log.isDebugEnabled()) {
+			log.debug("Recieved request to create a new cached map {}", identification);
+		}
+
+		if (!identification.matches(AppWebUtils.IDENTIFICATION_PATERN)) {
+			return new ResponseEntity<>("Identification Error: Use alphanumeric characters and '-', '_'",
+					HttpStatus.BAD_REQUEST);
+		}
+
+		final User user = userService.getUserByIdentification(utils.getUserId());
+
+		final Cache cache = new Cache();
+
+		// asign the correct user
+		cache.setUser(user);
+		cache.setIdentification(identification);
+
+		cache.setType(cacheDTO.getType());
+		cache.setEvictionPolicy(cacheDTO.getEvictionPolicy());
+		cache.setMaxSizePolicy(cacheDTO.getMaxSizePolicy());
+		cache.setSize(cacheDTO.getSize());
+
+		try {
+			final Cache cacheMapInfo = cacheBS.<String, String>createCache(cache);
+			return ResponseEntity.ok().body(om.writeValueAsString(cacheMapInfo));
+		} catch (final CacheBusinessServiceException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Delete a map")
+	@DeleteMapping("/maps/{identification}/")
+	public ResponseEntity<String> deleteMap(
+			@Parameter(description = "Identification for the map", required = true) @PathVariable("identification") String identification) {
+		if (log.isDebugEnabled()) {
+			log.debug("Recieved request to delete a cached map {}", identification);
+		}
+
+		final User user = userService.getUserByIdentification(utils.getUserId());
+
+		try {
+			cacheBS.deleteMap(identification, user);
+			return ResponseEntity.ok().body(STATUS_OK);
+		} catch (final CacheBusinessServiceException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Put value of a type in map")
+	@PostMapping("/maps/{identification}/put/{key}/")
+	public ResponseEntity<String> putIntoMap(
+			@Parameter(description = "Identification of the map where put data", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Key to store the data", required = true) @PathVariable("key") String key,
+			@RequestBody(required = true) String value) {
+		if (log.isDebugEnabled()) {
+			log.debug("Recieved request to put data into cached map {} with key {} and value {}", identification, key,
+					value);
+		}
+
+		final User user = userService.getUser(utils.getUserId());
+
+		try {
+			cacheBS.putIntoMap(identification, key, value, user);
+			return ResponseEntity.ok().body(STATUS_OK);
+		} catch (final CacheBusinessServiceException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Put values of a type in map")
+	@PostMapping("/maps/{identification}/putMany/")
+	public ResponseEntity<String> putManyIntoMap(
+			@Parameter(description = "Identification of the map where put data", required = true) @PathVariable("identification") String identification,
+			@RequestBody(required = true) Map<String, String> values) throws IOException {
+		if (log.isDebugEnabled()) {
+			log.debug("Recieved request to put several data into cached map {}", identification);
+		}
+
+		final User user = userService.getUser(utils.getUserId());
+
+		try {
+			cacheBS.putAllIntoMap(identification, values, user);
+			return ResponseEntity.ok().body(STATUS_OK);
+		} catch (final CacheBusinessServiceException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Get one value from a map")
+	@GetMapping("/maps/{identification}/get/{key}/")
+	public ResponseEntity<String> getFromMap(
+			@Parameter(description = "Identification of the map to get data", required = true) @PathVariable("identification") String identification,
+			@Parameter(description = "Key to search the data", required = true) @PathVariable("key") String key) {
+		if (log.isDebugEnabled()) {
+			log.debug("Recieved request to get data from cached map {} with key {}", identification, key);
+		}
+
+		final User user = userService.getUser(utils.getUserId());
+
+		try {
+			final String value = cacheBS.getFromMap(identification, user, key);
+			if (value != null) {
+				return ResponseEntity.ok().body(value);
+			} else {
+				return ResponseEntity.notFound().build();
+			}
+		} catch (final CacheBusinessServiceException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+		}
+
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Get all values from a map")
+	@GetMapping("/maps/{identification}/getAll/")
+	public ResponseEntity<Map<String, String>> getAllFromMap(
+			@Parameter(description = "Identification of the map to get data", required = true) @PathVariable("identification") String identification) {
+		if (log.isDebugEnabled()) {
+			log.debug("Recieved request to get all data from cached map {}", identification);
+		}
+
+		final User user = userService.getUser(utils.getUserId());
+
+		try {
+			final Map<String, String> values = cacheBS.getAllFromMap(identification, user);
+			return ResponseEntity.ok().body(values);
+		} catch (final CacheBusinessServiceException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+		}
+
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Get all values from a map")
+	@PostMapping("/maps/{identification}/getMany/")
+	public ResponseEntity<Map<String, String>> getManyFromMap(
+			@Parameter(description = "Identification of the map to get data", required = true) @PathVariable("identification") String identification,
+			@RequestBody(required = true) Set<String> keys) {
+		if (log.isDebugEnabled()) {
+			log.debug("Recieved request to get several data from cached map {}", identification);
+		}
+
+		final User user = userService.getUser(utils.getUserId());
+
+		try {
+			final Map<String, String> values = cacheBS.getManyFromMap(identification, user, keys);
+			return ResponseEntity.ok().body(values);
+		} catch (final CacheBusinessServiceException e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+		}
+
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Deletes second level cache and hazelcast caches")
+	@DeleteMapping("/all")
+	public ResponseEntity<String> deleteAll() {
+		cacheBS.deleteAllCaches();
+		return ResponseEntity.ok().build();
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Delete hazelcast caches")
+	@DeleteMapping("/hazelcast-caches")
+	public ResponseEntity<String> deleteAllHazelcast() {
+		cacheBS.deleteHazelcastCaches();
+		return ResponseEntity.ok().build();
+	}
+
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+	@Operation(summary = "Deletes second level cache")
+	@DeleteMapping("/second-level-cache")
+	public ResponseEntity<String> deleteSecondLevelCache() {
+		cacheBS.deleteSecondLevelCache();
+		return ResponseEntity.ok().build();
+	}
 }

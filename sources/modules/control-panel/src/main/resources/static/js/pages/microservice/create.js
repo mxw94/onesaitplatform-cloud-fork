@@ -435,12 +435,159 @@ Microservice.Create = (function(){
             },			
             submitHandler: function(form) { 
             	setHiddenInputs();
-            	toastr.success(messagesForms.validation.genFormSuccess,'');
+            	toastr.success(messagesForms.microserviceFormSuccess,'');
 				submitForm($form, $('#microservice-save-action').val(), $('#microservice-save-method').val());
 			}
         });
     }	
-	
+    
+$(document).on("click", ".check-connection", function () { 
+    let gitlabUrl = $("input[name='gitlabConfiguration.site']").val().trim();
+    let privateToken = $("input[name='gitlabConfiguration.privateToken']").val().trim();
+
+
+    if (!gitlabUrl || !privateToken) {
+        toastr.error("Please enter GitLab URL and Private Token.");
+        return;
+    }
+
+    let gitlabConfig = {
+        site: gitlabUrl,
+        user: null, 
+        password:  null,
+        privateToken: privateToken,
+        email: null
+    };
+
+    fetch("/controlpanel/api/microservices/check-gitlab", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(gitlabConfig)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            toastr.success(data.message);
+        } else {
+            toastr.error(data.message);
+        }
+    })
+    .catch(error => {
+        toastr.error(`GitLab connection error: ${error}`);
+    });
+});
+
+
+$(document).on("click", ".check-jenkins", function () {
+    let jenkinsUrl = $("input[name='jenkinsConfiguration.jenkinsUrl']").val().trim();
+    let jenkinsUser = $("input[name='jenkinsConfiguration.username']").val().trim();
+    let jenkinsToken = $("input[name='jenkinsConfiguration.token']").val().trim();
+
+    if (!jenkinsUrl || !jenkinsToken || !jenkinsUser) {
+        toastr.error("Please enter Jenkins URL, User and API Token.");
+        return;
+    }
+
+    fetch(`/controlpanel/api/microservices/check-jenkins?url=${encodeURIComponent(jenkinsUrl)}&user=${encodeURIComponent(jenkinsUser)}&token=${encodeURIComponent(jenkinsToken)}`, {
+        method: "POST"
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            toastr.success(data.message);
+        } else {
+            toastr.error(data.message);
+        }
+    })
+    .catch(error => {
+        toastr.error(`Jenkins connection error: ${error}`);
+    });
+});
+
+$(document).on("click", ".check-rancher", function () {
+    let rancherUrl = $("input[name='rancherConfiguration.url']").val().trim();
+    let rancherAccessKey = $("input[name='rancherConfiguration.accessKey']").val().trim();
+    let rancherSecretKey = $("input[name='rancherConfiguration.secretKey']").val().trim();
+
+    if (!rancherUrl || !rancherAccessKey || !rancherSecretKey) {
+        toastr.error("Please enter Rancher URL, Access Key, and Secret Key.");
+        return;
+    }
+
+fetch(`/controlpanel/api/microservices/check-rancher?url=${encodeURIComponent(rancherUrl)}&accessKey=${encodeURIComponent(rancherAccessKey)}&secretKey=${encodeURIComponent(rancherSecretKey)}`, {
+    method: "POST"
+})
+
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            toastr.success(data.message);
+        } else {
+            toastr.error(data.message);
+        }
+    })
+    .catch(error => {
+        toastr.error(`Rancher connection error: ${error}`);
+    });
+});
+
+$(document).on("click", ".check-caas", function () {
+
+    let selectedCaas = $(this).attr("data-caas-type"); 
+    
+    if (!selectedCaas) {
+        selectedCaas = $("#caas-select").val(); 
+    }
+
+    let caasConfig = getCaasConfiguration(selectedCaas); 
+
+    if (!caasConfig) {
+        toastr.error("Please fill in all required fields for the selected CaaS.");
+        return;
+    }
+
+    fetch(`/controlpanel/api/microservices/check-caas?caas=${encodeURIComponent(selectedCaas)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(caasConfig)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            toastr.success(data.message);
+        } else {
+            toastr.error(data.message);
+        }
+    })
+    .catch(error => {
+        toastr.error(`CaaS connection error: ${error}`);
+    });
+});
+
+
+
+function getCaasConfiguration(caasType) {
+    switch (caasType) {
+        case "RANCHER":
+            return {
+                url: $("input[name='rancherConfiguration.url']").val().trim(),
+                accessKey: $("input[name='rancherConfiguration.accessKey']").val().trim(),
+                secretKey: $("input[name='rancherConfiguration.secretKey']").val().trim()
+            };
+        case "OPENSHIFT":
+        case "KUBERNETES":
+		case "RANCHER_2":
+            return {
+                url: $("input[name='openshiftConfiguration.url']").val().trim(),
+                user: $("input[name='openshiftConfiguration.user']").val().trim(), 
+                password: $("input[name='openshiftConfiguration.password']").val().trim() 
+            };
+        default:
+            return null;
+    }
+}
 	
 	return {
 		init: init

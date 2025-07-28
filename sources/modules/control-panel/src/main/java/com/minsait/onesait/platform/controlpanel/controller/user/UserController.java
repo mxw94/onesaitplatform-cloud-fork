@@ -17,7 +17,6 @@ package com.minsait.onesait.platform.controlpanel.controller.user;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -38,9 +37,11 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.MailSendException;
+import org.springframework.orm.jpa.JpaSystemException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -59,6 +60,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.facebook.presto.jdbc.internal.apache.http.protocol.HTTP;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.minsait.onesait.platform.business.services.ontology.OntologyBusinessService;
 import com.minsait.onesait.platform.business.services.user.UserOperationsService;
@@ -167,6 +169,7 @@ public class UserController {
 	private static final String TRUE_STR = "/true";
 	private static final String USERS_UPDATE_STR = "/users/update/";
 	private static final String USER_REMOVE_DATA_ERROR = "user.remove.data.error";
+	private static final String USER_DELETE_APP_ERROR = "user.delete.app.error";
 	private static final String USER_MENU_FAVORITES_ERROR = "user.menu.favorites.error";
 	private static final String REDIRECT_USER_SHOW = "redirect:/users/show/";
 	private static final String OBSOLETE_STR = "obsolete";
@@ -208,19 +211,24 @@ public class UserController {
 		return REDIRECT_USER_LIST;
 	}
 
-	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR')")
+//	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR', )")
 	@DeleteMapping("/hardDelete/{id}")
 	public ResponseEntity<String> hardDelete(Model model, @PathVariable("id") String id) {
 		log.info("Hard deleting user \"{}\"", id);
 		try {
-			utils.deactivateSessions(id);
-			operations.deleteAuditOntology(id);
-			userService.hardDeleteUser(id);
+			String currentUser = utils.getUserId();
+			if(currentUser.equals(id) || utils.getRole() == "ROLE_ADMINISTRATOR") {
+				utils.deactivateSessions(id);
+				operations.deleteAuditOntology(id);
+				userService.hardDeleteUser(id);
+			}else {
+				return new ResponseEntity<>("403", HttpStatus.FORBIDDEN);
+			}
 		} catch (final Exception e) {
 			log.error("Error deleting user \"{}\"", id);
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}
-		return new ResponseEntity<>(HttpStatus.OK);
+		return new ResponseEntity<>(utils.getUserId(), HttpStatus.OK);
 	}
 
 	@GetMapping(value = "/update/{id}/{bool}")
@@ -857,9 +865,19 @@ public class UserController {
 				return "redirect:/login";
 			}
 
-		} catch (final Exception e) {
+		} catch (final JpaSystemException ex) {
+			log.error("Cannot delete data user", ex);
 
-			log.error("Cannot deleted  data user", e);
+			Throwable rootCause = ex.getRootCause();
+			if (rootCause != null && rootCause.getMessage() != null && rootCause.getMessage().contains("Column 'app' cannot be null")) {
+				utils.addRedirectMessage(USER_DELETE_APP_ERROR, redirect);
+			} else {
+				utils.addRedirectMessage(USER_REMOVE_DATA_ERROR, redirect); 
+			}
+			
+			return REDIRECT_USER_LIST;
+		} catch (final Exception e) {
+			log.error("Cannot delete data user", e);
 			utils.addRedirectMessage(USER_REMOVE_DATA_ERROR, redirect);
 			return REDIRECT_USER_LIST;
 		}

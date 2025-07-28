@@ -18,7 +18,7 @@
     });
 
   /** @ngInject */
-  function MainController($window, $rootScope, $scope,  $mdDialog,$mdPanel, $timeout,$interval,  httpService, interactionService,urlParamService, gadgetManagerService,filterService,utilsService,datasourceSolverService,favoriteGadgetService, $translate, localStorageService, __env, cacheBoard) {
+  function MainController($window, $rootScope, $scope,  $mdDialog,$mdPanel, $timeout,$interval,  httpService, interactionService,urlParamService, gadgetManagerService,filterService,utilsService,datasourceSolverService,favoriteGadgetService, $translate, localStorageService, __env, cacheBoard, viewService) {
     var vm = this;
     
     $window.onbeforeunload = function(){
@@ -88,10 +88,19 @@
         if(vm.dashboard.interactionHash){
           interactionService.setInteractionHash(vm.dashboard.interactionHash);
         }
-         //If interaction hash then recover connections
-         if(vm.dashboard.parameterHash){
+
+        //If interaction hash then recover connections
+        if(vm.dashboard.parameterHash){
           urlParamService.seturlParamHash(vm.dashboard.parameterHash);
+          if ("activeView" in __env.urlParameters) {
+            viewService.setDashboardAndLoadViewData(vm.dashboard, __env.urlParameters["activeView"])
+          } else {
+            viewService.setDashboardAndLoadViewData(vm.dashboard)
+          }
+        } else {
+          viewService.setDashboardAndLoadViewData(vm.dashboard)
         }
+
         if(typeof vm.dashboard.gridOptions.displayGrid === "undefined" ||
                   vm.dashboard.gridOptions.displayGrid === null ){
           vm.dashboard.gridOptions.displayGrid = "onDrag&Resize";

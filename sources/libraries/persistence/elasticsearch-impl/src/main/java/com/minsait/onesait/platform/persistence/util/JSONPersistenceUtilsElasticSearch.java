@@ -29,6 +29,7 @@ import org.opensearch.client.opensearch._types.mapping.ByteNumberProperty;
 import org.opensearch.client.opensearch._types.mapping.DateProperty;
 import org.opensearch.client.opensearch._types.mapping.DoubleNumberProperty;
 import org.opensearch.client.opensearch._types.mapping.FloatNumberProperty;
+import org.opensearch.client.opensearch._types.mapping.GeoPointProperty;
 import org.opensearch.client.opensearch._types.mapping.GeoShapeProperty;
 import org.opensearch.client.opensearch._types.mapping.HalfFloatNumberProperty;
 import org.opensearch.client.opensearch._types.mapping.IntegerNumberProperty;
@@ -172,7 +173,7 @@ public class JSONPersistenceUtilsElasticSearch {
     public static JsonObject getElasticIndexFromObject(final JsonObject jsonSchema, final JsonObject jsonObject,
             final String propName) {
         final JsonObject property = jsonObject.has("$ref") ? resolveSchemaRef(jsonSchema, jsonObject) : jsonObject;
-        final JsonObject elasticProperty = new JsonObject();
+        final JsonObject nestedElasticSubProperties  = new JsonObject();
         final JsonObject elasticProperties = new JsonObject();
         
         if(property.has("type") && !property.get("type").isJsonNull() && property.get("type").isJsonArray() && property.get("type").getAsJsonArray().size()==2) {
@@ -196,6 +197,18 @@ public class JSONPersistenceUtilsElasticSearch {
         		 throw new JsonSyntaxException("Type of property '" + propName + "' cannot be multitype. Only type and null are allowed.");
         	}
         }
+
+		String explicitOsType = getElasticsearchTypeFromJsonSchema(property);
+		if (explicitOsType != null) {
+			if ("geo_point".equalsIgnoreCase(explicitOsType)) {
+				elasticProperties.addProperty("type", "geo_point");
+				return elasticProperties;
+			} else if ("geo_shape".equalsIgnoreCase(explicitOsType)) {
+				elasticProperties.addProperty("type", "geo_shape");
+				return elasticProperties;
+			}
+		}
+
         if (property.has("type") && !property.get("type").isJsonNull() && property.get("type").isJsonPrimitive()
                 && property.get("type").getAsJsonPrimitive().isString()) {
             final String propType = property.get("type").getAsString().toLowerCase().trim();
@@ -253,44 +266,52 @@ public class JSONPersistenceUtilsElasticSearch {
                     throw new JsonSyntaxException(
                             "Property '" + propName + "' is type array, but no field items was found.");
                 }
-            case "object":
-                if (property.has(PROPERTIES) && property.get(PROPERTIES).isJsonObject()
-                        && !property.getAsJsonObject(PROPERTIES).entrySet().isEmpty()) {
-                    final JsonObject objectProperties = property.getAsJsonObject(PROPERTIES);
+				case "object":
+					if (property.has(PROPERTIES) && property.get(PROPERTIES).isJsonObject()) {
+						final JsonObject objectSubProperties = property.getAsJsonObject(PROPERTIES);
 
-                    if (objectProperties.entrySet().size() == 2 && objectProperties.has("coordinates")
-                            && objectProperties.has("type") && objectProperties.get("coordinates").isJsonObject()
-                            && objectProperties.get("type").isJsonObject()
-                            && objectProperties.getAsJsonObject("type").has("enum")
-                            && objectProperties.getAsJsonObject("type").get("enum").isJsonArray()
-                            && objectProperties.getAsJsonObject("type").get("enum").getAsJsonArray().size() == 1
-                            && objectProperties.getAsJsonObject("type").get("enum").getAsJsonArray().get(0)
-                                    .isJsonPrimitive()
-                            && objectProperties.getAsJsonObject("type").get("enum").getAsJsonArray().get(0)
-                                    .getAsJsonPrimitive().isString()
-                            && geoShapes.contains(objectProperties.getAsJsonObject("type").get("enum").getAsJsonArray()
-                                    .get(0).getAsString().toLowerCase())) {
+						JsonElement geoJsonTypeDefNode = objectSubProperties.get("type");
+						JsonElement geoJsonCoordinatesDefNode = objectSubProperties.get("coordinates");
 
-                        elasticProperties.addProperty("type", "geo_shape");
+						if (geoJsonTypeDefNode != null && geoJsonTypeDefNode.isJsonObject() && geoJsonCoordinatesDefNode != null) {
+							JsonObject typeDef = geoJsonTypeDefNode.getAsJsonObject();
+							if (typeDef.has("type") && "string".equals(typeDef.get("type").getAsString()) &&
+									typeDef.has("enum") && typeDef.get("enum").isJsonArray()) {
+								JsonArray enumArray = typeDef.get("enum").getAsJsonArray();
+								if (enumArray.size() > 0) {
+									String geoJsonInternalType = enumArray.get(0).getAsString();
+									log.debug("Property '{}' (JSON Schema type 'object') recognized as GeoJSON structure with internal type: {}", propName, geoJsonInternalType);
 
-                    } else {
-                        objectProperties.entrySet().stream().forEach(pro -> {
-                            if (pro.getValue().isJsonObject())
-                                elasticProperty.add(pro.getKey(), getElasticIndexFromObject(jsonSchema,
-                                        pro.getValue().getAsJsonObject(), pro.getKey()));
-                            else
-                                throw new JsonSyntaxException(PROPERTY + pro.getKey() + " of property " + propName
-                                        + " is not an json object.");
-                        });
+									if ("Point".equalsIgnoreCase(geoJsonInternalType)) {
+										elasticProperties.addProperty("type", "geo_point");
+										return elasticProperties;
+									} else if (geoShapes.contains(geoJsonInternalType.toLowerCase())) {
+										elasticProperties.addProperty("type", "geo_shape");
+										return elasticProperties;
+									}
+								}
+							}
+						}
+					}
 
-                        elasticProperties.add(PROPERTIES, elasticProperty);
-                    }
+					if (property.has(PROPERTIES) && property.get(PROPERTIES).isJsonObject()
+							&& !property.getAsJsonObject(PROPERTIES).entrySet().isEmpty()) {
+						final JsonObject objectPropertiesToNest = property.getAsJsonObject(PROPERTIES);
 
-                } else {
-                    elasticProperties.addProperty("type", "object");
-                }
-
-                break;
+						objectPropertiesToNest.entrySet().forEach(pro -> {
+							if (pro.getValue().isJsonObject())
+								nestedElasticSubProperties.add(pro.getKey(), getElasticIndexFromObject(jsonSchema,
+										pro.getValue().getAsJsonObject(), pro.getKey()));
+							else
+								throw new JsonSyntaxException(PROPERTY + pro.getKey() + " of property " + propName
+										+ " is not an json object.");
+						});
+						elasticProperties.addProperty("type", "object");
+						elasticProperties.add(PROPERTIES, nestedElasticSubProperties);
+					} else {
+						elasticProperties.addProperty("type", "object");
+					}
+					break;
             case "string":
                 // If is a date format...
                 if (property.has(FORMAT) && property.get(FORMAT).isJsonPrimitive()
@@ -382,6 +403,8 @@ public class JSONPersistenceUtilsElasticSearch {
 			return new Property(new BooleanProperty.Builder().build());
 		case "geo_shape":
 			return new Property(new GeoShapeProperty.Builder().build());
+		case "geo_point":
+			return new Property(new GeoPointProperty.Builder().build());
 		case "date":
 			if (format != null)
 				return new Property(new DateProperty.Builder().format(format).build());

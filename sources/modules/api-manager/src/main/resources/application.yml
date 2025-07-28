@@ -79,10 +79,9 @@ onesaitplatform: #Config onesaitplatform specific
       url: localhost
       port: 9300
    database.mongodb:
-      quasar.maxHttpConnections: 10
-      quasar.maxHttpConnectionsPerRoute: 10
-      quasar.connectionTimeout.millis: 10000
-      quasar.connector.http.endpoint: http://localhost:18200/query/fs/ 
+      maxHttpConnections: 10
+      maxHttpConnectionsPerRoute: 10
+      connectionTimeout.millis: 10000
    router.avoidsslverification: true
    router.alternativeURL: http://localhost:20000/router/router/ 
    apimanager.audit.enabled: true

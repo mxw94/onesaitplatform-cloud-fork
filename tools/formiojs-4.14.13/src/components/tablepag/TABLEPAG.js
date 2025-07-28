@@ -90,6 +90,9 @@ export default class TablePagComponent extends Component {
   renderContentDatasource() {
     var that = this;
     that.pagSelected = 1;
+    if (!that.recpp) {
+      that.recpp=10;
+    }
     var base = window.showformbase;
     if (this.component.typedatasource !== 'url') {
       var filters = [];
@@ -134,7 +137,7 @@ export default class TablePagComponent extends Component {
       if (this.component.dsParameters && this.component.typedatasource === 'datasource') {
         for (let i = 0; i < this.component.dsParameters.length; i++) {
           const field = this.component.dsParameters[i].param;
-          const value = this.component.dsParameters[i].value ? this.interpolate(this.component.dsParameters[i].value, {
+          const value = this.component.dsParameters[i].value ? this.interpolateWithoutTranslate(this.component.dsParameters[i].value, {
             metadata: submission.metadata || {},
             submission: submission,
             data: this.rootValue,
@@ -146,6 +149,10 @@ export default class TablePagComponent extends Component {
       }
       window.from(datasource, this.component.typedatasource).where(filters).param(params).exec().then(function(data) {
         that.datasourceData = data;
+        if (data && data.error && data.error==='true') {
+          console.log('table pag : data error');
+          that.datasourceData = [];
+        }
         that.renderData(that, base, false);
       });
     }
@@ -189,6 +196,8 @@ export default class TablePagComponent extends Component {
         })
         .catch((err) => {
           console.log(err);
+          that.datasourceData = [];
+          that.renderData(that, base, false);
         });
     }
   }
@@ -263,8 +272,8 @@ export default class TablePagComponent extends Component {
     }
     ths = `<thead><tr>${ths}${thop}</tr></thead>`;
     var trdata = '';
-    const start = (that.pagSelected - 1) * 10;
-    const end = that.pagSelected * 10 >= data.length ? data.length : that.pagSelected * 10;
+    const start = (that.pagSelected - 1) * that.recpp;
+    const end = that.pagSelected * that.recpp >= data.length ? data.length : that.pagSelected * that.recpp;
     for (let i = start; i < end; i++) {
       let tddata = '';
       let tdoptions = '';
@@ -389,29 +398,41 @@ export default class TablePagComponent extends Component {
       trdata = '<tr style="height: 50px;"><span style="text-align:center;right:50%;position:absolute;margin-top:58px;z-index:100"> No Data </span></tr>';
       noDataStyle = ' pointer-events: none; opacity: .45; ';
     }
+    const selectorPag =` <select class="regbypage-footer-tablepag" onchange="window.formtables['${that.id}'].changeLimitPage(this.value,'${that.id}')">
+                          <option value="10" ${that.recpp==='10'?'selected':''}>10</option>
+                          <option value="25" ${that.recpp==='25'?'selected':''}>25</option>
+                          <option value="50" ${that.recpp==='50'?'selected':''}>50</option>
+                          <option value="100" ${that.recpp==='100'?'selected':''}>100</option>
+                      </select>`;
     let pagination = '';
-    const endlimit = Math.ceil(data.length / 10);
-    const tpag = ` <span style="padding: 8px;font-size: 11px;"> ${start + 1}-${end} </span><span style="padding: 8px;font-style:italic; font-size: 10px;border-right:1px solid #d7dadc"> ${that.t('of') || 'of'} ${data.length} ${that.t('elements') || 'elements'} </span><span style="padding: 8px;font-style:italic; font-size: 10px;"> ${that.t('Elements per page') || 'Elements per page'} </span><span  style="padding: 8px;font-size: 11px;border-right:1px solid #d7dadc">10</span>`;
+    const endlimit = Math.ceil(data.length / that.recpp);
+    const tpag = ` <span style="padding: 8px;font-size: 11px;"> ${start + 1}-${end} </span><span style="padding: 8px;font-style:italic; font-size: 10px;border-right:1px solid #d7dadc"> ${that.t('of') || 'of'} ${data.length} ${that.t('elements') || 'elements'} </span><span style="padding: 8px;font-style:italic; font-size: 10px;"> ${that.t('Elements per page') || 'Elements per page'} </span> ${selectorPag} `;
     let finish = endlimit;
-    const interval = Math.floor((that.pagSelected-0.01) / 10);
-    const init = interval * 10;
-    if ((interval * 10) + 10 < endlimit) {
-      finish = (interval * 10) + 10;
+    const interval = Math.floor((that.pagSelected-0.01) / that.recpp);
+    const init = interval * that.recpp;
+    if ((interval * that.recpp) + that.recpp < endlimit) {
+      finish = (interval * that.recpp) + that.recpp;
     }
     for (let k = init; k < finish; k++) {
       pagination = `${pagination}<li class="page-item"><a class="page-link" style="${k === that.pagSelected - 1 ? 'color:rgb(255, 255, 255); background-color: rgb(17, 104, 166)' : 'color:rgb(5,23,36); background-color: rgba(0, 0, 0, 0)'};border: none; border-top-left-radius: 0;  border-bottom-left-radius: 0;  border-top-right-radius: 0;    border-bottom-right-radius: 0;    padding-top: 8px;    padding-bottom: 8px;font-size:11px;" onclick="window.formtables['${that.id}'].selectPag(${k + 1},'${that.id}')">${k + 1}</a></li>`;
     }
     var result = `<table class="table tablepag">${ths}<tbody>${trdata}</tbody></table><div class="formio-table-footer"  ><div style="display: inherit;">${tpag}<nav aria-label="Page navigation"  style="margin-top:0px;">  <ul class="pagination pagination-sm" style="border-right:1px solid #d7dadc;border-radius: 0;">${pagination}</ul></nav></div><div style="display: inherit;margin-left:auto;"><button  style="max-height: 32px;border-left:1px solid #d7dadc;border-right:1px solid #d7dadc;${noDataStyle}" class="btn" onclick="window.formtables['${that.id}'].selectPag(window.formtables['${that.id}'].pagSelected - 1,'${that.id}')"><i  class="op-icon-chevron-left-small" ></i></button></li><button style="max-height: 32px;${noDataStyle}" class="btn" onclick="window.formtables['${that.id}'].selectPag(window.formtables['${that.id}'].pagSelected + 1,'${that.id}')"><i  class="op-icon-chevron-right-small"></i></button></div></div>`;
     document.getElementById(`listpag${that.id}`).innerHTML = result;
-    // that.parent.refresh();
+    // that.parent.refresh( );
   }
+  changeLimitPage(limit,id) {
+    window.formtables[id].recpp = limit;
+    window.formtables[id].pagSelected = 1;
+    window.formtables[id].renderData(window.formtables[id], window.showformbase, false);
+  }
+
   selectPag(selection,id) {
     window.formtables[id].pagSelected = selection;
     if (selection < 1) {
       window.formtables[id].pagSelected = 1;
     }
     else {
-      const endlimit = Math.ceil(window.formtables[id].dataforPagination.length / 10);
+      const endlimit = Math.ceil(window.formtables[id].dataforPagination.length /  window.formtables[id].recpp);
       if (selection > endlimit) {
         window.formtables[id].pagSelected = endlimit;
       }
@@ -430,19 +451,19 @@ export default class TablePagComponent extends Component {
     var columns ='';
     if (this.component.attrs && this.component.attrs.length>0) {
       for (var i = 0;i<this.component.attrs.length;i++ ) {
-        columns= `${columns} <input type="checkbox" onchange="window.formtables['${this.id}'].showhidecolumn(window.formtables['${this.id}'],${i},this.checked)" ${!window.formtables[this.id].component.attrs[i].initiallyHiddenBooleanValue?'checked':''}> <label> ${this.t(this.component.attrs[i].value)}</label><br>`;
+        columns= `${columns} <input type="checkbox" onchange="window.formtables['${this.id}'].showhidecolumn(window.formtables['${this.id}'],${i},this.checked)" ${!window.formtables[this.id].component.attrs[i].initiallyHiddenBooleanValue?'checked':''}> <label> ${this.t(this.component.attrs[i].attr)}</label><br>`;
       }
     }
     this.component.content = `
-    <div id="tableDropdown${this.id}" style="position: absolute; z-index: 500; margin-left: 50px; margin-top: -30px; background: white; padding: 20px; display:none; box-shadow: 0 2px 6px rgba(0,0,0,0.2); border-radius: 10px; border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;"> 
+    <div id="tableDropdown${this.id}" style="position: absolute; z-index: 500; right: 100px; margin-top: -30px; background: white; padding: 20px; display:none; box-shadow: 0 2px 6px rgba(0,0,0,0.2); border-radius: 10px; border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;"> 
         <button class="btn btn-light" style=" position: absolute; top: 0; right: 0; padding: 4px; margin: 8px; background: white !important; color: black !important;" onclick="window.formtables['${this.id}'].showhidedropdown('${this.id}')"><i class="op-icon-close  bg-white" style="font-size:x-small;"></i></button>
         ${columns}
         </div>
     </div>
     <div  class="input-group mb-3" style="margin-left: 0px;">
       <input oninput="window.formtables['${this.id}'].renderData( window.formtables['${this.id}'],window.showformbase,true)" id="inputsearch${this.id}" type="search" class="form-control input-sm input-inline" aria-controls="formsTable" placeholder="${this.t('Search') || 'Search'}" style="height: 24px;max-width:260px;${this.component.hideSearch?'display:none;':''}">
-      <div>
-        <button data-toggle="tooltip" title="${this.t('Manage Columns')}" class="btn btn-secondary" style="margin-left: 10px;padding: 3px 10px;" onclick="window.formtables['${this.id}'].showhidedropdown('${this.id}')"><i class="op-icon-list" style="font-size:x-small;"></i></button>    
+      <div class="div-manage-columns">
+        <button data-toggle="tooltip" title="${this.t('Manage Columns')}" class="btn btn-secondary manage-columns" onclick="window.formtables['${this.id}'].showhidedropdown('${this.id}')"><i class="op-icon-list" style="font-size:x-small;"></i></button>    
       </div>
     </div>
     <div id="listpag${this.id}" class ="listpagform"  style="width:auto"></div>`;

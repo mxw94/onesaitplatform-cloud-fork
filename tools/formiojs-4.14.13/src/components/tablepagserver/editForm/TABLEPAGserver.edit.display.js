@@ -160,6 +160,7 @@ export default [
             { label: '&#60=', value: '<=' },
             { label: '=', value: '=' },
             { label: '!=', value: '!=' },
+            { label: 'like', value: 'like' }
           ]
         }
       },
@@ -563,6 +564,7 @@ export default [
     decimalLimit: 0,
     validate: {
       min: 1
-    }
+    },
+    hidden:true
   }
 ];

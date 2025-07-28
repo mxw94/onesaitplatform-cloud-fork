@@ -293,11 +293,16 @@ public class ApiManagerHelper {
 
 		api.setIdentification(apiMultipart.getIdentification());
 		api.setApiType(apiMultipart.getApiType());
-
+		api.setSwaggerUrl(apiMultipart.getSwaggerUrl());
 		api.setPublic(apiMultipart.isPublic());
 		api.setDescription(apiMultipart.getDescription());
 		api.setCategory(Api.ApiCategories.valueOf(apiMultipart.getCategory()));
-		api.setOntology(apiMultipart.getOntology());
+		if(apiMultipart.getOntology()!=null && apiMultipart.getOntology().getId()!=null) {			
+			api.setOntology(this.ontologyService.getOntologyById(apiMultipart.getOntology().getId(),utils.getUserId()));
+		}else {
+			api.setOntology(apiMultipart.getOntology());
+		}	
+		
 		api.setEndpointExt(apiMultipart.getEndpointExt());
 		api.setMetaInf(apiMultipart.getMetaInf());
 		api.setImageType(apiMultipart.getImageType());

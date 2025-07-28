@@ -109,12 +109,12 @@
                         	<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
                                 <span th:text="#{gen.generalInformation}">General Information</span>
                             </div>
-                            <div class="col-md-3 col-sm-3 col-xs-3">
-                               <span class="denotesRequired">* Denotes Required Field</span>
+                            <div class="col-md-8 col-sm-3 col-xs-3">
+                               <span class="denotesRequired" th:text="#{gen.required.field}">* Denotes Required Field</span>
                             </div>
 						</div>
 						<div class="row main">								
-    						<div class="col-md-3 col-sm-4 col-xs-12">
+    						<div class="col-md-8 col-sm-4 col-xs-12">
     					    	<div class="form-group">
     					        	<label th:text="#{gen.identification}">Identification</label><span th:if="!*{id}" class="required"> *</span>
     							    <input th:attrappend="readonly=${mailbox.id}?'true'" id="identification" type="text" name="identification" th:required="true" maxlength="100" th:field="*{identification}" class="form-control " th:placeholder="#{gen.identification}"/>
@@ -128,7 +128,7 @@
 							</div>
    						</div>
    						<div class="row main">			
-   						  	<div class="col-md-6 col-xs-12">
+   						  	<div class="col-md-8 col-xs-12">
 								<div class="form-group">
 									<label class="control-label" th:text="#{gen.description}">Description </label><span class="required"> *</span>
 									<textarea th:tabindex="3" class="element textarea small form-control" id="description" name="description" maxlength="512" th:field="*{description}" th:required="true" style="resize:vertical; min-height:10%" cols="" rows=""></textarea>
@@ -141,7 +141,7 @@
                             </div>
 						</div>
 						<div class="row main">								
-    						<div class="col-md-3 col-sm-4 col-xs-12">
+    						<div class="col-md-4 col-sm-4 col-xs-12">
     					    	<div class="form-group">
     					        	<label th:text="#{mailbox.host}">host</label><span class="required"> *</span>
     							    <input id="host" type="text" name="host" th:required="true" maxlength="100" th:field="*{host}" class="form-control " th:placeholder="#{mailbox.host}"/>
@@ -153,7 +153,7 @@
     							    <input id="port" type="text" name="port" th:required="true" maxlength="100" th:field="*{port}" class="form-control " th:placeholder="#{mailbox.port}"/>
    							  	</div>
    						  	</div>
-							<div class="col-md-2 col-sm-4 col-xs-12">
+							<div class="col-md-3 col-sm-4 col-xs-12">
     					    	<div class="form-group">
     					        	<label th:text="#{mailbox.from}">Email</label><span class="required"> *</span>
     							    <input id="mail" type="text" name="mail" th:required="true" maxlength="100" th:field="*{mail}" class="form-control " th:placeholder="#{mailbox.from}"/>
@@ -161,7 +161,7 @@
    						  	</div>
    						 </div>
    						 <div class="row main">
-   						  	<div class="col-md-1 col-sm-6 col-xs-12">
+   						  	<div class="col-md-2 col-sm-6 col-xs-12">
 								<div class="form-group">
 									<label th:text="#{mailbox.timeout}">Timeout</label><span class="required"> *</span>
 									<input th:tabindex="1" name="timeout" id="timeout" type="number"  min="0" step="1"  th:required="true" maxlength="50" class="form-control " th:field="*{timeout}" th:placeholder="#{mailbox.timeout}"/>

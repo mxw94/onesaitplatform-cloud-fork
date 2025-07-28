@@ -210,25 +210,39 @@ public class KafkaOntologyConsumer {
 
 				Optional<Vertical> vertical = multitenancyService.getVertical(verticalName);
 				Optional<Tenant> tenant = multitenancyService.getTenant(tenantName);
-				final Ontology ontology = ontologyRepository.findByIdentificationIgnoreCase(ontologyName).get(0);
-				if (vertical.isPresent() && tenant.isPresent() && ontology != null) {
-					final OperationType operationType = OperationType.INSERT;
-					final OperationModel model = OperationModel
-							.builder(ontology.getIdentification(), OperationType.valueOf(operationType.name()), null,
-									OperationModel.Source.KAFKA)
-							.body(batch).deviceTemplate("").cacheable(false).build();
-					final NotificationModel modelNotification = new NotificationModel();
-					modelNotification.setOperationModel(model);
+
+				if (vertical.isPresent() && tenant.isPresent()) {
 					try {
-						// set Multitenancy context
+						// set Multitenancy context before asking for ontologies
 						MultitenancyContextHolder.setTenantName(tenant.get().getName());
 						MultitenancyContextHolder.setVerticalSchema(vertical.get().getSchema());
-						OperationResultModel resultModel = routerService.insert(modelNotification);
-						if (!resultModel.isStatus() && resultModel.getResult().equals("ERROR")) {
-							// Something went wrong with the records
-							// retry record by record to find whitch one generated failure
-							retryBulkOneRecordAtTheTime(modelNotification,
-									batchsToInsertData.get(ontologyVerticalTenant), ontology);
+						final List<Ontology> listOntologies = ontologyRepository
+								.findByIdentificationIgnoreCase(ontologyName);
+						if (listOntologies != null && !listOntologies.isEmpty() && listOntologies.get(0) != null) {
+							final Ontology ontology = ontologyRepository.findByIdentificationIgnoreCase(ontologyName)
+									.get(0);
+							final OperationType operationType = OperationType.INSERT;
+							final OperationModel model = OperationModel
+									.builder(ontology.getIdentification(), OperationType.valueOf(operationType.name()),
+											null, OperationModel.Source.KAFKA)
+									.body(batch).deviceTemplate("").cacheable(false).build();
+							final NotificationModel modelNotification = new NotificationModel();
+							modelNotification.setOperationModel(model);
+
+							OperationResultModel resultModel = routerService.insert(modelNotification);
+							if (!resultModel.isStatus() && resultModel.getResult().equals("ERROR")) {
+								// Something went wrong with the records
+								// retry record by record to find whitch one generated failure
+								retryBulkOneRecordAtTheTime(modelNotification,
+										batchsToInsertData.get(ontologyVerticalTenant), ontology);
+							}
+						} else {
+							if (log.isDebugEnabled()) {
+								final int numOntologies = listOntologies == null ? 0 : listOntologies.size();
+								log.debug(
+										" Ontology not found on vertical/tenant. Insertion to ontology will be skipped. OntologyName={}, Vertical={}, Tenant={}, Topic={}, numOntologiesMatch={}.",
+										ontologyName, verticalName, tenantName, ontologyVerticalTenant, numOntologies);
+							}
 						}
 					} catch (final Exception e) {
 						log.error("listenToPartitionBatch:Message ignored by error:", e);
@@ -236,9 +250,9 @@ public class KafkaOntologyConsumer {
 				} else {
 					if (log.isDebugEnabled()) {
 						log.debug(
-							" Vertical  or Tenant not found. Insertion to ontology will be skipped. Ontology={}, Vertical={}, Tenant={}, Topic={}",
-							verticalName, ontology, verticalName, tenant, ontologyVerticalTenant);
-					}					
+								" Vertical  or Tenant not found. Insertion to ontology will be skipped. OntologyName={}, Vertical={}, Tenant={}, Topic={}.",
+								ontologyName, verticalName, tenantName, ontologyVerticalTenant);
+					}
 				}
 			}
 		} catch (final Exception e) {
@@ -261,7 +275,8 @@ public class KafkaOntologyConsumer {
 				} else {
 					// ERROR something is not properly set... We are reading from a topic with no
 					// ontology assigned
-					log.error("Record belongs to no Ontology. Probably someone defined an external topic with internal ONTOLOGY_ prefix");
+					log.error(
+							"Record belongs to no Ontology. Probably someone defined an external topic with internal ONTOLOGY_ prefix");
 				}
 			}
 		}

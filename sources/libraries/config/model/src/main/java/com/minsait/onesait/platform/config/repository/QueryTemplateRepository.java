@@ -14,23 +14,27 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-
-import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.QueryTemplate;
+import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.versioning.VersionableVO;
 
 public interface QueryTemplateRepository extends JpaRepository<QueryTemplate, String> {
 
 	@Cacheable(cacheNames = "QueryTemplateRepositoryByName", unless = "#result == null", key = "#p0")
 	public QueryTemplate findByName(String name);
-	
+
 	@Cacheable(cacheNames = "QueryTemplateRepositoryByNameContaining", unless = "#result == null", key = "#p0")
 	public List<QueryTemplate> findByNameContaining(String name);
 
@@ -66,5 +70,17 @@ public interface QueryTemplateRepository extends JpaRepository<QueryTemplate, St
 	@CacheEvict(cacheNames = { "QueryTemplateRepositoryByOntologyIdentification", "QueryTemplateRepositoryByName",
 			"QueryTemplateRepositoryById" }, allEntries = true)
 	void flush();
+
+	@Modifying
+	@Transactional
+	@CacheEvict(cacheNames = { "QueryTemplateRepositoryByOntologyIdentification", "QueryTemplateRepositoryByName",
+			"QueryTemplateRepositoryById" }, allEntries = true)
+	void deleteByIdNotIn(Collection<String> ids);
+
+	@Query("SELECT t FROM QueryTemplate t WHERE t.ontology.user= :user")
+	List<QueryTemplate> findByUser(@Param("user") User user);
+
+	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.id, o.id, 'QueryTemplate') FROM QueryTemplate AS o")
+	public List<VersionableVO> findVersionableViews();
 
 }

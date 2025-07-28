@@ -70,11 +70,11 @@
 					'<div style="padding-top: 10px;font-size: 15px;padding-bottom: 15px;" >'+subtitle+'</div>'+
 				    '<form action="" class="formName">' +
 					    '<div class="form-group">' +
-					    	'<label>Pipeline name</label>' +
-					    	'<input class="col-md-12 form-control " placeholder="Insert pipeline name here" type=text id="newPipeline" pattern="[a-zA-Z0-9_\\-]+" required></input>' +
+					    	'<label>'+[[#{dataflow.pipeline.name}]]+'</label>' +
+					    	'<input class="col-md-12 form-control " placeholder="'+[[#{dataflow.text.popup}]]+'" type=text id="newPipeline" pattern="[a-zA-Z0-9_\\-]+" required></input>' +
 				    	'</div>' +
 				    	'<div class="form-group">' +
-					    	'<label>Pipeline type</label>' +
+					    	'<label>'+[[#{dataflow.typepipeline.popup}]]+'</label>' +
 					    	'<select class="col-md-12 form-control " style="height:40px" id="newPipelineType" required>' +
 								  '<option value="DATA_COLLECTOR" selected>Data collector</option>' +
 								  '<option value="MICROSERVICE" '+microDisabled+'>Microservice</option>' +
@@ -110,8 +110,12 @@
 							btnClass: 'btn btn-primary',
 							action: function() {
 								if($.trim($("#newPipeline").val())=="" || !$.trim($("#newPipeline").val())){
-									$.alert('Pipeline name is empty');
-								} else {
+									$.alert([[#{dataflow.error.empty}]]);
+								} 
+								else if ($.trim($("#newPipeline").val()).length < 5){
+									$.alert([[#{dataflow.error.minLength}]]);
+								}
+								else {
 									createPipeline(this, $.trim($("#newPipeline").val()), $("#newPipelineType").val());
 								}
 								return false;
@@ -191,7 +195,7 @@
 				}).fail(function(e){
 					$.alert({
 						title: 'Error removing pipeline',
-					    content: e.responseText
+					    content: [[#{dataflow.delete.error}]]
 					});
 				})
 			}
@@ -241,7 +245,7 @@
 				}).fail(function(e){
 					$.alert({
 						title: 'Error removing pipeline',
-					    content: e.responseText
+					    content: [[#{dataflow.delete.error}]]
 					});
 				})
 			}
@@ -318,8 +322,8 @@
 					content: '' +
 				    '<form action="" class="formName">' +
 					    '<div class="form-group">' +
-					    	'<label>Pipeline name</label>' +
-					    	'<input class="col-md-12 form-control " placeholder="Insert new pipeline name" type=text id="renamePipeline" required></input>' +
+					    	'<label>'+[[#{dataflow.pipeline.name}]]+'</label>' +
+					    	'<input class="col-md-12 form-control " placeholder="'+[[#{dataflow.renametext.popup}]]+'" type=text id="renamePipeline" required></input>' +
 				    	'</div>' +
 				    '</form>',
 					draggable: true,
@@ -338,8 +342,12 @@
 							action: function() {
 								var pipelineName = $.trim($("#renamePipeline").val());
 								if(pipelineName == "" || !pipelineName ){
-									$.alert('Pipeline name is empty');
-								} else {
+									$.alert([[#{dataflow.error.empty}]]);
+								} 
+								else if ($.trim($("#newPipeline").val()).length < 5){
+									$.alert([[#{dataflow.error.minLength}]]);
+								}
+								else {
 									renamePipeline(this, idStreamsets, pipelineName);
 								}
 								return false;
@@ -601,7 +609,7 @@
 																			<span th:if="${pipeline.public} AND (${pipeline.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{dataflow.private}" th:attr="onclick='javascript:makePublic(\''+${pipeline.id}+'\')'"><i class="icon-close"></i><span class="span-title-three-dots-icons" th:text="#{dataflow.private}" >Private</span></span>
 																		</li>
 																		<li>
-																			<span th:if="${pipeline.accessType.name() == 'EDIT'}" class="btn btn-xs btn-no-border btn-circle btn-outline color-red" th:alt="#{gen.deleteBtn}" th:attr="onclick='removePipelineDialog(\'' + ${pipeline.id} + '\');'" ><i class="icon-delete"></i><span class="span-title-three-dots-icons" th:text="#{gen.deleteBtn}" >Delete</span></span>
+																			<span th:if="${pipeline.accessType.name() == 'EDIT'} AND (${pipeline.status.name()=='EDITED'} OR ${pipeline.status.name()=='RUN_ERROR'} OR ${pipeline.status.name()=='STOPPED'} OR ${pipeline.status.name()=='START_ERROR'} OR ${pipeline.status.name()=='DISCONNECTED'} OR ${pipeline.status.name()=='STOP_ERROR'} OR ${pipeline.status.name()=='INSTANCE_ERROR'} OR ${pipeline.status.name()=='FINISHED'} OR ${pipeline.status.name()=='CONNECT_ERROR'})" class="btn btn-xs btn-no-border btn-circle btn-outline color-red" th:alt="#{gen.deleteBtn}" th:attr="onclick='removePipelineDialog(\'' + ${pipeline.id} + '\');'" ><i class="icon-delete"></i><span class="span-title-three-dots-icons" th:text="#{gen.deleteBtn}" >Delete</span></span>
 																		</li>
 																	</ul>
 																	</span>

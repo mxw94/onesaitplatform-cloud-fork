@@ -27,7 +27,13 @@
           <div class="col-md-{% if (ctx.self.hasTypes) { %}7{% } else { %}9{% } %}">
             {% if (ctx.component.uploadOnly) { %}
               {{file.originalName || file.name}}
-            {% } else { %}
+            {% } %}
+            {% if (!ctx.component.uploadOnly && ctx.component.collectIdentifier) { %}
+              <a class="btn btn-link" onmouseup="window.downloadUrlFile('{{file.url}}')" >
+                <span class="sr-only">{{ctx.t('Press to open ')}}</span>{{file.originalName || file.name}}
+              </a>
+            {% } %}
+            {% if (!ctx.component.uploadOnly && !ctx.component.collectIdentifier) { %}
               <a href="{{file.url || '#'}}" target="_blank" ref="fileLink">
                 <span class="sr-only">{{ctx.t('Press to open ')}}</span>{{file.originalName || file.name}}
               </a>

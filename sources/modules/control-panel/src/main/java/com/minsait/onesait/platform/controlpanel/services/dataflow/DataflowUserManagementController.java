@@ -14,7 +14,6 @@
  */
 package com.minsait.onesait.platform.controlpanel.services.dataflow;
 
-import java.util.Collections;
 import java.util.HashSet;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +30,7 @@ import com.minsait.onesait.platform.config.services.exceptions.ApiManagerService
 import com.minsait.onesait.platform.config.services.user.UserServiceImpl;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
 import com.minsait.onesait.platform.controlpanel.rest.management.api.model.ApiResponseErrorDTO;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.security.ri.ConfigDBDetailsService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -65,6 +65,8 @@ public class DataflowUserManagementController {
 				principal.setPrincipalName(userToken.getUser().getFullName());
 				principal.setRoles(new HashSet<>());
 				principal.setGroups(new HashSet<>());
+				principal.setVertical(MultitenancyContextHolder.getVerticalSchema());
+				principal.setTenant(MultitenancyContextHolder.getTenantName());
 				principal.getGroups().add("onesaitPlatform");
 				if(userService.isUserAdministrator(userToken.getUser())) {
 					principal.getRoles().addAll(ImmutableList.of("datacollector:admin", "user"));

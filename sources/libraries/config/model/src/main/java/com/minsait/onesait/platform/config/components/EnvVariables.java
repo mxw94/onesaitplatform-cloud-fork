@@ -28,4 +28,5 @@ public class EnvVariables {
 	private Map<String, Object> controlpanel;
 	private Map<String, Object> report;
 	private Map<String, Object> externals3;
+	private Map<String, Object> supportemail;
 }

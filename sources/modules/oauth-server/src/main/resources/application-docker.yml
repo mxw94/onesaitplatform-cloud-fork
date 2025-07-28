@@ -18,8 +18,6 @@ onesaitplatform:
    secure.cors: ${CORS_ALLOWED_URLS}
    multitenancy:
       enabled: ${MULTITENANCY_ENABLED}
-   database.mongodb:
-      quasar.connector.http.endpoint: http://${QUASARHOST}:${QUASARPORT}/query/fs/
    database.elasticsearch:
       sql.connector.http.endpoint: http://${ELASTICDBHOST}:${ELASTICDBPORT}
       url: ${ELASTICDBHOST}

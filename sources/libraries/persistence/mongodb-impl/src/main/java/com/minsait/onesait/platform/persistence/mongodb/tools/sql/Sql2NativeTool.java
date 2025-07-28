@@ -38,6 +38,7 @@ import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceExceptio
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jsqlparser.JSQLParserException;
 import net.sf.jsqlparser.expression.Expression;
+import net.sf.jsqlparser.expression.SignedExpression;
 import net.sf.jsqlparser.parser.CCJSqlParserManager;
 import net.sf.jsqlparser.schema.Column;
 import net.sf.jsqlparser.statement.delete.Delete;
@@ -67,7 +68,7 @@ public class Sql2NativeTool {
 			final Dictionary d = new Dictionary();
 			d.loadJSON(dictionary);
 			qc = new QueryConverter.Builder().dictionary(d).aggregationAllowDiskUse(true);
-		}catch(Exception e) {
+		} catch (Exception e) {
 			log.error("Error", e);
 		}
 	}
@@ -106,7 +107,7 @@ public class Sql2NativeTool {
 	public static String translateSql(String query) {
 		if (log.isDebugEnabled()) {
 			log.debug("Query to be translated {}", query);
-		}		
+		}
 		String result = null;
 		try {
 			if (query.trim().toLowerCase().startsWith(UPDATE)) {
@@ -151,7 +152,8 @@ public class Sql2NativeTool {
 			log.error("Error executing query", e);
 
 			throw new DBPersistenceException(
-					"{\"error\": \"Syntax Error. try the following Syntax-> SELECT * FROM table_name WHERE condition;\" }",e);
+					"{\"error\": \"Syntax Error. try the following Syntax-> SELECT * FROM table_name WHERE condition;\" }",
+					e);
 
 		} catch (final DBPersistenceException e) {
 			log.error("Error executing query", e);
@@ -221,13 +223,24 @@ public class Sql2NativeTool {
 			final List<Expression> expressions = updateSet.get(i).getExpressions();
 			IntStream.range(0, columns.size()).forEach(j -> {
 				final StringBuilder filter = new StringBuilder();
-				if (i != 0 ) {
+				if (i != 0) {
 					filter.append(",");
-				} else if(j != 0) {
+				} else if (j != 0) {
 					filter.append(",");
 				}
 				filter.append("'" + columns.get(j).getFullyQualifiedName() + "':");
-				//This only supports set expressions with one value, which is 99.9% of the cases
+				
+				Expression expression = expressions.get(j);
+				if (expression instanceof SignedExpression) {
+					SignedExpression signedExpression = (SignedExpression) expression;
+					if (signedExpression.getSign() == '-') {
+						filter.append("-");
+					}
+					expression = signedExpression.getExpression();
+				}
+				
+				// This only supports set expressions with one value, which is 99.9% of the
+				// cases
 				expressions.get(0).accept(new UpdateSetVisitorAdapter(filter, j));
 				if (filter.indexOf("$push") != -1) {
 					spOps.append(filter);

@@ -225,6 +225,57 @@
 										<label th:text="#{gadgettemplates.template.parameters.title}">Parameters Template</label>			
 									</div>
 									<div class="portlet-body" style="margin-top: -30px;">
+										<div
+											style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+											<button id="importBtn" type="button"
+												class="btn btn-outline blue dialog btn-no-border"
+												th:value="#{gadgettemplates.actions.import.text}"
+												th:attr="data-success-message=#{gen.form.success}, data-error-message=#{gen.form.error}, data-no-file=#{gadgettemplates.actions.noFile}, data-invalid-json=#{gadgettemplates.actions.invalidJson}"
+												onclick="importListFromJson()">
+												<span th:text="#{gadgettemplates.actions.import.text}">Import</span>
+											</button>
+
+
+
+											<input type="file" id="fileInput" accept=".json"
+												style="display: none;" onchange="handleFileImport(event)"
+												th:aria-label="#{fileinput.selection.label}" />
+
+											<button id="exportBtn" type="button"
+												class="btn btn-outline blue dialog btn-no-border"
+												th:value="#{gadgettemplates.actions.export.text}"
+												th:attr="data-success-message=#{gen.form.success}, data-error-message=#{gen.form.error}"
+												onclick="exportListAsJson()">
+												<span th:text="#{gadgettemplates.actions.export.text}">Export</span>
+											</button>
+
+
+
+
+
+											<textarea id="filename" class="form-control" rows="1"
+												th:placeholder="#{gadgettemplates.textarea.filename.placeholder}"
+												style="width: 200px;">
+											</textarea>
+											<i class="la la-info-circle popovers" data-trigger="hover"
+												data-placement="top" data-container="body"
+												th:data-content="#{gadgettemplates.actions.tooltips.import.description}"
+												th:data-original-title="#{gadgettemplates.actions.tooltips.import.title}"
+												title=""></i>
+												<div id="alerts-container">
+    <!-- Alerta de error -->
+    <div id="alert-danger" style="display: none; background-color: #f8d7da; color: #842029; border: 1px solid #f5c2c7; padding: 10px; border-radius: 5px; margin-top: 10px;">
+        <span id="alert-danger-message">Error message</span>
+    </div>
+
+    <!-- Alerta de éxito -->
+    <div id="alert-success" style="display: none; background-color: #d1e7dd; color: #0f5132; border: 1px solid #badbcc; padding: 10px; border-radius: 5px; margin-top: 10px;">
+        <span id="alert-success-message">Success message</span>
+    </div>
+</div>
+
+										</div>
+
 										<div class="row">
 											<input type="hidden" id="config" th:field="*{config}"/>
 											<div id="gform" class="col-md-12">
@@ -409,11 +460,102 @@
 		  }
 		}, false);
 	}
-			
-		
+	
+
+	function exportListAsJson() {
+	    const button = document.querySelector('[onclick="exportListAsJson()"]'); // Selecciona el botón Export
+	    const successMessage = button.getAttribute('data-success-message');
+	    const errorMessage = button.getAttribute('data-error-message');
+
+	    let filename = document.getElementById("filename").value.trim();
+	    if (!filename) {
+	        filename = "export"; 
+	    } else {
+	        filename = filename.replace(/[^a-zA-Z0-9-_]/g, "_");
+	    }
+
+	    console.log(`Nombre final del archivo: ${filename}`); 
+
+	    try {
+	        const data = window.vueapp.list2;
+	        const json = JSON.stringify(data, null, 2);
+
+	        const blob = new Blob([json], { type: "application/json" });
+
+	        const link = document.createElement("a");
+	        link.href = URL.createObjectURL(blob);
+	        link.download = `${filename}.json`;
+
+	        link.click();
+	        URL.revokeObjectURL(link.href);
+
+	        toastr.success(successMessage); 
+	    } catch (err) {
+	        toastr.error(`${errorMessage}: ${err.message}`); 
+	    }
+	}
+
+
+	function importListFromJson() {
+	    const button = document.getElementById("importBtn");
+	    const fileInput = document.getElementById("fileInput");
+
+	    const noFileMessage = button.getAttribute("data-no-file");
+	    const errorMessage = button.getAttribute("data-error-message");
+
+	    if (fileInput) {
+	        fileInput.click();
+	    } else {
+	        console.error(errorMessage); 
+	    }
+
+	    fileInput.addEventListener("change", handleFileImport);
+	}
+
+	function handleFileImport(event) {
+	    const button = document.getElementById("importBtn");
+	    const noFileMessage = button.getAttribute("data-no-file");
+	    const errorMessage = button.getAttribute("data-error-message");
+	    const invalidJsonMessage = button.getAttribute("data-invalid-json");
+	    const successMessage = button.getAttribute("data-success-message");
+
+	    const file = event.target.files[0];
+	    if (!file) {
+	        toastr.error(noFileMessage); 
+	        return;
+	    }
+
+	    const reader = new FileReader();
+
+	    reader.onload = function (e) {
+	        try {
+	            const jsonData = JSON.parse(e.target.result); 
+	            if (Array.isArray(jsonData)) {
+	                if (window.vueapp && window.vueapp.list2) {
+	                    window.vueapp.list2 = jsonData;
+	                    toastr.success(successMessage); 
+	                } else {
+	                    console.error(errorMessage); 
+	                    toastr.error(errorMessage); 
+	                }
+	            } else {
+	                toastr.error(invalidJsonMessage); 
+	            }
+	        } catch (err) {
+	            toastr.error(`${errorMessage}: ${err.message}`); 
+	        }
+	    };
+
+	    reader.onerror = function () {
+	        toastr.error(errorMessage); 
+	    };
+
+	    reader.readAsText(file); 
+	}
+
+
+	
 	// ]]>
-	
-	
 	</script>
 	
 </html> 

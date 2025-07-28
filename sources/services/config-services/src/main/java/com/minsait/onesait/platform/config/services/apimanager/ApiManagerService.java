@@ -49,6 +49,8 @@ public interface ApiManagerService {
 	public void updateState(String id, String state);
 
 	public void generateToken(String userId) throws GenericOPException;
+	
+	public void generateTokenWithParameters(String userId, String identification, String description) throws GenericOPException;
 
 	public void removeToken(String userId, String token) throws IOException;
 
@@ -154,5 +156,7 @@ public interface ApiManagerService {
 
 	public Integer getCountloadAPISByFilterForListPageable(String apiId, String state, String owner, String userId,
 			String filter);
+
+	void updateToken(String token, String identification, String description) throws GenericOPException;
 
 }

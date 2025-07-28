@@ -1,5 +1,5 @@
 
-<div ng-repeat="(index,item) in vm.tempConfig" id="{{vm.tempConfig[index].htmlId}}">  
+<div ng-repeat="(index,item) in vm.tempConfig" id="{{vm.tempConfig[index].htmlId}}" class="filter-item">  
    
   <div ng-class="{'ng-hide': vm.tempConfig[index].hide}">
     <textfilter  ng-if="item.type == 'textfilter'  " idfilter="vm.tempConfig[index].id" resultfilter="vm.resultFilters[index]" datasource="vm.datasource" config="vm.tempConfig[index]"></textfilter>  
@@ -19,10 +19,11 @@
    
   </div>
 </div>
-
-<md-button ng-class="vm.buttonbig ? 'ok-button' : 'ok-button-small'"  ng-click="vm.sendFilters()">
-  OK
+<div class="filters-buttons">
+<md-button class="filterBtn"  ng-click="vm.sendFilters()">
+  {{'FILTER' | translate}}
 </md-button>
-<md-button ng-class="vm.buttonbig ? 'ok-button' : 'ok-button-small'" ng-if="vm.hidebuttonclear === undefined || vm.hidebuttonclear === false"  ng-click="vm.cleanFilters()">
-    CLEAN FILTERS
+<md-button class="cleanBtn" ng-if="vm.hidebuttonclear === undefined || vm.hidebuttonclear === false"  ng-click="vm.cleanFilters()">
+  {{'CLEAN' | translate}}
 </md-button>
+</div>

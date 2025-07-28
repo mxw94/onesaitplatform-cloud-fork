@@ -89,4 +89,6 @@ public interface GitOperations {
 	public void resetHard(String directory);
 
 	void cloneRepository(String directory, String url, String user, String token, boolean cloneToSpecificDir);
+
+	void fetchAndRebase(String directory, String url, String user, String token, String branch);
 }

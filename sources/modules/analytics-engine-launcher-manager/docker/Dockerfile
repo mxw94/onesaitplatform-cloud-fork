@@ -66,8 +66,6 @@ ENV JAVA_OPTS="$JAVA_OPTS -Xms1G -Xmx3G -javaagent:/usr/local/aspectjweaver-$ASP
 	REALTIMEDBPASS=ENC(GGpZ1sLYnXwK+vz2QLkI/VK7geKcdM4pZaTL6hv6QTk=) \
     REALTIMEDBWRITECONCERN=UNACKNOWLEDGED \
     REALTIMEDBNAME=onesaitplatform_rtdb \    
-    QUASARHOST=quasar \
-    QUASARPORT=10800 \
     MAXCONN=100 \
     MAXCONNROUTE=100 \
     JDBCPROTOCOL="jdbc:mysql:" \

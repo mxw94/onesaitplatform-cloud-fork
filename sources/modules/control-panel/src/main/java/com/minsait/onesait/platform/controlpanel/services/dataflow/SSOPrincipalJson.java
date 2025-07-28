@@ -39,5 +39,11 @@ public class SSOPrincipalJson {
 	@Getter
 	@Setter
 	private Set<String> groups;
+	@Getter
+	@Setter
+	private String vertical;
+	@Getter
+	@Setter
+	private String tenant;
 
 }

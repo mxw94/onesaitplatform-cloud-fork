@@ -61,5 +61,15 @@ public class UserToken extends AuditableEntityWithUUID {
 	@Getter
 	@Setter
 	private User user;
+	
+	@Column(name = "IDENTIFICATION", length = 50)
+	@Getter
+	@Setter
+	String identification;
+	
+	@Column(name = "DESCRIPTION", length = 200)
+	@Getter
+	@Setter
+	private String description;
 
 }

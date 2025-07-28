@@ -293,7 +293,8 @@ public class ClientPlatformController {
 			final ClientPlatform ndevice = clientPlatformService.createClientPlatform(device, userId, false);
 			final Ontology onto = clientPlatformService.createDeviceLogOntology(ndevice);
 			ontologyBusinessService.createOntology(onto, userId, null);
-			clientPlatformService.createOntologyRelation(onto, ndevice);
+			ndevice.getClientPlatformOntologies().add(clientPlatformService.createOntologyRelation(onto, ndevice));
+			clientPlatformService.update(ndevice);
 		} catch (final ClientPlatformServiceException | JSONException e) {
 			log.error("Cannot create clientPlatform", e);
 			utils.addRedirectException(e, redirect);

@@ -38,6 +38,58 @@
 				<div class="portlet-body" style="display: block; height: auto; padding-top: 0px; ">
 					<div class="widget-row">
 						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
+							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/users/list">
+								<div class="dashboard-stat2">
+									<div class="display">
+										<div class="number" style="width: 110px">
+											<div class="icon">
+												<i class="flaticon-users"></i>
+											</div>
+											<h3 class="font-blue-sharp">
+												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[1].value},data-counter='counterup'">[[${kpis[1].value}]]</span>
+											</h3>
+											<small th:text="#{kpis.users}">Users</small>
+										</div>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
+							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/projects/list">
+								<div class="dashboard-stat2">
+									<div class="display">
+										<div class="number" style="width: 110px">
+											<div class="icon">
+												<i class="flaticon-suitcase"></i>
+											</div>
+											<h3 class="font-blue-sharp">
+												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[8].value},data-counter='counterup'">[[${kpis[8].value}]]</span>
+											</h3>
+											<small th:text="#{kpis.projects}">APPLICATIONS</small>
+										</div>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
+							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/bundlerepository/list">
+								<div class="dashboard-stat2">
+									<div class="display">
+										<div class="number" style="width: 110px">
+											<div class="icon">
+												<i class="fa fa-git-square"></i>
+											</div>
+											<h3 class="font-blue-sharp">
+												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[16].value},data-counter='counterup'">[[${kpis[16].value}]]</span>
+											</h3>
+											<small  th:text="#{kpis.bundles}" >Bundles</small>
+										</div>
+
+									</div>
+								</div>
+							</a>
+						</div>	
+						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
 							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/ontologies/list">
 								<div class="dashboard-stat2">
 									<div class="display">
@@ -56,22 +108,22 @@
 							</a>
 						</div>
 						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
-							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/users/list">
+							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/devices/list">
 								<div class="dashboard-stat2">
 									<div class="display">
 										<div class="number" style="width: 110px">
 											<div class="icon">
-												<i class="flaticon-users"></i>
-											</div>
+												<i class="flaticon-truck"></i>
+											</div>	
 											<h3 class="font-blue-sharp">
-												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[1].value},data-counter='counterup'">[[${kpis[1].value}]]</span>
+												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[5].value},data-counter='counterup'">[[${kpis[5].value}]]</span>
 											</h3>
-											<small th:text="#{kpis.users}">Users</small>
+											<small th:text="#{kpis.devices}">Devices</small>
 										</div>
 									</div>
 								</div>
 							</a>
-						</div>
+						</div>	
 						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
 							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/apimanager/list">
 								<div class="dashboard-stat2">
@@ -107,8 +159,25 @@
 								</a>
 						</div>
 					</div>
+					<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
+							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/digitaltwins/list">
+								<div class="dashboard-stat2">
+									<div class="display">
+										<div class="number" style="width: 110px">
+											<div class="icon">
+												<i class="flaticon-grid-menu"></i>
+											</div>
+											<h3 class="font-blue-sharp">
+												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[13].value},data-counter='counterup'">[[${kpis[13].value}]]</span>
+											</h3>
+											<small th:text="#{kpis.digitaltwin}">DigitalTwin</small>
+										</div>
+									</div>
+								</div>
+							</a>
+						</div>
 					<div class="widget-row ">
-						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
+						<!-- <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
 							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/gadgets/list">
 								<div class="dashboard-stat2">
 									<div class="display">
@@ -124,24 +193,7 @@
 									</div>
 								</div>
 							</a>
-						</div>
-						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
-							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/devices/list">
-								<div class="dashboard-stat2">
-									<div class="display">
-										<div class="number" style="width: 110px">
-											<div class="icon">
-												<i class="flaticon-truck"></i>
-											</div>	
-											<h3 class="font-blue-sharp">
-												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[5].value},data-counter='counterup'">[[${kpis[5].value}]]</span>
-											</h3>
-											<small th:text="#{kpis.devices}">Devices</small>
-										</div>
-									</div>
-								</div>
-							</a>
-						</div>		
+						</div> -->
 						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
 							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/notebooks/list">
 								<div class="dashboard-stat2">
@@ -179,23 +231,6 @@
 					</div>
 					<div class="widget-row ">
 						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
-							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/projects/list">
-								<div class="dashboard-stat2">
-									<div class="display">
-										<div class="number" style="width: 110px">
-											<div class="icon">
-												<i class="flaticon-suitcase"></i>
-											</div>
-											<h3 class="font-blue-sharp">
-												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[8].value},data-counter='counterup'">[[${kpis[8].value}]]</span>
-											</h3>
-											<small th:text="#{app.projects}">APPLICATIONS</small>
-										</div>
-									</div>
-								</div>
-							</a>
-						</div>
-						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
 							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/flows/list">
 								<div class="dashboard-stat2">
 									<div class="display">
@@ -207,6 +242,57 @@
 												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[9].value},data-counter='counterup'">[[${kpis[9].value}]]</span>
 											</h3>
 											<small th:text="#{kpis.iotflows}">IOT FLOWS</small>
+										</div>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
+							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/flowise/list">
+								<div class="dashboard-stat2">
+									<div class="display">
+										<div class="number" style="width: 110px">
+											<div class="icon">
+												<i class="icon-kpi"></i>
+											</div>
+											<h3 class="font-blue-sharp">
+												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[15].value},data-counter='counterup'">[[${kpis[15].value}]]</span>
+											</h3>
+											<small th:text="#{kpis.flowise}">LLM Flows</small>
+										</div>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
+							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/bpm/list">
+								<div class="dashboard-stat2">
+									<div class="display">
+										<div class="number" style="width: 110px">
+											<div class="icon">
+												<i class="flaticon-diagram"></i>
+											</div>
+											<h3 class="font-blue-sharp">
+												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[12].value},data-counter='counterup'">[[${kpis[12].value}]]</span>
+											</h3>
+											<small th:text="#{kpis.bpm}">BPM Processes</small>
+										</div>
+									</div>
+								</div>
+							</a>
+						</div>
+						<div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" style="margin-top: 20px;">
+							<a class="nav-link nav-toggle nav-hover" href="/controlpanel/forms/list">
+								<div class="dashboard-stat2">
+									<div class="display">
+										<div class="number" style="width: 110px">
+											<div class="icon">
+												<i class="flaticon-file-1"></i>
+											</div>
+											<h3 class="font-blue-sharp">
+												<span data-counter="counterup" class="counter" th:attr="data-value=${kpis[14].value},data-counter='counterup'">[[${kpis[14].value}]]</span>
+											</h3>
+											<small th:text="#{kpis.form}">Forms</small>
 										</div>
 									</div>
 								</div>

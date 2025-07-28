@@ -42,6 +42,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.crypto.codec.Base64;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
 import com.google.gson.JsonArray;
@@ -315,6 +317,15 @@ public class NotebookServiceImpl implements NotebookService {
 		final String idzepOld = notebookOld.getIdzep();
 		final String nameOld = notebookOld.getIdentification();
 		final User user = userRepository.findByUserId(userId);
+		
+		// remove old notebook in zeppelin
+		final ResponseEntity<String> responseEntity = null;
+		try {
+			sendHttp(API_NOTEBOOK_STR + idzepOld, HttpMethod.DELETE, "");
+		} catch (URISyntaxException | IOException e) {
+			log.warn("Not possible to delete deprecated notebook " + nameOld + "(" + idzepOld
+					+ ") after update notebook: " + responseEntity, e);
+		}
 		// create new notebook in zeppelin and update idzep in config db
 		final String idZ = sendZeppelinCreatePostWithoutDBC(API_IMPORT_STR, data, nameOld, user);
 		notebookOld.setIdzep(idZ);
@@ -327,14 +338,7 @@ public class NotebookServiceImpl implements NotebookService {
 			notebookUserAccessRepository.deleteInBatch(notebookUSerAcc);
 			createUserAccess(nt.getIdentification(), userAccesses);
 		}
-		// remove old notebook in zeppelin
-		final ResponseEntity<String> responseEntity = null;
-		try {
-			sendHttp(API_NOTEBOOK_STR + idzepOld, HttpMethod.DELETE, "");
-		} catch (URISyntaxException | IOException e) {
-			log.warn("Not possible to delete deprecated notebook " + nameOld + "(" + idzepOld
-					+ ") after update notebook: " + responseEntity, e);
-		}
+		
 		return nt;
 
 	}
@@ -482,6 +486,7 @@ public class NotebookServiceImpl implements NotebookService {
 				throw new NotebookServiceException(Error.BAD_RESPONSE_FROM_NOTEBOOK_SERVICE,
 						"Exception parsing answer in download notebook: ", e);
 			}
+			notebookJSONObject.put("name", nt.getIdentification());
 			return notebookJSONObject;
 
 		} else {
@@ -651,9 +656,15 @@ public class NotebookServiceImpl implements NotebookService {
 				log.error(e.getMessage());
 				return new ResponseEntity<>(response.getBody(), HttpStatus.valueOf(e.getRawStatusCode()));
 			}
+		} catch (final RestClientResponseException e) {
+			log.error(e.getMessage());
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.valueOf(e.getRawStatusCode())); 
 		} catch (final Exception e) {
 			log.error(e.getMessage());
+			throw new IOException("Error accesing " + url);
 		}
+		
+		
 		if (log.isDebugEnabled()) {
 			log.debug("Execute method {} '{}' Notebook", httpMethod.toString(), url);
 		}

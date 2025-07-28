@@ -514,7 +514,7 @@ public class MongoNativeManageDBRepository implements ManageDBRepository {
 	@Override
 	public ExportData exportToJson(String ontology, long startDateMillis, String pathToFile) {
 		final SimpleDateFormat format = new SimpleDateFormat("yyyy-dd-MM-hh-mm");
-		final String query = "{'contextData.timestampMillis':{$lte:" + startDateMillis + "}}";
+		final String query = "{\"contextData.timestampMillis\":{\"$lte\":" + startDateMillis + "}}";
 		final String path;
 
 		if (pathToFile.equals("default")) {

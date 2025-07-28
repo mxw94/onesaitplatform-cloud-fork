@@ -42,6 +42,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.Category;
 import com.minsait.onesait.platform.config.model.CategoryRelation;
@@ -695,6 +696,26 @@ public class DashboardManagementRestController {
 				return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 			}
 			return new ResponseEntity<>(String.format(MSG_OK_JSON_RESPONSE, id), HttpStatus.OK);
+		} catch (final DashboardServiceException e) {
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+	}
+	
+	@Operation(summary = "Get Dashboard Views")
+	@GetMapping(value = { "/{identification}/views" })
+	public ResponseEntity<String> getDashboardViews(
+			@Parameter(description = "Dashboard identifier") @PathVariable(required = true) String identification,
+			HttpServletResponse response) throws JsonProcessingException {
+
+		try {
+			utils.cleanInvalidSpringCookie(response);
+			final String userId = utils.getUserId();
+
+			String views = dashboardService.getDashboardViews(identification, userId);
+			if (views == null) {
+				views = "[]";
+			}
+			return new ResponseEntity<>(views.toString(), HttpStatus.OK);
 		} catch (final DashboardServiceException e) {
 			return new ResponseEntity<>(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
 		}

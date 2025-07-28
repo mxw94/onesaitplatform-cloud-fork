@@ -104,4 +104,9 @@ public class HazelcastCacheConfig {
 		return hazelcastInstance.getQueue("metricsQueue");
 	}
 
+	@Bean(name = "entityChangedTopic")
+	public ITopic<String> entityChangedTopic() {
+		return hazelcastInstance.getTopic("entityChangedTopic");
+	}
+
 }

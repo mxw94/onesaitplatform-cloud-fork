@@ -10,7 +10,7 @@
 	<name>onesaitplatform-parent</name>
 	<description>onesait Platform is the Digital Platform of Minsait, aka Open Platform</description>
 	<properties>
-		<revision>6.2.0-ce</revision>
+		<revision>6.3.1-yoshi</revision>
 		<docker.image.username>onesaitplatform</docker.image.username>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -68,7 +68,7 @@
 		<spring.security.oauth.version>2.5.2.RELEASE</spring.security.oauth.version>
 		<spring.security.oauth-autoconfigure.version>2.6.7</spring.security.oauth-autoconfigure.version>
 		<minio.version>7.1.4</minio.version> <!-- Versiones 8+ son incompatibles con la version actual de Hazelcast -->
-		<json-ld.version>1.4.0</json-ld.version>
+		<json-ld.version>1.4.1</json-ld.version>
 		<snakeyaml.version>2.2</snakeyaml.version>
 		<thymeleaf-extras-springsecurity4.version>3.0.4.RELEASE</thymeleaf-extras-springsecurity4.version>
 		<nashorn.version>15.4</nashorn.version>
@@ -454,6 +454,8 @@
 		<module>modules/analytics-engine-launcher-manager</module>
 		<module>modules/plugin-manager</module>
 		<module>modules/gitlab-manager</module>
+		<module>../tools/keycloak/onesaitplatform-keycloak-manager</module>
+		<module>modules/communication-manager</module>
 		<!--<module>modules/scripting-engine</module -->
 		<!--<module>modules/streaming-twitter</module> -->
 		<!--THEMES -->

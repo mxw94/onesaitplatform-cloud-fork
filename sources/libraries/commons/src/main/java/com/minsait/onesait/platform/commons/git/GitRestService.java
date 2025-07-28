@@ -58,12 +58,20 @@ public abstract class GitRestService {
 	public abstract List<String> getTags(String projectURL, String username, String token);
 
 	public String getSiteFromProjectURL(String projectURL) {
-		return projectURL.substring(0, projectURL.indexOf(".com") + 4);
+		return projectURL.substring(0, projectURL.indexOf(".com") + 4) + getPortString(projectURL);
 	}
 
 	public String getProjectPathFromURL(String projectURL) {
-		return projectURL.substring(projectURL.indexOf(".com") + 5).replace(".git", "");
+		return projectURL.substring(projectURL.indexOf(".com") + 5 + getPortString(projectURL).length()).replace(".git", "");
 	}
 
 	public abstract List<GitDiffFile> getFileDiffs(GitlabConfiguration gitConfiguration, String destBranch);
+	
+	private String getPortString(String projectURL) {
+		int indexDotCom = projectURL.indexOf(".com");
+		String afterDotCom = projectURL.substring(indexDotCom + 4);
+		return afterDotCom.startsWith(":") ? 
+				afterDotCom.substring(0, afterDotCom.indexOf("/")) : 
+					"";
+	}
 }

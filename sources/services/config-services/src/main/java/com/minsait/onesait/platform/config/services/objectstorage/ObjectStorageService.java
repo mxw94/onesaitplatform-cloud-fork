@@ -16,6 +16,7 @@ package com.minsait.onesait.platform.config.services.objectstorage;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.concurrent.Future;
 
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
@@ -99,5 +100,13 @@ public interface ObjectStorageService {
 	public ResponseEntity<Resource> getBuckets(String authToken);
 
 	public List<String> getPoliciesInGroup(String authToken, String groupName);
+	
+	public String uploadLocalFile(String requesterUser, String requesterUserToken, String minioPath, String filePath, boolean deleteLocal, Future<?> queryFuture);
+
+	List<BinaryFile> listUserFilesFixed(String userId, String filter);
+
+	int countFilteredUserFiles(String userId, String filter);
+
+	List<BinaryFile> listUserFilesWithId(String userId, List<BinaryFile> Ids);
 
 }

@@ -46,6 +46,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -64,6 +65,8 @@ import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataSer
 import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataUnauthorizedException;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
 import com.minsait.onesait.platform.persistence.exceptions.QueryNativeFormatException;
 import com.minsait.onesait.platform.persistence.factory.ManageDBRepositoryFactory;
@@ -108,6 +111,9 @@ public class QueryToolController {
 	private IntegrationResourcesService resourcesServices;
 
 	@Autowired
+	private MultitenancyService multitenancyService;
+
+	@Autowired
 	private HttpSession httpSession;
 
 	@Value("${onesaitplatform.queryTool.allowedOperations:false}")
@@ -139,14 +145,17 @@ public class QueryToolController {
 		// CLEANING APP_ID FROM SESSION
 		httpSession.removeAttribute(APP_ID);
 		httpSession.removeAttribute(APP_WIZARD_ID);
-
-		final List<OntologyDTO> ontologies = ontologyService
-				.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
+		List<Ontology> myOntologies= ontologyService.getOntologiesByUserIdOnly(utils.getUserId());
+		model.addAttribute("myOntologies", myOntologies);
+		
+		List<OntologyDTO> ontologies  = ontologyService
+			.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
+		model.addAttribute("ontologies", ontologies);
 
 		final List<String> tables = queryToolService.getTables();
-		model.addAttribute("ontologies", ontologies);
 		model.addAttribute("userRole", utils.getRole());
 		model.addAttribute("configDBTables", tables);
+		model.addAttribute("tenants", multitenancyService.getTenantsInVerticalOrdered());
 		return "querytool/show";
 
 	}
@@ -188,8 +197,13 @@ public class QueryToolController {
 
 	@PostMapping("query")
 	public String runQuery(Model model, @RequestParam String queryType, @RequestParam String query,
-			@RequestParam String ontologyIdentification) throws JsonProcessingException {
+			@RequestParam String ontologyIdentification, @RequestParam(required = false) String tenant)
+			throws JsonProcessingException {
 		String queryResult = null;
+
+		if (tenant != null) {
+			multitenancyService.getTenant(tenant).ifPresent(t -> MultitenancyContextHolder.setTenantName(t.getName()));
+		}
 
 		/*
 		 * final Ontology ontology =
@@ -382,22 +396,22 @@ public class QueryToolController {
 
 		final File file = createFile(tmpDir + File.separator + UUID.randomUUID());
 		final FileWriter outputfile = new FileWriter(file.getAbsolutePath() + File.separator + "OntologyResult.csv");
-		final CSVWriter writer = new CSVWriter(outputfile, ';', CSVWriter.NO_QUOTE_CHARACTER,
+		final CSVWriter writer = new CSVWriter(outputfile, ';', CSVWriter.DEFAULT_QUOTE_CHARACTER,
 				CSVWriter.DEFAULT_ESCAPE_CHARACTER, CSVWriter.DEFAULT_LINE_END);
 
 		final List<String[]> csvData = new ArrayList<>();
-		final List<String> data = Arrays.asList(new String(migrationDataFinished.get(0).getFile())
-				.substring(1, new String(migrationDataFinished.get(0).getFile()).length() - 1).split("],"));
-		for (final String d : data) {
-			final String[] array = d.startsWith("[") ? d.substring(1).split("\",") : d.split("\",");
-			for (int i = 0; i < array.length; i++) {
-				array[i] = array[i].replace("\\\"", "\"");
-				array[i] = array[i].endsWith("]") ? array[i].substring(0, array[i].length() - 1) : array[i];
-				array[i] = array[i].endsWith("\"") ? array[i].substring(0, array[i].length() - 1) : array[i];
-				array[i] = array[i].startsWith("\"") ? array[i].substring(1) : array[i];
-			}
-			csvData.add(array);
-		}
+		
+		final String rawContent = new String(migrationDataFinished.get(0).getFile());
+	    final ObjectMapper mapper = new ObjectMapper();
+	    
+	    try {
+	        List<List<String>> dataRows = mapper.readValue(rawContent, new TypeReference<List<List<String>>>() {});
+	        for (List<String> row : dataRows) {
+	            csvData.add(row.toArray(new String[0]));
+	        }
+	    } catch (Exception e) {
+	        log.error("Error parsing migrationDataFinished file content", e);
+	    }
 
 		writer.writeAll(csvData);
 		writer.close();

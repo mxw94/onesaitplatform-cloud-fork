@@ -19,6 +19,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import org.eclipse.persistence.config.CacheIsolationType;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
@@ -49,6 +50,7 @@ import lombok.Setter;
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "BINARY_FILE")
 @Configurable
+@org.eclipse.persistence.annotations.Cache(isolation = CacheIsolationType.ISOLATED)
 public class BinaryFile extends OPResource implements Versionable<BinaryFile> {
 
 	private static final long serialVersionUID = 5923804579468183726L;
@@ -99,9 +101,9 @@ public class BinaryFile extends OPResource implements Versionable<BinaryFile> {
 	@Getter
 	@Setter
 	private Set<BinaryFileAccess> fileAccesses = new HashSet<>();
-	
+
 	@ManyToMany(fetch = FetchType.EAGER, mappedBy = "resources")
-	private Set<Report> reports = new HashSet<>();
+	private final Set<Report> reports = new HashSet<>();
 
 	@Override
 	public boolean equals(Object o) {

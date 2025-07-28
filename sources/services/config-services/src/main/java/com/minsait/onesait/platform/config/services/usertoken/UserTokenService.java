@@ -23,7 +23,9 @@ import com.minsait.onesait.platform.config.model.UserToken;
 public interface UserTokenService {
 
 	public UserToken generateToken(User user) throws GenericOPException;
-
+	
+	public UserToken generateTokenWithParameters(User user, String Identification, String Description) throws GenericOPException;
+	
 	public UserToken getToken(User user);
 
 	public UserToken getTokenByToken(String token);
@@ -37,5 +39,10 @@ public interface UserTokenService {
 	public List<UserToken> getTokens(User user);
 
 	public void removeToken(User user, String tokenIdJson);
+
+	public UserToken updateTokenWithParameters(String token, String identification, String description) throws GenericOPException;;
+
+
+	
 
 }

@@ -41,7 +41,7 @@ public class RoleConverterUtil {
 			if (roleSuffix.equalsIgnoreCase(ADMIN_ROLE)) {
 				return Groups.CAMUNDA_ADMIN;
 			} else {
-				return CAMUNDA_PREFIX + roleSuffix;
+				return CAMUNDA_PREFIX + roleSuffix.replace("_","");
 			}
 		} else {
 			return role;

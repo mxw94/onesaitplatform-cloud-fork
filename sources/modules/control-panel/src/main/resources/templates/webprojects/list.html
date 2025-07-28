@@ -226,7 +226,7 @@
 																		</li>
 																		<li>
 																			<!-- COPY URL -->
-																			<span  class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom" th:attr="onclick='copyURL(\'' + ${rootWWW} + ${webproject.identification} + '/' + ${webproject.mainFile} + '\');'"><i class="icon-url"></i><span class="span-title-three-dots-icons" th:text="#{binaryfiles.copy}" >URL</span></span>
+																			<span  class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom" th:attr="onclick='copyURL(\'' + ${rootWWW}  + ${webproject.identification} + '/' + ${webproject.mainFile} + '\');'"><i class="icon-url"></i><span class="span-title-three-dots-icons" th:text="#{binaryfiles.copy}" >URL</span></span>
 																		</li>
 																		<li>
 																			<span th:if="${session.versioningEnabled}" class="btn btn-xs btn-no-border btn-circle btn-outline color-blue" style="margin-right: 0px" th:data-original-title="#{versioning.commit.changes}" th:onclick="'javascript:commitChanges(\''+@{|${webproject.identification}|}+ '\', \'WebProject\');'"><i class="la la-git font-lg"></i> <span class="span-title-three-dots-icons" style=" vertical-align: top; " th:text="#{versioning.commit.changes}" >COMMIT CHANGES</span></span>
@@ -352,7 +352,7 @@
 	}		
 	
 	var downloadZip = function(path){
-		
+		/*
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
 		App.blockUI({target:"div#listWebprojectPortlet",boxed: true, overlayColor:"#5789ad",type:"loader",state:"warning",message:"Downloading Web Project..."});
@@ -372,7 +372,8 @@
 			complete: function(){					
 				App.unblockUI("div#listWebprojectPortlet");				
 			}
-		});		
+		});	*/
+		window.open(path,'_blank');
 	}
 	$(window).on('pageshow', function(event) {
  		 $('#column_toggler').find("input[type='checkbox']").prop('checked', true);

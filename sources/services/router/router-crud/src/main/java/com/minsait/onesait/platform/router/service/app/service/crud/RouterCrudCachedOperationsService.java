@@ -23,6 +23,7 @@ import com.minsait.onesait.platform.persistence.services.BasicOpsPersistenceServ
 import com.minsait.onesait.platform.persistence.services.QueryToolService;
 import com.minsait.onesait.platform.router.service.app.model.OperationModel;
 import com.minsait.onesait.platform.router.service.app.model.OperationModel.QueryType;
+import com.minsait.onesait.platform.router.service.app.querytofile.QueryToFileContextHolder;
 import com.minsait.onesait.platform.router.service.app.model.OperationResultModel;
 
 import lombok.extern.slf4j.Slf4j;
@@ -65,6 +66,7 @@ public class RouterCrudCachedOperationsService {
 		final String OBJECT_ID = operationModel.getObjectId();
 		final String USER = operationModel.getUser();
 		final String CLIENTPLATFORM = operationModel.getDeviceTemplate();
+		
 
 		String OUTPUT = "";
 		result.setMessage("OK");

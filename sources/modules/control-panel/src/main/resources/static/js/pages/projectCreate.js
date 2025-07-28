@@ -234,12 +234,12 @@ var ProjectCreateController = function() {
 			});
 			
 			yadcf.init(oTable, [			
-				    {column_number : 3,
+				    {column_number : 4,
 				    	filter_type: "select",
 				    	filter_container_id:"accessfilter",
 				    	filter_default_label: projectCreateJson.accessType,
 				    	render : function (data, type, row){
-			                  		return "TEXT";
+			                 		return "TEXT";
 			               		}
 				    }
 				  ]);
@@ -547,8 +547,7 @@ var ProjectCreateController = function() {
 										'project' : projectCreateJson.projectId
 									}, function() {
 										refreshSelectpickers();
-										refreshResourcesFragment();
-										toastr.success(messagesForms.operations.genOpSuccess,'');
+										refreshResourcesFragment();	
 									});
 						}
 					}
@@ -566,7 +565,6 @@ var ProjectCreateController = function() {
 				'project' : projectCreateJson.projectId
 			},function(){
 				refreshResourcesFragment();
-				toastr.success(messagesForms.operations.genOpSuccess,'');
 			});
 
 		} else {
@@ -614,10 +612,8 @@ var ProjectCreateController = function() {
 					        select.find('option[value="VIEW"]').prop('disabled', response === true);
 								if (response === true) {
 	 							select.val('MANAGE'); 
-				          		} else {
-				                select.val('VIEW');
-				            	}
-				            
+				          		}
+				          		
 				            select.selectpicker('refresh');
 				            App.unblockUI();
 					      },
@@ -634,6 +630,7 @@ var ProjectCreateController = function() {
 	var getResourcesFiltered = function() {
 		var identification = $('#resource-identification-filter').val();
 		var identificationEncoded = encodeURIComponent(identification);
+		var state = document.getElementById("state").value;
 		var type = $('#resource-type-filter').val();
 		if (projectCreateJson.resourceTypeAdded!=null){
 			type = projectCreateJson.resourceTypeAdded;
@@ -643,7 +640,8 @@ var ProjectCreateController = function() {
 		$('#resources-modal-fragment').load(
 				'/controlpanel/projects/resources?identification='
 						+ identificationEncoded + '&project='
-						+ projectCreateJson.projectId + '&type=' + type,
+						+ projectCreateJson.projectId + '&type=' + type
+						+'&state='+ state,
 				function() {
 					refreshSelectpickers();
 					App.unblockUI();
@@ -652,6 +650,7 @@ var ProjectCreateController = function() {
 					$('#resources-modal').modal('show');
 					if (projectCreateJson.resourceTypeAdded!=null){
 						$("#resource-type-filter").val(projectCreateJson.resourceTypeAdded).change();
+						projectCreateJson.resourceTypeAdded = null;
 					} else {
 						$("#resource-type-filter").val(type).change();
 					}
@@ -682,6 +681,24 @@ var ProjectCreateController = function() {
 			}
 		}
 	}
+	
+	function updateResourceAssigned(resourceId, assigned) {
+	    var cell = document.getElementById("resourceIsAssigned-" + resourceId);
+	    
+	   if (cell) {
+        
+        var iconElement = cell.querySelector("i.resource-icon");
+        iconElement.classList.remove('icon-tick', 'icon-error', 'text-success', 'text-danger');
+        
+        
+        if (assigned) {
+            iconElement.classList.add('icon-tick', 'text-success');  
+        } else {
+            iconElement.classList.add('icon-error', 'text-danger');  
+        }
+    }
+}
+	
 	var insertAuthorizationALL = function(authorization, resource, type){
 		$.confirm({
 			title: "Info",
@@ -764,12 +781,14 @@ var ProjectCreateController = function() {
 										handleAuth(authorization, 'POST').done(updateResourcesFragment)
 										.fail(showGenericError);
 									}
+									updateResourceAssigned(resource, true)
 									App.unblockUI();
+									
 								});
 					} else {
 						handleAuth(authorization, 'POST').done(updateResourcesFragment)
 						.fail(showGenericError);
-						
+						updateResourceAssigned(resource, true)
 					}
 				} else {
 					toastr.warning(messagesForms.operations.genOpError,projectCreateJson.validations.accessALL);
@@ -851,10 +870,20 @@ var ProjectCreateController = function() {
                     	var deleteIds = "";
                     	$('.resource-row').not('.invisible').each(function() {
                     		if ($( this ).find(':checkbox').prop('checked')){
+								var resourceId = $(this).find('input[name="resourceId[]"]').val();
                     			if (deleteIds!=""){
                     				deleteIds = deleteIds + ",";
                     			}
                     			deleteIds = deleteIds + $( this ).find(':checkbox').attr('id').split("_")[2];
+                    			
+                    			var cell = document.getElementById("resourceIsAssigned-" + resourceId);
+						        if (cell) {
+						            var iconElement = cell.querySelector("i.resource-icon");
+						            if (iconElement) {
+						                iconElement.classList.remove('icon-tick', 'icon-error', 'text-success', 'text-danger');
+						                iconElement.classList.add('icon-error', 'text-danger');
+						            }
+						        }
                     		}
                 		})
                     	
@@ -865,13 +894,27 @@ var ProjectCreateController = function() {
             			App.blockUI({boxed: true, overlayColor:"#5789ad",type:"loader",state:"warning",message:"Removing..."});
             			handleAuth(payload, 'DELETE_ALL').done(updateResourcesFragment).fail();
             			App.unblockUI();
+            			
                     }                                           
                 }               
             }
         });
 	}
+	
+	var getResourceCount = function(resourceId) {
+  
+    var count = 0;
+    $('#resource-access-list').find('tr').each(function() {
+        var id = $(this).find('input[type="hidden"][name="resourceId[]"]').val();
+        if (id === resourceId) {
+            count++;
+        }
+    });
+    return count;
+}
+	
 
-	var removeAuthorization = function(id) {
+	var removeAuthorization = function(id, resourceId) {
 		var payload = {
 			'id' : id,
 			'project' : projectCreateJson.projectId
@@ -879,6 +922,10 @@ var ProjectCreateController = function() {
 		App.blockUI({boxed: true, overlayColor:"#5789ad",type:"loader",state:"warning",message:"Removing..."});
 		handleAuth(payload, 'DELETE').done(updateResourcesFragment).fail();
 		App.unblockUI();
+		var resourceCount = getResourceCount(resourceId);
+        if (resourceCount === 1) {
+            updateResourceAssigned(resourceId, false);
+        }
 	}
 	var handleAuth = function(payload, methodType) {
 		var csrf_value = $("meta[name='_csrf']").attr("content");
@@ -1032,19 +1079,38 @@ var ProjectCreateController = function() {
 	         }
 	    }
 	
-	function filterTable(type){
+		function filterTable(type){
 		
-		if (type == "ALL"){
-			$('.checkbox-filter').attr('checked', false);
-			if ($( "#checkbox_ALL").prop("checked")){
-				$(".resource-row").removeClass("invisible");
-				$(".resource-combo").removeClass("invisible");
-				$(".resource-combo").closest("li").removeClass("invisible");
-			} else {
-				$(".resource-row").addClass("invisible");
-				$(".resource-combo").addClass("invisible");
-				$(".resource-combo").closest("li").addClass("invisible");
-			}
+		if (type == "ALL") {
+	  
+	    $('.checkbox-filter').not('#checkbox_ALL').prop('checked', false);
+	
+	    if ($("#checkbox_ALL").prop("checked")) {
+	        
+	        $(".resource-row").removeClass("invisible");
+	        $(".resource-combo").removeClass("invisible");
+	        $(".resource-combo").closest("li").removeClass("invisible");
+	    } else {
+	       
+	        $(".resource-row").addClass("invisible");
+	        $(".resource-combo").addClass("invisible");
+	        $(".resource-combo").closest("li").addClass("invisible");
+	
+	        
+	        $(".checkbox-filter").not('#checkbox_ALL').each(function () {
+	            if ($(this).prop("checked")) {
+	                let id = $(this).attr("id"); 
+	                let type = id.replace("checkbox_", ""); 
+	
+	               
+	                if (type === "DATAFLOW") type = "PIPELINE";
+	
+	                $("." + type).removeClass("invisible");
+	                $(".resource-combo." + type).removeClass("invisible");
+	                $(".resource-combo." + type).closest("li").removeClass("invisible");
+	            }
+	        });
+	    }
 		} else {
 			if ($( "#checkbox_ALL").prop("checked")){
 				$( "#checkbox_ALL").prop("checked", false);
@@ -1079,8 +1145,8 @@ var ProjectCreateController = function() {
 	
 	
 	return {
-		removeAuthorization : function(id) {
-			removeAuthorization(id);
+		removeAuthorization : function(id, resourceId) {
+			removeAuthorization(id, resourceId);
 		},
 		removeAllAuthorizationsConfirm : function(id) {
 			removeAllAuthorizationsConfirm(id);

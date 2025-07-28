@@ -401,7 +401,7 @@ public class OntologyDataServiceImplTest {
 		Assertions.assertDoesNotThrow(() -> {
 			final JsonNode dataJson = objectMapper.readTree(TestResources.DATA_FOR_ENTITY_WITH_CLASS);
 			service.checkOntologySchemaComplianceBulk(dataJson, ontology, EncryptionOperations.NONE, om);
-			Assertions.assertTrue(dataJson.get("TestingClasses").get("adult").asText().equals("yes"), "property adult should be created");
+			Assertions.assertTrue(dataJson.get("adult").asText().equals("yes"), "property adult should be created");
 		});
 		
 	}

@@ -416,6 +416,11 @@ public class NotebookController {
 		return "notebooks/index";
 	}
 
+	@GetMapping(value = "/cp/app/")
+	public String indexAppRedirectNoPathCP(Model uiModel, HttpServletRequest request) {
+		return "notebooks/cpshow";
+	}
+	
 	@GetMapping(value = "/app/notebook/{id}/validate")
 	public ResponseEntity<?> validateNotebookAccess(@PathVariable("id") String id, HttpServletRequest request) {
 		String userId = utils.getUserId();
@@ -426,7 +431,7 @@ public class NotebookController {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Notebook not found");
 		}
 
-		if (!notebookService.hasUserPermissionRunInNotebook(notebook, userId)) {
+		if (!notebookService.hasUserPermissionReadInNotebook(notebook, userId)) {
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access denied");
 		}
 

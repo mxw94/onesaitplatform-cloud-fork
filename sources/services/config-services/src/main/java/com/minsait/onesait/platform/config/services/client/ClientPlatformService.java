@@ -19,6 +19,7 @@ import java.util.Map;
 
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
+import com.minsait.onesait.platform.config.model.ClientPlatformOntology;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.Ontology.AccessType;
 import com.minsait.onesait.platform.config.model.Token;
@@ -46,7 +47,7 @@ public interface ClientPlatformService {
 
 	void updateDevice(DeviceCreateDTO clientPlatform, String userI);
 
-	void createOntologyRelation(Ontology ontology, ClientPlatform clientPlatform);
+	ClientPlatformOntology createOntologyRelation(Ontology ontology, ClientPlatform clientPlatform);
 
 	Ontology getDeviceLogOntology(ClientPlatform client);
 

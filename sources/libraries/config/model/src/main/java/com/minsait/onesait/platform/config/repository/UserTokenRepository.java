@@ -51,9 +51,12 @@ public interface UserTokenRepository extends JpaRepository<UserToken, String> {
 	List<UserToken> findByUser(User user);
 
 	UserToken findByToken(String token);
-
+	UserToken findByIdentification(String identification);
 	UserToken findByUserAndToken(User user, String token);
 
+	@Query("SELECT u FROM UserToken u WHERE LOWER(u.identification) = LOWER(:identification)")
+	UserToken findByIdentificationIgnoreCase(@Param("identification") String identification);
+	
 	@Transactional
 	@Modifying
 	@Query("DELETE FROM UserToken u WHERE u.user.userId= :userId")

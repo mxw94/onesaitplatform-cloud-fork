@@ -32,12 +32,15 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
+import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
+import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 
 import jakarta.persistence.Basic;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
@@ -49,11 +52,13 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 @Entity
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "PROJECT")
 @Configurable
+@Slf4j
 public class Project extends ProjectParent implements Versionable<Project> {
 
 	private static final long serialVersionUID = 1L;
@@ -90,7 +95,6 @@ public class Project extends ProjectParent implements Versionable<Project> {
 	private byte[] image;
 
 	@OneToMany(mappedBy = "project", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
-	@Getter
 	@Setter
 	private Set<ProjectResourceAccess> projectResourceAccesses = new HashSet<>();
 
@@ -99,6 +103,21 @@ public class Project extends ProjectParent implements Versionable<Project> {
 	@Getter
 	@Setter
 	private App app;
+
+	public Set<ProjectResourceAccess> getProjectResourceAccesses() {
+		this.projectResourceAccesses.forEach(pra -> {
+			if (pra.getResource() == null) {
+				log.warn("Corrupted projectResourceAccess with id {} deleting from DB", pra.getId());
+				try {
+					BeanUtil.getBean(ProjectResourceAccessRepository.class).deleteById(pra.getId());
+					BeanUtil.getBean(EntityManager.class).getEntityManagerFactory().getCache().evictAll();
+				} catch (final Exception e) {
+				}
+			}
+		});
+		this.projectResourceAccesses.removeIf(pra -> pra.getResource() == null);
+		return this.projectResourceAccesses;
+	}
 
 	@JsonSetter("app")
 	public void setAppJson(String appid) {

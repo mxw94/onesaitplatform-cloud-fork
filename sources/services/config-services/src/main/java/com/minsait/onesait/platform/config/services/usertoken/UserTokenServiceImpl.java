@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.config.services.usertoken;
 
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,6 +47,52 @@ public class UserTokenServiceImpl implements UserTokenService {
 		}
 		return userToken;
 	}
+	
+	
+	@Override
+	public UserToken generateTokenWithParameters(User user, String identification, String description) throws GenericOPException {
+		UserToken userToken = new UserToken();
+		if( identification.length() > 0) {
+			if(userTokenRepository.findByIdentificationIgnoreCase(identification) != null) {
+			throw new GenericOPException("IdentificationExist");
+			}
+		}
+		
+		if (user.getUserId() != null) {
+			userToken.setUser(user);	
+			userToken.setIdentification(identification);
+			userToken.setDescription(description);
+			userToken.setToken(UUID.randomUUID().toString().replaceAll("-", ""));
+			if (userTokenRepository.findByToken(userToken.getToken()) == null) {
+				userToken = userTokenRepository.save(userToken);
+			} else {
+				throw new GenericOPException("Token with value " + userToken.getToken() + " already exists");
+			}
+		}
+		return userToken;
+	}
+	
+	public UserToken updateTokenWithParameters(String token, String identification, String description) throws GenericOPException {
+		UserToken userToken = userTokenRepository.findByToken(token);
+		if( identification.length() > 0) {
+			 if (!identification.equalsIgnoreCase(userToken.getIdentification())) {
+				if(userTokenRepository.findByIdentificationIgnoreCase(identification) != null) {
+				throw new GenericOPException("IdentificationExist");
+				}
+			 }
+		}
+		if (userToken != null) {
+			userToken.setIdentification(identification);
+			userToken.setDescription(description);
+			userToken.setUpdatedAt(new Date());
+			userToken = userTokenRepository.save(userToken);
+			
+		} else {
+			throw new GenericOPException("UserToken not found for token: " + token);
+		}
+		return userToken;
+	}
+	
 
 	@Override
 	public UserToken getToken(User user) {

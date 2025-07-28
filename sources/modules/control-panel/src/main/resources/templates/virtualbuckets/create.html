@@ -229,7 +229,7 @@
                                             <label class="control-label" th:text="#{virtualbuckets.path}">Bucket
                                                 Path</label><span class="required">*</span>
                                                 <i class="la la-info-circle popovers" data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{virtualbuckets.pathInfo},data-title=#{virtualbuckets.path}"></i>
-                                            <input id="bucket_path" onchange="handleURL()" pattern="^[a-zA-Z0-9_\-]+(?:\/\-\_[a-zA-Z0-9_\-]+)*$"
+                                           <input id="bucket_path" onchange="handleURL()" pattern="^(?![-_])[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*(?<![-_])$"
                                                 type="text" th:required="true" maxlength="200"
                                                 th:field="*{bucket_path}" class="form-control"
                                                 th:placeholder="#{virtualbuckets.path}" autofocus required th:title="#{virtualbuckets.pathError}" />

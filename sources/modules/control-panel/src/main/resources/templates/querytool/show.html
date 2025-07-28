@@ -29,6 +29,7 @@
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}"/>
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}"/>
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/pulse.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/glyphicons.css}"/>
 		<!-- THEME -->
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}"/>
 
@@ -50,6 +51,7 @@
 		function getQueryExecutedFragment(compile) {	
 			
 			
+			let tenant = $('#selectTenant').val()
 			timeStart = Date.now();
 			$('#pulse').attr('class', 'col-md-12');
 			$('#result-panel').attr('class', 'row main hide panel-footer bg-white');
@@ -71,7 +73,7 @@
 					}
 				else
 				{
-					$("#Canvasrespuesta").load('/controlpanel/querytool/query', { 'query': getMonacoValue(), 'queryType': $("#typeQuery").val(), 'ontologyIdentification': $("#selector_ontologias").val()},function(response){
+					$("#Canvasrespuesta").load('/controlpanel/querytool/query', { 'query': getMonacoValue(), 'queryType': $("#typeQuery").val(), 'ontologyIdentification': $("#selector_ontologias").val(), 'tenant': tenant},function(response){
 						callbackQuery(response);
 					});	
 				}
@@ -462,7 +464,7 @@ pre {
     width: -webkit-fill-available;
     padding-left: 0;    
 }
-    
+
 </style>
 		
 
@@ -558,16 +560,25 @@ pre {
 										
 									<div class="col-md-3 col-sm-3 col-xs-12" id="ont_select" th:classappend="${userRole == 'ROLE_ADMINISTRATOR'} ? hide : none">							
 										<div class="form-group">								
-											<label class="description" th:text="#{database.ontology}" > ONTOLOGIES </label>												
-												<select class="selectpicker  select show-tick form-control" id="selector_ontologias" data-live-search="true" data-icon-Base="fa" data-tick-Icon="fa-check" data-size="15" data-width="100%" onchange="cambioConsulta()" th:title="#{database.ontologies} +'...'">
-												  <optgroup th:label="#{database.generic}">
-													<option th:each="ontology : ${ontologies}" th:id="${ontology.user.userId}" th:data-description="${ontology.description}" data-type="general" th:value="${ontology.identification}" th:text="${ontology.identification}"  ></option>
-												  </optgroup>											
-												</select>
-											</div>
-																				
-										 
-									</div>									
+											<label class="description" th:text="#{database.ontology}" > ONTOLOGIES </label>	
+											<br>											
+											<select class="selectpicker select show-tick form-control" id="selector_ontologias" data-live-search="true" data-icon-Base="fa" data-tick-Icon="fa-check" data-size="15" data-width="42%" onchange="cambioConsulta()" th:title="#{database.ontologies} +'...'">
+											  	<optgroup th:label="#{database.generic}" class="optionOntology">
+													<option th:each="ontology : ${ontologies}" th:id="${ontology.user.userId}" th:data-description="${ontology.description}" data-type="general" th:value="${ontology.identification}" th:text="${ontology.identification}"></option>
+											  	</optgroup>
+											  	<optgroup th:label="#{database.generic}" class="optionMyOntology hide">
+													<option th:each="ontology : ${myOntologies}" th:id="${ontology.user.userId}" th:data-description="${ontology.description}" data-type="general" th:value="${ontology.identification}" th:text="${ontology.identification}"></option>
+											  	</optgroup>								
+											</select>
+											<div class="switch" style="margin-left:10px">
+												<label>
+													<input id="owned" class="form-control no-remove" th:checked="${showOwned}" type="checkbox" onchange="updateSelectList(this.checked)"></input>
+													<span class="checkbox-slider round" th:field="${showOwned}"></span>
+												</label>
+											</div>	
+											<div class="inline font-xs" th:text="#{ontology.showMyOnt}" style="margin-left:7px;color:#505D66;">Show my ontologies</div>
+										</div>		
+									</div>						
 									<!-- END ONTOLOGY SELECTOR -->
 									
 									<!-- BEGIN TABLE SELECTOR -->
@@ -734,6 +745,12 @@ pre {
 																<label class="description" th:text="#{querytool.historical.query}" >Historical </label>
 																	<select class=" show-tick form-control selectpicker" id="historicalQuery" placeholder="" onfocus="this.selectedIndex = -1;"  onchange="historicalSelected()">
 																	</select>
+															</div>
+															<div th:if="${@environment.getProperty('onesaitplatform.multitenancy.enabled')}" id="divTenants" style="width:300px;float:right;margin-right:10px">
+																<label class="description" th:text="#{multitenancy.tenant}" >Tenants </label>
+																<select class=" show-tick form-control selectpicker" id="selectTenant" placeholder="">
+																	<option th:each="tenant : ${tenants}" th:value="${tenant}" th:text="${tenant}"/>
+																</select>
 															</div>		
 															<div id="div-ontology-table" style="width:300px;float:right;margin-right: 16px"></div>
 															
@@ -1146,6 +1163,16 @@ pre {
 			$('#imageNoBBDDSelected').show();
 		}
 		
+		function updateSelectList(isChecked) {
+		    if (isChecked) {
+		    	$('.optionMyOntology').removeClass("hide");
+		    	$('.optionOntology').addClass("hide");
+		    } else {
+		    	$('.optionMyOntology').addClass("hide");
+		    	$('.optionOntology').removeClass("hide");
+		    }
+		}
+		
 	   //	FUNCTION TO LAUNCH QUERY ASSEMBLY PANEL [ SELECT, WHERE, GROUP, ORDERBY ]
 		function cambioConsulta(){
 		   changeMonacoLenguage($('#typeQuery').val());
@@ -1234,6 +1261,7 @@ pre {
 			   		case "ORACLE":
 			   		case "ORACLE11":
 			   		case "ELASTIC_SEARCH":
+			   		case "OPEN_SEARCH":
 			   		case "PRESTO":
 			   			opcion='sql';
 						$("#typeQuery").val("sql");
@@ -1249,7 +1277,7 @@ pre {
 			   }
 				// if the type of database is ELASTIC_SEARCH it is hidden				
 				 
-				if(rtdb === "ELASTIC_SEARCH"){
+				if(rtdb === "ELASTIC_SEARCH" || rtdb === "OPEN_SEARCH"){
 					$('#downloadButtons').addClass("hide");
 					$('#downloadButtonsBis').addClass("hide");
 				}else{
@@ -1400,6 +1428,10 @@ pre {
 			str += ((i==0)?"":tabs) + funcStrArray[i] + "\n";
 		  }
 		  return str;
+		}
+		
+		function toggleValue(){
+			
 		}
 		
 		//FUNCTION TO RETURN ROW DATA

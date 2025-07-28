@@ -21,11 +21,12 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Random;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,15 +44,17 @@ import com.minsait.onesait.platform.config.repository.CacheRepository;
 import com.minsait.onesait.platform.config.services.cache.CacheService;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
 public class CacheBusinessServiceImpl implements CacheBusinessService {
-	
+
 	@Autowired
 	private CacheBusinessService cacheBS;
-	
+
 	@Autowired
 	private CacheService cacheService;
 
@@ -61,10 +64,22 @@ public class CacheBusinessServiceImpl implements CacheBusinessService {
 	@Autowired
 	private CacheRepository cacheRepository;
 
+	@PersistenceContext
+	private EntityManager entityManager;
+
+	@Value("${onesaitplatform.cache.l2.evict:false}")
+	private boolean evictCacheL2;
+
+	@Value("${onesaitplatform.cache.hazelcast.evict:false}")
+	private boolean evictCacheHazelcast;
+
 	private static final String HZ_MAP_SERVICE = "hz:impl:mapService";
 	private static final String MSG_NOT_EXIST_HEADER = "Cache with identification ";
 	private static final String MSG_NOT_EXIST_FOOTER = " does not exist or user does not have authorization";
-
+	private static final String RANDOM = "RANDOM";
+	
+	private final Random randomGenerator = new Random();
+	
 	@Override
 	public boolean cacheExists(String identification) {
 		boolean cacheEx = false;
@@ -170,7 +185,7 @@ public class CacheBusinessServiceImpl implements CacheBusinessService {
 		final EvictionConfig evictionConfig = new EvictionConfig();
 		evictionConfig.setSize(cache.getSize());
 		evictionConfig
-		.setMaxSizePolicy(EvictionConfig.DEFAULT_MAX_SIZE_POLICY.valueOf(cache.getMaxSizePolicy().toString()));
+				.setMaxSizePolicy(EvictionConfig.DEFAULT_MAX_SIZE_POLICY.valueOf(cache.getMaxSizePolicy().toString()));
 		evictionConfig.setEvictionPolicy(EvictionPolicy.valueOf(cache.getEvictionPolicy().toString()));
 
 		final MapConfig mapConfig = new MapConfig(Tenant2SchemaMapper.getCachePrefix() + cache.getIdentification());
@@ -189,40 +204,43 @@ public class CacheBusinessServiceImpl implements CacheBusinessService {
 	public <K, V> void putIntoMap(String identification, K key, V value, User user)
 			throws CacheBusinessServiceException {
 		final Cache cacheCnf = cacheService.getCacheConfiguration(identification, user);
-		 Map<String, String> values = cacheBS.getAllFromMap(identification, user);
-		 
+		final Map<String, String> values = cacheBS.getAllFromMap(identification, user);
+
 		if (cacheCnf != null) {
-			
-			if((cacheCnf.getSize() > values.size()) || values.containsKey(key)) {
-				hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification()).put(key,
-				value);	
+
+			if ((cacheCnf.getSize() > values.size()) || values.containsKey(key)) {
+				hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+						.put(key, value);
 			} else {
-				
-				List<String> keysList = new ArrayList<>(values.keySet());
+
+				final List<String> keysList = new ArrayList<>(values.keySet());
 				String searchKey = key.toString();
 				switch (cacheCnf.getEvictionPolicy().name()) {
-					case "LRU": {
-						searchKey = keysList.get(0);
-						  break;
-					}
-					case "LFU": {
-						searchKey = keysList.get(keysList.size() - 1);
-						  break;
-					}
-					case "RANDOM": {
-						Random random = new Random();
-				        int randomIndex = random.nextInt(keysList.size());
-				        searchKey = keysList.get(randomIndex);
-				        break;
-					}
+				case "LRU": {
+					searchKey = keysList.get(0);
+					break;
 				}
-				
-				hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification()).remove(searchKey);
-				hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification()).put(key,
-						value);
-				
+				case "LFU": {
+					searchKey = keysList.get(keysList.size() - 1);
+					break;
+				}
+				case RANDOM: {
+					final int randomIndex = randomGenerator.nextInt(keysList.size());
+					searchKey = keysList.get(randomIndex);
+					break;
+				}
+				default: {
+					break;
+				}
+				}
+
+				hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+						.remove(searchKey);
+				hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+						.put(key, value);
+
 			}
-			
+
 		} else {
 			throw new CacheBusinessServiceException(CacheBusinessServiceException.Error.CACHE_DOES_NOT_EXIST,
 					MSG_NOT_EXIST_HEADER + identification + MSG_NOT_EXIST_FOOTER);
@@ -232,85 +250,93 @@ public class CacheBusinessServiceImpl implements CacheBusinessService {
 	@Override
 	public <K, V> void putAllIntoMap(String identification, Map<K, V> map, User user)
 			throws CacheBusinessServiceException {
-		
-		 final Cache cacheCnf = cacheService.getCacheConfiguration(identification, user);
-		 Map<String, String> values = cacheBS.getAllFromMap(identification, user);
-		 
-		
-		 Map<String, String> totalValues = new HashMap<>();
-		 totalValues.putAll(values);
-		 totalValues.putAll((Map<String, String>) map);
-		 
-	     Integer totalNoRep = totalValues.size();
-	     Integer additionalCacheNeeded =  totalNoRep - cacheCnf.getSize();
 
-	     List<String>  keysList = new ArrayList<>(totalValues.keySet());
-		 String searchKey = "";
-		 
-		 HashSet keysDistinct = new HashSet<>(map.keySet());
-         keysDistinct.addAll(values.keySet());
-         keysDistinct.removeAll(map.keySet());
+		final Cache cacheCnf = cacheService.getCacheConfiguration(identification, user);
+		final Map<String, String> values = cacheBS.getAllFromMap(identification, user);
 
-		 
-	     if(additionalCacheNeeded > 0){
-	    	 
-	    	 additionalCacheNeeded = Math.abs(additionalCacheNeeded - keysDistinct.size());
-	    
-	    	 if(keysDistinct.size() != 0) {
-	    		 Iterator iterator = keysDistinct.iterator();
-	    		 for (int i = 0; i <= additionalCacheNeeded; i++) {
-		    		 Object key = iterator.next();
-		    		 hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification()).remove(key);
-		    		 totalValues.remove(key);
-	    		 }
-	    		 hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification()).putAll((Map<K, V>)totalValues);
-	    	 }
-	    	 
-	    	 
-			 if(totalValues.size() > cacheCnf.getSize()) {
-				 Integer cacheEvictionNumber = totalValues.size() - cacheCnf.getSize();
-				 switch (cacheCnf.getEvictionPolicy().name()) {
-					case "LRU":{
-						for(int i = 0; i < cacheEvictionNumber; i++ ) {
-							searchKey = keysList.get(i);
-							totalValues.remove(searchKey);
-							if( values.containsKey(searchKey)) {
-								 hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification()).remove(searchKey);
-							 }
-						}
-						break;
-					}
-					case "LFU": {
-						for(int i = 0; i < cacheEvictionNumber; i++ ) {
-							 searchKey = keysList.get(keysList.size() - 1);
-							 totalValues.remove(searchKey);
-							 if(values.containsKey(searchKey)) {
-								 hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification()).remove(searchKey);
-							 }
-						}
-						break;
-					}
-					case "RANDOM": {
-						for(int i = 0; i < cacheEvictionNumber; i++ ) {
-							
-							Random random = new Random();
-					        int randomIndex = random.nextInt(keysList.size());
-					        searchKey = keysList.get(randomIndex);
-					        totalValues.remove(searchKey);
-					        if( values.containsKey(searchKey)) {
-					        	hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification()).remove(searchKey);
-							 }
-						}
-						break;
-					}
+		final Map<String, String> totalValues = new HashMap<>();
+		totalValues.putAll(values);
+		totalValues.putAll((Map<String, String>) map);
+
+		final Integer totalNoRep = totalValues.size();
+		Integer additionalCacheNeeded = totalNoRep - cacheCnf.getSize();
+
+		final List<String> keysList = new ArrayList<>(totalValues.keySet());
+		String searchKey = "";
+
+		final HashSet keysDistinct = new HashSet<>(map.keySet());
+		keysDistinct.addAll(values.keySet());
+		keysDistinct.removeAll(map.keySet());
+
+		if (additionalCacheNeeded > 0) {
+
+			additionalCacheNeeded = Math.abs(additionalCacheNeeded - keysDistinct.size());
+
+			if (!keysDistinct.isEmpty()) {
+				final Iterator iterator = keysDistinct.iterator();
+				for (int i = 0; i <= additionalCacheNeeded; i++) {
+					final Object key = iterator.next();
+					hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+							.remove(key);
+					totalValues.remove(key);
 				}
-				hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification()).putAll((Map<K, V>)totalValues);				 
-			 }
-			
-		}else{	
-		 hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
-		 .putAll(map);
-		}				
+				hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+						.putAll((Map<K, V>) totalValues);
+			}
+
+			if (totalValues.size() > cacheCnf.getSize()) {
+				final Integer cacheEvictionNumber = totalValues.size() - cacheCnf.getSize();
+				switch (cacheCnf.getEvictionPolicy().name()) {
+				case "LRU": {
+					for (int i = 0; i < cacheEvictionNumber; i++) {
+						searchKey = keysList.get(i);
+						totalValues.remove(searchKey);
+						if (values.containsKey(searchKey)) {
+							hazelcastInstance
+									.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+									.remove(searchKey);
+						}
+					}
+					break;
+				}
+				case "LFU": {
+					for (int i = 0; i < cacheEvictionNumber; i++) {
+						searchKey = keysList.get(keysList.size() - 1);
+						totalValues.remove(searchKey);
+						if (values.containsKey(searchKey)) {
+							hazelcastInstance
+									.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+									.remove(searchKey);
+						}
+					}
+					break;
+				}
+				case RANDOM: {
+					for (int i = 0; i < cacheEvictionNumber; i++) {
+
+						final int randomIndex = randomGenerator.nextInt(keysList.size());
+						searchKey = keysList.get(randomIndex);
+						totalValues.remove(searchKey);
+						if (values.containsKey(searchKey)) {
+							hazelcastInstance
+									.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+									.remove(searchKey);
+						}
+					}
+					break;
+				}
+				default: {
+					break;
+				}
+				}
+				hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+						.putAll((Map<K, V>) totalValues);
+			}
+
+		} else {
+			hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + cacheCnf.getIdentification())
+					.putAll(map);
+		}
 	}
 
 	@Override
@@ -331,7 +357,8 @@ public class CacheBusinessServiceImpl implements CacheBusinessService {
 		final Cache cacheCnf = cacheService.getCacheConfiguration(identification, user);
 
 		if (cacheCnf != null) {
-			final IMap<K, V> map = hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + identification);
+			final IMap<K, V> map = hazelcastInstance
+					.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + identification);
 			return map.getAll(map.keySet());
 		} else {
 			throw new CacheBusinessServiceException(CacheBusinessServiceException.Error.CACHE_DOES_NOT_EXIST,
@@ -345,7 +372,8 @@ public class CacheBusinessServiceImpl implements CacheBusinessService {
 		final Cache cacheCnf = cacheService.getCacheConfiguration(identification, user);
 
 		if (cacheCnf != null) {
-			final IMap<K, V> map = hazelcastInstance.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + identification);
+			final IMap<K, V> map = hazelcastInstance
+					.<K, V>getMap(Tenant2SchemaMapper.getCachePrefix() + identification);
 			return map.getAll(keys);
 		} else {
 			throw new CacheBusinessServiceException(CacheBusinessServiceException.Error.CACHE_DOES_NOT_EXIST,
@@ -356,52 +384,57 @@ public class CacheBusinessServiceImpl implements CacheBusinessService {
 	@Override
 	public void updateCache(String identification, Cache editCache, User user) throws CacheBusinessServiceException {
 		final Cache cache = cacheRepository.findCacheByIdentification(identification);
-		 Map<String, String> values = cacheBS.getAllFromMap(identification, user);
-		 List<String> keysList = new ArrayList<>(values.keySet());
-		 String searchKey = "";
-		 
-		 if (cache != null) {
+		final Map<String, String> values = cacheBS.getAllFromMap(identification, user);
+		final List<String> keysList = new ArrayList<>(values.keySet());
+		String searchKey = "";
+
+		if (cache != null) {
 			cache.setType(editCache.getType());
 			cache.setEvictionPolicy(editCache.getEvictionPolicy());
 			cache.setMaxSizePolicy(editCache.getMaxSizePolicy());
-			
-			if(cache.getSize() <= editCache.getSize() || editCache.getSize() >= values.size()) {
+
+			if (cache.getSize() <= editCache.getSize() || editCache.getSize() >= values.size()) {
 				cache.setSize(editCache.getSize());
-				
-			}else {
-			
-			Integer	totalDeleteCache = values.size() - editCache.getSize();
+
+			} else {
+
+				final Integer totalDeleteCache = values.size() - editCache.getSize();
 				switch (cache.getEvictionPolicy().name()) {
 				case "LRU": {
-					for(int i = 0; i < totalDeleteCache; i++ ) {
+					for (int i = 0; i < totalDeleteCache; i++) {
 						searchKey = keysList.get(i);
-						hazelcastInstance.getMap(Tenant2SchemaMapper.getCachePrefix() + identification).remove(searchKey);
+						hazelcastInstance.getMap(Tenant2SchemaMapper.getCachePrefix() + identification)
+								.remove(searchKey);
 					}
 					break;
 				}
 				case "LFU": {
-					for(int i = 0; i < totalDeleteCache; i++ ) {
+					for (int i = 0; i < totalDeleteCache; i++) {
 						searchKey = keysList.get(keysList.size() - 1);
 						keysList.remove(searchKey);
-						hazelcastInstance.getMap(Tenant2SchemaMapper.getCachePrefix() + identification).remove(searchKey);
+						hazelcastInstance.getMap(Tenant2SchemaMapper.getCachePrefix() + identification)
+								.remove(searchKey);
 					}
 					break;
 				}
-				case "RANDOM": {
-					for(int i = 0; i < totalDeleteCache; i++ ) {
-						Random random = new Random();
-				        int randomIndex = random.nextInt(keysList.size());
-				        searchKey = keysList.get(randomIndex);
-				        keysList.remove(searchKey);
-				        hazelcastInstance.getMap(Tenant2SchemaMapper.getCachePrefix() + identification).remove(searchKey);
+				case RANDOM: {
+					for (int i = 0; i < totalDeleteCache; i++) {
+						final int randomIndex = randomGenerator.nextInt(keysList.size());
+						searchKey = keysList.get(randomIndex);
+						keysList.remove(searchKey);
+						hazelcastInstance.getMap(Tenant2SchemaMapper.getCachePrefix() + identification)
+								.remove(searchKey);
 					}
-			        break;
+					break;
 				}
-			}
-			
+				default: {
+					break;
+				}
+				}
+
 				cache.setSize(editCache.getSize());
 			}
-			
+
 			cacheRepository.save(cache);
 		}
 	}
@@ -425,6 +458,44 @@ public class CacheBusinessServiceImpl implements CacheBusinessService {
 		final List<Cache> caches = cacheService.findAll();
 		for (final Cache cache : caches) {
 			createCacheObject(cache);
+		}
+	}
+
+	@Override
+	public void deleteSecondLevelCache() {
+		log.info("Removing all entries from Second level cache");
+		entityManager.getEntityManagerFactory().getCache().evictAll();
+	}
+
+	@Override
+	public void deleteHazelcastCaches() {
+		log.info("Removing all entries from every Hazelcast cache");
+		for (final String mapName : hazelcastInstance.getDistributedObjects().stream().filter(IMap.class::isInstance)
+				.map(o -> o.getName()).toList()) {
+			final IMap<Object, Object> map = hazelcastInstance.getMap(mapName);
+			log.debug("Removing entries from {} Hazelcast cache", mapName);
+			map.clear();
+		}
+
+	}
+
+	@Override
+	public void deleteAllCaches() {
+		deleteSecondLevelCache();
+		deleteHazelcastCaches();
+	}
+
+	@Scheduled(fixedRateString = "${onesaitplatform.cache.l2.evict-time:1800000}")
+	private void evictL2() {
+		if (evictCacheL2) {
+			deleteSecondLevelCache();
+		}
+	}
+
+	@Scheduled(fixedRateString = "${onesaitplatform.cache.hazelcast.evict-time:1800000}")
+	private void evictHazelcast() {
+		if (evictCacheHazelcast) {
+			deleteHazelcastCaches();
 		}
 	}
 

@@ -58,3 +58,6 @@ content: "\e948" !important;
 .icon-support:before {
     content: "\e911" !important;
 }
+#noteForms div {
+	opacity: 0 !important;
+}

@@ -578,6 +578,16 @@ export default class Element {
 
     return FormioUtils.interpolate(string, this.evalContext(data), options);
   }
+   /**
+   * Performs an interpolation using the evaluation context of this component.
+   *
+   * @param string
+   * @param data
+   * @return {XML|string|*|void}
+   */
+   interpolateWithoutTranslate(string, data, options = {}) {
+    return FormioUtils.interpolate(string, this.evalContext(data), options);
+  }
 
   /**
    * Performs an evaluation using the evaluation context of this component.

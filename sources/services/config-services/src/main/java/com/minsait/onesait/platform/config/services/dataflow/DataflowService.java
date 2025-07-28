@@ -156,6 +156,8 @@ public interface DataflowService {
 			List<String> instances);
 
 	List<Pipeline> getPipelinesByInstance(DataflowInstance dataflowInstance);
-	
+
 	AclDTO pipelineAcl(String streamsetsId, String user);
+
+	List<AclDTO> multiplePipelineAcls(List<String> streamsetsIds, String user);
 }

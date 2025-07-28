@@ -72,6 +72,11 @@ public class HazelcastCacheConfig {
 	public Map<String, LinkedHashSet<OperationStatus>> processExecutionMap() {
 		return hazelcastInstance.getMap("processExecutionMap");
 	}
+	
+	@Bean(name = "queriesToFileStatus")
+	public IMap<String, Boolean> queriesToFileStatusMap() {
+		return hazelcastInstance.getMap("queriesToFileStatus");
+	}
 
 	@Autowired
 	HazelcastInstance hazelcastInstance;

@@ -100,12 +100,11 @@
 										
 										<span class="sep no-border"></span>
 															
-										<button id="generate" type="button" class="btn btn-primary btn-primary-save"	onclick="generateToken()"><span th:text="#{device.generate.token}">Generate Token</span></button>
+										<button id="generate" type="button" class="btn btn-primary btn-primary-save" onclick="javascript:showCreateTokenDialog()"><span th:text="#{device.generate.token}">Generate Token</span></button>
 									</div>										
 								</div>
 							</div>
 							<div class="portlet-body" style="display: block; height: auto;">
-								
 								<div class="row">
 									<div class="col-md-12">											
 										<div id="contenedor-tabla-outside" class="contiene">																						
@@ -113,19 +112,30 @@
 												<!-- DATATABLE DANDELION CONF. -->										
 							                    <table id="tokens" class="table table-hover table-striped" dt:table="true" dt:paginationtype="full">
 							                      <thead>
-							                        <tr class="cabecera-tabla">	      
-											              <th class="titulo-columnas" th:text="#{apimanager.token.dateCreated}"></th>
-								                          <th class="titulo-columnas text-left" th:text="#{apimanager.token}"></th>
-								                          <th class="titulo-columnas text-center" th:text="#{gen.options}" style="width:85px;"></th>    	                
-										                  </tr>
+							                        <tr class="cabecera-tabla">
+														 <th class="titulo-columnas" th:text="#{apimanager.token}"></th>
+														 <th class="titulo-columnas" th:text="#{gen.identification}"></th>  
+														 <th class="titulo-columnas" th:text="#{apimanager.description}"></th>  
+											             <th class="titulo-columnas" th:text="#{apimanager.token.dateCreated}"></th>
+											             <th class="titulo-columnas" th:text="#{apimanager.token.dateUpdated}"></th>
+								                         <th class="titulo-columnas text-center" th:text="#{gen.options}" style="width:85px;"></th>    	                
+										            </tr>
 										          </thead>
 										          <tbody th:remove="all-but-first">
 									                <tr th:each="token : ${tokens}" pages:paginate="10" class="odd">
-							                            <td th:text="${token.createdAt}"></td>
-							                            <td class="text-left no-wrap"><span class="label bg-blue-sharp font-grey-carrara"><span th:text="${token.token}">tokenId</span></span></td>
+														<td class="no-wrap"><span class="label bg-blue-sharp font-grey-carrara"><span th:text="${token.token}">tokenId</span></span></td>
+														<td th:text="${token.identification != null && !token.identification.isEmpty() ? token.identification : '-'}"></td>
+														<td th:text="${token.description != null && !token.description.isEmpty() ? token.description : '-'}"></td>
+							                           	<td th:text="${#dates.format(token.createdAt, 'dd/MM/yyyy HH:mm:ss')}"></td>
+														<td th:text="${#dates.format(token.updatedAt, 'dd/MM/yyyy HH:mm:ss')}"></td>
 							                            <td class="icon text-center" style="white-space: nowrap">
-					                                        <span class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" data-placement="bottom" th:title="#{gen.deleteBtn}" th:data-original-title="#{gen.deleteBtn}" th:attr="onclick='javascript:calculateVersion(\'' + ${token.token} + '\');'"><i class="icon-delete"></i></span>                                                                                                                                                                         
-							                           </td>
+															
+															 <!-- EDIT -->
+															<span  class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{gen.edit}" th:data-original-title="#{gen.edit}" th:attr="onclick='javascript:showEditTokenDialog(\'' + ${token.token} + '\', \'' + ${token.identification} + '\', \'' + ${token.description} + '\');'"><i class="icon-edit"></i></span>                                                                                                                                                                   
+							                        
+															<!-- DELETE --> 
+					                                        <span class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" data-placement="bottom" th:title="#{gen.deleteBtn}" th:data-original-title="#{gen.deleteBtn}" th:attr="onclick='javascript:calculateVersion(\'' + ${token.token} + '\');'"><i class="icon-delete"></i></span>      
+					                                    </td>
 							                        </tr>
 							                      </tbody>
 							                    </table>
@@ -161,6 +171,9 @@
 	<script th:inline="javascript">
 	//<![CDATA[
 	// DATATABLES LANGUAJE FROM PROPERTIES.
+	var cancelBtn = [[#{gen.cancelBtn}]];
+	var confirmBtn = [[#{gen.confirmBtn}]];
+	
 	datatable_lang = [[#{datatables_lang}]];	
 	var languageJson = JSON.parse(datatable_lang);
 	if ( languageJson ){ $.extend( true, $.fn.dataTable.defaults, { language: languageJson }); }
@@ -199,8 +212,59 @@
 				}
 			});			
 		}
+		var genIdentification = [[#{gen.identification}]];	
+		var genIdentificationExist = [[#{apimanager.token.identification.exist}]];
+		var genDescription = [[#{gen.description}]];
+		var fieldRequired = [[#{gen.field.required}]];
+		var showCreateTokenDialog = function(){
+				$.confirm({
+					title: [[#{apimanager.token.create}]],
+					theme: 'light',
+					columnClass: 'medium',
+					content: "<div id='identification-form'>" +
+				             "<label class='' text='" + genIdentification + "'>" + genIdentification + "</label>" +
+				             "<input class='col-md-12 form-control' type='text' id='newToken' maxlength='50' minlength='5'></input>" +
+				             "<br />" +	            
+				             "<div id='description-form'>" +
+				             "<label style='margin-top:15px;' text='" + genDescription + "'>" + genDescription + "</label>" +
+				             "<textarea id='description' class='col-md-12 form-control' rows='3' minlength='5' maxlength='200' ></textarea>" +
+				           
+				             "<br />" +
+				             "</div>",
+		            draggable: true,
+		            dragWindowGap: 100,
+		            backgroundDismiss: false,
+		            onContentReady: function () {
+		                // INPUT MASK FOR identification allow only letters, numbers and -_
+		                $("#newToken").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
 		
-		var generateToken = function() {
+		            },
+
+					buttons: {
+						close: {
+							text: cancelBtn,
+							btnClass: 'btn btn-outline blue dialog',
+							action: function (){
+									window.location.href = "/controlpanel/apimanager/token/list";
+							} 
+						},
+						Ok: {
+							text: confirmBtn,
+							btnClass: 'btn btn-primary',
+							action: function() {
+								var TokenName = $("#newToken").val().trim();
+								var TokenDescription = $("#description").val().trim();								
+									generateToken(TokenName,TokenDescription);
+								
+								
+								}
+							}
+					}
+				});
+			}
+		
+		
+		var generateToken = function(identificationToken, descriptionToken) {
 			var csrf_value = $("meta[name='_csrf']").attr("content");
 			var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
 			
@@ -211,18 +275,25 @@
 			    },
 				type : 'POST',
 				dataType : 'json',
-				data : '',
-				contentType : 'application/json',
+				data: {
+		            identification: identificationToken,
+		            description: descriptionToken
+		        },
+				contentType : 'application/x-www-form-urlencoded',
 				mimeType : 'application/json',
 				success : function(data) {
 					if (data.status=="ok") {
 						navigateUrl("/controlpanel/apimanager/token/list");
 					} else {
-						showGenericErrorDialog("error", "error");
+						showGenericErrorDialog("Error", data);
 					}
 				},
-				error : function(data, status, er) {
-					showGenericErrorDialog("error", "error");
+				error : function(error) {
+					if(error.responseText == "IdentificationExist"){
+					showGenericErrorDialog("Error", genIdentificationExist);
+					} else {
+					showGenericErrorDialog("Error", error.responseText);
+					}
 				}
 			});
 		}
@@ -249,6 +320,91 @@
                 error: function(data,status,er) {
                 	showGenericErrorDialog("error", "error");
                 }
+            });
+		}
+		
+		var showEditTokenDialog = function(token, identification, description){
+			var identificationValue = (identification && identification.trim() !== "" && identification.trim() !== "null") ? identification : '';
+			var descriptionValue = (description && description.trim() !== "" && description.trim() !== "null") ? description : '';
+
+				$.confirm({
+					title: [[#{apimanager.token.edit}]],
+					theme: 'light',
+					columnClass: 'medium',
+					content: "<div id='identification-form'>" +
+				             "<label class='' text='" + genIdentification + "'>" + genIdentification + "</label>" +
+				             "<input class='col-md-12 form-control' type='text' id='editToken' minlength='5' maxlength='50' value='" + identificationValue + "'></input>" +
+				             "<br />" +	            
+				             "<div id='description-form'>" +
+				             "<label style='margin-top:15px;' text='" + genDescription + "'>" + genDescription + "</label>" +
+				             "<textarea id='editDescription' class='col-md-12 form-control' rows='3' minlength='5' maxlength='200' >"+ descriptionValue +"</textarea>" +
+				           
+				             "<br />" +
+				             "</div>",
+		            draggable: true,
+		            dragWindowGap: 100,
+		            backgroundDismiss: false,
+		            onContentReady: function () {
+		                // INPUT MASK FOR identification allow only letters, numbers and -_
+		                $("#editToken").inputmask({ regex: "[a-zA-Z0-9_-]*", greedy: false });
+		
+		            },
+
+					buttons: {
+						close: {
+							text: cancelBtn,
+							btnClass: 'btn btn-outline blue dialog',
+							action: function (){
+									window.location.href = "/controlpanel/apimanager/token/list";
+							} 
+						},
+						Ok: {
+							text: confirmBtn,
+							btnClass: 'btn btn-primary',
+							action: function() {
+								var editTokenName = $("#editToken").val().trim();
+								var editTokenDescription = $("#editDescription").val().trim();								
+									updateToken(token, editTokenName, editTokenDescription);
+								
+								
+								}
+							}
+					}
+				});
+			}
+		
+		var updateToken = function (tokenvalue, identificationToken, descriptionToken) {
+			var csrf_value = $("meta[name='_csrf']").attr("content");
+			var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
+			
+            $.ajax({
+                url: '/controlpanel/apimanager/updateToken',
+                headers: {
+                	[csrf_header]: csrf_value
+			    },
+                type: 'PUT',
+                data: {
+					token: tokenvalue,
+		            identification: identificationToken,
+		            description: descriptionToken
+		        },
+                dataType: 'json',
+               contentType : 'application/x-www-form-urlencoded',
+				mimeType : 'application/json',
+               success : function(data) {
+					if (data.status=="ok") {
+						navigateUrl("/controlpanel/apimanager/token/list");
+					} else {
+						showGenericErrorDialog("Error", data);
+					}
+				},
+				error : function(error) {
+					if(error.responseText == "IdentificationExist"){
+					showGenericErrorDialog("Error", genIdentificationExist);
+					} else {
+					showGenericErrorDialog("Error", error.responseText);
+					}
+				}
             });
 		}
         

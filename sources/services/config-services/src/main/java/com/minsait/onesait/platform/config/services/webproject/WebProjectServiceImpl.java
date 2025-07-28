@@ -24,10 +24,18 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
@@ -44,7 +52,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 import org.zeroturnaround.zip.ZipUtil;
@@ -104,7 +111,7 @@ public class WebProjectServiceImpl implements WebProjectService {
 	@Value("${onesaitplatform.webproject.template.zip:http://localhost:18000/controlpanel/static/wtop/wtop.zip}")
 	private String wtop;
 
-	private ExecutorService exService = Executors.newSingleThreadExecutor();
+	private final ExecutorService exService = Executors.newSingleThreadExecutor();
 
 	@Override
 	public List<WebProjectDTO> getWebProjectsWithDescriptionAndIdentification(String userId, String identification,
@@ -178,12 +185,13 @@ public class WebProjectServiceImpl implements WebProjectService {
 				}
 
 			}
-
-			createFolderWebProject(wp.getIdentification(), userId);
-			WebProject web = webProjectRepository.save(wp);
+			if (StringUtils.hasText(webProject.getZipNameForm())) {
+				createFolderWebProject(wp.getIdentification(), userId, webProject.getZipNameForm(), false);
+			}
+			final WebProject web = webProjectRepository.save(wp);
 
 			if (!webProject.getGitUrl().isBlank() && !webProject.getGitToken().isBlank()) {
-				GitEditorConfig gitConfig = new GitEditorConfig();
+				final GitEditorConfig gitConfig = new GitEditorConfig();
 				gitConfig.setGitToken(webProject.getGitToken());
 				gitConfig.setGitUrl(webProject.getGitUrl());
 				gitConfig.setType("WEB_PROJECT");
@@ -216,7 +224,7 @@ public class WebProjectServiceImpl implements WebProjectService {
 
 	@Override
 	public void loadGitDetails(WebProjectDTO web) {
-		GitEditorConfig gitConfig = gitEditorConfigRepository.findByResourceId(web.getId());
+		final GitEditorConfig gitConfig = gitEditorConfigRepository.findByResourceId(web.getId());
 		if (gitConfig != null) {
 			web.setGitToken(gitConfig.getGitToken());
 			web.setGitUrl(gitConfig.getGitUrl());
@@ -226,20 +234,20 @@ public class WebProjectServiceImpl implements WebProjectService {
 
 	@Override
 	public void compileNPM(WebProjectDTO web, String userId) throws IOException {
-		String path = tmpDirectory + SLASH_STRING + web.getIdentification();
+		final String path = tmpDirectory + SLASH_STRING + web.getIdentification();
 		log.info("compileNPM " + web.getIdentification() + " target directory: " + web.getTargetDirectory());
-		NPMCommandResult npmResult = webProjectNPMHelper.executeNPMInstall(path, web.getRunCommand());
+		final NPMCommandResult npmResult = webProjectNPMHelper.executeNPMInstall(path, web.getRunCommand());
 		log.info("compileNPM Status: " + npmResult.getStatus());
 		if (npmResult.getStatus() == NPMCommandResultStatus.OK) {
 			log.info("npmResult.getStatus() OK ");
 			npmStatus = npmResult.getStatus();
 			npmInstall = false;
-			String route = tmpDirectory + SLASH_STRING + web.getIdentification() + SLASH_STRING
+			final String route = tmpDirectory + SLASH_STRING + web.getIdentification() + SLASH_STRING
 					+ web.getTargetDirectory();
 			ZipUtil.pack(new File(route), new File(route + ".zip"));
-			File zipNPM = new File(route + ".zip");
+			final File zipNPM = new File(route + ".zip");
 			log.info("zipNPM");
-			uploadZip(zipNPM, userId);
+			uploadZip(zipNPM, userId, Optional.of(web.getIdentification()));
 			log.info("uploadZip");
 //			updateWebProject(web, userId);
 //			log.info("updateWebProject");
@@ -275,7 +283,19 @@ public class WebProjectServiceImpl implements WebProjectService {
 
 	public String getWebProjectURL(String identification) {
 		final WebProject webProject = webProjectRepository.findByIdentification(identification);
-		return rootWWW + webProject.getIdentification() + SLASH_STRING + webProject.getMainFile();
+
+		final String vertical_name = masterUserService
+				.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
+
+		String url;
+		if (vertical_name.equals(DEFAULT_VERTICAL)) {
+			url = rootWWW + webProject.getIdentification() + SLASH_STRING + webProject.getMainFile();
+		} else {
+			url = rootWWW + vertical_name + SLASH_STRING + webProject.getIdentification() + SLASH_STRING
+					+ webProject.getMainFile();
+		}
+
+		return url;
 	}
 
 	@Override
@@ -319,7 +339,10 @@ public class WebProjectServiceImpl implements WebProjectService {
 						}
 
 					}
-					updateFolderWebProject(webProject.getIdentification(), userId);
+					if (StringUtils.hasText(webProject.getZipNameForm())) {
+						createFolderWebProject(webProject.getIdentification(), userId, webProject.getZipNameForm(),
+								true);
+					}
 					webProjectRepository.save(wp);
 				} else {
 					throw new WebProjectServiceException(
@@ -334,37 +357,12 @@ public class WebProjectServiceImpl implements WebProjectService {
 	}
 
 	@Override
-	public void deleteWebProject(String webProjectId, String userId) {
-		webProjectRepository.findById(webProjectId).ifPresent(wp -> {
-			final User user = userService.getUser(userId);
-
-			if (hasUserPermissionToEditWebProject(user, wp)) {
-				String vertical_name = masterUserService
-						.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
-				if (vertical_name.equals(DEFAULT_VERTICAL)) {
-					deleteFolder(rootFolder + wp.getIdentification() + SLASH_STRING);
-				} else {
-					deleteFolder(rootFolder + vertical_name + SLASH_STRING + wp.getIdentification() + SLASH_STRING);
-				}
-				webProjectRepository.delete(wp);
-				if (gitEditorConfigRepository.findByResourceId(wp.getId()) != null) {
-					gitEditorConfigRepository.deleteByResourceId(wp.getId());
-				}
-
-			} else {
-				throw new WebProjectServiceException(USER_UNAUTH);
-			}
-		});
-
-	}
-
-	@Override
 	public void deleteWebProjectById(String id, String userId) {
 		webProjectRepository.findById(id).ifPresent(wp -> {
 			final User user = userService.getUser(userId);
 
 			if (hasUserPermissionToEditWebProject(user, wp)) {
-				String vertical_name = masterUserService
+				final String vertical_name = masterUserService
 						.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
 
 				if (vertical_name.equals(DEFAULT_VERTICAL)) {
@@ -381,13 +379,12 @@ public class WebProjectServiceImpl implements WebProjectService {
 				throw new WebProjectServiceException(USER_UNAUTH);
 			}
 		});
-
 	}
 
 	@Override
 	public void uploadZip(MultipartFile file, String userId) {
-		String vertical_name = masterUserService.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema())
-				.getName();
+		final String vertical_name = masterUserService
+				.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
 		String folder;
 		if (vertical_name.equals(DEFAULT_VERTICAL)) {
 			folder = rootFolder + userId + SLASH_STRING;
@@ -395,15 +392,24 @@ public class WebProjectServiceImpl implements WebProjectService {
 			folder = rootFolder + vertical_name + SLASH_STRING + userId + SLASH_STRING;
 		}
 
-		deleteFolder(folder);
+		String zipRootFolderName = null;
+		try {
+			zipRootFolderName = this.getRootFolderName(folder + file.getOriginalFilename());
+		} catch (final IOException e) {
+		}
+
+		if (zipRootFolderName != null) {
+			deleteFolder(folder + zipRootFolderName);
+		}
+
 		uploadFileToFolder(file, folder);
 		unzipFile(folder, file.getOriginalFilename());
 	}
 
 	@Override
-	public void uploadZip(File file, String userId) {
-		String vertical_name = masterUserService.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema())
-				.getName();
+	public void uploadZip(File file, String userId, Optional<String> projectName) {
+		final String vertical_name = masterUserService
+				.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
 		String folder;
 		if (vertical_name.equals(DEFAULT_VERTICAL)) {
 			folder = rootFolder + userId + SLASH_STRING;
@@ -411,15 +417,29 @@ public class WebProjectServiceImpl implements WebProjectService {
 			folder = rootFolder + vertical_name + SLASH_STRING + userId + SLASH_STRING;
 		}
 
-		deleteFolder(folder);
+		if (projectName.isPresent()) {
+			folder = folder + projectName.get() + SLASH_STRING;
+			deleteFolder(folder);
+		} else {
+			String zipRootFolderName = null;
+			try {
+				zipRootFolderName = this.getRootFolderName(folder + file.getName());
+			} catch (final IOException e) {
+			}
+
+			if (zipRootFolderName != null) {
+				deleteFolder(folder + zipRootFolderName);
+			}
+		}
+
 		uploadFileToFolder(file, folder);
 		unzipFile(folder, file.getName());
 	}
 
 	@Override
 	public void uploadWebTemplate(String userId) {
-		String vertical_name = masterUserService.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema())
-				.getName();
+		final String vertical_name = masterUserService
+				.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
 
 		String folder;
 		if (vertical_name.equals(DEFAULT_VERTICAL)) {
@@ -427,9 +447,44 @@ public class WebProjectServiceImpl implements WebProjectService {
 		} else {
 			folder = rootFolder + vertical_name + SLASH_STRING + userId + SLASH_STRING;
 		}
-		deleteFolder(folder);
+
+		String zipRootFolderName = null;
+		try {
+			zipRootFolderName = this.getRootFolderName(folder + WTOP_ZIP);
+		} catch (final IOException e) {
+		}
+
+		if (zipRootFolderName != null) {
+			deleteFolder(folder + zipRootFolderName);
+		}
 		uploadWebTemplateToFolder(folder);
 		unzipFile(folder, WTOP_ZIP);
+	}
+
+	private String getRootFolderName(String zipFilePath) throws IOException {
+		final Set<String> rootFolders = new HashSet<>();
+
+		try (ZipInputStream zipInputStream = new ZipInputStream(new FileInputStream(new File(zipFilePath)))) {
+			ZipEntry entry;
+
+			while ((entry = zipInputStream.getNextEntry()) != null) {
+				final String entryName = entry.getName();
+
+				// Obtener la primera carpeta o archivo dentro del ZIP
+				final String root = entryName.contains("/") ? entryName.substring(0, entryName.indexOf("/"))
+						: entryName;
+
+				rootFolders.add(root);
+
+				// Si hay más de un elemento raíz, significa que no hay una única carpeta raíz
+				if (rootFolders.size() > 1) {
+					return null;
+				}
+			}
+		}
+
+		// Si solo hay un elemento raíz, devolvemos su nombre
+		return rootFolders.isEmpty() ? null : rootFolders.iterator().next();
 	}
 
 	private void uploadWebTemplateToFolder(String path) {
@@ -492,7 +547,7 @@ public class WebProjectServiceImpl implements WebProjectService {
 		final String fileName = file.getName();
 		byte[] bytes;
 		try {
-			InputStream stream = new FileInputStream(file);
+			final InputStream stream = new FileInputStream(file);
 
 			bytes = stream.readAllBytes();
 			final InputStream is = new ByteArrayInputStream(bytes);
@@ -540,33 +595,41 @@ public class WebProjectServiceImpl implements WebProjectService {
 		}
 	}
 
-	private void createFolderWebProject(String identification, String userId) {
-
-		String vertical_name = masterUserService.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema())
-				.getName();
+	private void createFolderWebProject(String identification, String userId, String zipFileName, boolean update) {
+		final String tempDir = zipFileName.contains(".zip") ? zipFileName.substring(0, zipFileName.indexOf(".zip"))
+				: zipFileName;
+		final String vertical_name = masterUserService
+				.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
 		File file = null;
 		if (vertical_name.equals(DEFAULT_VERTICAL)) {
-			log.info("Main webproject root {}", rootFolder + userId + SLASH_STRING);
-			file = new File(rootFolder + userId + SLASH_STRING);
+			log.info("Main webproject root {}", rootFolder + userId + SLASH_STRING + tempDir + SLASH_STRING);
+			file = new File(rootFolder + userId + SLASH_STRING + tempDir + SLASH_STRING);
 		} else {
-			log.info("Main webproject root {}", rootFolder + vertical_name + SLASH_STRING + userId + SLASH_STRING);
-			file = new File(rootFolder + vertical_name + SLASH_STRING + userId + SLASH_STRING);
+			log.info("Main webproject root {}",
+					rootFolder + vertical_name + SLASH_STRING + userId + SLASH_STRING + tempDir + SLASH_STRING);
+			file = new File(rootFolder + vertical_name + SLASH_STRING + userId + SLASH_STRING + tempDir + SLASH_STRING);
 		}
 		if (file.exists() && file.isDirectory()) {
 			File newFile = null;
 			if (vertical_name.equals(DEFAULT_VERTICAL)) {
+				if (update) {
+					deleteFolder(rootFolder + identification + SLASH_STRING);
+				}
 				newFile = new File(rootFolder + identification + SLASH_STRING);
 			} else {
+				if (update) {
+					deleteFolder(rootFolder + vertical_name + SLASH_STRING + identification + SLASH_STRING);
+				}
 				newFile = new File(rootFolder + vertical_name + SLASH_STRING + identification + SLASH_STRING);
 			}
 			log.info("New webproject root {}", newFile.getAbsolutePath());
 			if (!file.renameTo(newFile)) {
 				log.info("Unable to rename webproject to root {}", newFile.getAbsolutePath());
-				boolean created=newFile.mkdirs();
-				if(!created) {
+				final boolean created = newFile.mkdirs();
+				if (!created) {
 					log.info("Unable to create new webproject root {}", newFile.getAbsolutePath());
 				}
-				if(!file.renameTo(newFile)) {
+				if (!file.renameTo(newFile)) {
 					log.info("Unable to create new webproject root after 2 attempts {}", newFile.getAbsolutePath());
 					throw new WebProjectServiceException("Cannot create web project folder " + identification);
 				}
@@ -577,46 +640,18 @@ public class WebProjectServiceImpl implements WebProjectService {
 		}
 	}
 
-	private void updateFolderWebProject(String identification, String userId) {
-		String vertical_name = masterUserService.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema())
-				.getName();
-		File file = null;
-		if (vertical_name.equals(DEFAULT_VERTICAL)) {
-			log.info("Main webproject root {}", rootFolder + userId + SLASH_STRING);
-			file = new File(rootFolder + userId + SLASH_STRING);
-		} else {
-			log.info("Main webproject root {}", rootFolder + vertical_name + SLASH_STRING + userId + SLASH_STRING);
-			file = new File(rootFolder + vertical_name + SLASH_STRING + userId + SLASH_STRING);
-		}
-		if (file.exists() && file.isDirectory()) {
-			File newFile = null;
-			if (vertical_name.equals(DEFAULT_VERTICAL)) {
-				deleteFolder(rootFolder + identification + SLASH_STRING);
-				newFile = new File(rootFolder + identification + SLASH_STRING);
-			} else {
-				deleteFolder(rootFolder + vertical_name + SLASH_STRING + identification + SLASH_STRING);
-				newFile = new File(rootFolder + vertical_name + SLASH_STRING + identification + SLASH_STRING);
-			}
-			log.info("New webproject root {}", newFile.getAbsolutePath());
-			if (!file.renameTo(newFile)) {
-				log.info("Unable to rename webproject to root {}", newFile.getAbsolutePath());
-				boolean created=newFile.mkdirs();
-				if(!created) {
-					log.info("Unable to create new webproject root {}", newFile.getAbsolutePath());
-				}
-				if(!file.renameTo(newFile)) {
-					log.info("Unable to create new webproject root after 2 attempts {}", newFile.getAbsolutePath());
-					throw new WebProjectServiceException("Cannot create web project folder " + identification);
-				}
-			}
-			if (log.isDebugEnabled()) {
-				log.debug("Folder for Web Project {} has been created", identification);
-			}
-		}
-	}
-
 	@Override
 	public void unzipFile(String path, String fileName) {
+		String targetDirectory = null;
+		if (fileName.contains(".zip")) {
+			targetDirectory = fileName.substring(0, fileName.indexOf(".zip"));
+		} else {
+			targetDirectory = fileName;
+		}
+		if (new File(path + targetDirectory).exists()) {
+			deleteDirectory(path + targetDirectory);
+		}
+		new File(path + targetDirectory).mkdirs();
 
 		final File folder = new File(path + fileName);
 		if (log.isDebugEnabled()) {
@@ -639,13 +674,15 @@ public class WebProjectServiceImpl implements WebProjectService {
 
 			while (null != (ze = zis.getNextEntry())) {
 				if (ze.isDirectory()) {
-					final File f = new File(path + ze.getName());
+					final File f = new File(path + targetDirectory + File.separator + ze.getName());
 					f.mkdirs();
 				} else {
 					if (log.isDebugEnabled()) {
 						log.debug("Unzipping file: {}", ze.getName());
 					}
-					final FileOutputStream fos = new FileOutputStream(path + ze.getName());
+					mkdirParentDirectory(path + targetDirectory + File.separator + ze.getName());
+					final FileOutputStream fos = new FileOutputStream(
+							path + targetDirectory + File.separator + ze.getName());
 					IOUtils.copy(zis, fos);
 					fos.close();
 					zis.closeEntry();
@@ -664,10 +701,10 @@ public class WebProjectServiceImpl implements WebProjectService {
 					}
 				}
 			}
-		}
 
-		if (folder.exists()) {
-			deleteFile(folder);
+			if (folder.exists()) {
+				deleteFile(folder);
+			}
 		}
 
 	}
@@ -675,11 +712,8 @@ public class WebProjectServiceImpl implements WebProjectService {
 	@Override
 	public byte[] downloadZip(String identification, String userId) {
 
-		final String path = rootFolder;
-		String vertical_name = masterUserService.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema())
-				.getName();
-
-		final String fileName = identification + ".zip";
+		final String vertical_name = masterUserService
+				.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
 
 		final ByteArrayOutputStream zipByte = new ByteArrayOutputStream();
 		final ZipOutputStream zipOut = new ZipOutputStream(zipByte);
@@ -689,7 +723,6 @@ public class WebProjectServiceImpl implements WebProjectService {
 		} else {
 			fileToZip = new File(rootFolder + vertical_name + SLASH_STRING + identification + SLASH_STRING);
 		}
-		log.debug("Zipping file: " + path + fileName);
 
 		try {
 			if (fileToZip.isDirectory()) {
@@ -787,60 +820,88 @@ public class WebProjectServiceImpl implements WebProjectService {
 
 		final String vertical = MultitenancyContextHolder.getVerticalSchema();
 		final String tenant = MultitenancyContextHolder.getTenantName();
-		
+
 		log.debug("cloneGitAndDownload");
-		exService.submit(new Runnable() {
+		exService.submit(() -> {
 
-			@Override
-			public void run() {
-
-				MultitenancyContextHolder.setTenantName(tenant);
-				MultitenancyContextHolder.setVerticalSchema(vertical);
-				try {
-					log.debug("cloneGitAndDownload run");
-					ResponseEntity<Resource> response = template.exchange(url, HttpMethod.POST, httpEntity,
-							Resource.class);
-					log.debug("cloneGitAndDownload run response:" + (response.getBody() != null));
-					Resource resource = response.getBody();
-					byte[] bytes = resource.getInputStream().readAllBytes();
-					File targetFile = new File(tmpDirectory + "/" + webProject.getIdentification() + "/"
-							+ webProject.getIdentification() + ".zip");
-					File directory = new File(tmpDirectory + "/" + webProject.getIdentification());
-					if (!directory.exists()) {
-						directory.mkdir();
-					}
-					OutputStream outStream = new FileOutputStream(targetFile);
-					outStream.write(bytes);
-					outStream.close();
-					// Delete tempfiles
-					template.exchange(urlDelete, HttpMethod.POST, httpEntity, String.class);
-					log.debug("cloneGitAndDownload zip generated");
-					if (webProject.getNpm()) {
-						log.debug("cloneGitAndDownload is Npm, unzipfile");
-						unzipFile(tmpDirectory + "/" + webProject.getIdentification() + "/",
-								webProject.getIdentification() + ".zip");
-						log.debug("cloneGitAndDownload is Npm, compileNPM");
-						compileNPM(webProject, userId);
-						targetFile.delete();
-						directory.delete();
-
-					} else {
-						log.debug("cloneGitAndDownload is not Npm, uploadZip");
-						uploadZip(targetFile, userId);
-						log.debug("cloneGitAndDownload is not Npm, updateWebProject");
-						updateWebProject(webProject, userId);
-						targetFile.delete();
-						directory.delete();
-					}
-				} catch (Exception e) {
-					if (webProject.getNpm()) {
-						if (isNpmInstall()) {
-							setNpmInstall(false);
-						}
-					}
-					log.error("Error:", e);
+			MultitenancyContextHolder.setTenantName(tenant);
+			MultitenancyContextHolder.setVerticalSchema(vertical);
+			try {
+				log.debug("cloneGitAndDownload run");
+				final ResponseEntity<Resource> response = template.exchange(url, HttpMethod.POST, httpEntity,
+						Resource.class);
+				log.debug("cloneGitAndDownload run response:" + (response.getBody() != null));
+				final Resource resource = response.getBody();
+				final byte[] bytes = resource.getInputStream().readAllBytes();
+				final File targetFile = new File(tmpDirectory + "/" + webProject.getIdentification() + "/"
+						+ webProject.getIdentification() + ".zip");
+				final File directory = new File(tmpDirectory + "/" + webProject.getIdentification());
+				if (!directory.exists()) {
+					directory.mkdir();
 				}
+				final OutputStream outStream = new FileOutputStream(targetFile);
+				outStream.write(bytes);
+				outStream.close();
+				// Delete tempfiles
+				template.exchange(urlDelete, HttpMethod.POST, httpEntity, String.class);
+				log.debug("cloneGitAndDownload zip generated");
+				if (webProject.getNpm()) {
+					log.debug("cloneGitAndDownload is Npm, unzipfile");
+					unzipFile(tmpDirectory + "/" + webProject.getIdentification() + "/",
+							webProject.getIdentification() + ".zip");
+					log.debug("cloneGitAndDownload is Npm, compileNPM");
+					compileNPM(webProject, userId);
+					targetFile.delete();
+					directory.delete();
+
+				} else {
+					log.debug("cloneGitAndDownload is not Npm, uploadZip");
+					uploadZip(targetFile, userId, Optional.empty());
+					log.debug("cloneGitAndDownload is not Npm, updateWebProject");
+					webProject.setZipNameForm(targetFile.getName());
+					updateWebProject(webProject, userId);
+					targetFile.delete();
+					directory.delete();
+				}
+			} catch (final Exception e) {
+				if (webProject.getNpm()) {
+					if (isNpmInstall()) {
+						setNpmInstall(false);
+					}
+				}
+				log.error("Error:", e);
 			}
 		});
 	}
+
+	private void deleteDirectory(String path) {
+		final Path directory = Paths.get(path);
+
+		try {
+			Files.walkFileTree(directory, new SimpleFileVisitor<Path>() {
+				@Override
+				public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+					Files.delete(file);
+					return FileVisitResult.CONTINUE;
+				}
+
+				@Override
+				public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+					Files.delete(dir);
+					return FileVisitResult.CONTINUE;
+				}
+			});
+
+		} catch (final IOException e) {
+			log.error("error deleting path {}", path, e);
+		}
+	}
+
+	private void mkdirParentDirectory(String path) {
+		if (path.contains(File.separator)) {
+			final String p = path.substring(0, path.lastIndexOf("/"));
+			new File(p).mkdirs();
+		}
+	}
+
 }

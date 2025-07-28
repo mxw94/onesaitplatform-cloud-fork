@@ -83,5 +83,10 @@ public class HazelcastCacheConfig {
 	public IMap<String, MqttSession> mqttClientSessions() {
 		return hazelcastInstance.getMap("mqttClientSessions");
 	}
+	
+	@Bean(name = "queriesToFileStatus")
+	public IMap<String, Boolean> queriesToFileStatusMap() {
+		return hazelcastInstance.getMap("queriesToFileStatus");
+	}
 
 }

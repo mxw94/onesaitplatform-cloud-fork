@@ -293,7 +293,8 @@ async function updateButtons() {
   const hasDiagramContent = canvas.getRootElement().children?.length;
   const errorForm =
     identificationValue.trim().length >= 5 &&
-    descriptionValue.trim().length >= 5;
+    descriptionValue.trim().length >= 5 && 
+    !identificationValue.includes(" ");
 
   $(".buttons-left a").attr("disabled", hasDiagramContent === 0);
   $("#openTemplatesModal").prop("disabled", hasDiagramContent === 0);
@@ -461,7 +462,7 @@ async function fetchDataById(bpmId) {
         [csrfHeader]: csrfValue,
       },
     });
-
+    
     const createTextSpans = document.getElementsByClassName("createText");
     for (const span of createTextSpans) {
       span.innerText = response.identification;
@@ -474,6 +475,17 @@ async function fetchDataById(bpmId) {
   } catch (err) {
     console.error("Error al obtener datos por ID: ", err);
     $("#create-button").prop("disabled", true);
+    
+    if (err.status === 403) {
+      window.location.href = "/controlpanel/403";
+      return;
+    } else if (err.status === 404) {
+      window.location.href = "/controlpanel/404";
+      return;
+    } else if (!err.ok) {
+      window.location.href = "/controlpanel/500";
+      return;
+    }
   }
 }
 

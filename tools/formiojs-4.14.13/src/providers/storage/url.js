@@ -30,7 +30,12 @@ const url = (formio) => {
             respData = (respData && respData.data) ? respData.data : respData;
           }
           catch (err) {
-            respData = {};
+            if (typeof xhr.response === 'string') {
+              respData = { id:xhr.response };
+            }
+            else {
+              respData = {};
+            }
           }
 
           // Get the url of the file.
@@ -39,6 +44,14 @@ const url = (formio) => {
           // If they provide relative url, then prepend the url.
           if (respUrl && respUrl[0] === '/') {
             respUrl = `${url}${respUrl}`;
+          }
+          if (options && options.collectIdentifier && options.downloadurl) {
+            if (options.downloadurl.endsWith('/')) {
+              respUrl=`${options.downloadurl}${respData.id}`;
+            }
+            else {
+              respUrl=`${options.downloadurl}/${respData.id}`;
+            }
           }
           resolve({ url: respUrl, data: respData });
         }

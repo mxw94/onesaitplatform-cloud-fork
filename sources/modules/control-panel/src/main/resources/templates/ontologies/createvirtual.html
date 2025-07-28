@@ -695,13 +695,16 @@
 									<div class="col-md-9 col-sm-9 col-xs-9 panelHeader">
 										<span th:text="#{ontology.virtual.schema}">Generated schema</span>
 									</div>
-									<div class="col-md-3" th:if="${ontology?.id} != null">
+									<div class="col-md-2" th:if="${ontology?.id} != null">
+										<button type="button" class="btn btn-outline blue dialog btn-no-border pull-right" id="btn-update-schema" onclick="OntologyCreateController.changeCollection()" style="margin-right:5px" th:text="#{ontology.virtual.update.schema}"  data-placement="top">Update Schema from table</button>
+									</div>
+									<div class="col-md-1" th:if="${ontology?.id} != null">
 										<button type="button" class="btn btn-outline blue dialog btn-no-border pull-right" id="btn-ld" th:text="#{ontology.ld}" data-toggle="tooltip" data-placement="top" th:title="#{ontology.ld.tooltip}">Linked Data</button>
 									</div>
 									
 									<!-- SQL EDITOR: Update schema button -->
 									<div class="col-md-3" th:if="${ontology?.id} == null">
-										<button id="saveSqlCode" type="button" class="btn btn-primary btn-primary-save pull-right" name="saveSqlCode"  onclick="OntologyCreateController.saveSQLCodeFromServer()" th:value="Save" ><span th:text="#{ontology.virtual.generate.schema}">UpdateSchema</span></button>
+										<button id="saveSqlCode" type="button" class="btn btn-primary btn-primary-save pull-right" name="saveSqlCode" onclick="OntologyCreateController.saveSQLCodeFromServer()" th:value="Save" ><span th:text="#{ontology.virtual.generate.schema}">UpdateSchema</span></button>
 									</div>
 								</div>								
 								<div class="row main">	
@@ -1042,6 +1045,7 @@
 		var optToSelect = [[${ontology.rtdbCleanLapse}]];
 		if(optToSelect != null) 
 			$('#rtdbCleanLapseOpt').val(optToSelect.$name).change();
+
 	</script>
 </body>
 </html>

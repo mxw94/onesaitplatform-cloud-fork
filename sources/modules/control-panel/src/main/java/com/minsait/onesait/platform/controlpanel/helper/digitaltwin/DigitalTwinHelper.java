@@ -128,6 +128,7 @@ public class DigitalTwinHelper {
 		final List<PropertyDigitalTwinTemplate> propsDigitalTwin = propDigitalTwinTypeRepo
 				.findByTemplateId(device.getTemplateId());
 		String logic = device.getTemplateId().getLogic();
+		
 
 		if (logic.startsWith("\"")) {
 			logic = logic.substring(1, logic.length() - 1);
@@ -311,8 +312,13 @@ public class DigitalTwinHelper {
 
 	public String createMicroservice(String identification, Boolean sensehat, String gitlabUrl, String gitlabToken) {
 		final File file = generateProject(identification, false, sensehat);
+		final DigitalTwin device = digitalTwinDeviceRepo.findByIdentification(identification);
+		device.setIdentification(device.getIdentification().replace('_', '-'));
+		device.setIntrface(device.getIntrface().replace('_', '-'));
+		device.setContextPath(device.getContextPath().replace('_', '-'));
+		device.setUrl(device.getUrl().replace('_', '-'));
 		final Microservice microservice = microservicesBusinessService.createMicroserviceFromDigitalTwin(
-				digitalTwinDeviceRepo.findByIdentification(identification), file,
+				device, file,
 				GitlabConfiguration.builder().site(gitlabUrl).privateToken(gitlabToken).build(), identification + "/",
 				identification + "/docker/");
 		return microservice.getIdentification();

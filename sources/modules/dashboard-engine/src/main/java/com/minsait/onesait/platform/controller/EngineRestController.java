@@ -33,8 +33,6 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import jakarta.validation.Valid;
-
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -81,6 +79,7 @@ import com.minsait.onesait.platform.router.service.app.model.OperationResultMode
 import com.minsait.onesait.platform.security.AppWebUtils;
 
 import au.com.bytecode.opencsv.CSVWriter;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -121,7 +120,6 @@ public class EngineRestController {
 		ontologyDTO.setJsonSchema(ontology.getJsonSchema());
 		ontologyDTO.setDatasource(ontology.getRtdbDatasource().name());
 		ontologyDTO.setUniqueId(crudService.getUniqueColumn(ontology.getIdentification(), false));
-		ontologyDTO.setQuasar(crudService.useQuasar());
 		return new ResponseEntity<>(ontologyDTO, HttpStatus.OK);
 	}
 
@@ -174,7 +172,9 @@ public class EngineRestController {
 	@GetMapping(value = "/getEntitiesQueryPermission")
 	public @ResponseBody ResponseEntity<List<com.minsait.onesait.platform.bean.OntologyDTO>> getEntitiesQueryPermission() {
 		final List<OntologyDTO> ontologies = ontologyConfigService
-				.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
+				.getAllOntologiesForList(utils.getUserId(), "", "",
+						"", "");
+
 		List<com.minsait.onesait.platform.bean.OntologyDTO> ontologiesResult = new ArrayList<com.minsait.onesait.platform.bean.OntologyDTO>();
 		if (ontologies != null && ontologies.size() > 0) {
 			for (Iterator iterator = ontologies.iterator(); iterator.hasNext();) {

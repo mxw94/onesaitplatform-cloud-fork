@@ -31,7 +31,6 @@ import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -55,7 +54,7 @@ public class OntologyPresto extends AuditableEntityWithUUID implements Versionab
 	 */
 	private static final long serialVersionUID = 1L;
 
-	@OneToOne(cascade = CascadeType.MERGE, orphanRemoval = true, fetch = FetchType.EAGER)
+	@OneToOne(fetch = FetchType.EAGER)
 //	@OnDelete(action = OnDeleteAction.CASCADE)
 	@CascadeOnDelete
 	@JoinColumn(name = "ONTOLOGY_ID", referencedColumnName = "ID")

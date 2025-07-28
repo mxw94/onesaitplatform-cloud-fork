@@ -13,7 +13,14 @@ let webViewCamera = navigator.camera || Camera;
 
 let htmlCanvasElement;
 if (typeof window !== 'undefined') {
-  htmlCanvasElement = window.HTMLCanvasElement;
+    htmlCanvasElement = window.HTMLCanvasElement;
+    window.downloadUrlFile = function descargarFichero(url) {
+      const a = document.createElement('a');
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
 }
 else if (typeof global !== 'undefined') {
   htmlCanvasElement = global.HTMLCanvasElement;
@@ -305,7 +312,14 @@ export default class FileComponent extends Field {
     if (fileInfo && (['url', 'indexeddb'].includes(this.component.storage))) {
       const { fileService } = this;
       if (fileService && typeof fileService.deleteFile === 'function') {
-        fileService.deleteFile(fileInfo, options);
+        if (this.component.collectIdentifier) {
+          const fileInfoCopy = { ...fileInfo };
+          fileInfoCopy.url = `${this.component.url.split('?')[0]}/${fileInfo.data.id}?${this.component.url.split('?')[1]}`;
+          fileService.deleteFile(fileInfoCopy, options);
+        }
+        else {
+          fileService.deleteFile(fileInfo, options);
+        }
       }
       else {
         const formio = this.options.formio || (this.root && this.root.formio);
@@ -740,6 +754,8 @@ export default class FileComponent extends Field {
 
           fileUpload.message = this.t('Starting upload.');
           this.redraw();
+          options.collectIdentifier=this.component.collectIdentifier;
+          options.downloadurl=this.component.downloadurl;
 
           const filePromise = fileService.uploadFile(
             storage,

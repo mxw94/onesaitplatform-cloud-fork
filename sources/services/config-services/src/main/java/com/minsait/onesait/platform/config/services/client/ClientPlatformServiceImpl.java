@@ -283,10 +283,11 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 				tokenRepository.save(tokn);
 				tokens.add(tokn);
 			}
-
+			ndevice.setTokens(tokens);
 			for (final ClientPlatformOntology cpoNew : clientsPlatformOntologies) {
 				cpoNew.setClientPlatform(cli);
 				clientPlatformOntologyRepository.save(cpoNew);
+				ndevice.getClientPlatformOntologies().add(cpoNew);
 				kafkaAuthorizationService.addAclToOntologyOnClientCreation(cpoNew, tokens);
 			}
 
@@ -342,6 +343,7 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 				ndevice.getIdentification()) == null) {
 			clientPlatformOntologyRepository.save(clientPlatformOntology);
 			kafkaAuthorizationService.addAclToOntologyClient(clientPlatformOntology);
+			ndevice.getClientPlatformOntologies().add(clientPlatformOntology);
 		}
 	}
 
@@ -387,7 +389,7 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 	}
 
 	@Override
-	public void createOntologyRelation(Ontology ontology, ClientPlatform clientPlatform) {
+	public ClientPlatformOntology createOntologyRelation(Ontology ontology, ClientPlatform clientPlatform) {
 
 		final ClientPlatformOntology relation = new ClientPlatformOntology();
 		relation.setClientPlatform(clientPlatform);
@@ -399,7 +401,7 @@ public class ClientPlatformServiceImpl implements ClientPlatformService {
 			clientPlatformOntologyRepository.save(relation);
 			kafkaAuthorizationService.addAclToOntologyClient(relation);
 		}
-
+		return relation;
 	}
 
 	@Override

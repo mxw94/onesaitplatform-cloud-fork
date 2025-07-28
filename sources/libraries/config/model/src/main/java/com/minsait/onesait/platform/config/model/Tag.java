@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.config.model;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.persistence.config.CacheIsolationType;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -42,6 +43,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @JsonIgnoreProperties(value = { "createdAt", "updatedAt" })
+@org.eclipse.persistence.annotations.Cache(isolation = CacheIsolationType.ISOLATED)
 public class Tag extends AuditableEntityWithUUID {
 
 	private static final long serialVersionUID = 1L;

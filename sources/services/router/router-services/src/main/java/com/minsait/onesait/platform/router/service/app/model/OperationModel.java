@@ -33,7 +33,11 @@ public class OperationModel implements Serializable {
 
 	public enum Source {
 		IOTBROKER, APIMANAGER, KAFKA, FLOWENGINE, INTERNAL_ROUTER, AUDIT, DIGITALTWINBROKER, KSQL,
-		RULES_ENGINE, DATAFLOW, NOTEBOOK, JAVACLIENT, DASHBOARD_ENGINE, CONTROLPANEL, QUERY_TOOL;
+		RULES_ENGINE, DATAFLOW, NOTEBOOK, JAVACLIENT, DASHBOARD_ENGINE, CONTROLPANEL, QUERY_TOOL, DATAFLOW_INTERNAL;
+	}
+	
+	public enum QueryToFileResponseType {
+		DISK, S3_MINIO, URL
 	}
 
 	// Mandatory attributes
@@ -81,6 +85,12 @@ public class OperationModel implements Serializable {
 	@Getter
 	@Setter
 	private String transactionId = null;
+	@Getter
+	@Setter
+	private boolean queryToFile = false;
+	@Getter
+	@Setter
+	private QueryToFileResponseType queryToFileResponseType;
 
 	public OperationModel() {
 
@@ -112,6 +122,8 @@ public class OperationModel implements Serializable {
 		cacheable = builder.cacheable;
 		includeIds = builder.includeIds;
 		transactionId = builder.transactionId;
+		queryToFile = builder.queryToFile;
+		queryToFileResponseType = builder.queryToFileResponseType;
 	}
 
 	public static Builder builder(String ontologyName, OperationType operationType, String user, Source source) {
@@ -139,6 +151,8 @@ public class OperationModel implements Serializable {
 		private boolean cacheable = false;
 		private boolean includeIds = false;
 		private String transactionId = null;
+		private boolean queryToFile = false;
+		private QueryToFileResponseType queryToFileResponseType;
 
 		public Builder(String ontologyName, OperationType operationType, String user, Source source) {
 			this.ontologyName = ontologyName;
@@ -209,5 +223,18 @@ public class OperationModel implements Serializable {
 			this.includeIds = includeIds;
 			return this;
 		}
+		
+		public Builder queryToFile(boolean queryToFile) {
+			this.queryToFile = queryToFile;
+			return this;
+		}
+		
+		public Builder queryToFileResponseType(QueryToFileResponseType queryToFileResponseType) {
+			this.queryToFileResponseType = queryToFileResponseType;
+			return this;
+		}
+		
+		
+		
 	}
 }

@@ -82,9 +82,9 @@ public interface DigitalTwinService {
 	void updateDigitalTwin(DigitalTwin digitalTwin);
 
 	void deleteDigitalTwinById(String userId, String id);
-	
+
 	public List<DigitalTwinDTO> getAllByUserIdPageable(User user, String identification, String filter,
 			String columName, String order, Integer page, Integer limit);
-	
+
 	public int countAllByUserId(String userId, String filter);
 }

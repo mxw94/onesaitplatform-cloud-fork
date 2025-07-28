@@ -1162,11 +1162,8 @@ $.confirm({
 
 	});
 
-	$(window).on('pageshow', function(event) {
- 		 $('#column_toggler').find("input[type='checkbox']").prop('checked', true);
-		 $('#column_toggler_synoptics').find("input[type='checkbox']").prop('checked', true);
-  		 $.each([0],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
-	});
+	
+ 		
 
 	// MAIN WHEN READY
 	$( document ).ready(function() {
@@ -1229,9 +1226,7 @@ $.confirm({
              },200);
          }
 
-		$('#column_toggler').find("input[type='checkbox']").prop('checked', true);
-		$('#column_toggler_synoptics').find("input[type='checkbox']").prop('checked', true);
-
+	
 
 		var oTableDashboards = $('#dashboards').dataTable({
 		      "bAutoWidth": false,
@@ -1541,7 +1536,10 @@ $.confirm({
     		}
 		});
 
-
+ 		 $('#column_toggler').find("input[type='checkbox']").prop('checked', true);
+		 $('#column_toggler_synoptics').find("input[type='checkbox']").prop('checked', true);
+  		 
+	
 		PaginateDashboardCards();
 		PaginateSynopticsCards();
 		// HIDE COLUMNS (DeESCRIPTION,  CREATEDAT)

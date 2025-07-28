@@ -15,6 +15,7 @@
 package com.minsait.onesait.platform.persistence.external.generator.helper;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -138,6 +139,15 @@ public class OracleHelper extends SQLHelperImpl implements SQLHelper {
 			}
 		}
 		return limitedSelect;
+	}
+	
+	@Override
+	public Optional<Integer> getLimitValue(String query) {
+		final Optional<PlainSelect> selectStatement = parseQuery(query);
+		if (selectStatement.isPresent() && selectStatement.get().getFetch()!=null) {
+			return Optional.of(Integer.valueOf((int)selectStatement.get().getFetch().getRowCount()));
+		}
+		return Optional.empty();
 	}
 
 	@Override

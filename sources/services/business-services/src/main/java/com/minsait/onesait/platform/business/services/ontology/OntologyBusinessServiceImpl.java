@@ -53,6 +53,7 @@ import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.OntologyPrestoRepository;
 import com.minsait.onesait.platform.config.services.bpm.notification.BPMNotificationService;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
+import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
 import com.minsait.onesait.platform.config.services.kafka.KafkaAuthorizationServiceImpl;
 import com.minsait.onesait.platform.config.services.ontology.OntologyConfiguration;
@@ -295,6 +296,8 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 	}
 
 	private void checkEntitesAndModifyFKs(Map<String, TableKeysHolder> tkhMap, String prefix) {
+		final List<String> missingEntities = new java.util.ArrayList<>();
+
 		tkhMap.entrySet().forEach(e -> {
 			final Ontology o = ontologyService.getOntologyByIdentification(e.getKey());
 			final OntologyVirtual ov = ontologyService.getOntologyVirtualByOntologyId(o);
@@ -303,13 +306,21 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 						.getOntologyVirtualByTableName(fk.getReferencedTable()).stream().filter(ovv -> ovv
 								.getDatasourceId().getIdentification().equals(ov.getDatasourceId().getIdentification()))
 						.findFirst().orElse(null);
+
 				if (fkReferencedEntity == null) {
-					throw new RuntimeException("Entity " + fk.getReferencedTable() + " does not exist on platform.");
+					if (!missingEntities.contains(fk.getReferencedTable())) {
+						log.warn("Table {} found referenced by {} but not found on platform entities", fk.getReferencedTable(), e.getKey());
+						missingEntities.add(fk.getReferencedTable());
+					}
 				} else {
 					fk.setReferencedTable(prefix + fkReferencedEntity.getOntologyId().getIdentification());
 				}
 			});
 		});
+
+		if (!missingEntities.isEmpty()) {
+			throw new MissingOntologyDependenciesException(missingEntities);
+		}
 	}
 
 	private void cloneOntology(Ontology ontology, String identification, User user, OntologyConfiguration config) {
@@ -642,6 +653,7 @@ public class OntologyBusinessServiceImpl implements OntologyBusinessService {
 	}
 
 	@Override
+	@Transactional(noRollbackFor = OPResourceServiceException.class)
 	public void deleteOntology(String id, String userId) throws JsonProcessingException {
 		final Ontology o = ontologyService.getOntologyByIdForDelete(id, userId);
 		final String identification = o.getIdentification();

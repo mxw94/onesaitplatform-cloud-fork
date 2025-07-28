@@ -54,7 +54,7 @@ public class NginxServiceImpl implements NginxService {
 	@Value("${onesaitplatform.docker.tmp: /tmp/}")
 	private String tmpPath;
 	public static final String CONF_FILE = "nginx.conf";
-	@Value("${onesaitplatform.docker.mandatory-services:controlpanelservice,monitoringuiservice,configdb,configinit,quasar,realtimedb,schedulerdb, loadbalancerservice}")
+	@Value("${onesaitplatform.docker.mandatory-services:controlpanelservice,monitoringuiservice,configdb,configinit,realtimedb,schedulerdb, loadbalancerservice}")
 	private String[] mandatoryServices;
 	private static final Map<String, String> serviceToRouteMap;
 	static {
@@ -108,12 +108,12 @@ public class NginxServiceImpl implements NginxService {
 		if (file.exists() && file.isFile()) {
 			boolean deleted = file.delete();
 			if (log.isDebugEnabled()) {
-				log.debug("deleted:{}",deleted);
+				log.debug("deleted:{}", deleted);
 			}
 		}
 		boolean newFile = file.createNewFile();
 		if (log.isDebugEnabled()) {
-			log.debug("created:{}",newFile);
+			log.debug("created:{}", newFile);
 		}
 
 		try (final FileWriter writer = new FileWriter(tmpPath + CONF_FILE)) {

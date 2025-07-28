@@ -90,10 +90,19 @@ public class DataModelManagementController {
 		return ResponseEntity.ok(dataModelList);
 	}
 	
-	@Operation(summary="Get DataModel by Identification or id")
+	@Operation(summary="Get DataModel by Id")
+	@GetMapping("/findById/{id}")
+	@ApiResponses({@ApiResponse(responseCode = "200", description = "OK", content=@Content(schema=@Schema(implementation=DataModel.class))), @ApiResponse(responseCode = "404", description = "Not found") })
+	public ResponseEntity<Object> getDataModelsById(
+			@Parameter(description= "id", required = true) @PathVariable("id") String id){
+		DataModel dataModel = dataModelService.getDataModelById(id);
+		return dataModel != null ? ResponseEntity.ok(dataModel) : ResponseEntity.notFound().build();
+	}
+	
+	@Operation(summary="Get DataModel by Identification")
 	@GetMapping("/{identification}")
 	@ApiResponses({@ApiResponse(responseCode = "200", description = "OK", content=@Content(schema=@Schema(implementation=DataModel[].class))), @ApiResponse(responseCode = "404", description = "Not found") })
-	public ResponseEntity<Object> getDataModelsById(
+	public ResponseEntity<Object> getDataModelsByIdentification(
 			@Parameter(description= "identification", required = true) @PathVariable("identification") String identification){
 		List<DataModel> dataModelList= new ArrayList<DataModel>();
 		dataModelService.getDataModelByNameAllVersion(identification).forEach(dt->{

@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -37,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
+import com.minsait.onesait.platform.config.dto.ProjectResourceAccesAndUserDTO;
 import com.minsait.onesait.platform.config.dto.ProjectUserAccess;
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.App;
@@ -158,25 +160,24 @@ public class OPResourceServiceImpl implements OPResourceService {
 	public Collection<OPResource> getResourcesByType(String userId, String type) {
 		final User user = userService.getUser(userId);
 		List<OPResource> res = new ArrayList<>();
-		if (type.equalsIgnoreCase("DATAMODEL")) {
-			List<OPResource> resDt = new ArrayList<>();
-			dataModelRepository.findAll().forEach(dt -> {
-				if (dt.isPublic() || dt.getUser().getUserId().equals(userId) || userId.equals("administrator")) {
-					dt.setIdentification(dt.getIdentification() + " - V" + dt.getVersion());
-					resDt.add(dt);
-				}
-			});
-			res = resDt;
-
+		boolean isAdmin = user.isAdmin();
+		if (isAdmin) {
+			res = resourceRepository.findAll();
 		} else {
-			if (userService.isUserAdministrator(user)) {
-				res = resourceRepository.findAll();
-			} else {
-				res = resourceRepository.findByUser(userService.getUser(userId));
-			}
+			res = resourceRepository.findByUser(user);
 		}
 		return res.stream().filter(r -> r.getClass().getSimpleName().equalsIgnoreCase(type))
 				.collect(Collectors.toList());
+	}
+	
+	@Override
+	public List<String> getResourcesByProjectId(String projectId) {
+		List<ProjectResourceAccessList>  resourcesId = resourceAccessRepository.getResourceIdByProjectId(projectId);
+		List<String> resourceIds = resourcesId.stream()  
+			    .map(resourceAccess -> resourceAccess.getResource().getId())  
+			    .map(String::valueOf)
+			    .collect(Collectors.toList()); 
+			return resourceIds;
 	}
 
 	@Override
@@ -604,13 +605,18 @@ public class OPResourceServiceImpl implements OPResourceService {
 
 	@Override
 	public Collection<OPResource> getResourcesForUserAndType(User user, String type) {
-		final List<AppUser> appUsers = appUserRepository.findByUser(user);
+
 		final Set<OPResource> resources = new HashSet<>();
-		if (!CollectionUtils.isEmpty(appUsers)) {
-			appUsers.forEach(au -> resources.addAll(resourceAccessRepository.findByAppRole(au.getRole()).stream()
-					.map(ProjectResourceAccess::getResource).filter(r -> r.getClass().getSimpleName().equals(type))
-					.collect(Collectors.toSet())));
-		}
+		// this if might not be required as "findByUserIdentification" already gets all
+		// accesses regarding that user
+		/*
+		 * final List<AppUser> appUsers = appUserRepository.findByUser(user);
+		 * 
+		 * if (!CollectionUtils.isEmpty(appUsers)) { appUsers.forEach(au ->
+		 * resources.addAll(resourceAccessRepository.findByAppRole(au.getRole()).stream(
+		 * ) .map(ProjectResourceAccess::getResource).filter(r ->
+		 * r.getClass().getSimpleName().equals(type)) .collect(Collectors.toSet()))); }
+		 */
 		resources.addAll(resourceAccessRepository.findByUserIdentification(user.getUserId()).stream()
 				.map(ProjectResourceAccess::getResource).filter(r -> r.getClass().getSimpleName().equals(type))
 				.collect(Collectors.toSet()));
@@ -841,7 +847,8 @@ public class OPResourceServiceImpl implements OPResourceService {
 
 				if (withAccessAll == null) {
 					final ProjectResourceAccess prevPRA = resourceAccessRepository
-							.findByResourceListAndProjectAndUserId(res.getId(), project.getId(), user.getUserId());
+							.findAccessByUserIdAndResourceIdAndProjectId(user.getUserId(), res.getId(),
+									project.getId());
 					if (prevPRA == null) {
 						resourceAccessRepository.save(projectRA);
 					}
@@ -923,8 +930,8 @@ public class OPResourceServiceImpl implements OPResourceService {
 		}
 
 		if (user != null) {
-			return resourceAccessRepository.findByResourceListAndProjectAndUserId(resource.getId(), project.getId(),
-					user.getUserId());
+			return resourceAccessRepository.findAccessByUserIdAndResourceIdAndProjectId(user.getUserId(),
+					resource.getId(), project.getId());
 		} else {
 			return null;
 		}
@@ -1293,4 +1300,31 @@ public class OPResourceServiceImpl implements OPResourceService {
 		return (resourceAccessRepository.findByResourceAndProjectAndAccessALL(resourceId, projectId));
 	}
 
+	@Override
+	public List<ProjectResourceAccesAndUserDTO> getAccessAndUserByResourceId(String opResourceId) {
+		List<Object[]> resutl = resourceAccessRepository.findAccessAndUserByResourceId(opResourceId);
+		return resutl.stream()
+				.map(obj -> new ProjectResourceAccesAndUserDTO(opResourceId, (String) obj[0], (String) obj[1]))
+				.collect(Collectors.toList());
+	}
+
+	@Override
+	public List<ProjectResourceAccesAndUserDTO> getAccessAndUserByResourceIdList(List<String> opResourceIdList) {
+		// GET case permissions by user
+		List<ProjectResourceAccesAndUserDTO> resutl = resourceAccessRepository
+				.findResourceIdAndAccessAndUserByResourceIdListForUser(opResourceIdList);
+		// GET case Permissions by ALL to users (not realm)
+		resutl.addAll(
+				resourceAccessRepository.findResourceIdAndAccessAndUserByResourceIdListForUserAll(opResourceIdList));
+		// GET case Realm based permissions
+		resutl.addAll(
+				resourceAccessRepository.findResourceIdAndAccessAndUserByResourceIdListForRoles(opResourceIdList));
+		// GET case Realm based permissions ALL
+		resutl.addAll(
+				resourceAccessRepository.findResourceIdAndAccessAndUserByResourceIdListForRolesAll(opResourceIdList));
+		// GET case developer
+		resutl.addAll(
+				resourceAccessRepository.findResourceIdAndAccessAndUserByResourceIdListForDevelopers(opResourceIdList));
+		return resutl;
+	}
 }

@@ -50,10 +50,6 @@ public class DatasourceServiceImpl implements DatasourceService {
 	OntologyService ontologyService;
 
 	@Autowired
-	@Qualifier("QuasarSolver")
-	SolverInterface quasarSolver;
-
-	@Autowired
 	@Qualifier("SQLSolver")
 	SolverInterface sqlSolver;
 
@@ -103,10 +99,11 @@ public class DatasourceServiceImpl implements DatasourceService {
 		case NEBULA_GRAPH:
 			return nebulaGraphSolver;
 		default:
-			return quasarSolver;
+			return sqlSolver;
 		}
 	}
 
+	@Override
 	public GadgetDatasource getGadgetDatasourceFromIdentification(String gds, String userId) {
 		final GadgetDatasource gd = gdr.findByIdentification(gds);
 
@@ -119,6 +116,7 @@ public class DatasourceServiceImpl implements DatasourceService {
 		return gd;
 	}
 
+	@Override
 	public Ontology getOntologyFromDatasource(GadgetDatasource gd, String userId) {
 		String ontology = "";
 		if (gd.getOntology() == null || gd.getOntology().getIdentification() == null) {
@@ -146,7 +144,7 @@ public class DatasourceServiceImpl implements DatasourceService {
 		if (gd == null) {
 			gd = getGadgetDatasourceFromIdentification(im.getDs(), userId);
 		}
-		boolean isSimpleMode = isDatasourceSimpleMode(gd);
+		final boolean isSimpleMode = isDatasourceSimpleMode(gd);
 
 		// if dashboard is null (edit mode), we use authenticated user instead of
 		// datasource user
@@ -155,7 +153,7 @@ public class DatasourceServiceImpl implements DatasourceService {
 			ont = getOntologyFromDatasource(gd, userId);
 		}
 
-		log.info("Invoke datasource");
+		log.info("Invoke datasource by user {}", userId);
 		return getSolverByDatasource(ont.getRtdbDatasource(), ont.getIdentification()).buildQueryAndSolve(gd.getQuery(),
 				gd.getMaxvalues(), im.getFilter(), im.getProject(), im.getGroup(), im.getSort(), im.getOffset(),
 				im.getLimit(), im.getParam(), im.isDebug(), userId, ont.getIdentification(), isSimpleMode);
@@ -202,13 +200,13 @@ public class DatasourceServiceImpl implements DatasourceService {
 	// if return false then work normaly
 
 	private boolean isDatasourceSimpleMode(GadgetDatasource gd) {
-		String config = gd.getConfig();
+		final String config = gd.getConfig();
 		if (config != null && config.trim().length() > 0) {
 			try {
-				JSONObject configJson = new JSONObject(config);
-				boolean isSimpleMode = configJson.getBoolean(SIMPLE_MODE);
+				final JSONObject configJson = new JSONObject(config);
+				final boolean isSimpleMode = configJson.getBoolean(SIMPLE_MODE);
 				return isSimpleMode;
-			} catch (Exception e) {
+			} catch (final Exception e) {
 				return false;
 			}
 

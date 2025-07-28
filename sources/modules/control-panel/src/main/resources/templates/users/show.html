@@ -86,7 +86,7 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="${user.userId} != null" id="hardDeleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="hardDelete"  value="HardDelete" th:attr="onclick='hardDeleteUser(\'' + ${user.userId} + '\');'" ><i class="icon-delete"></i> <span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete </span></button>
+									<button th:if="${user.userId} != null" id="hardDeleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="hardDelete"  value="HardDelete" th:attr="onclick='hardDeleteUser(\'' + ${user.userId} + '\');'" ><i class="icon-delete"></i> <span th:text="#{user.template.list.hard.delete}" class="delete-btn-text"> Delete </span></button>
 									<!-- DEACTIVATE -->
 									<button th:if="${user.active} == true"id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete"  value="Remove" th:attr="onclick='deleteUserConfirmation(\'' + ${user.userId} + '\');'" > <span th:text="#{user.deactivateBtn}" class="delete-btn-text"> Delete </span></button>
 
@@ -190,7 +190,7 @@
 	<!-- MAIN INIT -->
 	<script  th:inline="javascript">
 	var showLog = 1; // console.log toggle
-
+	
 	var userCreateJson = {
 			"deleteTitle" : [[#{user.delete.title}]] || 'Delete User',
 			"deleteText" : [[#{user.hardDelete}]] || '',
@@ -198,7 +198,11 @@
 			"deactivateTitle" : [[#{user.deactivate.title}]] || 'Deactivate User',
 			"deactivateText" : [[#{user.deactivateText}]] || '',
 			"confirmBtn" : [[#{gen.confirmBtn}]] || 'Confirm',
-			"deleteResourceError" : [[#{user.delete.resource.error}]] || 'Error!'
+			"deleteResourceError" : [[#{user.delete.resource.error}]] || 'Error!',
+			"roleType" : [[${(#strings.arrayJoin(#authentication.authorities,''))}]],
+			"userId" : [[${user.userId}]], 
+			"loggedUserId": [[${#authentication.name}]] 
+
 		};
 
     //<![CDATA[
@@ -247,12 +251,10 @@
 
 	}
 
-	//HARD DELETE USER
+	// HARD DELETE USER
 	function hardDeleteUser(id) {
 
 		var Close = headerReg.btnCancelar;
-		var csrf = {};
-		csrf[headerJson.csrfHeaderName] = headerJson.csrfToken;
 
 		$.confirm({
 			title: userCreateJson.deleteTitle,
@@ -266,48 +268,30 @@
 				close: {
 					text: Close,
 					btnClass: 'btn btn-circle btn-outline blue',
-					action: function (){} //GENERIC CLOSE.
+					action: function () {} 
 				},
 				remove: {
 					text: userCreateJson.confirmBtn,
 					btnClass: 'btn btn-primary',
-					action: function(){
-						$.ajax({
-							url : "/controlpanel/users/hardDelete/"+id,
-							type : "DELETE",
-							headers: csrf,
-							success : function(response){
-								navigateUrl("/controlpanel/users/list");
-							},
-						    error :  function (dataError) {						    
-						    
-						    if(dataError!=null && dataError.responseText!=null 
-						    	&& typeof dataError.responseText!='undefined' 
-						    	&& dataError.responseText.indexOf(', there are resources owned')>-1){
-						    	
-						    
-						    $.alert({
-									title : 'WARNING!',
-									type : 'orange',
-									theme : 'light',
-									content :  userCreateJson.deleteResourceError
-								});
-						    }else{
-						    $.alert({
-									title : 'ERROR!',
-									type : 'red',
-									theme : 'light',
-									content :  userCreateJson.deleteError
-								});
-						    }
-						    }
-						})
+					action: function () {
+						if (userCreateJson.roleType === 'ROLE_ADMINISTRATOR' && userCreateJson.loggedUserId !== id) {
+							navigateUrl("/controlpanel/users/forgetDataUser/" + id);
+						} else {
+							logout();
+						}
 					}
 				}
 			}
 		});
 	}
 
+	function logout() {
+	    const form = document.createElement("form");
+	    form.action = "/controlpanel/logout";
+	    form.method = "POST";
+	    document.body.appendChild(form);
+	    form.submit();
+	}
 
 	// MAIN WHEN READY
 	$( document ).ready(function() {

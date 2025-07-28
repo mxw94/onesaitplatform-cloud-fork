@@ -193,6 +193,7 @@ public class RestSwaggerReader {
 
 		final Operation op = new Operation();
 		op.operationId(description.replaceAll(" ", "_"));
+		op.setSummary(description);
 
 		final String method = operation.toLowerCase(Locale.US);
 		// DONT NEED THIS ANYMORE, OPENAPI 3 SEC DEFINITIONS INSTEAD

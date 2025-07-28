@@ -49,8 +49,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class BpmServiceImpl implements BpmService {
 
-	//TODO: @Value("${onesaitplatform.bpm.url}")
-	private String bpmUrl="http://localhost:8085/bpm-engine";
+	@Value("${onesaitplatform.bpm.url}")
+	private String bpmUrl;
 
 	@Autowired
 	private IntegrationResourcesService resourcesService;

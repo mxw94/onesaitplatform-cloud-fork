@@ -20,9 +20,11 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import com.minsait.onesait.platform.audit.aop.DashboardEngineAuditable;
 import com.minsait.onesait.platform.bean.AccessType;
@@ -91,6 +93,9 @@ public class SolverServiceImpl implements SolverService {
 	@Autowired(required = false)
 	private ValidationService validationService;
 
+	@Value("${onesaitplatform.solver.use-auth-user:false}")
+	private Boolean useAuthUser;
+
 	@Override
 	@DashboardEngineAuditable
 	public String solveDatasource(InputMessage im)
@@ -106,7 +111,7 @@ public class SolverServiceImpl implements SolverService {
 
 				// if dashboard is null (edit mode), we use authenticated user instead of
 				// datasource user
-				final String executeAs = "".equals(im.getDashboard()) || im.getDashboard() == null ? utils.getUserId()
+				final String executeAs = (!StringUtils.hasText(im.getDashboard()) || useAuthUser) ? utils.getUserId()
 						: gd.getUser().getUserId();
 
 				final Ontology ont = datasourceService.getOntologyFromDatasource(gd, executeAs);

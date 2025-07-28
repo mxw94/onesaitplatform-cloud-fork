@@ -2516,7 +2516,8 @@ function theme(){
 		headers: {
 			[csrf_header]: csrf_value
 	    },
-		success : function(response){			
+		success : function(response){
+				debugger		
 			var img64 = response.HEADER_IMAGE;
 			var js = response.JS;
 			var css = response.CSS;
@@ -2529,9 +2530,26 @@ function theme(){
 			if(js!=null && js!="" && js.trim().length>0){
 				jseval.eval(js);
 			}
+			var textVertical =`#textvertical::after{content: "${headerJson.vertical}"; visibility: visible; }`
+			var footersocial = 	'.social-icons-a{ display:block!important;}';
+			var menuselected = `.page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu > li.active > a, .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu > li.active.open > a, .page-sidebar .page-sidebar-menu > li.active > a, .page-sidebar .page-sidebar-menu > li.active.open > a {		
+			     background: #0e668c; 
+			     border-top-color: transparent; 
+			     color: #fff; 
+			}`;
+			var buttonSidebarToggler = '#div-button-sidebar-toggler {  background:#0e668c; color:white;} '
+			var buttonprimary = '.btn-primary{ background-color: #1168A6;border-color:#1168A6;color:white}.btn-primary:hover{ color:white}  .button-plus-create{ background-color: #1168A6;border-color:#1168A6;}'
+			$('#headerStyle').append(textVertical);			
+			$('#headerStyle').append(footersocial);
+			$('#headerStyle').append(menuselected);
+			$('#headerStyle').append(buttonSidebarToggler);
+			$('#headerStyle').append(buttonprimary);
+			var root = document.documentElement;			 
+			root.style.setProperty('--show-original-social-icons', 'block');			 
 			if(css!=null && css!="" && css.trim().length>0){
 				$('#headerStyle').append(css);
 			}
+			
 			if(appname!=null && appname !=""){
 				document.title=appname;
 			}

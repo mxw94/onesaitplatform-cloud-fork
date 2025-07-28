@@ -31,6 +31,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
+import com.minsait.onesait.platform.commons.ActiveProfileDetector;
+import com.minsait.onesait.platform.config.components.GlobalConfiguration;
 import com.minsait.onesait.platform.config.components.MailConfiguration;
 import com.minsait.onesait.platform.config.model.Mailbox;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
@@ -46,6 +48,9 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class MailConfig {
 
+	private static final String DEFAULT_SUPPORT_EMAIL = "support@onesaitplatform.com";
+	private static final String DEFAULT_PROFILE = "default";
+
 	@Autowired
 	private ConfigurationService configurationService;
 
@@ -55,13 +60,28 @@ public class MailConfig {
 	@Autowired
 	public MailboxService mailboxService;
 
-	private static final String DEFAULT_PROFILE = "default";
+	@Autowired
+	private ActiveProfileDetector profileDetector;
 
 	@Value("${proxy-mail.host:localhost}")
 	private String proxyHost;
 
 	@Value("${proxy-mail.port:8080}")
 	private int proxyPort;
+
+	@Bean
+	public String supportEmail() {
+		String supportEmail;
+		GlobalConfiguration globalConfiguration = configurationService
+				.getGlobalConfiguration(profileDetector.getActiveProfile());
+		if ((globalConfiguration.getEnv().getSupportemail() != null)
+				&& (globalConfiguration.getEnv().getSupportemail().get("email-address") != null)) {
+			supportEmail = (String) globalConfiguration.getEnv().getSupportemail().get("email-address");
+		} else {
+			supportEmail = DEFAULT_SUPPORT_EMAIL;
+		}
+		return supportEmail;
+	}
 
 	@Bean("emailSenderDefault")
 	@Primary

@@ -26,9 +26,11 @@ import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.App;
 import com.minsait.onesait.platform.config.model.BinaryFile;
 import com.minsait.onesait.platform.config.model.BpmDiagram;
+import com.minsait.onesait.platform.config.model.Cache;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
 import com.minsait.onesait.platform.config.model.ClientPlatformInstanceSimulation;
 import com.minsait.onesait.platform.config.model.Configuration;
+import com.minsait.onesait.platform.config.model.ConsoleMenu;
 import com.minsait.onesait.platform.config.model.Dashboard;
 import com.minsait.onesait.platform.config.model.DashboardConf;
 import com.minsait.onesait.platform.config.model.DataModel;
@@ -44,6 +46,7 @@ import com.minsait.onesait.platform.config.model.GadgetFavorite;
 import com.minsait.onesait.platform.config.model.GadgetMeasure;
 import com.minsait.onesait.platform.config.model.GadgetTemplate;
 import com.minsait.onesait.platform.config.model.GadgetTemplateType;
+import com.minsait.onesait.platform.config.model.GitEditorConfig;
 import com.minsait.onesait.platform.config.model.I18nResources;
 import com.minsait.onesait.platform.config.model.Internationalization;
 import com.minsait.onesait.platform.config.model.Layer;
@@ -66,6 +69,7 @@ import com.minsait.onesait.platform.config.model.OntologyVirtual;
 import com.minsait.onesait.platform.config.model.OntologyVirtualDatasource;
 import com.minsait.onesait.platform.config.model.Pipeline;
 import com.minsait.onesait.platform.config.model.Project;
+import com.minsait.onesait.platform.config.model.QueryTemplate;
 import com.minsait.onesait.platform.config.model.Report;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.Viewer;
@@ -76,9 +80,11 @@ import com.minsait.onesait.platform.config.repository.ApiRepository;
 import com.minsait.onesait.platform.config.repository.AppRepository;
 import com.minsait.onesait.platform.config.repository.BinaryFileRepository;
 import com.minsait.onesait.platform.config.repository.BpmDiagramRepository;
+import com.minsait.onesait.platform.config.repository.CacheRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformInstanceSimulationRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformRepository;
 import com.minsait.onesait.platform.config.repository.ConfigurationRepository;
+import com.minsait.onesait.platform.config.repository.ConsoleMenuRepository;
 import com.minsait.onesait.platform.config.repository.DashboardConfRepository;
 import com.minsait.onesait.platform.config.repository.DashboardRepository;
 import com.minsait.onesait.platform.config.repository.DataModelRepository;
@@ -94,6 +100,7 @@ import com.minsait.onesait.platform.config.repository.GadgetMeasureRepository;
 import com.minsait.onesait.platform.config.repository.GadgetRepository;
 import com.minsait.onesait.platform.config.repository.GadgetTemplateRepository;
 import com.minsait.onesait.platform.config.repository.GadgetTemplateTypeRepository;
+import com.minsait.onesait.platform.config.repository.GitEditorConfigRepository;
 import com.minsait.onesait.platform.config.repository.I18nResourcesRepository;
 import com.minsait.onesait.platform.config.repository.InternationalizationRepository;
 import com.minsait.onesait.platform.config.repository.LayerRepository;
@@ -116,6 +123,7 @@ import com.minsait.onesait.platform.config.repository.OntologyVirtualDatasourceR
 import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
 import com.minsait.onesait.platform.config.repository.PipelineRepository;
 import com.minsait.onesait.platform.config.repository.ProjectRepository;
+import com.minsait.onesait.platform.config.repository.QueryTemplateRepository;
 import com.minsait.onesait.platform.config.repository.ReportRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.repository.ViewerRepository;
@@ -223,6 +231,14 @@ public class VersioningRepositoryFacade {
 	private OntologyVirtualRepository ontologyVirtualRepository;
 	@Autowired
 	private OntologyRestRepository ontologyRestRepository;
+	@Autowired
+	private ConsoleMenuRepository consoleMenuRepository;
+	@Autowired
+	private GitEditorConfigRepository gitEditorConfigRepository;
+	@Autowired
+	private CacheRepository cacheRepository;
+	@Autowired
+	private QueryTemplateRepository queryTemplateRepository;
 
 	private static final String USER = "User";
 	private static final String DASHBOARD = "Dashboard";
@@ -273,6 +289,10 @@ public class VersioningRepositoryFacade {
 	private static final String ONTOLOGY_PRESTO_DATASOURCE = "OntologyPrestoDatasource";
 	private static final String ONTOLOGY_PRESTO = "OntologyPresto";
 	private static final String ONTOLOGY_VIRTUAL = "OntologyVirtual";
+	private static final String CONSOLE_MENU = "ConsoleMenu";
+	private static final String GIT_EDITOR_CONFIG = "GitEditorConfig";
+	private static final String CACHE = "Cache";
+	private static final String QUERY_TEMPLATE = "QueryTemplate";
 
 	public static final List<String> PRIORITY_PROCESSING;
 	static {
@@ -400,6 +420,14 @@ public class VersioningRepositoryFacade {
 			return (R) ontologyPrestoRepository;
 		case ONTOLOGY_VIRTUAL:
 			return (R) ontologyVirtualRepository;
+		case CONSOLE_MENU:
+			return (R) consoleMenuRepository;
+		case GIT_EDITOR_CONFIG:
+			return (R) gitEditorConfigRepository;
+		case CACHE:
+			return (R) cacheRepository;
+		case QUERY_TEMPLATE:
+			return (R) queryTemplateRepository;
 		default:
 			throw new VersioningException(
 					"Entity of type " + versionable.getClass().getSimpleName() + " not configured");
@@ -508,6 +536,14 @@ public class VersioningRepositoryFacade {
 			return (S) ontologyPrestoRepository.save((OntologyPresto) versionable);
 		case ONTOLOGY_VIRTUAL:
 			return (S) ontologyVirtualRepository.save((OntologyVirtual) versionable);
+		case CONSOLE_MENU:
+			return (S) consoleMenuRepository.save((ConsoleMenu) versionable);
+		case GIT_EDITOR_CONFIG:
+			return (S) gitEditorConfigRepository.save((GitEditorConfig) versionable);
+		case CACHE:
+			return (S) cacheRepository.save((Cache) versionable);
+		case QUERY_TEMPLATE:
+			return (S) queryTemplateRepository.save((QueryTemplate) versionable);
 		default:
 			throw new VersioningException(
 					"Entity of type " + versionable.getClass().getSimpleName() + " not configured");

@@ -16,11 +16,12 @@ package com.minsait.onesait.platform.config.services.themes;
 
 import java.util.List;
 
+import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.services.themes.dto.ThemesDTO;
 
 public interface ThemesService {
 
-	public void createTheme(ThemesDTO theme);
+	public void createTheme(ThemesDTO theme) throws GenericOPException;
 
 	public void updateTheme(ThemesDTO theme);
 
@@ -35,4 +36,6 @@ public interface ThemesService {
 	public ThemesDTO getThemeByIdentification(String id);
 	
 	public List<String> listThemes();
+
+	public String getThemeJson();
 }

@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.controlpanel.rest.management.dataflow;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.ClientErrorException;
@@ -51,8 +52,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-
-
 @Tag(name = "Dataflow pipeline Manager")
 @RestController
 @RequestMapping("api/dataflows")
@@ -65,12 +64,15 @@ public class DataFlowPipelineManagementController {
 
 	@Operation(summary = "Start a pipeline")
 	@PostMapping("/pipelines/{identification}/start")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Start command sent correctly", content=@Content(schema=@Schema(implementation=String.class))),
-			@ApiResponse(responseCode = "400", description = "Bad request"), @ApiResponse(responseCode = "401", description = "Unathorized"),
-			@ApiResponse(responseCode = "403", description = "Forbidden"), @ApiResponse(responseCode = "404", description = "Not Found"),
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Start command sent correctly", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
 			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
 	public ResponseEntity<String> startPipeline(
-			@Parameter(description= "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification,
+			@Parameter(description = "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification,
 			@RequestBody(required = false) String parameters) throws UnsupportedEncodingException {
 		final String identification = URLDecoder.decode(pipelineIdentification, StandardCharsets.UTF_8.name());
 		if (parameters == null || parameters.equals("")) {
@@ -82,13 +84,16 @@ public class DataFlowPipelineManagementController {
 
 	@Operation(summary = "Stop a pipeline")
 	@PostMapping("/pipelines/{identification}/stop")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Stop command sent correctly", content=@Content(schema=@Schema(implementation=String.class))),
-			@ApiResponse(responseCode = "400", description = "Bad request"), @ApiResponse(responseCode = "401", description = "Unathorized"),
-			@ApiResponse(responseCode = "403", description = "Forbidden"), @ApiResponse(responseCode = "404", description = "Not Found"),
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Stop command sent correctly", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
 			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
 	public ResponseEntity<String> stopPipeline(
-			@Parameter(description= "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification)
-					throws UnsupportedEncodingException {
+			@Parameter(description = "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification)
+			throws UnsupportedEncodingException {
 		final String identification = URLDecoder.decode(pipelineIdentification, StandardCharsets.UTF_8.name());
 		ResponseEntity<String> response = dataflowService.stopPipeline(utils.getUserId(), identification);
 		return new ResponseEntity<String>(response.getBody(), response.getStatusCode());
@@ -96,13 +101,16 @@ public class DataFlowPipelineManagementController {
 
 	@Operation(summary = "Pipeline status")
 	@GetMapping("/pipelines/{identification}/status")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Pipeline status obtained", content=@Content(schema=@Schema(implementation=String.class))),
-			@ApiResponse(responseCode = "400", description = "Bad request"), @ApiResponse(responseCode = "401", description = "Unathorized"),
-			@ApiResponse(responseCode = "403", description = "Forbidden"), @ApiResponse(responseCode = "404", description = "Not Found"),
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Pipeline status obtained", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
 			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
 	public ResponseEntity<String> statusPipeline(
-			@Parameter(description= "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification)
-					throws UnsupportedEncodingException {
+			@Parameter(description = "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification)
+			throws UnsupportedEncodingException {
 		final String identification = URLDecoder.decode(pipelineIdentification, StandardCharsets.UTF_8.name());
 		ResponseEntity<String> response = dataflowService.statusPipeline(utils.getUserId(), identification);
 		return new ResponseEntity<String>(response.getBody(), response.getStatusCode());
@@ -111,9 +119,11 @@ public class DataFlowPipelineManagementController {
 	@Operation(summary = "Pipelines status")
 	@GetMapping("/pipelines/status")
 	@ApiResponses(value = {
-			@ApiResponse(responseCode = "200", description = "Status of all pipelines obtained", content=@Content(schema=@Schema(implementation=String.class))),
-			@ApiResponse(responseCode = "400", description = "Bad request"), @ApiResponse(responseCode = "401", description = "Unathorized"),
-			@ApiResponse(responseCode = "403", description = "Forbidden"), @ApiResponse(responseCode = "404", description = "Not Found"),
+			@ApiResponse(responseCode = "200", description = "Status of all pipelines obtained", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
 			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
 	public ResponseEntity<String> statusPipelines() {
 		ResponseEntity<String> response = dataflowService.getPipelinesStatus(utils.getUserId());
@@ -122,13 +132,16 @@ public class DataFlowPipelineManagementController {
 
 	@Operation(summary = "Get a pipeline metrics")
 	@PostMapping("/pipelines/{identification}/metrics")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Metrics of all pipelines obtained", content=@Content(schema=@Schema(implementation=String.class))),
-			@ApiResponse(responseCode = "400", description = "Bad request"), @ApiResponse(responseCode = "401", description = "Unathorized"),
-			@ApiResponse(responseCode = "403", description = "Forbidden"), @ApiResponse(responseCode = "404", description = "Not Found"),
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Metrics of all pipelines obtained", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
 			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
 	public ResponseEntity<String> metricsPipeline(
-			@Parameter(description= "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification)
-					throws UnsupportedEncodingException {
+			@Parameter(description = "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification)
+			throws UnsupportedEncodingException {
 		final String identification = URLDecoder.decode(pipelineIdentification, StandardCharsets.UTF_8.name());
 		ResponseEntity<String> response = dataflowService.metricsPipeline(utils.getUserId(), identification);
 		return new ResponseEntity<String>(response.getBody(), response.getStatusCode());
@@ -136,12 +149,15 @@ public class DataFlowPipelineManagementController {
 
 	@Operation(summary = "Reset Origin offset")
 	@PostMapping("/pipelines/{identification}/resetOffset")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Pipeline origin reset", content=@Content(schema=@Schema(implementation=String.class))),
-			@ApiResponse(responseCode = "400", description = "Bad request"), @ApiResponse(responseCode = "401", description = "Unathorized"),
-			@ApiResponse(responseCode = "403", description = "Forbidden"), @ApiResponse(responseCode = "404", description = "Not Found"),
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Pipeline origin reset", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
 			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
-	public ResponseEntity<String> resetPipeline(@Parameter(description= "Dataflow pipeline identification", required = true)
-	@PathVariable("identification") String pipelineIdentification)
+	public ResponseEntity<String> resetPipeline(
+			@Parameter(description = "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification)
 			throws UnsupportedEncodingException {
 		final String identification = URLDecoder.decode(pipelineIdentification, StandardCharsets.UTF_8.name());
 		ResponseEntity<String> response = dataflowService.resetOffsetPipeline(utils.getUserId(), identification);
@@ -150,20 +166,24 @@ public class DataFlowPipelineManagementController {
 
 	@Operation(summary = "Get a pipeline committed offsets")
 	@GetMapping("/pipelines/{identification}/committedOffsets")
-	@ApiResponses(value = { @ApiResponse(responseCode = "200", description = "Pipeline committed offsets", content=@Content(schema=@Schema(implementation=String.class))),
-			@ApiResponse(responseCode = "400", description = "Bad request"), @ApiResponse(responseCode = "401", description = "Unathorized"),
-			@ApiResponse(responseCode = "403", description = "Forbidden"), @ApiResponse(responseCode = "404", description = "Not Found"),
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Pipeline committed offsets", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
 			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
-	public ResponseEntity<String> getPipelineCommittedOffsets(@Parameter(description= "Dataflow pipeline identification", required = true)
-	@PathVariable("identification") String pipelineIdentification)
+	public ResponseEntity<String> getPipelineCommittedOffsets(
+			@Parameter(description = "Dataflow pipeline identification", required = true) @PathVariable("identification") String pipelineIdentification)
 			throws UnsupportedEncodingException {
 		final String identification = URLDecoder.decode(pipelineIdentification, StandardCharsets.UTF_8.name());
-		ResponseEntity<String> response = dataflowService.getPipelineCommittedOffsets(utils.getUserId(), identification);
+		ResponseEntity<String> response = dataflowService.getPipelineCommittedOffsets(utils.getUserId(),
+				identification);
 		return new ResponseEntity<String>(response.getBody(), response.getStatusCode());
 	}
-	
+
 	@Operation(summary = "Get pipeline ACLs")
-	@GetMapping(value="/pipelines/{streamsetsId}/acl", produces = "application/json")
+	@GetMapping(value = "/pipelines/{streamsetsId}/acl", produces = "application/json")
 	@ApiResponses(value = {
 			@ApiResponse(responseCode = "200", description = "Pipeline status obtained", content = @Content(schema = @Schema(implementation = String.class))),
 			@ApiResponse(responseCode = "400", description = "Bad request"),
@@ -175,7 +195,22 @@ public class DataFlowPipelineManagementController {
 			@Parameter(description = "Dataflow Streamsets identification", required = true) @PathVariable("streamsetsId") String streamsetsId)
 			throws UnsupportedEncodingException {
 		AclDTO response = dataflowService.pipelineAcl(streamsetsId, utils.getUserId());
-		return new ResponseEntity<AclDTO>(response,HttpStatus.OK);
+		return new ResponseEntity<AclDTO>(response, HttpStatus.OK);
+	}
+
+	@Operation(summary = "Get multiple pipelines ACLs")
+	@PostMapping(value = "/pipelines/multiple-acl", produces = "application/json")
+	@ApiResponses(value = {
+			@ApiResponse(responseCode = "200", description = "Pipeline status obtained", content = @Content(schema = @Schema(implementation = String.class))),
+			@ApiResponse(responseCode = "400", description = "Bad request"),
+			@ApiResponse(responseCode = "401", description = "Unathorized"),
+			@ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "404", description = "Not Found"),
+			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
+	public ResponseEntity<List<AclDTO>> pipelineMultipleAcl(@RequestBody(required = true) List<String> pipelineIds)
+			throws UnsupportedEncodingException {
+		List<AclDTO> response = dataflowService.multiplePipelineAcls(pipelineIds, utils.getUserId());
+		return new ResponseEntity<List<AclDTO>>(response, HttpStatus.OK);
 	}
 
 	/* EXCEPTION HANDLERS */
@@ -187,8 +222,8 @@ public class DataFlowPipelineManagementController {
 		return "Could not access the resource. Response: " + exception.getMessage();
 	}
 
-	@ExceptionHandler({IllegalArgumentException.class , RestClientException.class, DataAccessException.class,
-		BadRequestException.class})
+	@ExceptionHandler({ IllegalArgumentException.class, RestClientException.class, DataAccessException.class,
+			BadRequestException.class })
 	@ResponseStatus(value = HttpStatus.BAD_REQUEST)
 	@ResponseBody
 	public String handleOPException(final RuntimeException exception) {
@@ -199,7 +234,7 @@ public class DataFlowPipelineManagementController {
 	@ResponseStatus(value = HttpStatus.BAD_REQUEST)
 	@ResponseBody
 	public String handleOPException(final ClientErrorException exception) {
-		return "Status: "+exception.getResponse().getStatus()+" Response: "+exception.getMessage();
+		return "Status: " + exception.getResponse().getStatus() + " Response: " + exception.getMessage();
 	}
 
 	@ExceptionHandler(NotAuthorizedException.class)

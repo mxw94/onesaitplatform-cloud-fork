@@ -53,7 +53,7 @@
       ; 
       setTimeout(function(){ ed.dragElement(document.getElementById("toolbarButtonsEdition"))}, 1000);
       if( ed.iframe == null || !ed.iframe){     
-        
+       localStorageService.saveEnabled=true;
        if( ed.synopticedit == null || ed.synopticedit.showSynoptic == false){
            ed.autoSave();
            

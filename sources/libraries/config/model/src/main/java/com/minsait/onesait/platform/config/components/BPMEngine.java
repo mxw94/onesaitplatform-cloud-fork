@@ -22,4 +22,6 @@ public class BPMEngine {
 	private String deployment;
 
 	private String base;
+
+	private String internal;
 }

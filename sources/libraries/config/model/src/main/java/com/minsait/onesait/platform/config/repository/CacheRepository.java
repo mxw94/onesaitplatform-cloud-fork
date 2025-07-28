@@ -14,11 +14,14 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.Cache;
 import com.minsait.onesait.platform.config.model.Ontology;
@@ -26,14 +29,19 @@ import com.minsait.onesait.platform.config.model.User;
 
 public interface CacheRepository extends JpaRepository<Cache, String> {
 
-    public Ontology findByIdentification(String identification);
+	public Ontology findByIdentification(String identification);
 
-    public void deleteByIdentificationAndUser(String identification, User user);
-    
-    public List<Cache> findAllByOrderByIdentificationAsc();
-    
-    public Cache findCacheByIdentification(String identification);
-    
-	@Query("SELECT o FROM Cache AS o " + "WHERE (o.identification like %:identification%) ORDER BY o.identification ASC")
+	public void deleteByIdentificationAndUser(String identification, User user);
+
+	public List<Cache> findAllByOrderByIdentificationAsc();
+
+	public Cache findCacheByIdentification(String identification);
+
+	@Query("SELECT o FROM Cache AS o "
+			+ "WHERE (o.identification like %:identification%) ORDER BY o.identification ASC")
 	List<Cache> findAllByIdentificationLikeOrderByIdentificationAsc(@Param("identification") String identification);
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
 }

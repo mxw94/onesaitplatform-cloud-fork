@@ -82,10 +82,9 @@ onesaitplatform: #Config onesaitplatform specific
       tools.mongoimport.path: mongoimport
       tools.mongoshell.path: mongo
       tools.useSequentialOps: true
-      quasar.maxHttpConnections: 100
-      quasar.maxHttpConnectionsPerRoute: 100
-      quasar.connectionTimeout.millis: 60000
-      quasar.connector.http.endpoint: http://localhost:18200/query/fs/
+      maxHttpConnections: 100
+      maxHttpConnectionsPerRoute: 100
+      connectionTimeout.millis: 60000
    database.timeseries.timezone: UTC
    database.timescaledb:
       enabled: false

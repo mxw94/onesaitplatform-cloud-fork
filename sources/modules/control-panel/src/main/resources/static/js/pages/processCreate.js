@@ -389,18 +389,18 @@ var cleanFields = function(formId) {
 		},
 		getSelectedOperationColumn: function() {
 			var typeSelected = $("#type option:selected").val();
-			var entitySelected = $("#entity option:selected").text();
+			var entitySelected = $("#entity option:selected").val();
 			var sourceSelected = $("#source").val();
 			var executionSelected = $("#executionNum").val();
 			var positionSelected = $("#ordered").is(":checked") ? $("#position").val() : 0;
 			var fieldId = $("#filtered").is(":checked") ? $("#fieldId").val() :'';
 			var fieldValue = $("#filtered").is(":checked") ? $("#fieldValue").val() : '';
 			
-			if ((typeSelected === "" || entitySelected=== "" || sourceSelected===null || sourceSelected==="") 
+			if ((typeSelected === "" || entitySelected=== "" || sourceSelected===null || sourceSelected==="" || (Array.isArray(sourceSelected) && sourceSelected.length === 0)) 
 					|| ($("#ordered").is(":checked") && positionSelected==="")
 					|| ($("#checkExecutions").is(":checked") && executionSelected==="")
 					|| ($("#filtered").is(":checked") && (fieldId === "" || fieldValue === ""))) {
-				toastr.error(messagesForms.operations.genOpError,'Fields must be filled correctly');
+				toastr.error(messagesForms.operations.genOpError,'Fields must be filled correctly.');
 				return false;
 			}
 			
@@ -508,7 +508,7 @@ var cleanFields = function(formId) {
 				success: function(response,status){
 					$("#fieldId").empty();
 					var fields = response;
-					$("#fieldId").append('<option id="'+field+'" name="'+type+'" value="select">'+processCreateJson.selectField+'</option>');
+					$("#fieldId").append('<option id="'+field+'" name="'+type+'" value="">'+processCreateJson.selectField+'</option>');
 					for (var key in fields){
 				        var field = key;
 				        var type = fields[key];

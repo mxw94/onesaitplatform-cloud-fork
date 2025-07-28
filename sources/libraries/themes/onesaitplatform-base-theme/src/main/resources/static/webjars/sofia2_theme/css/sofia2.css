@@ -5,8 +5,13 @@ MODIFICACIONES DEL ESTILO VISUAL - ONESAIT PLATFORM
 /*********
 BODY
 *********/
-body {  background-color: #ffffff; }
 
+
+ 
+ 
+body {  background-color: #ffffff; 
+   
+  }
 
 /*********** 
 PAGE HEADER
@@ -168,8 +173,8 @@ margin: 0px 0px;
 
 .btn-primary {
     color: #fff;
-    border-color: #1168A6;
-    background-color: #1168A6;
+    border-color: transparent;
+    background-color: transparent;
     box-shadow: 0 2px 5px 0 rgba(46, 108, 153, 0.2) !important;
     border-radius: 2px;
     min-width:40px;
@@ -376,7 +381,7 @@ letter-spacing: normal;
     .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu > li.active > a, .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu > li.active.open > a,
     .page-sidebar .page-sidebar-menu > li.active > a,
     .page-sidebar .page-sidebar-menu > li.active.open > a {
-   background: #0e668c; border-top-color: transparent; color: #fff; }
+   background: transparent; border-top-color: transparent; color: #060e14; }
       .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu > li.active > a:hover, .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu > li.active.open > a:hover,
       .page-sidebar .page-sidebar-menu > li.active > a:hover,
       .page-sidebar .page-sidebar-menu > li.active.open > a:hover {
@@ -1213,8 +1218,8 @@ li>.dropdown-menu>li>a:focus, .dropdown-menu>li>a:hover>i {
 /* width */
 ::-webkit-scrollbar {
  right: 2px;
- width: 7px;
-height: 7px;
+ width: 5px;
+height: 5px;
 }
 
 /* Track */
@@ -1342,7 +1347,7 @@ bottom: 0%;
 
 /* Basic / P1000 */
 
-background: #1168A6;
+background: transparent;
 border-radius: 2px !important;
 border-bottom-left-radius:2px !important;
 border-top-left-radius:2px !important;
@@ -2221,3 +2226,48 @@ table.dataTable th.select-checkbox.selected::after {
 .nav-link-tab {
   display: block;
 }
+
+
+
+
+.page-sidebar .page-sidebar-menu.page-sidebar-menu-compact:not(.page-sidebar-menu-closed) > li.nav-item.nav-item-divider{
+  display: block;
+  height: 0px;
+  width: 100%;
+  border-bottom: 1px solid  #999;
+  margin-bottom:8px;
+  margin-top:-8px;
+  margin-left: 0px;
+  z-index: -1;
+}
+
+ 
+.page-sidebar .page-sidebar-menu.page-sidebar-menu-compact > li.nav-item.nav-item-divider{
+  display: block;
+  height: 0px;
+  width: 100%;
+  border-bottom: 1px solid  #999;
+  margin-top: -16px;
+  margin-left: 0px;
+  z-index: -1;
+}
+
+#button-sidebar-toggler{
+  width: 3rem;
+  height: 3rem;
+  font-size: 3rem;
+  color: #FFF;
+  align-items: center;
+  display: flex;
+  background:transparent;
+}
+
+.social-icons-a{
+  display:none!important;
+}
+.btn-primary-save{
+  background-color: transparent;
+}
+
+
+ 

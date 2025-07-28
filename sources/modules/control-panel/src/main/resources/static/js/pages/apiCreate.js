@@ -108,8 +108,24 @@ var ApiCreateController = function() {
 						    type: 'DELETE',						  
 						    success: function(result) {
 						    	console.log(result);
-						    	navigateUrl('/controlpanel/apimanager/list');
-						    }
+						    	if(result == "redirect:/apimanager/list"){
+									navigateUrl('/controlpanel/apimanager/list');
+								} else {
+								 	toastr.error(result);	
+								}
+						    },
+					        error: function(xhr) {
+								 var errorMessage = 'ERROR!';
+								 if(typeof xhr.responseText !== 'undefined' ){
+									 errorMessage = xhr.responseText;
+								 }
+								 $.alert({
+										title : 'ERROR!',
+										type : 'red',
+										theme : 'light',
+										content :  errorMessage
+								});
+							}
 						});
 					}											
 				}
@@ -186,6 +202,7 @@ var ApiCreateController = function() {
         	$('#row-operations').removeClass('hide');
         	$('#divCUSTOMSQL').removeClass('hide');
         	$('#row-panel-info').removeClass('hide');
+        	document.getElementById('requiredOntology').classList.remove('hide');
             createOperationsOntology();
         }
         if(apiType && apiType.startsWith('EXTERNAL_FROM_JSON')) {
@@ -199,10 +216,9 @@ var ApiCreateController = function() {
         	$('#row-panel-info').removeClass('hide');
         	$('.form-group-ontology').removeClass('has-error');
         	$('span[id^="ontology-error"]').remove();
+        	document.getElementById('requiredOntology').classList.add('hide');
         	myCodeMirror.refresh();
-           
-            
-			
+
         }
  		
     }
@@ -446,7 +462,6 @@ var ApiCreateController = function() {
         // http://docs.jquery.com/Plugins/Validation
 		
         var form1 = $('#api_create_form');
-	
 		// set current language
 		currentLanguage = apiCreateReg.language || LANGUAGE;
 		
@@ -462,13 +477,13 @@ var ApiCreateController = function() {
 			},
 			// validation rules
             rules: {
-            	identification:		{ minlength: 5, maxlength: 50, required: true },
+			    identification:		{ minlength: 5, maxlength: 50, required: true },
             	categories:			{ required: true },
             	apiType:			{ required: true },
             	ontology:			{ required: true },
             	id_endpoint:		{ required: true },
             	id_metainf:			{ required: true },
-				datecreated:		{ date: true, required: true }
+            	datecreated:		{ date: true, required: true }
             },
             invalidHandler: function(event, validator) { //display error alert on form submit  
             
@@ -513,15 +528,20 @@ var ApiCreateController = function() {
 				if (!formatDates('#datecreated')){
 					error = "";
 				} 
-				
 				if (error == "" && !validateMetaInf()){
 					error = apiCreateReg.apimanager_gen_error;
 				} 
+				if (apiType=="EXTERNAL_FROM_JSON" && error == "" && !document.getElementsByClassName('CodeMirror-code')[0].textContent.includes("{", "}")){
+					error = apiCreateReg.apimanager_gen_error;
+				}
 				if (error == "" && !validateDescription()){
 					error = apiCreateReg.apimanager_gen_error;
 				}
+				if (error == "" && document.getElementById('ontology').value === '' && apiType=="INTERNAL_ONTOLOGY") {
+					error = apiCreateReg.apimanager_gen_error;
+				}
 				
-				if (error == "" && operations.length==0 && apiType=="INTERNAL_ONTOLOGY") {
+				if (error == "" && operations.length==0 && apiType=="INTERNAL_ONTOLOGY" && document.getElementById('ontology').value != '') {
 					error = apiCreateReg.apimanager_noops_error;
 				}
 				if (error == "" && !validateDescOperations()) {
@@ -531,6 +551,7 @@ var ApiCreateController = function() {
 					$('#postProcessFx').val(myCodeMirrorJsExternal.getValue());
 				}
 				if (error == ""){
+
 					toastr.success(messagesForms.validation.genFormSuccess,'');
 					form.attr("action", "?" + csrfParameter + "=" + csrfValue)
 					form.submit();

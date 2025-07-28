@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.config.model;
 
+import org.eclipse.persistence.config.CacheIsolationType;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.StringUtils;
@@ -40,6 +41,7 @@ import lombok.Setter;
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "BINARY_FILE_ACCESS")
 @Configurable
+@org.eclipse.persistence.annotations.Cache(isolation = CacheIsolationType.ISOLATED)
 public class BinaryFileAccess extends AuditableEntityWithUUID {
 
 	private static final long serialVersionUID = -941716111942240660L;

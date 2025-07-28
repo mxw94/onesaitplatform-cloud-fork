@@ -19,12 +19,11 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-
-import jakarta.annotation.PostConstruct;
 
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,11 +33,13 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import com.cdancy.jenkins.rest.JenkinsClient;
@@ -57,6 +58,7 @@ import com.minsait.onesait.platform.config.components.JenkinsConfiguration;
 import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.restplanner.RestPlannerService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -394,5 +396,55 @@ public class JenkinsServiceImpl implements JenkinsService {
 		}
 		return finalUrl + "crumbIssuer/api/json";
 	}
+	
+	@Override
+    public Map<String, Object> checkConnection(String jenkinsUrl, String username, String token) {
+        Map<String, Object> response = new HashMap<>();
+
+        try {
+            String url = jenkinsUrl + "/api/json";
+
+            RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
+            HttpHeaders headers = new HttpHeaders();
+            headers.setBasicAuth(username, token);
+            headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+
+            HttpEntity<String> entity = new HttpEntity<>(headers);
+            ResponseEntity<String> jenkinsResponse = restTemplate.exchange(url, HttpMethod.GET, entity, String.class);
+
+            if (jenkinsResponse.getStatusCode().is2xxSuccessful()) {
+                response.put("success", true);
+                response.put("message", "Jenkins connection successful");
+            } else {
+                response.put("success", false);
+                response.put("message", "Jenkins connection failed: " + jenkinsResponse.getStatusCode().value());
+            }
+
+        } catch (HttpClientErrorException e) {
+            HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());
+            String errorMessage;
+            if (status == HttpStatus.UNAUTHORIZED) {
+                errorMessage = "Invalid Jenkins credentials. Please check your username and token.";
+            } else if (status == HttpStatus.FORBIDDEN) {
+                errorMessage = "Access denied to Jenkins. Check your permissions.";
+            } else {
+                errorMessage = "Jenkins connection failed: " + status.value();
+            }
+            response.put("success", false);
+            response.put("message", errorMessage);
+        } catch (HttpServerErrorException e) {
+            response.put("success", false);
+            response.put("message", "Jenkins connection failed. Please check your configuration.");
+        } catch (ResourceAccessException e) {
+            response.put("success", false);
+            response.put("message", "The provided Jenkins URL is not valid or unreachable.");
+        } catch (Exception e) {
+            String errorMessage = e.getMessage();
+            response.put("success", false);
+            response.put("message", "Jenkins connection failed: " + errorMessage);
+        }
+
+        return response;
+    }
 
 }

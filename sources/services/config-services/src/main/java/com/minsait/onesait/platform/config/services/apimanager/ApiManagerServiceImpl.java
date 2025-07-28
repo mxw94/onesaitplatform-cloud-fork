@@ -410,8 +410,10 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 			final byte[] imagenOriginal = apimemory.getImage();
 
 			apimemory.setIdentification(api.getIdentification());
+			apimemory.setSwaggerJson(api.getSwaggerJson());
 			apimemory.setPublic(api.isPublic());
 			apimemory.setSsl_certificate(api.isSsl_certificate());
+			apimemory.setSwaggerUrl(api.getSwaggerUrl());
 			apimemory.setDescription(api.getDescription());
 			apimemory.setCategory(api.getCategory());
 			apimemory.setEndpointExt(api.getEndpointExt());
@@ -776,6 +778,22 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 	}
 
 	@Override
+	public void generateTokenWithParameters(String userId, String identification, String description)
+			throws GenericOPException {
+		final User user = userService.getUser(userId);
+
+		userTokenService.generateTokenWithParameters(user, identification, description);
+
+	}
+
+	@Override
+	public void updateToken(String token, String identification, String description) throws GenericOPException {
+
+		userTokenService.updateTokenWithParameters(token, identification, description);
+
+	}
+
+	@Override
 	public void removeToken(String userId, String tokenJson) throws IOException {
 		String token;
 		Map<String, String> obj = null;
@@ -818,8 +836,11 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 
 	@Override
 	public boolean hasUserAccess(Api api, User user) {
-		return (isUserOwnerOrAdmin(user, api) || resourceService.hasAccess(user.getUserId(), api.getId(), ResourceAccessType.MANAGE))
-				|| ((api.isPublic() || userApiRepository.findByApiIdAndUser(api.getId(), user.getUserId()) != null || resourceService.hasAccess(user.getUserId(), api.getId(), ResourceAccessType.VIEW)) && isApiStateValidForUserAccess(api));
+		return (isUserOwnerOrAdmin(user, api)
+				|| resourceService.hasAccess(user.getUserId(), api.getId(), ResourceAccessType.MANAGE))
+				|| ((api.isPublic() || userApiRepository.findByApiIdAndUser(api.getId(), user.getUserId()) != null
+						|| resourceService.hasAccess(user.getUserId(), api.getId(), ResourceAccessType.VIEW))
+						&& isApiStateValidForUserAccess(api));
 	}
 
 	@Override
@@ -1454,17 +1475,16 @@ public class ApiManagerServiceImpl implements ApiManagerService {
 		String operationIdentification = operation.getIdentification();
 		String identification = operation.getApi().getIdentification();
 		int identificationEndPosition = identification.length();
-		if ((operationIdentification.indexOf(identification)==0) &&
-				(operationIdentification.indexOf("_GETAll") == identificationEndPosition ||
-				operationIdentification.indexOf("_GET") == identificationEndPosition ||
-				operationIdentification.indexOf("_POST") == identificationEndPosition ||
-				operationIdentification.indexOf("_POSTAI") == identificationEndPosition ||
-				operationIdentification.indexOf("_POSTNebula") == identificationEndPosition ||
-				operationIdentification.indexOf("_PUT") == identificationEndPosition ||
-				operationIdentification.indexOf("_DELETEID") == identificationEndPosition)
-			) {
-				operationIdentification = operationIdentification.replace(identification, api.getIdentification());
-			
+		if ((operationIdentification.indexOf(identification) == 0)
+				&& (operationIdentification.indexOf("_GETAll") == identificationEndPosition
+						|| operationIdentification.indexOf("_GET") == identificationEndPosition
+						|| operationIdentification.indexOf("_POST") == identificationEndPosition
+						|| operationIdentification.indexOf("_POSTAI") == identificationEndPosition
+						|| operationIdentification.indexOf("_POSTNebula") == identificationEndPosition
+						|| operationIdentification.indexOf("_PUT") == identificationEndPosition
+						|| operationIdentification.indexOf("_DELETEID") == identificationEndPosition)) {
+			operationIdentification = operationIdentification.replace(identification, api.getIdentification());
+
 		}
 		return operationIdentification;
 	}

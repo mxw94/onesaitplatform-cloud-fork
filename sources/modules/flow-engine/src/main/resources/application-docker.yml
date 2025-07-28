@@ -18,7 +18,6 @@ onesaitplatform:
             log: ${NODERED_LOG_PATH}
             retain.days: ${NODERED_LOG_RETAIN_DAYS}
    database.mongodb:
-      quasar.connector.http.endpoint: http://${QUASARHOST}:${QUASARPORT}/query/fs/
    database.elasticsearch:
       sql.connector.http.endpoint: http://${ELASTICDBHOST}:${ELASTICDBPORT}
       url: ${ELASTICDBHOST}

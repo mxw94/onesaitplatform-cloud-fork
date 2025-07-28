@@ -87,63 +87,7 @@ public class ProjectResourceAccess extends ProjectResourceAccessParent {
 		this.access_all = access_all;
 	}
 
-	@Override
-	public boolean equals(Object obj) {
 
-		if (obj == null) {
-			return false;
-		}
-
-		if (this.getClass() != obj.getClass()) {
-			return false;
-		}
-
-		final ProjectResourceAccess that = (ProjectResourceAccess) obj;
-		if (that != null && getAppRole() != null && that.getAppRole() != null) {
-			return getAppRole().getId().equals(that.getAppRole().getId())
-					&& getResource().getId().equals(that.getResource().getId())
-					&& getProject().getId().equals(that.getProject().getId());
-		} else if (that != null && getUser() != null && that.getUser() != null) {
-			return getUser().getUserId().equals(that.getUser().getUserId())
-					&& getResource().getId().equals(that.getResource().getId())
-					&& getProject().getId().equals(that.getProject().getId());
-		} else {
-			return super.equals(obj);
-		}
-	}
-
-	@Override
-	public int hashCode() {
-		if (getAppRole() != null && getResource() != null) {
-			return java.util.Objects.hash(getAppRole().getId(), getResource().getId(), getProject().getId());
-		} else if (getUser() != null && getResource() != null) {
-			return java.util.Objects.hash(getUser().getUserId(), getResource().getId(), getProject().getId());
-		} else {
-			return super.hashCode();
-		}
-	}
-
-	@Override
-	public String toString() {
-		final StringBuilder sb = new StringBuilder();
-		if (resource != null && resource.getIdentification() != null) {
-			sb.append(" Resource : " + resource.getIdentification());
-		}
-		if (getAccess() != null) {
-			sb.append(" Access : " + getAccess().name());
-		}
-		if (user != null) {
-			sb.append(" User : " + user.getUserId());
-		}
-		if (appRole != null) {
-			sb.append(" AppRole : " + appRole.getName());
-		}
-		if (project != null) {
-			sb.append(" Project : " + project.getIdentification());
-		}
-
-		return sb.toString();
-	}
 
 	@JsonSetter("user")
 	public void setUserJson(String userId) {

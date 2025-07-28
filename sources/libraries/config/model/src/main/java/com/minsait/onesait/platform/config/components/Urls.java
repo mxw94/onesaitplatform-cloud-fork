@@ -93,5 +93,7 @@ public class Urls {
 	private TracingUI tracingUI;
 	
 	private Flowise flowise;
+	
+	private Nuxeo nuxeo;
 
 }

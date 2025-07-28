@@ -24,9 +24,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
@@ -62,6 +59,8 @@ import com.minsait.onesait.platform.controlpanel.helper.processtrace.ProcessTrac
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.quartz.services.process.ProcessExecutorService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -150,10 +149,13 @@ public class ProcessTraceController {
 		}
 
 		try {
-			String queryResult = auditService.getCustomQueryData("select * from Audit_" + process.getUser().getUserId()
-					+ " where module='" + Module.CONTROLPANEL.name() + "' and operationType='"
-					+ OperationType.PROCESS_EXECUTION.name() + "' and id='" + process.getId() + "' and version="
-					+ process.getVersion() + " order by timeStamp desc", process.getUser().getUserId());
+			String user = process.getUser().getUserId().contains(".") ? process.getUser().getUserId().replace(".", "_")
+					: process.getUser().getUserId();
+			String queryResult = auditService.getCustomQueryData(
+					"select * from Audit_" + user + " where module='" + Module.CONTROLPANEL.name()
+							+ "' and operationType='" + OperationType.PROCESS_EXECUTION.name() + "' and id='"
+							+ process.getId() + "' and version=" + process.getVersion() + " order by timeStamp desc",
+					process.getUser().getUserId());
 
 			if (log.isDebugEnabled()) {
 				log.debug("queryResult: {}", queryResult);

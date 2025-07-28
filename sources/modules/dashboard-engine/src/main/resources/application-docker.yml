@@ -10,6 +10,7 @@ master:
       driver-class-name: ${CONFIGDB_DRIVER}
 
 onesaitplatform:
+   solver.use-auth-user: ${SOLVER_USE_AUTH_USER}
    encryption:
       key: ${ENCRYPTION_KEY}
       iteration-count: ${ENCRYPTION_ITERATIONS}
@@ -67,7 +68,6 @@ onesaitplatform:
       username: ${REALTIMEDBUSER}
       password: ${REALTIMEDBPASS}
       writeConcern: ${REALTIMEDBWRITECONCERN}
-      quasar.connector.http.endpoint: http://${QUASARHOST}:${QUASARPORT}/query/fs/
    database.elasticsearch.enabled: ${ELASTICSEARCH_ENABLED}
    database.opensearch.enabled: ${OPENSEARCH_ENABLED}
    database.timescaledb:

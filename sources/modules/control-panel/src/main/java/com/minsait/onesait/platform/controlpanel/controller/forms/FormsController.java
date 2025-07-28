@@ -33,6 +33,7 @@ import com.minsait.onesait.platform.config.model.I18nResources;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.repository.I18nResourcesRepository;
+import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
 import com.minsait.onesait.platform.config.services.form.FormDTO;
 import com.minsait.onesait.platform.config.services.form.FormService;
 import com.minsait.onesait.platform.config.services.gadget.GadgetDatasourceService;
@@ -191,10 +192,14 @@ public class FormsController {
 		List<OntologyDTO> ontologiesProject = ontologyService
 				.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
 		for (OntologyDTO projectOntology : ontologiesProject) {
-			Ontology ontology = ontologyService.getOntologyById(projectOntology.getId(), utils.getUserId());
-			if (!ontologiesByUser.contains(ontology)) {
-				ontologiesByUser.add(ontology);
-			}
+			try {
+				Ontology ontology = ontologyService.getOntologyById(projectOntology.getId(), utils.getUserId());
+				if (!ontologiesByUser.contains(ontology)) {
+					ontologiesByUser.add(ontology);
+				}
+			} catch (OntologyServiceException e) {
+				 
+			}			
 		}
 		model.addAttribute("entities", ontologiesByUser);
 
@@ -221,10 +226,14 @@ public class FormsController {
 			List<Ontology> ontologiesByUser = ontologyService.getOntologiesByUserId(utils.getUserId());
 			List<OntologyDTO> ontologiesProject = ontologyService.getAllOntologiesForListWithProjectsAccess(utils.getUserId());
 			for (OntologyDTO projectOntology : ontologiesProject) {
-				Ontology ontology = ontologyService.getOntologyById(projectOntology.getId(), utils.getUserId());
-				if (!ontologiesByUser.contains(ontology)) {
-					ontologiesByUser.add(ontology);
-				}
+				try {
+					Ontology ontology = ontologyService.getOntologyById(projectOntology.getId(), utils.getUserId());
+					if (!ontologiesByUser.contains(ontology)) {
+						ontologiesByUser.add(ontology);
+					}
+				} catch (OntologyServiceException e) {
+					 
+				}	
 			}
 			model.addAttribute("entities", ontologiesByUser);
 

@@ -24,6 +24,7 @@ import java.io.StringWriter;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,9 +32,18 @@ import java.util.Map.Entry;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
 import org.yaml.snakeyaml.Yaml;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -41,6 +51,7 @@ import com.github.mustachejava.DefaultMustacheFactory;
 import com.github.mustachejava.Mustache;
 import com.github.mustachejava.MustacheFactory;
 import com.minsait.onesait.platform.commons.git.GitException;
+import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.config.components.CaasConfiguration;
 import com.minsait.onesait.platform.config.components.RancherConfiguration;
 import com.minsait.onesait.platform.config.model.Microservice;
@@ -594,4 +605,60 @@ public class KubernetesServiceImpl implements MSAService {
 		}
 
 	}
+	
+	@Override
+	public Map<String, Object> checkConnection(Object config) {
+	    if (!(config instanceof Map<?, ?> configMap)) {
+	        return Map.of("success", false, "message", "Invalid Kubernetes configuration format.");
+	    }
+
+	    String url = (String) configMap.get("url");
+	    String token = (String) configMap.get("password"); 
+
+	    if (!StringUtils.hasText(url) || !StringUtils.hasText(token)) {
+	        return Map.of("success", false, "message", "Please enter Kubernetes URL and Token.");
+	    }
+
+	    final Map<String, Object> response = new HashMap<>();
+
+	    try {
+	        RestTemplate restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
+	        HttpHeaders headers = new HttpHeaders();
+	        headers.setBearerAuth(token);
+	        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+
+	        HttpEntity<String> entity = new HttpEntity<>(headers);
+	        ResponseEntity<String> k8sResponse = restTemplate.exchange(url + "/api/v1", HttpMethod.GET, entity, String.class);
+
+	        if (k8sResponse.getStatusCode().is2xxSuccessful()) {
+	            response.put("success", true);
+	            response.put("message", "Kubernetes connection successful");
+	        } else {
+	            response.put("success", false);
+	            response.put("message", "Kubernetes connection failed with status code: " + k8sResponse.getStatusCode().value());
+	        }
+
+	    } catch (HttpClientErrorException e) {
+	        HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());
+	        String errorMsg;
+	        if (status == HttpStatus.UNAUTHORIZED) {
+	            errorMsg = "Invalid Kubernetes token.";
+	        } else if (status == HttpStatus.FORBIDDEN) {
+	            errorMsg = "Access denied. Check Kubernetes permissions.";
+	        } else {
+	            errorMsg = "Kubernetes connection failed with HTTP Status: " + status.value();
+	        }
+	        response.put("success", false);
+	        response.put("message", errorMsg);
+	    } catch (ResourceAccessException e) {
+	        response.put("success", false);
+	        response.put("message", "Kubernetes URL is unreachable. Please verify.");
+	    } catch (Exception e) {
+	        response.put("success", false);
+	        response.put("message", "Unexpected error: " + e.getMessage());
+	    }
+
+	    return response;
+	}
+
 }

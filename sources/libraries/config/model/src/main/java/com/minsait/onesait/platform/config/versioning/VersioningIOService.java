@@ -14,17 +14,26 @@
  */
 package com.minsait.onesait.platform.config.versioning;
 
+import java.io.File;
 import java.util.List;
 
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 
 public interface VersioningIOService {
 
-	public static final String DIR = "/tmp/resources/";
+	public static final String DIR = System.getProperty("java.io.tmpdir").endsWith(File.separator)
+			? System.getProperty("java.io.tmpdir") + "resources" + File.separator
+			: System.getProperty("java.io.tmpdir") + File.separator + "resources" + File.separator;
 
-	public static final String RESTORE_DIR = "/tmp/restore";
+	public static final String RESTORE_DIR = System.getProperty("java.io.tmpdir").endsWith(File.separator)
+			? System.getProperty("java.io.tmpdir") + "restore"
+			: System.getProperty("java.io.tmpdir") + File.separator + "restore";
 
 	public static final String CONFIG_MODEL_CLASS_PREFIX = "com.minsait.onesait.platform.config.model.";
+
+	public static final List<String> nonProcessableDirectories = List.of("bundle_extras", ".git");
+
+	public static final List<String> nonProcessableFiles = List.of("bundle.metainf", "README.md", "bundle.png");
 
 	public <T> void serializeToFileSystem(Versionable<T> versionable);
 

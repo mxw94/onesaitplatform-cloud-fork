@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
@@ -35,9 +36,13 @@ import com.minsait.onesait.platform.config.model.adminpanel.ModuleService;
 import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
 import com.minsait.onesait.platform.config.repository.ApiRepository;
 import com.minsait.onesait.platform.config.repository.BinaryFileRepository;
+import com.minsait.onesait.platform.config.repository.BpmDiagramRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformRepository;
 import com.minsait.onesait.platform.config.repository.DashboardRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinRepository;
 import com.minsait.onesait.platform.config.repository.FlowDomainRepository;
+import com.minsait.onesait.platform.config.repository.FlowiseInstanceRepository;
+import com.minsait.onesait.platform.config.repository.FormRepository;
 import com.minsait.onesait.platform.config.repository.GadgetRepository;
 import com.minsait.onesait.platform.config.repository.MicroserviceRepository;
 import com.minsait.onesait.platform.config.repository.NotebookRepository;
@@ -99,7 +104,20 @@ public class MainServiceImpl implements MainService {
 
 	@Autowired
 	private MicroserviceRepository microservicesRepository;
+	
+	@Autowired
+	private BpmDiagramRepository bpmDiagramRepository;
+	
+	@Autowired
+	private DigitalTwinRepository digitalTwinRepository;
+	
+	@Autowired
+	private FormRepository formRepository;
+	
+	@Autowired
+	private FlowiseInstanceRepository flowiseInstanceRepository;
 
+	
 	@Override
 	public ArrayList<KpisDTO> createKPIs() {
 
@@ -200,6 +218,44 @@ public class MainServiceImpl implements MainService {
 		final long microservicesNumber = microservicesRepository.findByActiveTrue().size();
 		kpisDTO.setValue(microservicesNumber);
 		kpisDTO.setIdentification("Microservices");
+
+		kpisDTOList.add(kpisDTO);
+		
+		// KPI BPM Number
+		kpisDTO = new KpisDTO();
+		final long bpmNumer = bpmDiagramRepository.count();
+		kpisDTO.setValue(bpmNumer);
+		kpisDTO.setIdentification("BPM");
+
+		kpisDTOList.add(kpisDTO);
+		
+		// KPI DigitalTwin Number
+		kpisDTO = new KpisDTO();
+		final long digtalTwinNumer = digitalTwinRepository.count();
+		kpisDTO.setValue(digtalTwinNumer);
+		kpisDTO.setIdentification("DigitalTWin");
+		
+		kpisDTOList.add(kpisDTO);
+		
+		// KPI Form Number
+		kpisDTO = new KpisDTO();
+		final long formsNumber = formRepository.count();
+		kpisDTO.setValue(formsNumber);
+		kpisDTO.setIdentification("Form");
+
+		kpisDTOList.add(kpisDTO);
+		
+		// KPI LLM Flows Number
+		kpisDTO = new KpisDTO();
+		final long flowiseNumber = flowiseInstanceRepository.count();
+		kpisDTO.setValue(flowiseNumber);
+		kpisDTO.setIdentification("Flowise");
+		
+		kpisDTOList.add(kpisDTO);
+		
+		// KPI Bundles Number
+		kpisDTO = new KpisDTO();
+		kpisDTO.setIdentification("Bundles");
 
 		kpisDTOList.add(kpisDTO);
 
@@ -367,9 +423,11 @@ public class MainServiceImpl implements MainService {
 	public String getviewPanelUser(User user) {
 		String model;
 		UserControlPanelConfig userControlPanelConfig = userControlPanelConfigRepository.findByUser(user);
-		if (userControlPanelConfig != null) {
+		if (userControlPanelConfig != null && !user.getRole().getId().equals("ROLE_ADMINISTRATOR")) {
 			model = userControlPanelConfig.getType().toString();
-		} else {
+		}else if(userControlPanelConfig == null && !user.getRole().getId().equals("ROLE_ADMINISTRATOR")){
+			model = UserControlPanelConfig.ModeType.APPLICATION_VIEW.toString();
+		}else {
 			model = UserControlPanelConfig.ModeType.CLASSICAL_VIEW.toString();
 		}
 

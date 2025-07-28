@@ -223,7 +223,7 @@ public class WebProjectRestController {
 			return ResponseEntity.notFound().build();
 		}
 		try {
-			webProjectService.deleteWebProject(wp.getId(), utils.getUserId());
+			webProjectService.deleteWebProjectById(wp.getId(), utils.getUserId());
 			return ResponseEntity.ok().build();
 		} catch (final Exception e) {
 			return ResponseEntity.badRequest().body(e.getMessage());
@@ -331,7 +331,7 @@ public class WebProjectRestController {
 	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = WebProjectDTO.class)), responseCode = "200", description = "OK"))
 	public ResponseEntity<String> deploy(@PathVariable("name") String name, @RequestParam(value = "path") String path,
 			@RequestParam(value = "branch") String branch) {
-		WebProjectDTO webProject = webProjectService.getWebProjectByName(name, utils.getUserId());
+		final WebProjectDTO webProject = webProjectService.getWebProjectByName(name, utils.getUserId());
 		if (webProject != null) {
 			if (webProject.getNpm()) {
 				if (webProjectService.isNpmInstall()) {
@@ -339,7 +339,7 @@ public class WebProjectRestController {
 							HttpStatus.INTERNAL_SERVER_ERROR);
 
 				} else {
-					Timer timer = new Timer();
+					final Timer timer = new Timer();
 					timer.schedule(new TimerTask() {
 						@Override
 						public void run() {
@@ -351,7 +351,7 @@ public class WebProjectRestController {
 			}
 			webProjectService.loadGitDetails(webProject);
 
-			String[] file = path.split("/");
+			final String[] file = path.split("/");
 			String finalpath;
 			if (file[file.length - 1].contains(".html") || file[file.length - 1].contains(".json")
 					|| file[file.length - 1].contains(".js") || file[file.length - 1].contains(".yml")) {
@@ -362,7 +362,7 @@ public class WebProjectRestController {
 			} else {
 				finalpath = path;
 			}
-			RestTemplate template = new RestTemplate();
+			final RestTemplate template = new RestTemplate();
 			final HttpHeaders headers = new HttpHeaders();
 			final HashMap<String, Object> map = new HashMap<>();
 			map.put("path", finalpath);
@@ -371,9 +371,9 @@ public class WebProjectRestController {
 			headers.add("X-Git-Url", webProject.getGitUrl());
 			headers.add("X-Git-Token", webProject.getGitToken());
 			headers.setContentType(MediaType.APPLICATION_JSON);
-			HttpEntity<?> httpEntity = new HttpEntity<Object>(map, headers);
-			String url = gitManagerUrlInternal + "/gitlab/downloadZip/" + webProject.getIdentification();
-			String urlDelete = gitManagerUrlInternal + "/gitlab/deleteFiles/" + webProject.getIdentification();
+			final HttpEntity<?> httpEntity = new HttpEntity<Object>(map, headers);
+			final String url = gitManagerUrlInternal + "/gitlab/downloadZip/" + webProject.getIdentification();
+			final String urlDelete = gitManagerUrlInternal + "/gitlab/deleteFiles/" + webProject.getIdentification();
 			webProjectService.cloneGitAndDownload(webProject, template, httpEntity, url, urlDelete, utils.getUserId());
 
 			return new ResponseEntity<String>("SUCCESS", HttpStatus.OK);
@@ -388,9 +388,9 @@ public class WebProjectRestController {
 	@GetMapping("getCurrentStatus")
 	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = WebProjectDTO.class)), responseCode = "200", description = "OK"))
 	public ResponseEntity<String> getCurrentStatus() {
-		String response = webProjectService.getCurrentStatus();
+		final String response = webProjectService.getCurrentStatus();
 		webProjectService.resetCurrentStatus();
-		JSONObject obj = new JSONObject();
+		final JSONObject obj = new JSONObject();
 		obj.put("console", response);
 		obj.put("install", !webProjectService.isNpmInstall());
 		if (!webProjectService.isNpmInstall()) {

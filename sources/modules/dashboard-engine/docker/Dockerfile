@@ -57,8 +57,6 @@ ENV SERVER_NAME=localhost \
     ELASTICDBHOST=elasticdb \
     ELASTICDBPORT=9200 \
     AUDITGLOBALNOTIFY=true \
-    QUASARHOST=quasar \
-    QUASARPORT=10800 \
     HZ_SERVICE_DISCOVERY_STRATEGY=service \
     HZ_ZOOKEEPER_URL=zookeeper:2181 \
     REALTIMEDBNAME=onesaitplatform_rtdb \
@@ -109,7 +107,8 @@ ENV SERVER_NAME=localhost \
 	TIMESCALE_ENABLED=false \
 	TIMESCALE_URL=jdbc:postgresql://timeseriesdb:5432/?currentSchema=public \
 	TIMESCALE_USER=ENC(0K1krO/jgwq+DCymHZDLYDFMfI8tJRot) \
-	TIMESCALE_PASS=ENC(DdyKkq1kRMvaC1p4RlThA/MkXjE5QU4c)
+	TIMESCALE_PASS=ENC(DdyKkq1kRMvaC1p4RlThA/MkXjE5QU4c) \
+	SOLVER_USE_AUTH_USER=false
 
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod ugo+x /usr/local/bin/docker-entrypoint.sh

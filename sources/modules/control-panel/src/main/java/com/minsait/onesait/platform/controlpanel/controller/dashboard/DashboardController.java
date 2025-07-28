@@ -1025,5 +1025,29 @@ public class DashboardController {
 		resourcesInUseService.removeByUser(id, utils.getUserId());
 		log.info("free resource", id);
 	}
+	
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_USER_APL')")
+	@PutMapping(value = "/createOrUpdateView/{dashboardId}/{viewName}", consumes = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<String> createOrUpdateView(@PathVariable("dashboardId") String dashboardId, @PathVariable("viewName") String viewName,
+			@RequestBody String dashboardView) {
+		try {
+			dashboardService.createOrUpdateView(dashboardId, viewName, dashboardView, utils.getUserId());
+			return new ResponseEntity<>(HttpStatus.OK);
+		} catch (Exception e) {
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+		}		
+	}
+	
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_USER_APL')")
+	@DeleteMapping(value = "/deleteView/{dashboardId}/{viewName}")
+	public ResponseEntity<String> deleteView(@PathVariable("dashboardId") String dashboardId, @PathVariable("viewName") String viewName) throws JsonProcessingException {
+
+		try {
+			dashboardService.deleteView(dashboardId, viewName, utils.getUserId());
+		} catch (final RuntimeException e) {
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+		}
+		return new ResponseEntity<>(HttpStatus.OK);
+	}
 
 }

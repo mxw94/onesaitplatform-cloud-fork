@@ -28,4 +28,5 @@ public class ProjectResourceDTO {
 	private String id;
 	private String identification;
 	private String type;
+	private Boolean isAssigned;
 }

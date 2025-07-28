@@ -45,6 +45,7 @@ onesaitplatform:
       advice: http://rules-engine-service:20200/rules-engine/advice
     bpmEngine:
       base: https://${SERVER_NAME}/bpm-engine
+      internal: http://bpmengine:27000/bpm-engine
       deployment: https://${SERVER_NAME}/bpm-engine/engine-rest/deployment/create
     dashboardEngine:
       edit: https://${SERVER_NAME}/controlpanel/dashboards/editfulliframe/
@@ -99,3 +100,5 @@ onesaitplatform:
       base: http://llmflowmanager:20400/flowise/admin
       advice: http://llmflowmanager:5051/
       proxyurl: https://${SERVER_NAME}/flowise/
+    nuxeo:
+      base: https://${SERVER_NAME}/nuxeo/ui

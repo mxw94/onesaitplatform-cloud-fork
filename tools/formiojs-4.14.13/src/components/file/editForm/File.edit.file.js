@@ -46,6 +46,16 @@ export default [
     }
   },
   {
+    type: 'checkbox',
+    input: true,
+    key: 'collectIdentifier',
+    label: 'Use Binary Repository?',
+    weight: 12,
+    conditional: {
+      json: { '===': [{ var: 'data.storage' }, 'url'] }
+    }
+  },
+  {
     type: 'textfield',
     input: true,
     key: 'options.indexeddb',
@@ -265,5 +275,5 @@ export default [
     placeholder: '10MB',
     tooltip: 'See <a href=\'https://github.com/danialfarid/ng-file-upload#full-reference\' target=\'_blank\'>https://github.com/danialfarid/ng-file-upload#full-reference</a> for how to specify file sizes.',
     weight: 70
-  },
+  }
 ];

@@ -364,7 +364,7 @@
 										<label class="control-label margin-right-5" th:text="#{ontology.contextDataEnabled}">ContextData Enabled</label>
 										<i class="la la-info-circle popovers"  data-trigger="hover" data-placement="top" data-container="body" th:attr="data-content=#{ontology.contextDataEnabled.help},data-title=#{ontology.contextDataEnabled}"></i>
 									</div>
-                                    <div class="col-md-12 col-xs-12 hide">
+                                    <div class="col-md-12 col-xs-12 ">
                                     <!-- JSON LD Checkbox = hide -> temporally  -->
                                         <input id="supportsJsonLd" class="margin-right-10" name="supportsJsonLd" type="checkbox" checked="checked" th:field="*{supportsJsonLd}" />
                                         <label class="control-label margin-right-5" th:text="#{ontology.supportsJsonLd}">Supports JSON-LD</label>
@@ -551,8 +551,8 @@
 																					</select>
 																				</td>
                                                                                 <td width="100px">
-	                                                                                <div class="text-left  ">
-                                                                                    	<select id = "propdclassdata" name="propdclassdata[]" class="form-control show-tick propdclassdatatag" multiple="multiple" data-live-search="true" data-icon-Base="fa" data-tick-Icon="fa-check" data-width="100%" >
+	                                                                                <div class="text-left  " style="max-width: 410px">
+                                                                                    	<select id = "propdclassdata" name="propdclassdata[]" class="form-control show-tick propdclassdatatag" multiple="multiple" data-live-search="true" data-icon-Base="fa" data-tick-Icon="fa-check" data-width="100%" style= "overflow-y: auto">
                                                                 							<option th:each="propdclass :${propDclasses}" th:value="${propdclass}" th:text="${propdclass}" ></option>
                                                                 						</select>
 	                                                                                </div>

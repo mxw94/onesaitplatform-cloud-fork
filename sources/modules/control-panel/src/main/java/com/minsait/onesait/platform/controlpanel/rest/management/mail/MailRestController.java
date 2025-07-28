@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -60,8 +59,8 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("api/mail")
 public class MailRestController {
 
-	@Value("${onesaitplatform.mailService.mailSupport}")
-	private String suportRequest;
+	@Autowired
+	private String supportEmail;
 
 	private static final String STATUS_OK = "{\"status\" : \"ok\"}";
 	private static final String STATUS_FAIL = "{\"status\" : \"fail\"}";
@@ -93,9 +92,9 @@ public class MailRestController {
 
 		try {
 			if (defaultMailbox) {
-				mailService.sendMail(suportRequest, SUPPORT_REQUEST, supportRequest);
+				mailService.sendMail(supportEmail, SUPPORT_REQUEST, supportRequest);
 			} else {
-				mailService.sendMail(toArray(suportRequest), SUPPORT_REQUEST, supportRequest, mailbox, user);
+				mailService.sendMail(toArray(supportEmail), SUPPORT_REQUEST, supportRequest, mailbox, user);
 			}
 		} catch (final RuntimeException e) {
 			log.error(ERROR_REQUEST + e.getMessage());
@@ -115,10 +114,10 @@ public class MailRestController {
 		try {
 			final User user = userService.getUserByIdentification(utils.getUserId());
 			if (defaultMailbox) {
-				mailService.sendHtmlMailWithFile(toArray(suportRequest), SUPPORT_REQUEST, htmlMessage,
+				mailService.sendHtmlMailWithFile(toArray(supportEmail), SUPPORT_REQUEST, htmlMessage,
 						attachment.getName(), attachment.getBytes(), true);
 			} else {
-				mailService.sendHtmlMailWithFile(toArray(suportRequest), SUPPORT_REQUEST, htmlMessage,
+				mailService.sendHtmlMailWithFile(toArray(supportEmail), SUPPORT_REQUEST, htmlMessage,
 						attachment.getName(), attachment.getBytes(), true, mailbox, user);
 			}
 		} catch (final RuntimeException | MessagingException | IOException e) {
@@ -139,9 +138,9 @@ public class MailRestController {
 		try {
 			final User user = userService.getUserByIdentification(utils.getUserId());
 			if (defaultMailbox) {
-				mailService.sendMailWithTemplate(toArray(suportRequest), SUPPORT_REQUEST, template, templateArgs);
+				mailService.sendMailWithTemplate(toArray(supportEmail), SUPPORT_REQUEST, template, templateArgs);
 			} else {
-				mailService.sendMailWithTemplate(toArray(suportRequest), SUPPORT_REQUEST, template, mailbox, user,
+				mailService.sendMailWithTemplate(toArray(supportEmail), SUPPORT_REQUEST, template, mailbox, user,
 						templateArgs);
 			}
 		} catch (final RuntimeException e) {

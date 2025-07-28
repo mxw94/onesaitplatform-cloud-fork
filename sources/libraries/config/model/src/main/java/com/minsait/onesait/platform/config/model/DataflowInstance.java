@@ -16,6 +16,7 @@ package com.minsait.onesait.platform.config.model;
 
 import java.io.Serializable;
 
+import org.eclipse.persistence.config.CacheIsolationType;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.StringUtils;
@@ -45,11 +46,12 @@ import lombok.Setter;
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "dataflow_instances", uniqueConstraints = @UniqueConstraint(name = "instance_ident_UQ", columnNames = {
 		"IDENTIFICATION" }))
+@org.eclipse.persistence.annotations.Cache(isolation = CacheIsolationType.ISOLATED)
 public class DataflowInstance implements Serializable, Versionable<DataflowInstance> {
 
 	private static final long serialVersionUID = 1L;
 	@Id
-	@GeneratedValue(generator = "uuid", strategy=GenerationType.UUID)
+	@GeneratedValue(generator = "uuid", strategy = GenerationType.UUID)
 //	@GenericGenerator(name = "uuid", strategy = "com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUIDGenerator")
 	@Column(name = "ID", length = 50)
 	@Getter

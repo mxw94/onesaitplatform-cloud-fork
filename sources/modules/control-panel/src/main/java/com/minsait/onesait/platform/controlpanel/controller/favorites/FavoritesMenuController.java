@@ -159,7 +159,7 @@ public class FavoritesMenuController {
 				JsonNode nav = menu.get(NAVIGATION);
 				if (nav.isArray()) {
 					for (JsonNode n : nav) {
-						if (!n.get(ID).asText().equals(FAVORITES)) {
+						if (!n.get(ID).asText().equals(FAVORITES) && !n.get(ID).asText().equals("divider")) {
 							MenuOptionDTO parent = new MenuOptionDTO();
 							List<MenuOptionDTO> children = new ArrayList<>();
 							parent.setName(n.get(TITLE).get(EN).asText());

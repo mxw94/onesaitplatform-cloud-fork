@@ -75,8 +75,8 @@ public class SuccessHandler implements AuthenticationSuccessHandler {
 					.map(g -> g.getAuthority()).toList();
 			if (log.isDebugEnabled()) {
 				log.debug("SuccessHandler -> auths are: {} for user {}", String.join(";", auths), loggedUserId);
-				userService.updateGroups(loggedUserId, auths);
 			}
+			userService.updateGroups(loggedUserId, auths);
 		}
 		userService.createTenants(authentication);
 		MultitenancyContextHolder.clear();

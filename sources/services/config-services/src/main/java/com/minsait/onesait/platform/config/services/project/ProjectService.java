@@ -33,6 +33,7 @@ import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.versioning.RestoreReport;
 
@@ -150,5 +151,9 @@ public interface ProjectService {
 	RestoreReport setProjectVersioningResources(RestoreReport report, GitlabConfiguration gitConfig, String projectId);
 
 	Collection<Versionable<AuditableEntity>> getVersionablesInProject(String projectId, String clazz);
+	
+	public Resources[] sortResources(Resources[] resources);
+
+	JSONArray resourceAccessestoJson(Set<ProjectResourceAccess> userAccesses, ProjectList project);
 
 }

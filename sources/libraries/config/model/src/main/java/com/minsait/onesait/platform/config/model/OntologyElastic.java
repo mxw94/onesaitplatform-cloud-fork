@@ -22,7 +22,6 @@ import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -48,8 +47,8 @@ public class OntologyElastic extends AuditableEntityWithUUID {
 		NONE, SUBSTR, YEAR, YEAR_MONTH, YEAR_MONTH_DAY, MONTH, DAY;
 	}
 
-	@OneToOne(cascade = CascadeType.MERGE, orphanRemoval = true, fetch = FetchType.EAGER)
-//	@OnDelete(action = OnDeleteAction.CASCADE)
+	@OneToOne(fetch = FetchType.EAGER)
+//	@OnDelete(action = OnDeleteActionMERGE.CASCADE)
 	@CascadeOnDelete
 	@JoinColumn(name = "ONTOLOGY_ID", referencedColumnName = "ID")
 	@Getter

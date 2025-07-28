@@ -291,8 +291,10 @@ public class VersioningManagerImpl implements VersioningManager {
 				gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
 						gitConfig.getBranch(), VersioningIOService.DIR, false);
 			} catch (final Exception e) {
-				syncOriginAndDB();
+//				syncOriginAndDB();
 				try {
+					gitOperations.fetchAndRebase(VersioningIOService.DIR, gitConfig.getProjectURL(),
+							gitConfig.getUser(), gitConfig.getPrivateToken(), gitConfig.getBranch());
 					gitOperations.push(gitConfig.getProjectURL(), gitConfig.getUser(), gitConfig.getPrivateToken(),
 							gitConfig.getBranch(), VersioningIOService.DIR, false);
 				} catch (final GitSyncException e1) {

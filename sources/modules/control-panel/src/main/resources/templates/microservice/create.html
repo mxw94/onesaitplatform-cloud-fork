@@ -401,7 +401,15 @@
             					<label class="popovers font-sm" data-trigger="hover" data-placement="top" data-container="body"  th:attr="data-content=#{microservice.gitlab.group.help},data-title=#{microservice.gitlab.group}"> <div class="inline font-xs" th:text="#{microservice.gitlab.group} + ' '">Git Group Name</div><i class="la la-info-circle font-md"></i> </label>
             					<input id="gitlab-group" type="text" name="gitlabGroup"  th:field="*{config.gitlabGroup}" class="form-control " placeholder="Group Name"/>
             				</div>
-            			</div>
+								<div class="col-md-12 col-sm-12 col-xs-12 form-group text-right">
+									<button type="button"
+										class="btn btn-outline btn-primary check-connection"
+										data-service="gitlab">
+										<i class="fa fa-check"></i> <span
+											th:text="#{microservice.check.connection}"></span>
+									</button>
+								</div>
+							</div>
             		</div>
             		<hr/>
             		<div class="col-md-4 col-sm-4 col-xs-12">
@@ -461,7 +469,15 @@
             						<input id="jenkins-job-site" type="text" name="jenkinsJobSite" th:field="*{jobUrl}" class="form-control" placeholder="Jenkins Job URL"/>
             					</div>
             				</div>
-            			</div>
+								<div class="col-md-12 col-sm-12 col-xs-12 form-group text-right">
+									<button type="button"
+										class="btn btn-outline btn-primary check-jenkins">
+										<i class="fa fa-check"></i> <span
+											th:text="#{microservice.check.connection}"></span>
+									</button>
+								</div>
+
+							</div>
             		</div>
             		<hr/>
             		<div class="row main" id="caas-info">
@@ -524,7 +540,17 @@
             							</div>
             						</div>
             					</div>
-            				</div>
+
+								<div class="col-md-12 col-sm-12 col-xs-12 form-group text-right">
+									<button type="button"
+										class="btn btn-outline btn-primary check-caas"
+										th:attr="data-caas-type=${microservice.caas}">
+										<i class="fa fa-check"></i> <span
+											th:text="#{microservice.check.connection}"></span>
+									</button>
+								</div>
+
+							</div>
             			
             		</div>								
                 </div>			
@@ -594,6 +620,12 @@
 	
 	<script th:inline="javascript">
 		function navigateUrl(url){  window.location.href = url;	}
+		
+		
+
+
+
+
 	
 	//<![CDATA[
 		
@@ -606,6 +638,8 @@
 			"caas" : [[${defaultCaaS}]],
 			"microservice": [[${microservice.id}]]		
 		};
+		var messagesForms = messagesForms || {};
+	    messagesForms.microserviceFormSuccess = /*[[#{microservice.form.success}]]*/ "Fields were validated.";
 		
 		var currentCaas = [[${microservice.caas}]];
 		var mockedRuns = {

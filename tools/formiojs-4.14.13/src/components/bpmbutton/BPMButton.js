@@ -361,11 +361,16 @@ export default class BPMButtonComponent extends Field {
     else if (window.authorization  && window.authorization.token_type && window.authorization.token_type.toUpperCase() === 'BEARER' ) {
       token = window.authorization.access_token;
     }
-    request1.open('GET', `/bpm-engine/engine-rest/task/${idTask}${endPath}`, false); // `false` makes the request synchronous
+    else if (window.authorization  && !window.authorization.token_type && window.authorization.access_token ) {
+      token = window.authorization.access_token;
+    }
+    request1.open('POST', `/bpm-engine/engine-rest/task/${idTask}${endPath}`, false); // `false` makes the request synchronous
     request1.setRequestHeader('Content-Type', 'application/json');
     request1.setRequestHeader('Authorization', `Bearer ${token}`);
-    request1.send();
-    if (request1.status === 200) {
+    const tokenParts = token.split('.');
+    const payload = JSON.parse(atob(tokenParts[1]));
+    request1.send(JSON.stringify({ userId:payload.username }));
+    if (request1.status === 200 || request1.status === 204) {
       this.showMessageSuccess('Success');
       switch (this.component.afteraction) {
         case 'gotoform':

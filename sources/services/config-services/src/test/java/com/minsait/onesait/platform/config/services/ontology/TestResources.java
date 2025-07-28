@@ -16,32 +16,82 @@ package com.minsait.onesait.platform.config.services.ontology;
 
 public class TestResources {
 
-	static final String oldJsonSchema = "{\n" + 
-			"    \"$schema\": \"http://json-schema.org/draft-04/schema#\",\n" + 
-			"    \"title\": \"TMS-Commands\",\n" + 
-			"    \"type\": \"object\",\n" + 
-			"    \"required\": [\n" + 
-			"        \"Command\"\n" + 
-			"    ],\n" + 
-			"    \"properties\": {\n" + 
-			"        \"Command\": {\n" + 
-			"            \"type\": \"string\",\n" + 
-			"            \"$ref\": \"#/datos\"\n" + 
-			"        }\n" + 
-			"    },\n" + 
-			"    \"datos\": {\n" + 
-			"        \"description\": \"Info EmptyBase\",\n" + 
-			"        \"type\": \"object\",\n" + 
-			"        \"required\": [\n" + 
-			"            \"id\"\n" + 
-			"        ],\n" + 
-			"        \"properties\": {\n" + 
-			"            \"id\": {\n" + 
-			"                \"type\": \"string\"\n" + 
-			"            }\n" + 
-			"        }\n" + 
-			"    },\n" + 
-			"    \"description\": \"Ontologia para comandos de TMS\",\n" + 
-			"    \"additionalProperties\": true\n" + 
-			"}";;
+	static final String oldJsonSchema = 
+			"""
+				{
+				    "$schema": "http://json-schema.org/draft-04/schema#", 
+				    "title": "TMS-Commands", 
+				    "type": "object", 
+				    "required": [ 
+				        "Command" 
+				    ], 
+				    "properties": { 
+				        "Command": { 
+				            "type": "string", 
+				            "$ref": "#/datos" 
+				        } 
+				    }, 
+				    "datos": { 
+				        "description": "Info EmptyBase", 
+				        "type": "object", 
+				        "required": [ 
+				            "id" 
+				        ], 
+				        "properties": { 
+				            "id": { 
+				                "type": "string" 
+				            } 
+				        } 
+				    },
+				    "description": "Ontologia para comandos de TMS",
+				    "additionalProperties": true
+				}
+			""";
+	
+	static final String mongoDate = 
+			"""
+				{
+				    "$schema": "http://json-schema.org/draft-07/schema#",
+				    "title": "testIndex1",
+				    "type": "object",
+				    "required": [
+				        "testIndex1"
+				    ],
+				    "properties": {
+				        "testIndex1": {
+				            "type": "string",
+				            "$ref": "#/datos"
+				        }
+				    },
+				    "datos": {
+				        "description": "Properties for DataModel testIndex1",
+				        "type": "object",
+				        "required": [
+				            "timestamp1",
+				            "text"
+				        ],
+				        "properties": {
+				            "timestamp1": {
+				                "type": "object",
+				                "required": [
+				                    "$date"
+				                ],
+				                "properties": {
+				                    "$date": {
+				                        "type": "string",
+				                        "format": "date-time"
+				                    }
+				                }
+				            },
+				            "text": {
+				                "type": "string"
+				            }
+				        }
+				    },
+				    "description": "this is a test",
+				    "entitydclass": [],
+				    "additionalProperties": true
+				}
+			""";
 }
+

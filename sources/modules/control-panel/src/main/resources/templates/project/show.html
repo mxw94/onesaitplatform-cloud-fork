@@ -422,7 +422,10 @@
 													<i th:if="${access.resource.class.simpleName == 'BinaryFile'}" class="la la-file font-hg font-blue-hoki tooltips" data-container="body" data-placement="right" th:title="${access.resource.class.simpleName}" th:data-original-title="${access.resource.class.simpleName}"></i>
 													<i th:if="${access.resource.class.simpleName == 'GadgetTemplate'}" class="fa flaticon-app font-hg font-blue-hoki tooltips"	data-container="body" data-placement="right" th:title="${access.resource.class.simpleName}" th:data-original-title="${access.resource.class.simpleName}"></i>
 													<i th:if="${access.resource.class.simpleName == 'BpmDiagram'}" class="fa flaticon-cogwheel-2 font-hg font-blue-hoki tooltips"	data-container="body" data-placement="right" th:title="${access.resource.class.simpleName}" th:data-original-title="${access.resource.class.simpleName}"></i>
-													<i th:if="${access.resource.class.simpleName == 'Mailbox'}" class="fa la-wpforms font-lg"	data-container="body" data-placement="right" th:title="${access.resource.class.simpleName}" th:data-original-title="${access.resource.class.simpleName}"></i>
+													<i th:if="${access.resource.class.simpleName == 'DataModel'}" class="fa la-wpforms font-lg"	data-container="body" data-placement="right" th:title="${access.resource.class.simpleName}" th:data-original-title="${access.resource.class.simpleName}"></i>
+													<i th:if="${access.resource.class.simpleName == 'Mailbox'}" class="fa la-wpforms font-lg font-blue-hoki tooltips" data-container="body" data-placement="right" th:title="${access.resource.class.simpleName}" th:data-original-title="${access.resource.class.simpleName}"></i>
+													<i th:if="${access.resource.class.simpleName == 'Internationalization'}" class="la la-globe font-lg font-blue-hoki tooltips" data-container="body" data-placement="right" th:title="${access.resource.class.simpleName}" th:data-original-title="${access.resource.class.simpleName}"></i>
+
 													<span class="margin-top-4 margin-left-10 no-border"	style="vertical-align: super" th:if="${access.resource.class.simpleName != 'Pipeline'} AND ${access.resource.class.simpleName != 'Ontology'} AND ${access.resource.class.simpleName != 'OntologyVirtualDatasource'}" type="text" readonly="readonly" th:text="${access.resource.class.simpleName}"></span>
 													<span class="margin-top-4 margin-left-10 no-border"	style="vertical-align: super" th:if="${access.resource.class.simpleName == 'Ontology'}" type="text" readonly="readonly" th:text="#{gen.ontology}"></span>
 													<span class="margin-top-4 margin-left-10 no-border"	style="vertical-align: super" th:if="${access.resource.class.simpleName == 'OntologyVirtualDatasource'}" type="text" readonly="readonly" th:text="#{datasource.breadcrumb.list}"></span></span>
@@ -433,9 +436,16 @@
 												<td class="text-left no-wrap"
 													th:if="${access.resource.class.simpleName == 'Api'}"
 													th:text="${access.resource.identification} +' - V' + ${access.resource.numversion}">
+													
 												</td>
 												<td class="text-left no-wrap"
-													th:if="${access.resource.class.simpleName != 'Api'}"
+													th:if="${access.resource.class.simpleName == 'DataModel'}"  
+													th:text="${access.resource.identification} +' - V' + ${access.resource.version}">
+												
+												</td>
+									
+												<td class="text-left no-wrap"
+													th:if="${access.resource.class.simpleName != 'Api'} AND ${access.resource.class.simpleName != 'DataModel'}"
 													th:text="${access.resource.identification}">
 												</td>
 
@@ -460,7 +470,7 @@
 													<div style="text-align: end;" class="grupo-iconos">
 														<!-- DigitalTwin, ClientPlatform, Gadget , !Notebook-->
 														<span
-															th:if="${access.resource.class.simpleName != 'Report' AND access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName != 'BinaryFile' AND access.resource.class.simpleName != 'Notebook' AND access.resource.class.simpleName != 'FlowDomain' AND access.resource.class.simpleName != 'Pipeline' AND access.resource.class.simpleName != 'Api' AND access.resource.class.simpleName != 'Microservice' AND access.resource.class.simpleName != 'BpmDiagram'}"
+															th:if="${access.resource.class.simpleName != 'Report' AND access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName != 'DataModel' AND access.resource.class.simpleName != 'BinaryFile' AND access.resource.class.simpleName != 'Notebook' AND access.resource.class.simpleName != 'FlowDomain' AND access.resource.class.simpleName != 'Pipeline' AND access.resource.class.simpleName != 'Api' AND access.resource.class.simpleName != 'Microservice' AND access.resource.class.simpleName != 'BpmDiagram'}"
 															class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
 															data-container="body" data-placement="bottom"
 															th:title="#{gen.view}" th:data-original-title="#{gen.view}"
@@ -468,7 +478,7 @@
 															<i class="la la-eye font-hg"></i>
 														</span>
 														<span
-															th:if="(${access.access.name()} == 'MANAGE' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName != 'Report' AND access.resource.class.simpleName != 'BinaryFile' AND access.resource.class.simpleName != 'FlowDomain' AND access.resource.class.simpleName != 'Notebook' AND access.resource.class.simpleName != 'Pipeline' AND access.resource.class.simpleName != 'Api' AND access.resource.class.simpleName != 'Microservice' AND access.resource.class.simpleName != 'VirtualBucket' AND access.resource.class.simpleName != 'BpmDiagram'}"
+															th:if="(${access.access.name()} == 'MANAGE' OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId}) AND ${access.resource.class.simpleName != 'Internationalization'AND access.resource.class.simpleName != 'DataModel' AND access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName != 'Report' AND access.resource.class.simpleName != 'BinaryFile' AND access.resource.class.simpleName != 'FlowDomain' AND access.resource.class.simpleName != 'Notebook' AND access.resource.class.simpleName != 'Pipeline' AND access.resource.class.simpleName != 'Api' AND access.resource.class.simpleName != 'Microservice' AND access.resource.class.simpleName != 'VirtualBucket' AND access.resource.class.simpleName != 'BpmDiagram'}"
 															class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
 															data-container="body" data-placement="bottom"
 															th:title="#{gen.edit}" th:data-original-title="#{gen.edit}"
@@ -477,15 +487,14 @@
 														</span>
 														<!-- Ontology Specific -->
 														<th:block
-															th:if="${access.access.name() == 'MANAGE' AND access.resource.class.simpleName != 'Form' AND access.resource.class.simpleName == 'Ontology' AND !#lists.isEmpty(access.resource.ontologyUserAccesses)}">
+															th:if="${access.resource.class.simpleName == 'Ontology'}">
 															<span
-																th:each="ontologyAccess: ${access.resource.ontologyUserAccesses}"
-																th:if="${ontologyAccess.ontologyUserAccessType.name == 'ALL' OR ontologyAccess.ontologyUserAccessType.name == 'INSERT'}"
+																th:if="(${access.access.name()} == 'MANAGE' OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId})"														
 																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
 																data-container="body" data-placement="bottom"
 																th:title="#{crud.crud}"
 																th:data-original-title="#{crud.crud}"
-																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/crud/admin/${access.resource.id}|} + @{/} + '\');'">
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/crud/admin/${access.resource.id}|}+ '\');'">
 																<i class="la la-database font-hg"></i>
 															</span>
 														</th:block>
@@ -501,7 +510,7 @@
 																<i class="la la-eye font-hg"></i>
 															</span>
 															<span
-																th:if="${access.access.name() == 'MANAGE' AND access.resource.state == 'STOP'}"
+																th:if="${ access.resource.state == 'STOP'}"
 																th:title="#{domain.start}"
 																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
 																data-container="body" data-placement="bottom"
@@ -510,7 +519,7 @@
 																<i class="la la-play-circle font-hg"></i>
 															</span>
 															<span
-																th:if="${access.access.name() == 'MANAGE' AND access.resource.state == 'START'}"
+																th:if="${ access.resource.state == 'START'}"
 																th:title="#{domain.stop}"
 																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
 																data-container="body" data-placement="bottom"
@@ -615,6 +624,18 @@
 																th:href="'/controlpanel/notebooks/exportNotebook/' +  ${access.resource.idzep}">
 																<i class="la la-download font-hg"></i>
 															</a>
+														</th:block>
+														<!-- Internationalization specific -->
+														<th:block
+															th:if="${access.resource.class.simpleName == 'Internationalization'}">
+															
+															<span th:if="${access.access.name() == 'MANAGE'} OR ${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'  OR ${#authentication.name} == ${access.resource.user.userId}"
+																th:title="#{gen.edit}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																th:alt="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/internationalizations/internationalizationconf/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>													
 														</th:block>
 														<!-- Form Specific -->
 														<th:block th:if="${access.resource.class.simpleName == 'Form'}">
@@ -763,6 +784,28 @@
 																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/update/${access.resource.id}/|} + '\');'">
 																<i class="la la-eye font-hg"></i>
 														</th:block>
+														<!-- DataModel -->
+														<th:block th:if="${access.resource.class.simpleName == 'DataModel'}">
+														
+																<span th:if="(${access.access_all}) OR ${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId} OR ${#authentication.name} == ${projectObj.user.userId} OR (${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0}) OR ${access.user.userId == #authentication.name}"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.view}"
+																data-original-title="#{gen.view}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/show/${access.resource.id}/|} + '\');'">
+																<i class="la la-eye font-hg"></i>
+															</span>
+															
+															<span th:if="(${access.access.name == 'MANAGE'} AND (${access.access_all} OR ${access.user.userId == #authentication.name})) OR  (${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR' OR ${#authentication.name} == ${access.resource.user.userId} OR ${#authentication.name} == ${projectObj.user.userId} OR ${projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0} )"
+																class="btn btn-xs btn-no-border btn-circle btn-outline blue tooltips"
+																data-container="body" data-placement="bottom"
+																th:title="#{gen.edit}"
+																data-original-title="#{gen.edit}"
+																th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/${urlsMap.get(#strings.toUpperCase(access.resource.class.simpleName))}/update/${access.resource.id}/|} + '\');'">
+																<i class="la la-edit font-hg"></i>
+															</span>
+													
+														</th:block>
 													</div>
 												</td>
 											</tr>
@@ -839,7 +882,7 @@
 								<div class="col-md-12">
 									<!-- BEGIN GRAPH INCLUDE -->
 									<div id="formGraphInclude"
-										th:insert="~{project/fragments/graph::#graphFragment}"
+										th:insert="~{project/fragments/formGraph::#formGraphFragment}"
 										class="margin-bottom-10"></div>
 									<!-- END GRAPH -->
 								</div>
@@ -1026,7 +1069,7 @@
 		var stop = [[#{domain.stop}]];
 		var accessType = [[#{project.resource.accesstype}]];
 		var gatewayUrl = [[${gatewayUrl}]];
-		var options = {
+		var optionsReport = {
 			mode: 'text',
 			theme: 'bootstrap2',
 			modes: ['text'], // allowed modes
@@ -1447,7 +1490,7 @@
 						tableBody.appendChild(row);
 					});
 				} else {
-					editor = new jsoneditor.JSONEditor(container, options,
+					editor = new jsoneditor.JSONEditor(container, optionsReport,
 						parameters,
 					);
 				}
@@ -2038,14 +2081,14 @@
 				});
 		});
 	}
-		function updateOptions(options) {
+		function updateOptions(optionsReport) {
 		var select = $("#export-type");
 		select.empty();
 		select.prepend(
 			$("<option>").val("").text("Select extension for output report...")
 		);
 
-		options.forEach(function(option) {
+		optionsReport.forEach(function(option) {
 			select.append($("<option>").val(option).text(option));
 		});
 	}
@@ -2123,33 +2166,47 @@
 		}
 
 		function filterTable(type) {
+	    if (type == "ALL") {
+	        
+	        $('.checkbox-filter').not('#checkbox_ALL').prop('checked', false);
+	
+	        if ($("#checkbox_ALL").prop("checked")) {
+	          
+	            $(".resource-row").removeClass("invisible");
+	        } else {
+	           
+	            $(".resource-row").addClass("invisible");
+	
+	            $(".checkbox-filter").not('#checkbox_ALL').each(function () {
+	                if ($(this).prop("checked")) {
+	                    let id = $(this).attr("id"); 
+	                    let type = id.replace("checkbox_", ""); 
+	                    if (type === "DATAFLOW") type = "PIPELINE";
+	                    $("." + type).removeClass("invisible");
+	                }
+	            });
+	        }
+	    } else {
+	        if ($("#checkbox_ALL").prop("checked")) {
+	            $("#checkbox_ALL").prop("checked", false);
+	            $(".resource-row").addClass("invisible");
+	        }
+	
+	        let checkbox = $("#checkbox_" + type);
+	        let isChecked = checkbox.prop("checked");
+	
+	        if (type === "DATAFLOW") type = "PIPELINE";
+	
+	        if (isChecked) {
+	            $("." + type).removeClass("invisible");
+	        } else {
+	            $("." + type).addClass("invisible");
+	        }
+	    }
+	}
 
-			if (type == "ALL") {
-				$('.checkbox-filter').attr('checked', false);
-				if ($("#checkbox_ALL").prop("checked")) {
-					$(".resource-row").removeClass("invisible");
-				} else {
-					$(".resource-row").addClass("invisible");
-				}
-			} else {
-				if ($("#checkbox_ALL").prop("checked")) {
-					$("#checkbox_ALL").prop("checked", false);
-					$(".resource-row").addClass("invisible");
-				}
-				if ($("#checkbox_" + type).prop("checked")) {
-					if(type == "DATAFLOW"){
-						type = "PIPELINE";
-					}
-					$("." + type).removeClass("invisible");
-				} else {
-					if(type == "DATAFLOW"){
-						type = "PIPELINE";
-					}
-					$("." + type).addClass("invisible");
-				}
-			}
 
-		}
+		
 
 
 		var showMicroserviceURLDialog = function(mscontrol){

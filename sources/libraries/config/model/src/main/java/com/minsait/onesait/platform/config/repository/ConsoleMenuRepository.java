@@ -14,12 +14,18 @@
  */
 package com.minsait.onesait.platform.config.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.config.model.ConsoleMenu;
 import com.minsait.onesait.platform.config.model.Role;
+import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.versioning.VersionableVO;
 
 public interface ConsoleMenuRepository extends JpaRepository<ConsoleMenu, String> {
 
@@ -52,5 +58,17 @@ public interface ConsoleMenuRepository extends JpaRepository<ConsoleMenu, String
 	void deleteAll();
 
 	ConsoleMenu findByRoleType(Role roleType);
+	
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
+	
+	default List<ConsoleMenu> findByUser(User user){
+		return findAll();
+	}
+	
+	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.id, o.id, 'ConsoleMenu') FROM ConsoleMenu AS o")
+	public List<VersionableVO> findVersionableViews();
+
 
 }

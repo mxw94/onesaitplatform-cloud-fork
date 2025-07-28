@@ -29,6 +29,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -295,6 +296,20 @@ public class GraphLineageUtil {
 					}
 				}
 			}
+
+			List<GadgetDatasource> dts = getDatasourcesFromDashboards(dashboard);
+
+			for (GadgetDatasource d : dts) {
+				arrayLinks.add(GraphLineageDTO.constructSingleNode(d.getOntology().getId(), ONTOLOGY_STR,
+						d.getOntology().getIdentification(), d.getOntology().getIdentification(),
+						buildProperties(d.getOntology(), Group.ONTOLOGY, null)));
+
+				arrayLinks.addAll(
+						constructGraphWithClientPlatformsForOntology(d.getOntology().getIdentification(), user));
+				arrayLinks.addAll(constructGraphWithAPIsForOntology(d.getOntology().getIdentification(), user));
+				arrayLinks.addAll(constructGraphWithDashboardsForOntology(d.getOntology().getIdentification(), user));
+				arrayLinks.addAll(constructGraphWithDataflowForOntology(d.getOntology().getIdentification(), user));
+			}
 			arrayLinks.addAll(getExternalRelations(dashboard, user));
 		} catch (IOException e) {
 			log.error("An error has ocurred lineage graph for Dashboard: {}", dashboardIdentification, e);
@@ -463,7 +478,6 @@ public class GraphLineageUtil {
 		} else {
 			gadgetDatasources = gadgetDatasourceRepository.findByOntology(ontology);
 		}
-
 		try {
 			for (final GadgetDatasource datasource : gadgetDatasources) {
 
@@ -476,6 +490,13 @@ public class GraphLineageUtil {
 
 				// Creación de enlaces con gadget
 				List<GadgetMeasure> gadgets = gadgetMeasureRepository.findByDatasource(datasource.getId());
+				// Creación de enlaces con dashboard
+				List<Dashboard> dashboards = new ArrayList<>();
+				if (!user.isAdmin()) {
+					dashboards = dashboardRepository.findByUserPermission(user);
+				} else {
+					dashboards = dashboardRepository.findAll();
+				}
 				for (final GadgetMeasure gadget : gadgets) {
 					arrayLinks.add(new GraphLineageDTO(datasource.getId(), gadget.getGadget().getId(), DATASOURCE_STR,
 							GADGET_STR, datasource.getIdentification(), gadget.getGadget().getIdentification(),
@@ -484,16 +505,10 @@ public class GraphLineageUtil {
 
 					arrayLinks.addAll(getExternalRelations(gadget.getGadget(), user));
 
-					// Creación de enlaces con dashboard
-					List<Dashboard> dashboards = new ArrayList<>();
-					if (!user.isAdmin()) {
-						dashboards = dashboardRepository.findByUserPermission(user);
-					} else {
-						dashboards = dashboardRepository.findAll();
-					}
-					dashboards = dashboards.stream().filter(c -> c.getModel().contains(gadget.getGadget().getId()))
+					List<Dashboard> dashboardsAux = dashboards.stream()
+							.filter(c -> c.getModel().contains(gadget.getGadget().getId()))
 							.collect(Collectors.toList());
-					for (final Dashboard dashboard : dashboards) {
+					for (final Dashboard dashboard : dashboardsAux) {
 						arrayLinks.add(new GraphLineageDTO(gadget.getGadget().getId(), dashboard.getId(), GADGET_STR,
 								DASHBOARD_STR, gadget.getGadget().getIdentification(), dashboard.getIdentification(),
 								dashboard.getIdentification(), buildProperties(dashboard, Group.DASHBOARD, null),
@@ -504,6 +519,21 @@ public class GraphLineageUtil {
 
 				}
 
+				for (final Dashboard d : dashboards) {
+					d.getModel().contains("vm.getDataFromDataSource('" + datasource.getIdentification() + "'");
+
+				}
+				List<Dashboard> dashboardsAux = dashboards.stream().filter(
+						c -> c.getModel().contains("vm.getDataFromDataSource('" + datasource.getIdentification() + "'"))
+						.collect(Collectors.toList());
+				for (final Dashboard dashboard : dashboardsAux) {
+					arrayLinks.add(new GraphLineageDTO(datasource.getId(), dashboard.getId(), DATASOURCE_STR,
+							DASHBOARD_STR, datasource.getIdentification(), dashboard.getIdentification(),
+							dashboard.getIdentification(), buildProperties(dashboard, Group.DASHBOARD, null), false));
+
+					arrayLinks.addAll(getExternalRelations(dashboard, user));
+				}
+
 			}
 
 		} catch (final Exception e) {
@@ -511,6 +541,45 @@ public class GraphLineageUtil {
 		}
 
 		return arrayLinks;
+	}
+
+	private List<GadgetDatasource> getDatasourcesFromDashboards(Dashboard dashboard) throws JsonProcessingException {
+
+		List<GadgetDatasource> datasources = new ArrayList<>();
+		JsonNode model = (JsonNode) dashboard.getModelJson();
+		JsonNode pages = model.has("pages") ? model.get("pages") : null;
+		if (pages != null && pages.isArray()) {
+			ArrayNode pagesArray = (ArrayNode) pages;
+			for (int i = 0; i < pagesArray.size(); i++) {
+				JsonNode page = pagesArray.get(i);
+				if (page.has("layers")) {
+					ArrayNode layers = (ArrayNode) page.get("layers");
+					for (int x = 0; x < layers.size(); x++) {
+						JsonNode layer = layers.get(x);
+						if (layer.has("gridboard")) {
+							ArrayNode gridboard = (ArrayNode) layer.get("gridboard");
+							for (int c = 0; c < gridboard.size(); c++) {
+								JsonNode g = gridboard.get(c);
+								if (g.has("contentcode")) {
+									String contentcode = mapper.writeValueAsString(g.get("contentcode"));
+									if (contentcode.contains("vm.getDataFromDataSource")) {
+										String[] split = contentcode.split("vm.getDataFromDataSource");
+										for (int n = 1; n < split.length; n++) {
+											String datasource = split[n].trim().substring(2).split("'")[0];
+											GadgetDatasource d = gadgetDatasourceRepository
+													.findByIdentification(datasource);
+
+											datasources.add(d);
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		return datasources;
 	}
 
 	public List<GraphLineageDTO> constructGraphForDataflow(String dataflowIdentification, User user) {

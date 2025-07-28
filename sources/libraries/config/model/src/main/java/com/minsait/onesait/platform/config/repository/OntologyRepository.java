@@ -171,8 +171,16 @@ public interface OntologyRepository extends JpaRepository<Ontology, String> {
 	@Query("SELECT o FROM Ontology AS o WHERE (o.user=:user OR o.isPublic=TRUE OR o.id IN (SELECT uo.ontology.id FROM OntologyUserAccess AS uo WHERE uo.user=:user)) AND o.active=true ORDER BY o.identification ASC")
 	List<Ontology> findByUserAndOntologyUserAccessAndAllPermissions(@Param("user") User user);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.OntologyForList(o.id, o.identification, o.description, o.user, o.isPublic,  o.active, 'null', o.createdAt, o.updatedAt, o.dataModel, o.rtdbDatasource, o.showForm,o.editForm,o.listForm) FROM Ontology AS o WHERE (o.user=:user OR o.isPublic=TRUE OR o.id IN (SELECT uo.ontology.id FROM OntologyUserAccess AS uo WHERE uo.user=:user)) AND o.active=true ORDER BY o.identification ASC")
-	List<OntologyForList> findOntologyForListByUserAndOntologyUserAccessAndAllPermissions(@Param("user") User user);
+	@Query(nativeQuery = true, value = "SELECT o.* "
+		    + "FROM ontology o " 
+	        + "WHERE ((o.user_id = ?1 OR o.public = TRUE OR "
+	        + "o.id IN (select pr.resource_id from project_resource_access as pr JOIN user_project as up on up.project_id=pr.project_id WHERE up.user_id= ?1 AND pr.access_all is TRUE) OR "
+	        +" o.id IN (select pr1.resource_id from project_resource_access as pr1 JOIN project p ON p.id=pr1.project_id JOIN app_role_type ar ON ar.app=p.app_id JOIN app_role_user ru ON ar.id = ru.role WHERE ru.user_id= ?1 AND ((pr1.access_all is true) OR ( pr1.access_all is false and ru.role=pr1.app_role_id))) OR " 
+	        + "o.id IN (select pr2.resource_id from project_resource_access as pr2 JOIN user_app_developer_project as uadp ON uadp.project_id=pr2.project_id WHERE (uadp.user_id= ?1 OR pr2.access_all is TRUE)) OR "
+	        + "o.id IN (SELECT uo.ontology_id FROM ontology_user_access uo WHERE uo.user_id = ?1)))"
+	        + "AND o.active = TRUE "
+	        + "ORDER BY o.identification ASC")
+	public List<Ontology> findOntologyForListByUserAndOntologyUserAccessAndAllPermissions(@Param("userId") String userId);
 
 	@Query("SELECT o FROM Ontology AS o WHERE (o.user=:user OR o.isPublic=TRUE OR o.id IN (SELECT uo.ontology.id FROM OntologyUserAccess AS uo WHERE uo.user=:user)) ORDER BY o.identification ASC")
 	List<Ontology> findByUserAndAccess(@Param("user") User user);

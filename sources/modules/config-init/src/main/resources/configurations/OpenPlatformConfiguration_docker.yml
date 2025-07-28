@@ -15,11 +15,10 @@ onesaitplatform:
       mongodb-read-preference: secondaryPreferred
       mongodb-write-concern: ${REALTIMEDBWRITECONCERN}
       mongodb-ssl-enabled: ${MONGO_SSL_ENABLED}
-      mongodb-use-quasar: ${MONGO_USE_QUASAR}
       mongodb-use-legacysql: false
-      mongodb-quasar-timeout: 10000
-      mongodb-quasar-compile: true
-      mongodb-quasar-allow-mapreduce: true
+      mongodb-timeout: 10000
+      mongodb-compile: true
+      mongodb-allow-mapreduce: true
       monogdb-ttl: !!java.lang.Long 77760000
       elasticsearch:
         username: admin
@@ -31,7 +30,7 @@ onesaitplatform:
         dump:
           path: /tmp/export/
           elasticDumpCmd: S:/node_modules/.bin/elasticdump.cmd
-        enabled: true
+        enabled: false
         servers:
           -
             host: elasticdb
@@ -39,7 +38,7 @@ onesaitplatform:
             protocol: http
         defaults:
           replicas: 0
-          shards: 5
+          shards: 1
       opensearch:
         username: admin
         password: admin
@@ -56,9 +55,10 @@ onesaitplatform:
             host: opensearch
             port: 9200
             protocol: http
+        disableSslValidation: false
         defaults:
           replicas: 0
-          shards: 5
+          shards: 1
           ttlPatternField: formatedTimeStamp
           ttlPatternFunction: YEAR_MONTH
           ttlRetentionPeriod: 30d
@@ -83,7 +83,7 @@ onesaitplatform:
       keystorePath: /usr/local/add_keystore.p12
       keystorePassword: ENC(MXchpQGKyY2TTHRyEZDhP0gUtzc4a+en8zVU0hd0Uf+tcnPOfioCCwuzKEwgOJx8)
       #options: mongodb, elasticsearch, opensearch
-      defaultRtdbDatasource: elasticsearch
+      defaultRtdbDatasource: opensearch
     controlpanel:
       maxSessionsPerUser: 10
       password-pattern: (?=^.{10,255}$)((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z])(?=.*[-@#!;_?¿$%^&+=.]).*$
@@ -93,3 +93,5 @@ onesaitplatform:
       s3-endpoint: 
       access-key: 
       secret-key: 
+    supportemail:
+      email-address: support@onesaitplatform.com

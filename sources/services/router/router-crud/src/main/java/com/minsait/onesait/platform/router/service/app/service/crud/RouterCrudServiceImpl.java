@@ -48,14 +48,15 @@ import com.minsait.onesait.platform.persistence.services.QueryToolService;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 import com.minsait.onesait.platform.router.audit.aop.Auditable;
 import com.minsait.onesait.platform.router.service.app.model.OperationModel;
+import com.minsait.onesait.platform.router.service.app.model.OperationModel.QueryToFileResponseType;
 import com.minsait.onesait.platform.router.service.app.model.OperationModel.QueryType;
+import com.minsait.onesait.platform.router.service.app.querytofile.QueryToFileContextHolder;
 import com.minsait.onesait.platform.router.service.app.model.OperationResultModel;
 import com.minsait.onesait.platform.router.service.app.service.ProcessExecutionService;
 import com.minsait.onesait.platform.router.service.app.service.RouterCrudService;
 import com.minsait.onesait.platform.router.service.app.service.RouterCrudServiceException;
 
 import lombok.extern.slf4j.Slf4j;
-
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.statement.Statement;
 import net.sf.jsqlparser.statement.delete.Delete;
@@ -122,15 +123,17 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 			final Ontology ontology = ontologyRepository.findByIdentification(ontologyName);
 
 			rtdbDatasource = ontology.getRtdbDatasource();
-
-			try {
-				referencesValidation.validate(operationModel, ontology);
-			} catch (final Exception e) {
-				// ADD EXCEPTION FOR NEBULA QUERIES
-				if (!RtdbDatasource.NEBULA_GRAPH.equals(rtdbDatasource)) {
-					log.error("Could not validate references {}", e.getMessage());
-					if (e instanceof OntologyDataJsonProblemException) {
-						throw e;
+			if ((operationModel.getBody().startsWith("{") && operationModel.getBody().endsWith("}")) || (operationModel.getBody().startsWith("[") && operationModel.getBody().endsWith("]"))) {
+				
+				try {
+					referencesValidation.validate(operationModel, ontology);
+				} catch (final Exception e) {
+					// ADD EXCEPTION FOR NEBULA QUERIES
+					if (!RtdbDatasource.NEBULA_GRAPH.equals(rtdbDatasource)) {
+						log.error("Could not validate references {}", e.getMessage());
+						if (e instanceof OntologyDataJsonProblemException) {
+							throw e;
+						}
 					}
 				}
 			}
@@ -555,7 +558,7 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 		} else {
 			if (log.isDebugEnabled()) {
 				log.debug("QueryNoCache {}", operationModel.toString());
-			}			
+			}
 			result = queryNoCache(operationModel);
 		}
 		return result;
@@ -565,7 +568,7 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 	public OperationResultModel queryNoCache(OperationModel operationModel) {
 		if (log.isDebugEnabled()) {
 			log.debug("queryNoCache: {}", operationModel.toString());
-		}		
+		}
 		final OperationResultModel result = new OperationResultModel();
 		final String METHOD = operationModel.getOperationType().name();
 		final String BODY = operationModel.getBody();
@@ -574,6 +577,14 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 		final String OBJECT_ID = operationModel.getObjectId();
 		final String USER = operationModel.getUser();
 		final String CLIENTPLATFORM = operationModel.getDeviceTemplate();
+		
+		final boolean queryToFile = operationModel.isQueryToFile();
+		final QueryToFileResponseType queryToFileResponseType = operationModel.getQueryToFileResponseType();
+		
+		QueryToFileContextHolder.setQueryToFile(queryToFile);
+		QueryToFileContextHolder.setQueryToFileResponseType(queryToFileResponseType);
+		QueryToFileContextHolder.setUser(USER);
+		
 
 		String OUTPUT = "";
 		result.setMessage("OK");
@@ -584,13 +595,14 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 			if (METHOD.equalsIgnoreCase("GET") || METHOD.equalsIgnoreCase(OperationModel.OperationType.QUERY.name())) {
 
 				if (QUERY_TYPE != null) {
-					if (QUERY_TYPE.equalsIgnoreCase(QueryType.SQL.name()) && !rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
+					if (QUERY_TYPE.equalsIgnoreCase(QueryType.SQL.name())
+							&& !rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
 						// OUTPUT = queryToolService.querySQLAsJson(ontologyName, QUERY, 0);
 						OUTPUT = !nullString(CLIENTPLATFORM)
 								? queryToolService.querySQLAsJsonForPlatformClient(CLIENTPLATFORM, ontologyName, BODY,
 										0)
 								: queryToolService.querySQLAsJson(USER, ontologyName, BODY, 0);
-					}else if (rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
+					} else if (rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
 						final Statement statement = CCJSqlParserUtil.parse(BODY);
 
 						if (statement instanceof Select) {
@@ -602,13 +614,13 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 						} else if (statement instanceof Delete) {
 							OUTPUT = this.virtualRepo.deleteNative(ontologyName, BODY, false).toString();
 						}
-					} else if (QUERY_TYPE.equalsIgnoreCase(QueryType.NATIVE.name()) && !rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
-							// OUTPUT = queryToolService.queryNativeAsJson(ontologyName, QUERY, 0,0);
-							OUTPUT = !nullString(CLIENTPLATFORM)
-									? queryToolService.queryNativeAsJsonForPlatformClient(CLIENTPLATFORM, ontologyName,
-											BODY, 0, getMaxRegisters())
-									: queryToolService.queryNativeAsJson(USER, ontologyName, BODY, 0,
-											getMaxRegisters());
+					} else if (QUERY_TYPE.equalsIgnoreCase(QueryType.NATIVE.name())
+							&& !rtdbDatasource.equals(RtdbDatasource.VIRTUAL)) {
+						// OUTPUT = queryToolService.queryNativeAsJson(ontologyName, QUERY, 0,0);
+						OUTPUT = !nullString(CLIENTPLATFORM)
+								? queryToolService.queryNativeAsJsonForPlatformClient(CLIENTPLATFORM, ontologyName,
+										BODY, 0, getMaxRegisters())
+								: queryToolService.queryNativeAsJson(USER, ontologyName, BODY, 0, getMaxRegisters());
 					} else {
 						OUTPUT = basicOpsService.findById(ontologyName, OBJECT_ID);
 					}
@@ -633,7 +645,7 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 	public OperationResultModel execute(OperationModel operationModel) {
 		if (log.isDebugEnabled()) {
 			log.debug("Execute: {}", operationModel.toString());
-		}		
+		}
 		final String METHOD = operationModel.getOperationType().name();
 		OperationResultModel result = new OperationResultModel();
 		try {
@@ -685,24 +697,12 @@ public class RouterCrudServiceImpl implements RouterCrudService {
 
 	private String getQueryForOid(String ontology, String oid) {
 
-		if (useQuasar()) {
-			return "select c,_id from ".concat(ontology).concat(" as c where _id=OID(\"").concat(oid).concat("\")");
-		} else {
-			return "select * from ".concat(ontology).concat(" as c where _id=OID('").concat(oid).concat("')");
-		}
+		return "select * from ".concat(ontology).concat(" as c where _id=OID('").concat(oid).concat("')");
+
 	}
 
 	private int getMaxRegisters() {
 		return ((Integer) resourcesServices.getGlobalConfiguration().getEnv().getDatabase().get("queries-limit"))
 				.intValue();
-	}
-
-	private boolean useQuasar() {
-		try {
-			return ((Boolean) resourcesServices.getGlobalConfiguration().getEnv().getDatabase()
-					.get("mongodb-use-quasar")).booleanValue();
-		} catch (final RuntimeException e) {
-			return true;
-		}
 	}
 }

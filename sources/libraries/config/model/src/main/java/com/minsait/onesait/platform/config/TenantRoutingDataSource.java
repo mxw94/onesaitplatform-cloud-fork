@@ -33,7 +33,9 @@ import com.minsait.onesait.platform.multitenant.util.DataSourceUtil;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class TenantRoutingDataSource extends AbstractRoutingDataSource {
 
 	@Setter

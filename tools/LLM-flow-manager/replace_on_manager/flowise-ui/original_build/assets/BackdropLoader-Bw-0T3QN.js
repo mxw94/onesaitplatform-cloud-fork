@@ -1,1 +1,0 @@
-import{P as e,j as r,bP as p}from"./index-Be-MzAFg.js";import{C as a}from"./CircularProgress-DvwxS2r2.js";const d=({open:o})=>r.jsx("div",{children:r.jsx(p,{sx:{color:"#fff",zIndex:s=>s.zIndex.drawer+1},open:o,children:r.jsx(a,{color:"inherit"})})});d.propTypes={open:e.bool};export{d as B};

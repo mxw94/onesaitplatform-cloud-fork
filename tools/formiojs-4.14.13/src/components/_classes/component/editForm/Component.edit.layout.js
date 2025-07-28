@@ -16,6 +16,7 @@ export default [
   },
   {
     type: 'panel',
+    hidden: true,
     legend: 'PDF Overlay',
     title: 'PDF Overlay',
     key: 'overlay',

@@ -17,7 +17,7 @@ var GraphController = function() {
 			dragView : true,
 			hover : true,
 			navigationButtons : true,
-			keyboard : true
+			keyboard : false
 		},
 		layout: {
 			improvedLayout: false

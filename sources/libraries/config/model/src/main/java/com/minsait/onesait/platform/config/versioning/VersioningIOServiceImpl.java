@@ -46,9 +46,6 @@ public class VersioningIOServiceImpl implements VersioningIOService {
 	@Autowired
 	private VersioningRepositoryFacade versioningRepositoryFacade;
 
-	private static final List<String> nonProcessableDirectories = List.of("bundle_extras", ".git");
-	private static final List<String> nonProcessableFiles = List.of("bundle.metainf", "README.md", "bundle.png");
-
 	@Override
 	public <T> void serializeToFileSystem(Versionable<T> versionable) {
 		serializeToFileSystem(versionable, null);

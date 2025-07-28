@@ -21,8 +21,6 @@ import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
-import jakarta.annotation.PostConstruct;
-
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -41,6 +39,7 @@ import com.minsait.onesait.platform.config.model.Configuration.Type;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 
+import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -69,7 +68,7 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 
 	public enum ServiceUrl {
 		BASE, ADVICE, ROUTER, HAWTIO, SWAGGERUI, API, SWAGGERUIMANAGEMENT, SWAGGERJSON, EMBEDDED, UI, GATEWAY,
-		MANAGEMENT, DEPLOYMENT, URL, EDIT, VIEW, ONLYVIEW, PROXYURL, ADMIN;
+		MANAGEMENT, DEPLOYMENT, URL, EDIT, VIEW, ONLYVIEW, PROXYURL, ADMIN, INTERNAL;
 	}
 
 	public enum Module {
@@ -80,7 +79,7 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 		GIS_VIEWER("gisViewer"), REPORT_ENGINE("reportEngine"), OPEN_DATA("openData"), DATACLEANERUI("dataCleanerUI"),
 		LOGCENTRALIZER("logCentralizer"), KEYCLOAK_MANAGER("keycloakManager"), MINIO("minio"), PRESTO("presto"),
 		PROMETHEUS("prometheus"), SERVERLESS("serverless"), MODELJSONLD("modeljsonld"), NEBULA_GRAPH("nebula"),
-		SPARK("spark"), DATALABELING("datalabeling"), TRACINGUI("tracingUI"),FLOWISE("flowise");
+		SPARK("spark"), DATALABELING("datalabeling"), TRACINGUI("tracingUI"), FLOWISE("flowise");
 
 		String moduleString;
 
@@ -96,6 +95,7 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 	public static final String SWAGGER_UI_SUFFIX = "swagger-ui.html";
 	public static final String LOCALHOST = "localhost";
 	public static final String INDEX_SUFFIX = "index.html";
+
 	@PostConstruct
 	public void getActiveProfile() {
 
@@ -243,6 +243,8 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 					return urls.getBpmEngine().getBase();
 				case DEPLOYMENT:
 					return urls.getBpmEngine().getDeployment();
+				case INTERNAL:
+					return urls.getBpmEngine().getInternal();
 				default:
 					break;
 				}
@@ -473,7 +475,7 @@ public class IntegrationResourcesServiceImpl implements IntegrationResourcesServ
 	private <T> T getConfigurationFromResource(String name, Class<T> clazz) {
 		final String config = loadFromResources(name);
 		final LoaderOptions loaderOptions = new LoaderOptions();
-		loaderOptions.setTagInspector(tag->true);
+		loaderOptions.setTagInspector(tag -> true);
 		final Constructor constructor = new Constructor(AllConfiguration.class, loaderOptions);
 		final Yaml yaml = new Yaml(constructor);
 		return yaml.loadAs(config, clazz);

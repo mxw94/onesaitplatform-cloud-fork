@@ -45,7 +45,7 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 	private static final long serialVersionUID = 1L;
 
 	public enum MainType {
-		GENERAL, SMART_DATA_MODEL, ASSET_TYPE, GSMA
+		GENERAL, SMART_DATA_MODEL, ASSET_TYPE, GSMA, JSON_LD
 	}
 
 	@Column(name = "JSON_SCHEMA", nullable = false)
@@ -75,24 +75,23 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 	@Setter
 	@Getter
 	private String labels;
-	
+
 	@Column(name = "VERSION", nullable = false, columnDefinition = "integer default 1")
 	@Setter
 	@Getter
 	private Integer version;
-	
+
 	@Column(name = "PUBLIC", nullable = false, columnDefinition = "boolean not null default false")
 	@Setter
 	@Getter
 	private boolean isPublic;
-	
+
 	@PrePersist
-    public void prePersist() {
-        if (version == null) {
-        	version = 1;
-        }
+	public void prePersist() {
+		if (version == null) {
+			version = 1;
+		}
 	}
-	
 
 	@JsonGetter("jsonSchema")
 	public Object getjsonSchemaJson() {
@@ -102,7 +101,6 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 			return jsonSchema;
 		}
 	}
-	
 
 	@JsonSetter("jsonSchema")
 	public void setjsonSchemaJson(Object node) {
@@ -115,7 +113,7 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 
 	@Override
 	public String fileName() {
-		return getIdentification() + type + ".yaml";
+		return getIdentification() + "_v" + version + "_" + type + ".yaml";
 	}
 
 	@Override
@@ -126,4 +124,3 @@ public class DataModel extends OPResource implements Versionable<DataModel> {
 	}
 
 }
-

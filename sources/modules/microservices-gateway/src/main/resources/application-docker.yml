@@ -14,6 +14,11 @@ onesaitplatform:
   urls.insecure: ${INSECURE_URLS}
   
 spring:
+  boot.admin: #Spring Boot Admin Config
+      client.url: http://monitoringuiservice:18100/monitoring
+      client.instance.service-url: http://microservices-gateway:${server.port}${server.servlet.contextPath}/
+      client.username: ${SBA_USERNAME}
+      client.password: ${SBA_SECRET}
   datasource:
       url: ${CONFIGDBURL}
       username: ${CONFIGDBUSER}

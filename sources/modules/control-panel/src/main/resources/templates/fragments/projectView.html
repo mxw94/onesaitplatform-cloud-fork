@@ -881,7 +881,18 @@
       		var Edit = /*[[#{gen.edit}]]*/''
       		var Delete = /*[[#{gen.deleteBtn}]]*/''
       		var LastUpdate = /*[[#{gen.lastupdate}]]*/''
-
+      		var Description = /*[[#{gen.description}]]*/''
+      		var WebProject = /*[[#{gen.web.project}]]*/''
+      		var Realm = /*[[#{app.realm}]]*/''
+      		var ApiName = /*[[#{name.apis}]]*/''
+			var FormName = /*[[#{forms.list}]]*/''
+			var NotebooksName = /*[[#{promotiontool.notebooks}]]*/''
+			var DataflowsName = /*[[#{documentation.tabs.dataflows}]]*/''
+			var DashboardsName = /*[[#{documentation.tabs.dashboards}]]*/''
+			var EntitiesName = /*[[#{documentation.tabs.entities}]]*/''
+			var MicroservicesName = /*[[#{lineage.microservices}]]*/''
+			var ReportsName = /*[[#{reports.name}]]*/''
+			var BinaryfilesName = /*[[#{datasets.binaryfiles}]]*/''
       		var csrf_value = $("meta[name='_csrf']").attr("content");
       		var csrf_header = $("meta[name='_csrf_header']").attr("content");
 
@@ -921,7 +932,7 @@
       				cardPanel = '<div class="container">';
       				cardPanel = cardPanel + '<div class="row">';
 
-      				var cardPanel = '<div data-identification="' + data.aaData[i].id + '" id="' + data.aaData[i].id + '" class="project-container project-container-projects col-sm-6 no-padding-all grid-item">' +
+      				var cardPanel = '<div data-identification="' + data.aaData[i].id + '" id="' + data.aaData[i].id + '"  class="project-container project-container-projects col-sm-6 no-padding-all grid-item">' +
       					'<div class=" ">' +
       					'<div class=" card" style=" margin-bottom: -20px">' +
       					'<div class="row" style="margin: 0px;">' +
@@ -939,15 +950,20 @@
 
 
       				cardPanel += '<div class="card-title">' +
-      					'<div class="uppercase no-wrap text-truncate-md panelSubHeader tooltips" title="' + data.aaData[i].identification + '">' +
-      					'<a text="' + data.aaData[i].identification + '" style="color:rgb(0, 0, 0);" href="/controlpanel/projects/show/' + data.aaData[i].id + '">' + data.aaData[i].identification + '</a>' +
-      					'</div>'
+      					'<div class="uppercase no-wrap text-truncate-md panelSubHeader tooltips" title="' + data.aaData[i].identification + '">' 
+							 if(data.aaData[i].usersAppDeveloper.includes(userlogin) || data.aaData[i].user.userId == userlogin){
+							cardPanel += '<a text="' + data.aaData[i].identification + '" style="color:rgb(0, 0, 0);" href="/controlpanel/projects/update/' + data.aaData[i].id + '">' + data.aaData[i].identification + '</a>' 	 
+							 }else{
+							cardPanel += '<a text="' + data.aaData[i].identification + '" style="color:rgb(0, 0, 0);" href="/controlpanel/projects/show/' + data.aaData[i].id + '">' + data.aaData[i].identification + '</a>' 
+							 }
+      				cardPanel += '</div>'
       				cardPanel += '<div>'
-      				if (data.aaData[i].usersRealm != null && !data.aaData[i].usersAppDeveloper?.includes(userlogin) && data.aaData[i].user.userId != userlogin && data.aaData[i].usersRealm?.includes(userlogin)){
+      				
+      				if (data.aaData[i].usersRealm != null && !data.aaData[i].usersAppDeveloper?.includes(userlogin) && data.aaData[i].user.userId != userlogin && data.aaData[i].usersRealm?.includes(userlogin) && !data.aaData[i].users?.includes(userlogin)){
 
       					cardPanel += '<a class="btn-action btn btn-xs btn-no-border btn-outline tooltips" title="' + View + '" href="/controlpanel/projects/show/' + data.aaData[i].id + '" data-action="view"><i class="la la-eye font-lg" style="padding-top: 4px;"></i></a>';
       				}
-      				if ((data.aaData[i].usersRealm == null && data.aaData[i].users?.includes(userlogin) && data.aaData[i].user.userId != userlogin && !data.aaData[i].usersAppDeveloper?.includes(userlogin)) || userRole == "ROLE_ADMINISTRATOR") {
+      				if ((data.aaData[i].usersRealm == null && data.aaData[i].users?.includes(userlogin) && data.aaData[i].user.userId != userlogin && !data.aaData[i].usersAppDeveloper?.includes(userlogin)) || userRole == "ROLE_ADMINISTRATOR" && !data.aaData[i].users?.includes(userlogin)) {
 
       					cardPanel += '<a class="btn-action btn btn-xs btn-no-border btn-outline tooltips" title="' + View + '" href="/controlpanel/projects/show/' + data.aaData[i].id + '" data-action="view"><i class="la la-eye font-lg" style="padding-top: 4px;"></i></a>';
       				}
@@ -966,17 +982,17 @@
       				cardPanel = cardPanel + '<div class="card-body project-title">' +
       					'<div class="card-main-text">' + '<div style="width:70%">' +
 
-      					'<div class="card-text text-truncate-md  btn-outline tooltips" title="' + data.aaData[i].description + '" style="color: #505D66;" text="description: ' + data.aaData[i].description + '">Description: ' + data.aaData[i].description + '</div>';
+      					'<div class="card-text text-truncate-md  btn-outline tooltips" title="' + data.aaData[i].description + '" style="color: #505D66;" th:text="' + Description + '">' + Description + ': ' + data.aaData[i].description + '</div>';
 
       				if (data.aaData[i].webProject) {
-      					cardPanel += '<div class="card-text control-label ">Web Project: ' + data.aaData[i].webProject.identification + '</div>';
+      					cardPanel += '<div class="card-text control-label" th:text="' + WebProject + '">' + WebProject + ': ' + data.aaData[i].webProject.identification + '</div>';
       				} else {
-      					cardPanel += '<div  class="card-text control-label "style="display:flex;align-items: center; gap:5px"">Web Project:<i style="padding-top: 2px" class="icon-error text-danger"></i></div>';
+      					cardPanel += '<div  class="card-text control-label" style="display:flex;align-items: center; gap:5px" th:text="' + WebProject + '"">' + WebProject + ': ' +  '<i style="padding-top: 2px" class="icon-error text-danger"></i></div>';
       				}
       				if (data.aaData[i].realm) {
-      					cardPanel += '<div class="card-text control-label">Realm: ' + data.aaData[i].realm + '</div>';
+      					cardPanel += '<div class="card-text control-label" th:text="' + Realm + '">' + Realm + ': '  + data.aaData[i].realm + '</div>';
       				} else {
-      					cardPanel += '<div class="card-text control-label " style="display:flex;align-items: center; gap:5px">Realm:<i style="padding-top: 2px" class="icon-error text-danger"></i></div>';
+      					cardPanel += '<div class="card-text control-label " style="display:flex;align-items: center; gap:5px" th:text="' + Realm + '"">' + Realm + ': ' +  '<i style="padding-top: 2px" class="icon-error text-danger"></i></div>';
       				}
       				cardPanel += '</div>'
       				cardPanel += '<div class="card-right-hand">'
@@ -991,15 +1007,15 @@
       				cardPanel += '</div>'
 
       				var itemsArray = [
-      					{name: "Api", count: 0, type: "API"},
-      					{name: "Forms", count: 0, type: "FORM"},
-      					{name: "Notebooks", count: 0, type: "NOTEBOOK"},
-      					{name: "Dataflows", count: 0, type: "PIPELINE"},
-      					{name: "Dashboards", count: 0, type: "DASHBOARD"},
-      					{name: "Entities", count: 0, type: "ONTOLOGY"},
-      					{name: "Microservices", count: 0, type: "MICROSERVICE"},
-      					{name: "Reports", count: 0, type: "REPORT"},
-      					{name: "Binaryfiles", count: 0, type: "BINARYFILE"}
+      					{name: ApiName, count: 0, type: "API"},
+      					{name: FormName, count: 0, type: "FORM"},
+      					{name: NotebooksName, count: 0, type: "NOTEBOOK"},
+      					{name: DataflowsName, count: 0, type: "PIPELINE"},
+      					{name: DashboardsName, count: 0, type: "DASHBOARD"},
+      					{name: EntitiesName, count: 0, type: "ONTOLOGY"},
+      					{name: MicroservicesName, count: 0, type: "MICROSERVICE"},
+      					{name: ReportsName, count: 0, type: "REPORT"},
+      					{name: BinaryfilesName, count: 0, type: "BINARYFILE"}
       				];
 
       				let apiCount = 0;
@@ -1105,9 +1121,28 @@
       				});
       			});
       			$(document).on('click', '.project-container', function () {
-      				var projectId = $(this).data('identification');
-      				window.location.href = "/controlpanel/projects/show/" + projectId;
-      			});
+				    const projectId = $(this).data('identification');
+				    const project = data?.aaData?.find(proj => proj.id == projectId);
+				
+				    if (!project) {
+				        console.warn('Project with ID '+ projectId  +' not found in the available data');
+				        return;
+				    }
+				
+				    const isDeveloper = Array.isArray(project.usersAppDeveloper) && project.usersAppDeveloper.includes(userlogin);
+				    const isOwner = project.user?.userId == userlogin;
+				
+				   
+					if (isDeveloper || isOwner) {
+					    destination = '/controlpanel/projects/update/' + projectId;
+					} else {
+					    destination = '/controlpanel/projects/show/' + projectId;
+					}
+
+				
+				    window.location.href = destination;
+				});
+
       			if (data.aaData.length === 0 && searchProjects === undefined) {
       				$("#loadingIndicator").hide();
 

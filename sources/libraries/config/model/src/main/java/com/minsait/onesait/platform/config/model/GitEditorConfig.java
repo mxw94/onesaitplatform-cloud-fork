@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
@@ -32,28 +33,42 @@ import lombok.Setter;
 @Entity
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "GIT_EDITOR_CONFIG")
-public class GitEditorConfig extends AuditableEntityWithUUID {
+public class GitEditorConfig extends AuditableEntityWithUUID implements Versionable<GitEditorConfig> {
 
 	private static final long serialVersionUID = 1L;
 
-	@Column(name = "GIT_URL", length = 100, nullable = false)
+	@Column(name = "GIT_URL", length = 255, nullable = false)
 	@Getter
 	@Setter
 	private String gitUrl;
 
-	@Column(name = "GIT_TOKEN", length = 100, nullable = false)
+	@Column(name = "GIT_TOKEN", length = 255, nullable = false)
 	@Getter
 	@Setter
 	private String gitToken;
 
-	@Column(name = "RESOURCE_ID", length = 100, nullable = false)
+	@Column(name = "RESOURCE_ID", length = 255, nullable = false)
 	@Getter
 	@Setter
 	private String resourceId;
 
-	@Column(name = "TYPE", length = 100, nullable = false)
+	@Column(name = "TYPE", length = 255, nullable = false)
 	@Getter
 	@Setter
 	private String type;
+
+	@Override
+	public String fileName() {
+		return getId() + ".yaml";
+	}
+
+	@Override
+	public String getUserJson() {
+		return null;
+	}
+
+	@Override
+	public void setOwnerUserId(String userId) {
+	}
 
 }

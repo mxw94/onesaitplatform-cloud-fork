@@ -139,6 +139,7 @@ public class RouterControllerImpl
 			log.info("Processed Query operation in: {} ", dEnd - dStart);
 		}
 	}
+	
 
 	@Override
 	@PostMapping(value = "/subscribe")

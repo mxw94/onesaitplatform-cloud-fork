@@ -137,7 +137,7 @@ import com.minsait.onesait.platform.config.services.ontology.dto.OntologyFieldDT
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyListIndexMongoConfDTO;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyPropertiesIndexConfDTO;
 import com.minsait.onesait.platform.config.services.ontology.dto.VirtualDatasourceDTO;
-import com.minsait.onesait.platform.config.services.ontologydata.ListPropertiesJsonSchemaWalkListener;
+import com.minsait.onesait.platform.config.services.ontologydata.ListPropertiesForIndexesJsonSchemaWalkListener;
 import com.minsait.onesait.platform.config.services.ontologydata.OnesaitPlatformJsonSchemaFactory;
 import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataJsonProblemException;
 import com.minsait.onesait.platform.config.services.ontologydata.OntologyDataService;
@@ -266,6 +266,7 @@ public class OntologyServiceImpl implements OntologyService {
 	private RouterService routerService;
 
 	private static final String USER_UNAUTH_STR = "The user is not authorized";
+	private static final String FOR_THE_ENTITY = " for the entity ";
 	private static final String DATOS_STR = "datos";
 	private static final String PROP_STR = "properties";
 	private static final String OBJ_STR = "object";
@@ -336,10 +337,18 @@ public class OntologyServiceImpl implements OntologyService {
 	public List<OntologyDTO> getAllOntologiesForListWithProjectsAccess(String sessionUserId) {
 
 		final User sessionUser = userService.getUser(sessionUserId);
-		List<OntologyForList> ontologiesForList;
+		List<OntologyForList> ontologiesForList = new ArrayList<>();
 		if (!sessionUser.isAdmin()) {
-			ontologiesForList = ontologyRepository
-					.findOntologyForListByUserAndOntologyUserAccessAndAllPermissions(sessionUser);
+			List<Ontology> listOntologies = ontologyRepository
+					.findOntologyForListByUserAndOntologyUserAccessAndAllPermissions(sessionUser.getUserId());
+			
+			for (Ontology ontology : listOntologies) {
+				OntologyForList ontologyItem = new OntologyForList(ontology.getId(), 
+						ontology.getIdentification(), ontology.getDescription(), ontology.getUser(), 
+						ontology.isPublic(), ontology.isActive(), null, ontology.getCreatedAt(), ontology.getUpdatedAt(),
+						ontology.getDataModel(),ontology.getRtdbDatasource(), ontology.getShowForm(), ontology.getEditForm(), ontology.getListForm());
+			    ontologiesForList.add(ontologyItem);
+			}
 			securityService.setSecurityToInputList(ontologiesForList, sessionUser, "Ontology");
 		} else {
 			ontologiesForList = ontologyRepository.findOntologyForListOrderByIdentificationAsc();
@@ -365,7 +374,7 @@ public class OntologyServiceImpl implements OntologyService {
 
 		final List<OntologyDTO> dtos = new ArrayList<>();
 		for (final OntologyForList temp : ontologiesForList) {
-			if (temp.getAccessType() != null) {
+
 
 				final OntologyDTO obj = new OntologyDTO();
 				obj.setActive(temp.isActive());
@@ -383,10 +392,11 @@ public class OntologyServiceImpl implements OntologyService {
 				obj.setShowForm(temp.getShowForm());
 				obj.setRtdbDatasource(temp.getRtdbDatasource());
 				obj.setOntologyKPI(mapKpis.get(obj.getId()));
-				obj.setOntologyUserAccesses(mapAccess.containsKey(obj.getId()) ? mapAccess.get(obj.getId())
-						: new ArrayList<OntologyUserAccess>());
+				if (temp.getAccessType() != null) {
+					obj.setOntologyUserAccesses(mapAccess.containsKey(obj.getId()) ? mapAccess.get(obj.getId())	: new ArrayList<OntologyUserAccess>());
+				}
 				dtos.add(obj);
-			}
+			
 		}
 
 		return dtos;
@@ -1003,9 +1013,11 @@ public class OntologyServiceImpl implements OntologyService {
 		ExecutionContext executionContext = new ExecutionContext();
 		SchemaValidatorsConfig schemaValidatorsConfig = new SchemaValidatorsConfig();
 		List<OntologyPropertiesIndexConfDTO> properties = new ArrayList<>();
-
-		schemaValidatorsConfig.addPropertyWalkListener(new ListPropertiesJsonSchemaWalkListener(properties, indexList));
-
+		
+		
+		schemaValidatorsConfig.addPropertyWalkListener(
+				new ListPropertiesForIndexesJsonSchemaWalkListener(properties, indexList));
+		
 		JsonNode jsonSchema = null;
 		try {
 			jsonSchema = mapper.readTree(ontology.getJsonSchema());
@@ -1252,7 +1264,7 @@ public class OntologyServiceImpl implements OntologyService {
 			if (hasUserPermissionForQuery(sessionUser, ontology)) {
 				return ontology;
 			} else {
-				throw new OntologyServiceException(USER_UNAUTH_STR);
+				throw new OntologyServiceException(USER_UNAUTH_STR+FOR_THE_ENTITY+ontology.getIdentification());
 			}
 		} else {
 			return null;
@@ -1278,7 +1290,7 @@ public class OntologyServiceImpl implements OntologyService {
 			if (hasUserPermissionForQuery(sessionUser, ontology)) {
 				return ontology;
 			} else {
-				throw new OntologyServiceException(USER_UNAUTH_STR);
+				throw new OntologyServiceException(USER_UNAUTH_STR+FOR_THE_ENTITY+ontology.getIdentification());
 			}
 		} else {
 			return null;
@@ -1297,10 +1309,10 @@ public class OntologyServiceImpl implements OntologyService {
 			if (hasUserPermissionForInsert(sessionUser, ontology)) {
 				return ontology;
 			} else {
-				throw new OntologyServiceException(USER_UNAUTH_STR);
+				throw new OntologyServiceException(USER_UNAUTH_STR+FOR_THE_ENTITY+ontology.getIdentification());
 			}
 		} else {
-			throw new OntologyServiceException(USER_UNAUTH_STR);
+			throw new OntologyServiceException(USER_UNAUTH_STR +FOR_THE_ENTITY+ontologyId);
 		}
 
 	}
@@ -1362,7 +1374,7 @@ public class OntologyServiceImpl implements OntologyService {
 			if (hasUserPermissionForQuery(sessionUser, ontology)) {
 				return ontology;
 			} else {
-				throw new OntologyServiceException(USER_UNAUTH_STR);
+				throw new OntologyServiceException(USER_UNAUTH_STR+FOR_THE_ENTITY+ontology.getIdentification());
 			}
 		} else {
 			return null;
@@ -2153,7 +2165,7 @@ public class OntologyServiceImpl implements OntologyService {
 						ontologyvirtualRepository.save(ontologyVirtual);
 					}
 				} else {
-					throw new OntologyServiceException(USER_UNAUTH_STR);
+					throw new OntologyServiceException(USER_UNAUTH_STR+FOR_THE_ENTITY+ontologyDb.getIdentification());
 				}
 			} else {
 				throw new OntologyServiceException("Ontology does not exist");
@@ -2697,7 +2709,7 @@ public class OntologyServiceImpl implements OntologyService {
 				throw new OntologyServiceException("Problem creating the authorization");
 			}
 		} else {
-			throw new OntologyServiceException(USER_UNAUTH_STR);
+			throw new OntologyServiceException(USER_UNAUTH_STR+FOR_THE_ENTITY+ontologyId);
 		}
 	}
 

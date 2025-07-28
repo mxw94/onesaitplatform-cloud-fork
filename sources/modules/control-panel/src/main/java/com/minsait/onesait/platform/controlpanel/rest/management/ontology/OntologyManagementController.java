@@ -33,6 +33,7 @@ import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import org.codehaus.jettison.json.JSONException;
@@ -301,8 +302,10 @@ public class OntologyManagementController {
 	@ApiResponses(@ApiResponse(content = @Content(schema = @Schema(implementation = OntologySimplified[].class)), responseCode = "200", description = "OK"))
 	public ResponseEntity<?> getAll(
 			@Parameter(description = "Datamodel of the listed ontologies. Ignored if empty", required = false) @RequestParam(value = "dataModel", required = false, defaultValue = "") String dataModel,
-			@Parameter(description = "Allowed values: (kpi|timeseries). Ignored if empty", required = false) @RequestParam(value = "type", required = false, defaultValue = "") String type) {
-
+			@Parameter(description = "Allowed values: (kpi|timeseries). Ignored if empty", required = false) @RequestParam(value = "type", required = false, defaultValue = "") String type,
+			HttpServletResponse response) {
+		
+		utils.cleanInvalidSpringCookie(response);
 		if (dataModel.length() > 0 && type.length() > 0) {
 			log.error("dataModel and type attributes cannot be in the same request");
 			return new ResponseEntity<>("dataModel and type attributes cannot be in the same request",

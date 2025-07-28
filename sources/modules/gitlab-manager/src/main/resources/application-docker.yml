@@ -14,3 +14,10 @@ onesaitplatform:
 # Logging Conf
 logging:
    file.path: /var/log/platform-logs
+   
+spring:
+   boot.admin: #Spring Boot Admin Config
+      client.url: http://monitoringuiservice:18100/monitoring
+      client.instance.service-url: http://gitlabmanagerservice:${server.port}${server.servlet.contextPath}/
+      client.username: ${SBA_USERNAME}
+      client.password: ${SBA_SECRET}

@@ -24,6 +24,8 @@ import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -93,6 +95,9 @@ public class FlowDomainController {
 
 	@Autowired
 	private FlowEngineService flowEngineService;
+
+	@Autowired
+	private MessageSource messageSource;
 
 	private static final String DOMAINS_STR = "domains";
 	private static final String ERROR_403 = "error/403";
@@ -360,6 +365,16 @@ public class FlowDomainController {
 		final FlowDomain domain = domainService.getFlowDomainByIdentification(domainId);
 		if (domainService.hasUserViewAccess(domain.getId(), utils.getUserId())) {
 			try {
+				if (!"START".equalsIgnoreCase(domain.getState())) {
+					Object[] messageArgs = {domain.getIdentification()};
+					String localizedMessage = "";
+					try {
+						localizedMessage = messageSource.getMessage("flowdomain.error.notStarted", messageArgs, LocaleContextHolder.getLocale());
+					} catch (org.springframework.context.NoSuchMessageException ex) {
+						log.warn("I18N message key not found");
+					}
+					throw new GenericOPException(localizedMessage);
+				}
 
 				final String password = domain.getUser().getPassword();
 				final String auth = domain.getUser().getUserId() + ":" + password + ":"

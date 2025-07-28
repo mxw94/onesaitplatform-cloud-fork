@@ -309,31 +309,38 @@
 		})
 		.on("check_node.jstree uncheck_node.jstree", function(e, data) {
 			let nodeId = data.node.id;
-
-			// Manejar recursos relacionados
-			if (typeof relatedResources[nodeId] !== 'undefined') {
-				relatedResources[nodeId].forEach(function(i) {
-					let stillRelated = false;
-					
-					Object.keys(relatedResources).forEach(function(appId) {
-						if (appId !== nodeId && relatedResources[appId].includes(i) && $('#versionablesJsTree').jstree('is_checked', appId)) {
-							stillRelated = true;
-						}
-					});
-
-					if (!stillRelated) {
-						if (!data.node.state.checked) {
-							$('#versionablesJsTree').jstree('uncheck_node', i);
-						} else {
-							$('#versionablesJsTree').jstree('check_node', i);
-						}
-					}
-				});
+			if(classes.indexOf(nodeId.split("-class")[0]) !== -1){
+				data.node.children.forEach(function(childId){processId(childId, data.node.state.checked)});
+			}else{
+				processId(nodeId, data.node.state.checked);
 			}
 
 
 			console.log(data.node.text + (data.node.state.checked ? ' CHECKED' : ' NOT CHECKED'));
 		});
+	}
+	
+	var processId = (nodeId, checked) =>{
+		// Manejar recursos relacionados
+		if (typeof relatedResources[nodeId] !== 'undefined') {
+			relatedResources[nodeId].forEach(function(i) {
+				let stillRelated = false;
+				
+				Object.keys(relatedResources).forEach(function(appId) {
+					if (appId !== nodeId && relatedResources[appId].includes(i) && $('#versionablesJsTree').jstree('is_checked', appId)) {
+						stillRelated = true;
+					}
+				});
+
+				if (!stillRelated) {
+					if (!checked) {
+						$('#versionablesJsTree').jstree('uncheck_node', i);
+					} else {
+						$('#versionablesJsTree').jstree('check_node', i);
+					}
+				}
+			});
+		}
 	}
 
 	var unchecked = {};

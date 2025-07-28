@@ -28,6 +28,8 @@ public interface JenkinsService {
 
 	public void createJob(String jenkinsUrl, String username, String token, String jobName, String folderName,
 			String jobConfigXML);
+	
+	public Map<String, Object> checkConnection (String jenkinsUrl, String username, String token);
 
 	public void createJobFolder(String jenkinsUrl, String username, String token, String folderName,
 			String folderConfigXML);

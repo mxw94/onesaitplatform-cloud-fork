@@ -109,7 +109,9 @@ var MenuController = (function () {
 	                '<li class="nav-item">' +
 	                '	<a href="' +
 	                subitem.url +
-	                '" class="nav-link nav-toggle">' +
+	                '"' + 
+	                tagForOpenMode(subitem.openMode) +
+	                ' class="nav-link nav-toggle">' +
 	                '		<i class=""></i>' +
 	                '		<span class="title">' +
 	                subitem.title[menu_LANG] +
@@ -129,7 +131,9 @@ var MenuController = (function () {
 	                  '<li class="nav-item">' +
 	                  '	<a href="' +
 	                  subitem.url +
-	                  '" class="nav-link nav-toggle">' +
+	                  '"' + 
+	                  tagForOpenMode(subitem.openMode) +
+	                  ' class="nav-link nav-toggle">' +
 	                  '		<i class=""></i>' +
 	                  '		<span class="title">' +
 	                  subitem.title[menu_LANG] +
@@ -144,7 +148,9 @@ var MenuController = (function () {
 	                  '<li class="nav-item">' +
 	                  '	<a href="' +
 	                  subitem.url +
-	                  '" class="nav-link nav-toggle">' +
+	                  '"' + 
+	                  tagForOpenMode(subitem.openMode) +
+	                  '  class="nav-link nav-toggle">' +
 	                  '		<i class="' +
 	                  subitem.icon +
 	                  '"></i>' +
@@ -178,6 +184,10 @@ var MenuController = (function () {
         // NAV-ITEM WITHOUT SUBMENU
         submenus = false;
         // CHECK FOR SEPARATOR -> MENU WITHOUT SUBMENUS AND NULL LINK
+		
+		if(item.id==='divider'){
+			menu_HTML += `<li class="nav-item nav-item-divider">&nbsp;</li>`;
+		}else {
         if (item.url === "") {
           icon = item.icon !== "" ? item.icon : icon;
           heading =
@@ -197,7 +207,9 @@ var MenuController = (function () {
             '" class="nav-item">' +
             '	<a style="display:flex" href="' +
             item.url +
-            '" class="nav-link nav-toggle" data-original-title="' +
+            '"' + 
+	        tagForOpenMode(item.openMode) +
+			'class="nav-link nav-toggle" data-placement="right" data-toggle="tooltip" title="' +
             item.title[menu_LANG] +
             '">' +
             '<div class="menu-item-box">' +
@@ -211,7 +223,7 @@ var MenuController = (function () {
             "	</a>" +
             "</li>";
         }
-
+		}
         // ADD AND APPENTO MENU (.page-sidebar-menu)
         $(menu_HTML).appendTo($(".page-sidebar-menu"));
       }
@@ -311,7 +323,23 @@ var MenuController = (function () {
 
         // Extract the central part of the URL
 
-        var centralPart = navUrl.split("/controlpanel/")[1].split("/")[0];
+		var navSplitCP = navUrl.split("/controlpanel/");
+		if (navSplitCP.length > 1) {
+			var centralPart = navSplitCP[1].split("/")[0];	
+		}
+		
+		if ((navUrl.startsWith('/controlpanel/hub/') || navUrl.startsWith('/controlpanel/module/'))
+		  && currentPath === navUrl) {
+		  navItem.closest("li.nav-item").addClass("active");
+		  currentLi = navItem.closest("li.nav-item");
+		  currentNav = currentLi.parents(".nav-item");
+
+		  // APPLY ACTIVE CLASSES
+		  currentLi.addClass("active open");
+		  currentNav.addClass("active open");
+		  currentNav.find(".arrow").addClass("open");
+		  return false;
+		}
 		
 		if((currentPath.indexOf("versioning")  !== -1 || currentPath.indexOf("bundles") !== -1)  && currentPath === navUrl){
 			// Add active class to the current navigation item
@@ -325,8 +353,9 @@ var MenuController = (function () {
           currentNav.find(".arrow").addClass("open");
           return false;
 		}
+
         // Check if the current path includes the central part of the navigation URL
-        if (currentPath.indexOf("versioning") === -1 && currentPath.indexOf("bundles") === -1 && currentPath.includes(centralPart)) {
+       if (currentPath.indexOf("versioning") === -1 && currentPath.indexOf("bundles") === -1 && currentPath.includes(centralPart) && !(navUrl.startsWith('/controlpanel/hub/') || navUrl.startsWith('/controlpanel/module/'))) {
           // Add active class to the current navigation item
           navItem.closest("li.nav-item").addClass("active");
           currentLi = $(this).closest("li.nav-item");
@@ -341,6 +370,19 @@ var MenuController = (function () {
       });
     });
   };
+  
+  // AUX. HTML TAGS FOR OPENMODE TYPE
+  var tagForOpenMode = function (openMode) {
+	  switch (openMode) {
+		  case "tab": 
+		  	return ' target="_blank" ';
+		  case "iframe":
+			return ""
+		  default:
+			//Def normal mode
+			return "";
+	  }
+  }
 
   // CONTROLLER PUBLIC FUNCTIONS
   return {
@@ -374,6 +416,9 @@ var MenuController = (function () {
         var parentMenus = $(
           ".page-sidebar-menu > li.nav-item > a.nav-toggle > div.menu-item-box > span.title"
         );
+		 
+		 
+		
         parentMenus.each(function (index) {
           if (
             $(this).text().toLowerCase() == "applications" &&
@@ -399,6 +444,7 @@ var MenuController = (function () {
         // live-search
         var matchProjects = "";
         if (searchValue !== "") {
+			$(".page-sidebar-menu > li.nav-item.nav-item-divider").hide();
           Menus.each(function (index) {
             var menuTitle = $(this).text().toLowerCase();
             if (menuTitle.includes(searchValue)) {
@@ -420,6 +466,7 @@ var MenuController = (function () {
             }
           });
           } else {
+			$(".page-sidebar-menu > li.nav-item.nav-item-divider").show();
        		 Menus.parents("li.nav-item > ul.sub-menu > li.nav-item").show();
        	  }
 

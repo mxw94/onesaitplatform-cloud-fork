@@ -24,6 +24,7 @@ import org.springframework.security.web.authentication.www.BasicAuthenticationFi
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
+import com.minsait.onesait.platform.serverless.service.UserService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -34,6 +35,8 @@ public class SecurityConfig {
 
 	@Autowired
 	private PlugableOauthAuthenticator oauthAuthenticator;
+	@Autowired
+	private UserService userService;
 
 	@Bean
 	protected SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -50,7 +53,8 @@ public class SecurityConfig {
 
 		});
 
-		http.addFilterBefore(new BearerExtractorFilter(oauthAuthenticator), BasicAuthenticationFilter.class);
+		http.addFilterBefore(new BearerExtractorFilter(oauthAuthenticator, userService),
+				BasicAuthenticationFilter.class);
 
 		return http.build();
 

@@ -301,6 +301,7 @@ public class CategorizationController {
 			return new ResponseEntity<>(FAIL, HttpStatus.BAD_REQUEST);
 		}
 		try {
+	        categorizationUserRepository.deleteByCategorizationId(id);
 			categorizationRepository.deleteById(id);
 			return new ResponseEntity<>(OK, HttpStatus.OK);
 		} catch (final Exception e) {

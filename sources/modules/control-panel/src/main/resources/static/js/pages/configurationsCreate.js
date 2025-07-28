@@ -86,6 +86,7 @@ var ConfigurationsCreateController = function() {
             },
 			// ALL OK, THEN SUBMIT.
             submitHandler: function(form) {
+				debugger
             	toastr.success(messagesForms.validation.genFormSuccess,'');
             	$('#ymlConfig').val(form.value);
             	document.getElementById('templateCodeJS').value = form.elements.namedItem("ymlConfig").value; 

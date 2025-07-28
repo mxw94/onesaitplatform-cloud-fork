@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 
 import com.minsait.onesait.platform.config.dto.GadgetDatasourceForList;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
+import com.minsait.onesait.platform.config.dto.OntologyForList;
 import com.minsait.onesait.platform.config.model.GadgetDatasource;
 import com.minsait.onesait.platform.config.model.GadgetMeasure;
 import com.minsait.onesait.platform.config.model.GadgetTemplate;
@@ -295,8 +296,14 @@ public class GadgetDatasourceServiceImpl implements GadgetDatasourceService {
 		if (userService.isUserAdministrator(user)) {
 			datasourcesForList = gadgetDatasourceRepository.findAllForListByOrderByIdentificationAsc();
 		} else {
-			datasourcesForList = gadgetDatasourceRepository.findForListByUserOrderByIdentificationAsc(user);
-
+			List<GadgetDatasource> listGadgetDatasource= gadgetDatasourceRepository.findForListByUserOrderByIdentificationAsc(user.getUserId());
+			for (GadgetDatasource gDatasource : listGadgetDatasource) {
+				GadgetDatasourceForList gadgetDatasourceItem = new GadgetDatasourceForList(gDatasource.getId(), gDatasource.getIdentification(),
+						gDatasource.getDescription(), gDatasource.getUser(), null, gDatasource.getCreatedAt(), gDatasource.getUpdatedAt(), 
+						gDatasource.getMode(), gDatasource.getDbtype(), gDatasource.getOntology().getIdentification(),
+						gDatasource.getRefresh(), gDatasource.getMaxvalues(), gDatasource.getQuery());
+				datasourcesForList.add(gadgetDatasourceItem);
+			}
 			Set<GadgetDatasource> dsSharedProj = projectService.getResourcesForUserOfType(userId,
 					GadgetDatasource.class);
 			for (final GadgetDatasource tempDs : dsSharedProj) {
@@ -312,7 +319,6 @@ public class GadgetDatasourceServiceImpl implements GadgetDatasourceService {
 		}
 		final List<GadgetDatasourceDTOForList> dtos = new ArrayList<>();
 		for (final GadgetDatasourceForList temp : datasourcesForList) {
-			if (temp.getAccessType() != null) {
 
 				final GadgetDatasourceDTOForList obj = new GadgetDatasourceDTOForList();
 
@@ -330,8 +336,7 @@ public class GadgetDatasourceServiceImpl implements GadgetDatasourceService {
 				obj.setRefresh(temp.getRefresh());
 				dtos.add(obj);
 			}
-		}
-
+		
 		return dtos;
 	}
 

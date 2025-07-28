@@ -50,6 +50,10 @@ import HTMLtableComponent from './htmltable/HTMLtable';
 import TablePagComponent from './tablepag/TABLEPAG';
 import TablePagServerComponent from './tablepagserver/TABLEPAGserver';
 import BPMButtonComponent from './bpmbutton/BPMButton';
+import TitleComponent from './title/Title';
+import HlineComponent from './hline/Hline';
+import TextAlertComponent from './textalert/TextAlert';
+import TextComponent from './text/Text';
 
 export default {
   address: AddressComponent,
@@ -104,5 +108,9 @@ export default {
   htmltable: HTMLtableComponent,
   tablepag: TablePagComponent,
   tablepagserver: TablePagServerComponent,
-  bpmbutton: BPMButtonComponent
+  bpmbutton: BPMButtonComponent,
+  title:TitleComponent,
+  hline:HlineComponent,
+  textalert:TextAlertComponent,
+  text:TextComponent
 };

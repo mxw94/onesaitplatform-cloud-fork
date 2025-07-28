@@ -14,6 +14,11 @@
  */
 package com.minsait.onesait.platform.config.services.objectstorage;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.HttpCookie;
 import java.net.URI;
@@ -23,13 +28,20 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.stream.Collectors;
 
 import javax.activation.MimetypesFileTypeMap;
 import jakarta.annotation.PostConstruct;
 
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -88,6 +100,7 @@ import io.minio.BucketExistsArgs;
 import io.minio.ListObjectsArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
+import io.minio.Result;
 import io.minio.errors.ErrorResponseException;
 import io.minio.errors.InsufficientDataException;
 import io.minio.errors.InternalException;
@@ -96,6 +109,8 @@ import io.minio.errors.InvalidResponseException;
 import io.minio.errors.RegionConflictException;
 import io.minio.errors.ServerException;
 import io.minio.errors.XmlParserException;
+import io.minio.messages.Item;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
@@ -119,6 +134,8 @@ public class MinioObjectStorageService implements ObjectStorageService {
 	private String minioAdminUrl;
 
 	private String minioBrowserUrl;
+	
+	private ExecutorService exServiceQueryToFileUploader = Executors.newFixedThreadPool(10);
 
 	@Value("${onesaitplatform.database.minio.access-key:access-key}")
 	private String accessKey;
@@ -427,7 +444,7 @@ public class MinioObjectStorageService implements ObjectStorageService {
 				HttpMethod.POST, entity, MinioPolicyResponse.class);
 
 		if (response.getStatusCode() != HttpStatus.CREATED) {
-			throw new ObjectStoreCreatePolicyException("Error creating policy Al)low_" + userId + "_Bucket in MinIO");
+			throw new ObjectStoreCreatePolicyException("Error creating policy Allow_" + userId + "_Bucket in MinIO");
 		}
 		log.info("Policy created in MinIO");
 
@@ -675,6 +692,118 @@ public class MinioObjectStorageService implements ObjectStorageService {
 		return filesList;
 
 	}
+	
+	
+	@Override
+	public List<BinaryFile> listUserFilesWithId(String userId, List<BinaryFile> fileId) {
+		List<BinaryFile> filesList = new ArrayList<BinaryFile>();
+		Set<String> fileIdSet = new HashSet<>();
+        for (BinaryFile file : fileId) {
+            fileIdSet.add(file.getFileName()); 
+        }
+		ListObjectsArgs args = ListObjectsArgs.builder().bucket(getUserBucketName(userId)).recursive(true)
+				.useUrlEncodingType(false).build();
+		this.minioClient.listObjects(args).forEach(object -> {
+			try {
+				 if (!object.get().isDir()) {
+			            String objectName = object.get().objectName();
+
+			        if (fileIdSet.contains(objectName)) {
+
+					BinaryFile bFile = this.buildBinaryFile(userId, getUserBucketName(userId) + "/" + objectName);
+					bFile.setId(encodeWithTemporalId(getUserBucketName(userId) + "/" + objectName));// Id intermedio
+																									// mientras no está
+																// las barras
+					bFile.setCreatedAt(Date.from(object.get().lastModified().toInstant()));
+					bFile.setUpdatedAt(Date.from(object.get().lastModified().toInstant()));
+
+					filesList.add(bFile);
+			        }
+				}
+			} catch (InvalidKeyException | ErrorResponseException | IllegalArgumentException | InsufficientDataException
+					| InternalException | InvalidBucketNameException | InvalidResponseException
+					| NoSuchAlgorithmException | ServerException | XmlParserException | IOException e) {
+				log.error("Error listing user files", e);
+			}
+		});
+
+		return filesList;
+
+	}
+	
+	@Override
+	public List<BinaryFile> listUserFilesFixed(String userId, String filter) {
+
+		List<BinaryFile> filesList = new ArrayList<BinaryFile>();
+
+		ListObjectsArgs args = ListObjectsArgs.builder().bucket(getUserBucketName(userId)).recursive(true).prefix(filter)
+				.useUrlEncodingType(false).build();
+		this.minioClient.listObjects(args).forEach(object -> {
+			try {
+				if (!object.get().isDir()) {
+
+					String objectName = object.get().objectName();
+
+					BinaryFile bFile = this.buildBinaryFile(userId, getUserBucketName(userId) + "/" + objectName);
+					bFile.setId(encodeWithTemporalId(getUserBucketName(userId) + "/" + objectName));// Id intermedio
+																									// mientras no está
+																									// en BD. Es
+																									// necesario escapar
+																									// las barras
+					bFile.setCreatedAt(Date.from(object.get().lastModified().toInstant()));
+					bFile.setUpdatedAt(Date.from(object.get().lastModified().toInstant()));
+
+					filesList.add(bFile);
+				}
+			} catch (InvalidKeyException | ErrorResponseException | IllegalArgumentException | InsufficientDataException
+					| InternalException | InvalidBucketNameException | InvalidResponseException
+					| NoSuchAlgorithmException | ServerException | XmlParserException | IOException e) {
+				log.error("Error listing user files", e);
+			}
+		});
+
+		return filesList;
+
+	}
+	
+	@Override
+	public int countFilteredUserFiles(String userId, String filter) {
+	    int totalCount = 0;
+	    String bucketName = getUserBucketName(userId);
+	    String prefix = (filter != null && !filter.isEmpty()) ? filter : null;
+
+	    // Construir el builder para los argumentos de la lista de objetos
+	    ListObjectsArgs.Builder argsBuilder = ListObjectsArgs.builder()
+	            .bucket(bucketName)
+	            .recursive(true)
+	            .useUrlEncodingType(false);
+
+	    // Aplicar el filtro (prefijo) si está presente
+	    if (prefix != null) {
+	        argsBuilder.prefix(prefix);
+	    }
+
+	    ListObjectsArgs args = argsBuilder.build();
+
+	    try {
+	     
+	        Iterable<Result<Item>> objectIterable = this.minioClient.listObjects(args);
+	        for (Result<Item> objectResult : objectIterable) {
+	            Item item = objectResult.get();
+
+	            if (!item.isDir()) {
+	                totalCount++; 
+	            }
+	        }
+
+	    } catch (InvalidKeyException | ErrorResponseException | IllegalArgumentException | InsufficientDataException
+	            | InternalException | InvalidBucketNameException | InvalidResponseException
+	            | NoSuchAlgorithmException | ServerException | XmlParserException | IOException e) {
+	        log.error("Error counting filtered user files", e);
+	    }
+
+	    return totalCount;
+	}
 
 	@Override
 	public ResponseEntity<Resource> downloadFile(String authToken, String filePath) throws IOException {
@@ -793,9 +922,15 @@ public class MinioObjectStorageService implements ObjectStorageService {
 					this.minioAdminUrl + "api/v1/buckets/" + bucketName + "/objects/upload" + fileDestinationPath,
 					HttpMethod.POST, requestEntity, String.class);
 
-			return (responsePostFile.getStatusCode() == HttpStatus.OK
+			boolean toResponse = (responsePostFile.getStatusCode() == HttpStatus.OK
 					|| responsePostFile.getStatusCode() == HttpStatus.NO_CONTENT
 					|| responsePostFile.getStatusCode() == HttpStatus.CREATED);
+			
+			
+			if(!toResponse) {
+				log.error("Error uploading file to MinIO. HTTP status code {}", responsePostFile.getStatusCode());
+			}
+			return toResponse;
 
 		} catch (IOException e) {
 			log.error("Error uploading file", e);
@@ -960,6 +1095,59 @@ public class MinioObjectStorageService implements ObjectStorageService {
 			throw new ObjectStoreSetGroupToUsersException("Error setting policy to user");
 		}
 	}
+	
+	@Override
+	public String uploadLocalFile(String requesterUser, String requesterUserToken, String minioPath, String filePath, boolean deleteLocal, Future<?> queryFuture) {
+		
+		File file = new File(filePath);
+		
+		exServiceQueryToFileUploader.submit(()->{
+			try {
+				
+				queryFuture.get();
+				
+				String objectStoreAuthToken = null;
+				objectStoreAuthToken = this.logIntoObjectStorageWithSuperUser();
+				
+				final boolean existsUserInObjectStore = this.existUserInObjectStore(objectStoreAuthToken, requesterUser);
+				if (!existsUserInObjectStore) { // Creates User
+					
+					this.createBucketForUser(requesterUser);
+					this.createPolicyForBucketUser(objectStoreAuthToken, requesterUser);
+					this.createUserInObjectStore(objectStoreAuthToken, requesterUser, requesterUserToken);
+				}
+				
+			
+				
+		        FileInputStream input = new FileInputStream(file);
+		        MockMultipartFile multipartFile = new MockMultipartFile("file", file.getName(), "application/json", input);
+				
+				
+		        final String userToken = this.logIntoBrowserObjectStorage(requesterUser,
+						requesterUserToken, objectStoreAuthToken);
+		        
+				this.uploadObject(userToken,
+						this.getUserBucketName(requesterUser), minioPath, multipartFile);
+				
+			
+				if(deleteLocal) {
+					file.delete();
+				}
+				
+				
+				
+			} catch (ObjectStoreBucketCreateException | ObjectStoreCreatePolicyException
+					| ObjectStoreCreateUserException | ObjectStoreLoginException | IOException | InterruptedException | ExecutionException e) {
+				log.error("Error uploading file to MinIO", e);
+				throw new RuntimeException(e);
+			}
+		});
+		
+		return this.getUserBucketName(requesterUser)+minioPath+"/"+file.getName();
+		
+		
+	}
+	
 	
 	private HttpHeaders buildAuthHeader(String authToken) {
 		HttpHeaders headers = new HttpHeaders();

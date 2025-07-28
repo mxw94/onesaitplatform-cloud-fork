@@ -686,6 +686,16 @@
 		} catch (err) {
 			console.error("Error al obtener datos por ID: ", err);
 			$("#create-button").prop("disabled", true);
+			 if (err.status === 403) {
+		      window.location.href = "/controlpanel/403";
+		      return;
+		    } else if (err.status === 404) {
+		      window.location.href = "/controlpanel/404";
+		      return;
+		    } else if (!err.ok) {
+		      window.location.href = "/controlpanel/500";
+		      return;
+		    }
 		}
 	}
 

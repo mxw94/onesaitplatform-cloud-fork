@@ -53,8 +53,9 @@ public class OntologyReferencesValidationImp implements OntologyReferencesValida
 
 	@Override
 	public void validate(OperationModel operationModel, Ontology ontology) throws IOException, GenericOPException {
-		final JsonNode dataNode = mapper.readTree(operationModel.getBody());
-		if (dataNode.isArray()) {
+		
+			final JsonNode dataNode = mapper.readTree(operationModel.getBody());
+			if (dataNode.isArray()) {
 			((ArrayNode) dataNode).elements().forEachRemaining(i -> {
 				try {
 					validateReferences(ontology, i.toString(), true);

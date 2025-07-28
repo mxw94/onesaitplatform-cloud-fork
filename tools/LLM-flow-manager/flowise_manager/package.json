@@ -9,7 +9,7 @@
     "body-parser": "^1.20.2",
     "child_process": "^1.0.2",
     "express": "^4.19.2",
-    "flowise": "^2.0.1",
+    "flowise": "2.0.1",
     "http": "^0.0.1-security",
     "http-proxy": "^1.18.1",
     "pidusage": "^3.0.2",

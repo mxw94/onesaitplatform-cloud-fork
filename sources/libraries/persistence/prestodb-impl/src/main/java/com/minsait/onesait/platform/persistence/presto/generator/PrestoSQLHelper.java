@@ -14,6 +14,8 @@
  */
 package com.minsait.onesait.platform.persistence.presto.generator;
 
+import java.util.Optional;
+
 import com.minsait.onesait.platform.persistence.presto.generator.model.common.ColumnPresto;
 import com.minsait.onesait.platform.persistence.presto.generator.model.statements.PrestoCreateStatement;
 
@@ -48,6 +50,10 @@ public interface PrestoSQLHelper {
 	String addLimit(final String query, final long limit);
 
 	String addLimit(final String query, final long limit, final long offset);
+	
+	Optional<Integer> getLimitValue(final String query);
+	
+	Optional<Integer> getOffsetValue(final String query);
 
 	ColumnPresto getColumnWithSpecs(ColumnPresto col);
 

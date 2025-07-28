@@ -16,8 +16,10 @@ package com.minsait.onesait.platform.config.services.project;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -55,6 +57,7 @@ import com.minsait.onesait.platform.config.model.ProjectResourceAccessList;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.base.OPResource.Resources;
 import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.repository.AppRoleRepository;
 import com.minsait.onesait.platform.config.repository.AppUserRepository;
@@ -147,6 +150,20 @@ public class ProjectServiceImpl implements ProjectService {
 		});
 
 	}
+	
+	public Resources[] sortResources(Resources[] resources) {
+        return Arrays.stream(resources)
+            .sorted(Comparator.comparing((Resources r) -> {
+                if (r == Resources.ONTOLOGY) {
+                    return "ENTITY";
+                }
+                if (r == Resources.ONTOLOGYVIRTUALDATASOURCE) {
+                    return "JDBC DATABASE CONNECTION"; 
+                }
+                return r.name(); 
+            }))
+            .toArray(Resources[]::new);
+    }
 
 	@Override
 	public byte[] getImgBytes(String id) {
@@ -868,6 +885,49 @@ public class ProjectServiceImpl implements ProjectService {
 				} else {
 					jsonAccess.put("realm", project.getApp().getIdentification());
 					for (final AppRole rol : project.getApp().getAppRoles()) {
+						final JSONObject json = new JSONObject(jsonAccess.toString());
+						json.put("role", rol.getName());
+						responseInfo.put(json);
+					}
+				}
+			}
+
+		}
+		return responseInfo;
+	}
+	
+	@Override
+	public JSONArray resourceAccessestoJson(Set<ProjectResourceAccess> userAccesses, ProjectList project) {
+		final JSONArray responseInfo = new JSONArray();
+		for (final ProjectResourceAccess currentUserAccess : userAccesses) {
+			final JSONObject jsonAccess = new JSONObject();
+			jsonAccess.put("accessType", currentUserAccess.getAccess().name());
+			jsonAccess.put("id", currentUserAccess.getResource().getId());
+			jsonAccess.put("resource", currentUserAccess.getResource().getIdentification());
+			jsonAccess.put("resourceType", currentUserAccess.getResource().getClass().getSimpleName().toUpperCase());
+			if (currentUserAccess.getResource() instanceof com.minsait.onesait.platform.config.model.Api) {
+				jsonAccess.put("version",
+						((com.minsait.onesait.platform.config.model.Api) currentUserAccess.getResource())
+								.getNumversion());
+			}
+			if (currentUserAccess.getAccess_all() == null || !currentUserAccess.getAccess_all()) {
+				if (project.getApp() == null) {
+					jsonAccess.put("userId", currentUserAccess.getUser().getUserId());
+				} else {
+					jsonAccess.put("realm", currentUserAccess.getAppRole().getApp().getIdentification());
+					jsonAccess.put("role", currentUserAccess.getAppRole().getName());
+				}
+				responseInfo.put(jsonAccess);
+			} else {
+				if (project.getApp() == null) {
+					for (final User user : project.getUsers()) {
+						final JSONObject json = new JSONObject(jsonAccess.toString());
+						json.put("userId", user.getUserId());
+						responseInfo.put(json);
+					}
+				} else {
+					jsonAccess.put("realm", project.getApp().getIdentification());
+					for (final AppRoleList rol : project.getApp().getAppRoles()) {
 						final JSONObject json = new JSONObject(jsonAccess.toString());
 						json.put("role", rol.getName());
 						responseInfo.put(json);

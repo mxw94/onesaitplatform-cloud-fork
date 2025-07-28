@@ -45,6 +45,7 @@ onesaitplatform:
       base: http://localhost:20200/rules-engine
     bpmEngine:
       base: http://localhost:8085/bpm-engine
+      internal: http://localhost:8085/bpm-engine
       deployment: http://localhost:8085/bpm-engine/engine-rest/deployment/create
     dashboardEngine:
       edit: http://localhost:8087/controlpanel/dashboards/editfulliframe/
@@ -99,4 +100,6 @@ onesaitplatform:
       base: http://localhost:20400/flowise/admin
       advice: http://localhost:5051/
       proxyurl: http://localhost:8087/flowise/
+    nuxeo:
+      base: http://localhost:38000/nuxeo/ui
      

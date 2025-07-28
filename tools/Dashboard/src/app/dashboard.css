@@ -598,3 +598,57 @@ md-dialog > form {
   font-size: 13px !important;
   text-transform: none !important;
 }
+.gadget-filters {
+  background: white;
+  padding: 12px;
+  margin-top: 18px;
+  border-radius: 6px;
+  border-bottom: 1px solid #f3f3f3;
+}
+filter {
+  width: 100%;
+  display: block;
+  overflow-y: auto;
+  padding-bottom: 24px;
+  margin-top: -20px;
+}
+.filter-buttons {
+  margin-top: 24px;
+}
+
+.filter-item {
+  display: block;
+  padding: 12px 0 12px 0;
+  line-height: 12px;
+}
+.filterBtn {
+  font-size: 11px;
+  border: 1px solid #CCC;
+  border-radius: 4px;
+  max-height: 20px;
+  line-height: 28px;
+  padding: 0px 0px;
+  min-height: 28px;
+
+}
+
+.cleanBtn {
+  font-size: 11px;
+  border: none;
+  border-radius: 4px;
+  max-height: 20px;
+  line-height: 28px;
+  padding: 0px 0px;
+  min-height: 28px;
+}
+intervaldatefilter > form > div > span > span.ods-icon-calendar{
+  display:none !important;
+}
+intervaldatefilter > form > div > input:nth-child(4){
+margin-top:10px;
+}
+
+.ods-form-item__label {
+  margin-bottom: .45rem!important;   
+  font-size: .70rem!important;
+}

@@ -67,10 +67,15 @@ public interface GadgetDatasourceRepository extends JpaRepository<GadgetDatasour
 	@Query("SELECT new com.minsait.onesait.platform.config.dto.GadgetDatasourceForList(o.id, o.identification, o.description, o.user, 'null', o.createdAt, o.updatedAt, o.mode, o.dbtype, o.ontology.identification, o.refresh, o.maxvalues, o.query) "
 			+ "FROM GadgetDatasource AS o " + " ORDER BY o.identification ASC")
 	List<GadgetDatasourceForList> findAllForListByOrderByIdentificationAsc();
-
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.GadgetDatasourceForList(o.id, o.identification, o.description, o.user, 'null', o.createdAt, o.updatedAt, o.mode, o.dbtype, o.ontology.identification, o.refresh, o.maxvalues, o.query) "
-			+ " FROM GadgetDatasource AS o " + " WHERE o.user=:user" + " ORDER BY o.identification ASC")
-	List<GadgetDatasourceForList> findForListByUserOrderByIdentificationAsc(@Param("user") User user);
+	
+	@Query(nativeQuery = true, value = "SELECT gd.* "
+		    + "FROM gadget_datasource gd " 
+	        + "WHERE gd.user_id = ?1 OR "
+	        + "gd.id IN (select pr.resource_id from project_resource_access as pr JOIN user_project as up on up.project_id=pr.project_id WHERE up.user_id= ?1 AND pr.access_all is TRUE) OR "
+	        + "gd.id IN (select pr1.resource_id from project_resource_access as pr1 JOIN project p ON p.id=pr1.project_id JOIN app_role_type ar ON ar.app=p.app_id JOIN app_role_user ru ON ar.id = ru.role WHERE ru.user_id= ?1 AND ((pr1.access_all is true) OR ( pr1.access_all is false and ru.role=pr1.app_role_id))) OR "
+	        + "gd.id IN (select pr2.resource_id from project_resource_access as pr2 JOIN user_app_developer_project as uadp ON uadp.project_id=pr2.project_id WHERE (uadp.user_id= ?1 OR pr2.access_all is TRUE)) "
+	        + "ORDER BY gd.identification ASC")
+	List<GadgetDatasource> findForListByUserOrderByIdentificationAsc(@Param("userid") String userId);
 
 	@Query("SELECT new com.minsait.onesait.platform.config.dto.GadgetDatasourceForList(o.id, o.identification, o.description, o.user, 'null', o.createdAt, o.updatedAt, o.mode, o.dbtype, o.ontology.identification, o.refresh, o.maxvalues, o.query)  "
 			+ "FROM GadgetDatasource AS o "

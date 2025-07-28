@@ -133,7 +133,7 @@ public class OSBaseApi {
 			log.error("HTTP Error while creating index {}", e.getMessage());
 			return false;
 		} catch (final IOException e) {
-			log.error("Error Creating Index " + e.getMessage());
+			log.error("Error Creating Index " + e.getMessage(), e);
 			return false;
 		}
 	}

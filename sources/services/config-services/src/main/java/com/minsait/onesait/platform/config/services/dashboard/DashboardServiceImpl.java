@@ -59,6 +59,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -238,6 +239,7 @@ public class DashboardServiceImpl implements DashboardService {
 	private static final String DS = "ds";
 	private static final String NAME = "name";
 	private static final String USER_UNAUTH_STR = "The user is not authorized";
+	private static final String VIEWS = "views";
 
 	@Override
 	public List<DashboardDTO> findDashboardWithIdentificationAndDescription(String identification, String description,
@@ -2249,6 +2251,111 @@ public class DashboardServiceImpl implements DashboardService {
 
 		}
 
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public void createOrUpdateView(String dashboardId, String viewName, String dashboardView, String userId) {
+		
+		if (!hasUserEditPermission(dashboardId, userId)) {
+			throw new DashboardServiceException(ErrorType.UNAUTHORIZED, userId);
+		}
+		
+		final Dashboard dashboard = dashboardRepository.findById(dashboardId).orElse(null);
+		
+		Map<String, Object> modelObj;
+		try {
+			modelObj = objectMapper.readValue(dashboard.getModel(), new TypeReference<Map<String, Object>>() {});
+		} catch (final JsonProcessingException e) {
+			log.error("Model: " + JSON_PARSE_EXCEPTION, e);
+			throw new DashboardServiceException(JSON_PARSE_EXCEPTION);
+		}
+		
+		if (!modelObj.containsKey(VIEWS)) {
+			modelObj.put(VIEWS, new ArrayList<Object>());
+		}
+		
+		Map<String, Object> viewObj;
+		try {
+			viewObj = objectMapper.readValue(dashboardView, new TypeReference<Map<String, Object>>() {});
+		} catch (final JsonProcessingException e) {
+			log.error("View: " + JSON_PARSE_EXCEPTION, e);
+			throw new DashboardServiceException(JSON_PARSE_EXCEPTION);
+		}
+		
+		List<Object> views = (List<Object>) modelObj.get(VIEWS);
+		
+		int indexView = findIndexView(views, viewName);
+		
+		if (indexView != -1) {
+			views.set(indexView, viewObj);
+		} else {
+			views.add(viewObj);
+		}
+		
+		try {
+			saveDashboardModel(dashboardId, objectMapper.writeValueAsString(modelObj), userId);
+		} catch (JsonProcessingException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+	
+	@SuppressWarnings("unchecked")
+	private int findIndexView(List<Object> views, String viewName) {
+		int i = 0;
+		for (Object view : views) {
+			
+			Map<String, Object> viewCasted = (Map<String, Object>) view;
+			if (viewCasted.containsKey("name") && ((String)viewCasted.get("name")).equals(viewName)) {
+				return i;
+			} else {
+				log.warn("Invalid view in dashboard: no name");
+			}
+			i++;
+		}
+		return -1;
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public void deleteView(String dashboardId, String viewName, String userId) throws JsonProcessingException {
+		if (!hasUserEditPermission(dashboardId, userId)) {
+			throw new DashboardServiceException(ErrorType.UNAUTHORIZED, userId);
+		}
+		
+		final Dashboard dashboard = dashboardRepository.findById(dashboardId).orElse(null);
+		Map<String, Object> modelObj;
+		try {
+			modelObj = objectMapper.readValue(dashboard.getModel(), new TypeReference<Map<String, Object>>() {});
+		} catch (final JsonProcessingException e) {
+			log.error("View: " + JSON_PARSE_EXCEPTION, e);
+			throw new DashboardServiceException(JSON_PARSE_EXCEPTION);
+		}
+	
+		List<Object> views = (List<Object>) modelObj.get(VIEWS);
+		
+		int indexView = findIndexView(views, viewName);
+		
+		if (indexView != -1) {
+			views.remove(indexView);
+			saveDashboardModel(dashboardId, objectMapper.writeValueAsString(modelObj), userId);
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public String getDashboardViews(String dashboardId, String userId) throws JsonProcessingException {
+		final Dashboard dashboard = dashboardRepository.findById(dashboardId).orElse(null);
+		Map<String, Object> modelObj;
+		try {
+			modelObj = objectMapper.readValue(dashboard.getModel(), new TypeReference<Map<String, Object>>() {});
+		} catch (final JsonProcessingException e) {
+			log.error("View: " + JSON_PARSE_EXCEPTION, e);
+			throw new DashboardServiceException(JSON_PARSE_EXCEPTION);
+		}
+	
+		return objectMapper.writeValueAsString(modelObj.get(VIEWS));
 	}
 
 }

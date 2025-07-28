@@ -702,8 +702,9 @@ Microservice.List = (function() {
 						    url : id,
 						    headers: headersObj,
 						    type : 'DELETE'
-						}).done(function( result ) {							
-							reloadMicroserviceTable();
+						}).done(function( result ) {
+							toastr.success('Microservice deleted succesfully');
+							reloadMicroserviceTable();						
 						}).fail(function( error ) {
 							$.alert({
 								title : 'Error',

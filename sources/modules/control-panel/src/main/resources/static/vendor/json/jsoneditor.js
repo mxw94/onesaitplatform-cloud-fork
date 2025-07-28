@@ -5111,10 +5111,15 @@ function createModeBox(editor, modes, current) {
     // available modes
     var availableModes = {
         code: {
-            'text': 'Code',
+            'text': 'Code VS',
             'title': 'Switch to code highlighter',
             'click': function () {
-                switchMode('code')
+                switchMode('text')
+                handleVS();
+	            setTimeout(function() {
+	                availableModes.code.text = 'Code';
+	                document.getElementById('jsmenu').innerText = 'Code VS';
+	            }, 0);
             }
         },
         form: {
@@ -5175,7 +5180,7 @@ function createModeBox(editor, modes, current) {
     box.innerHTML = currentTitle +'<span class="carett pull-right"></span>';
     box.title = 'Switch editor mode';
     box.onclick = function () {
-	
+    
 	$( ".carett" ).css( { transition: "transform 0.5s",
                   transform:  "rotate(-180deg)" } );
 	

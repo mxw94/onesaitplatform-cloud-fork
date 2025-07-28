@@ -24,6 +24,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,6 +34,7 @@ import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -52,7 +55,6 @@ import com.minsait.onesait.platform.config.model.Notebook;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.codeproject.dto.CodeProjectDTO;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
-import com.minsait.onesait.platform.config.services.exceptions.OPResourceServiceException;
 import com.minsait.onesait.platform.config.services.microservice.MicroserviceService;
 import com.minsait.onesait.platform.config.services.microservice.dto.DeployParameters;
 import com.minsait.onesait.platform.config.services.microservice.dto.GitTemplateMicroservice;
@@ -66,7 +68,6 @@ import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.ontology.dto.OntologyDTO;
 import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
-import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.controlpanel.services.gateway.CloudGatewayService;
 import com.minsait.onesait.platform.controlpanel.services.microservice.MicroserviceBusinessService;
 import com.minsait.onesait.platform.controlpanel.services.project.DeploymentStatus;
@@ -104,6 +105,9 @@ public class MicroserviceController {
 	private CloudGatewayService cloudGatewayService;
 	@Autowired
 	private NotebookService notebookService;
+	@Autowired
+	private MessageSource messageSource;
+
 
 	@Autowired
 	private HttpSession httpSession;
@@ -169,14 +173,21 @@ public class MicroserviceController {
 	}
 
 	@GetMapping("create")
-	public String create(Model model) {
-		model.addAttribute("microservice", MicroserviceDTO.builder()
-				.config(MSConfig.builder().sources(DEFAULT_SOURCES_PATH).docker(DEFAULT_DOCKER_PATH).build())
-				.port(30000)
-				.zipInfo(ZipMicroservice.builder().sources(DEFAULT_SOURCES_PATH).docker(DEFAULT_DOCKER_PATH).build())
-				.gitTemplate(GitTemplateMicroservice.builder().sources(DEFAULT_SOURCES_PATH).docker(DEFAULT_DOCKER_PATH)
-						.build())
-				.build());
+	public String create(Model model, @ModelAttribute("microservice") MicroserviceDTO microservice) {
+	    if (microservice == null || microservice.getName() == null) {
+	        microservice = MicroserviceDTO.builder()
+	                .config(MSConfig.builder().sources(DEFAULT_SOURCES_PATH).docker(DEFAULT_DOCKER_PATH).build())
+	                .port(30000)
+	                .zipInfo(ZipMicroservice.builder().sources(DEFAULT_SOURCES_PATH).docker(DEFAULT_DOCKER_PATH).build())
+	                .gitTemplate(GitTemplateMicroservice.builder().sources(DEFAULT_SOURCES_PATH).docker(DEFAULT_DOCKER_PATH).build())
+	                .build();
+	    }
+	    
+	    if (microservice.getContextPath() != null) {
+	    	model.addAttribute("contextPath", microservice.getContextPath());
+	    }
+
+	    model.addAttribute("microservice", microservice);
 		model.addAttribute("caas", CaaS.values());
 
 		final List<MicroserviceTemplate> mstemplates = mstemplateService
@@ -208,7 +219,7 @@ public class MicroserviceController {
 		if (projectWizardId != null) {
 			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
-
+		
 		return "microservice/create";
 	}
 
@@ -276,7 +287,7 @@ public class MicroserviceController {
 
 			final Object projectId = httpSession.getAttribute(APP_ID);
 			if (projectId != null) {
-				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.MICROSERVICE.toString());
 				httpSession.setAttribute("resourceIdentificationAdded", microservice.getName());
 				httpSession.removeAttribute(APP_ID);
 				return REDIRECT_PROJECT_SHOW + projectId.toString();
@@ -284,7 +295,7 @@ public class MicroserviceController {
 
 			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
 			if (projectWizardId != null) {
-				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.API.toString());
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.MICROSERVICE.toString());
 				httpSession.setAttribute("resourceIdentificationAdded", microservice.getName());
 				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
 				httpSession.removeAttribute(APP_WIZARD_ID);
@@ -294,7 +305,11 @@ public class MicroserviceController {
 		} catch (final Exception e) {
 			log.error("Could not create Microservice", e);
 			utils.addRedirectException(e, ra);
+			microservice.setId(null);
+			ra.addFlashAttribute("microservice", microservice);
+		    return "redirect:/microservices/create";
 		}
+		ra.addFlashAttribute("success", messageSource.getMessage("microservice.create.success", null, LocaleContextHolder.getLocale()));
 		return "redirect:/microservices/list";
 	}
 
@@ -547,7 +562,9 @@ public class MicroserviceController {
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}
 		if (resourceService.isResourceSharedInAnyProject(microservice)) {
-			return new ResponseEntity<>(" This Microservice is shared within a Project, revoke access from project prior to deleting", HttpStatus.NOT_FOUND);
+			return new ResponseEntity<>(
+					" This Microservice is shared within a Project, revoke access from project prior to deleting",
+					HttpStatus.NOT_FOUND);
 		}
 		microserviceBusinessService.deleteMicroservice(microservice);
 		return new ResponseEntity<>("OK", HttpStatus.OK);
@@ -586,5 +603,8 @@ public class MicroserviceController {
 			return m.getOpenshiftNamespace() != null;
 		}
 	}
+	
+
+
 
 }

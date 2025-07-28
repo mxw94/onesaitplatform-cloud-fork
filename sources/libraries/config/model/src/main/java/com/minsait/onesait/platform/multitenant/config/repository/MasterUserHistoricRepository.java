@@ -17,7 +17,10 @@ package com.minsait.onesait.platform.multitenant.config.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
 import com.minsait.onesait.platform.multitenant.config.model.MasterUserHistoric;
@@ -30,5 +33,10 @@ public interface MasterUserHistoricRepository extends JpaRepository<MasterUserHi
 
 	@Query(value = "SELECT * FROM master_user_historic as c WHERE c.master_user_id=?1 order by c.created_at DESC limit ?2", nativeQuery = true)
 	List<MasterUserHistoric> findByMasterUserLastNvalues(String userID, int limitValue);
+
+	@Modifying
+	@Transactional
+	@Query("delete from MasterUserHistoric u where u.masterUser.userId= :userId")
+	void deleteByUserId(@Param("userId") String userId);
 
 }

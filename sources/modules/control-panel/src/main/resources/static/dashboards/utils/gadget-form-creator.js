@@ -201,8 +201,9 @@ Vue.component('nested-draggable', {
                     </el-form-item>
                   </span>
                   <span v-if="element.type == 'datasource-picker'"><!-- datasource-picker only -->
-                    <!--<el-form-item>
-                    </el-form-item>-->
+				  <el-form-item label="Multiple">
+				        <el-checkbox v-model='element.multiple'></el-checkbox>
+				  </el-form-item>
                   </span>
                 </span>
               </el-form>
@@ -463,7 +464,7 @@ Vue.component('gform-drawer', {
       return nparams;
     },
     getDatasources: function () {
-      if (this.showDatasource && this.hasDSField) {
+      if (this.showDatasource /*&& this.hasDSField*/) {
         var that = this;
         fetch('/controlpanel/datasources/getUserGadgetDatasources')
           .then(function(response){return response.json()}).then(function(response) {that.datasources = response})
@@ -657,7 +658,7 @@ Vue.component('gform-drawer', {
                     <el-option key="null" label="No field" :value="null"></el-option>
                     <el-option v-for="item in dsfields" :key="item" :label="item" :value="item"></el-option>
                 </el-select>
-                <el-select v-if="element.type == 'datasource-picker'" filterable :value="localvalue[element.name]"
+                <el-select v-if="element.type == 'datasource-picker'" filterable :multiple="element.multiple" :value="localvalue[element.name]"
                     @input="updateElem(element.name,$event)">
                     <el-option key="null" label="No datasource" :value="null"></el-option>
                     <el-option v-for="item in datasources" :key="item.identification" :label="item.identification"

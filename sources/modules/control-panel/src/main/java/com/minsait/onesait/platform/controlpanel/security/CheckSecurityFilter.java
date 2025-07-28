@@ -23,8 +23,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import com.minsait.onesait.platform.config.model.Role;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -46,8 +44,7 @@ public class CheckSecurityFilter implements HandlerInterceptor {
 		if (request.getServletPath().startsWith(PREFIX) && !request.getServletPath().startsWith(PREFIX_EXCEPTION)
 				&& !request.getServletPath().startsWith(PREFIX_THEMES_EXCEPTION)
 				&& (SecurityContextHolder.getContext().getAuthentication() == null || SecurityContextHolder.getContext()
-						.getAuthentication() instanceof AnonymousAuthenticationToken || SecurityContextHolder.getContext()
-						.getAuthentication().getAuthorities().toArray()[0].toString().equals(Role.Type.ROLE_USER_APL.name()))) {
+						.getAuthentication() instanceof AnonymousAuthenticationToken)) {
 			return unauthorized(response);
 
 		}

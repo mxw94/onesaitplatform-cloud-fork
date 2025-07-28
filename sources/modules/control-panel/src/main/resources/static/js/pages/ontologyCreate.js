@@ -1203,11 +1203,11 @@ var OntologyCreateController = function() {
 			var schema = clickedTree[i].id;
 			schema = schema.replace(/_anchor$/, "");
 			schemaOrgProperties = Object.assign(schemaOrgProperties, getSchemaOrgProperties(schema));
-			//types.push("\"" + schema.replace(/^(schema:)/, "") + "\"");
+			types.push("\"" + schema.replace(/^(schema:)/, "") + "\"");
 			types.push( schema.replace(/^(schema:)/, "") );
 			typesquotes.push("\""+ schema.replace(/^(schema:)/, "") +"\"");
 		}
-		//document.getElementById('jsonLdContext').innerHTML = "{\"@context\": \"http://schema.org\", \"@type\":[" + types + "]}";
+		document.getElementById('jsonLdContext').innerHTML = "{\"@context\": \"http://schema.org\", \"@type\":[" + types + "]}";
 		var urlSchema = modeljsonldurl+$('#datamodelid').val()+"/";
 		var type = urlSchema+types[0];
 		var identification = $('#identification').val();
@@ -1392,7 +1392,9 @@ var OntologyCreateController = function() {
         // http://docs.jquery.com/Plugins/Validation
 
         var form1 = $('#ontology_create_form');
-
+		$("#ontology_create_form").submit(function(e){
+                e.preventDefault();
+         });
 		// set current language
 		currentLanguage = ontologyCreateReg.language || LANGUAGE;
 
@@ -3534,10 +3536,11 @@ var OntologyCreateController = function() {
 			$('#target-ontology').selectpicker('refresh');
 
 		},	// JSON-LD charge schema
-		jsonLDSchemaToTree: function(objschema){			
+		jsonLDSchemaToTree: function(objschema){
+						
 			logControl ? console.log(LIB_TITLE + ': jsonLDSchemaToTree()') : '';
 			var data;
-				
+			
 			// JSON-STRING SCHEMA TO JSON
 			var tempSchema = $(objschema).attr('data-schema');
 			
@@ -3616,11 +3619,11 @@ jQuery(document).ready(function() {
 	var staticSchema = ''; // current schema json string but static just for
 							// original fields validation.
 
-	/*if(ontologyCreateJson.ontologyId == null){
-		$.getJSON("../../controlpanel/static/schemaorg-all.jsonld", function(json) {
+	if(ontologyCreateJson.ontologyId == null){
+		/*$.getJSON("../../controlpanel/static/schemaorg-all.jsonld", function(json) {
 			OntologyCreateController.setSchemaOrgJson(json);
-		});
-	}*/
+		});*/
+	}
 	
 	// if redirect from error, change editmode for loading the schema
 	if(ontologyCreateJson.actionMode == null && headerReg.errores != null && ontologyCreateJson.schemaEditMode != null ){

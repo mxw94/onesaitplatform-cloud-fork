@@ -39,6 +39,7 @@ export default [
     label: 'Protected',
     tooltip: 'A protected field will not be returned when queried via API.',
     key: 'protected',
+    hidden: true,
     input: true
   },
   {
@@ -46,6 +47,7 @@ export default [
     input: true,
     weight: 200,
     key: 'dbIndex',
+    hidden: true,
     label: 'Database Index',
     tooltip: 'Set this field as an index within the database. Increases performance for submission queries.'
   },
@@ -55,6 +57,7 @@ export default [
     label: 'Encrypted',
     tooltip: 'Encrypt this field on the server. This is two way encryption which is not suitable for passwords.',
     key: 'encrypted',
+    hidden: true,
     input: true,
     logic: [
       {
@@ -152,6 +155,7 @@ export default [
     type: 'checkbox',
     input: true,
     weight: 1100,
+    hidden: true,
     key: 'calculateServer',
     label: 'Calculate Value on server',
     tooltip: 'Checking this will run the calculation on the server. This is useful if you wish to override the values submitted with the calculations performed on the server.'

@@ -34,6 +34,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -41,6 +42,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.dto.ApiForList;
 import com.minsait.onesait.platform.config.model.Api;
@@ -55,6 +58,7 @@ import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
 import com.minsait.onesait.platform.config.services.apimanager.dto.ApisTablePaginationDTO;
 import com.minsait.onesait.platform.config.services.app.AppService;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
 import com.minsait.onesait.platform.controlpanel.gravitee.dto.ApiPage;
@@ -87,6 +91,8 @@ public class ApiManagerController {
 	@Autowired
 	private UserTokenService userTokenService;
 	@Autowired
+	private OPResourceService resourceService;
+	@Autowired
 	private AppWebUtils utils;
 	@Autowired(required = false)
 	private GraviteeService graviteeService;
@@ -110,6 +116,7 @@ public class ApiManagerController {
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
 	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
+	private static final String REDIRECT_APIS_LIST = "redirect:/apimanager/list";
 	
 
 	@GetMapping(value = "/create", produces = "text/html")
@@ -373,12 +380,24 @@ public class ApiManagerController {
 	@DeleteMapping("/{id}")
 	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER')")
 	@Transactional
-	public @ResponseBody String delete(Model model, @PathVariable("id") String id, RedirectAttributes redirect) {
+	public ResponseEntity<String> delete(Model model, @PathVariable("id") String id, RedirectAttributes redirect) throws JsonProcessingException {
 		try {
 			if (!apiManagerService.hasUserEditAccess(id, utils.getUserId())) {
-				return ERROR_403;
+				return new ResponseEntity<>("error/404", HttpStatus.NOT_FOUND);
 			}
 			final Api api = apiManagerService.getById(id);
+			if (resourceService.isResourceSharedInAnyProject(api)) {
+				final List<String> projects = new ArrayList<>();
+				resourceService.getProjectsByResource(api).forEach(pra -> {
+					if (!projects.contains(pra.getProject().getIdentification())) {
+						projects.add(pra.getProject().getIdentification());
+					}
+				});
+				return new ResponseEntity<>(
+						" This Api is shared within the Projects: " + new ObjectMapper().writeValueAsString(projects)
+								+ " , revoke access from projects prior to deleting", HttpStatus.FORBIDDEN);
+			}
+			
 			if (null != api) {
 				apiManagerService.removeAPI(id);
 				if (StringUtils.hasText(api.getGraviteeId()) && graviteeService != null) {
@@ -388,14 +407,14 @@ public class ApiManagerController {
 
 		} catch (final RuntimeException e) {
 			utils.addRedirectException(e, redirect);
-			return e.getMessage();
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
 		} catch (final Exception e) {
 			log.error("Exception reached " + e.getMessage(), e);
 			utils.addRedirectMessage("apimanager.delete.error", redirect);
-			return e.getMessage();
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
 		}
 
-		return "/controlpanel/apimanager/list";
+		  return ResponseEntity.ok(REDIRECT_APIS_LIST);
 	}
 
 	// AUTHORIZATIONS//
@@ -525,14 +544,27 @@ public class ApiManagerController {
 	}
 
 	@PostMapping(value = "/generateToken")
-	public @ResponseBody ResponseEntity<String> generateToken() {
+	public @ResponseBody ResponseEntity<String> generateToken(@RequestParam String identification, 
+	        @RequestParam String description) {
 		try {
-			apiManagerService.generateToken(utils.getUserId());
+			apiManagerService.generateTokenWithParameters(utils.getUserId(), identification, description);
 			return new ResponseEntity<>(STATUS_OK, HttpStatus.OK);
 		} catch (final Exception e) {
-			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
 		}
 	}
+	
+	@PutMapping(value = "/updateToken")
+	public @ResponseBody ResponseEntity<String> updateToken(@RequestParam String token, @RequestParam String identification, 
+	        @RequestParam String description) {
+		try {
+			apiManagerService.updateToken(token, identification, description);
+			return new ResponseEntity<>(STATUS_OK, HttpStatus.OK);
+		} catch (final Exception e) {
+			return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+		}
+	}
+	
 
 	@PostMapping(value = "/removeToken")
 	public @ResponseBody ResponseEntity<String> removeToken(@RequestBody String token) {

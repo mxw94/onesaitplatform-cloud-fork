@@ -14,7 +14,6 @@
  */
 package com.minsait.onesait.platform.config.model;
 
-
 import java.io.IOException;
 import java.util.Map;
 import java.util.Set;
@@ -29,12 +28,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import com.minsait.onesait.platform.config.model.base.OPResource;
-
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
-
-import com.minsait.onesait.platform.config.model.interfaces.Versionable;
-
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -75,7 +71,7 @@ public class Form extends OPResource implements Versionable<Form> {
 	@Getter
 	@Setter
 	private String description;
-    
+
 	@Column(name = "CONFIG")
 	@Lob
 	@Getter
@@ -112,7 +108,7 @@ public class Form extends OPResource implements Versionable<Form> {
 
 	@Override
 	public String fileName() {
-		return getIdentification() + ".yaml";
+		return getIdentification() + "_" + code + ".yaml";
 	}
 
 	@Override
@@ -135,6 +131,5 @@ public class Form extends OPResource implements Versionable<Form> {
 		}
 		return v;
 	}
-	
 
 }

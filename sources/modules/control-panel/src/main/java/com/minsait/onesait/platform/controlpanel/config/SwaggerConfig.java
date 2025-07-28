@@ -322,6 +322,12 @@ public class SwaggerConfig {
 	}
 	
 	@Bean
+	public GroupedOpenApi consoleMenuAPI() {
+		return GroupedOpenApi.builder().group("Console Menu").pathsToMatch("/api/consoleMenu", "/api/consoleMenu/**")
+				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();
+	}
+	
+	@Bean
 	public GroupedOpenApi dataRefinerAPI() {
 		return GroupedOpenApi.builder().group("Data Refiner").pathsToMatch("/api/datarefiner", "/api/datarefiner/**")
 				.addOperationCustomizer(new GlobalHeaderOperationCustomizer()).build();

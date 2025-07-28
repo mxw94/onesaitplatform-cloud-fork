@@ -71,6 +71,8 @@ public class VersioningUtils {
 			throws Exception {
 
 		if (srcFile.isDirectory()) {
+			// add empty dir (as relative to zip root) in case no files are in it
+			zip.putNextEntry(new ZipEntry(rootPath.toURI().relativize(srcFile.toURI()).toString()));
 			addFolderToZip(rootPath, srcFile, zip, excluded);
 		} else {
 			final byte[] buf = new byte[1024];
@@ -112,10 +114,8 @@ public class VersioningUtils {
 				if (isDirectory) {
 					Files.createDirectories(newPath);
 				} else {
-					if (newPath.getParent() != null) {
-						if (Files.notExists(newPath.getParent())) {
+					if (newPath.getParent() != null && Files.notExists(newPath.getParent())) {
 							Files.createDirectories(newPath.getParent());
-						}
 					}
 					Files.copy(zis, newPath, StandardCopyOption.REPLACE_EXISTING);
 				}
@@ -186,10 +186,8 @@ public class VersioningUtils {
 				if (isDirectory) {
 					Files.createDirectories(newPath);
 				} else {
-					if (newPath.getParent() != null) {
-						if (Files.notExists(newPath.getParent())) {
+					if (newPath.getParent() != null && Files.notExists(newPath.getParent())) {
 							Files.createDirectories(newPath.getParent());
-						}
 					}
 					Files.copy(zis, newPath, StandardCopyOption.REPLACE_EXISTING);
 				}
@@ -199,7 +197,7 @@ public class VersioningUtils {
 		}
 	}
 
-	private static Path zipSlipProtect(ZipEntry zipEntry, Path targetDir) throws IOException {
+	private static Path zipSlipProtect(ZipEntry zipEntry, Path targetDir) {
 		String route = targetDir.toString() + zipEntry.getName();
 		if (!targetDir.toString().endsWith(File.separator) && !zipEntry.getName().startsWith(File.separator)) {
 			route = targetDir.toString() + File.separator + zipEntry.getName();

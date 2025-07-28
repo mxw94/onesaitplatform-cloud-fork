@@ -531,1551 +531,6 @@
 (function () {
   'use strict';
 
-  angular.module('dashboardFramework')
-    .controller(
-      'editTemplateParamsController',
-      ["$scope", "__env", "$mdCompiler", "httpService", "type", "config", "layergrid", "edit", "element", "utilsService", "create", "inline", function ($scope,__env, $mdCompiler, httpService, type, config, layergrid, edit, element, utilsService,create,inline) {
-        var agc = this;
-
-        $scope.tempg = {}
-
-        $scope.sync = true;
-        $scope.syncds = true;
-        $scope.synctemp = false
-
-        $scope.listeners = []
-
-        $scope.clearListeners = function () {
-          $scope.listeners.forEach(function (listener) {
-            window.removeEventListener(listener.event, listener.callback);
-          })
-        }  
-
-        agc.$onInit = function () {
-          if (!$scope.config.tconfig || (Object.keys($scope.config.tconfig).length == 1 && "metainf" in $scope.config.tconfig)) {
-            $scope.getPredefinedParameters($scope.config.content);
-            $scope.getPredefinedParameters($scope.config.contentcode);
-          } else {
-            $scope.gformparameters = JSON.parse(JSON.stringify($scope.config.tconfig)).gform;
-          }
-          showEditInlineStyle();
-
-          var fnChangeMainDatasource = function (a) {
-            if ($scope.syncds) {
-              $scope.syncds = false;
-              window.setTimeout(function(){
-                $scope.triggerFullGadgetRefresh();
-                $scope.syncds = true;
-              }, 200)
-            }
-          }
-          
-          var fnChangeParam = function (a) {
-            if ($scope.sync) {
-              $scope.sync = false;
-              window.setTimeout(function(){
-                $scope.triggerFullGadgetRefresh(true);
-                $scope.sync = true;
-              }, 200)
-            }
-          }
-
-          window.addEventListener('ChangeMainDatasource', fnChangeMainDatasource, false);
-          window.addEventListener('ChangeParam', fnChangeParam, false);
-
-          $scope.listeners.push(
-            {
-              event: 'ChangeMainDatasource',
-              callback: fnChangeMainDatasource
-            }
-          )
-
-          $scope.listeners.push(
-            {
-              event: 'ChangeParam',
-              callback: fnChangeParam
-            }
-          )
-        }
-
-        function showEditInlineStyle() {
-          if (create) {
-            $scope.tempg = JSON.parse(JSON.stringify($scope.config));
-            $scope.tempg.tempgadget = true;
-
-            function initialConfig() {
-              function setDefault(elements, localvalue) {
-                for (element in elements) {
-                  if (elements[element].elements && elements[element].elements.length > 0) {
-                    if (elements[element].type === 'section') {
-                      localvalue[elements[element].name] = {}
-                      setDefault(elements[element].elements, localvalue[elements[element].name])
-                    } else {
-                      localvalue[elements[element].name] = []
-                    }
-                  } else {
-                    localvalue[elements[element].name] = JSON.parse(JSON.stringify(elements[element].default == undefined ? null : elements[element].default))
-                  }
-                }
-              }
-              var defaultTParams = {}
-              setDefault($scope.config.tconfig.gform, defaultTParams);
-              return defaultTParams;
-            }
-
-            $scope.tempg.config = initialConfig();
-            $scope.config.config = JSON.stringify($scope.tempg.config)
-            $scope.tempg.tparams = {parameters: $scope.tempg.config, datasource: null}
-            $scope.tempg.params = {parameters: $scope.tempg.config, datasource: null}
-
-            window.setTimeout(function(){
-              loadTemplateForm();
-            }, 0)
-
-          }
-          showNoCheckEditInlineStyle();
-        }
-
-        function showNoCheckEditInlineStyle() {
-          window.setTimeout(function(){
-            $("#" + (element && element.id?element.id:$scope.config.id) + " gridster-item").css("border","1px solid #c6c6c6");
-          }, 100)
-        }
-
-        function clearTempGadgets() {
-          if($scope.layergrid && $scope.layergrid.length>0){
-            var index = $scope.layergrid.findIndex(function (element){return element.tempgadget});
-            if (index != -1) {
-              $scope.layergrid.splice(index, 1);
-            }
-          }
-          utilsService.forceRender($scope);
-        }
-
-        function hideEditInlineStyle() {
-          if (create) {
-            clearTempGadgets();
-          }
-          $("#" + (element && element.id?element.id:$scope.config.id) + " gridster-item").css("border","none");
-        }
-
-        function loadTemplateForm() {
-          var gform = JSON.parse(JSON.stringify($scope.gformparameters));
-          if ($scope.config.config) {
-            var gformvalue = utilsService.legacyToNewParamsWithDatasource(JSON.parse($scope.config.config), $scope.element?$scope.element.datasource:null);
-            if (!__env.dashboardEngineAvoidReassign) {
-              gformvalue = utilsService.reassign(gform, gformvalue)
-            }
-          } else {
-            var gformvalue = {}
-          }
-
-          $scope.vueapp = new Vue({
-            el: '#gform',
-            data: {
-              list2: gform,
-              gformvalue: utilsService.fillWithDefaultFormData(gformvalue, gform)
-            },
-            methods: {
-              remove: function(list,index){
-                list.splice(index, 1);
-              },
-              getDefaultTParams: function() {
-                function setDefault(elements, localvalue) {
-                  for (element in elements) {
-                    if (elements[element].elements && elements[element].elements.length > 0) {
-                      localvalue[elements[element].name] = {}
-                      setDefault(elements[element].elements, localvalue[elements[element].name])
-                    } else {
-                      localvalue[elements[element].name] = JSON.parse(JSON.stringify(elements[element].default == undefined ? null : elements[element].default))
-                    }
-                  }
-                }
-                var defaultTParams = {}
-                setDefault(this.list2, defaultTParams);
-                return defaultTParams;
-              }
-            },
-            mounted: function() {
-              if (create) {
-                window.setTimeout(
-                  function(){
-                    $scope.triggerFullGadgetRefresh(true);
-                  },
-                  200
-                );
-              }
-            }
-          });
-        }
-
-        if (!create) { 
-          window.setTimeout(loadTemplateForm,0);
-        }
-       
-        $scope.type = type;
-        $scope.config = config;
-        $scope.element = element;
-        $scope.layergrid = layergrid;
-        $scope.edit = edit;
-        $scope.inline = inline;
-        $scope.datasource;
-        $scope.datasources = [];
-        $scope.datasourceFields = [];
-        $scope.gformparameters = [];
-        
-        $scope.templates = [];
-
-        $scope.create = create;
-        $scope.dat ={};
-        $scope.dat.ident ;
-        $scope.dat.desc ;
-
-        $scope.close = function() {
-          window.dispatchEvent(new CustomEvent('editTemplateParamsclose',{}));
-          hideEditInlineStyle();
-          $scope.clearListeners();
-        };        
-
-       
-        $scope.loadDatasources = function(){
-          return httpService.getDatasources().then(
-            function(response){
-              $scope.datasources=response.data;
-              
-            },
-            function(e){
-              console.log("Error getting datasources: " +  JSON.stringify(e))
-            }
-          );
-        };
-  
-        $scope.iterate=  function (obj, stack, fields) {
-          for (var property in obj) {
-               if (obj.hasOwnProperty(property)) {
-                   if (typeof obj[property] == "object") {
-                    $scope.iterate(obj[property], stack + (stack==""?'':'.') + property, fields);
-            } else {
-                       fields.push({field:stack + (stack==""?'':'.') + property, type:typeof obj[property]});
-                   }
-               }
-            }    
-            return fields;
-         }
-
-        
-
-        /**we look for the parameters in the source code to create the form */
-        $scope.getPredefinedParameters = function(str){
-          var regexTagHTML =  /<![\-\-\s\w\>\=\"\'\,\:\+\_\/]*\-->/g;
-          var regexTagJS =  /\/\*[\-\-\s\w\>\=\"\'\,\:\+\_\/]*\*\//g;
-          var regexName = /name\s*=\s*\"[\s\w\>\=\-\'\+\_\/]*\s*\"/g;
-          var regexDescription = /description\s*=\s*\"[\s\w\>\=\-\'\+\_\/]*\s*\"/g;
-          var regexOptions = /options\s*=\s*\"[\s\w\>\=\-\'\:\,\+\_\/]*\s*\"/g;
-          var found=[];
-          found = utilsService.searchTag(regexTagHTML,str).concat(utilsService.searchTag(regexTagJS,str));	
-          
-          found.unique=function unique (a){
-            return function(){return this.filter(a)}}(function(a,b,c){return c.indexOf(a,b+1)<0
-           }); 
-          found = found.unique(); 
-      
-          for (var i = 0; i < found.length; i++) {			
-            var tag = found[i];
-            
-            var name = utilsService.searchTagContentName(regexName,tag)
-            var param = {
-              name: name
-            }
-            if(tag.replace(/\s/g, '').search('type="text"')>=0 && tag.replace(/\s/g, '').search('label-osp')>=0){
-              param.type = "input-text"
-            }else if(tag.replace(/\s/g, '').search('type="number"')>=0 && tag.replace(/\s/g, '').search('label-osp')>=0){
-              param.type = "input-number"
-            }else if(tag.replace(/\s/g, '').search('type="ds"')>=0 && tag.replace(/\s/g, '').search('label-osp')>=0){
-              param.type = "ds-field(ds[0].)"
-            }else if(tag.replace(/\s/g, '').search('type="ds_parameter"')>=0 && tag.replace(/\s/g, '').search('label-osp')>=0){
-              param.type = "ds-field"
-            }else if(tag.replace(/\s/g, '').search('type="ds"')>=0 && tag.replace(/\s/g, '').search('select-osp')>=0){
-              param.type = "selector";
-              var options = utilsService.searchTagContentName(regexOptions,tag);
-              if (options && options.length > 0) {
-                param.options = options.split(",").map(
-                  function(option){
-                    return {
-                      value: option
-                    }
-                  }
-                )
-              }
-            }
-            if (name) {
-              $scope.gformparameters.push(param);
-            }
-           } 
-          }       
-        
-        $scope.loadDatasourcesFields = function(){
-          
-          if($scope.config.datasource!=null && $scope.config.datasource.id!=null && $scope.config.datasource.id!=""){
-               return httpService.getsampleDatasources($scope.config.datasource.id).then(
-                function(response){
-                  $scope.datasourceFields=$scope.iterate(response.data[0],"", []);
-                },
-                function(e){
-                  console.log("Error getting datasourceFields: " +  JSON.stringify(e))
-                }
-              );
-            }
-            else 
-            {return null;}
-      }
-
-        $scope.triggerFullGadgetRefresh = function(noTriggerDatasource) {
-          $scope.vueapp.gformvalue.parameters = Object.assign({}, $scope.vueapp.gformvalue.parameters, $scope.vueapp.gformvalue.parameters)
-          $scope.parameters = $scope.vueapp._data.gformvalue;
-          if (!$scope.element || !$scope.element.params) { //tempGadget
-            $scope.element = $scope.tempg
-          }
-          $scope.element.params = utilsService.cloneJSON($scope.parameters)
-          $scope.element.tparams = $scope.element.params;
-          if (!noTriggerDatasource) {
-            if ($scope.parameters.datasource) {
-              $scope.element.datasource = JSON.parse(JSON.stringify($scope.parameters.datasource));
-            } else {
-              $scope.element.datasource = null
-            }
-          }
-          if (create && !$scope.synctemp) {
-            $scope.layergrid.push($scope.element);
-            $scope.synctemp = true;
-          }
-          utilsService.forceRender($scope);
-        }
-
-        $scope.save = function() {
-          clearTempGadgets();
-          $scope.parameters = $scope.vueapp._data.gformvalue;
-          if(!edit){
-            if(create){
-              //create new gadget with 
-              
-
-              var config = $scope.parameters;
-              var gadget = {
-                "identification": $scope.dat.ident,
-                "description": $scope.dat.desc,               
-                "config": JSON.stringify(config),
-                "gadgetMeasures": [],
-                "type": $scope.config.tempId,
-                "instance":true
-              }
-              if( $scope.config.datasource){     
-                gadget["datasource"]= {
-                  "identification": $scope.config.datasource.name,
-                  "query": $scope.config.datasource.query,
-                  "refresh": $scope.config.datasource.refresh,
-                  "maxValues": $scope.config.datasource.maxValues,
-                  "description": $scope.config.datasource.description
-                }
-              }
-
-              if (!inline) {//Gadget custom
-                return httpService.createGadget(gadget).then(
-                  function(response){
-                    $scope.config.type = $scope.type;                 
-                    $scope.config.params = $scope.parameters;
-                    $scope.config.tparams = $scope.parameters;
-                    $scope.config.gadgetid = response.data.id;
-                    $scope.config.datasource = $scope.parameters.datasource;
-
-                    if($scope.layergrid && $scope.layergrid.length>0){
-                     var index = $scope.layergrid.findIndex(function (element){return element.id===$scope.config.id});
-                     if(index<0){
-                        $scope.layergrid.push($scope.config);
-                      }else{
-                        $scope.layergrid[index]=$scope.config;
-                      }
-                    }else{
-                      $scope.layergrid.push($scope.config);
-                    }
-
-                    window.dispatchEvent(new CustomEvent("newgadgetcreated",{detail: $scope.config}));
-                    $scope.close();
-                  },
-                  function(e){
-                    console.log("Error create Custom Gadget: " +  JSON.stringify(e))
-                  }
-                );
-              } else {//Gadget inline
-                $scope.config.type = $scope.type;
-                $scope.config.params = $scope.parameters;
-                $scope.config.tparams = $scope.parameters;
-                $scope.config.datasource = $scope.parameters.datasource;
-                if($scope.layergrid && $scope.layergrid.length>0){
-                  var index = $scope.layergrid.findIndex(function (element){return element.id===$scope.config.id});
-                  if(index<0){
-                    $scope.layergrid.push($scope.config);
-                  }else{
-                    $scope.layergrid[index]=$scope.config;
-                  }
-                 }else{
-                   $scope.layergrid.push($scope.config);
-                 }
-                window.dispatchEvent(new CustomEvent("newgadgetcreated",{detail: $scope.config}));
-                //$scope.close();
-              } 
-            }else{  
-              $scope.config.type = $scope.type;
-              if($scope.config.template){// ID mode, save init params (edit only params)
-                $scope.config.params = $scope.parameters;
-              }
-              else{ // edit code mode (no id reference) 
-                $scope.config.content=utilsService.parseProperties($scope.config.content,$scope.parameters);         
-                $scope.config.contentcode=utilsService.parseProperties($scope.config.contentcode,$scope.parameters,true);
-                $scope.config.datasource = $scope.parameters.datasource
-              }             
-              if($scope.layergrid && $scope.layergrid.length>0){
-                var index = $scope.layergrid.findIndex(function (element){return element.id===$scope.config.id});
-                if(index<0){
-                  $scope.layergrid.push($scope.config);
-                }else{
-                  $scope.layergrid[index]=$scope.config;
-                }
-               }else{
-                 $scope.layergrid.push($scope.config);
-               }
-
-              //$scope.close();
-            }
-          }
-          else{ // only edit params (ID mode)
-            if (!inline) {
-              var configCustomGadget = $scope.parameters;
-              httpService.updateGadgetConf($scope.element.gadgetid,JSON.stringify(configCustomGadget)).then(
-                function(response){
-                  $scope.element.params = $scope.parameters;
-                  $scope.element.datasource = $scope.parameters.datasource;
-                 // $scope.close();
-                },
-                function(e){
-                  console.log("Error create Custom Gadget: " +  JSON.stringify(e));
-                 // $scope.close();
-                }
-              );
-            } else {
-              $scope.triggerFullGadgetRefresh()
-            }
-          }
-
-          showNoCheckEditInlineStyle();
-          $scope.close()
-        };
-      
-      }]
-    )
-  
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope"];
-  angular.module('dashboardFramework')
-    .component('textfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/textfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
-
-  /** @ngInject */
-  function FilterController($scope) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    
-    
-    vm.$onInit = function () {
-      vm.vue = new Vue({
-        el: '#'+vm.config.htmlId,
-        data: function() {
-          return {
-            dynamicValidateForm: {
-              inputValue: vm.config.value,
-              inputName: vm.config.name,
-              inputId: vm.idfilter
-            }
-          }
-        },
-        methods: {
-          valueChange : function(inputValue) {
-            $scope.$apply(function() {
-              vm.config.value = inputValue;
-            });
-          }, noop: function() {
-            // do nothing
-          }
-        }
-      })
-    };
-
-  
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope"];
-  angular.module('dashboardFramework')
-    .component('simpleselectnumberfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/simpleselectnumberfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
-
-  /** @ngInject */
-  function FilterController($scope) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-   
-    vm.$onInit = function () {
-
-    vm.options = parseOptions(vm.config.data.options);
-    if(typeof vm.config.data.optionsSelected ==='undefined' ){
-      vm.optionsSelected=null;
-    }else{
-      vm.optionsSelected = parseFloat(vm.config.data.optionsSelected);
-    }
-      vm.vue = new Vue({
-        el: '#'+vm.config.htmlId,
-        data: function() {
-
-          return {
-            dynamicValidateForm: {             
-              inputName: vm.config.name,
-              inputId: vm.idfilter,
-              options:vm.options,
-              optionsSelected:vm.optionsSelected
-            }
-          }
-        },
-        methods: {
-          valueChange : function(optionsSelected) {
-            $scope.$apply(function() {
-                if(optionsSelected===""){
-                  vm.config.data.optionsSelected = null;
-                }else{
-                  vm.config.data.optionsSelected = optionsSelected;
-                }
-            });
-          }
-        }
-      })
-    };
-
-    function parseOptions(opts){
-      var temp = [];
-      if(typeof opts!= 'undefined'){
-        for (var index = 0; index < opts.length; index++) {
-          temp.push(parseFloat(opts[index]));          
-        }
-      }
-      return temp;
-    }
-  
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope", "datasourceSolverService", "utilsService"];
-  angular.module('dashboardFramework')
-    .component('simpleselectnumberdsfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/simpleselectnumberdsfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
-
-  /** @ngInject */
-  function FilterController($scope,datasourceSolverService, utilsService) {
-    var vm = this;
-    
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    vm.options=[];
-     
-    $scope.getDataFromDataSource = function (datasource, callbackF, filters, group, project, sort, limit, offset, param, debug ) {
-      if (typeof filters === 'undefined' || filters === null) {
-        filters = [];
-      }
-      var id, name, dat;
-      return datasourceSolverService.getDataFromDataSourceForFilter({
-        type: 'query',
-        name: datasource,
-        refresh: 0,
-        triggers: [{ params: { filter: filters, group: (group ? group : []), project: (project ? project : []), sort: (sort ? sort : []), limit: (limit ? limit : -1), offset: (offset ? offset : -1), param: (param ? param : []), debug: (debug ? debug : false) }, emitTo: vm.id }]
-      }, function (id, name, dat) {
-        if (dat.error) {
-          console.error("Error in response datasource: " + dat.data);
-          dat.data = JSON.stringify({ "error": dat.data });
-        }
-        callbackF(dat.data, dat.error);
-      }, callbackF);
-    };
-
-    vm.$onInit = function () {     
-      var projects = []; 
-      if(typeof vm.config.data !=='undefined'){
-        delete vm.config.data.optionsDescription;
-        delete vm.config.data.startDate;
-        delete vm.config.data.endDate;
-        delete vm.config.data.selectedPeriod;
-        delete vm.config.data.realtime;
-        delete vm.config.data.optionsSelected;
-      }
-      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldValue !=='undefined' &&  vm.config.data.dsFieldValue.length>0 ){
-        projects.push({op:"",field: vm.config.data.dsFieldValue, alias:'filterCode'});
-      }
-      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldDes !=='undefined' &&  vm.config.data.dsFieldDes.length>0){
-        projects.push({op:"",field: vm.config.data.dsFieldDes, alias: 'filterDes'});
-      }
-      $scope.getDataFromDataSource(vm.config.data.ds,function(data){
-       try {
-         var dat = JSON.parse(data);
-         var keys = Object.keys(dat[0]); 
-         var opt = [];
-        
-         if( keys.length === 1){
-          for (var index = 0; index < dat.length; index++) { 
-           var tmpv=Object.values(dat[index])[0]; 
-           //filter distinct values for list
-           if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
-            opt.push({label:tmpv,value:parseFloat(tmpv)});
-            }     
-               
-          }
-         }else{
-          for (var index = 0; index < dat.length; index++) { 
-            var tmpv=utilsService.getInsensitiveProperty(dat[index],'filterCode'); 
-            var tmpd=utilsService.getInsensitiveProperty(dat[index],'filterDes'); 
-           //filter distinct values for list
-             if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
-              opt.push({label:tmpd,value:parseFloat(tmpv)});
-              }          
-           }
-         }
-        
-        
-
-       } catch (error) {
-         
-       }
-        vm.options = opt;
-        if(typeof vm.config.data.optionsSelected ==='undefined' ){
-          vm.optionsSelected = null;
-        }else{
-          vm.optionsSelected = parseFloat(vm.config.data.optionsSelected);
-        }
-        
-        vm.vue = new Vue({
-          el: '#'+vm.config.htmlId,
-          data: function() {
-            return {
-              dynamicValidateForm: {             
-                inputName: vm.config.name,
-                inputId: vm.idfilter,
-                options:vm.options,
-                optionsSelected:vm.optionsSelected
-              }
-            }
-          },
-          methods: {
-            valueChange : function(optionsSelected) {
-              $scope.$apply(function() {
-                if(optionsSelected===""){
-                  vm.config.data.optionsSelected = null;
-                }else{
-                   vm.config.data.optionsSelected = optionsSelected;
-                }
-
-              });
-            }
-          }
-        })  
-},null,null,projects
-)
-
-      
-
-
-
-     
-    };
-
-  
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope"];
-  angular.module('dashboardFramework')
-    .component('simpleselectfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/simpleselectfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
-
-  /** @ngInject */
-  function FilterController($scope) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-   
-    vm.$onInit = function () {
-      vm.vue = new Vue({
-        el: '#'+vm.config.htmlId,
-        data: function() {
-          return {
-            dynamicValidateForm: {             
-              inputName: vm.config.name,
-              inputId: vm.idfilter,
-              options:vm.config.data.options,
-              optionsSelected:vm.config.data.optionsSelected
-            }
-          }
-        },
-        methods: {
-          valueChange : function(optionsSelected) {
-            $scope.$apply(function() {
-              vm.config.data.optionsSelected = optionsSelected;
-            });
-          }
-        }
-      })
-    };
-
-  
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope", "datasourceSolverService", "utilsService"];
-  angular.module('dashboardFramework')
-    .component('simpleselectdsfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/simpleselectdsfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
-
-  /** @ngInject */
-  function FilterController($scope,datasourceSolverService, utilsService) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    vm.options=[];
-    $scope.getDataFromDataSource = function (datasource, callbackF, filters, group, project, sort, limit, offset, param, debug) {
-      if (typeof filters === 'undefined' || filters === null) {
-        filters = [];
-      }
-      var id, name, dat;
-      return datasourceSolverService.getDataFromDataSourceForFilter({ 
-        type: 'query',
-        name: datasource,
-        refresh: 0,
-        triggers: [{ params: { filter: filters, group: (group ? group : []), project: (project ? project : []), sort: (sort ? sort : []), limit: (limit ? limit : -1), offset: (offset ? offset : -1), param: (param ? param : []), debug: (debug ? debug : false) }, emitTo: vm.id }]
-      }, function (id, name, dat) {
-        if (dat.error) {
-          console.error("Error in response datasource: " + dat.data);
-          dat.data = JSON.stringify({ "error": dat.data });
-        }
-        callbackF(dat.data, dat.error);
-      }, callbackF);
-    };
-
-    vm.$onInit = function () {     
-      var projects = []; 
-      if(typeof vm.config.data !=='undefined'){
-        delete vm.config.data.optionsDescription;
-        delete vm.config.data.startDate;
-        delete vm.config.data.endDate;
-        delete vm.config.data.selectedPeriod;
-        delete vm.config.data.realtime;
-        delete vm.config.data.optionsSelected;
-      }
-      
-      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldValue !=='undefined' &&  vm.config.data.dsFieldValue.length>0){
-        projects.push({op:"",field: vm.config.data.dsFieldValue , alias:'filterCode'});
-      }
-      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldDes !=='undefined' &&  vm.config.data.dsFieldDes.length>0){
-        projects.push({op:"",field: vm.config.data.dsFieldDes, alias: 'filterDes'});
-      }
-      $scope.getDataFromDataSource(vm.config.data.ds,function(data){
-       try {
-         var dat = JSON.parse(data);
-         var keys = Object.keys(dat[0]); 
-         var opt = [];
-        
-         if( keys.length === 1){
-          for (var index = 0; index < dat.length; index++) { 
-           var tmpv=Object.values(dat[index])[0]; 
-           //filter distinct values for list
-           if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
-            opt.push({label:tmpv,value:tmpv});
-            }     
-               
-          }
-         }else{
-          for (var index = 0; index < dat.length; index++) { 
-            var tmpv= utilsService.getInsensitiveProperty(dat[index],'filterCode'); 
-            var tmpd= utilsService.getInsensitiveProperty(dat[index],'filterDes') ; 
-           //filter distinct values for list
-             if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
-              opt.push({label:tmpd,value:tmpv});
-              }          
-           }
-         }
-        
-        
-
-       } catch (error) {
-         
-       }
-        vm.options = opt;
-        vm.vue = new Vue({
-          el: '#'+vm.config.htmlId,
-          data: function() {
-            return {
-              dynamicValidateForm: {             
-                inputName: vm.config.name,
-                inputId: vm.idfilter,
-                options:vm.options,
-                optionsSelected:vm.config.data.optionsSelected
-              }
-            }
-          },
-          methods: {
-            valueChange : function(optionsSelected) {
-              $scope.$apply(function() {
-                vm.config.data.optionsSelected = optionsSelected;
-              });
-            }
-          }
-        })  
-},null,null,projects
-)
-
-      
-
-
-
-     
-    };
-
-  
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope"];
-  angular.module('dashboardFramework')
-    .component('numberfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/numberfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"
-      }
-    });
-
-  /** @ngInject */
-  function FilterController( $scope ) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    
-    
-    vm.$onInit = function () {
-      vm.config.value  = parseFloat(vm.config.value);
-      vm.vue = new Vue({
-        el: '#'+vm.config.htmlId,
-        data: function() {
-          return {
-            dynamicValidateForm: {
-              inputValue: parseFloat(vm.config.value),
-              inputName: vm.config.name,
-              inputId: vm.idfilter
-            }
-          }
-        },
-        methods: {
-          valueChange : function(inputValue) {
-            $scope.$apply(function() {
-              vm.config.value = parseFloat(inputValue);
-            });
-          }, noop: function() {
-            // do nothing
-          }
-        }
-      })
-    };
-
-  
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope"];
-  angular.module('dashboardFramework')
-    .component('multiselectnumberfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/multiselectnumberfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
-
-  /** @ngInject */
-  function FilterController($scope) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    
-    
-    vm.$onInit = function () {
-      vm.opt=[];
-      if( typeof vm.config.data.optionsDescription === 'undefined' || vm.config.data.optionsDescription === null ){
-        for (var index = 0; index < vm.config.data.options.length; index++) {
-          vm.opt.push({label:vm.config.data.options[index],value:vm.config.data.options[index]});          
-        }
-      }else{
-        for (var index = 0; index < vm.config.data.options.length; index++) {
-          vm.opt.push({label:vm.config.data.optionsDescription[index],value:vm.config.data.options[index]});          
-        }
-      }
-      vm.vue = new Vue({
-        el: '#'+vm.config.htmlId,
-        data: function() {
-          return {
-            dynamicValidateForm: {             
-              inputName: vm.config.name,
-              inputId: vm.idfilter,
-              options:vm.opt,
-              optionsSelected:vm.config.data.optionsSelected
-            }
-          }
-        },
-        methods: {
-          valueChange : function(optionsSelected) {
-            $scope.$apply(function() {
-              vm.config.data.optionsSelected = optionsSelected;
-            });
-          }
-        }
-      })
-    };
-
-  
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope", "datasourceSolverService", "utilsService"];
-  angular.module('dashboardFramework')
-    .component('multiselectnumberdsfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/multiselectnumberdsfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
- 
-  /** @ngInject */
-  function FilterController($scope,datasourceSolverService, utilsService) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    vm.options=[];
-    $scope.getDataFromDataSource = function (datasource, callbackF, filters, group, project, sort, limit, offset, param, debug) {
-      if (typeof filters === 'undefined' || filters === null) {
-        filters = [];
-      }
-      var id, name, dat;
-      return datasourceSolverService.getDataFromDataSourceForFilter({
-        type: 'query',
-        name: datasource,
-        refresh: 0,
-        triggers: [{ params: { filter: filters, group: (group ? group : []), project: (project ? project : []), sort: (sort ? sort : []), limit: (limit ? limit : -1), offset: (offset ? offset : -1), param: (param ? param : []), debug: (debug ? debug : false) }, emitTo: vm.id }]
-      }, function (id, name, dat) {
-        if (dat.error) {
-          console.error("Error in response datasource: " + dat.data);
-          dat.data = JSON.stringify({ "error": dat.data });
-        }
-        callbackF(dat.data, dat.error);
-      }, callbackF);
-    };
-
-    vm.$onInit = function () {     
-      var projects = []; 
-      if(typeof vm.config.data !=='undefined'){
-        delete vm.config.data.optionsDescription;
-        delete vm.config.data.startDate;
-        delete vm.config.data.endDate;
-        delete vm.config.data.selectedPeriod;
-        delete vm.config.data.realtime;
-        delete vm.config.data.optionsSelected;
-      }
-
-
-      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldValue !=='undefined' &&  vm.config.data.dsFieldValue.length>0){
-        projects.push({op:"",field: vm.config.data.dsFieldValue, alias:'filterCode'});
-      }
-      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldDes !=='undefined' && vm.config.data.dsFieldDes.length>0){
-        projects.push({op:"",field: vm.config.data.dsFieldDes, alias: 'filterDes'});
-      }
-      $scope.getDataFromDataSource(vm.config.data.ds,function(data){
-       try {
-         var dat = JSON.parse(data);
-         var keys = Object.keys(dat[0]); 
-         var opt = [];
-        
-         if( keys.length === 1){
-          for (var index = 0; index < dat.length; index++) { 
-           var tmpv=Object.values(dat[index])[0]; 
-           //filter distinct values for list
-           if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
-            opt.push({label:tmpv,value:tmpv});
-            }     
-               
-          }
-         }else{
-          for (var index = 0; index < dat.length; index++) { 
-            var tmpv=utilsService.getInsensitiveProperty(dat[index],'filterCode'); 
-            var tmpd=utilsService.getInsensitiveProperty(dat[index],'filterDes'); 
-           //filter distinct values for list
-             if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
-              opt.push({label:tmpd,value:tmpv});
-              }          
-           }
-         }
-       } catch (error) {         
-       }
-        vm.options = opt;
-        vm.vue = new Vue({
-          el: '#'+vm.config.htmlId,
-          data: function() {
-            return {
-              dynamicValidateForm: {             
-                inputName: vm.config.name,
-                inputId: vm.idfilter,
-                options:vm.options,
-                optionsSelected:vm.config.data.optionsSelected
-              }
-            }
-          },
-          methods: {
-            valueChange : function(optionsSelected) {
-              $scope.$apply(function() {
-                vm.config.data.optionsSelected = optionsSelected;
-              });
-            }
-          }
-        })  
-},null,null,projects
-)
-    };
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope"];
-  angular.module('dashboardFramework')
-    .component('multiselectfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/multiselectfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
-
-  /** @ngInject */
-  function FilterController($scope) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    
-    
-    vm.$onInit = function () {
-      vm.opt=[];
-      if( typeof vm.config.data.optionsDescription === 'undefined' || vm.config.data.optionsDescription === null ){
-        for (var index = 0; index < vm.config.data.options.length; index++) {
-          vm.opt.push({label:vm.config.data.options[index],value:vm.config.data.options[index]});          
-        }
-      }else{
-        for (var index = 0; index < vm.config.data.options.length; index++) {
-          vm.opt.push({label:vm.config.data.optionsDescription[index],value:vm.config.data.options[index]});          
-        }
-      }
-      vm.vue = new Vue({
-        el: '#'+vm.config.htmlId,
-        data: function() {
-          return {
-            dynamicValidateForm: {             
-              inputName: vm.config.name,
-              inputId: vm.idfilter,
-              options:vm.opt,
-              optionsSelected:vm.config.data.optionsSelected
-            }
-          }
-        },
-        methods: {
-          valueChange : function(optionsSelected) {
-            $scope.$apply(function() {
-              vm.config.data.optionsSelected = optionsSelected;
-            });
-          }
-        }
-      })
-    };
-
-  
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope", "datasourceSolverService", "utilsService"];
-  angular.module('dashboardFramework')
-    .component('multiselectdsfilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/multiselectdsfilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
-  
-  /** @ngInject */
-  function FilterController($scope,datasourceSolverService, utilsService) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    vm.options=[];   
-    
-    $scope.getDataFromDataSource = function (datasource, callbackF, filters, group, project, sort, limit, offset, param, debug) {
-      if (typeof filters === 'undefined' || filters === null) {
-        filters = [];
-      }
-      var id, name, dat;
-      return datasourceSolverService.getDataFromDataSourceForFilter({
-        type: 'query',
-        name: datasource,
-        refresh: 0,
-        triggers: [{ params: { filter: filters, group: (group ? group : []), project: (project ? project : []), sort: (sort ? sort : []), limit: (limit ? limit : -1), offset: (offset ? offset : -1), param: (param ? param : []), debug: (debug ? debug : false) }, emitTo: vm.id }]
-      }, function (id, name, dat) {
-        if (dat.error) {
-          console.error("Error in response datasource: " + dat.data);
-          dat.data = JSON.stringify({ "error": dat.data });
-        }
-        callbackF(dat.data, dat.error);
-      }, callbackF);
-    };
-
-    vm.$onInit = function () {     
-      var projects = []; 
-      
-      if(typeof vm.config.data !=='undefined'){
-        delete vm.config.data.optionsDescription;
-        delete vm.config.data.startDate;
-        delete vm.config.data.endDate;
-        delete vm.config.data.selectedPeriod;
-        delete vm.config.data.realtime;
-        delete vm.config.data.optionsSelected;
-      }
-      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldValue !=='undefined' &&  vm.config.data.dsFieldValue.length>0){
-        projects.push({op:"",field: vm.config.data.dsFieldValue,  alias:'filterCode'});
-      }
-      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldDes !=='undefined' &&  vm.config.data.dsFieldDes.length>0){
-        projects.push({op:"",field: vm.config.data.dsFieldDes, alias: 'filterDes'});
-      }
-      $scope.getDataFromDataSource(vm.config.data.ds,function(data){
-       try {
-         var dat = JSON.parse(data);
-         var keys = Object.keys(dat[0]); 
-         var opt = [];
-        
-         if( keys.length === 1){
-          for (var index = 0; index < dat.length; index++) { 
-           var tmpv=Object.values(dat[index])[0]; 
-           //filter distinct values for list
-           if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
-            opt.push({label:tmpv,value:tmpv});
-            }     
-               
-          }
-         }else{
-          for (var index = 0; index < dat.length; index++) { 
-            var tmpv=utilsService.getInsensitiveProperty(dat[index],'filterCode'); 
-            var tmpd=utilsService.getInsensitiveProperty(dat[index],'filterDes'); 
-           //filter distinct values for list
-             if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
-              opt.push({label:tmpd,value:tmpv});
-              }          
-           }
-         }
-       } catch (error) {         
-       }
-        vm.options = opt;
-        vm.vue = new Vue({
-          el: '#'+vm.config.htmlId,
-          data: function() {
-            return {
-              dynamicValidateForm: {             
-                inputName: vm.config.name,
-                inputId: vm.idfilter,
-                options:vm.options,
-                optionsSelected:vm.config.data.optionsSelected
-              }
-            }
-          },
-          methods: {
-            valueChange : function(optionsSelected) {
-              $scope.$apply(function() {
-                vm.config.data.optionsSelected = optionsSelected;
-              });
-            }
-          }
-        })  
-},null,null,projects
-)
-    };
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterController.$inject = ["$scope"];
-  angular.module('dashboardFramework')
-    .component('livefilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/livefilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"
-      }
-    });
-
-  /** @ngInject */
-  function FilterController( $scope ) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    
-    
-    vm.$onInit = function () {
-
-   //   startDate:moment().subtract(8,'hour'),
-   //   endDate:moment(),   
-   //if realtime use now function name(params)
-   //NOW();
-   //NOW(“format“,'unitTime', amount)
-   //NOW("yyyy-MM-dd'T'HH:mm:ss'Z'","hour",-intervalDates)
-
-   var startDate = moment().subtract(vm.config.data.selectedPeriod,'hour');
-   var endDate = moment();
-
-   if(vm.config.data.realtime == "start"){
-      vm.config.data.startDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",-'+vm.config.data.selectedPeriod+')';
-      vm.config.data.endDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",0)';
-   }else{
-    startDate = moment (vm.config.data.startDate,moment.ISO_8601) ;  
-    endDate = moment (vm.config.data.endDate,moment.ISO_8601) ; 
-   }   
-
-      vm.vue = new Vue({
-        el: '#'+vm.config.htmlId,
-        data: function() {
-          return {
-            dynamicValidateForm: {
-              intervalDates: [new Date(startDate.format("YYYY-MM-DDTHH:mm")),new Date(endDate.format("YYYY-MM-DDTHH:mm"))],              
-              options: [{
-                value: 8,
-                label: '8 h'
-              }, {
-                value: 16,
-                label: '16 h'
-              }, {
-                value: 24,
-                label: '24 h'
-              }],
-              selectedPeriod:vm.config.data.selectedPeriod,
-              realtime :vm.config.data.realtime            
-            }
-          }
-        },
-        methods: {
-          dateChange : function(dates) {
-            $scope.$apply(function() {
-              var startDate = moment(dates[0]);
-              var endDate = moment(dates[1]);
-              vm.config.data.startDate =startDate.toISOString();
-              vm.config.data.endDate = endDate.toISOString();
-            });
-          },
-          periodChange : function(selectedPeriod) {
-            $scope.$apply(function() {
-              vm.config.data.startDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",-'+selectedPeriod+')';
-              vm.config.data.endDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",0)';
-              vm.config.data.selectedPeriod = selectedPeriod;
-            });
-          },
-          realTimeChange : function(realtime) {
-            var selectedPeriod,intervalDates;
-           
-            if(realtime == "stop"){
-              
-              var startDate = moment().subtract(this.dynamicValidateForm.selectedPeriod,'hour');
-              var endDate = moment();
-              this.dynamicValidateForm.intervalDates = [new Date(startDate.format("YYYY-MM-DDTHH:mm")),new Date(endDate.format("YYYY-MM-DDTHH:mm"))];              
-            }        
-
-            selectedPeriod = this.dynamicValidateForm.selectedPeriod;
-            intervalDates = this.dynamicValidateForm.intervalDates;            
-            $scope.$apply(function() {
-              vm.config.data.realtime = realtime;
-              if(realtime == "stop"){
-                vm.config.data.startDate =intervalDates[0].toISOString();
-                vm.config.data.endDate =  intervalDates[1].toISOString();
-              }else{
-                vm.config.data.realtime = realtime;
-                vm.config.data.startDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",-'+selectedPeriod+')';
-                vm.config.data.endDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",0)';
-              }          
-            });
-          }
-        }
-      })
-    };
-
-  
-  }
-})();
-
-(function () {
-    'use strict';
-  
-       FilterController.$inject = ["$scope"];
-    angular.module('dashboardFramework')
-      .component('intervaldatestringfilter', {
-        templateUrl: 'app/components/view/filterComponent/filtersComponents/intervaldatestringfilter.html',
-        controller: FilterController,
-        controllerAs: 'vm',
-        bindings:{
-          idfilter:"<?",
-          datasource: "<?",
-          config:"=?"
-        }
-      });
-  
-    /** @ngInject */
-    function FilterController( $scope ) {
-      var vm = this;
-      //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-      
-      vm.$onInit = function () {
-     
-        var startDate = moment().subtract(8,'hour');
-        var endDate = moment();
-     
-         if(typeof vm.config.data.startDate!=='undefined' && vm.config.data.startDate!=null ){
-            startDate = moment (vm.config.data.startDate,moment.ISO_8601) ;  
-         }
-         if(typeof vm.config.data.startDate!=='undefined' && vm.config.data.startDate!=null ){
-            endDate = moment (vm.config.data.endDate,moment.ISO_8601) ; 
-         } 
-     
-           vm.vue = new Vue({
-             el: '#'+vm.config.htmlId,
-             data: function() {
-               return {
-                 dynamicValidateForm: {
-                   inputName: vm.config.name,
-                   intervalDates: [new Date(startDate.format("YYYY-MM-DDTHH:mm")),new Date(endDate.format("YYYY-MM-DDTHH:mm"))]                 
-                 }
-               }
-             },
-             methods: {
-               dateChange : function(dates) {
-                 $scope.$apply(function() {
-                   var startDate = moment(dates[0]);
-                   var endDate = moment(dates[1]);
-                   vm.config.data.startDate =startDate.toISOString();
-                   vm.config.data.endDate = endDate.toISOString();
-                 });
-               }
-             }
-           })
-         };
-     
-       
-       }
-     })();
-     
-(function () {
-  'use strict';
-
-     FilterController.$inject = ["$scope"];
-  angular.module('dashboardFramework')
-    .component('intervaldatefilter', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/intervaldatefilter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"
-      }
-    });
-
-  /** @ngInject */
-  function FilterController( $scope ) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    
-    vm.$onInit = function () {
-   
-      var startDate = moment().subtract(8,'hour');
-      var endDate = moment();
-   
-       if(typeof vm.config.data.startDate!=='undefined' && vm.config.data.startDate!=null ){
-          startDate = moment (vm.config.data.startDate,moment.ISO_8601) ;  
-       }
-       if(typeof vm.config.data.startDate!=='undefined' && vm.config.data.startDate!=null ){
-          endDate = moment (vm.config.data.endDate,moment.ISO_8601) ; 
-       } 
-   
-         vm.vue = new Vue({
-           el: '#'+vm.config.htmlId,
-           data: function() {
-             return {
-               dynamicValidateForm: {
-                 inputName: vm.config.name,
-                 intervalDates: [new Date(startDate.format("YYYY-MM-DDTHH:mm")),new Date(endDate.format("YYYY-MM-DDTHH:mm"))]                 
-               }
-             }
-           },
-           methods: {
-             dateChange : function(dates) {
-               $scope.$apply(function() {
-                 var startDate = moment(dates[0]);
-                 var endDate = moment(dates[1]);
-                 vm.config.data.startDate =startDate.toISOString();
-                 vm.config.data.endDate = endDate.toISOString();
-               });
-             }
-           }
-         })
-       };
-   
-     
-     }
-   })();
-   
-(function () {
-  'use strict';
-
-  ActionController.$inject = ["$scope"];
-  angular.module('dashboardFramework')
-    .component('activaterefreshaction', {
-      templateUrl: 'app/components/view/filterComponent/filtersComponents/activaterefreshaction.html',
-      controller: ActionController,
-      controllerAs: 'vm',
-      bindings:{
-        idfilter:"<?",
-        datasource: "<?",
-        config:"=?"      
-      }
-    });
-
-  /** @ngInject */
-  function ActionController($scope) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
-    
-    
-    vm.$onInit = function () {     
-      vm.vue = new Vue({
-        el: '#'+vm.config.htmlId,
-        data: function() {
-          return {
-            dynamicValidateForm: {
-              inputValue: vm.config.value,
-              inputName: vm.config.name,
-              inputId: vm.idfilter
-            }
-          }
-        },
-        methods: {
-          valueChange : function(inputValue) {
-            $scope.$apply(function() {             
-                vm.config.value=inputValue;                      
-            });
-          }
-        }
-      })
-    };
-
-  
-  }
-})();
-
-(function () {
-  'use strict';
-
 DatadiscoveryFieldSelectorController.$inject = ["$log", "$scope", "$mdDialog", "$element", "datasourceSolverService", "utilsService"];
   angular.module('dashboardFramework')
     .component('datadiscoveryFieldSelector', { 
@@ -3192,258 +1647,1678 @@ DatadiscoveryFieldPickerController.$inject = ["$log", "$scope", "$mdDialog", "$e
 
 })();
 (function () {
-    'use strict';
+  'use strict';
 
-      SynopticController.$inject = ["$rootScope", "$scope", "$element", "$compile", "datasourceSolverService", "httpService", "interactionService", "utilsService", "urlParamService", "filterService"];
+  FilterController.$inject = ["$scope"];
+  angular.module('dashboardFramework')
+    .component('textfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/textfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
+
+  /** @ngInject */
+  function FilterController($scope) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    
+    
+    vm.$onInit = function () {
+      vm.vue = new Vue({
+        el: '#'+vm.config.htmlId,
+        data: function() {
+          return {
+            dynamicValidateForm: {
+              inputValue: vm.config.value,
+              inputName: vm.config.name,
+              inputId: vm.idfilter
+            }
+          }
+        },
+        methods: {
+          valueChange : function(inputValue) {
+            $scope.$apply(function() {
+              vm.config.value = inputValue;
+            });
+          }, noop: function() {
+            // do nothing
+          }
+        }
+      })
+    };
+
+  
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope"];
+  angular.module('dashboardFramework')
+    .component('simpleselectnumberfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/simpleselectnumberfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
+
+  /** @ngInject */
+  function FilterController($scope) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+   
+    vm.$onInit = function () {
+
+    vm.options = parseOptions(vm.config.data.options);
+    if(typeof vm.config.data.optionsSelected ==='undefined' ){
+      vm.optionsSelected=null;
+    }else{
+      vm.optionsSelected = parseFloat(vm.config.data.optionsSelected);
+    }
+      vm.vue = new Vue({
+        el: '#'+vm.config.htmlId,
+        data: function() {
+
+          return {
+            dynamicValidateForm: {             
+              inputName: vm.config.name,
+              inputId: vm.idfilter,
+              options:vm.options,
+              optionsSelected:vm.optionsSelected
+            }
+          }
+        },
+        methods: {
+          valueChange : function(optionsSelected) {
+            $scope.$apply(function() {
+                if(optionsSelected===""){
+                  vm.config.data.optionsSelected = null;
+                }else{
+                  vm.config.data.optionsSelected = optionsSelected;
+                }
+            });
+          }
+        }
+      })
+    };
+
+    function parseOptions(opts){
+      var temp = [];
+      if(typeof opts!= 'undefined'){
+        for (var index = 0; index < opts.length; index++) {
+          temp.push(parseFloat(opts[index]));          
+        }
+      }
+      return temp;
+    }
+  
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope", "datasourceSolverService", "utilsService"];
+  angular.module('dashboardFramework')
+    .component('simpleselectnumberdsfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/simpleselectnumberdsfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
+
+  /** @ngInject */
+  function FilterController($scope,datasourceSolverService, utilsService) {
+    var vm = this;
+    
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    vm.options=[];
+     
+    $scope.getDataFromDataSource = function (datasource, callbackF, filters, group, project, sort, limit, offset, param, debug ) {
+      if (typeof filters === 'undefined' || filters === null) {
+        filters = [];
+      }
+      var id, name, dat;
+      return datasourceSolverService.getDataFromDataSourceForFilter({
+        type: 'query',
+        name: datasource,
+        refresh: 0,
+        triggers: [{ params: { filter: filters, group: (group ? group : []), project: (project ? project : []), sort: (sort ? sort : []), limit: (limit ? limit : -1), offset: (offset ? offset : -1), param: (param ? param : []), debug: (debug ? debug : false) }, emitTo: vm.id }]
+      }, function (id, name, dat) {
+        if (dat.error) {
+          console.error("Error in response datasource: " + dat.data);
+          dat.data = JSON.stringify({ "error": dat.data });
+        }
+        callbackF(dat.data, dat.error);
+      }, callbackF);
+    };
+
+    vm.$onInit = function () {     
+      var projects = []; 
+      if(typeof vm.config.data !=='undefined'){
+        delete vm.config.data.optionsDescription;
+        delete vm.config.data.startDate;
+        delete vm.config.data.endDate;
+        delete vm.config.data.selectedPeriod;
+        delete vm.config.data.realtime;
+        delete vm.config.data.optionsSelected;
+      }
+      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldValue !=='undefined' &&  vm.config.data.dsFieldValue.length>0 ){
+        projects.push({op:"",field: vm.config.data.dsFieldValue, alias:'filterCode'});
+      }
+      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldDes !=='undefined' &&  vm.config.data.dsFieldDes.length>0){
+        projects.push({op:"",field: vm.config.data.dsFieldDes, alias: 'filterDes'});
+      }
+      $scope.getDataFromDataSource(vm.config.data.ds,function(data){
+       try {
+         var dat = JSON.parse(data);
+         var keys = Object.keys(dat[0]); 
+         var opt = [];
+        
+         if( keys.length === 1){
+          for (var index = 0; index < dat.length; index++) { 
+           var tmpv=Object.values(dat[index])[0]; 
+           //filter distinct values for list
+           if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
+            opt.push({label:tmpv,value:parseFloat(tmpv)});
+            }     
+               
+          }
+         }else{
+          for (var index = 0; index < dat.length; index++) { 
+            var tmpv=utilsService.getInsensitiveProperty(dat[index],'filterCode'); 
+            var tmpd=utilsService.getInsensitiveProperty(dat[index],'filterDes'); 
+           //filter distinct values for list
+             if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
+              opt.push({label:tmpd,value:parseFloat(tmpv)});
+              }          
+           }
+         }
+        
+        
+
+       } catch (error) {
+         
+       }
+        vm.options = opt;
+        if(typeof vm.config.data.optionsSelected ==='undefined' ){
+          vm.optionsSelected = null;
+        }else{
+          vm.optionsSelected = parseFloat(vm.config.data.optionsSelected);
+        }
+        
+        vm.vue = new Vue({
+          el: '#'+vm.config.htmlId,
+          data: function() {
+            return {
+              dynamicValidateForm: {             
+                inputName: vm.config.name,
+                inputId: vm.idfilter,
+                options:vm.options,
+                optionsSelected:vm.optionsSelected
+              }
+            }
+          },
+          methods: {
+            valueChange : function(optionsSelected) {
+              $scope.$apply(function() {
+                if(optionsSelected===""){
+                  vm.config.data.optionsSelected = null;
+                }else{
+                   vm.config.data.optionsSelected = optionsSelected;
+                }
+
+              });
+            }
+          }
+        })  
+},null,null,projects
+)
+
+      
+
+
+
+     
+    };
+
+  
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope"];
+  angular.module('dashboardFramework')
+    .component('simpleselectfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/simpleselectfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
+
+  /** @ngInject */
+  function FilterController($scope) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+   
+    vm.$onInit = function () {
+      vm.vue = new Vue({
+        el: '#'+vm.config.htmlId,
+        data: function() {
+          return {
+            dynamicValidateForm: {             
+              inputName: vm.config.name,
+              inputId: vm.idfilter,
+              options:vm.config.data.options,
+              optionsSelected:vm.config.data.optionsSelected
+            }
+          }
+        },
+        methods: {
+          valueChange : function(optionsSelected) {
+            $scope.$apply(function() {
+              vm.config.data.optionsSelected = optionsSelected;
+            });
+          }
+        }
+      })
+    };
+
+  
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope", "datasourceSolverService", "utilsService"];
+  angular.module('dashboardFramework')
+    .component('simpleselectdsfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/simpleselectdsfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
+
+  /** @ngInject */
+  function FilterController($scope,datasourceSolverService, utilsService) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    vm.options=[];
+    $scope.getDataFromDataSource = function (datasource, callbackF, filters, group, project, sort, limit, offset, param, debug) {
+      if (typeof filters === 'undefined' || filters === null) {
+        filters = [];
+      }
+      var id, name, dat;
+      return datasourceSolverService.getDataFromDataSourceForFilter({ 
+        type: 'query',
+        name: datasource,
+        refresh: 0,
+        triggers: [{ params: { filter: filters, group: (group ? group : []), project: (project ? project : []), sort: (sort ? sort : []), limit: (limit ? limit : -1), offset: (offset ? offset : -1), param: (param ? param : []), debug: (debug ? debug : false) }, emitTo: vm.id }]
+      }, function (id, name, dat) {
+        if (dat.error) {
+          console.error("Error in response datasource: " + dat.data);
+          dat.data = JSON.stringify({ "error": dat.data });
+        }
+        callbackF(dat.data, dat.error);
+      }, callbackF);
+    };
+
+    vm.$onInit = function () {     
+      var projects = []; 
+      if(typeof vm.config.data !=='undefined'){
+        delete vm.config.data.optionsDescription;
+        delete vm.config.data.startDate;
+        delete vm.config.data.endDate;
+        delete vm.config.data.selectedPeriod;
+        delete vm.config.data.realtime;
+        delete vm.config.data.optionsSelected;
+      }
+      
+      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldValue !=='undefined' &&  vm.config.data.dsFieldValue.length>0){
+        projects.push({op:"",field: vm.config.data.dsFieldValue , alias:'filterCode'});
+      }
+      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldDes !=='undefined' &&  vm.config.data.dsFieldDes.length>0){
+        projects.push({op:"",field: vm.config.data.dsFieldDes, alias: 'filterDes'});
+      }
+      $scope.getDataFromDataSource(vm.config.data.ds,function(data){
+       try {
+         var dat = JSON.parse(data);
+         var keys = Object.keys(dat[0]); 
+         var opt = [];
+        
+         if( keys.length === 1){
+          for (var index = 0; index < dat.length; index++) { 
+           var tmpv=Object.values(dat[index])[0]; 
+           //filter distinct values for list
+           if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
+            opt.push({label:tmpv,value:tmpv});
+            }     
+               
+          }
+         }else{
+          for (var index = 0; index < dat.length; index++) { 
+            var tmpv= utilsService.getInsensitiveProperty(dat[index],'filterCode'); 
+            var tmpd= utilsService.getInsensitiveProperty(dat[index],'filterDes') ; 
+           //filter distinct values for list
+             if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
+              opt.push({label:tmpd,value:tmpv});
+              }          
+           }
+         }
+        
+        
+
+       } catch (error) {
+         
+       }
+        vm.options = opt;
+        vm.vue = new Vue({
+          el: '#'+vm.config.htmlId,
+          data: function() {
+            return {
+              dynamicValidateForm: {             
+                inputName: vm.config.name,
+                inputId: vm.idfilter,
+                options:vm.options,
+                optionsSelected:vm.config.data.optionsSelected
+              }
+            }
+          },
+          methods: {
+            valueChange : function(optionsSelected) {
+              $scope.$apply(function() {
+                vm.config.data.optionsSelected = optionsSelected;
+              });
+            }
+          }
+        })  
+},null,null,projects
+)
+
+      
+
+
+
+     
+    };
+
+  
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope"];
+  angular.module('dashboardFramework')
+    .component('numberfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/numberfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"
+      }
+    });
+
+  /** @ngInject */
+  function FilterController( $scope ) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    
+    
+    vm.$onInit = function () {
+      vm.config.value  = parseFloat(vm.config.value);
+      vm.vue = new Vue({
+        el: '#'+vm.config.htmlId,
+        data: function() {
+          return {
+            dynamicValidateForm: {
+              inputValue: parseFloat(vm.config.value),
+              inputName: vm.config.name,
+              inputId: vm.idfilter
+            }
+          }
+        },
+        methods: {
+          valueChange : function(inputValue) {
+            $scope.$apply(function() {
+              vm.config.value = parseFloat(inputValue);
+            });
+          }, noop: function() {
+            // do nothing
+          }
+        }
+      })
+    };
+
+  
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope"];
+  angular.module('dashboardFramework')
+    .component('multiselectnumberfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/multiselectnumberfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
+
+  /** @ngInject */
+  function FilterController($scope) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    
+    
+    vm.$onInit = function () {
+      vm.opt=[];
+      if( typeof vm.config.data.optionsDescription === 'undefined' || vm.config.data.optionsDescription === null ){
+        for (var index = 0; index < vm.config.data.options.length; index++) {
+          vm.opt.push({label:vm.config.data.options[index],value:vm.config.data.options[index]});          
+        }
+      }else{
+        for (var index = 0; index < vm.config.data.options.length; index++) {
+          vm.opt.push({label:vm.config.data.optionsDescription[index],value:vm.config.data.options[index]});          
+        }
+      }
+      vm.vue = new Vue({
+        el: '#'+vm.config.htmlId,
+        data: function() {
+          return {
+            dynamicValidateForm: {             
+              inputName: vm.config.name,
+              inputId: vm.idfilter,
+              options:vm.opt,
+              optionsSelected:vm.config.data.optionsSelected
+            }
+          }
+        },
+        methods: {
+          valueChange : function(optionsSelected) {
+            $scope.$apply(function() {
+              vm.config.data.optionsSelected = optionsSelected;
+            });
+          }
+        }
+      })
+    };
+
+  
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope", "datasourceSolverService", "utilsService"];
+  angular.module('dashboardFramework')
+    .component('multiselectnumberdsfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/multiselectnumberdsfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
+ 
+  /** @ngInject */
+  function FilterController($scope,datasourceSolverService, utilsService) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    vm.options=[];
+    $scope.getDataFromDataSource = function (datasource, callbackF, filters, group, project, sort, limit, offset, param, debug) {
+      if (typeof filters === 'undefined' || filters === null) {
+        filters = [];
+      }
+      var id, name, dat;
+      return datasourceSolverService.getDataFromDataSourceForFilter({
+        type: 'query',
+        name: datasource,
+        refresh: 0,
+        triggers: [{ params: { filter: filters, group: (group ? group : []), project: (project ? project : []), sort: (sort ? sort : []), limit: (limit ? limit : -1), offset: (offset ? offset : -1), param: (param ? param : []), debug: (debug ? debug : false) }, emitTo: vm.id }]
+      }, function (id, name, dat) {
+        if (dat.error) {
+          console.error("Error in response datasource: " + dat.data);
+          dat.data = JSON.stringify({ "error": dat.data });
+        }
+        callbackF(dat.data, dat.error);
+      }, callbackF);
+    };
+
+    vm.$onInit = function () {     
+      var projects = []; 
+      if(typeof vm.config.data !=='undefined'){
+        delete vm.config.data.optionsDescription;
+        delete vm.config.data.startDate;
+        delete vm.config.data.endDate;
+        delete vm.config.data.selectedPeriod;
+        delete vm.config.data.realtime;
+        delete vm.config.data.optionsSelected;
+      }
+
+
+      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldValue !=='undefined' &&  vm.config.data.dsFieldValue.length>0){
+        projects.push({op:"",field: vm.config.data.dsFieldValue, alias:'filterCode'});
+      }
+      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldDes !=='undefined' && vm.config.data.dsFieldDes.length>0){
+        projects.push({op:"",field: vm.config.data.dsFieldDes, alias: 'filterDes'});
+      }
+      $scope.getDataFromDataSource(vm.config.data.ds,function(data){
+       try {
+         var dat = JSON.parse(data);
+         var keys = Object.keys(dat[0]); 
+         var opt = [];
+        
+         if( keys.length === 1){
+          for (var index = 0; index < dat.length; index++) { 
+           var tmpv=Object.values(dat[index])[0]; 
+           //filter distinct values for list
+           if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
+            opt.push({label:tmpv,value:tmpv});
+            }     
+               
+          }
+         }else{
+          for (var index = 0; index < dat.length; index++) { 
+            var tmpv=utilsService.getInsensitiveProperty(dat[index],'filterCode'); 
+            var tmpd=utilsService.getInsensitiveProperty(dat[index],'filterDes'); 
+           //filter distinct values for list
+             if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
+              opt.push({label:tmpd,value:tmpv});
+              }          
+           }
+         }
+       } catch (error) {         
+       }
+        vm.options = opt;
+        vm.vue = new Vue({
+          el: '#'+vm.config.htmlId,
+          data: function() {
+            return {
+              dynamicValidateForm: {             
+                inputName: vm.config.name,
+                inputId: vm.idfilter,
+                options:vm.options,
+                optionsSelected:vm.config.data.optionsSelected
+              }
+            }
+          },
+          methods: {
+            valueChange : function(optionsSelected) {
+              $scope.$apply(function() {
+                vm.config.data.optionsSelected = optionsSelected;
+              });
+            }
+          }
+        })  
+},null,null,projects
+)
+    };
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope"];
+  angular.module('dashboardFramework')
+    .component('multiselectfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/multiselectfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
+
+  /** @ngInject */
+  function FilterController($scope) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    
+    
+    vm.$onInit = function () {
+      vm.opt=[];
+      if( typeof vm.config.data.optionsDescription === 'undefined' || vm.config.data.optionsDescription === null ){
+        for (var index = 0; index < vm.config.data.options.length; index++) {
+          vm.opt.push({label:vm.config.data.options[index],value:vm.config.data.options[index]});          
+        }
+      }else{
+        for (var index = 0; index < vm.config.data.options.length; index++) {
+          vm.opt.push({label:vm.config.data.optionsDescription[index],value:vm.config.data.options[index]});          
+        }
+      }
+      vm.vue = new Vue({
+        el: '#'+vm.config.htmlId,
+        data: function() {
+          return {
+            dynamicValidateForm: {             
+              inputName: vm.config.name,
+              inputId: vm.idfilter,
+              options:vm.opt,
+              optionsSelected:vm.config.data.optionsSelected
+            }
+          }
+        },
+        methods: {
+          valueChange : function(optionsSelected) {
+            $scope.$apply(function() {
+              vm.config.data.optionsSelected = optionsSelected;
+            });
+          }
+        }
+      })
+    };
+
+  
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope", "datasourceSolverService", "utilsService"];
+  angular.module('dashboardFramework')
+    .component('multiselectdsfilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/multiselectdsfilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
+  
+  /** @ngInject */
+  function FilterController($scope,datasourceSolverService, utilsService) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    vm.options=[];   
+    
+    $scope.getDataFromDataSource = function (datasource, callbackF, filters, group, project, sort, limit, offset, param, debug) {
+      if (typeof filters === 'undefined' || filters === null) {
+        filters = [];
+      }
+      var id, name, dat;
+      return datasourceSolverService.getDataFromDataSourceForFilter({
+        type: 'query',
+        name: datasource,
+        refresh: 0,
+        triggers: [{ params: { filter: filters, group: (group ? group : []), project: (project ? project : []), sort: (sort ? sort : []), limit: (limit ? limit : -1), offset: (offset ? offset : -1), param: (param ? param : []), debug: (debug ? debug : false) }, emitTo: vm.id }]
+      }, function (id, name, dat) {
+        if (dat.error) {
+          console.error("Error in response datasource: " + dat.data);
+          dat.data = JSON.stringify({ "error": dat.data });
+        }
+        callbackF(dat.data, dat.error);
+      }, callbackF);
+    };
+
+    vm.$onInit = function () {     
+      var projects = []; 
+      
+      if(typeof vm.config.data !=='undefined'){
+        delete vm.config.data.optionsDescription;
+        delete vm.config.data.startDate;
+        delete vm.config.data.endDate;
+        delete vm.config.data.selectedPeriod;
+        delete vm.config.data.realtime;
+        delete vm.config.data.optionsSelected;
+      }
+      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldValue !=='undefined' &&  vm.config.data.dsFieldValue.length>0){
+        projects.push({op:"",field: vm.config.data.dsFieldValue,  alias:'filterCode'});
+      }
+      if(typeof vm.config.data !=='undefined' && typeof vm.config.data.dsFieldDes !=='undefined' &&  vm.config.data.dsFieldDes.length>0){
+        projects.push({op:"",field: vm.config.data.dsFieldDes, alias: 'filterDes'});
+      }
+      $scope.getDataFromDataSource(vm.config.data.ds,function(data){
+       try {
+         var dat = JSON.parse(data);
+         var keys = Object.keys(dat[0]); 
+         var opt = [];
+        
+         if( keys.length === 1){
+          for (var index = 0; index < dat.length; index++) { 
+           var tmpv=Object.values(dat[index])[0]; 
+           //filter distinct values for list
+           if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
+            opt.push({label:tmpv,value:tmpv});
+            }     
+               
+          }
+         }else{
+          for (var index = 0; index < dat.length; index++) { 
+            var tmpv=utilsService.getInsensitiveProperty(dat[index],'filterCode'); 
+            var tmpd=utilsService.getInsensitiveProperty(dat[index],'filterDes'); 
+           //filter distinct values for list
+             if (opt.filter(function(e) { return e.value === tmpv; }).length === 0) {
+              opt.push({label:tmpd,value:tmpv});
+              }          
+           }
+         }
+       } catch (error) {         
+       }
+        vm.options = opt;
+        vm.vue = new Vue({
+          el: '#'+vm.config.htmlId,
+          data: function() {
+            return {
+              dynamicValidateForm: {             
+                inputName: vm.config.name,
+                inputId: vm.idfilter,
+                options:vm.options,
+                optionsSelected:vm.config.data.optionsSelected
+              }
+            }
+          },
+          methods: {
+            valueChange : function(optionsSelected) {
+              $scope.$apply(function() {
+                vm.config.data.optionsSelected = optionsSelected;
+              });
+            }
+          }
+        })  
+},null,null,projects
+)
+    };
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterController.$inject = ["$scope"];
+  angular.module('dashboardFramework')
+    .component('livefilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/livefilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"
+      }
+    });
+
+  /** @ngInject */
+  function FilterController( $scope ) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    
+    
+    vm.$onInit = function () {
+
+   //   startDate:moment().subtract(8,'hour'),
+   //   endDate:moment(),   
+   //if realtime use now function name(params)
+   //NOW();
+   //NOW(“format“,'unitTime', amount)
+   //NOW("yyyy-MM-dd'T'HH:mm:ss'Z'","hour",-intervalDates)
+
+   var startDate = moment().subtract(vm.config.data.selectedPeriod,'hour');
+   var endDate = moment();
+
+   if(vm.config.data.realtime == "start"){
+      vm.config.data.startDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",-'+vm.config.data.selectedPeriod+')';
+      vm.config.data.endDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",0)';
+   }else{
+    startDate = moment (vm.config.data.startDate,moment.ISO_8601) ;  
+    endDate = moment (vm.config.data.endDate,moment.ISO_8601) ; 
+   }   
+
+      vm.vue = new Vue({
+        el: '#'+vm.config.htmlId,
+        data: function() {
+          return {
+            dynamicValidateForm: {
+              intervalDates: [new Date(startDate.format("YYYY-MM-DDTHH:mm")),new Date(endDate.format("YYYY-MM-DDTHH:mm"))],              
+              options: [{
+                value: 8,
+                label: '8 h'
+              }, {
+                value: 16,
+                label: '16 h'
+              }, {
+                value: 24,
+                label: '24 h'
+              }],
+              selectedPeriod:vm.config.data.selectedPeriod,
+              realtime :vm.config.data.realtime            
+            }
+          }
+        },
+        methods: {
+          dateChange : function(dates) {
+            $scope.$apply(function() {
+              var startDate = moment(dates[0]);
+              var endDate = moment(dates[1]);
+              vm.config.data.startDate =startDate.toISOString();
+              vm.config.data.endDate = endDate.toISOString();
+            });
+          },
+          periodChange : function(selectedPeriod) {
+            $scope.$apply(function() {
+              vm.config.data.startDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",-'+selectedPeriod+')';
+              vm.config.data.endDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",0)';
+              vm.config.data.selectedPeriod = selectedPeriod;
+            });
+          },
+          realTimeChange : function(realtime) {
+            var selectedPeriod,intervalDates;
+           
+            if(realtime == "stop"){
+              
+              var startDate = moment().subtract(this.dynamicValidateForm.selectedPeriod,'hour');
+              var endDate = moment();
+              this.dynamicValidateForm.intervalDates = [new Date(startDate.format("YYYY-MM-DDTHH:mm")),new Date(endDate.format("YYYY-MM-DDTHH:mm"))];              
+            }        
+
+            selectedPeriod = this.dynamicValidateForm.selectedPeriod;
+            intervalDates = this.dynamicValidateForm.intervalDates;            
+            $scope.$apply(function() {
+              vm.config.data.realtime = realtime;
+              if(realtime == "stop"){
+                vm.config.data.startDate =intervalDates[0].toISOString();
+                vm.config.data.endDate =  intervalDates[1].toISOString();
+              }else{
+                vm.config.data.realtime = realtime;
+                vm.config.data.startDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",-'+selectedPeriod+')';
+                vm.config.data.endDate = 'NOW("yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","hour",0)';
+              }          
+            });
+          }
+        }
+      })
+    };
+
+  
+  }
+})();
+
+(function () {
+    'use strict';
+  
+       FilterController.$inject = ["$scope"];
     angular.module('dashboardFramework')
-      .component('synoptic', {
-        templateUrl: 'app/components/view/synopticComponent/synoptic.html',
-        controller: SynopticController,
+      .component('intervaldatestringfilter', {
+        templateUrl: 'app/components/view/filterComponent/filtersComponents/intervaldatestringfilter.html',
+        controller: FilterController,
         controllerAs: 'vm',
-        bindings: {
-          synoptic: "=?",
-          backgroundcolorstyle:"<?"
+        bindings:{
+          idfilter:"<?",
+          datasource: "<?",
+          config:"=?"
         }
       });
-
+  
     /** @ngInject */
-    function SynopticController($rootScope, $scope, $element, $compile, datasourceSolverService, httpService, interactionService, utilsService, urlParamService, filterService) {
+    function FilterController( $scope ) {
       var vm = this;
-
-      vm.config = new Map();
-      var SYNOPTIC_ = 'synoptic_';
-      var SYNOPTIC = 'synoptic_';
-      vm.synopticFunctions = {};
-      vm.$onInit = function () {  
-        //Init background color
-        if(typeof vm.backgroundcolorstyle === 'undefined'){
-          document.querySelector('html').style.backgroundColor="hsl(0, 0%, 100%)";
-          document.querySelector('body').style.backgroundColor="hsl(0, 0%, 100%)";
-        }else{
-          document.querySelector('html').style.backgroundColor = vm.backgroundcolorstyle;
-          document.querySelector('body').style.backgroundColor = vm.backgroundcolorstyle;
-        }
+      //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+      
+      vm.$onInit = function () {
+     
+        var startDate = moment().subtract(8,'hour');
+        var endDate = moment();
+     
+         if(typeof vm.config.data.startDate!=='undefined' && vm.config.data.startDate!=null ){
+            startDate = moment (vm.config.data.startDate,moment.ISO_8601) ;  
+         }
+         if(typeof vm.config.data.startDate!=='undefined' && vm.config.data.startDate!=null ){
+            endDate = moment (vm.config.data.endDate,moment.ISO_8601) ; 
+         } 
+     
+           vm.vue = new Vue({
+             el: '#'+vm.config.htmlId,
+             data: function() {
+               return {
+                 dynamicValidateForm: {
+                   inputName: vm.config.name,
+                   intervalDates: [new Date(startDate.format("YYYY-MM-DDTHH:mm")),new Date(endDate.format("YYYY-MM-DDTHH:mm"))]                 
+                 }
+               }
+             },
+             methods: {
+               dateChange : function(dates) {
+                 $scope.$apply(function() {
+                   var startDate = moment(dates[0]);
+                   var endDate = moment(dates[1]);
+                   vm.config.data.startDate =startDate.toISOString();
+                   vm.config.data.endDate = endDate.toISOString();
+                 });
+               }
+             }
+           })
+         };
+     
        
-
-          if(typeof vm.synoptic!=='undefined'){
-              vm.config = new Map(vm.synoptic.conditions);
-              angular.element( document.querySelector( '#synopticbody' ) ).empty();
-              var  parsesvgImage = vm.synoptic.svgImage.split("xlink:").join(" target=\"_blank\" ");
-              document.getElementById('synopticbody').innerHTML = parsesvgImage;
-              document.querySelector('svg g title').innerHTML='';       
-                //connect to datasources
-              createDatasourceHash();
-              createClickEvents();
-              interactionService.registerGadget(SYNOPTIC);
-              $scope.$on(SYNOPTIC, eventSyMessageProcessor);
-          }
-
-          var elems =  document.querySelectorAll('#synopticbody > svg title');
-          if(elems!=null && elems.length>0){
-            for(var i = 0; i < elems.length;i++){
-              elems[i].innerHTML=''
-            }
-          }
-         
-        }
-
-
-
-        function createDatasourceHash() {
-          vm.datasources = [];
-          if (vm.config.size > 0) {
-            vm.config.forEach(function (value, key) {
-              if (!vm.datasources.includes(value.datasource)) {
-                vm.datasources.push(value.datasource);
-              }
-            });
-            establishConnectionsDatasources();
-          }
-        }
-
-        function establishConnectionsDatasources() {
-
-          for (var i = 0; i < vm.datasources.length; i++) {
-            if(typeof vm.datasources[i]!== 'undefined' && vm.datasources[i].length>0){
-            $scope.$on(SYNOPTIC_ + vm.datasources[i], eventSyProcessor);
-              datasourceSolverService.registerSingleDatasourceAndFirstShot( //Raw datasource no group, filter or projections
-                {
-                  type: 'query',
-                  name: vm.datasources[i],
-                  refresh: 5,
-                  triggers: [{
-                    params: {
-                      filter: [],
-                      group: [],
-                      project: []
-                    },
-                    emitTo: SYNOPTIC_ + vm.datasources[i]
-                  }]
-                }, true)
-            }
-          }
-        }
-
-       function parseLabel(dataVal){
-        var result=dataVal;
-        if(typeof dataVal !== 'undefined' && dataVal!== null){
-          if(!isNaN(dataVal)){
-            var tempNum = parseFloat(dataVal);
-            tempNum=+tempNum.toFixed(2);
-            result = tempNum;
-          }
-        }
-        return result;
        }
+     })();
+     
+(function () {
+  'use strict';
 
-        function eventSyProcessor(event, dataEvent) {
-          console.log('eventSyProcessor in');
-          console.log(event);
-          console.log(dataEvent);
+     FilterController.$inject = ["$scope"];
+  angular.module('dashboardFramework')
+    .component('intervaldatefilter', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/intervaldatefilter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"
+      }
+    });
 
-          var datasource = event.name.substring(9, event.name.length);
-          console.log(datasource);
-          if (typeof vm.config != 'undefined' && vm.config != null) {
-            vm.config.forEach(function (value, key) {
-              if (value.datasource === datasource) {
-                console.log(key)
-                switch (value.class) {
-                  case 'label':
-                      var dataVal = utilsService.getJsonValueByJsonPath(dataEvent.data[0], utilsService.replaceBrackets(value.fieldAtt), 0);
-                    if (typeof dataVal !== 'undefined' && dataVal != null) {
-                      
-                      var resulWithUnitsOfMeasure = parseLabel(dataVal);
-                      if(typeof value.unitsOfMeasure !== 'undefined' && value.unitsOfMeasure !== null && value.unitsOfMeasure.length>0){
-                        resulWithUnitsOfMeasure = resulWithUnitsOfMeasure+' '+value.unitsOfMeasure;
-                      }
-                      document.querySelector("#" + key).innerHTML = resulWithUnitsOfMeasure;
-                    }
-                    break;
-                  case 'indicator':
+  /** @ngInject */
+  function FilterController( $scope ) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    
+    vm.$onInit = function () {
+   
+      var startDate = moment().subtract(8,'hour');
+      var endDate = moment();
+   
+       if(typeof vm.config.data.startDate!=='undefined' && vm.config.data.startDate!=null ){
+          startDate = moment (vm.config.data.startDate,moment.ISO_8601) ;  
+       }
+       if(typeof vm.config.data.startDate!=='undefined' && vm.config.data.startDate!=null ){
+          endDate = moment (vm.config.data.endDate,moment.ISO_8601) ; 
+       } 
+   
+         vm.vue = new Vue({
+           el: '#'+vm.config.htmlId,
+           data: function() {
+             return {
+               dynamicValidateForm: {
+                 inputName: vm.config.name,
+                 intervalDates: [new Date(startDate.format("YYYY-MM-DDTHH:mm")),new Date(endDate.format("YYYY-MM-DDTHH:mm"))]                 
+               }
+             }
+           },
+           methods: {
+             dateChange : function(dates) {
+               $scope.$apply(function() {
+                 var startDate = moment(dates[0]);
+                 var endDate = moment(dates[1]);
+                 vm.config.data.startDate =startDate.toISOString();
+                 vm.config.data.endDate = endDate.toISOString();
+               });
+             }
+           }
+         })
+       };
+   
+     
+     }
+   })();
+   
+(function () {
+  'use strict';
 
-                    break;
-                  case 'progress_bar':
-                      var dataVal = utilsService.getJsonValueByJsonPath(dataEvent.data[0], utilsService.replaceBrackets(value.fieldAtt), 0);
-                    if (typeof dataVal !== 'undefined' && dataVal != null) {
-                      var size;
-                      if (dataVal > value.condition.maxValue){
-                        size = value.condition.orgSize}
-                      else if (dataVal < value.condition.minValue){
-                        size = 0;
-                      }
-                      else{
-                        size = dataVal * value.condition.orgSize / (value.condition.maxValue - value.condition.minValue);
-                      }
-                      document.querySelector("#" + key).setAttribute(value.elementAttr, size); 
-                    }
-                    break;
-                  default:
-                    break;
-                }
-               
+  ActionController.$inject = ["$scope"];
+  angular.module('dashboardFramework')
+    .component('activaterefreshaction', {
+      templateUrl: 'app/components/view/filterComponent/filtersComponents/activaterefreshaction.html',
+      controller: ActionController,
+      controllerAs: 'vm',
+      bindings:{
+        idfilter:"<?",
+        datasource: "<?",
+        config:"=?"      
+      }
+    });
 
-                //if color defined
-                if (value.color !== 'undefined' && value.color !== '') {
-                  var dataVal = utilsService.getJsonValueByJsonPath(dataEvent.data[0], utilsService.replaceBrackets(value.field), 0);
-                  console.log(dataVal);
-                  if (typeof dataVal !== 'undefined' && dataVal != null) {
-                    var color;
-                    if (value.color.cutValue == "") {
-                      color = (parseFloat(dataVal)) ? value.color.colorOn : value.color.colorOff;
+  /** @ngInject */
+  function ActionController($scope) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":""}]
+    
+    
+    vm.$onInit = function () {     
+      vm.vue = new Vue({
+        el: '#'+vm.config.htmlId,
+        data: function() {
+          return {
+            dynamicValidateForm: {
+              inputValue: vm.config.value,
+              inputName: vm.config.name,
+              inputId: vm.idfilter
+            }
+          }
+        },
+        methods: {
+          valueChange : function(inputValue) {
+            $scope.$apply(function() {             
+                vm.config.value=inputValue;                      
+            });
+          }
+        }
+      })
+    };
+
+  
+  }
+})();
+
+(function () {
+  'use strict';
+
+  angular.module('dashboardFramework')
+    .controller(
+      'editTemplateParamsController',
+      ["$scope", "__env", "$mdCompiler", "httpService", "type", "config", "layergrid", "edit", "element", "utilsService", "create", "inline", function ($scope,__env, $mdCompiler, httpService, type, config, layergrid, edit, element, utilsService,create,inline) {
+        var agc = this;
+
+        $scope.tempg = {}
+
+        $scope.sync = true;
+        $scope.syncds = true;
+        $scope.synctemp = false
+
+        $scope.listeners = []
+
+        $scope.clearListeners = function () {
+          $scope.listeners.forEach(function (listener) {
+            window.removeEventListener(listener.event, listener.callback);
+          })
+        }  
+
+        agc.$onInit = function () {
+          if (!$scope.config.tconfig || (Object.keys($scope.config.tconfig).length == 1 && "metainf" in $scope.config.tconfig)) {
+            $scope.getPredefinedParameters($scope.config.content);
+            $scope.getPredefinedParameters($scope.config.contentcode);
+          } else {
+            $scope.gformparameters = JSON.parse(JSON.stringify($scope.config.tconfig)).gform;
+          }
+          showEditInlineStyle();
+
+          var fnChangeMainDatasource = function (a) {
+            if ($scope.syncds) {
+              $scope.syncds = false;
+              window.setTimeout(function(){
+                $scope.triggerFullGadgetRefresh();
+                $scope.syncds = true;
+              }, 200)
+            }
+          }
+          
+          var fnChangeParam = function (a) {
+            if ($scope.sync) {
+              $scope.sync = false;
+              window.setTimeout(function(){
+                $scope.triggerFullGadgetRefresh(true);
+                $scope.sync = true;
+              }, 200)
+            }
+          }
+
+          window.addEventListener('ChangeMainDatasource', fnChangeMainDatasource, false);
+          window.addEventListener('ChangeParam', fnChangeParam, false);
+
+          $scope.listeners.push(
+            {
+              event: 'ChangeMainDatasource',
+              callback: fnChangeMainDatasource
+            }
+          )
+
+          $scope.listeners.push(
+            {
+              event: 'ChangeParam',
+              callback: fnChangeParam
+            }
+          )
+        }
+
+        function showEditInlineStyle() {
+          if (create) {
+            $scope.tempg = JSON.parse(JSON.stringify($scope.config));
+            $scope.tempg.tempgadget = true;
+
+            function initialConfig() {
+              function setDefault(elements, localvalue) {
+                for (element in elements) {
+                  if (elements[element].elements && elements[element].elements.length > 0) {
+                    if (elements[element].type === 'section') {
+                      localvalue[elements[element].name] = {}
+                      setDefault(elements[element].elements, localvalue[elements[element].name])
                     } else {
-                      color = (parseFloat(dataVal) > parseFloat(value.color.cutValue)) ? value.color.colorOn : value.color.colorOff;
+                      localvalue[elements[element].name] = []
                     }
-                    document.querySelector("#" + key).setAttribute("fill", color);
+                  } else {
+                    localvalue[elements[element].name] = JSON.parse(JSON.stringify(elements[element].default == undefined ? null : elements[element].default))
                   }
                 }
-
               }
-            });
+              var defaultTParams = {}
+              setDefault($scope.config.tconfig.gform, defaultTParams);
+              return defaultTParams;
+            }
+
+            $scope.tempg.config = initialConfig();
+            $scope.config.config = JSON.stringify($scope.tempg.config)
+            $scope.tempg.tparams = {parameters: $scope.tempg.config, datasource: null}
+            $scope.tempg.params = {parameters: $scope.tempg.config, datasource: null}
+
+            window.setTimeout(function(){
+              loadTemplateForm();
+            }, 0)
+
           }
+          showNoCheckEditInlineStyle();
         }
 
-        function createClickEvents(){
-          vm.config.forEach(function (value, key) {
-            if (value.class === 'button'){
-           /* var ins="{'"+conditions[key].ontologyAssetId+"':'"+conditions[key].value+"'}";
-              var d = new Date();
-              var ins = '{"Feed":{ "tagId":"'+conditions[key].ontologyAssetId+'","timestamp":{"$date": "'+d.toISOString()+'"},"measure":{"measure":"'+conditions[key].value+'"}}}'
-              $("#"+conditions[key].elementId).click(ins,function(ins){
-                insertInstance(ins.data)
-              });*/
-            }else if(value.class === 'switch'){
-             /* var ins="{'"+conditions[key].ontologyAssetId+"':'"+conditions[key].value+"'}";
-              var d = new Date();
-              var ins = '{"Feed":{ "tagId":"'+conditions[key].ontologyAssetId+'","timestamp":{"$date": "'+d.toISOString()+'"},"measure":{"measure":"<measure>"}}}'
-              conditions[key].value= (conditions[key].value=='1')?0:1;
-              data={ins:ins,val:conditions[key].value}
-              $("#"+conditions[key].elementId).click(data, function(data){
-                var ins = data.data.ins.replace('<measure>',data.data.val%2);
-                data.data.val++;
-                insertInstance(ins)
-              });*/
+        function showNoCheckEditInlineStyle() {
+          window.setTimeout(function(){
+            $("#" + (element && element.id?element.id:$scope.config.id) + " gridster-item").css("border","1px solid #c6c6c6");
+          }, 100)
+        }
+
+        function clearTempGadgets() {
+          if($scope.layergrid && $scope.layergrid.length>0){
+            var index = $scope.layergrid.findIndex(function (element){return element.tempgadget});
+            if (index != -1) {
+              $scope.layergrid.splice(index, 1);
             }
-        
-            if(value.events){
-              for(var e in value.events){
-                (function(index,valu,ke){
-                  try{                  
-                    document.getElementById(ke).addEventListener(index,function(){eval(valu[index])});                                 
-                  }catch(err){console.log(err)}
-                })(e,value.events,key);
+          }
+          utilsService.forceRender($scope);
+        }
+
+        function hideEditInlineStyle() {
+          if (create) {
+            clearTempGadgets();
+          }
+          $("#" + (element && element.id?element.id:$scope.config.id) + " gridster-item").css("border","none");
+        }
+
+        function loadTemplateForm() {
+          var gform = JSON.parse(JSON.stringify($scope.gformparameters));
+          if ($scope.config.config) {
+            var gformvalue = utilsService.legacyToNewParamsWithDatasource(JSON.parse($scope.config.config), $scope.element?$scope.element.datasource:null);
+            if (!__env.dashboardEngineAvoidReassign) {
+              gformvalue = utilsService.reassign(gform, gformvalue)
+            }
+          } else {
+            var gformvalue = {}
+          }
+
+          $scope.vueapp = new Vue({
+            el: '#gform',
+            data: {
+              list2: gform,
+              gformvalue: utilsService.fillWithDefaultFormData(gformvalue, gform)
+            },
+            methods: {
+              remove: function(list,index){
+                list.splice(index, 1);
+              },
+              getDefaultTParams: function() {
+                function setDefault(elements, localvalue) {
+                  for (element in elements) {
+                    if (elements[element].elements && elements[element].elements.length > 0) {
+                      localvalue[elements[element].name] = {}
+                      setDefault(elements[element].elements, localvalue[elements[element].name])
+                    } else {
+                      localvalue[elements[element].name] = JSON.parse(JSON.stringify(elements[element].default == undefined ? null : elements[element].default))
+                    }
+                  }
+                }
+                var defaultTParams = {}
+                setDefault(this.list2, defaultTParams);
+                return defaultTParams;
+              }
+            },
+            mounted: function() {
+              if (create) {
+                window.setTimeout(
+                  function(){
+                    $scope.triggerFullGadgetRefresh(true);
+                  },
+                  200
+                );
               }
             }
           });
         }
 
-
-        $scope.sendFilter = function (field, value, op) {
-          var filterStt = {};
-          if (typeof op === 'undefined') {
-            op = "="
-          }
-          filterStt[field] = {
-            value: value,
-            id: 'synoptic',
-            op: op
-          };
-          interactionService.sendBroadcastFilter('synoptic', filterStt);
+        if (!create) { 
+          window.setTimeout(loadTemplateForm,0);
         }
-    
-        vm.sendFilter = $scope.sendFilter;
-     
-       vm.sendFilters =  function () {
-        filterService.sendFilters('synoptic', vm.filters);
-      }
-    
-    //Function to send a value, parameters target gadget and value, value can be a json for example 
-        $scope.sendValue = function (topic, value) {
-          var filterStt ={};
-            filterStt[topic] = {
-            "typeAction": "value", 
-            "id": topic, 
-            "value": value
-          };
-    
-          interactionService.sendBroadcastFilter('synoptic', filterStt);     
-        }
-        vm.sendValue = $scope.sendValue;
-      //Function to receive values over write function to add the desired functionality when receiving a value
-        $scope.receiveValue = function (data) {
+       
+        $scope.type = type;
+        $scope.config = config;
+        $scope.element = element;
+        $scope.layergrid = layergrid;
+        $scope.edit = edit;
+        $scope.inline = inline;
+        $scope.datasource;
+        $scope.datasources = [];
+        $scope.datasourceFields = [];
+        $scope.gformparameters = [];
         
+        $scope.templates = [];
+
+        $scope.create = create;
+        $scope.dat ={};
+        $scope.dat.ident ;
+        $scope.dat.desc ;
+
+        $scope.close = function() {
+          window.dispatchEvent(new CustomEvent('editTemplateParamsclose',{}));
+          hideEditInlineStyle();
+          $scope.clearListeners();
+        };        
+
+       
+        $scope.loadDatasources = function(){
+          return httpService.getDatasources().then(
+            function(response){
+              $scope.datasources=response.data;
+              
+            },
+            function(e){
+              console.log("Error getting datasources: " +  JSON.stringify(e))
+            }
+          );
+        };
+  
+        $scope.iterate=  function (obj, stack, fields) {
+          for (var property in obj) {
+               if (obj.hasOwnProperty(property)) {
+                   if (typeof obj[property] == "object") {
+                    $scope.iterate(obj[property], stack + (stack==""?'':'.') + property, fields);
+            } else {
+                       fields.push({field:stack + (stack==""?'':'.') + property, type:typeof obj[property]});
+                   }
+               }
+            }    
+            return fields;
+         }
+
+        
+
+        /**we look for the parameters in the source code to create the form */
+        $scope.getPredefinedParameters = function(str){
+          var regexTagHTML =  /<![\-\-\s\w\>\=\"\'\,\:\+\_\/]*\-->/g;
+          var regexTagJS =  /\/\*[\-\-\s\w\>\=\"\'\,\:\+\_\/]*\*\//g;
+          var regexName = /name\s*=\s*\"[\s\w\>\=\-\'\+\_\/]*\s*\"/g;
+          var regexDescription = /description\s*=\s*\"[\s\w\>\=\-\'\+\_\/]*\s*\"/g;
+          var regexOptions = /options\s*=\s*\"[\s\w\>\=\-\'\:\,\+\_\/]*\s*\"/g;
+          var found=[];
+          found = utilsService.searchTag(regexTagHTML,str).concat(utilsService.searchTag(regexTagJS,str));	
+          
+          found.unique=function unique (a){
+            return function(){return this.filter(a)}}(function(a,b,c){return c.indexOf(a,b+1)<0
+           }); 
+          found = found.unique(); 
+      
+          for (var i = 0; i < found.length; i++) {			
+            var tag = found[i];
+            
+            var name = utilsService.searchTagContentName(regexName,tag)
+            var param = {
+              name: name
+            }
+            if(tag.replace(/\s/g, '').search('type="text"')>=0 && tag.replace(/\s/g, '').search('label-osp')>=0){
+              param.type = "input-text"
+            }else if(tag.replace(/\s/g, '').search('type="number"')>=0 && tag.replace(/\s/g, '').search('label-osp')>=0){
+              param.type = "input-number"
+            }else if(tag.replace(/\s/g, '').search('type="ds"')>=0 && tag.replace(/\s/g, '').search('label-osp')>=0){
+              param.type = "ds-field(ds[0].)"
+            }else if(tag.replace(/\s/g, '').search('type="ds_parameter"')>=0 && tag.replace(/\s/g, '').search('label-osp')>=0){
+              param.type = "ds-field"
+            }else if(tag.replace(/\s/g, '').search('type="ds"')>=0 && tag.replace(/\s/g, '').search('select-osp')>=0){
+              param.type = "selector";
+              var options = utilsService.searchTagContentName(regexOptions,tag);
+              if (options && options.length > 0) {
+                param.options = options.split(",").map(
+                  function(option){
+                    return {
+                      value: option
+                    }
+                  }
+                )
+              }
+            }
+            if (name) {
+              $scope.gformparameters.push(param);
+            }
+           } 
+          }       
+        
+        $scope.loadDatasourcesFields = function(){
+          
+          if($scope.config.datasource!=null && $scope.config.datasource.id!=null && $scope.config.datasource.id!=""){
+               return httpService.getsampleDatasources($scope.config.datasource.id).then(
+                function(response){
+                  $scope.datasourceFields=$scope.iterate(response.data[0],"", []);
+                },
+                function(e){
+                  console.log("Error getting datasourceFields: " +  JSON.stringify(e))
+                }
+              );
+            }
+            else 
+            {return null;}
+      }
+
+        $scope.triggerFullGadgetRefresh = function(noTriggerDatasource) {
+          $scope.vueapp.gformvalue.parameters = Object.assign({}, $scope.vueapp.gformvalue.parameters, $scope.vueapp.gformvalue.parameters)
+          $scope.parameters = $scope.vueapp._data.gformvalue;
+          if (!$scope.element || !$scope.element.params) { //tempGadget
+            $scope.element = $scope.tempg
+          }
+          $scope.element.params = utilsService.cloneJSON($scope.parameters)
+          $scope.element.tparams = $scope.element.params;
+          if (!noTriggerDatasource) {
+            if ($scope.parameters.datasource) {
+              $scope.element.datasource = JSON.parse(JSON.stringify($scope.parameters.datasource));
+            } else {
+              $scope.element.datasource = null
+            }
+          }
+          if (create && !$scope.synctemp) {
+            $scope.layergrid.push($scope.element);
+            $scope.synctemp = true;
+          }
+          utilsService.forceRender($scope);
         }
-     
-        vm.receiveValue = $scope.receiveValue;
-    
-        function eventSyMessageProcessor(event, dataEvent) {
-          console.log('eventSyMessageProcessor in');
-          console.log(event);
-          console.log(dataEvent);
+
+        $scope.save = function() {
+          clearTempGadgets();
+          $scope.parameters = $scope.vueapp._data.gformvalue;
+          if(!edit){
+            if(create){
+              //create new gadget with 
+              
+
+              var config = $scope.parameters;
+              var gadget = {
+                "identification": $scope.dat.ident,
+                "description": $scope.dat.desc,               
+                "config": JSON.stringify(config),
+                "gadgetMeasures": [],
+                "type": $scope.config.tempId,
+                "instance":true
+              }
+              if( $scope.config.datasource){     
+                gadget["datasource"]= {
+                  "identification": $scope.config.datasource.name,
+                  "query": $scope.config.datasource.query,
+                  "refresh": $scope.config.datasource.refresh,
+                  "maxValues": $scope.config.datasource.maxValues,
+                  "description": $scope.config.datasource.description
+                }
+              }
+
+              if (!inline) {//Gadget custom
+                return httpService.createGadget(gadget).then(
+                  function(response){
+                    $scope.config.type = $scope.type;                 
+                    $scope.config.params = $scope.parameters;
+                    $scope.config.tparams = $scope.parameters;
+                    $scope.config.gadgetid = response.data.id;
+                    $scope.config.datasource = $scope.parameters.datasource;
+
+                    if($scope.layergrid && $scope.layergrid.length>0){
+                     var index = $scope.layergrid.findIndex(function (element){return element.id===$scope.config.id});
+                     if(index<0){
+                        $scope.layergrid.push($scope.config);
+                      }else{
+                        $scope.layergrid[index]=$scope.config;
+                      }
+                    }else{
+                      $scope.layergrid.push($scope.config);
+                    }
+
+                    window.dispatchEvent(new CustomEvent("newgadgetcreated",{detail: $scope.config}));
+                    $scope.close();
+                  },
+                  function(e){
+                    console.log("Error create Custom Gadget: " +  JSON.stringify(e))
+                  }
+                );
+              } else {//Gadget inline
+                $scope.config.type = $scope.type;
+                $scope.config.params = $scope.parameters;
+                $scope.config.tparams = $scope.parameters;
+                $scope.config.datasource = $scope.parameters.datasource;
+                if($scope.layergrid && $scope.layergrid.length>0){
+                  var index = $scope.layergrid.findIndex(function (element){return element.id===$scope.config.id});
+                  if(index<0){
+                    $scope.layergrid.push($scope.config);
+                  }else{
+                    $scope.layergrid[index]=$scope.config;
+                  }
+                 }else{
+                   $scope.layergrid.push($scope.config);
+                 }
+                window.dispatchEvent(new CustomEvent("newgadgetcreated",{detail: $scope.config}));
+                //$scope.close();
+              } 
+            }else{  
+              $scope.config.type = $scope.type;
+              if($scope.config.template){// ID mode, save init params (edit only params)
+                $scope.config.params = $scope.parameters;
+              }
+              else{ // edit code mode (no id reference) 
+                $scope.config.content=utilsService.parseProperties($scope.config.content,$scope.parameters);         
+                $scope.config.contentcode=utilsService.parseProperties($scope.config.contentcode,$scope.parameters,true);
+                $scope.config.datasource = $scope.parameters.datasource
+              }             
+              if($scope.layergrid && $scope.layergrid.length>0){
+                var index = $scope.layergrid.findIndex(function (element){return element.id===$scope.config.id});
+                if(index<0){
+                  $scope.layergrid.push($scope.config);
+                }else{
+                  $scope.layergrid[index]=$scope.config;
+                }
+               }else{
+                 $scope.layergrid.push($scope.config);
+               }
+
+              //$scope.close();
+            }
+          }
+          else{ // only edit params (ID mode)
+            if (!inline) {
+              var configCustomGadget = $scope.parameters;
+              httpService.updateGadgetConf($scope.element.gadgetid,JSON.stringify(configCustomGadget)).then(
+                function(response){
+                  $scope.element.params = $scope.parameters;
+                  $scope.element.datasource = $scope.parameters.datasource;
+                 // $scope.close();
+                },
+                function(e){
+                  console.log("Error create Custom Gadget: " +  JSON.stringify(e));
+                 // $scope.close();
+                }
+              );
+            } else {
+              $scope.triggerFullGadgetRefresh()
+            }
+          }
+
+          showNoCheckEditInlineStyle();
+          $scope.close()
+        };
+      
+      }]
+    )
+  
+})();
+
+(function () {
+    'use strict';
+
+      SynopticEditorController.$inject = ["$rootScope", "$scope", "$element", "$compile", "datasourceSolverService", "httpService", "interactionService", "utilsService", "urlParamService", "filterService"];
+    angular.module('dashboardFramework')
+      .component('synopticeditor', {
+        templateUrl: 'app/components/view/synopticEditorComponent/synopticEditor.html',
+        controller: SynopticEditorController,
+        controllerAs: 'vm',
+        bindings: {          
+          synoptic: "=?",
+          config: "<?",
+          dashboardheader: "<?",
+          synopticinit: "<?",
+          iframe: "=?",
+          imagelib: "<?"
         }
+      }); 
+
+    /** @ngInject */
+    function SynopticEditorController($rootScope, $scope, $element, $compile, datasourceSolverService, httpService, interactionService, utilsService, urlParamService, filterService) {
+      var vm = this;
+
+  
+
+      vm.datasources = new Map();
 
 
       
+      vm.$onInit = function () {
+        //Charge datasources with fields
+        if(!vm.iframe){
+            httpService.getDatasources().then(
+              function(response){
+                for(var i=0;i<response.data.length;i++){
+                  loadFields(response.data[i].identification,response.data[i].id);
+                }
+              },
+              function(e){
+                console.log("Error getting datasources: " +  JSON.stringify(e))
+              }
+            );
+          }
+          //$('gridster').hide();
+        }
 
+        function loadFields(identification,id){
+          httpService.getFieldsFromDatasourceId(id).then(
+            function(data){
+              vm.datasources.set(identification,utilsService.transformJsonFieldsArrays(utilsService.getJsonFields(data.data[0],"", [])))  ;
+            }
+          )
+        }
+
+       vm.initsvgImage = function () {
+       
+          
+        
+/**  Conditions example
+          vm.conditions = new Map();
+
+          vm.conditions.set('svg_1', {
+            identification: 'rectangle',
+            datasource: 'helsinki',
+            field: 'Helsinki.year',
+            class: 'indicator',
+            elementAttr: 'fill',
+            color: {
+              colorOn: '#aaff00',
+              colorOff: '#ff0000',
+              cutValue: '2'
+            }
+          });
+  
+          vm.conditions.set('svg_2', {
+            identification: 'circle',
+            datasource: 'helsinki',
+            field: 'Helsinki.population_women',
+            class: 'indicator',
+            elementAttr: 'fill',
+            color: {
+              colorOn: '#aaff00',
+              colorOff: '#ff0000',
+              cutValue: '113710'
+            }
+          });
+*/  
+          //TODO catch window size and put on svg initial image
+          //initialize synoptic 
+          if(typeof vm.synoptic === 'undefined'){
+           
+            var width = 1280;
+            var height = 960;
+            if(typeof vm.synopticinit !== 'undefined' ){ 
+               width = vm.synopticinit.width;
+               height = vm.synopticinit.height;
+            }
+
+            vm.synoptic =  {
+              svgImage:             
+              '<svg width="'+width+'" height="'+height+'" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">'+            
+              ' <g class="layer">'+
+              ' <title>Layer 1</title>'+
+              ' </g>'+
+              '</svg>'
+              ,
+              conditions:[]
+             };
+          }
+          
+            /*
+          "imagelib":[{"name":"group1","description":"group1","content":[{"title":"imagen a","link":"http://a...."},{"title":"imagen b","link":"http://b...."}]},
+           {"name":"group2","description":"group2","content":[{"title":"imagen c","link":"http://a...."},{"title":"imagen d","link":"http://b...."}]} ]
+          */
+
+          vm.editor = document.getElementById("synoptic_editor");
+          vm.editor.contentWindow.svgEditor.canvas.setSvgString(vm.synoptic.svgImage);
+          vm.editor.contentWindow.svgEditor.setConditions(new Map(vm.synoptic.conditions));
+          vm.editor.contentWindow.svgEditor.setImageLibrary(vm.imagelib);
+          vm.editor.contentWindow.svgEditor.setIsIframe(vm.iframe);
+          if(!vm.iframe){
+            vm.editor.contentWindow.svgEditor.setDatasources(vm.datasources);
+          }
+       };
+       window.initsvgImage = function(){
+        vm.initsvgImage();
+      }
+       
       }
     })();
 (function () {
@@ -3452,7 +3327,7 @@ DatadiscoveryFieldPickerController.$inject = ["$log", "$scope", "$mdDialog", "$e
   angular.module('dashboardFramework')
     .controller(
       'baseTemplateController',
-      ["$rootScope", "$scope", "$element", "$mdCompiler", "datasourceSolverService", "httpService", "interactionService", "utilsService", "urlParamService", "filterService", "$translate", "$window", "cacheBoard", function($rootScope, $scope, $element, $mdCompiler, datasourceSolverService, httpService, interactionService, utilsService, urlParamService, filterService, $translate, $window, cacheBoard){
+      ["$rootScope", "$scope", "$element", "$mdCompiler", "datasourceSolverService", "httpService", "interactionService", "utilsService", "urlParamService", "filterService", "$translate", "$window", "cacheBoard", "gadgetManagerService", "viewService", function($rootScope, $scope, $element, $mdCompiler, datasourceSolverService, httpService, interactionService, utilsService, urlParamService, filterService, $translate, $window, cacheBoard, gadgetManagerService, viewService){
 
         /*
         From subcontrollers in vm
@@ -3482,6 +3357,8 @@ DatadiscoveryFieldPickerController.$inject = ["$log", "$scope", "$mdDialog", "$e
           //register Gadget in interaction service when gadget has id
           if (vm.id) {
             interactionService.registerGadget(vm.id);
+            gadgetManagerService.registerGadgetContext(vm.id, vm)
+            vm.gadgetState = viewService.getGadgetState(vm.id);
           }
           //Activate incoming events
           vm.unsubscribeHandler = $scope.$on(vm.id, vm.eventLProcessor);          
@@ -3523,6 +3400,7 @@ DatadiscoveryFieldPickerController.$inject = ["$log", "$scope", "$mdDialog", "$e
             else{
               vm.compileContent();
               loadDatasource();
+              vm.init = true;
             }
           }
           window.addEventListener('downloadData_'+vm.id, function (a) {
@@ -3772,10 +3650,27 @@ DatadiscoveryFieldPickerController.$inject = ["$log", "$scope", "$mdDialog", "$e
         vm.from = datasourceSolverService.from;
         vm.buildDSTransform = function () {
           var buildDSTransform = datasourceSolverService.from();
-          buildDSTransform.execute = null
-          buildDSTransform.apply = function() {
-            vm.datasource.transforms = this.buildparams();
+            
+          buildDSTransform.execute = function() {
+            refreshSubscriptionDatasource(vm.datasource, vm.datasource);
           }
+          buildDSTransform.applyOnly = function() {
+            if (vm.datasource) {
+              vm.datasource.transforms = vm.utils.cloneJSON(this.buildparams());
+            } else {
+              console.warn("Cannot apply transform to null datasource")
+            }
+          }
+          buildDSTransform.apply = function() {
+            if (vm.datasource && vm.init) { //If the gadget is already initiated we refresh de subscription of the datasource
+              var oldDatasource = vm.utils.cloneJSON(vm.datasource)
+            }
+            buildDSTransform.applyOnly()
+            if (vm.datasource && vm.init) { //If the gadget is already initiated we refresh de subscription of the datasource
+              refreshSubscriptionDatasource(vm.datasource, oldDatasource);
+            }
+          }
+
           return buildDSTransform;
         }
 
@@ -4100,133 +3995,320 @@ DatadiscoveryFieldPickerController.$inject = ["$log", "$scope", "$mdDialog", "$e
 (function () {
     'use strict';
 
-      SynopticEditorController.$inject = ["$rootScope", "$scope", "$element", "$compile", "datasourceSolverService", "httpService", "interactionService", "utilsService", "urlParamService", "filterService"];
+      SynopticController.$inject = ["$rootScope", "$scope", "$element", "$compile", "datasourceSolverService", "httpService", "interactionService", "utilsService", "urlParamService", "filterService"];
     angular.module('dashboardFramework')
-      .component('synopticeditor', {
-        templateUrl: 'app/components/view/synopticEditorComponent/synopticEditor.html',
-        controller: SynopticEditorController,
+      .component('synoptic', {
+        templateUrl: 'app/components/view/synopticComponent/synoptic.html',
+        controller: SynopticController,
         controllerAs: 'vm',
-        bindings: {          
+        bindings: {
           synoptic: "=?",
-          config: "<?",
-          dashboardheader: "<?",
-          synopticinit: "<?",
-          iframe: "=?",
-          imagelib: "<?"
+          backgroundcolorstyle:"<?"
         }
-      }); 
+      });
 
     /** @ngInject */
-    function SynopticEditorController($rootScope, $scope, $element, $compile, datasourceSolverService, httpService, interactionService, utilsService, urlParamService, filterService) {
+    function SynopticController($rootScope, $scope, $element, $compile, datasourceSolverService, httpService, interactionService, utilsService, urlParamService, filterService) {
       var vm = this;
 
-  
+      vm.config = new Map();
+      var SYNOPTIC_ = 'synoptic_';
+      var SYNOPTIC = 'synoptic_';
+      vm.synopticFunctions = {};
+      vm.$onInit = function () {  
+        //Init background color
+        if(typeof vm.backgroundcolorstyle === 'undefined'){
+          document.querySelector('html').style.backgroundColor="hsl(0, 0%, 100%)";
+          document.querySelector('body').style.backgroundColor="hsl(0, 0%, 100%)";
+        }else{
+          document.querySelector('html').style.backgroundColor = vm.backgroundcolorstyle;
+          document.querySelector('body').style.backgroundColor = vm.backgroundcolorstyle;
+        }
+       
 
-      vm.datasources = new Map();
+          if(typeof vm.synoptic!=='undefined'){
+              vm.config = new Map(vm.synoptic.conditions);
+              angular.element( document.querySelector( '#synopticbody' ) ).empty();
+              var  parsesvgImage = vm.synoptic.svgImage.split("xlink:").join(" target=\"_blank\" ");
+              document.getElementById('synopticbody').innerHTML = parsesvgImage;
+              document.querySelector('svg g title').innerHTML='';       
+                //connect to datasources
+              createDatasourceHash();
+              createClickEvents();
+              interactionService.registerGadget(SYNOPTIC);
+              $scope.$on(SYNOPTIC, eventSyMessageProcessor);
+          }
+
+          var elems =  document.querySelectorAll('#synopticbody > svg title');
+          if(elems!=null && elems.length>0){
+            for(var i = 0; i < elems.length;i++){
+              elems[i].innerHTML=''
+            }
+          }
+         
+        }
+
+
+
+        function createDatasourceHash() {
+          vm.datasources = [];
+          if (vm.config.size > 0) {
+            vm.config.forEach(function (value, key) {
+              if (!vm.datasources.includes(value.datasource)) {
+                vm.datasources.push(value.datasource);
+              }
+            });
+            establishConnectionsDatasources();
+          }
+        }
+
+        function establishConnectionsDatasources() {
+
+          for (var i = 0; i < vm.datasources.length; i++) {
+            if(typeof vm.datasources[i]!== 'undefined' && vm.datasources[i].length>0){
+            $scope.$on(SYNOPTIC_ + vm.datasources[i], eventSyProcessor);
+              datasourceSolverService.registerSingleDatasourceAndFirstShot( //Raw datasource no group, filter or projections
+                {
+                  type: 'query',
+                  name: vm.datasources[i],
+                  refresh: 5,
+                  triggers: [{
+                    params: {
+                      filter: [],
+                      group: [],
+                      project: []
+                    },
+                    emitTo: SYNOPTIC_ + vm.datasources[i]
+                  }]
+                }, true)
+            }
+          }
+        }
+
+       function parseLabel(dataVal){
+        var result=dataVal;
+        if(typeof dataVal !== 'undefined' && dataVal!== null){
+          if(!isNaN(dataVal)){
+            var tempNum = parseFloat(dataVal);
+            tempNum=+tempNum.toFixed(2);
+            result = tempNum;
+          }
+        }
+        return result;
+       }
+
+        function eventSyProcessor(event, dataEvent) {
+          console.log('eventSyProcessor in');
+          console.log(event);
+          console.log(dataEvent);
+
+          var datasource = event.name.substring(9, event.name.length);
+          console.log(datasource);
+          if (typeof vm.config != 'undefined' && vm.config != null) {
+            vm.config.forEach(function (value, key) {
+              if (value.datasource === datasource) {
+                console.log(key)
+                switch (value.class) {
+                  case 'label':
+                      var dataVal = utilsService.getJsonValueByJsonPath(dataEvent.data[0], utilsService.replaceBrackets(value.fieldAtt), 0);
+                    if (typeof dataVal !== 'undefined' && dataVal != null) {
+                      
+                      var resulWithUnitsOfMeasure = parseLabel(dataVal);
+                      if(typeof value.unitsOfMeasure !== 'undefined' && value.unitsOfMeasure !== null && value.unitsOfMeasure.length>0){
+                        resulWithUnitsOfMeasure = resulWithUnitsOfMeasure+' '+value.unitsOfMeasure;
+                      }
+                      document.querySelector("#" + key).innerHTML = resulWithUnitsOfMeasure;
+                    }
+                    break;
+                  case 'indicator':
+
+                    break;
+                  case 'progress_bar':
+                      var dataVal = utilsService.getJsonValueByJsonPath(dataEvent.data[0], utilsService.replaceBrackets(value.fieldAtt), 0);
+                    if (typeof dataVal !== 'undefined' && dataVal != null) {
+                      var size;
+                      if (dataVal > value.condition.maxValue){
+                        size = value.condition.orgSize}
+                      else if (dataVal < value.condition.minValue){
+                        size = 0;
+                      }
+                      else{
+                        size = dataVal * value.condition.orgSize / (value.condition.maxValue - value.condition.minValue);
+                      }
+                      document.querySelector("#" + key).setAttribute(value.elementAttr, size); 
+                    }
+                    break;
+                  default:
+                    break;
+                }
+               
+
+                //if color defined
+                if (value.color !== 'undefined' && value.color !== '') {
+                  var dataVal = utilsService.getJsonValueByJsonPath(dataEvent.data[0], utilsService.replaceBrackets(value.field), 0);
+                  console.log(dataVal);
+                  if (typeof dataVal !== 'undefined' && dataVal != null) {
+                    var color;
+                    if (value.color.cutValue == "") {
+                      color = (parseFloat(dataVal)) ? value.color.colorOn : value.color.colorOff;
+                    } else {
+                      color = (parseFloat(dataVal) > parseFloat(value.color.cutValue)) ? value.color.colorOn : value.color.colorOff;
+                    }
+                    document.querySelector("#" + key).setAttribute("fill", color);
+                  }
+                }
+
+              }
+            });
+          }
+        }
+
+        function createClickEvents(){
+          vm.config.forEach(function (value, key) {
+            if (value.class === 'button'){
+           /* var ins="{'"+conditions[key].ontologyAssetId+"':'"+conditions[key].value+"'}";
+              var d = new Date();
+              var ins = '{"Feed":{ "tagId":"'+conditions[key].ontologyAssetId+'","timestamp":{"$date": "'+d.toISOString()+'"},"measure":{"measure":"'+conditions[key].value+'"}}}'
+              $("#"+conditions[key].elementId).click(ins,function(ins){
+                insertInstance(ins.data)
+              });*/
+            }else if(value.class === 'switch'){
+             /* var ins="{'"+conditions[key].ontologyAssetId+"':'"+conditions[key].value+"'}";
+              var d = new Date();
+              var ins = '{"Feed":{ "tagId":"'+conditions[key].ontologyAssetId+'","timestamp":{"$date": "'+d.toISOString()+'"},"measure":{"measure":"<measure>"}}}'
+              conditions[key].value= (conditions[key].value=='1')?0:1;
+              data={ins:ins,val:conditions[key].value}
+              $("#"+conditions[key].elementId).click(data, function(data){
+                var ins = data.data.ins.replace('<measure>',data.data.val%2);
+                data.data.val++;
+                insertInstance(ins)
+              });*/
+            }
+        
+            if(value.events){
+              for(var e in value.events){
+                (function(index,valu,ke){
+                  try{                  
+                    document.getElementById(ke).addEventListener(index,function(){eval(valu[index])});                                 
+                  }catch(err){console.log(err)}
+                })(e,value.events,key);
+              }
+            }
+          });
+        }
+
+
+        $scope.sendFilter = function (field, value, op) {
+          var filterStt = {};
+          if (typeof op === 'undefined') {
+            op = "="
+          }
+          filterStt[field] = {
+            value: value,
+            id: 'synoptic',
+            op: op
+          };
+          interactionService.sendBroadcastFilter('synoptic', filterStt);
+        }
+    
+        vm.sendFilter = $scope.sendFilter;
+     
+       vm.sendFilters =  function () {
+        filterService.sendFilters('synoptic', vm.filters);
+      }
+    
+    //Function to send a value, parameters target gadget and value, value can be a json for example 
+        $scope.sendValue = function (topic, value) {
+          var filterStt ={};
+            filterStt[topic] = {
+            "typeAction": "value", 
+            "id": topic, 
+            "value": value
+          };
+    
+          interactionService.sendBroadcastFilter('synoptic', filterStt);     
+        }
+        vm.sendValue = $scope.sendValue;
+      //Function to receive values over write function to add the desired functionality when receiving a value
+        $scope.receiveValue = function (data) {
+        
+        }
+     
+        vm.receiveValue = $scope.receiveValue;
+    
+        function eventSyMessageProcessor(event, dataEvent) {
+          console.log('eventSyMessageProcessor in');
+          console.log(event);
+          console.log(dataEvent);
+        }
 
 
       
-      vm.$onInit = function () {
-        //Charge datasources with fields
-        if(!vm.iframe){
-            httpService.getDatasources().then(
-              function(response){
-                for(var i=0;i<response.data.length;i++){
-                  loadFields(response.data[i].identification,response.data[i].id);
-                }
-              },
-              function(e){
-                console.log("Error getting datasources: " +  JSON.stringify(e))
-              }
-            );
-          }
-          //$('gridster').hide();
-        }
 
-        function loadFields(identification,id){
-          httpService.getFieldsFromDatasourceId(id).then(
-            function(data){
-              vm.datasources.set(identification,utilsService.transformJsonFieldsArrays(utilsService.getJsonFields(data.data[0],"", [])))  ;
-            }
-          )
-        }
-
-       vm.initsvgImage = function () {
-       
-          
-        
-/**  Conditions example
-          vm.conditions = new Map();
-
-          vm.conditions.set('svg_1', {
-            identification: 'rectangle',
-            datasource: 'helsinki',
-            field: 'Helsinki.year',
-            class: 'indicator',
-            elementAttr: 'fill',
-            color: {
-              colorOn: '#aaff00',
-              colorOff: '#ff0000',
-              cutValue: '2'
-            }
-          });
-  
-          vm.conditions.set('svg_2', {
-            identification: 'circle',
-            datasource: 'helsinki',
-            field: 'Helsinki.population_women',
-            class: 'indicator',
-            elementAttr: 'fill',
-            color: {
-              colorOn: '#aaff00',
-              colorOff: '#ff0000',
-              cutValue: '113710'
-            }
-          });
-*/  
-          //TODO catch window size and put on svg initial image
-          //initialize synoptic 
-          if(typeof vm.synoptic === 'undefined'){
-           
-            var width = 1280;
-            var height = 960;
-            if(typeof vm.synopticinit !== 'undefined' ){ 
-               width = vm.synopticinit.width;
-               height = vm.synopticinit.height;
-            }
-
-            vm.synoptic =  {
-              svgImage:             
-              '<svg width="'+width+'" height="'+height+'" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">'+            
-              ' <g class="layer">'+
-              ' <title>Layer 1</title>'+
-              ' </g>'+
-              '</svg>'
-              ,
-              conditions:[]
-             };
-          }
-          
-            /*
-          "imagelib":[{"name":"group1","description":"group1","content":[{"title":"imagen a","link":"http://a...."},{"title":"imagen b","link":"http://b...."}]},
-           {"name":"group2","description":"group2","content":[{"title":"imagen c","link":"http://a...."},{"title":"imagen d","link":"http://b...."}]} ]
-          */
-
-          vm.editor = document.getElementById("synoptic_editor");
-          vm.editor.contentWindow.svgEditor.canvas.setSvgString(vm.synoptic.svgImage);
-          vm.editor.contentWindow.svgEditor.setConditions(new Map(vm.synoptic.conditions));
-          vm.editor.contentWindow.svgEditor.setImageLibrary(vm.imagelib);
-          vm.editor.contentWindow.svgEditor.setIsIframe(vm.iframe);
-          if(!vm.iframe){
-            vm.editor.contentWindow.svgEditor.setDatasources(vm.datasources);
-          }
-       };
-       window.initsvgImage = function(){
-        vm.initsvgImage();
-      }
-       
       }
     })();
+(function () { 
+  'use strict';
+
+  HTML5Controller.$inject = ["$timeout", "$log", "$scope", "$element", "$mdCompiler", "$compile", "datasourceSolverService", "httpService", "interactionService", "utilsService", "urlParamService"];
+  angular.module('dashboardFramework')
+    .component('html5', {
+      templateUrl: 'app/components/view/html5Component/html5.html',
+      controller: HTML5Controller,
+      controllerAs: 'vm',
+      bindings:{
+        id:"=?",
+        livecontent:"<",
+        datasource:"<"
+      }
+    });
+
+  /** @ngInject */
+  function HTML5Controller($timeout,$log, $scope, $element, $mdCompiler, $compile, datasourceSolverService,httpService,interactionService,utilsService,urlParamService) {
+    var vm = this;
+    
+    vm.status = "initial";
+
+    vm.$onInit = function(){
+      compileContent();
+      if(!vm.loadSended){
+        window.dispatchEvent(new CustomEvent('gadgetloaded', { detail: vm.id }));
+        vm.loadSended = true;
+      }
+    }
+
+    vm.$onChanges = function(changes,c,d,e) {
+        compileContent();
+    };
+
+
+    vm.$onDestroy = function(){
+     
+    }
+    function compileContent(){
+     
+        
+        $timeout(
+          function(){
+            try {
+                var ifrm = document.getElementById(vm.id + "_html5");
+                ifrm = (ifrm.contentWindow) ? ifrm.contentWindow : (ifrm.contentDocument.document) ? ifrm.contentDocument.document : ifrm.contentDocument; 
+                ifrm.document.open(); 
+                ifrm.document.write(vm.livecontent); 
+                ifrm.document.close();
+                console.log("Compiled html5")
+          } catch (error) {        
+          }
+          },0);
+       
+
+       
+    
+    }
+  
+  }
+})();
+
 (function () {
   'use strict';
 
@@ -4340,68 +4422,167 @@ DatadiscoveryFieldPickerController.$inject = ["$log", "$scope", "$mdDialog", "$e
   }
 })();
 
-(function () { 
+(function () {
   'use strict';
 
-  HTML5Controller.$inject = ["$timeout", "$log", "$scope", "$element", "$mdCompiler", "$compile", "datasourceSolverService", "httpService", "interactionService", "utilsService", "urlParamService"];
+DatadiscoveryController.$inject = ["$log", "$scope", "datasourceSolverService", "httpService", "urlParamService", "utilsService"];
   angular.module('dashboardFramework')
-    .component('html5', {
-      templateUrl: 'app/components/view/html5Component/html5.html',
-      controller: HTML5Controller,
+    .component('datadiscovery', { 
+      templateUrl: 'app/components/view/datadiscoveryComponent/datadiscovery.html',
+      controller: DatadiscoveryController,
       controllerAs: 'vm',
       bindings:{
-        id:"=?",
-        livecontent:"<",
-        datasource:"<"
+        id:"<?",             
+        datastatus: "=?",
+        filters: "="
       }
     });
 
   /** @ngInject */
-  function HTML5Controller($timeout,$log, $scope, $element, $mdCompiler, $compile, datasourceSolverService,httpService,interactionService,utilsService,urlParamService) {
+  function DatadiscoveryController($log, $scope, datasourceSolverService, httpService, urlParamService, utilsService) {
     var vm = this;
-    
+    vm.ds;
+    vm.reloadDataLink = function(reloadchild){//link function child
+      vm.reloadDataF = reloadchild;
+    };
+    vm.getDataAndStyle = function(getDataAndStyleChild){//link function child
+      vm.getDataAndStyleF = getDataAndStyleChild;
+    };
+    vm.type = "loading";
+    vm.config = {};//Gadget database config
+    vm.measures = [];
     vm.status = "initial";
+    vm.selected = [];
+    vm.notSmall=true;
+    vm.showCheck = [];
+    vm.showNoData = false;
+    vm.startTime = 0;
+
+    //Chaining filters, used to propagate own filters to child elements
+    vm.filterChaining=true;
 
     vm.$onInit = function(){
-      compileContent();
-      if(!vm.loadSended){
-        window.dispatchEvent(new CustomEvent('gadgetloaded', { detail: vm.id }));
-        vm.loadSended = true;
-      }
+      $scope.reloadContent();
     }
 
-    vm.$onChanges = function(changes,c,d,e) {
-        compileContent();
+    $scope.reloadContent = function(){      
+      /*Datadiscovery Editor Mode*/
+      if(!vm.id){
+       
+        if(!vm.config.config){
+          return;//Init editor triggered
+        }
+        if(typeof vm.config.config == "string"){
+          vm.config.config = JSON.parse(vm.config.config);
+        }
+      }
+      else{
+      /*View Mode*/
+        httpService.getGadgetConfigById(
+          vm.id
+        ).then( 
+          function(config){
+            if(config.data==="" ){
+               vm.type='removed';
+               throw new Error('Gadget was deleted');
+            }
+            vm.config=config.data;
+            vm.config.config = JSON.parse(vm.config.config);
+            vm.config.config.discovery = vm.config.config.discovery||{metrics:{list:[]},fields:{list:[]},columns:{list:[],subtotalField:-1}}
+            return httpService.getGadgetMeasuresByGadgetId(vm.id);
+          }
+        ).then(
+          function(measures){
+            vm.measures = measures.data;
+            vm.ds = measures.data[0].datasource;
+          }
+        ,function(e){
+          if(e.message==='Gadget was deleted'){
+              vm.type='removed'
+              console.log('Gadget was deleted');
+          }else{
+              vm.type = 'nodata'
+              console.log('Data no available'); 
+          }
+        })
+      }
+
+      utilsService.forceRender($scope);
+      
+      if(vm.reloadDataF){//call child function
+        vm.reloadDataF();
+      }
+      
+    }
+
+    vm.$onChanges = function(changes) {
+
+    };
+
+    vm.$onDestroy = function(){
+      
+    }
+}
+})();
+
+(function () {
+  'use strict';
+  FilterController.$inject = ["$mdDialog", "$timeout", "filterService"];
+  angular.module('dashboardFramework')
+    .component('filter', {
+      templateUrl: 'app/components/view/filterComponent/filter.html',
+      controller: FilterController,
+      controllerAs: 'vm',
+      bindings: {
+        id: "<?",
+        datasource: "<?",
+        config: "=?",
+        hidebuttonclear: "<?",
+        buttonbig:"<?"
+      }
+    });
+
+  /** @ngInject */
+  function FilterController($mdDialog, $timeout,filterService) {
+    var vm = this;
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":"",value:""}]
+    //"typeAction": {action, value , filter}
+
+
+    vm.$onInit = function () {
+      if(typeof vm.config!=='undefined' && vm.config!==null){
+        vm.tempConfig = JSON.parse(JSON.stringify(vm.config)); 
+        if(vm.tempConfig.length>0){
+          for (var index = 0; index < vm.tempConfig.length; index++) {
+            var element = vm.tempConfig[index];
+            element.htmlId =  generateID();
+          }
+        }
+      }
     };
 
 
-    vm.$onDestroy = function(){
-     
-    }
-    function compileContent(){
-     
-        
-        $timeout(
-          function(){
-            try {
-                var ifrm = document.getElementById(vm.id + "_html5");
-                ifrm = (ifrm.contentWindow) ? ifrm.contentWindow : (ifrm.contentDocument.document) ? ifrm.contentDocument.document : ifrm.contentDocument; 
-                ifrm.document.open(); 
-                ifrm.document.write(vm.livecontent); 
-                ifrm.document.close();
-                console.log("Compiled html5")
-          } catch (error) {        
-          }
-          },0);
-       
 
-       
-    
+    vm.sendFilters = function () {
+      filterService.sendFilters(vm.id, vm.tempConfig);
+      //filterService.cleanAllFilters(vm.id, vm.tempConfig);      
+      //filterService.cleanAllFilters(vm.id, vm.tempConfig,filterService.sendFilters(vm.id, vm.tempConfig));     
+      vm.config = JSON.parse(JSON.stringify(vm.tempConfig));
+      $mdDialog.hide();
     }
-  
+
+    vm.cleanFilters = function () {
+      filterService.cleanAllFilters(vm.id, vm.tempConfig);
+      $mdDialog.hide();
+    }
+
+    function generateID(){
+      return 'id-' + Math.random().toString(36).substr(2, 16);
+    }
+
+
   }
 })();
-
 (function () {
   'use strict';
 
@@ -7304,200 +7485,6 @@ return customMenuOp;
 (function () {
   'use strict';
 
-DatadiscoveryController.$inject = ["$log", "$scope", "datasourceSolverService", "httpService", "urlParamService", "utilsService"];
-  angular.module('dashboardFramework')
-    .component('datadiscovery', { 
-      templateUrl: 'app/components/view/datadiscoveryComponent/datadiscovery.html',
-      controller: DatadiscoveryController,
-      controllerAs: 'vm',
-      bindings:{
-        id:"<?",             
-        datastatus: "=?",
-        filters: "="
-      }
-    });
-
-  /** @ngInject */
-  function DatadiscoveryController($log, $scope, datasourceSolverService, httpService, urlParamService, utilsService) {
-    var vm = this;
-    vm.ds;
-    vm.reloadDataLink = function(reloadchild){//link function child
-      vm.reloadDataF = reloadchild;
-    };
-    vm.getDataAndStyle = function(getDataAndStyleChild){//link function child
-      vm.getDataAndStyleF = getDataAndStyleChild;
-    };
-    vm.type = "loading";
-    vm.config = {};//Gadget database config
-    vm.measures = [];
-    vm.status = "initial";
-    vm.selected = [];
-    vm.notSmall=true;
-    vm.showCheck = [];
-    vm.showNoData = false;
-    vm.startTime = 0;
-
-    //Chaining filters, used to propagate own filters to child elements
-    vm.filterChaining=true;
-
-    vm.$onInit = function(){
-      $scope.reloadContent();
-    }
-
-    $scope.reloadContent = function(){      
-      /*Datadiscovery Editor Mode*/
-      if(!vm.id){
-       
-        if(!vm.config.config){
-          return;//Init editor triggered
-        }
-        if(typeof vm.config.config == "string"){
-          vm.config.config = JSON.parse(vm.config.config);
-        }
-      }
-      else{
-      /*View Mode*/
-        httpService.getGadgetConfigById(
-          vm.id
-        ).then( 
-          function(config){
-            if(config.data==="" ){
-               vm.type='removed';
-               throw new Error('Gadget was deleted');
-            }
-            vm.config=config.data;
-            vm.config.config = JSON.parse(vm.config.config);
-            vm.config.config.discovery = vm.config.config.discovery||{metrics:{list:[]},fields:{list:[]},columns:{list:[],subtotalField:-1}}
-            return httpService.getGadgetMeasuresByGadgetId(vm.id);
-          }
-        ).then(
-          function(measures){
-            vm.measures = measures.data;
-            vm.ds = measures.data[0].datasource;
-          }
-        ,function(e){
-          if(e.message==='Gadget was deleted'){
-              vm.type='removed'
-              console.log('Gadget was deleted');
-          }else{
-              vm.type = 'nodata'
-              console.log('Data no available'); 
-          }
-        })
-      }
-
-      utilsService.forceRender($scope);
-      
-      if(vm.reloadDataF){//call child function
-        vm.reloadDataF();
-      }
-      
-    }
-
-    vm.$onChanges = function(changes) {
-
-    };
-
-    vm.$onDestroy = function(){
-      
-    }
-}
-})();
-
-(function () {
-  'use strict';
-
-  angular.module('dashboardFramework')
-    .component('elementFullScreen', {
-      templateUrl: 'app/components/view/elementFullScreenComponent/elementFullScreen.html',
-      controller: ElementFullScreenController,
-      controllerAs: 'vm',
-      bindings:{
-        element: "<",
-        iframe: "=",
-        editmode: "<",
-        gridoptions: "="
-      }
-    });
-
-  /** @ngInject */
-  function ElementFullScreenController() {
-    var vm = this;
-
-    vm.$onInit = function () {
-      vm.gridoptions = angular.copy(vm.gridoptions);
-      vm.gridoptions.minCols = 1;
-      vm.gridoptions.maxCols = 1;
-      vm.gridoptions.minRows = 1;
-      vm.gridoptions.maxRows = 1;
-      vm.element.cols = 1;
-      vm.element.rows = 1;
-      vm.element.notshowDotsMenu = true;
-    }
-  }
-})();
-
-(function () {
-  'use strict';
-  FilterController.$inject = ["$mdDialog", "$timeout", "filterService"];
-  angular.module('dashboardFramework')
-    .component('filter', {
-      templateUrl: 'app/components/view/filterComponent/filter.html',
-      controller: FilterController,
-      controllerAs: 'vm',
-      bindings: {
-        id: "<?",
-        datasource: "<?",
-        config: "=?",
-        hidebuttonclear: "<?",
-        buttonbig:"<?"
-      }
-    });
-
-  /** @ngInject */
-  function FilterController($mdDialog, $timeout,filterService) {
-    var vm = this;
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":"",value:""}]
-    //"typeAction": {action, value , filter}
-
-
-    vm.$onInit = function () {
-      if(typeof vm.config!=='undefined' && vm.config!==null){
-        vm.tempConfig = JSON.parse(JSON.stringify(vm.config)); 
-        if(vm.tempConfig.length>0){
-          for (var index = 0; index < vm.tempConfig.length; index++) {
-            var element = vm.tempConfig[index];
-            element.htmlId =  generateID();
-          }
-        }
-      }
-    };
-
-
-
-    vm.sendFilters = function () {
-      filterService.sendFilters(vm.id, vm.tempConfig);
-      //filterService.cleanAllFilters(vm.id, vm.tempConfig);      
-      //filterService.cleanAllFilters(vm.id, vm.tempConfig,filterService.sendFilters(vm.id, vm.tempConfig));     
-      vm.config = JSON.parse(JSON.stringify(vm.tempConfig));
-      $mdDialog.hide();
-    }
-
-    vm.cleanFilters = function () {
-      filterService.cleanAllFilters(vm.id, vm.tempConfig);
-      $mdDialog.hide();
-    }
-
-    function generateID(){
-      return 'id-' + Math.random().toString(36).substr(2, 16);
-    }
-
-
-  }
-})();
-(function () {
-  'use strict';
-
   RightSideMenuController.$inject = ["$scope", "httpService", "$window"];
   angular.module('dashboardFramework')
     .component('rightsidemenu', {
@@ -7576,6 +7563,380 @@ DatadiscoveryController.$inject = ["$log", "$scope", "datasourceSolverService", 
             vm.vue.showMenurightsidebardashboard()
           }, false);
 
+        }
+      })
+
+    };
+
+
+  }
+})();
+(function () {
+  'use strict';
+
+  angular.module('dashboardFramework')
+    .component('elementFullScreen', {
+      templateUrl: 'app/components/view/elementFullScreenComponent/elementFullScreen.html',
+      controller: ElementFullScreenController,
+      controllerAs: 'vm',
+      bindings:{
+        element: "<",
+        iframe: "=",
+        editmode: "<",
+        gridoptions: "="
+      }
+    });
+
+  /** @ngInject */
+  function ElementFullScreenController() {
+    var vm = this;
+
+    vm.$onInit = function () {
+      vm.gridoptions = angular.copy(vm.gridoptions);
+      vm.gridoptions.minCols = 1;
+      vm.gridoptions.maxCols = 1;
+      vm.gridoptions.minRows = 1;
+      vm.gridoptions.maxRows = 1;
+      vm.element.cols = 1;
+      vm.element.rows = 1;
+      vm.element.notshowDotsMenu = true;
+    }
+  }
+})();
+
+(function () {
+  'use strict';
+
+  LeftSideMenuController.$inject = ["$scope", "httpService"];
+  angular.module('dashboardFramework')
+    .component('leftsidemenu', {
+      templateUrl: 'app/components/edit/leftSideMenuComponent/leftsidemenu.html',
+      controller: LeftSideMenuController,
+      controllerAs: 'vm',
+      bindings: {
+
+        config: "=?"
+      }
+    });
+
+  /** @ngInject */
+  function LeftSideMenuController($scope, httpService) {
+    var vm = this;
+
+    vm.initialEstructure = [{
+      id: 'Predefined',
+      drag: false,
+      label: 'Predefined',
+      type: 'predefined',
+      children: [{
+        id: 'gadgetfilter',
+        type: 'gadgetfilter',
+        drag: true,
+        image: '/controlpanel/static/images/dashboards/filter.svg',
+        new:true,
+        label: 'Filter',
+        desc: 'Create a new Gadget Filter'
+      }]
+    }, {
+      id: 'Custom',
+      drag: false,
+      label: 'Custom',
+      type: 'customgadget',
+      children: []
+    }, {
+      id: 'Code',
+      drag: false,
+      label: 'Code',
+      children: [{
+        id: 'livehtml',
+        type: 'livehtml',
+        drag: true,
+        image: '/controlpanel/static/images/dashboards/script.svg',
+        new:true,
+        label: 'New Code',
+        desc: 'Create a new gadget with html/css and javascript code'
+      },{
+        id: 'html5',
+        type: 'html5',
+        drag: true,
+        image: '/controlpanel/static/images/dashboards/icon_live_html.svg',
+        new:true,
+        label: 'New HTML 5',
+        desc: 'Create a new gadget with iframe content code. Everything inside is wrapper in an iframe'
+      }]
+    }];
+
+    vm.$onInit = function () {
+      vm.estructure = JSON.parse(JSON.stringify(vm.initialEstructure));
+      vm.estructurePrebuild = JSON.parse(JSON.stringify(vm.initialEstructure));
+      vm.estructurePrebuild = vm.estructurePrebuild.filter(
+        function(node){
+          return node.id !== 'Code'
+        }
+      );
+      for (var icat in vm.estructurePrebuild) {
+        for (var itype in vm.estructurePrebuild[icat].children) {
+          vm.estructurePrebuild[icat].children[itype].children = []
+        }
+      }
+
+      vm.vue = new Vue({
+        el: '#leftsidemenu',
+
+        data: function () {
+          return {
+            filterText: '',
+            filterCreate: '',
+            filterTextCreate: '',
+            filterTextPrebuild: '',
+            filterTextFavorite: '',
+            activeName: 'first',
+            data: [],
+            dataPrebuild: [],
+            opendelay:400,
+            dataFavorite: [],
+            defaultProps: {
+              children: 'children',
+              label: 'label'
+            },
+            newgadget: false //control if drag element is Prebuild or no for reload data
+
+          }
+        },
+        watch: {
+          filterTextCreate: function (val){
+            filterText = this.filterTextCreate.toUpperCase();
+            return this.section.children.filter(function (elem) {
+              elem.label.toUpperCase().includes(filterText)})
+          },
+          filterTextPrebuild: function (val) {
+            this.$refs.treePrebuild.filter(val);
+          },
+          filterTextFavorite: function (val) {
+            this.$refs.treeFavorite.filter(val);
+          }
+        },
+        methods: {
+          filterNode: function (value, data) {
+            if (!value) return true;
+            return data.label.toLowerCase().indexOf(value.toLowerCase()) !== -1;
+          },
+          handleDragStart: function (node, ev) {
+
+            ev.dataTransfer.setData("type", node.data.type);
+            ev.dataTransfer.setData("customType", node.data.id);
+            ev.dataTransfer.setData("title", node.data.label);
+            if (node.data.gid) {
+              ev.dataTransfer.setData("gid", node.data.gid);
+            }
+            if (node.data.inLine) {
+              ev.dataTransfer.setData("inLine", node.data.inLine);
+            }
+          },
+          handleDragStartGrid: function (node, ev) {
+            if (node && node.children && node.children.length > 0) {
+              node = node.children[0]
+            } 
+
+            ev.dataTransfer.setData("type", node.type);
+            ev.dataTransfer.setData("customType", node.id);
+            ev.dataTransfer.setData("title", node.label);
+            if (node.gid) {
+              ev.dataTransfer.setData("gid", node.gid);
+            }
+            if (node.inLine) {
+              ev.dataTransfer.setData("inLine", node.inLine);
+            }
+          },
+          allowDrop: function (draggingNode, dropNode, type) {
+            return false;
+          },
+          allowDrag: function (draggingNode) {
+            return draggingNode.data.drag;
+
+          },
+          loadData: function () {
+            
+            var that = this;    
+                 
+            vm.estructure = JSON.parse(JSON.stringify(vm.initialEstructure));
+            vm.estructurePrebuild = JSON.parse(JSON.stringify(vm.initialEstructure));
+            vm.estructurePrebuild = vm.estructurePrebuild.filter(
+              function (node) {
+                return node.id !== 'Code'
+              }
+            )
+            for (var icat in vm.estructurePrebuild) {
+              for (var itype in vm.estructurePrebuild[icat].children) {
+                vm.estructurePrebuild[icat].children[itype].children = []
+              }
+            }
+            httpService.getUserGadgetsAndTemplates().then(
+              function (dat) {
+                if (typeof dat.data != 'undefined' && dat.data != null && dat.data.length > 0) {
+                  //create custom entries
+                  for (var i = 0; i < dat.data.length; i++) {
+                    if (dat.data[i].isTemplate) {
+                      dat.data[i].config = JSON.parse(dat.data[i].config);
+                      if (dat.data[i].image) {
+                        var raw = window.atob(dat.data[i].image);
+                        var prefiximg;
+                        if (raw.startsWith("<svg")) {
+                          prefiximg = "data:image/svg+xml;base64,"
+                        } else if (raw.startsWith("RIFF")) {
+                          prefiximg = "data:image/webp;base64,";
+                        } else {
+                          prefiximg = "data:image/png;base64,";
+                        }
+                        dat.data[i].image = prefiximg + dat.data[i].image
+                      } else {
+                        dat.data[i].image = '/controlpanel/static/images/dashboards/templates.svg'
+                      }
+
+                      var newEntry = {
+                        id: dat.data[i].identification,
+                        drag: false,
+                        label: that.renameDefaultTemplates(dat.data[i].identification),
+                        type: dat.data[i].identification,
+                        image: dat.data[i].image,
+                        desc: dat.data[i].description,
+                        order: dat.data[i].config && dat.data[i].config.metainf && dat.data[i].config.metainf.order?dat.data[i].config.metainf.order:99999,
+                        children: [{
+                          id: dat.data[i].identification,
+                          type: dat.data[i].type==='base'?dat.data[i].id:'customgadget',
+                          drag: true,
+                          inLine: !(dat.data[i].type==='base'),
+                          image: dat.data[i].image,
+                          new:true,
+                          label: 'New ' + (!(dat.data[i].type==='base')?'inline ':'') + that.renameDefaultTemplates(dat.data[i].identification),
+                          desc: dat.data[i].description
+                        }]
+                      };
+                      var index =  (dat.data[i].config &&  dat.data[i].config.metainf && dat.data[i].config.metainf.category ==="Predefined")?0:1;
+                      vm.estructure[index].children.push(newEntry);
+                      var newEntryPrebuild = JSON.parse(JSON.stringify(newEntry));
+                      newEntryPrebuild.children = []
+                      vm.estructurePrebuild[index].children.push(newEntryPrebuild);
+                    }
+                  }
+                  //create instance entries
+                  for (var i = 0; i < dat.data.length; i++) {
+                    if (!dat.data[i].isTemplate && dat.data[i].typeElem !== 'favorite') {
+                      var typeElem = dat.data[i].type;
+                      if (dat.data[i].typeElem !== 'predefined') {
+                        typeElem = 'customgadget';
+                      }
+                      for (var index = 0; index < vm.estructurePrebuild.length; index++) {
+                        for (var j = 0; j < vm.estructurePrebuild[index].children.length; j++) {
+                          if (vm.estructurePrebuild[index].children[j].type === dat.data[i].type) {
+                            var newEntry = {
+                              id: dat.data[i].identification,
+                              gid: dat.data[i].id,
+                              type: typeElem,
+                              drag: true,
+                              label: dat.data[i].identification,
+                              image: vm.estructure[index].children[j].image,
+                              tooltip: dat.data[i].description
+                            }
+                            vm.estructurePrebuild[index].children[j].children.push(newEntry);
+                            break;
+                          }
+                        }
+                      }
+                    }
+                  }
+                  //Clear empty types
+                  for (var i = 0; i < vm.estructurePrebuild.length; i++) {
+                    vm.estructurePrebuild[i].children = vm.estructurePrebuild[i].children.filter(
+                      function(node){
+                        return node.children.length > 0
+                      }
+                    )
+                  }
+                  //create favorite entries
+                  that.dataFavorite = [];
+                  for (var i = 0; i < dat.data.length; i++) {
+                    if (!dat.data[i].isTemplate && dat.data[i].typeElem === 'favorite') {
+                      var newEntry = {
+                        id: dat.data[i].identification,
+                        gid: dat.data[i].identification,
+                        type: 'favoritegadget',
+                        drag: true,
+                        label: dat.data[i].identification,
+                        image: '/controlpanel/static/images/dashboards/icon_star.svg',
+                        tooltip: ''
+                      }
+                      that.dataFavorite.push(newEntry);
+                    }
+                  }
+                }
+                that.data = JSON.parse(JSON.stringify(vm.estructure));
+                that.dataPrebuild = JSON.parse(JSON.stringify(vm.estructurePrebuild));
+               
+
+                that.data[0].children = that.data[0].children.sort((a, b) => {
+                  if (a.label.toLowerCase() < b.label.toLowerCase()) {
+                      return -1;
+                  }
+                  if (a.label.toLowerCase() > b.label.toLowerCase()) {
+                      return 1;
+                  }
+                  return 0;
+              });
+                that.data[1].children = that.data[1].children.sort((a, b) => {
+                  if (a.label.toLowerCase() < b.label.toLowerCase()) {
+                      return -1;
+                  }
+                  if (a.label.toLowerCase() > b.label.toLowerCase()) {
+                      return 1;
+                  }
+                  return 0;
+              });
+
+                that.dataPrebuild[0].children = that.dataPrebuild[0].children.sort((a, b) => a.order - b.order);
+                that.dataPrebuild[1].children = that.dataPrebuild[1].children.sort((a, b) => a.order - b.order);
+              }
+            ).catch(function (error) {
+              console.error('Can not load gadget: ', error)
+            });
+          },
+          handleClick: function (tab, event) {
+            console.log(tab, event);
+          },
+          hideLeftSideMenu:function(){
+            $.find(".menusidebardashboard")[0].style.width = "0";
+            $.find(".dashboardcontent")[0].style.marginLeft = "0";
+            $.find("gridster")[0].style.zIndex
+            $("gridster").css("z-index", "");
+          },
+          renameDefaultTemplates: function (identification) {
+            var trStt = {
+              "gadget-crud": "CRUD Entity",
+              "ods-gadget-crud": "CRUD Entity (ODS)",
+              "gadget-import": "Table from File (ODS)",
+              "ods-gadget-import": "Table from File",
+              "VueEchartMixed": "Mixed (EChartsJS)",
+              "Vue ODS Select": "Dropdown (ODS)",
+              "VueEchartLineorBar": "Line/Bar (EChartsJS)",
+              "ReactMaterialList": "List (Material React)"
+            }
+            if (identification in trStt) {
+              return trStt[identification];
+            } else {
+              return identification;
+            }
+          }
+
+        },
+        mounted: function () {
+
+          this.loadData();
+          window.addEventListener('newprebuildgadgetcreated', function (a) {
+            vm.vue.loadData()
+          }, false);
+          window.addEventListener('addFavorite', function (a) {
+            vm.vue.loadData()
+          }, false);
         }
       })
 
@@ -7739,7 +8100,7 @@ DatadiscoveryController.$inject = ["$log", "$scope", "datasourceSolverService", 
       ; 
       setTimeout(function(){ ed.dragElement(document.getElementById("toolbarButtonsEdition"))}, 1000);
       if( ed.iframe == null || !ed.iframe){     
-        
+       localStorageService.saveEnabled=true;
        if( ed.synopticedit == null || ed.synopticedit.showSynoptic == false){
            ed.autoSave();
            
@@ -9417,3341 +9778,8 @@ ed.showHideMoveToolBarButton = function () {
   }
 })();
 
-(function () {
-  'use strict';
-
-  LeftSideMenuController.$inject = ["$scope", "httpService"];
-  angular.module('dashboardFramework')
-    .component('leftsidemenu', {
-      templateUrl: 'app/components/edit/leftSideMenuComponent/leftsidemenu.html',
-      controller: LeftSideMenuController,
-      controllerAs: 'vm',
-      bindings: {
-
-        config: "=?"
-      }
-    });
-
-  /** @ngInject */
-  function LeftSideMenuController($scope, httpService) {
-    var vm = this;
-
-    vm.initialEstructure = [{
-      id: 'Predefined',
-      drag: false,
-      label: 'Predefined',
-      type: 'predefined',
-      children: []
-    }, {
-      id: 'Custom',
-      drag: false,
-      label: 'Custom',
-      type: 'customgadget',
-      children: []
-    }, {
-      id: 'Code',
-      drag: false,
-      label: 'Code',
-      children: [{
-        id: 'livehtml',
-        type: 'livehtml',
-        drag: true,
-        image: '/controlpanel/static/images/dashboards/script.svg',
-        new:true,
-        label: 'New Code',
-        desc: 'Create a new gadget with html/css and javascript code'
-      },{
-        id: 'html5',
-        type: 'html5',
-        drag: true,
-        image: '/controlpanel/static/images/dashboards/icon_live_html.svg',
-        new:true,
-        label: 'New HTML 5',
-        desc: 'Create a new gadget with iframe content code. Everything inside is wrapper in an iframe'
-      }]
-    }];
-
-    vm.$onInit = function () {
-      vm.estructure = JSON.parse(JSON.stringify(vm.initialEstructure));
-      vm.estructurePrebuild = JSON.parse(JSON.stringify(vm.initialEstructure));
-      vm.estructurePrebuild = vm.estructurePrebuild.filter(
-        function(node){
-          return node.id !== 'Code'
-        }
-      );
-      for (var icat in vm.estructurePrebuild) {
-        for (var itype in vm.estructurePrebuild[icat].children) {
-          vm.estructurePrebuild[icat].children[itype].children = []
-        }
-      }
-
-      vm.vue = new Vue({
-        el: '#leftsidemenu',
-
-        data: function () {
-          return {
-            filterText: '',
-            filterCreate: '',
-            filterTextCreate: '',
-            filterTextPrebuild: '',
-            filterTextFavorite: '',
-            activeName: 'first',
-            data: [],
-            dataPrebuild: [],
-            opendelay:400,
-            dataFavorite: [],
-            defaultProps: {
-              children: 'children',
-              label: 'label'
-            },
-            newgadget: false //control if drag element is Prebuild or no for reload data
-
-          }
-        },
-        watch: {
-          filterTextCreate: function (val){
-            filterText = this.filterTextCreate.toUpperCase();
-            return this.section.children.filter(function (elem) {
-              elem.label.toUpperCase().includes(filterText)})
-          },
-          filterTextPrebuild: function (val) {
-            this.$refs.treePrebuild.filter(val);
-          },
-          filterTextFavorite: function (val) {
-            this.$refs.treeFavorite.filter(val);
-          }
-        },
-        methods: {
-          filterNode: function (value, data) {
-            if (!value) return true;
-            return data.label.toLowerCase().indexOf(value.toLowerCase()) !== -1;
-          },
-          handleDragStart: function (node, ev) {
-
-            ev.dataTransfer.setData("type", node.data.type);
-            ev.dataTransfer.setData("customType", node.data.id);
-            ev.dataTransfer.setData("title", node.data.label);
-            if (node.data.gid) {
-              ev.dataTransfer.setData("gid", node.data.gid);
-            }
-            if (node.data.inLine) {
-              ev.dataTransfer.setData("inLine", node.data.inLine);
-            }
-          },
-          handleDragStartGrid: function (node, ev) {
-            if (node && node.children && node.children.length > 0) {
-              node = node.children[0]
-            } 
-
-            ev.dataTransfer.setData("type", node.type);
-            ev.dataTransfer.setData("customType", node.id);
-            ev.dataTransfer.setData("title", node.label);
-            if (node.gid) {
-              ev.dataTransfer.setData("gid", node.gid);
-            }
-            if (node.inLine) {
-              ev.dataTransfer.setData("inLine", node.inLine);
-            }
-          },
-          allowDrop: function (draggingNode, dropNode, type) {
-            return false;
-          },
-          allowDrag: function (draggingNode) {
-            return draggingNode.data.drag;
-
-          },
-          loadData: function () {
-            
-            var that = this;    
-                 
-            vm.estructure = JSON.parse(JSON.stringify(vm.initialEstructure));
-            vm.estructurePrebuild = JSON.parse(JSON.stringify(vm.initialEstructure));
-            vm.estructurePrebuild = vm.estructurePrebuild.filter(
-              function (node) {
-                return node.id !== 'Code'
-              }
-            )
-            for (var icat in vm.estructurePrebuild) {
-              for (var itype in vm.estructurePrebuild[icat].children) {
-                vm.estructurePrebuild[icat].children[itype].children = []
-              }
-            }
-            httpService.getUserGadgetsAndTemplates().then(
-              function (dat) {
-                if (typeof dat.data != 'undefined' && dat.data != null && dat.data.length > 0) {
-                  //create custom entries
-                  for (var i = 0; i < dat.data.length; i++) {
-                    if (dat.data[i].isTemplate) {
-                      dat.data[i].config = JSON.parse(dat.data[i].config);
-                      if (dat.data[i].image) {
-                        var raw = window.atob(dat.data[i].image);
-                        var prefiximg;
-                        if (raw.startsWith("<svg")) {
-                          prefiximg = "data:image/svg+xml;base64,"
-                        } else if (raw.startsWith("RIFF")) {
-                          prefiximg = "data:image/webp;base64,";
-                        } else {
-                          prefiximg = "data:image/png;base64,";
-                        }
-                        dat.data[i].image = prefiximg + dat.data[i].image
-                      } else {
-                        dat.data[i].image = '/controlpanel/static/images/dashboards/templates.svg'
-                      }
-
-                      var newEntry = {
-                        id: dat.data[i].identification,
-                        drag: false,
-                        label: that.renameDefaultTemplates(dat.data[i].identification),
-                        type: dat.data[i].identification,
-                        image: dat.data[i].image,
-                        desc: dat.data[i].description,
-                        order: dat.data[i].config && dat.data[i].config.metainf && dat.data[i].config.metainf.order?dat.data[i].config.metainf.order:99999,
-                        children: [{
-                          id: dat.data[i].identification,
-                          type: dat.data[i].type==='base'?dat.data[i].id:'customgadget',
-                          drag: true,
-                          inLine: !(dat.data[i].type==='base'),
-                          image: dat.data[i].image,
-                          new:true,
-                          label: 'New ' + (!(dat.data[i].type==='base')?'inline ':'') + that.renameDefaultTemplates(dat.data[i].identification),
-                          desc: dat.data[i].description
-                        }]
-                      };
-                      var index =  (dat.data[i].config &&  dat.data[i].config.metainf && dat.data[i].config.metainf.category ==="Predefined")?0:1;
-                      vm.estructure[index].children.push(newEntry);
-                      var newEntryPrebuild = JSON.parse(JSON.stringify(newEntry));
-                      newEntryPrebuild.children = []
-                      vm.estructurePrebuild[index].children.push(newEntryPrebuild);
-                    }
-                  }
-                  //create instance entries
-                  for (var i = 0; i < dat.data.length; i++) {
-                    if (!dat.data[i].isTemplate && dat.data[i].typeElem !== 'favorite') {
-                      var typeElem = dat.data[i].type;
-                      if (dat.data[i].typeElem !== 'predefined') {
-                        typeElem = 'customgadget';
-                      }
-                      for (var index = 0; index < vm.estructurePrebuild.length; index++) {
-                        for (var j = 0; j < vm.estructurePrebuild[index].children.length; j++) {
-                          if (vm.estructurePrebuild[index].children[j].type === dat.data[i].type) {
-                            var newEntry = {
-                              id: dat.data[i].identification,
-                              gid: dat.data[i].id,
-                              type: typeElem,
-                              drag: true,
-                              label: dat.data[i].identification,
-                              image: vm.estructure[index].children[j].image,
-                              tooltip: dat.data[i].description
-                            }
-                            vm.estructurePrebuild[index].children[j].children.push(newEntry);
-                            break;
-                          }
-                        }
-                      }
-                    }
-                  }
-                  //Clear empty types
-                  for (var i = 0; i < vm.estructurePrebuild.length; i++) {
-                    vm.estructurePrebuild[i].children = vm.estructurePrebuild[i].children.filter(
-                      function(node){
-                        return node.children.length > 0
-                      }
-                    )
-                  }
-                  //create favorite entries
-                  that.dataFavorite = [];
-                  for (var i = 0; i < dat.data.length; i++) {
-                    if (!dat.data[i].isTemplate && dat.data[i].typeElem === 'favorite') {
-                      var newEntry = {
-                        id: dat.data[i].identification,
-                        gid: dat.data[i].identification,
-                        type: 'favoritegadget',
-                        drag: true,
-                        label: dat.data[i].identification,
-                        image: '/controlpanel/static/images/dashboards/icon_star.svg',
-                        tooltip: ''
-                      }
-                      that.dataFavorite.push(newEntry);
-                    }
-                  }
-                }
-                that.data = JSON.parse(JSON.stringify(vm.estructure));
-                that.dataPrebuild = JSON.parse(JSON.stringify(vm.estructurePrebuild));
-                //Sort
-                function compare( a, b ) {
-                  return a.order - b.order;
-                }
-
-                that.data[0].children = that.data[0].children.sort(compare);
-                that.data[1].children = that.data[1].children.sort(compare);
-
-                that.dataPrebuild[0].children = that.dataPrebuild[0].children.sort(compare);
-                that.dataPrebuild[1].children = that.dataPrebuild[1].children.sort(compare);
-              }
-            ).catch(function (error) {
-              console.error('Can not load gadget: ', error)
-            });
-          },
-          handleClick: function (tab, event) {
-            console.log(tab, event);
-          },
-          hideLeftSideMenu:function(){
-            $.find(".menusidebardashboard")[0].style.width = "0";
-            $.find(".dashboardcontent")[0].style.marginLeft = "0";
-            $.find("gridster")[0].style.zIndex
-            $("gridster").css("z-index", "");
-          },
-          renameDefaultTemplates: function (identification) {
-            var trStt = {
-              "gadget-crud": "CRUD Entity",
-              "ods-gadget-crud": "CRUD Entity (ODS)",
-              "gadget-import": "Table from File (ODS)",
-              "ods-gadget-import": "Table from File",
-              "VueEchartMixed": "Mixed (EChartsJS)",
-              "Vue ODS Select": "Dropdown (ODS)",
-              "VueEchartLineorBar": "Line/Bar (EChartsJS)",
-              "ReactMaterialList": "List (Material React)"
-            }
-            if (identification in trStt) {
-              return trStt[identification];
-            } else {
-              return identification;
-            }
-          }
-
-        },
-        mounted: function () {
-
-          this.loadData();
-          window.addEventListener('newprebuildgadgetcreated', function (a) {
-            vm.vue.loadData()
-          }, false);
-          window.addEventListener('addFavorite', function (a) {
-            vm.vue.loadData()
-          }, false);
-        }
-      })
-
-    };
-
-
-  }
-})();
+!function(e,i,n){"use strict";var t=function(){return"lfobjyxxxxxxxx".replace(/[xy]/g,function(e){var i=16*Math.random()|0,n="x"==e?i:3&i|8;return n.toString(16)})},l=function(e){var i=e.type,n=e.name;return o(i,n)?"image":r(i,n)?"video":s(i,n)?"audio":"object"},o=function(e,i){return!(!e.match("image.*")&&!i.match(/\.(gif|png|jpe?g)$/i))},r=function(e,i){return!(!e.match("video.*")&&!i.match(/\.(og?|mp4|webm|3gp)$/i))},s=function(e,i){return!(!e.match("audio.*")&&!i.match(/\.(ogg|mp3|wav)$/i))},a=function(i){var n={key:t(),lfFile:i,lfFileName:i.name,lfFileType:i.type,lfTagType:l(i),lfDataUrl:e.URL.createObjectURL(i),isRemote:!1};return n},f=function(e,i,n){var o={name:i,type:n},r={key:t(),lfFile:void 0,lfFileName:i,lfFileType:n,lfTagType:l(o),lfDataUrl:e,isRemote:!0};return r},c=i.module("lfNgMdFileInput",["ngMaterial"]);c.directive("lfFile",function(){return{restrict:"E",scope:{lfFileObj:"=",lfUnknowClass:"="},link:function(e,i,n){var t=e.lfFileObj.lfDataUrl,l=e.lfFileObj.lfFileType,o=e.lfFileObj.lfTagType,r=e.lfUnknowClass;switch(o){case"image":i.replaceWith('<img src="'+t+'" />');break;case"video":i.replaceWith('<video controls><source src="'+t+'""></video>');break;case"audio":i.replaceWith('<audio controls><source src="'+t+'""></audio>');break;default:void 0==e.lfFileObj.lfFile&&(l="unknown/unknown"),i.replaceWith('<object type="'+l+'" data="'+t+'"><div class="lf-ng-md-file-input-preview-default"><md-icon class="lf-ng-md-file-input-preview-icon '+r+'"></md-icon></div></object>')}}}}),c.run(["$templateCache",function(e){e.put("lfNgMdFileinput.html",['<div layout="column" class="lf-ng-md-file-input" ng-model="'+t()+'">','<div layout="column" class="lf-ng-md-file-input-preview-container" ng-class="{\'disabled\':isDisabled}" ng-show="isDrag || (isPreview && lfFiles.length)">','<md-button aria-label="remove all files" class="close lf-ng-md-file-input-x" ng-click="removeAllFiles($event)" ng-hide="!lfFiles.length || !isPreview" >&times;</md-button>','<div class="lf-ng-md-file-input-drag">','<div layout="row" layout-align="center center" class="lf-ng-md-file-input-drag-text-container" ng-show="(!lfFiles.length || !isPreview) && isDrag">','<div class="lf-ng-md-file-input-drag-text">{{strCaptionDragAndDrop}}</div>',"</div>",'<div class="lf-ng-md-file-input-thumbnails" ng-if="isPreview == true">','<div class="lf-ng-md-file-input-frame" ng-repeat="lffile in lfFiles" ng-click="onFileClick(lffile)">','<div class="lf-ng-md-file-input-x" aria-label="remove {{lffile.lFfileName}}" ng-click="removeFile(lffile,$event)">&times;</div>','<lf-file lf-file-obj="lffile" lf-unknow-class="strUnknowIconCls"/>','<div class="lf-ng-md-file-input-frame-footer">','<div class="lf-ng-md-file-input-frame-caption">{{lffile.lfFileName}}</div>',"</div>","</div>","</div>",'<div class="clearfix" style="clear:both"></div>',"</div>","</div>",'<div layout="row" class="lf-ng-md-file-input-container" >','<div class="lf-ng-md-file-input-caption" layout="row" layout-align="start center" flex ng-class="{\'disabled\':isDisabled}" >','<md-icon class="lf-icon" ng-class="strCaptionIconCls"></md-icon>','<div flex class="lf-ng-md-file-input-caption-text-default" ng-show="!lfFiles.length">',"{{strCaptionPlaceholder}}","</div>",'<div flex class="lf-ng-md-file-input-caption-text" ng-hide="!lfFiles.length">','<span ng-if="isCustomCaption">{{strCaption}}</span>','<span ng-if="!isCustomCaption">','{{ lfFiles.length == 1 ? lfFiles[0].lfFileName : lfFiles.length+" files selected" }}',"</span>","</div>",'<md-progress-linear md-mode="determinate" value="{{floatProgress}}" ng-show="intLoading && isProgress"></md-progress-linear>',"</div>",'<md-button aria-label="remove all files" ng-disabled="isDisabled" ng-click="removeAllFiles()" ng-hide="!lfFiles.length || intLoading" class="md-raised lf-ng-md-file-input-button lf-ng-md-file-input-button-remove" ng-class="strRemoveButtonCls">','<md-icon class="lf-icon" ng-class="strRemoveIconCls"></md-icon> ',"{{strCaptionRemove}}","</md-button>",'<md-button aria-label="submit" ng-disabled="isDisabled" ng-click="onSubmitClick()" class="md-raised md-warn lf-ng-md-file-input-button lf-ng-md-file-input-button-submit" ng-class="strSubmitButtonCls" ng-show="lfFiles.length && !intLoading && isSubmit">','<md-icon class="lf-icon" ng-class="strSubmitIconCls"></md-icon> ',"{{strCaptionSubmit}}","</md-button>",'<md-button aria-label="browse" ng-disabled="isDisabled" ng-click="openDialog($event, this)" class="md-raised lf-ng-md-file-input-button lf-ng-md-file-input-button-brower" ng-class="strBrowseButtonCls">','<md-icon class="lf-icon" ng-class="strBrowseIconCls"></md-icon> ',"{{strCaptionBrowse}}",'<input type="file" aria-label="{{strAriaLabel}}" accept="{{accept}}" ng-disabled="isDisabled" class="lf-ng-md-file-input-tag" />',"</md-button>","</div>","</div>"].join(""))}]),c.filter("lfTrusted",["$sce",function(e){return function(i){return e.trustAsResourceUrl(i)}}]),c.directive("lfRequired",function(){return{restrict:"A",require:"ngModel",link:function(e,i,n,t){t&&(t.$validators.required=function(e,i){return e?e.length>0:!1})}}}),c.directive("lfMaxcount",function(){return{restrict:"A",require:"ngModel",link:function(e,i,n,t){if(t){var l=-1;n.$observe("lfMaxcount",function(e){var i=parseInt(e,10);l=isNaN(i)?-1:i,t.$validate()}),t.$validators.maxcount=function(e,i){return e?e.length<=l:!1}}}}}),c.directive("lfFilesize",function(){return{restrict:"A",require:"ngModel",link:function(e,i,n,t){if(t){var l=-1;n.$observe("lfFilesize",function(e){var i=/^[1-9][0-9]*(Byte|KB|MB)$/;if(i.test(e)){var n=["Byte","KB","MB"],o=e.match(i)[1],r=e.substring(0,e.indexOf(o));n.every(function(e,i){return o===e?(l=parseInt(r)*Math.pow(1024,i),!1):!0})}else l=-1;t.$validate()}),t.$validators.filesize=function(e,i){if(!e)return!1;var n=!0;return e.every(function(e,i){return e.lfFile.size>l?(n=!1,!1):!0}),n}}}}}),c.directive("lfTotalsize",function(){return{restrict:"A",require:"ngModel",link:function(e,n,t,l){if(l){var o=-1;t.$observe("lfTotalsize",function(e){var i=/^[1-9][0-9]*(Byte|KB|MB)$/;if(i.test(e)){var n=["Byte","KB","MB"],t=e.match(i)[1],r=e.substring(0,e.indexOf(t));n.every(function(e,i){return t===e?(o=parseInt(r)*Math.pow(1024,i),!1):!0})}else o=-1;l.$validate()}),l.$validators.totalsize=function(e,n){if(!e)return!1;var t=0;return i.forEach(e,function(e,i){t+=e.lfFile.size}),o>t}}}}}),c.directive("lfMimetype",function(){return{restrict:"A",require:"ngModel",link:function(e,i,t,l){if(l){var o;t.$observe("lfMimetype",function(e){var i=e.replace(/,/g,"|");o=new RegExp(i,"i"),l.$validate()}),l.$validators.mimetype=function(e,i){if(!e)return!1;var t=!0;return e.every(function(e,i){return e.lfFile!==n&&e.lfFile.type.match(o)?!0:(t=!1,!1)}),t}}}}}),c.directive("lfNgMdFileInput",["$q","$compile","$timeout",function(e,t,l){return{restrict:"E",templateUrl:"lfNgMdFileinput.html",replace:!0,require:"ngModel",scope:{lfFiles:"=?",lfApi:"=?",lfOption:"=?",lfCaption:"@?",lfPlaceholder:"@?",lfDragAndDropLabel:"@?",lfBrowseLabel:"@?",lfRemoveLabel:"@?",lfSubmitLabel:"@?",lfOnFileClick:"=?",lfOnSubmitClick:"=?",lfOnFileRemove:"=?",accept:"@?",ngDisabled:"=?",ngChange:"&?"},link:function(t,o,r,s){var c=i.element(o[0].querySelector(".lf-ng-md-file-input-tag")),u=i.element(o[0].querySelector(".lf-ng-md-file-input-drag")),d=i.element(o[0].querySelector(".lf-ng-md-file-input-thumbnails")),m=0;t.intLoading=0,t.floatProgress=0,t.isPreview=!1,t.isDrag=!1,t.isMutiple=!1,t.isProgress=!1,t.isCustomCaption=!1,t.isSubmit=!1,i.isDefined(r.preview)&&(t.isPreview=!0),i.isDefined(r.drag)&&(t.isDrag=!0),i.isDefined(r.multiple)?(c.attr("multiple","multiple"),t.isMutiple=!0):c.removeAttr("multiple"),i.isDefined(r.progress)&&(t.isProgress=!0),i.isDefined(r.submit)&&(t.isSubmit=!0),t.isDisabled=!1,i.isDefined(r.ngDisabled)&&t.$watch("ngDisabled",function(e){t.isDisabled=e}),t.strBrowseIconCls="lf-browse",t.strRemoveIconCls="lf-remove",t.strCaptionIconCls="lf-caption",t.strSubmitIconCls="lf-submit",t.strUnknowIconCls="lf-unknow",t.strBrowseButtonCls="md-primary",t.strRemoveButtonCls="",t.strSubmitButtonCls="md-accent",i.isDefined(r.lfOption)&&i.isObject(t.lfOption)&&(t.lfOption.hasOwnProperty("browseIconCls")&&(t.strBrowseIconCls=t.lfOption.browseIconCls),t.lfOption.hasOwnProperty("removeIconCls")&&(t.strRemoveIconCls=t.lfOption.removeIconCls),t.lfOption.hasOwnProperty("captionIconCls")&&(t.strCaptionIconCls=t.lfOption.captionIconCls),t.lfOption.hasOwnProperty("unknowIconCls")&&(t.strUnknowIconCls=t.lfOption.unknowIconCls),t.lfOption.hasOwnProperty("submitIconCls")&&(t.strSubmitIconCls=t.lfOption.submitIconCls),t.lfOption.hasOwnProperty("strBrowseButtonCls")&&(t.strBrowseButtonCls=t.lfOption.strBrowseButtonCls),t.lfOption.hasOwnProperty("strRemoveButtonCls")&&(t.strRemoveButtonCls=t.lfOption.strRemoveButtonCls),t.lfOption.hasOwnProperty("strSubmitButtonCls")&&(t.strSubmitButtonCls=t.lfOption.strSubmitButtonCls)),t.accept=t.accept||"",t.lfFiles=[],t[r.ngModel]=t.lfFiles,t.lfApi=new function(){var e=this;e.removeAll=function(){t.removeAllFiles()},e.removeByName=function(e){t.removeFileByName(e)},e.addRemoteFile=function(e,i,n){var l=f(e,i,n);t.lfFiles.push(l)}},t.strCaption="",t.strCaptionPlaceholder="Select file",t.strCaptionDragAndDrop="Drag & drop files here...",t.strCaptionBrowse="Browse",t.strCaptionRemove="Remove",t.strCaptionSubmit="Submit",t.strAriaLabel="",i.isDefined(r.ariaLabel)&&(t.strAriaLabel=r.ariaLabel),i.isDefined(r.lfPlaceholder)&&t.$watch("lfPlaceholder",function(e){t.strCaptionPlaceholder=e}),i.isDefined(r.lfCaption)&&(t.isCustomCaption=!0,t.$watch("lfCaption",function(e){t.strCaption=e})),t.lfDragAndDropLabel&&(t.strCaptionDragAndDrop=t.lfDragAndDropLabel),t.lfBrowseLabel&&(t.strCaptionBrowse=t.lfBrowseLabel),t.lfRemoveLabel&&(t.strCaptionRemove=t.lfRemoveLabel),t.lfSubmitLabel&&(t.strCaptionSubmit=t.lfSubmitLabel),t.openDialog=function(e,i){e&&l(function(){e.preventDefault(),e.stopPropagation();var i=e.target.children[2];i!==n&&c[0].click()},0)},t.removeAllFilesWithoutVaildate=function(){t.isDisabled||(t.lfFiles.length=0,d.empty())},t.removeAllFiles=function(e){t.removeAllFilesWithoutVaildate(),g()},t.removeFileByName=function(e,i){t.isDisabled||(t.lfFiles.every(function(i,n){return i.lfFileName==e?(t.lfFiles.splice(n,1),!1):!0}),g())},t.removeFile=function(e){t.lfFiles.every(function(n,l){return n.key==e.key?(i.isFunction(t.lfOnFileRemove)&&t.lfOnFileRemove(n,l),t.lfFiles.splice(l,1),!1):!0}),g()},t.onFileClick=function(e){i.isFunction(t.lfOnFileClick)&&t.lfFiles.every(function(i,n){return i.key==e.key?(t.lfOnFileClick(i,n),!1):!0})},t.onSubmitClick=function(){i.isFunction(t.lfOnSubmitClick)&&t.lfOnSubmitClick(t.lfFiles)},u.bind("dragover",function(e){e.stopPropagation(),e.preventDefault(),!t.isDisabled&&t.isDrag&&u.addClass("lf-ng-md-file-input-drag-hover")}),u.bind("dragleave",function(e){e.stopPropagation(),e.preventDefault(),!t.isDisabled&&t.isDrag&&u.removeClass("lf-ng-md-file-input-drag-hover")}),u.bind("drop",function(e){if(e.stopPropagation(),e.preventDefault(),!t.isDisabled&&t.isDrag){u.removeClass("lf-ng-md-file-input-drag-hover"),i.isObject(e.originalEvent)&&(e=e.originalEvent);var n=e.target.files||e.dataTransfer.files,l=t.accept.replace(/,/g,"|"),o=new RegExp(l,"i"),r=[];i.forEach(n,function(e,i){e.type.match(o)&&r.push(e)}),p(r)}}),c.bind("change",function(e){var i=e.files||e.target.files;p(i)});var p=function(e){if(!(e.length<=0)){t.lfFiles.map(function(e){return e.lfFileName});if(t.floatProgress=0,t.isMutiple){m=e.length,t.intLoading=m;for(var i=0;i<e.length;i++){var n=e[i];setTimeout(v(n),100*i)}}else{m=1,t.intLoading=m;for(var i=0;i<e.length;i++){var n=e[i];t.removeAllFilesWithoutVaildate(),v(n);break}}c.val("")}},g=function(){i.isFunction(t.ngChange)&&t.ngChange(),s.$validate()},v=function(e){b(e).then(function(i){var l=!1;if(t.lfFiles.every(function(i,t){var o=i.lfFile;return i.isRemote?!0:o.name!==n&&o.name==e.name?(o.size==e.size&&o.lastModified==e.lastModified&&(l=!0),!1):!0}),!l){var o=a(e);t.lfFiles.push(o)}0==t.intLoading&&g()},function(e){},function(e){})},b=function(i,n){var l=e.defer(),o=new FileReader;return o.onloadstart=function(){l.notify(0)},o.onload=function(e){},o.onloadend=function(e){l.resolve({index:n,result:o.result}),t.intLoading--,t.floatProgress=(m-t.intLoading)/m*100},o.onerror=function(e){l.reject(o.result),t.intLoading--,t.floatProgress=(m-t.intLoading)/m*100},o.onprogress=function(e){l.notify(e.loaded/e.total)},o.readAsArrayBuffer(i),l.promise}}}}])}(window,window.angular);
 angular.module('dashboardFramework').value('cacheBoard', {});
-
-(function () {
-  'use strict';
-
-  urlParamService.$inject = ["$log", "__env", "$rootScope"];
-  angular.module('dashboardFramework')
-    .service('urlParamService', urlParamService);
-
-  /** @ngInject */
-  function urlParamService($log, __env, $rootScope) {
-    
-    var vm = this;
-    //Gadget interaction hash table, {gadgetsource:{emiterField:"field1", targetList: [{gadgetId,overwriteField}]}}
-    vm.urlParamHash = {
-
-    };
-
-    vm.seturlParamHash = function(urlParamHash){
-      vm.urlParamHash = urlParamHash;
-    };
-
-    vm.geturlParamHash = function(){
-      return vm.urlParamHash;
-    };
-
-    vm.geturlParamHashForTargetGadget = function (targetGadgetId) {
-        var resultHash = JSON.parse(JSON.stringify(vm.urlParamHash));        
-        if (Object.keys(resultHash).length > 0) {
-          for (var keyGadget in resultHash) {
-            var destinationList = resultHash[keyGadget];
-            for (var keyGDest in destinationList) {
-              var destination = destinationList[keyGDest];
-              destination.targetList = destination.targetList.filter(function(targ){
-               return targ.gadgetId == targetGadgetId;
-              }) ;             
-            }
-            //clean if targetList is empty 
-            resultHash[keyGadget] = destinationList.filter(function(dest){
-              return dest.targetList.length>0;
-             }) ;             
-          }
-          //clean empty resultHash property
-          for (var keyGadget in resultHash) {            
-            if(resultHash[keyGadget]==null || resultHash[keyGadget].length==0){
-            delete resultHash[keyGadget];
-            }
-          }
-        }
-        return resultHash;
-        }
-
-    vm.registerParameter = function (parameterName, parameterType, targetGadgetId, destinationField, mandatory) {
-      //Auto generated
-      
-      if(!(parameterName in vm.urlParamHash) ){        
-        vm.urlParamHash[parameterName] = [];
-        vm.urlParamHash[parameterName].push(
-          {
-            targetList: [],
-            type: parameterType,
-            mandatory:mandatory
-          }
-        )
-      }
-      var parameter = vm.urlParamHash[parameterName];
-        parameter[0].mandatory = mandatory;
-        parameter[0].type = parameterType;
-        var found = -1;
-        for (var keyGDest in parameter[0].targetList) {
-          var destination = parameter[0].targetList[keyGDest];
-          if (destination.gadgetId == targetGadgetId) {
-            found = keyGDest;
-            destination.gadgetId = targetGadgetId;
-            destination.overwriteField = destinationField;
-          }
-        }
-        if (found == -1) {
-          parameter[0].targetList.push({
-          gadgetId: targetGadgetId,
-          overwriteField: destinationField        
-          })
-        }
-    };
-
-    
-
-    vm.unregisterParameter = function (parameterName, parameterType, targetGadgetId, destinationField, mandatory) {      
-      var parameter = vm.urlParamHash[parameterName].filter(
-        function (elem) {
-          return elem.type == parameterType && elem.mandatory == mandatory;
-        }
-      );
-      var found = -1;
-      parameter[0].targetList.map(
-        function (dest, index) {
-          if (dest.overwriteField == destinationField && dest.gadgetId == targetGadgetId) {
-            found = index;
-          }
-        }
-      );
-      if (found != -1) {
-        parameter[0].targetList.splice(found, 1);
-      }
-      if(parameter[0].targetList.length == 0){
-       delete vm.urlParamHash[parameterName];
-      }
-    };
-
-    vm.unregisterGadget = function (gadgetId) {    
-      //Delete from destination list
-      for (var keyGadget in vm.urlParamHash) {
-        var destinationList = vm.urlParamHash[keyGadget];
-        for (var keyDest in destinationList) {
-          var destinationFieldBundle = destinationList[keyDest];
-          var found = -1; //-1 not found other remove that position in targetList array
-          for (var keyGDest in destinationFieldBundle.targetList) {
-            var destination = destinationFieldBundle.targetList[keyGDest];
-            if (destination.gadgetId == gadgetId) {
-              found = keyGDest;
-              break;
-            }
-          }
-          //delete targetList entry if diferent -1
-          if (found != -1) {
-            destinationBundle.targetList.splice(found, 1);
-          }
-        }
-      }
-    };
-
-
-  vm.generateFiltersForGadgetId = function (gadgetId){    
-  var filterList=[];
-  for (var keyParameter in vm.urlParamHash) {
-    var destinationList = vm.urlParamHash[keyParameter];
-    for (var keyDest in destinationList) {
-      var destinationFieldBundle = destinationList[keyDest];
-      var found = -1; //-1 not found other remove that position in targetList array
-      for (var keyGDest in destinationFieldBundle.targetList) {
-        var destination = destinationFieldBundle.targetList[keyGDest];
-        if (destination.gadgetId == gadgetId) {
-          if(__env.urlParameters.hasOwnProperty(keyParameter)){
-            filterList.push(buildFilter(keyParameter,keyDest,keyGDest))
-          }
-          break;
-        }
-      }
-     
-    }
-  }
-  return filterList;
-}
-
-    function buildFilter(keyParameter,keyDest,keyGDest){      
-      var value = __env.urlParameters[keyParameter];
-      var field = vm.urlParamHash[keyParameter][keyDest].targetList[keyGDest].overwriteField;
-      var op ="=";
-      if(vm.urlParamHash[keyParameter][keyDest].type === "string"){ 
-        value = "\"" + value + "\"";
-      }else if(vm.urlParamHash[keyParameter][keyDest].type === "number"){
-        value = Number(value);
-      }else if(vm.urlParamHash[keyParameter][keyDest].type === "string array"){
-        value =  "(" +createIn(value,true) +")";
-        op = 'IN';
-      }else if(vm.urlParamHash[keyParameter][keyDest].type === "numbers array"){
-        value =  "(" +createIn(value,false) +")";
-        op = 'IN';
-      }
-     
-     var filter = {
-      field: field,
-      op: op,
-      exp: value
-    };
-    
-      return filter     
-    }
-
-    function createIn(values,quotes){
-      var signals =[];
-      var optionsSelected = values.replace(/%20/g, " ").split(',');
-      for(var index = 0; index < optionsSelected.length; index++){
-        if(quotes){         
-          signals.push("'"+optionsSelected[index]+"'");
-        }else{
-          signals.push(optionsSelected[index]);
-        }
-      }
-     return signals.join(",");
-    }
-    
-
-    vm.checkParameterMandatory = function (){
-      var result = [];
-      for (var keyParameter in vm.urlParamHash) {
-        var param = vm.urlParamHash[keyParameter];
-        for (var keyDest in param) {
-          if(param[keyDest].mandatory){
-            if(!__env.urlParameters.hasOwnProperty(keyParameter)){
-              result.push({name:keyParameter,val:""});
-            }            
-          }
-        }
-      }
-      return result;
-    }
-
-    vm.generateUrlWithParam=function(url,parameters){
-      var result = "";
-      if((Object.getOwnPropertyNames(__env.urlParameters).length + parameters.length)>0){
-        result = "?"; 
-        
-        for (var name in __env.urlParameters) {
-          if(result.length==1){
-            result=result+name+"="+__env.urlParameters[name];
-          }else{
-            result=result+"&"+name+"="+__env.urlParameters[name];
-          }
-        }
-        for (var index in parameters) {
-          if(result.length==1){
-            result=result+parameters[index].name+"="+parameters[index].val;
-          }else{
-            result=result+"&"+parameters[index].name+"="+parameters[index].val;
-          }
-        }
-
-      }
-      return result;
-    }
-
-    //{param, value, op}
-    vm.sendBroadcastParams = function (params, originid) {
-      var destlist = {};
-      for(var iparam in params){
-        var param = params[iparam].param;
-        var value = params[iparam].value;
-        var op = params[iparam].op;
-        if(param in vm.urlParamHash){
-          for(var itgadget in vm.urlParamHash[param][0].targetList){
-            var deststt = vm.urlParamHash[param][0].targetList[itgadget];
-            if(deststt.gadgetId in destlist){
-              destlist[deststt.gadgetId].data.push(
-                {
-                  "field": deststt.overwriteField, 
-                  "value": value,
-                  "op": op || "="
-                }
-              )
-            }
-            else{
-              destlist[deststt.gadgetId] = {
-                "type": "filter",
-                "id": originid,
-                "data": [
-                  {
-                    "field": deststt.overwriteField, 
-                    "value": value,
-                    "op": op || "="
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-
-      for(var g in destlist){
-        emitToTargets(g, destlist[g]);
-      }
-    }
-
-    vm.sendBroadcastParam = function (param, value, op, originid) {
-
-      if(param in vm.urlParamHash){
-        vm.urlParamHash[param][0].targetList.map(
-          function(destg){
-            emitToTargets(destg.gadgetId, { 
-                "type": "filter",
-                "id": originid,
-                "data": [
-                  {
-                    "field": destg.overwriteField, 
-                    "value": value,
-                    "op": op || "="
-                  }
-                ]
-              }
-            )
-          }
-        )
-      }
-    }
-
-    function emitToTargets(id, data) {
-      $rootScope.$broadcast(id, data);
-    }
-  };
-})();
-
-(function () {
-  'use strict';
-
-  SocketService.$inject = ["$stomp", "$log", "__env", "$timeout", "$q"];
-  angular.module('dashboardFramework')
-    .service('socketService', SocketService);
-
-  /** @ngInject */
-  function SocketService($stomp, $log, __env, $timeout, $q) {
-      var vm = this;
-
-      vm.stompClient = {};
-      vm.hashRequestResponse = {};
-      vm.connected = false;
-      vm.firstShot = false;
-      vm.retrying = false;
-      vm.queue = {};
-      vm.resetHeartBeatCallback;//call on connection and when some data is received for reset scheduling
-      vm.enableListenerCallback;//call on connection and when some data is received for reset scheduling
-
-      $stomp.setDebug(function (args) {
-        $log.debug(args)
-      });
-
-      $stomp.setDebug(false);
-
-      var errorfn = function(error){
-        if (!vm.firstShot && !vm.retrying) {
-          vm.retrying = true;
-          console.log("Error websockets: " + error + " , try reconnecting in 5000 ms...");
-          $stomp.disconnect().then(function () {
-            $log.info('Disconnected');
-            vm.connected = false;
-            $timeout(vm.connect,5000);
-          })
-        } else {
-          //if connected, HeartBeat deals with reconnection
-        }
-      }
-
-      vm.connect = function(heartBeatCallback,enableListenerCallback){
-        if(heartBeatCallback){
-          vm.resetHeartBeatCallback = heartBeatCallback;
-        }
-        if(enableListenerCallback){
-          vm.enableListenerCallback = enableListenerCallback;
-        }
-        $stomp.connect(__env.socketEndpointConnect+ "?" + (sessionStorage.getItem("dashboardEngineOauthtoken")?"oauthtoken=" +sessionStorage.getItem("dashboardEngineOauthtoken"):'anonymous'), [], errorfn, (__env.dashboardEngineProtocol === 'websocket' || __env.dashboardEngineProtocol === 'all')?{ transports: ['websocket']}:{}).then(
-          function(frame){
-            if(frame.command == "CONNECTED"){
-              vm.connected=true;
-              console.log('%c DSEngine Websocket Connected    ' + '%c ' + new Date(), 'color: #1e8fff; font-weight:bold; font-size:13px', 'color: #bbb; font-weight:bold; font-size:13px');
-              if(vm.heartBeatCallback){
-                vm.resetHeartBeatCallback();
-              }
-              Object.keys(vm.queue).map(
-                function(dskey){
-                  vm.sendAndSubscribe(vm.queue[dskey], true);
-                }
-              )
-              if(vm.enableListenerCallback){
-                vm.enableListenerCallback();
-              }
-              vm.firstShot=true;
-            }
-            else{
-              console.log("Error websockets, reconnecting... " + new Date())
-              $timeout(vm.connect,5000);
-            }
-          }
-        ).catch(
-          errorfn
-        );
-        vm.retrying=false;
-      }
-
-      vm.connectAndSendAndSubscribe = function(reqrespList){
-        $stomp
-          .connect(__env.socketEndpointConnect, [])
-          .then(function (frame) {
-            for(var reqrest in reqrespList){
-              var UUID = generateConnectionUUID();
-              vm.hashRequestResponse[UUID] = reqrespList[reqrest];
-              vm.hashRequestResponse[UUID].subscription = $stomp.subscribe(__env.socketEndpointSubscribe + "/" + UUID, function (payload, headers, res) {
-                var answerId = headers.destination.split("/").pop();
-                vm.hashRequestResponse[answerId].callback(vm.hashRequestResponse[answerId].id,payload);
-                // Unsubscribe
-                vm.hashRequestResponse[answerId].subscription.unsubscribe();//Unsubscribe
-              })
-              // Send message
-              $stomp.send(__env.socketEndpointSend + "/" + UUID, reqrespList[reqrest].msg)
-            }
-          })
-        };
-
-      vm.sendAndSubscribe = function(datasource,ignoreQueue){
-        if(vm.connected && (ignoreQueue || notInQueue(datasource))){
-          var UUID = generateConnectionUUID();
-          if (!ignoreQueue) {
-            addToQueue(datasource);
-          }
-          vm.hashRequestResponse[UUID] = getFromQueue(datasource);//get array callback from queue
-          vm.hashRequestResponse[UUID].subscription = $stomp.subscribe(__env.socketEndpointSubscribe + "/" + UUID, function (payload, headers, res) {
-            var answerId = headers.destination.split("/").pop();
-            for (var i=0;i < vm.hashRequestResponse[answerId].callbacks.length;i++) {
-              vm.hashRequestResponse[answerId].callbacks[i](vm.hashRequestResponse[answerId].id,vm.hashRequestResponse[answerId].type,payload);
-            }
-            // Unsubscribe
-            vm.hashRequestResponse[UUID].subscription.unsubscribe();//Unsubscribe
-            removeFromQueue(vm.hashRequestResponse[UUID]);//datasource remove
-            function deleteHash(UUID){
-              $timeout(
-                function(){
-                  delete vm.hashRequestResponse[UUID];
-                },
-                0
-              );
-            }
-            deleteHash(UUID);
-            vm.resetHeartBeatCallback();
-          })
-
-          // Send message
-          var datasourcefinal;
-          if (datasource.msg.filter && datasource.msg.filter.length > 0 && datasource.msg.filter[0].id) {
-            datasourcefinal = JSON.parse(JSON.stringify(datasource));
-            datasourcefinal.msg.filter = datasourcefinal.msg.filter.map(function (d) {
-              return d.data[0]
-            })
-          } else {
-            datasourcefinal = datasource
-          }
-          $stomp.send(__env.socketEndpointSend + "/" + UUID, datasourcefinal.msg)
-        }
-        else{
-          addToQueue(datasource);
-        }
-      }
-
-      vm.cleanqueue = function(reqrespList){
-        vm.queue = {};
-      }
-      vm.disconnect = function(reqrespList){
-        var deferred = $q.defer();
-       
-        $stomp.disconnect().then(function () {
-          $log.info('disconnected');
-          vm.connected = false;
-          deferred.resolve();
-        })
-        return deferred.promise;
-      }
-
-      //provisional method, could be use hash key
-      function generateDatasourceKey(datasource){
-        var keyobj = {
-          id: datasource.id,
-          msg: datasource.msg,
-          type: datasource.type          
-        }
-        return JSON.stringify(keyobj);
-      }
-
-      function notInQueue(datasource){
-        return !vm.queue.hasOwnProperty(generateDatasourceKey(datasource));
-      }
-
-      function addToQueue(datasource){
-        var key = generateDatasourceKey(datasource);
-        if (datasource.id !== 1 || !(key in vm.queue)) {// 1 is from vm.from
-          vm.queue[key] = {};
-          vm.queue[key].id = datasource.id;
-          vm.queue[key].msg = datasource.msg;
-          vm.queue[key].type = datasource.type;
-          vm.queue[key].callbacks = [datasource.callback];
-        } else {
-          vm.queue[key].callbacks.push(datasource.callback);
-        }
-      }
-
-      function getFromQueue(datasource){
-        return vm.queue[generateDatasourceKey(datasource)];
-      }
-
-      function removeFromQueue(datasource){
-        delete vm.queue[generateDatasourceKey(datasource)];
-        if(typeof vm.queue !== 'undefined' && vm.queue!=null && Object.keys(vm.queue).length == 0){          
-          window.dispatchEvent(new CustomEvent('dashboardSocketIdle', {}));
-        }
-      }
-
-      vm.addListenerForHeartbeat = function(callback){
-        $stomp.sock.addEventListener("heartbeat",callback);
-      }
-
-      vm.isConnected = function(){
-        return vm.connected;
-      }
-
-      function generateConnectionUUID(){
-        var newUUID = (new Date()).getTime() + Math.floor(((Math.random()*1000000)));
-        while(newUUID in vm.hashRequestResponse){
-          newUUID = generateConnectionUUID();
-        }
-        return newUUID;
-      }
-  };
-})();
-
-(function () {
-  'use strict';
-
-  SocketHttpService.$inject = ["$log", "__env", "$timeout", "$q", "httpService"];
-  angular.module('dashboardFramework')
-    .service('socketHttpService', SocketHttpService);
-
-  /** @ngInject */
-  function SocketHttpService($log, __env, $timeout, $q, httpService) {
-      var vm = this;
-
-      vm.stompClient = {};
-      vm.hashRequestResponse = {};
-      vm.connected = false;
-      vm.queue = {};
-      vm.resetHeartBeatCallback;//call on connection and when some data is received for reset scheduling
-      vm.retrying = false;
-
-      var errorfn = function(error){
-        if (!vm.retrying) {
-          if(error.status) {
-            console.log("Error Rest Connect: " + "code: " + error.status + " - " + error.statusText + " , reconnecting...");
-          } else {
-            console.log("Error Rest Connect: " + error);
-          }
-          vm.retrying = true;
-          window.dispatchEvent(new CustomEvent("ErrorConnect",{detail: error}));
-          $timeout(vm.connect,5000);
-        } else {
-          //if retrying we ignore error
-        }
-      }
-
-      vm.connect = function(){
-        httpService.restConnect().then(
-          function (response) {
-            if (response.status === 200) {
-              console.log('%c DSEngine Rest Connected    ' + '%c ' + new Date(), 'color: #1e8fff; font-weight:bold; font-size:13px', 'color: #bbb; font-weight:bold; font-size:13px');
-              vm.connected=true;
-              Object.keys(vm.queue).map(
-                function(dskey){
-                  vm.sendAndSubscribe(vm.queue[dskey], true);
-                }
-              )
-            } else {
-              errorfn    
-            }
-          }
-        ).catch(
-          errorfn
-        );
-        vm.retrying=false;
-      }
-
-      /*vm.connectAndSendAndSubscribe = function(reqrespList){
-        httpService.restConnect()
-          .then(function (frame) {
-            for(var reqrest in reqrespList){
-              httpService.solveDatasource(reqrespList[reqrest].msg).then(
-                function (payload) {
-                  reqrespList[reqrest].callback(reqrespList[reqrest].id, payload)
-                }
-              ).catch(
-                function(error) {
-                  console.log("Error datasource " + reqrespList[reqrest].ds + " : " + error);
-                  $timeout(function() {
-                    $timeout(vm.connect,5000);
-                  },5000);
-                }
-              )
-            }
-          })
-        };*/
-
-      vm.sendAndSubscribe = function(datasource,ignoreQueue){
-        if(vm.connected && (ignoreQueue || notInQueue(datasource))){
-          // Send message
-          var datasourcefinal;
-          if (datasource.msg.filter && datasource.msg.filter.length > 0 && datasource.msg.filter[0].id) {
-            datasourcefinal = JSON.parse(JSON.stringify(datasource));
-            datasourcefinal.msg.filter = datasourcefinal.msg.filter.map(function (d) {
-              return d.data[0]
-            })
-            datasourcefinal.callback = datasource.callback;
-            datasourcefinal.callbacks = datasource.callbacks;
-          } else {
-            datasourcefinal = datasource
-          }
-
-          var curriedCallback = function(datasourcefinal) {
-            return function (payload) {
-              if (datasourcefinal.callback) {
-                datasourcefinal.callback(datasourcefinal.id, datasourcefinal.type, payload.data);
-              } else if (datasourcefinal.callbacks) {
-                for(var calli in datasourcefinal.callbacks) {
-                  datasourcefinal.callbacks[calli](datasourcefinal.id, datasourcefinal.type, payload.data);
-                }
-              }
-              removeFromQueue(datasourcefinal);
-            }
-          };
-
-          httpService.solveDatasource(datasourcefinal.msg).then(
-            curriedCallback(datasourcefinal)
-          ).catch(
-            errorfn
-          )
-        }
-        else{
-          addToQueue(datasource);
-        }
-      }
-
-      vm.cleanqueue = function(reqrespList){
-        vm.queue = {};
-      }
-      vm.disconnect = function(){
-        var deferred = $q.defer();
-        $log.info('disconnected');
-        vm.connected = false;
-        deferred.resolve();
-        return deferred.promise;
-      }
-
-      //provisional method, could be use hash key
-      function generateDatasourceKey(datasource){
-        var keyobj = {
-          id: datasource.id,
-          msg: datasource.msg,
-          type: datasource.type          
-        }
-        return JSON.stringify(keyobj);
-      }
-
-      function notInQueue(datasource){
-        return !vm.queue.hasOwnProperty(generateDatasourceKey(datasource));
-      }
-
-      function addToQueue(datasource){
-        var key = generateDatasourceKey(datasource);
-        if (datasource.id !== 1 || !(key in vm.queue)) {// 1 is from vm.from
-          vm.queue[key] = {};
-          vm.queue[key].id = datasource.id;
-          vm.queue[key].msg = datasource.msg;
-          vm.queue[key].type = datasource.type;
-          vm.queue[key].callbacks = [datasource.callback];
-        } else {
-          vm.queue[key].callbacks.push(datasource.callback);
-        }
-      }
-
-      function getFromQueue(datasource){
-        return vm.queue[generateDatasourceKey(datasource)];
-      }
-
-      function removeFromQueue(datasource){
-        delete vm.queue[generateDatasourceKey(datasource)];
-      }
-
-      vm.addListenerForHeartbeat = function(callback){
-      }
-
-      vm.isConnected = function(){
-        return vm.connected;
-      }
-  };
-})();
-
-(function () {
-  'use strict';
-
-  LocalStorageService.$inject = ["__env", "$q"];
-  angular.module('dashboardFramework')
-    .service('localStorageService', LocalStorageService);
-
-  /** @ngInject */
-  function LocalStorageService(__env,$q) {
-
-    var vm = this;
-    var DB_NAME = 'onesaitplatform';
-    var DB_VERSION = 1; // Use a long long for this value (don't use a float)    
-    var DB_STORE_NAME = 'dashboards';
-    
-   
-
-
-    vm.maxItems = typeof __env.maxItemsLocalStorage !=='undefined'?__env.maxItemsLocalStorage:5;
-    vm.milliIntervalSave = typeof __env.milliIntervalSaveLocalStorage !=='undefined'?__env.milliIntervalSaveLocalStorage:10000;
-    vm.saveEnabled = true;
-
-
-
-
-    vm.getLastItemDate = function (id) {  
-      var deferred = $q.defer();    
-        getItemLocalStorage(id).then(function(modelArray){
-          if ( modelArray === null || modelArray.savedByUser === null || modelArray.savedByUser.length === 0) {            
-            deferred.resolve( null);
-          } else{       
-            deferred.resolve( JSON.parse(modelArray.savedByUser[modelArray.savedByUser.length - 1].date));
-          }
-      });
-      return deferred.promise;
-    }
-
-    vm.getDateItems = function (id) {
-      var deferred = $q.defer(); 
-        getItemLocalStorage(id).then(function(modelArray){
-          var dates = {autoSave:[],savedByUser:[]};
-      
-          if ( modelArray !== null && modelArray.autoSave.length > 0) {
-            modelArray.autoSave.forEach(function (elem) {
-              dates.autoSave.push({milis:elem.date,date:new Date(elem.date).toLocaleString(),model:JSON.parse(elem.model)});
-            });
-          }
-          if ( modelArray !== null && modelArray.savedByUser.length > 0) {
-            modelArray.savedByUser.forEach(function (elem) {
-              dates.savedByUser.push({milis:elem.date,date:new Date(elem.date).toLocaleString(),model:JSON.parse(elem.model)});
-            });
-          }        
-          deferred.resolve(dates);
-        });
-        return deferred.promise;
-    }
-
-    vm.getItemByIdAndDate = function (id, savedDate) {
-     var deferred = $q.defer();
-     getItemLocalStorage(id).then(function(modelArray){
-           
-      if (modelArray !== null && modelArray.savedByUser !== null && modelArray.savedByUser.length > 0) {
-        for (var index = 0; index < modelArray.savedByUser.length; index++) {
-          var element = modelArray.savedByUser[index];
-          if(element.date+'' === savedDate+''){            
-            deferred.resolve(JSON.parse(element.model));
-          }
-        }        
-      }
-
-      if (modelArray !== null && modelArray.autoSave !== null && modelArray.autoSave.length > 0) {
-        for (var index = 0; index < modelArray.autoSave.length; index++) {
-          var element = modelArray.autoSave[index];
-          if(element.date+'' === savedDate+''){            
-            deferred.resolve(JSON.parse(element.model));
-          }
-        }        
-      }
-    })
-          return deferred.promise;
-    }
-
-    vm.isAfterSavedDate = function (id, savedDate) {
-      var deferred = $q.defer(); 
-        vm.getLastItemDate(id).then(function(itemDate){
-        if ( itemDate !== null) {           
-          deferred.resolve(savedDate >= itemDate);
-        }else{
-          deferred.resolve(true);
-        }
-      });     
-      return deferred.promise;
-    }
-
-    vm.modelsAreEqual = function (modelA, modelB) {
-      return JSON.stringify(modelA) === JSON.stringify(modelB);       
-    }
-    //{date:"",model:""}
-    vm.setItem = function (id, newModel,origin,timemillis) {  
-      
-      if(vm.saveEnabled){ 
-        getItemLocalStorage(id).then(function(modelArray){           
-          if ( modelArray === null) {
-            modelArray = {autoSave:[],savedByUser:[]};
-          }
-
-          var saveItem = true;
-          if (modelArray[origin].length > 0) {
-            if (vm.modelsAreEqual(newModel.model, modelArray[origin][modelArray[origin].length - 1].model)) {
-              saveItem = false;
-            }
-          }
-          if (saveItem) {
-            var savedtime ;
-            if(typeof timemillis == 'undefined'){
-              savedtime = new Date().getTime();
-            } 
-            else{
-              savedtime = timemillis;
-            }
-            if (modelArray[origin].length < vm.maxItems) {
-              modelArray[origin].push({
-                date: savedtime,
-                model: newModel.model
-              });
-            } else {
-              modelArray[origin].shift();
-              modelArray[origin].push({
-                date: savedtime,
-                model: newModel.model
-              });             
-            }
-          }
-          setItemLocalStorage(id, modelArray);
-        })
-      }
-    }
-
-  
-    function setItemLocalStorage(id, modelArray) { 
-           
-      getObjectStore(DB_STORE_NAME, 'readwrite').then(
-        function (store) {
-          var request = store.get(id);
-          request.onerror = function(event) {
-          // Handle errors!
-          };
-          request.onsuccess = function(event) {
-              // Get the old value that we want to update
-                var data = event.target.result;      
-              if (typeof data=='undefined'){
-                var dat = {id:id,value:modelArray};
-                store.add(dat);
-              }
-              else{
-                var dat = {id:id,value:modelArray};
-                store.put(dat);
-              }      
-        }
-      })
-    }
-       
-
-      function getItemLocalStorage(id){
-      
-      var deferred = $q.defer();
-       getObjectStore(DB_STORE_NAME, 'readonly').then(
-            function (store) {
-              var request = store.get(id);
-              request.onerror = function(event) {
-              deferred.resolve( null);
-              };
-              request.onsuccess = function(event) {
-                if(typeof request.result!='undefined'){              
-                  deferred.resolve(request.result.value);
-                }else{
-                  deferred.resolve(null);
-                }
-              };
-            })
-            return deferred.promise;
-          }
-     
-    function getObjectStore(store_name, mode) {
-        var deferred = $q.defer();
-             openDb().then(
-            function (db) {
-              var tx = db.transaction(store_name, mode);
-              deferred.resolve(tx.objectStore(store_name));
-          });
-          return deferred.promise;
-    }
-  
-       vm.db=null;
-       function openDb () {
-        var deferred = $q.defer();
-        if(vm.db==null){       
-        var req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onsuccess = function (evt) {
-          vm.db=this.result
-          deferred.resolve(vm.db);         
-        };
-        req.onerror = function (evt) {
-          console.error("openDb:", evt.target.errorCode);
-          deferred.reject();
-        };
-        req.onupgradeneeded = function (evt) {         
-          var store = evt.currentTarget.result.createObjectStore(
-            DB_STORE_NAME, { keyPath: 'id', autoIncrement: false });
-            store.createIndex('id', 'id', { unique: true });  
-            store.createIndex('value', 'value', { unique: false }); 
-            openDb().then(
-              function (db) {
-                deferred.resolve(vm.db);  
-              })
-                         
-        };
-      }else{
-        deferred.resolve(vm.db);
-      }
-        return deferred.promise;
-    }
-  };
-})();
-(function () {
-  'use strict';
-
-  InteractionService.$inject = ["$log", "__env", "$rootScope", "datasourceSolverService"];
-  angular.module('dashboardFramework')
-    .service('interactionService', InteractionService);
-
-  /** @ngInject */
-  function InteractionService($log, __env, $rootScope, datasourceSolverService) {
-    
-    var vm = this;
-    //Gadget interaction hash table, {gadgetsource:{emiterField:"field1", targetList: [{gadgetId,overwriteField}]}}
-    vm.interactionHash = {
-
-    };
-
-    vm.setInteractionHash = function(interactionHash){   
-         
-      vm.interactionHash = cleanInteractionHash(interactionHash);
-    };
-
-    vm.getGadgetInteractions = function(gadgetId){
-      return vm.interactionHash[gadgetId] ;
-    }
-
-function cleanInteractionHash(interactionHash){
-  
-  for(var key in interactionHash) {
-   
-    interactionHash[key] = interactionHash[key].filter(function(f){
-      if(typeof f.targetList === 'undefined') {
-        return false;
-      } else{
-        return f.targetList.length > 0;
-      }    
-      
-    });
-    if(interactionHash[key].length===0){
-      delete interactionHash[key];
-    }
-}
-return interactionHash;
-}
-
-    vm.getInteractionHash = function(){      
-      return vm.interactionHash;
-    };
-
-    vm.registerGadget = function (gadgetId) {
-      
-      if(!(gadgetId in vm.interactionHash)){
-        vm.interactionHash[gadgetId] = [];
-      }
-    };
-
-    vm.unregisterGadget = function (gadgetId) {
-      
-      //Delete from sources list
-      delete vm.interactionHash[gadgetId];
-      //Delete from destination list
-      for (var keyGadget in vm.interactionHash) {
-        var destinationList = vm.interactionHash[keyGadget];
-        for (var keyDest in destinationList) {
-          var destinationFieldBundle = destinationList[keyDest];
-          var found = -1; //-1 not found other remove that position in targetList array
-          for (var keyGDest in destinationFieldBundle.targetList) {
-            var destination = destinationFieldBundle.targetList[keyGDest];
-            if (destination.gadgetId == gadgetId) {
-              found = keyGDest;
-              break;
-            }
-          }
-          //delete targetList entry if diferent -1
-          if (found != -1) {
-            destinationBundle.targetList.splice(found, 1);
-          }
-        }
-      }
-    };
-
-    vm.registerGadgetFieldEmitter = function (gadgetId, fieldEmitter) {
-      
-      if(!(gadgetId in vm.interactionHash)){
-        vm.interactionHash[gadgetId] = [];
-      }
-      if(vm.interactionHash[gadgetId].filter(function(f){
-        if(typeof f.emiterField === 'undefined') {
-          return false;
-        } else{
-          return f.emiterField === fieldEmitter
-        }    
-        
-      }).length===0){
-        vm.interactionHash[gadgetId].push(
-          {
-            targetList: [],
-            emiterField: fieldEmitter
-            
-          }
-        )
-      }
-    };
-
-    vm.unregisterGadgetFieldEmitter = function (gadgetId, fieldEmitter) {
-      
-      var indexEmitter;
-      vm.interactionHash[gadgetId].map(function (elem, index) {
-        if (elem.fieldEmitter === fieldEmitter) {
-          indexEmitter = index;
-        }
-      })
-      vm.interactionHash[gadgetId].splice(found, 1);
-    };
-
-    vm.registerGadgetInteractionDestination = function (sourceGadgetId, targetGadgetId, originField, destinationField,dsField,filterChaining, idFilter) {
-      //Auto generated
-      
-      if(!(sourceGadgetId in vm.interactionHash) || (vm.interactionHash[sourceGadgetId].filter(function(f){
-        if(typeof f.emiterField === 'undefined') {
-          return false;
-        } else{
-          return f.emiterField === originField
-        }
-      }).length===0)){
-        vm.registerGadgetFieldEmitter(sourceGadgetId, originField);
-      }
-      var destinationFieldBundle = vm.interactionHash[sourceGadgetId].filter(
-        function (elem) {
-          return elem.emiterField == originField;
-        }
-      );
-      destinationFieldBundle[0].filterChaining = filterChaining;
-      destinationFieldBundle[0].targetList.push({
-        gadgetId: targetGadgetId,
-        idFilter:idFilter,
-        dsField:dsField,
-        overwriteField: destinationField
-      })
-    };
-
-
-
-    vm.registerGadgetFilter = function (sourceGadgetId, filter){
-      
-      if(typeof sourceGadgetId != "undefined" && typeof filter !="undefined"){    
-         
-            for (var indexTarget = 0; indexTarget < filter.targetList.length; indexTarget++) {
-              //if it is of the livefilter type we create three records in the hash
-              if(filter.type === "livefilter"){
-                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
-                  filter.id+'realtime', filter.targetList[indexTarget].overwriteField,filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'realtime');
-                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
-                    filter.id+'startDate', filter.targetList[indexTarget].overwriteField,filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'startDate');
-                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
-                      filter.id+'endDate', filter.targetList[indexTarget].overwriteField, filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'endDate');
-              
-                }else  if(filter.type === "intervaldatefilter" || filter.type === "intervaldatestringfilter"){                          
-                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
-                    filter.id+'startDate', filter.targetList[indexTarget].overwriteField,filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'startDate');
-                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
-                      filter.id+'endDate', filter.targetList[indexTarget].overwriteField, filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'endDate');
-              }
-              else{
-                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
-                  filter.id, filter.targetList[indexTarget].overwriteField,filter.targetList[indexTarget].field, filter.filterChaining, filter.id);
-              }
-          }
-            
-      }
-    }
-
-  //When delete filter from gadget
-  vm.unregisterGadgetFilter = function (sourceGadgetId){    
-    var interactionHash = vm.interactionHash[sourceGadgetId];    
-    if(typeof interactionHash!='undefined' &&  interactionHash.length>0){
-      for (var i = 0; i < interactionHash.length; i++) {
-        var interaction = interactionHash[i];
-          var resultTargetList = [];
-          for (var indexTarget = 0; indexTarget < interaction.targetList.length; indexTarget++) {
-            if( typeof interaction.targetList[indexTarget].idFilter === "undefined"){
-              resultTargetList.push(interaction.targetList[indexTarget]);
-            }
-          }
-          //If exist general filters 
-          if(resultTargetList.length>0){
-            interaction.targetList = resultTargetList.slice(0);
-          }else{    
-            delete vm.interactionHash[sourceGadgetId][i];          
-          }
-    }
-      vm.interactionHash[sourceGadgetId] = vm.interactionHash[sourceGadgetId].filter(function (el) { 
-      return el != null; 
-     }); 
-    if(vm.interactionHash[sourceGadgetId].length==0){
-      delete vm.interactionHash[sourceGadgetId];
-    }
-  }
-  }
-
-    vm.registerGadgetFilters = function (sourceGadgetId, config){
-      
-      if(typeof sourceGadgetId != "undefined" && typeof config !="undefined" && config!=null && config.length>0){
-        for (var index = 0; index < config.length; index++) {
-          var filter = config[index];
-          vm.registerGadgetFilter(sourceGadgetId,filter);
-        }
-      }
-    }
-
-  
-
-    vm.getInteractionHashWithoutGadgetFilters = function(){ 
-      
-      var tempInteractionHash=angular.copy(vm.interactionHash);
-      for (var sourceGadgetId in tempInteractionHash) {
-        cleanInteractionHashGadgetFilters(sourceGadgetId,tempInteractionHash)
-      }      
-      return tempInteractionHash;
-    };
-
-
-    function cleanInteractionHashGadgetFilters(sourceGadgetId,tempInteractionHash){ 
-           
-      //filter interactions without idFilter
-      var interactions = tempInteractionHash[sourceGadgetId];
-      for (var i = 0; i < interactions.length; i++) {        
-        var interaction = interactions[i];
-        if(typeof interaction.targetList !== "undefined"){
-          interaction.targetList = interaction.targetList.filter(function(f){
-            return typeof f.idFilter === 'undefined';
-          })
-        }
-      }
-      //clean interactions empty
-      interactions = interactions.filter(function(f){
-                return (typeof f.targetList !== 'undefined' &&  f.targetList.length>0);       
-      });
-    }
-    
-
-
-
-    vm.unregisterGadgetInteractionDestination = function (sourceGadgetId, targetGadgetId, originField, destinationField,filterChaining) {
-      
-      var destinationFieldBundle = vm.interactionHash[sourceGadgetId].filter(
-        function (elem) {
-          return elem.emiterField == originField;
-        }
-      );
-      var found = -1;
-      destinationFieldBundle[0].targetList.map(
-        function (dest, index) {
-          if (dest.overwriteField == destinationField && dest.gadgetId == targetGadgetId) {
-            found = index;
-          }
-        }
-      );
-      if (found != -1) {
-        destinationFieldBundle[0].targetList.splice(found, 1);
-      }
-    };
-
-
-    vm.getInteractionHashForTargetGadget=function(targetGadgetId){      
-      var interactions = vm.getInteractionHashWithoutGadgetFilters();
-      if (Object.keys(interactions).length > 0) {
-        for (var keyGadget in interactions) {
-          var destinationList = interactions[keyGadget];
-          for (var keyGDest in destinationList) {
-            var destination = destinationList[keyGDest];
-            destination.targetList = destination.targetList.filter(function(targ){
-             return targ.gadgetId == targetGadgetId;
-            }) ;             
-          }
-          //clean if targetList is empty 
-          interactions[keyGadget] = destinationList.filter(function(dest){
-            return dest.targetList.length>0;
-           }) ;             
-        }
-        //clean empty interactions property
-        for (var keyGadget in interactions) {            
-          if(interactions[keyGadget]==null || interactions[keyGadget].length==0){
-          delete interactions[keyGadget];
-          }
-        }
-      }
-      return interactions;
-   }
-
-
-
-
-    //SourceFilterData: {"field1":{"value":" ","op":" ","typeAction":""}}},"field2":"value2","field3":"value3"}
-    vm.sendBroadcastFilter = function (gadgetId, sourceFilterData) {             
-      
-      var destinationList = vm.interactionHash[gadgetId];
-      var filterSourceFilterData = [];
-      var listFilters = [];
-      var listActions = [];
-      var listValues = [];
-      try {        
-        if(typeof destinationList[0].filterChaining != "undefined" &&
-            destinationList[0].filterChaining){
-           for (var keySource in sourceFilterData){
-            if(sourceFilterData[keySource].id === gadgetId){
-              filterSourceFilterData[keySource] = sourceFilterData[keySource];
-            }
-          }
-        }else{
-          filterSourceFilterData=sourceFilterData;
-        }
-      } catch (error) {
-        filterSourceFilterData=sourceFilterData; 
-      }      
-      for (var keyDest in destinationList) {
-        var destinationFieldBundle = destinationList[keyDest];
-        //Target list is not empty and field came from triggered gadget data
-        if (destinationFieldBundle.targetList.length > 0 && destinationFieldBundle.emiterField in filterSourceFilterData) {
-          for (var keyGDest in destinationFieldBundle.targetList) {
-            var destination = destinationFieldBundle.targetList[keyGDest];         
-            if(typeof filterSourceFilterData[destinationFieldBundle.emiterField].typeAction == "undefined"){
-              buildFilterEvent(destination,  filterSourceFilterData[destinationFieldBundle.emiterField], gadgetId,listFilters);            
-            }else  if(filterSourceFilterData[destinationFieldBundle.emiterField].typeAction == "filter"){
-              buildFilterEvent(destination,  filterSourceFilterData[destinationFieldBundle.emiterField], gadgetId,listFilters);           
-            }else  if(filterSourceFilterData[destinationFieldBundle.emiterField].typeAction == "value"){             
-              buildValueEvent(destination,  filterSourceFilterData[destinationFieldBundle.emiterField], gadgetId,listValues);
-            }else  if(filterSourceFilterData[destinationFieldBundle.emiterField].typeAction == "action"){
-              buildActionEvent(destination,  filterSourceFilterData[destinationFieldBundle.emiterField], gadgetId,listActions);             
-            }           
-          }
-        }
-      } 
-      //Send filters joined for destiny gadget
-        for (var idGadgetDest in listFilters) {
-          emitToTargets(idGadgetDest, listFilters[idGadgetDest]);
-        }
-        for (var idGadgetDest in listActions) {
-          emitToTargets(idGadgetDest, listActions[idGadgetDest]);
-        }
-        for (var idGadgetDest in listValues) {
-          emitToTargets(idGadgetDest, listValues[idGadgetDest]);
-        }
-    };
-
-    function buildFilterEvent(destination, sourceFilterData, gadgetEmitterId,listFilters) {
-            
-      var sourceFilterDataAux = angular.copy(sourceFilterData);
-      if(typeof listFilters[destination.gadgetId] ==="undefined"){
-        listFilters[destination.gadgetId]={ "type": "filter",  "id": gadgetEmitterId,  "data": []};
-      }    
-        if(typeof sourceFilterDataAux.typeAction === 'undefined' || 
-          sourceFilterDataAux.typeAction === 'filter'){
-            var op ="=";
-            if(typeof sourceFilterDataAux.op!="undefined" && sourceFilterDataAux.op.length>0 ){
-              op = sourceFilterDataAux.op;
-            }
-            var idFilter = destination.overwriteField;
-            if(typeof destination.idFilter !== "undefined"){
-              idFilter = destination.idFilter;
-            }
-
-            var field = destination.overwriteField;
-            if(typeof destination.dsField !== "undefined"){
-              field = destination.dsField;
-            }
-            var name = destination.overwriteField;
-            if(typeof sourceFilterDataAux.name!="undefined" ){
-              name = sourceFilterDataAux.name;
-            }
-            var result = [];
-            if(listFilters[destination.gadgetId].data.length>0){
-               result = listFilters[destination.gadgetId].data.find(function(data){
-                if(data.field === field && 
-                  data.value === sourceFilterDataAux.value && 
-                  data.op === op &&
-                  data.idFilter === idFilter &&
-                  data.name === name){
-                    return true;
-                  }else{
-                    return false;
-                  }
-              })
-             
-            }
-            if( typeof result == 'undefined' || result.length === 0 ){
-            listFilters[destination.gadgetId].data.push({
-              "field": field, 
-              "value": sourceFilterDataAux.value,
-              "op":op,
-              "idFilter":idFilter,
-              "name":name
-            })
-          }
-        }
-    }
-
-    function buildActionEvent(destination,  sourceFilterData, gadgetEmitterId,listActions) {
-      
-      var sourceFilterDataAux = angular.copy(sourceFilterData);
-      //we add first de filter event by the parent filter and then we add the chaining filter with the same filterId in order to propagate filters
-      if(typeof listActions[destination.gadgetId] ==="undefined"){
-        listActions[destination.gadgetId]={ "type": "action",  "id": gadgetEmitterId,  "data": []};
-      }
-      
-        if(typeof sourceFilterDataAux.typeAction === 'undefined' || 
-        sourceFilterDataAux.typeAction === 'action'){
-          listActions[destination.gadgetId].data.push({         
-            "value": sourceFilterDataAux.value
-          })
-      }
-      
-     
-    }
-
-function buildValueEvent(destination,  sourceFilterData, gadgetEmitterId,listValues) {
-      
-      var sourceFilterDataAux = angular.copy(sourceFilterData);
-      //we add first de filter event by the parent filter and then we add the chaining filter with the same filterId in order to propagate filters
-      if(typeof listValues[destination.gadgetId] ==="undefined"){
-        listValues[destination.gadgetId]={ "type": "value",  "id": gadgetEmitterId,  "data":{}};
-      }      
-        if(typeof sourceFilterDataAux.typeAction === 'undefined' || 
-        sourceFilterDataAux.typeAction === 'value'){
-          listValues[destination.gadgetId].data = {"topic":destination.overwriteField,"value":sourceFilterDataAux.value};
-      }
-      
-     
-    }
-
-
-    //Gadget interaction hash table, {gadgetsource:{emiterField:"field1", targetList: [{gadgetId,overwriteField}]}}
-    vm.interactionHash
-
-    vm.generateInitialDatalinkFiltersForGadgetId = function (gadgetId){
-      var filterList=[];
-
-      if (__env.initialDatalink) {
-        for (var idParameter in __env.initialDatalink) { //objects in initial datalink origin parameters
-          if(vm.interactionHash.hasOwnProperty(idParameter)) { //is object in interactionhash
-            for (var parameter in __env.initialDatalink[idParameter]) { //fields in object of initial datalink
-              for (var dtForParameterIndex in vm.interactionHash[idParameter]) { //datalinks for parameters
-                var dtForParameter = vm.interactionHash[idParameter][dtForParameterIndex];
-                if (dtForParameter.emiterField == __env.initialDatalink[idParameter][parameter].field) { //if emiter field is the field in initial object
-                  for (var indexTargetList in dtForParameter.targetList) { 
-                    var targetElem = dtForParameter.targetList[indexTargetList];
-                    if (targetElem.gadgetId === gadgetId) { //if gadgetId (fn param) is in the target list of datalinks
-                      //ADD to filter list
-                      filterList.push({
-                        origin: idParameter,
-                        data: [
-                          {
-                            value: __env.initialDatalink[idParameter][parameter].value,
-                            op: __env.initialDatalink[idParameter][parameter].op,
-                            field: targetElem.overwriteField, 
-                            idFilter: targetElem.overwriteField,
-                            name: targetElem.overwriteField
-                          }]
-                      });
-                    }
-                  }
-                }
-              }
-              
-            }
-          }
-        }
-      }
-      return filterList;
-    }
-
-    vm.generateFiltersForGadgetIdWithDatastatus = function(gadgetid, addDatastatusFn, filters) {
-      var initialDatalinks = this.generateInitialDatalinkFiltersForGadgetId(gadgetid);
-      if (initialDatalinks.length > 0) { //{origin:{"{"id":"origin","data":[{"field":"countrydest","value":"American Samoa","op":"=","idFilter":"countrydest","name":"countrydest"}]}"}}
-        for (var index in initialDatalinks) {
-          var initialDatalink = initialDatalinks[index];
-          var dataEvent = {
-            type: "filter",
-            id: initialDatalink.origin,
-            data: initialDatalink.data
-          }
-          for(var index in dataEvent.data){
-            addDatastatusFn(dataEvent,index);
-          }
-          //filters with id for changing in external filter. Diference sendAndSubscribe (not working id, data) and updatedatasourceAndtrigger (with id)
-          var fi = datasourceSolverService.buildFilterStt(dataEvent).filter.data;
-          filters = filters.concat({"id":dataEvent.id,"data":fi});
-        }
-      }
-      return filters;
-    }
-
-    function emitToTargets(id, data) {
-      $rootScope.$broadcast(id, data);
-    }
-
-    vm.emitForClean = function (id,data){
-        $rootScope.$broadcast(id, data);
-    }
-
-    function copyObject (src) {
-      return Object.assign({}, src);
-    }      
-
-
-  };
-})();
-
-(function () {
-  'use strict';
-
-  HttpService.$inject = ["$window", "$http", "$log", "__env", "$rootScope", "localStorageService"];
-  angular.module('dashboardFramework')
-    .service('httpService', HttpService);
-
-  /** @ngInject */
-  function HttpService($window,$http, $log, __env, $rootScope,localStorageService) {
-      var vm = this;
-
-      if (sessionStorage.getItem("dashboardEngineOauthtoken") == null && sessionStorage.getItem("sessionToken") != null) {
-        sessionStorage.setItem("dashboardEngineOauthtoken", sessionStorage.getItem("sessionToken"))
-      }
-
-      $http.defaults.headers.common['Authorization'] = 'Bearer '+sessionStorage.getItem("dashboardEngineOauthtoken");
-
-      vm.modelurl = __env.dashboardEngineBungleMode?'/dashboards/bunglemodel/':'/dashboards/model/';
-
-      vm.getDatasources = function(){
-        return $http.get(__env.endpointControlPanel + '/datasources/getUserGadgetDatasources',{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      vm.getsampleDatasources = function(ds){
-        return $http.get(__env.endpointControlPanel + '/datasources/getSampleDatasource/'+ds,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      vm.getDatasourceById = function(datasourceId){
-        return $http.get(__env.endpointControlPanel + '/datasources/getDatasourceById/' + datasourceId,{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-      vm.getDatasourceByIdentification = function(datasourceIdentification){
-        return $http.get(__env.endpointControlPanel + '/datasources/getDatasourceByIdentification/' + datasourceIdentification,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-      
-      vm.getFieldsFromDatasourceId = function(datasourceId){
-        return $http.get(__env.endpointControlPanel + '/datasources/getSampleDatasource/' + datasourceId,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      vm.getGadgetConfigById = function(gadgetId){
-
-        return $http.get(__env.endpointControlPanel + '/gadgets/getGadgetConfigById/' + gadgetId,{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      vm.getUserGadgetsByType = function(type){
-        return $http.get(__env.endpointControlPanel + '/gadgets/getUserGadgetsByType/' + type,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      vm.getUserGadgetTemplate = function(type){
-        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getUserGadgetTemplate',{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-     
-      vm.getUserGadgetTemplateByIdentification = function(identification){
-        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getGadgetTemplateByIdentification/' + identification,{'headers': { 'Authorization': vm.addBearer() + __env.dashboardEngineOauthtoken }});
-      }
-
-      vm.getUserGadgetTemplateByType = function(type){
-        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getUserGadgetTemplate/' + type,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-      vm.getGadgetTemplateByIdentification = function(identification){
-        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getGadgetTemplateByIdentification/'+ identification,{'headers': { 'Authorization': vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
-        }
-      vm.getGadgetMeasuresByGadgetId = function(gadgetId){
-        return $http.get(__env.endpointControlPanel + '/gadgets/getGadgetMeasuresByGadgetId/' + gadgetId, {'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-      vm.getUserGadgetsAndTemplates = function(){
-        return $http.get(__env.endpointControlPanel + '/gadgets/getUserGadgetsAndTemplates/',{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      function clearDashboardTempElements(model) {
-        model.pages.map(function(p){p.layers.map(function(l){l.gridboard.map(function(g){
-          if(g.template){
-            if (g.content) {
-              delete g.content;
-            }
-            if (g.contentcode) {
-              delete g.contentcode;
-            }
-            if (g.tconfig) {
-              delete g.tconfig;
-            }
-          }
-        })})});
-      }
-
-      vm.saveDashboard = function(id, dashboard,message){
-        var model = JSON.parse(dashboard.data.model);
-        model.updatedAt = new Date().getTime();   
-        clearDashboardTempElements(model);
-        localStorageService.setItem(id,{"model":JSON.stringify(model)},"savedByUser",model.updatedAt); 
-        var parameters={} ; 
-        if(message){
-          parameters={'commit-msg-inputs':message};
-        }    
-        return $http.put(__env.endpointControlPanel + '/dashboards/savemodel/' + id, {"model":JSON.stringify(model)},{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") },'params':parameters});
-      }
-      vm.saveDashboardToken = function(id, dashboard, token){
-        var model = JSON.parse(dashboard.data.model);
-        model.updatedAt = new Date().getTime();                      
-        localStorageService.setItem(id,{"model":JSON.stringify(model)},"savedByUser",model.updatedAt);  
-        return $http.put(__env.endpointControlPanel + '/dashboardapi/savemodel/' + id, JSON.parse(dashboard.data.model) ,{'headers': { 'Authorization':token }});
-      }
-      vm.deleteDashboard = function(id){
-        return $http.put(__env.endpointControlPanel + '/dashboards/delete/' + id,{},{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-      vm.freeResource = function(id){
-        return $http.get(__env.endpointControlPanel + '/dashboards/freeResource/'+ id, {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      vm.getHeaderLibsById = function(id){
-        return $http.get(__env.endpointControlPanel + '/dashboards/headerlibs/' + id, {'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      vm.saveHeaderLibsById = function(id,headerlibs){
-        return $http.put(__env.endpointControlPanel + '/dashboards/saveheaderlibs/' + id,headerlibs, {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken"), 'content-type': 'text/html' }});
-      }
-
-      
-      vm.saveHeaderLibsById = function(id,headerlibs){
-        return $http.put(__env.endpointControlPanel + '/dashboards/saveheaderlibs/' + id,headerlibs, {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken"), 'content-type': 'text/html' }});
-      }
-
-      vm.getTemplateTypes = function(){
-        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getTemplateTypes' , {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      vm.getGadgetTemplateType = function(id){
-        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getTemplateTypeById/' + id, {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-      //favorite gadgets
-      vm.getFavoriteGadgetGetallidentifications = function(){
-        return $http.get(__env.endpointControlPanel + '/api/favoritegadget/getallidentifications' );
-      }
-      vm.getFavoriteGadgetGetall = function(){
-        return $http.get(__env.endpointControlPanel + '/api/favoritegadget/getall' );
-      }
-      vm.getFavoriteGadgetByIdentification = function(identification){
-        return $http.get(__env.endpointControlPanel + '/api/favoritegadget/' + identification);
-      }
-      vm.existFavoriteGadgetByIdentification = function(identification){
-        return $http.get(__env.endpointControlPanel + '/api/favoritegadget/existwithidentification/' + identification);
-      }
-      vm.createFavoriteGadget = function (favoriteGadget){
-        return $http.post(__env.endpointControlPanel + '/api/favoritegadget/' ,JSON.stringify(favoriteGadget));
-      }
-      vm.createGadget = function (gadget){
-        return $http.post(__env.endpointControlPanel + '/api/gadgets/' ,JSON.stringify(gadget));
-      }
-      vm.updateGadget = function (gadget){
-        return $http.put(__env.endpointControlPanel + '/api/gadgets/' ,JSON.stringify(gadget));
-      }
-      vm.updateFavoriteGadget = function (favoriteGadget){
-        return $http.put(__env.endpointControlPanel + '/api/favoritegadget/' + identification,JSON.stringify(favoriteGadget));
-      }
-      vm.deleteFavoriteGadget = function (identification){
-        return $http.delete(__env.endpointControlPanel + '/api/favoritegadget/' + identification);
-      }
-      //end favorite gadgets
-      vm.updateGadgetConf = function (id,config){
-        return $http.post(__env.endpointControlPanel + '/gadgets/updateconfig/'+id , config,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-      //CRUD dashboardengine services
-      vm.getEntityCrudInfo = function(identification){
-        return $http.get(__env.endpointDashboardEngine + '/api/getEntityCrudInfo/' + identification);
-      }   
-      vm.getOntologyFieldsAndDesc = function(identification){
-        return $http.get(__env.endpointDashboardEngine + '/api/getOntologyFieldsAndDesc/' + identification);
-      }
-      vm.getEntities = function(){
-        return $http.get(__env.endpointDashboardEngine + '/api/getEntities');
-      }
-      vm.getEntitiesQueryPermission = function(){
-        return $http.get(__env.endpointDashboardEngine + '/api/getEntitiesQueryPermission');
-      }     
-      vm.queryParams = function (selectStatement){        
-        return $http.post(__env.endpointDashboardEngine + '/api/queryParams' ,JSON.stringify(selectStatement));
-      }
-      vm.findById = function (oid,ontologyID){     
-        var crudDTO = {ontologyID:ontologyID,oid:oid};   
-        return $http.post(__env.endpointDashboardEngine + '/api/findById' ,JSON.stringify(crudDTO));
-      }
-      vm.deleteById = function (oid,ontologyID){     
-        var crudDTO = {ontologyID:ontologyID,oid:oid};   
-        return $http.post(__env.endpointDashboardEngine + '/api/deleteById' ,JSON.stringify(crudDTO));
-      }
-      vm.insert = function (body,ontologyID){     
-        var crudDTO = {ontologyID:ontologyID,data:JSON.stringify(body)};   
-        return $http.post(__env.endpointDashboardEngine + '/api/insert' ,JSON.stringify(crudDTO));
-      }
-      vm.update = function (body,ontologyID,oid){     
-        var crudDTO = {ontologyID:ontologyID,data:JSON.stringify(body),oid:oid};   
-        return $http.post(__env.endpointDashboardEngine + '/api/update' ,JSON.stringify(crudDTO));
-      }
-      vm.downloadEntitySchemaCsv = function(ontology){         
-        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntitySchemaCsv/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken");       
-      }
-      vm.downloadEntitySchemaJson = function(ontology){         
-        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntitySchemaJson/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken");       
-      }
-      vm.downloadEntityAllCsv = function(ontology){         
-        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntityAllCsv/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken");       
-      }
-      vm.downloadEntityAllJson = function(ontology){         
-        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntityAllJson/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken");       
-      }
-      vm.downloadEntitySelectedCsv = function(ontology,select){         
-        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntitySelectedCsv/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken")+'&&selec='+select;       
-      }
-      vm.downloadEntitySelectedJson = function(ontology,select){         
-        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntitySelectedJson/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken")+'&&selec='+select;       
-      }
-      vm.isComplexSchema = function(ontology){
-        var crudDTO = {ontologyID:ontology,data:null,oid:null}; 
-        return $http.post(__env.endpointDashboardEngine + '/api/isComplexSchema',JSON.stringify(crudDTO));
-      }
-      vm.validationDownloadEntity = function(ontology,type){
-        return $http.get(__env.endpointDashboardEngine + '/api/validationDownloadEntity/' + ontology+'/'+type);
-      }
-      vm.validationDownloadEntitySelected = function(ontology,select,type){
-        return $http.get(__env.endpointDashboardEngine + '/api/validationDownloadEntitySelected/' + ontology+'/'+type+'?selec='+select);
-      }
-      //end CRUD dashboardengine services
-      vm.isAlive = function(id){
-        return $http.get(__env.endpointControlPanel + '/dashboards/isalive', {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
-      }
-
-
-      vm.setDashboardEngineCredentials = function () {
-        if(sessionStorage.getItem("dashboardEngineOauthtoken") === '' || !sessionStorage.getItem("dashboardEngineOauthtoken")){//No oauth token, trying login user/pass
-          if(__env.dashboardEngineUsername != '' && __env.dashboardEngineUsername){
-            var authdata = 'Basic ' + btoa(__env.dashboardEngineUsername + ':' + __env.dashboardEnginePassword);
-            $rootScope.globals = {
-              currentUser: {
-                  username: __env.dashboardEngineUsername,
-                  authdata: __env.dashboardEnginePassword
-              }
-            };
-          }
-          else{//anonymous login
-            var authdata = 'anonymous';
-          }
-        }
-        else{//oauth2 login
-          var authdata = "Bearer " + sessionStorage.getItem("dashboardEngineOauthtoken");
-          $rootScope.globals = {
-            currentUser: {
-                oauthtoken: sessionStorage.getItem("dashboardEngineOauthtoken")
-            }
-          };
-        }
-      
-      };
-
-      vm.addBearer = function (){
-        if(__env.dashboardEngineOauthtokenFromQP==null || __env.dashboardEngineOauthtokenFromQP==false){
-          return '';          
-        }else{
-          return 'Bearer ';
-        }
-
-      }
-      vm.setDashboardEngineCredentialsAndLogin = function () {
-        vm.setDashboardEngineCredentials();
-      
-        return $http.get(__env.endpointDashboardEngine + __env.dashboardEngineLoginRest, {headers: {Authorization: authdata}, timeout : __env.dashboardEngineLoginRestTimeout});
-      };
-
-      vm.getDashboardModel = function(id){
-        return $http.get(__env.endpointControlPanel + vm.modelurl + id);
-      }
-
-      vm.insertHttp = function(token, clientPlatform, clientPlatformId, ontology, data){
-        return $http.get(__env.restUrl + "/client/join?token=" + token + "&clientPlatform=" + clientPlatform + "&clientPlatformId=" + clientPlatformId).then(
-          function(e){
-            $http.defaults.headers.common['Authorization'] = e.data.sessionKey;
-            return $http.post(__env.restUrl + "/ontology/" + ontology,data);
-          }
-        )
-      }
-
-      //Rest solver
-
-      vm.restConnect = function(id){
-        return $http.get(__env.endpointDashboardEngine + '/loginRest');
-      }
-
-      vm.solveDatasource = function(datasourceParams){
-        return $http.post(__env.endpointDashboardEngine + '/dsengine/rest/solver/' + datasourceParams.ds ,JSON.stringify(datasourceParams));
-      }
-  };
-})();
-
-(function () {
-  'use strict';
-
-  angular.module('dashboardFramework')
-    .service('gadgetManagerService', GadgetManagerService);
-
-  /** @ngInject */
-  function GadgetManagerService() {
-      var vm = this;
-      vm.dashboardModel = {};
-      vm.selectedpage = 0;
-      vm.gadgetFullScreen = null;
-      vm.loadedList = {}
-
-      vm.setDashboardModelAndPage = function(dashboard,selectedpage,gadgetFullScreen){
-        vm.dashboardModel = dashboard;
-        vm.selectedpage = selectedpage;
-        vm.gadgetFullScreen = gadgetFullScreen;
-
-        initLoadGadgetMonitor();
-      }
-
-      function initLoadGadgetMonitor(){
-        //loaded list
-        if(vm.gadgetFullScreen){
-          vm.loadedList[vm.gadgetFullScreen] = 1;
-        }
-        else{
-          var pagegadgets = vm.returnGadgets();
-          for(var ig in pagegadgets){
-            if(pagegadgets[ig].type !== 'gadgetfilter'){
-              if(pagegadgets[ig].id in vm.loadedList){
-                vm.loadedList[pagegadgets[ig].id]++;
-              }
-              else{
-                vm.loadedList[pagegadgets[ig].id] = 1;
-              }
-            }
-          }
-        }
-
-        //receive gadget finish
-        window.addEventListener('gadgetloaded', function (e) {
-          var gid = e.detail;
-          vm.loadedList[gid]--;
-          if(checkAllLoaded()){
-            window.postMessage("dashboardloaded", "*");
-            if(window.self !== window.top){
-              window.parent.postMessage("dashboardloaded", "*");
-            }
-          }
-          
-        }, false);
-      }
-
-      function checkAllLoaded(){
-        for(var g in vm.loadedList){
-          if(vm.loadedList[g] != 0){
-            return false;
-          }
-        }
-        return true;
-      }
-
-      vm.findGadgetById = function(gadgetId,page){
-        var page = vm.dashboardModel.pages[page || vm.selectedpage];
-        for(var layerIndex in page.layers){
-          var layer = page.layers[layerIndex];
-          var gadgets = layer.gridboard.filter(function(gadget){return gadget.id === gadgetId});
-          if(gadgets.length){
-            return gadgets[0];
-          }
-        }
-        return null;
-      }
-
-      vm.findGadgetByIdAllPages = function(gadgetId){
-        for(var pageindex in vm.dashboardModel.pages){
-          var g = vm.findGadgetById(gadgetId,pageindex);
-          if(g != null){
-            return g;
-          }
-        }
-        return null;
-      }
-
-      vm.returnGadgets = function(page){
-        var gadgets = [];     
-        var page = vm.dashboardModel.pages[page || vm.selectedpage];
-        for(var layerIndex in page.layers){
-          var layer = page.layers[layerIndex];
-          var gadgetsAux = layer.gridboard.filter(function(gadget){return typeof gadget.id != "undefined"});
-          if(gadgetsAux.length){
-            gadgets = gadgets.concat(gadgetsAux);
-          }
-        }
-        return gadgets;
-      }
-      
-  }
-})();
-
-(function () {
-  'use strict';
-
-  FilterService.$inject = ["$log", "__env", "$rootScope", "$timeout", "interactionService", "$q"];
-  angular.module('dashboardFramework')
-    .service('filterService', FilterService);
-
-  /** @ngInject */
-  function FilterService($log, __env, $rootScope,$timeout, interactionService,$q) {
-
-    var vm = this;
-
-    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":"",value:""}]
-
-
-    vm.sendFilters = function (id, tempConfig) {
-      var config = JSON.parse(JSON.stringify(tempConfig));
-      //send to broadcastfilter all filters with op and typeAction:{action, value, data}
-      var filterStt = {};
-      for (var index = 0; index < config.length; index++) {
-        if (config[index].typeAction === "action") {
-          //value can contain the values start, stop or refresh 
-          filterStt[config[index].id] = {
-            value: config[index].value,
-            typeAction: config[index].typeAction
-          };
-        } else if (config[index].typeAction === "filter" || config[index].typeAction === "value") {
-          //type lifefilter special behavior
-          if (config[index].type === "livefilter") {
-
-            //send start/stop timeinterval
-            filterStt[config[index].id + 'realtime'] = {
-              value: config[index].data.realtime,
-              typeAction: "action"
-            };
-            //send dates
-            filterStt[config[index].id + 'startDate'] = {
-              value: config[index].data.startDate,
-              op: '>=',
-              typeAction: "filter",
-              name: "startDate",
-              initialFilter: config[index].initialFilter
-            };
-            filterStt[config[index].id + 'endDate'] = {
-              value: config[index].data.endDate,
-              op: '<=',
-              typeAction: "filter",
-              name: "endDate",
-              initialFilter: config[index].initialFilter
-            };
-          } else if (config[index].type === "multiselectfilter" 
-            || config[index].type === "multiselectdsfilter") {
-          
-            if(typeof config[index].data.optionsSelected !== 'undefined' 
-              && config[index].data.optionsSelected.length>0 ){
-                filterStt[config[index].id] = {
-                  value: "(" +createIn(config[index].data.optionsSelected,true) +")",
-                  op: 'IN',
-                  name: config[index].name,
-                  typeAction: "filter",
-                  initialFilter: config[index].initialFilter
-                };
-          }else{
-            filterStt[config[index].id] = {
-              value: null,
-              op: 'IN',
-              name: config[index].name,
-              typeAction: "filter",
-              initialFilter: config[index].initialFilter
-            };
-          }
-          }else if (config[index].type === "multiselectnumberfilter"
-            || config[index].type === "multiselectnumberdsfilter") {
-            if(typeof config[index].data.optionsSelected !== 'undefined' 
-              && config[index].data.optionsSelected.length>0 ){
-                filterStt[config[index].id] = {
-                  value: "(" +createIn(config[index].data.optionsSelected,false) +")",
-                  op: 'IN',
-                  name: config[index].name,
-                  typeAction: "filter",
-                  initialFilter: config[index].initialFilter
-                };
-             }else{
-              filterStt[config[index].id] = {
-                value: null,
-                op: 'IN',
-                name: config[index].name,
-                typeAction: "filter",
-                initialFilter: config[index].initialFilter
-              };
-             }
-           }
-           else if (config[index].type === "simpleselectfilter" || 
-              config[index].type === "simpleselectdsfilter") {
-                if(typeof config[index].data.optionsSelected !== 'undefined'
-                  && config[index].data.optionsSelected!=null 
-                  && config[index].data.optionsSelected.length>0      ){
-                    var quote = config[index].data.optionsSelected.split("'").length -1;
-                    var quotes = config[index].data.optionsSelected.split('"').length -1;
-                    var value=  config[index].data.optionsSelected;
-                    if( quote!==2 && quotes!==2  ){
-                      value="'"+value+"'";
-                    }
-                    filterStt[config[index].id] = {
-                      value:value,
-                      op:  config[index].op,
-                      name: config[index].name,
-                      typeAction: "filter",
-                      initialFilter: config[index].initialFilter
-                    };
-                }else{
-                  filterStt[config[index].id] = {
-                    value:null,
-                    op:  config[index].op,
-                    name: config[index].name,
-                    typeAction: "filter",
-                    initialFilter: config[index].initialFilter
-                  };
-                }
-           } else if (config[index].type === "simpleselectnumberfilter" || 
-              config[index].type === "simpleselectnumberdsfilter") {
-                if(typeof config[index].data.optionsSelected !== 'undefined'
-                  && config[index].data.optionsSelected!=null 
-                    ){              
-                    filterStt[config[index].id] = {
-                      value: Number(config[index].data.optionsSelected),
-                      op: config[index].op,
-                      name: config[index].name,
-                      typeAction: "filter",
-                      initialFilter: config[index].initialFilter
-                    };
-                }else{
-                  filterStt[config[index].id] = {
-                    value: null,
-                    op: config[index].op,
-                    name: config[index].name,
-                    typeAction: "filter",
-                    initialFilter: config[index].initialFilter
-                  };
-                }
-           }else  if (config[index].type === "intervaldatefilter") {            
-            //send dates
-            var starDate = config[index].data.startDate;
-            var endDate = config[index].data.endDate;
-            if(typeof starDate !== 'undefined' && starDate!=null ){
-              starDate= "TIMESTAMP('"+starDate+"')";
-              filterStt[config[index].id + 'startDate'] = {
-                  value: starDate,
-                  op: '>=',
-                  typeAction: "filter",
-                  name: "startDate",
-                  initialFilter: config[index].initialFilter
-                };
-           }
-           if(typeof endDate !== 'undefined' && endDate!=null ){
-            endDate= "TIMESTAMP('"+endDate+"')";
-            filterStt[config[index].id + 'endDate'] = {
-              value: endDate,
-              op: '<=',
-              typeAction: "filter",
-              name: "endDate",
-              initialFilter: config[index].initialFilter
-            };
-          }
-          } else  if (config[index].type === "intervaldatestringfilter") {                      
-            //send dates
-            var starDate = config[index].data.startDate;
-            var endDate = config[index].data.endDate;
-            if(typeof starDate !== 'undefined' && starDate!=null ){
-              starDate= "'"+starDate+"'";
-              filterStt[config[index].id + 'startDate'] = {
-                  value: starDate,
-                  op: '>=',
-                  typeAction: "filter",
-                  name: "startDate",
-                  initialFilter: config[index].initialFilter
-                };
-           }
-           if(typeof endDate !== 'undefined' && endDate!=null ){
-            endDate= "'"+endDate+"'";
-            filterStt[config[index].id + 'endDate'] = {
-              value: endDate,
-              op: '<=',
-              typeAction: "filter",
-              name: "endDate",
-              initialFilter: config[index].initialFilter
-            };
-          }
-          } else if (config[index].type === "textfilter" ){
-            
-              if( config[index].value != null && typeof config[index].value != "undefined" && (config[index].value + "").length > 0) {          
-                  var quote = config[index].value.split("'").length -1;
-                  var quotes = config[index].value.split('"').length -1;
-                  var value= config[index].value
-                  if( quote!==2 && quotes!==2  ){
-                    value="'"+value+"'";
-                  }
-                filterStt[config[index].id] = {
-                  value: value,
-                  op: config[index].op,
-                  name: config[index].name,
-                  typeAction: config[index].typeAction,
-                  initialFilter: config[index].initialFilter
-                };
-              }else{
-                filterStt[config[index].id] = {
-                  value: null,
-                  op: config[index].op,
-                  name: config[index].name,
-                  typeAction: config[index].typeAction,
-                  initialFilter: config[index].initialFilter
-                };
-              }
-          }  
-          else if (config[index].type === "numberfilter" && typeof config[index] != "undefined") {
-            if (  config[index].value != null && typeof config[index].value != "undefined" && (config[index].value + "").length > 0) {
-             filterStt[config[index].id] = {
-              value: Number(config[index].value),
-              op: config[index].op,
-              name: config[index].name,
-              typeAction: config[index].typeAction,
-              initialFilter: config[index].initialFilter
-            };
-          }else{
-            filterStt[config[index].id] = {
-              value: null,
-              op: config[index].op,
-              name: config[index].name,
-              typeAction: config[index].typeAction,
-              initialFilter: config[index].initialFilter
-            };
-          }
-          }
-        }
-      }
-      interactionService.sendBroadcastFilter(id, filterStt);
-    }
-
-
-    vm.getInitialFilters = function (id,tempConfig) {
-        var defered = $q.defer();
-        var promise = defered.promise;
-      if(typeof tempConfig !== "undefined" && tempConfig != null){
-        var config = JSON.parse(JSON.stringify(tempConfig));
-
-        var filterStt = {};
-        for (var index = 0; index < config.length; index++) {
-          if (config[index].initialFilter) {
-        
-            if (config[index].typeAction === "filter" || config[index].typeAction === "value") {
-              //type lifefilter special behavior
-              if (config[index].type === "livefilter") {
-                //send dates
-                filterStt[config[index].id + 'startDate'] = {
-                  value: config[index].data.startDate,
-                  op: '>=',
-                  name: "startDate",
-                  typeAction: "filter",
-                  initialFilter: config[index].initialFilter
-                };
-                filterStt[config[index].id + 'endDate'] = {
-                  value: config[index].data.endDate,
-                  op: '<=',
-                  name: "endDate",
-                  typeAction: "filter",
-                  initialFilter: config[index].initialFilter
-                };
-              } else if (config[index].type === "multiselectfilter" 
-                || config[index].type === "multiselectdsfilter") {
-                if(typeof config[index].data.optionsSelected !== 'undefined' 
-                  && config[index].data.optionsSelected.length>0 ){
-                    filterStt[config[index].id] = {
-                      value: "(" +createIn(config[index].data.optionsSelected,true) +")",
-                      op: 'IN',
-                      name: config[index].name,
-                      typeAction: "filter",
-                      initialFilter: config[index].initialFilter
-                    };
-                }else{
-                  filterStt[config[index].id] = {
-                    value: null,
-                    op: 'IN',
-                    name: config[index].name,
-                    typeAction: "filter",
-                    initialFilter: config[index].initialFilter
-                  };
-                }
-              } else if (config[index].type === "multiselectnumberfilter" 
-               || config[index].type === "multiselectnumberdsfilter") {
-                if(typeof config[index].data.optionsSelected !== 'undefined' 
-                && config[index].data.optionsSelected.length>0 ){
-                filterStt[config[index].id] = {
-                  value: "(" +createIn(config[index].data.optionsSelected,false) +")",
-                  op: 'IN',
-                  name: config[index].name,
-                  typeAction: "filter",
-                  initialFilter: config[index].initialFilter
-                };
-                }else{
-                  filterStt[config[index].id] = {
-                    value: null,
-                    op: 'IN',
-                    name: config[index].name,
-                    typeAction: "filter",
-                    initialFilter: config[index].initialFilter
-                  };
-                }
-              } else if (config[index].type === "simpleselectfilter" || config[index].type === "simpleselectdsfilter") {
-                if(typeof config[index].data.optionsSelected !== 'undefined'
-                   && config[index].data.optionsSelected!=null   
-                   && config[index].data.optionsSelected.length>0    ){
-                    var quote = config[index].data.optionsSelected.split("'").length -1;
-                    var quotes = config[index].data.optionsSelected.split('"').length -1;
-                    var value= config[index].data.optionsSelected;
-                    if( quote!==2 && quotes!==2  ){
-                      value="'"+value+"'";
-                    }
-                    filterStt[config[index].id] = {
-                      value:value,
-                      op:  config[index].op,
-                      name: config[index].name,
-                      typeAction: "filter",
-                      initialFilter: config[index].initialFilter
-                    };
-                 }else{
-                  filterStt[config[index].id] = {
-                    value:null,
-                    op:  config[index].op,
-                    name: config[index].name,
-                    typeAction: "filter",
-                    initialFilter: config[index].initialFilter
-                  };
-                 }
-               } else if (config[index].type === "simpleselectnumberfilter" || config[index].type === "simpleselectnumberdsfilter") {
-                if(typeof config[index].data.optionsSelected !== 'undefined'
-                   && config[index].data.optionsSelected!=null
-                   && config[index].data.optionsSelected.length>0  ){              
-                    filterStt[config[index].id] = {
-                      value: Number(config[index].data.optionsSelected),
-                      op:  config[index].op,
-                      name: config[index].name,
-                      typeAction: "filter",
-                      initialFilter: config[index].initialFilter
-                    };
-                 }else{
-                  filterStt[config[index].id] = {
-                    value: null,
-                    op:  config[index].op,
-                    name: config[index].name,
-                    typeAction: "filter",
-                    initialFilter: config[index].initialFilter
-                  };
-                 }
-               } 
-               else if (config[index].type === "intervaldatefilter") {                        
-                        //send dates
-                    var starDate = config[index].data.startDate;
-                    var endDate = config[index].data.endDate;
-                    if(typeof starDate !== 'undefined' && starDate!=null ){
-                      starDate= "TIMESTAMP('"+starDate+"')";
-                      filterStt[config[index].id + 'startDate'] = {
-                          value: starDate,
-                          op: '>=',
-                          typeAction: "filter",
-                          name: "startDate",
-                          initialFilter: config[index].initialFilter
-                        };
-                  }
-                  if(typeof endDate !== 'undefined' && endDate!=null ){
-                    endDate= "TIMESTAMP('"+endDate+"')";
-                    filterStt[config[index].id + 'endDate'] = {
-                      value: endDate,
-                      op: '<=',
-                      typeAction: "filter",
-                      name: "endDate",
-                      initialFilter: config[index].initialFilter
-                    };
-                  }  
-                }else if (config[index].type === "intervaldatestringfilter") {                                             
-                      //send dates
-                  var starDate = config[index].data.startDate;
-                  var endDate = config[index].data.endDate;
-                  if(typeof starDate !== 'undefined' && starDate!=null ){
-                    starDate= "'"+starDate+"'";
-                    filterStt[config[index].id + 'startDate'] = {
-                        value: starDate,
-                        op: '>=',
-                        typeAction: "filter",
-                        name: "startDate",
-                        initialFilter: config[index].initialFilter
-                      };
-                }
-                if(typeof endDate !== 'undefined' && endDate!=null ){
-                  endDate= "'"+endDate+"'";
-                  filterStt[config[index].id + 'endDate'] = {
-                    value: endDate,
-                    op: '<=',
-                    typeAction: "filter",
-                    name: "endDate",
-                    initialFilter: config[index].initialFilter
-                  };
-                }  
-                }else if (config[index].type === "textfilter" ) {
-                if(config[index].value != null && typeof config[index].value != "undefined" && (config[index].value + "").length > 0) {
-                var quote = config[index].value.split("'").length -1;
-                  var quotes = config[index].value.split('"').length -1;
-                  var value = config[index].value ;
-                  if(quote!==2 && quotes!==2){
-                    value  ="'"+value+"'";
-                  }                
-                  filterStt[config[index].id] = {
-                    value: value,
-                    op: config[index].op,
-                    name: config[index].name,
-                    typeAction: config[index].typeAction,
-                    initialFilter: config[index].initialFilter
-                  };
-                }else{
-                  filterStt[config[index].id] = {
-                    value: null,
-                    op: config[index].op,
-                    name: config[index].name,
-                    typeAction: config[index].typeAction,
-                    initialFilter: config[index].initialFilter
-                  };
-                }
-              }else if (config[index].type === "numberfilter" && typeof config[index] != "undefined") {
-               if (  config[index].value != null && typeof config[index].value != "undefined" && (config[index].value + "").length > 0) {
-                filterStt[config[index].id] = {
-                  value: Number(config[index].value),
-                  op: config[index].op,
-                  name: config[index].name,
-                  typeAction: config[index].typeAction,
-                  initialFilter: config[index].initialFilter
-                };
-              }else{
-                filterStt[config[index].id] = {
-                  value: null,
-                  op: config[index].op,
-                  name: config[index].name,
-                  typeAction: config[index].typeAction,
-                  initialFilter: config[index].initialFilter
-                };
-              }
-            }
-          }
-          }
-        }
-      interactionService.sendBroadcastFilter(id, filterStt);
-      defered.resolve(filterStt);
-      }else{
-        defered.resolve(); 
-      }
-      
-      
-
-      return promise;
-
-    }
-
-
-    vm.cleanAllFilters = function (id,tempConfig) {
-      if(typeof tempConfig!=='undefined'){
-          var config = JSON.parse(JSON.stringify(tempConfig));
-          //First clean gadget filters     
-          for (var index = 0; index < config.length; index++) {
-            for (var i = 0; i < config[index].targetList.length; i++) {
-              if (config[index].typeAction === "filter" || config[index].typeAction === "value") {
-                //type lifefilter special behavior
-                if (config[index].type === "livefilter") {
-                //DO NOTHING 
-                } else if (typeof config[index] != "undefined") {
-                
-                  sendclean(config[index].targetList[i].gadgetId,id,config[index].targetList[i].field);
-            
-                }
-              }
-            }
-          }
-
-          //second clean filters on gadgets targets 
-          var interactions = interactionService.getGadgetInteractions(id);
-          for (var index = 0; index < interactions.length; index++) {
-            for (var i = 0; i < interactions[index].targetList.length; i++) {
-              if(interactions[index].targetList[i].gadgetId!==id){
-                sendclean(interactions[index].targetList[i].gadgetId,id,interactions[index].targetList[i].overwriteField);
-              }
-            }
-          }
-
-      }
-    }
-    function sendclean(id,gadgetId,field){
-      $timeout(function() { interactionService.emitForClean(id,{id: gadgetId,type:'filter',data:[],field:field})},100);
-    }
-    function createIn(optionsSelected,quotes){
-      var signals =[];
-      for(var index = 0; index < optionsSelected.length; index++){
-        if(quotes){
-          signals.push("'"+optionsSelected[index]+"'");
-        }else{
-          signals.push(optionsSelected[index]);
-        }
-      }
-     return signals.join(",");
-    }
-    
-
-  };
-})();
-(function () {
-  'use strict';
-
-  FavoriteGadgetService.$inject = ["httpService", "$log", "__env", "$rootScope", "$timeout", "$q"];
-  angular.module('dashboardFramework')
-    .service('favoriteGadgetService', FavoriteGadgetService);
-
-  /** @ngInject */
-  function FavoriteGadgetService(httpService, $log, __env, $rootScope, $timeout, $q) {
-
-    var vm = this;
-
-    vm.create = function (data) {
-      var defered = $q.defer();
-      var promise = defered.promise;
-      httpService.existFavoriteGadgetByIdentification(data.identification).then(function (resultExist) {
-        if (resultExist.data) {
-          defered.resolve({
-            status: "error",
-            message: "Error. There is already a favorite with that identifier"
-          });
-        } else {
-          httpService.createFavoriteGadget(addMetainfFromContext(data)).then(function (resultCreate) {
-            if (resultCreate.status == 200) {
-              window.postMessage("addNewFavoriteGadget", "*");
-              if(window.self !== window.top){
-                window.parent.postMessage("addNewFavoriteGadget", "*");
-              }
-              defered.resolve({
-                status: "ok",
-                message: "Favorite gadget created"
-              });
-            } else {
-              console.log(resultCreate);
-              defered.resolve({
-                status: "error",
-                message: "Error. There was a problem during creation"
-              });
-            }
-          }).catch(function (error) {
-            console.log(error);
-            defered.resolve({
-              status: "error",
-              message: "Error. There was a problem during creation"
-            });
-          });
-        }
-      });
-      return promise;
-    }
-
-    vm.getAllIdentifications = function () { 
-      var defered = $q.defer();
-      var promise = defered.promise;
-      httpService.getFavoriteGadgetGetallidentifications().then(function (response) {
-        defered.resolve(response.data);
-      }).catch(function (error) {
-        defered.resolve([]);
-      })
-      return promise;
-    }
-
-    vm.getFavoriteGadgetByIdentification = function (identification) {
-      var defered = $q.defer();
-      var promise = defered.promise;
-      httpService.getFavoriteGadgetByIdentification(identification).then(function (response) {
-        defered.resolve(response.data);
-      }).catch(function (error) {
-        defered.resolve([]);
-      })
-      return promise;
-    }
-
-
-    vm.delete = function (identification) {
-      return httpService.deleteFavoriteGadget(identification);
-    }
-
-    vm.exist = function (identification) {
-      var defered = $q.defer();
-      var promise = defered.promise;
-      httpService.existFavoriteGadgetByIdentification(data.identification).then(function (resultExist) {        
-          defered.resolve(resultExist.data);
-      })
-      return promise;
-      }
-
-    function addMetainfFromContext(data) { //add metainf to gadget favorite from window.gfmetainf
-      if (window.gfmetainf !== null) {
-        data['metainf'] = window.gfmetainf;
-      }
-      return data;
-    }  
-  };
-})();
-(function () {
-  'use strict';
-
-  DatasourceSolverService.$inject = ["__env", "socketService", "socketHttpService", "httpService", "$mdDialog", "$interval", "$rootScope", "urlParamService", "$q", "utilsService", "$timeout"];
-  angular.module('dashboardFramework')
-    .service('datasourceSolverService', DatasourceSolverService);
-
-  /** @ngInject */
-  function DatasourceSolverService(__env, socketService, socketHttpService, httpService, $mdDialog, $interval, $rootScope, urlParamService, $q, utilsService,$timeout) {
-    var vm = this;
-    vm.gadgetToDatasource = {};
-
-    vm.pendingDatasources = {};
-    vm.poolingDatasources = {};
-    vm.streamingDatasources = {};
-
-    vm.heartbeatTimeoutObj;
-
-    vm.arrayintervals=[];
-    //Adding dashboard for security comprobations
-    //vm.dashboard = $rootScope.dashboard ? $rootScope.dashboard : "";
-
-    vm.addListenerForHeartbeat = function(){
-      socketService.addListenerForHeartbeat(
-        function(){
-          vm.reactivateHeartbeatTimeout();
-        }
-      )
-    }
-
-    vm.reactivateHeartbeatTimeout = function (){
-      if(vm.heartbeatTimeoutObj){
-        $timeout.cancel(vm.heartbeatTimeoutObj);
-      }
-      vm.heartbeatTimeoutObj = $timeout(
-        function(){
-          console.log("Error timeout heartbeat while reconnecting")
-          reconnect();
-        },
-        __env.globalSockMaxWaitTimeout || 50000
-      );
-    }
-
-    function reconnect(){
-      if(socketService.isConnected()){
-        console.log("Closing connection after " + (__env.globalSockMaxWaitTimeout || 5000) + " ms");
-        vm.disconnect().then(
-          function(){
-            console.log("Opening new connection after " + (__env.globalSockMaxWaitTimeout || 5000) + " ms");
-            initConnection();
-            vm.reactivateHeartbeatTimeout()
-        });
-      }
-      else{
-        initConnection();
-        vm.reactivateHeartbeatTimeout()
-      }
-    }
-
-    function initConnection(){
-      httpService.setDashboardEngineCredentials();
-      if (__env.dashboardEngineProtocol == "rest") {//enable rest mode
-        socketService = socketHttpService;
-      }
-      socketService.connect(vm.reactivateHeartbeatTimeout,vm.addListenerForHeartbeat);
-    }
-
-    initConnection();
-
-    //datasource {"name":"name","type":"query","refresh":"refresh",triggers:[{params:{where:[],project:[],filter:[]},emiter:""}]}
-
-
-    function connectRegisterSingleDatasourceAndFirstShot(datasource) {
-
-      if (datasource.type == "query") {//Query datasource. We don't need RT conection only request-response
-        if (datasource.refresh == 0) {//One shot datasource, we don't need to save it, only execute it once
-
-          for (var i = 0; i < datasource.triggers.length; i++) {
-            socketService.connectAndSendAndSubscribe([{ "msg": fromTriggerToMessage(datasource.triggers[i], datasource.name), id: datasource.triggers[i].emitTo, callback: vm.emitToTargets }]);
-          }
-        }
-        else {//Interval query datasource, we need to register this datasource in order to pooling results
-          vm.poolingDatasources[datasource.name] = datasource;
-          var intervalId = $interval(/*Datasource passed as parameter in order to call every refresh time*/
-            function (datasource) {
-              for (var i = 0; i < datasource.triggers.length; i++) {
-                if (typeof datasource.triggers[i].isActivated === "undefined" || datasource.triggers[i].isActivated) {
-                  socketService.connectAndSendAndSubscribe([{ "msg": fromTriggerToMessage(datasource.triggers[i], datasource.name), id: datasource.triggers[i].emitTo, callback: vm.emitToTargets }]);
-                }
-              }
-            }, datasource.refresh * 1000, 0, true, datasource
-          );
-          vm.poolingDatasources[datasource.name].intervalId = intervalId;
-        }
-      }
-      else {//Streaming datasource
-
-      }
-    }
-
-    //Method from gadget to drill up and down the datasource
-    vm.drillDown = function (gadgetId) { }
-    vm.drillUp = function (gadgetId) { }
-
-    vm.updateDatasourceTriggerAndShot = function (gadgetID, updateInfo,intents ) {
-
-      var accessInfo = vm.gadgetToDatasource[gadgetID];
-      if (typeof accessInfo !== 'undefined') {
-
-        var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
-        if (updateInfo != null && updateInfo.constructor === Array) {
-          for (var index in updateInfo) {
-            updateQueryParams(dsSolver, updateInfo[index]);
-          }
-        } else {
-          updateQueryParams(dsSolver, updateInfo);
-        }
-        var solverCopy = angular.copy(dsSolver);
-        solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(gadgetID);
-        for (var index in dsSolver.params.filter) {
-          var bundleFilters = dsSolver.params.filter[index].data;
-          for (var indexB in bundleFilters) {
-            solverCopy.params.filter.push(bundleFilters[indexB]);
-          }
-        }
-
-        socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, accessInfo.ds), id: angular.copy(gadgetID), type: "filter", callback: vm.emitToTargets });
-      }else{
-        if(typeof intents ==='undefined'){
-          intents = 10;
-        }
-        if(intents > 0){
-          $timeout(function() {vm.updateDatasourceTriggerAndShot(gadgetID, updateInfo,intents-1)}, 100);
-        }
-      }
-
-    }
-
-    vm.updateDatasourceTriggerAndRefresh = function (gadgetID, updateInfo) {
-      var accessInfo = vm.gadgetToDatasource[gadgetID];
-      var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
-      if (updateInfo != null && updateInfo.constructor === Array) {
-        for (var index in updateInfo) {
-          updateQueryParams(dsSolver, updateInfo[index]);
-        }
-      } else {
-        updateQueryParams(dsSolver, updateInfo);
-      }
-      var solverCopy = angular.copy(dsSolver);
-      solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(gadgetID);
-      for (var index in dsSolver.params.filter) {
-        var bundleFilters = dsSolver.params.filter[index].data;
-        for (var indexB in bundleFilters) {
-          solverCopy.params.filter.push(bundleFilters[indexB]);
-        }
-      }
-      socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, accessInfo.ds), id: angular.copy(gadgetID), type: "refresh", callback: vm.emitToTargets });
-    }
-
-    vm.startRefreshIntervalData = function (gadgetID) {
-      try {
-        var accessInfo = vm.gadgetToDatasource[gadgetID];
-        var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
-        dsSolver.isActivated = true;
-        var solverCopy = angular.copy(dsSolver);
-        solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(gadgetID);
-        for (var index in dsSolver.params.filter) {
-          var bundleFilters = dsSolver.params.filter[index].data;
-          for (var indexB in bundleFilters) {
-            solverCopy.params.filter.push(bundleFilters[indexB]);
-          }
-        }
-        socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, accessInfo.ds), id: angular.copy(gadgetID), type: "refresh", callback: vm.emitToTargets });
-    } catch (error) {
-
-    }
-    }
-
-    vm.stopRefreshIntervalData = function (gadgetID) {
-      try {
-        var accessInfo = vm.gadgetToDatasource[gadgetID];
-        var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
-        dsSolver.isActivated = false;
-    } catch (error) {
-    }
-    }
-
-    vm.refreshIntervalData = function (gadgetID) {
-      try {
-        var accessInfo = vm.gadgetToDatasource[gadgetID];
-        var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
-        var solverCopy = angular.copy(dsSolver);
-        solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(gadgetID);
-        for (var index in dsSolver.params.filter) {
-          var bundleFilters = dsSolver.params.filter[index].data;
-          for (var indexB in bundleFilters) {
-            solverCopy.params.filter.push(bundleFilters[indexB]);
-          }
-        }
-        socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, accessInfo.ds), id: angular.copy(gadgetID), type: "refresh", callback: vm.emitToTargets });
-    } catch (error) {
-    }
-    }
-
-
-    //update info has the filter, group, project id to allow override filters from same gadget and combining with others
-    function updateQueryParams(trigger, updateInfo) {
-      var index = 0;//index filter
-      var overwriteFilter = trigger.params.filter.filter(function (sfilter, i) {
-        if (sfilter.id == updateInfo.filter.id) {
-          index = i;
-        }
-        return sfilter.id == updateInfo.filter.id;
-      });
-      if (overwriteFilter.length > 0) {//filter founded, we need to override it
-        if (updateInfo.filter.data.length == 0) {//with empty array we delete it, remove filter action
-          trigger.params.filter.splice(index, 1);
-        }
-        else { //override filter, for example change filter data and no adding
-          overwriteFilter[0].data = updateInfo.filter.data;
-        }
-      }
-      else {
-        trigger.params.filter.push(updateInfo.filter);
-      }
-
-      if (updateInfo.group && updateInfo.group.length > 0) {//For group that only change in drill options, we need to override all elements
-        trigger.params.group = updateInfo.group;
-      }
-
-      if (updateInfo.project  && updateInfo.project.length > 0) {//For project that only change in drill options, we need to override all elements
-        trigger.params.project = updateInfo.project;
-      }
-    }
-
-    vm.registerSingleDatasourceAndFirstShot = function (datasource, firstShot) {
-
-      if (datasource.type == "query") {//Query datasource. We don't need RT conection only request-response
-        if (!(datasource.name in vm.poolingDatasources)) {
-          vm.poolingDatasources[datasource.name] = datasource;
-          vm.poolingDatasources[datasource.name].triggers[0].listeners = 1;
-          vm.gadgetToDatasource[datasource.triggers[0].emitTo] = { "ds": datasource.name, "index": 0 };
-        }
-        else if (!(datasource.triggers[0].emitTo in vm.gadgetToDatasource)) {
-          vm.poolingDatasources[datasource.name].triggers.push(datasource.triggers[0]);
-          var newposition = vm.poolingDatasources[datasource.name].triggers.length - 1
-          vm.poolingDatasources[datasource.name].triggers[newposition].listeners = 1;
-          vm.gadgetToDatasource[datasource.triggers[0].emitTo] = { "ds": datasource.name, "index": newposition };
-        }
-        else {
-          var gpos = vm.gadgetToDatasource[datasource.triggers[0].emitTo];
-          vm.poolingDatasources[datasource.name].triggers[gpos.index].listeners++;
-        }
-        //One shot datasource, for pooling and
-        if (firstShot != null && firstShot) {
-          for (var i = 0; i < datasource.triggers.length; i++) {
-            console.log("firstShot", datasource.triggers);
-            socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(datasource.triggers[i], datasource.name), id: angular.copy(datasource.triggers[i].emitTo), type: "refresh", callback: vm.emitToTargets });
-          }
-        }
-        if (datasource.refresh != 0) {//Interval query datasource, we need to register this datasource in order to pooling results
-          var i;
-
-
-          if(typeof vm.poolingDatasources[datasource.name].intervalId!='undefined'){
-            $interval.cancel(vm.poolingDatasources[datasource.name].intervalId);
-          }
-          vm.poolingDatasources[datasource.name].intervalId = $interval(/*Datasource passed as parameter in order to call every refresh time*/
-            function (datasource) {
-              for (var i = 0; i < vm.poolingDatasources[datasource.name].triggers.length; i++) {
-
-                var solverCopy = angular.copy(vm.poolingDatasources[datasource.name].triggers[i]);
-                solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(vm.poolingDatasources[datasource.name].triggers[i].emitTo);
-                for (var index in vm.poolingDatasources[datasource.name].triggers[i].params.filter) {
-                  var bundleFilters = vm.poolingDatasources[datasource.name].triggers[i].params.filter[index].data;
-                  for (var indexB in bundleFilters) {
-                    solverCopy.params.filter.push(bundleFilters[indexB]);
-                  }
-                }
-                if (typeof vm.poolingDatasources[datasource.name].triggers[i].isActivated === "undefined" || vm.poolingDatasources[datasource.name].triggers[i].isActivated) {
-                  console.log("sendAndSubscribe", solverCopy);
-                  socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, datasource.name), id: angular.copy(vm.poolingDatasources[datasource.name].triggers[i].emitTo), type: "refresh", callback: vm.emitToTargets });
-                }
-              }
-            }, datasource.refresh * 1000, 0, true, datasource
-          );
-
-          //vm.poolingDatasources[datasource.name].intervalId = intervalId;
-        }
-      }
-      else {//Streaming datasource
-
-      }
-    }
-
-
-    vm.getDataFromDataSource = function (datasource, callback) {
-      socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(datasource.triggers[0], datasource.name), id: angular.copy(datasource.triggers[0].emitTo), type: "refresh", callback: callback });
-    }
-    vm.getDataFromDataSourceForFilter = function (datasource, callback) {
-      socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(datasource.triggers[0], datasource.name), id: generateUUID(), type: "refresh", callback: callback });
-    }
-
-    function generateUUID(){
-      return (new Date()).getTime() + Math.floor(((Math.random()*1000000)));
-    }
-
-
-
-    vm.get = function (datasourcename, triggers) {
-      var deferred = $q.defer();
-      socketService.sendAndSubscribe({
-        "msg": fromTriggerToMessage({"params":triggers?triggers:{}}, datasourcename),
-        id: 1,
-        type: "refresh",
-        callback: function(id,name,data){
-          if(data.error){
-            console.error("Error in response datasource: " + data.data);
-            deferred.reject(data.data);
-          }
-          else{
-            deferred.resolve(JSON.parse(data.data));
-
-          }
-        }
-      });
-      return deferred.promise;
-    }
-
-    vm.getOne = function (datasourcename) {
-      return vm.get(datasourcename,{"limit":1});
-    }
-
-    vm.from = function(datasource){
-      var datasourceCallBuilder = {
-        datasource: datasource,
-        params: {},
-        filter: function(field_filters,value,op){
-          var filterList;
-          if(Array.isArray(field_filters)){
-            filterList = field_filters.map(function(filter){filter.op = (filter.op?filter.op:"="); return filter});
-          }
-          else{
-            filterList = [{"field":field_filters,"op":op?op:"=","exp":value}]
-          }
-          this.params.filter =  (this.params.filter || []).concat(filterList)
-          return this;
-        },
-        skip: function(skip){
-          this.params.offset = skip;
-          return this;
-        },
-        limit: function(limit){
-          this.params.limit = limit;
-          return this;
-        },
-        group: function(group_groups){
-          var groupList;
-          if(Array.isArray(group_groups)){
-            groupList = group_groups;
-          }
-          else{
-            groupList = [group_groups]
-          }
-          this.params.group = (this.params.group || []).concat(groupList)
-          return this;
-        },
-        project: function(field_projects,alias,op){
-          var projectList;
-          if(Array.isArray(field_projects)){
-            projectList = field_projects;
-          }
-          else{
-            var project = {"field":field_projects};
-            if(alias){
-              project.alias = alias
-            }
-            else{
-              project.alias = field_projects
-            }
-            if(op){
-              project.op = op
-            }
-            projectList = [project]
-          }
-          this.params.project = (this.params.project || []).concat(projectList)
-          return this;
-        },
-        sort: function(field_sorts,asc){
-          var sortList;
-          if(Array.isArray(field_sorts)){
-            sortList = field_sorts;
-          }
-          else{
-            var sort = {"field":field_sorts};
-            if(asc){
-              sort.asc = asc;
-            }
-            else{
-              sort.asc = true;
-            }
-            sortList = [sort]
-          }
-          this.params.sort = (this.params.sort || []).concat(sortList)
-          return this;
-        },
-        param: function(field_params,value){
-          var paramList;
-          if(Array.isArray(field_params)){
-            paramList = field_params;
-          }
-          else{
-            var param = {"field":field_params,"param":param};
-            paramList = [param]
-          }
-          this.params.param = (this.params.param || []).concat(paramList)
-          return this;
-        },
-        debug: function(debug){
-          if(typeof debug !== 'undefined'){
-            this.params.debug = debug;
-          }
-          else{
-            this.params.debug = true;
-          }
-          return this;
-        },
-        execute: function(){
-          if (this.datasource) {
-            this.buildparams()
-            return vm.get(this.datasource,this.params);
-          } else {
-            console.log("No datasource selected")
-          }
-        },
-        buildparams: function(){
-          if (this.params.group && !this.params.project) {
-            var that = this;
-            this.params.project=[]
-            this.params.group.forEach(
-              function(group){
-                that.params.project.push({
-                  field: group
-                })
-              }
-            )
-          }
-          return this.params
-        }
-      }
-
-      //aliases
-      datasourceCallBuilder.where = datasourceCallBuilder.filter;
-      datasourceCallBuilder.offset = datasourceCallBuilder.skip;
-      datasourceCallBuilder.max = datasourceCallBuilder.limit;
-      datasourceCallBuilder.select = datasourceCallBuilder.project;
-      datasourceCallBuilder.exec = datasourceCallBuilder.execute;
-      datasourceCallBuilder.build = datasourceCallBuilder.buildparams;
-
-      return datasourceCallBuilder;
-    }
-
-    vm.getFields = function(datasource){
-      return vm.getOne(datasource).then(
-        function(data){
-          var deferred = $q.defer();
-          if(data.length){
-            deferred.resolve(utilsService.sort_jsonarray(utilsService.getJsonFields(data[0],"",[]),"field"));
-          }
-          else{
-            deferred.reject("No data found");
-          }
-          return deferred.promise;
-        }
-      );
-    }
-
-    function fromTriggerToMessage(trigger, dsname) {
-      var baseMsg = trigger.params;
-      baseMsg.ds = dsname;
-      vm.dashboard = $rootScope.dashboard ? $rootScope.dashboard : "";
-      baseMsg.dashboard = vm.dashboard;
-      return baseMsg;
-    }
-
-
-
-    vm.emitToTargets = function (id, name, data) {
-      //pendingDatasources
-     var parseData = [];
-      try {
-        parseData = JSON.parse(data.data);
-      } catch (error) {
-        parseData = [];
-      }
-
-      $rootScope.$broadcast(id,
-        {
-          type: "data",
-          name: name,
-          data: parseData,
-          startTime: data.startTime
-        }
-      );
-    }
-
-    vm.registerDatasource = function (datasource) {
-      vm.poolingDatasources[datasource.name] = datasource;
-    }
-
-    vm.registerDatasourceTrigger = function (datasource, trigger) {//add streaming too
-      if (!(datasource.name in vm.poolingDatasources)) {
-        vm.poolingDatasources[datasource.name] = datasource;
-      }
-      vm.poolingDatasources[name].triggers.push(trigger);
-      //trigger one shot
-    }
-
-    vm.unregisterDatasourceTrigger = function (name, emiter) {
-
-      if (name in vm.pendingDatasources && vm.pendingDatasources[name].triggers.length == 0) {
-        vm.pendingDatasources[name].triggers = vm.pendingDatasources[name].triggers.filter(function (trigger) { return trigger.emitTo != emiter });
-
-        if (vm.pendingDatasources[name].triggers.length == 0) {
-          delete vm.pendingDatasources[name];
-        }
-      }
-      if (name in vm.poolingDatasources ) {
-        var trigger = vm.poolingDatasources[name].triggers.filter(function (trigger) { return trigger.emitTo == emiter });
-        trigger[0].listeners--;
-        delete vm.gadgetToDatasource[emiter];
-
-        if (trigger[0].listeners == 0 || isNaN(trigger[0].listeners) ) {
-          vm.poolingDatasources[name].triggers = vm.poolingDatasources[name].triggers.filter(function (trigger) { return trigger.emitTo != emiter });
-        }
-
-        if (vm.poolingDatasources[name].triggers.length == 0) {
-          $interval.cancel(vm.poolingDatasources[name].intervalId);
-          delete vm.poolingDatasources[name];
-          socketService.cleanqueue();
-        }
-      }
-      if (name in vm.streamingDatasources && vm.streamingDatasources[name].triggers.length == 0) {
-        vm.streamingDatasources[name].triggers = vm.streamingDatasources[name].triggers.filter(function (trigger) { return trigger.emitTo != emiter });
-
-        if (vm.streamingDatasources[name].triggers.length == 0) {
-          delete vm.streamingDatasources[name];
-        }
-      }
-    }
-
-    vm.disconnect = function () {
-      return socketService.disconnect();
-    }
-
-
-
-    //Create filter
-    vm.buildFilterStt = function (dataEvent) {
-      return {
-        filter: {
-          id: dataEvent.id,
-          data: dataEvent.data.map(
-            function (f) {
-              //quotes for string identification
-              if (typeof f.value === "string") {
-                // var re = /^([\+-]?\d{4}(?!\d{2}\b))((-?)((0[1-9]|1[0-2])(\3([12]\d|0[1-9]|3[01]))?|W([0-4]\d|5[0-2])(-?[1-7])?|(00[1-9]|0[1-9]\d|[12]\d{2}|3([0-5]\d|6[1-6])))([T\s]((([01]\d|2[0-3])((:?)[0-5]\d)?|24\:?00)([\.,]\d+(?!:))?)?(\17[0-5]\d([\.,]\d+)?)?([zZ]|([\+-])([01]\d|2[0-3]):?([0-5]\d)?)?)?)?$/;
-
-                /*  if(f.value.length>4 && re.test(f.value)){
-                    f.value = "\'" + f.value + "\'"
-                  }  */
-                if ((typeof f.op != 'undefined' && f.op != null && f.op.toUpperCase() !== "IN" && f.op.toUpperCase() !== "BETWEEN") && f.value.indexOf("'") < 0) {
-                  f.value = "\'" + f.value + "\'"
-                }
-              }
-              return {
-                field: f.field,
-                op: f.op,
-                exp: f.value
-              }
-            }
-          )
-        },
-        group: [],
-        project: []
-      }
-    }
-
-    vm.concatAndRemoveDuplicatedFieldFilter = function(filterKeep, filterAdd) {
-      if (!filterAdd) {
-        return filterKeep;
-      } else {
-        filterAdd.forEach(
-          function(fa) {
-            var sameFieldList = filterKeep.filter(function(fk) {
-              return fk.field === fa.field
-            });
-            if (!(sameFieldList && sameFieldList.length > 0)) {
-              filterKeep.push(fa);
-            }
-          }
-        );
-        return filterKeep;
-      }
-    }
-  }
-})();
 
 (function () {
   'use strict';
@@ -14326,6 +11354,3220 @@ function buildValueEvent(destination,  sourceFilterData, gadgetEmitterId,listVal
 })();
 
 (function () {
+  'use strict';
+
+  viewService.$inject = ["$log", "__env", "$rootScope", "interactionService", "gadgetManagerService", "httpService"];
+  angular.module('dashboardFramework')
+    .service('viewService', viewService);
+
+  /** @ngInject */
+  function viewService($log, __env, $rootScope, interactionService, gadgetManagerService, httpService) {
+    
+    var vm = this;
+
+    /*{
+      "views" : [
+        "name": "view1",
+        "desc": "My 1 view",
+        "state": {
+          "external": {
+            
+          },
+          "dashboard": {
+            
+          },
+          "gadgets": [
+           ]
+        }
+      ]
+    }*/
+    
+
+    vm.setDashboardAndLoadViewData = function (dashboard, viewName) {
+      vm.dashboard = dashboard;
+      if (viewName) {
+        console.log("Loading " + viewName + " view")
+        vm.viewName = viewName
+        vm.viewData = vm.dashboard.views.filter(function (view){
+          return view.name == viewName
+        })
+        if (vm.viewData.length == 1) {
+          vm.viewData = vm.viewData[0]
+        }
+      } else {
+        console.log("Loading default view")
+      }
+
+      if (!vm.dashboard.views) {
+        vm.dashboard.views = []
+      }
+    }
+
+    vm.createOrUpdateView = function (name, desc, externalConfig, persist) {
+      var viewState = {
+        name: name,
+        desc: desc,
+        state: {
+          external: externalConfig,
+          dashboard: vm.dashboard.globalState,
+          gadgets: vm.getGadgetsState()
+        }
+      }
+
+      var currentViewData = vm.dashboard.views.filter(function (view){
+        return view.name == name
+      })
+
+      if (currentViewData.length == 1) {
+        currentViewData[0].desc = viewState.desc;
+        currentViewData[0].state.external = viewState.state.externalConfig;
+        currentViewData[0].state.dashboard = viewState.state.dashboard;
+        currentViewData[0].state.gadgets = viewState.state.gadgets;
+      } else {
+        vm.dashboard.views.push(viewState)
+      }
+
+      if (persist) {
+        httpService.createOrUpdateView(viewState)
+      }
+    }
+
+    /*vm.serializeView = function (view) {
+      var viewStateCopy = JSON.parse(JSON.stringify(view));
+      viewStateCopy.state.external = JSON.stringify(viewState.state.externalConfig);
+      viewStateCopy.state.dashboard = JSON.stringify(viewState.state.dashboard);
+      viewStateCopy.state.gadgets = viewState.state.gadgets.map(function(gstate){return JSON.stringify(gsate)});
+      return viewStateCopy;
+    }
+
+    vm.deserializeView = function (view) {
+      var viewStateCopy = JSON.parse(JSON.stringify(view));
+      viewStateCopy.state.external = JSON.parse(viewState.state.externalConfig);
+      viewStateCopy.state.dashboard = JSON.parse(viewState.state.dashboard);
+      viewStateCopy.state.gadgets = viewState.state.gadgets.map(function(gstate){return JSON.parse(gsate)});
+      return viewStateCopy;
+    }*/
+
+    vm.deleteView = function(viewName, persist) {
+      var index = vm.dashboard.views.findIndex(function (view){
+        return view.name == name
+      })
+      if (index !== -1) {
+        vm.dashboard.views.splice(index, 1);
+      }
+
+      if (persist) {
+        httpService.deleteView(viewName)
+      }
+    }
+
+
+
+
+    vm.getGadgetsState = function () {
+      var gadgetsState = []
+      var contexts = gadgetManagerService.getGadgetsContext()
+      for (var c in contexts) {
+        if (contexts[c]) {
+          var state = vm.fromContextToState(contexts[c])
+          if (state) {
+            gadgetsState.push({
+              "id": contexts[c].id,
+              "state": state
+            })
+          }
+        }
+      }
+      return gadgetsState
+    }
+
+    vm.fromContextToState = function (context) {
+      if (!context) {
+        return null;
+      }
+      if (context.vueapp && context.vueapp.onSaveGadgetState) {
+        return context.vueapp.onSaveGadgetState()
+      } else {
+        if (context.onSaveGadgetState) {
+          return context.onSaveGadgetState()
+        } else {
+          return null;
+        }
+      }
+    }
+
+    vm.getGadgetState = function (gadgetId) {
+      if (!vm.viewData) {
+        return null;
+      }
+      var gadgetState = vm.viewData.state.gadgets.find(function(gState){return gState.id == gadgetId})
+      if (gadgetState) {
+        return gadgetState.state;
+      } else {
+        return null;
+      }
+    }
+    
+  };
+})();
+
+(function () {
+  'use strict';
+
+  urlParamService.$inject = ["$log", "__env", "$rootScope"];
+  angular.module('dashboardFramework')
+    .service('urlParamService', urlParamService);
+
+  /** @ngInject */
+  function urlParamService($log, __env, $rootScope) {
+    
+    var vm = this;
+    //Gadget interaction hash table, {gadgetsource:{emiterField:"field1", targetList: [{gadgetId,overwriteField}]}}
+    vm.urlParamHash = {
+
+    };
+
+    vm.seturlParamHash = function(urlParamHash){
+      vm.urlParamHash = urlParamHash;
+    };
+
+    vm.geturlParamHash = function(){
+      return vm.urlParamHash;
+    };
+
+    vm.geturlParamHashForTargetGadget = function (targetGadgetId) {
+        var resultHash = JSON.parse(JSON.stringify(vm.urlParamHash));        
+        if (Object.keys(resultHash).length > 0) {
+          for (var keyGadget in resultHash) {
+            var destinationList = resultHash[keyGadget];
+            for (var keyGDest in destinationList) {
+              var destination = destinationList[keyGDest];
+              destination.targetList = destination.targetList.filter(function(targ){
+               return targ.gadgetId == targetGadgetId;
+              }) ;             
+            }
+            //clean if targetList is empty 
+            resultHash[keyGadget] = destinationList.filter(function(dest){
+              return dest.targetList.length>0;
+             }) ;             
+          }
+          //clean empty resultHash property
+          for (var keyGadget in resultHash) {            
+            if(resultHash[keyGadget]==null || resultHash[keyGadget].length==0){
+            delete resultHash[keyGadget];
+            }
+          }
+        }
+        return resultHash;
+        }
+
+    vm.registerParameter = function (parameterName, parameterType, targetGadgetId, destinationField, mandatory) {
+      //Auto generated
+      
+      if(!(parameterName in vm.urlParamHash) ){        
+        vm.urlParamHash[parameterName] = [];
+        vm.urlParamHash[parameterName].push(
+          {
+            targetList: [],
+            type: parameterType,
+            mandatory:mandatory
+          }
+        )
+      }
+      var parameter = vm.urlParamHash[parameterName];
+        parameter[0].mandatory = mandatory;
+        parameter[0].type = parameterType;
+        var found = -1;
+        for (var keyGDest in parameter[0].targetList) {
+          var destination = parameter[0].targetList[keyGDest];
+          if (destination.gadgetId == targetGadgetId) {
+            found = keyGDest;
+            destination.gadgetId = targetGadgetId;
+            destination.overwriteField = destinationField;
+          }
+        }
+        if (found == -1) {
+          parameter[0].targetList.push({
+          gadgetId: targetGadgetId,
+          overwriteField: destinationField        
+          })
+        }
+    };
+
+    
+
+    vm.unregisterParameter = function (parameterName, parameterType, targetGadgetId, destinationField, mandatory) {      
+      var parameter = vm.urlParamHash[parameterName].filter(
+        function (elem) {
+          return elem.type == parameterType && elem.mandatory == mandatory;
+        }
+      );
+      var found = -1;
+      parameter[0].targetList.map(
+        function (dest, index) {
+          if (dest.overwriteField == destinationField && dest.gadgetId == targetGadgetId) {
+            found = index;
+          }
+        }
+      );
+      if (found != -1) {
+        parameter[0].targetList.splice(found, 1);
+      }
+      if(parameter[0].targetList.length == 0){
+       delete vm.urlParamHash[parameterName];
+      }
+    };
+
+    vm.unregisterGadget = function (gadgetId) {    
+      //Delete from destination list
+      for (var keyGadget in vm.urlParamHash) {
+        var destinationList = vm.urlParamHash[keyGadget];
+        for (var keyDest in destinationList) {
+          var destinationFieldBundle = destinationList[keyDest];
+          var found = -1; //-1 not found other remove that position in targetList array
+          for (var keyGDest in destinationFieldBundle.targetList) {
+            var destination = destinationFieldBundle.targetList[keyGDest];
+            if (destination.gadgetId == gadgetId) {
+              found = keyGDest;
+              break;
+            }
+          }
+          //delete targetList entry if diferent -1
+          if (found != -1) {
+            destinationBundle.targetList.splice(found, 1);
+          }
+        }
+      }
+    };
+
+
+  vm.generateFiltersForGadgetId = function (gadgetId){    
+  var filterList=[];
+  for (var keyParameter in vm.urlParamHash) {
+    var destinationList = vm.urlParamHash[keyParameter];
+    for (var keyDest in destinationList) {
+      var destinationFieldBundle = destinationList[keyDest];
+      var found = -1; //-1 not found other remove that position in targetList array
+      for (var keyGDest in destinationFieldBundle.targetList) {
+        var destination = destinationFieldBundle.targetList[keyGDest];
+        if (destination.gadgetId == gadgetId) {
+          if(__env.urlParameters.hasOwnProperty(keyParameter)){
+            filterList.push(buildFilter(keyParameter,keyDest,keyGDest))
+          }
+          break;
+        }
+      }
+     
+    }
+  }
+  return filterList;
+}
+
+    function buildFilter(keyParameter,keyDest,keyGDest){      
+      var value = __env.urlParameters[keyParameter];
+      var field = vm.urlParamHash[keyParameter][keyDest].targetList[keyGDest].overwriteField;
+      var op ="=";
+      if(vm.urlParamHash[keyParameter][keyDest].type === "string"){ 
+        value = "\"" + value + "\"";
+      }else if(vm.urlParamHash[keyParameter][keyDest].type === "number"){
+        value = Number(value);
+      }else if(vm.urlParamHash[keyParameter][keyDest].type === "string array"){
+        value =  "(" +createIn(value,true) +")";
+        op = 'IN';
+      }else if(vm.urlParamHash[keyParameter][keyDest].type === "numbers array"){
+        value =  "(" +createIn(value,false) +")";
+        op = 'IN';
+      }
+     
+     var filter = {
+      field: field,
+      op: op,
+      exp: value
+    };
+    
+      return filter     
+    }
+
+    function createIn(values,quotes){
+      var signals =[];
+      var optionsSelected = values.replace(/%20/g, " ").split(',');
+      for(var index = 0; index < optionsSelected.length; index++){
+        if(quotes){         
+          signals.push("'"+optionsSelected[index]+"'");
+        }else{
+          signals.push(optionsSelected[index]);
+        }
+      }
+     return signals.join(",");
+    }
+    
+
+    vm.checkParameterMandatory = function (){
+      var result = [];
+      for (var keyParameter in vm.urlParamHash) {
+        var param = vm.urlParamHash[keyParameter];
+        for (var keyDest in param) {
+          if(param[keyDest].mandatory){
+            if(!__env.urlParameters.hasOwnProperty(keyParameter)){
+              result.push({name:keyParameter,val:""});
+            }            
+          }
+        }
+      }
+      return result;
+    }
+
+    vm.generateUrlWithParam=function(url,parameters){
+      var result = "";
+      if((Object.getOwnPropertyNames(__env.urlParameters).length + parameters.length)>0){
+        result = "?"; 
+        
+        for (var name in __env.urlParameters) {
+          if(result.length==1){
+            result=result+name+"="+__env.urlParameters[name];
+          }else{
+            result=result+"&"+name+"="+__env.urlParameters[name];
+          }
+        }
+        for (var index in parameters) {
+          if(result.length==1){
+            result=result+parameters[index].name+"="+parameters[index].val;
+          }else{
+            result=result+"&"+parameters[index].name+"="+parameters[index].val;
+          }
+        }
+
+      }
+      return result;
+    }
+
+    //{param, value, op}
+    vm.sendBroadcastParams = function (params, originid) {
+      var destlist = {};
+      for(var iparam in params){
+        var param = params[iparam].param;
+        var value = params[iparam].value;
+        var op = params[iparam].op;
+        if(param in vm.urlParamHash){
+          for(var itgadget in vm.urlParamHash[param][0].targetList){
+            var deststt = vm.urlParamHash[param][0].targetList[itgadget];
+            if(deststt.gadgetId in destlist){
+              destlist[deststt.gadgetId].data.push(
+                {
+                  "field": deststt.overwriteField, 
+                  "value": value,
+                  "op": op || "="
+                }
+              )
+            }
+            else{
+              destlist[deststt.gadgetId] = {
+                "type": "filter",
+                "id": originid,
+                "data": [
+                  {
+                    "field": deststt.overwriteField, 
+                    "value": value,
+                    "op": op || "="
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+
+      for(var g in destlist){
+        emitToTargets(g, destlist[g]);
+      }
+    }
+
+    vm.sendBroadcastParam = function (param, value, op, originid) {
+
+      if(param in vm.urlParamHash){
+        vm.urlParamHash[param][0].targetList.map(
+          function(destg){
+            emitToTargets(destg.gadgetId, { 
+                "type": "filter",
+                "id": originid,
+                "data": [
+                  {
+                    "field": destg.overwriteField, 
+                    "value": value,
+                    "op": op || "="
+                  }
+                ]
+              }
+            )
+          }
+        )
+      }
+    }
+
+    function emitToTargets(id, data) {
+      $rootScope.$broadcast(id, data);
+    }
+  };
+})();
+
+(function () {
+  'use strict';
+
+  SocketService.$inject = ["$stomp", "$log", "__env", "$timeout", "$q"];
+  angular.module('dashboardFramework')
+    .service('socketService', SocketService);
+
+  /** @ngInject */
+  function SocketService($stomp, $log, __env, $timeout, $q) {
+      var vm = this;
+
+      vm.stompClient = {};
+      vm.hashRequestResponse = {};
+      vm.connected = false;
+      vm.firstShot = false;
+      vm.retrying = false;
+      vm.queue = {};
+      vm.resetHeartBeatCallback;//call on connection and when some data is received for reset scheduling
+      vm.enableListenerCallback;//call on connection and when some data is received for reset scheduling
+
+      $stomp.setDebug(function (args) {
+        $log.debug(args)
+      });
+
+      $stomp.setDebug(false);
+
+      var errorfn = function(error){
+        if (!vm.firstShot && !vm.retrying) {
+          vm.retrying = true;
+          console.log("Error websockets: " + error + " , try reconnecting in 5000 ms...");
+          $stomp.disconnect().then(function () {
+            $log.info('Disconnected');
+            vm.connected = false;
+            $timeout(vm.connect,5000);
+          })
+        } else {
+          //if connected, HeartBeat deals with reconnection
+        }
+      }
+
+      vm.connect = function(heartBeatCallback,enableListenerCallback){
+        if(heartBeatCallback){
+          vm.resetHeartBeatCallback = heartBeatCallback;
+        }
+        if(enableListenerCallback){
+          vm.enableListenerCallback = enableListenerCallback;
+        }
+        $stomp.connect(__env.socketEndpointConnect+ "?" + (sessionStorage.getItem("dashboardEngineOauthtoken")?"oauthtoken=" +sessionStorage.getItem("dashboardEngineOauthtoken"):'anonymous'), [], errorfn, (__env.dashboardEngineProtocol === 'websocket' || __env.dashboardEngineProtocol === 'all')?{ transports: ['websocket']}:{}).then(
+          function(frame){
+            if(frame.command == "CONNECTED"){
+              vm.connected=true;
+              console.log('%c DSEngine Websocket Connected    ' + '%c ' + new Date(), 'color: #1e8fff; font-weight:bold; font-size:13px', 'color: #bbb; font-weight:bold; font-size:13px');
+              if(vm.heartBeatCallback){
+                vm.resetHeartBeatCallback();
+              }
+              Object.keys(vm.queue).map(
+                function(dskey){
+                  vm.sendAndSubscribe(vm.queue[dskey], true);
+                }
+              )
+              if(vm.enableListenerCallback){
+                vm.enableListenerCallback();
+              }
+              vm.firstShot=true;
+              window.dispatchEvent(new CustomEvent("dsengineconnected",{protocol: 'ws'}));
+            }
+            else{
+              console.log("Error websockets, reconnecting... " + new Date())
+              $timeout(vm.connect,5000);
+            }
+          }
+        ).catch(
+          errorfn
+        );
+        vm.retrying=false;
+      }
+
+      vm.connectAndSendAndSubscribe = function(reqrespList){
+        $stomp
+          .connect(__env.socketEndpointConnect, [])
+          .then(function (frame) {
+            for(var reqrest in reqrespList){
+              var UUID = generateConnectionUUID();
+              vm.hashRequestResponse[UUID] = reqrespList[reqrest];
+              vm.hashRequestResponse[UUID].subscription = $stomp.subscribe(__env.socketEndpointSubscribe + "/" + UUID, function (payload, headers, res) {
+                var answerId = headers.destination.split("/").pop();
+                vm.hashRequestResponse[answerId].callback(vm.hashRequestResponse[answerId].id,payload);
+                // Unsubscribe
+                vm.hashRequestResponse[answerId].subscription.unsubscribe();//Unsubscribe
+              })
+              // Send message
+              $stomp.send(__env.socketEndpointSend + "/" + UUID, reqrespList[reqrest].msg)
+            }
+          })
+        };
+
+      vm.sendAndSubscribe = function(datasource,ignoreQueue){
+        if(vm.connected && (ignoreQueue || notInQueue(datasource))){
+          var UUID = generateConnectionUUID();
+          if (!ignoreQueue) {
+            addToQueue(datasource);
+          }
+          vm.hashRequestResponse[UUID] = getFromQueue(datasource);//get array callback from queue
+          vm.hashRequestResponse[UUID].subscription = $stomp.subscribe(__env.socketEndpointSubscribe + "/" + UUID, function (payload, headers, res) {
+            var answerId = headers.destination.split("/").pop();
+            for (var i=0;i < vm.hashRequestResponse[answerId].callbacks.length;i++) {
+              vm.hashRequestResponse[answerId].callbacks[i](vm.hashRequestResponse[answerId].id,vm.hashRequestResponse[answerId].type,payload);
+            }
+            // Unsubscribe
+            vm.hashRequestResponse[UUID].subscription.unsubscribe();//Unsubscribe
+            removeFromQueue(vm.hashRequestResponse[UUID]);//datasource remove
+            function deleteHash(UUID){
+              $timeout(
+                function(){
+                  delete vm.hashRequestResponse[UUID];
+                },
+                0
+              );
+            }
+            deleteHash(UUID);
+            vm.resetHeartBeatCallback();
+          })
+
+          // Send message
+          var datasourcefinal;
+          if (datasource.msg.filter && datasource.msg.filter.length > 0 && datasource.msg.filter[0].id) {
+            datasourcefinal = JSON.parse(JSON.stringify(datasource));
+            datasourcefinal.msg.filter = datasourcefinal.msg.filter.map(function (d) {
+              return d.data[0]
+            })
+          } else {
+            datasourcefinal = datasource
+          }
+          $stomp.send(__env.socketEndpointSend + "/" + UUID, datasourcefinal.msg)
+        }
+        else{
+          addToQueue(datasource);
+        }
+      }
+
+      vm.cleanqueue = function(reqrespList){
+        vm.queue = {};
+      }
+      vm.disconnect = function(reqrespList){
+        var deferred = $q.defer();
+       
+        $stomp.disconnect().then(function () {
+          $log.info('disconnected');
+          vm.connected = false;
+          deferred.resolve();
+        })
+        return deferred.promise;
+      }
+
+      //provisional method, could be use hash key
+      function generateDatasourceKey(datasource){
+        var keyobj = {
+          id: datasource.id,
+          msg: datasource.msg,
+          type: datasource.type          
+        }
+        return JSON.stringify(keyobj);
+      }
+
+      function notInQueue(datasource){
+        return !vm.queue.hasOwnProperty(generateDatasourceKey(datasource));
+      }
+
+      function addToQueue(datasource){
+        var key = generateDatasourceKey(datasource);
+        if (datasource.id !== 1 || !(key in vm.queue)) {// 1 is from vm.from
+          vm.queue[key] = {};
+          vm.queue[key].id = datasource.id;
+          vm.queue[key].msg = datasource.msg;
+          vm.queue[key].type = datasource.type;
+          vm.queue[key].callbacks = [datasource.callback];
+        } else {
+          vm.queue[key].callbacks.push(datasource.callback);
+        }
+      }
+
+      function getFromQueue(datasource){
+        return vm.queue[generateDatasourceKey(datasource)];
+      }
+
+      function removeFromQueue(datasource){
+        delete vm.queue[generateDatasourceKey(datasource)];
+        if(typeof vm.queue !== 'undefined' && vm.queue!=null && Object.keys(vm.queue).length == 0){          
+          window.dispatchEvent(new CustomEvent('dashboardSocketIdle', {}));
+        }
+      }
+
+      vm.addListenerForHeartbeat = function(callback){
+        $stomp.sock.addEventListener("heartbeat",callback);
+      }
+
+      vm.isConnected = function(){
+        return vm.connected;
+      }
+
+      function generateConnectionUUID(){
+        var newUUID = (new Date()).getTime() + Math.floor(((Math.random()*1000000)));
+        while(newUUID in vm.hashRequestResponse){
+          newUUID = generateConnectionUUID();
+        }
+        return newUUID;
+      }
+  };
+})();
+
+(function () {
+  'use strict';
+
+  SocketHttpService.$inject = ["$log", "__env", "$timeout", "$q", "httpService"];
+  angular.module('dashboardFramework')
+    .service('socketHttpService', SocketHttpService);
+
+  /** @ngInject */
+  function SocketHttpService($log, __env, $timeout, $q, httpService) {
+      var vm = this;
+
+      vm.stompClient = {};
+      vm.hashRequestResponse = {};
+      vm.connected = false;
+      vm.queue = {};
+      vm.resetHeartBeatCallback;//call on connection and when some data is received for reset scheduling
+      vm.retrying = false;
+
+      var errorfn = function(error){
+        if (!vm.retrying) {
+          if(error.status) {
+            console.log("Error Rest Connect: " + "code: " + error.status + " - " + error.statusText + " , reconnecting...");
+          } else {
+            console.log("Error Rest Connect: " + error);
+          }
+          vm.retrying = true;
+          window.dispatchEvent(new CustomEvent("ErrorConnect",{detail: error}));
+          $timeout(vm.connect,5000);
+        } else {
+          //if retrying we ignore error
+        }
+      }
+
+      vm.connect = function(){
+        httpService.restConnect().then(
+          function (response) {
+            if (response.status === 200) {
+              console.log('%c DSEngine Rest Connected    ' + '%c ' + new Date(), 'color: #1e8fff; font-weight:bold; font-size:13px', 'color: #bbb; font-weight:bold; font-size:13px');
+              vm.connected=true;
+              Object.keys(vm.queue).map(
+                function(dskey){
+                  vm.sendAndSubscribe(vm.queue[dskey], true);
+                }
+              )
+              window.dispatchEvent(new CustomEvent("dsengineconnected",{protocol: 'rest'}));
+            } else {
+              errorfn    
+            }
+          }
+        ).catch(
+          errorfn
+        );
+        vm.retrying=false;
+      }
+
+      /*vm.connectAndSendAndSubscribe = function(reqrespList){
+        httpService.restConnect()
+          .then(function (frame) {
+            for(var reqrest in reqrespList){
+              httpService.solveDatasource(reqrespList[reqrest].msg).then(
+                function (payload) {
+                  reqrespList[reqrest].callback(reqrespList[reqrest].id, payload)
+                }
+              ).catch(
+                function(error) {
+                  console.log("Error datasource " + reqrespList[reqrest].ds + " : " + error);
+                  $timeout(function() {
+                    $timeout(vm.connect,5000);
+                  },5000);
+                }
+              )
+            }
+          })
+        };*/
+
+      vm.sendAndSubscribe = function(datasource,ignoreQueue){
+        if(vm.connected && (ignoreQueue || notInQueue(datasource))){
+          // Send message
+          var datasourcefinal;
+          if (datasource.msg.filter && datasource.msg.filter.length > 0 && datasource.msg.filter[0].id) {
+            datasourcefinal = JSON.parse(JSON.stringify(datasource));
+            datasourcefinal.msg.filter = datasourcefinal.msg.filter.map(function (d) {
+              return d.data[0]
+            })
+            datasourcefinal.callback = datasource.callback;
+            datasourcefinal.callbacks = datasource.callbacks;
+          } else {
+            datasourcefinal = datasource
+          }
+
+          var curriedCallback = function(datasourcefinal) {
+            return function (payload) {
+              if (datasourcefinal.callback) {
+                datasourcefinal.callback(datasourcefinal.id, datasourcefinal.type, payload.data);
+              } else if (datasourcefinal.callbacks) {
+                for(var calli in datasourcefinal.callbacks) {
+                  datasourcefinal.callbacks[calli](datasourcefinal.id, datasourcefinal.type, payload.data);
+                }
+              }
+              removeFromQueue(datasourcefinal);
+            }
+          };
+
+          httpService.solveDatasource(datasourcefinal.msg).then(
+            curriedCallback(datasourcefinal)
+          ).catch(
+            errorfn
+          )
+        }
+        else{
+          addToQueue(datasource);
+        }
+      }
+
+      vm.cleanqueue = function(reqrespList){
+        vm.queue = {};
+      }
+      vm.disconnect = function(){
+        var deferred = $q.defer();
+        $log.info('disconnected');
+        vm.connected = false;
+        deferred.resolve();
+        return deferred.promise;
+      }
+
+      //provisional method, could be use hash key
+      function generateDatasourceKey(datasource){
+        var keyobj = {
+          id: datasource.id,
+          msg: datasource.msg,
+          type: datasource.type          
+        }
+        return JSON.stringify(keyobj);
+      }
+
+      function notInQueue(datasource){
+        return !vm.queue.hasOwnProperty(generateDatasourceKey(datasource));
+      }
+
+      function addToQueue(datasource){
+        var key = generateDatasourceKey(datasource);
+        if (datasource.id !== 1 || !(key in vm.queue)) {// 1 is from vm.from
+          vm.queue[key] = {};
+          vm.queue[key].id = datasource.id;
+          vm.queue[key].msg = datasource.msg;
+          vm.queue[key].type = datasource.type;
+          vm.queue[key].callbacks = [datasource.callback];
+        } else {
+          vm.queue[key].callbacks.push(datasource.callback);
+        }
+      }
+
+      function getFromQueue(datasource){
+        return vm.queue[generateDatasourceKey(datasource)];
+      }
+
+      function removeFromQueue(datasource){
+        delete vm.queue[generateDatasourceKey(datasource)];
+      }
+
+      vm.addListenerForHeartbeat = function(callback){
+      }
+
+      vm.isConnected = function(){
+        return vm.connected;
+      }
+  };
+})();
+
+(function () {
+  'use strict';
+
+  LocalStorageService.$inject = ["__env", "$q"];
+  angular.module('dashboardFramework')
+    .service('localStorageService', LocalStorageService);
+
+  /** @ngInject */
+  function LocalStorageService(__env,$q) {
+
+    var vm = this;
+    var DB_NAME = 'onesaitplatform';
+    var DB_VERSION = 1; // Use a long long for this value (don't use a float)    
+    var DB_STORE_NAME = 'dashboards';
+    
+   
+
+
+    vm.maxItems = typeof __env.maxItemsLocalStorage !=='undefined'?__env.maxItemsLocalStorage:5;
+    vm.milliIntervalSave = typeof __env.milliIntervalSaveLocalStorage !=='undefined'?__env.milliIntervalSaveLocalStorage:10000;
+    vm.saveEnabled = true;
+
+
+
+
+    vm.getLastItemDate = function (id) {  
+      var deferred = $q.defer();    
+        getItemLocalStorage(id).then(function(modelArray){
+          if ( modelArray === null || modelArray.savedByUser === null || modelArray.savedByUser.length === 0) {            
+            deferred.resolve( null);
+          } else{       
+            deferred.resolve( JSON.parse(modelArray.savedByUser[modelArray.savedByUser.length - 1].date));
+          }
+      });
+      return deferred.promise;
+    }
+
+    vm.getDateItems = function (id) {
+      var deferred = $q.defer(); 
+        getItemLocalStorage(id).then(function(modelArray){
+          var dates = {autoSave:[],savedByUser:[]};
+      
+          if ( modelArray !== null && modelArray.autoSave.length > 0) {
+            modelArray.autoSave.forEach(function (elem) {
+              dates.autoSave.push({milis:elem.date,date:new Date(elem.date).toLocaleString(),model:JSON.parse(elem.model)});
+            });
+          }
+          if ( modelArray !== null && modelArray.savedByUser.length > 0) {
+            modelArray.savedByUser.forEach(function (elem) {
+              dates.savedByUser.push({milis:elem.date,date:new Date(elem.date).toLocaleString(),model:JSON.parse(elem.model)});
+            });
+          }        
+          deferred.resolve(dates);
+        });
+        return deferred.promise;
+    }
+
+    vm.getItemByIdAndDate = function (id, savedDate) {
+     var deferred = $q.defer();
+     getItemLocalStorage(id).then(function(modelArray){
+           
+      if (modelArray !== null && modelArray.savedByUser !== null && modelArray.savedByUser.length > 0) {
+        for (var index = 0; index < modelArray.savedByUser.length; index++) {
+          var element = modelArray.savedByUser[index];
+          if(element.date+'' === savedDate+''){            
+            deferred.resolve(JSON.parse(element.model));
+          }
+        }        
+      }
+
+      if (modelArray !== null && modelArray.autoSave !== null && modelArray.autoSave.length > 0) {
+        for (var index = 0; index < modelArray.autoSave.length; index++) {
+          var element = modelArray.autoSave[index];
+          if(element.date+'' === savedDate+''){            
+            deferred.resolve(JSON.parse(element.model));
+          }
+        }        
+      }
+    })
+          return deferred.promise;
+    }
+
+    vm.isAfterSavedDate = function (id, savedDate) {
+      var deferred = $q.defer(); 
+        vm.getLastItemDate(id).then(function(itemDate){
+        if ( itemDate !== null) {           
+          deferred.resolve(savedDate >= itemDate);
+        }else{
+          deferred.resolve(true);
+        }
+      });     
+      return deferred.promise;
+    }
+
+    vm.modelsAreEqual = function (modelA, modelB) {
+      return JSON.stringify(modelA) === JSON.stringify(modelB);       
+    }
+    //{date:"",model:""}
+    vm.setItem = function (id, newModel,origin,timemillis) {  
+      
+      if(vm.saveEnabled){ 
+        getItemLocalStorage(id).then(function(modelArray){           
+          if ( modelArray === null) {
+            modelArray = {autoSave:[],savedByUser:[]};
+          }
+
+          var saveItem = true;
+          if (modelArray[origin].length > 0) {
+            if (vm.modelsAreEqual(newModel.model, modelArray[origin][modelArray[origin].length - 1].model)) {
+              saveItem = false;
+            }
+          }
+          if (saveItem) {
+            var savedtime ;
+            if(typeof timemillis == 'undefined'){
+              savedtime = new Date().getTime();
+            } 
+            else{
+              savedtime = timemillis;
+            }
+            if (modelArray[origin].length < vm.maxItems) {
+              modelArray[origin].push({
+                date: savedtime,
+                model: newModel.model
+              });
+            } else {
+              modelArray[origin].shift();
+              modelArray[origin].push({
+                date: savedtime,
+                model: newModel.model
+              });             
+            }
+          }
+          setItemLocalStorage(id, modelArray);
+        })
+      }
+    }
+
+  
+    function setItemLocalStorage(id, modelArray) { 
+           
+      getObjectStore(DB_STORE_NAME, 'readwrite').then(
+        function (store) {
+          var request = store.get(id);
+          request.onerror = function(event) {
+          // Handle errors!
+          };
+          request.onsuccess = function(event) {
+              // Get the old value that we want to update
+                var data = event.target.result;      
+              if (typeof data=='undefined'){
+                var dat = {id:id,value:modelArray};
+                store.add(dat);
+              }
+              else{
+                var dat = {id:id,value:modelArray};
+                store.put(dat);
+              }      
+        }
+      })
+    }
+       
+
+      function getItemLocalStorage(id){
+      
+      var deferred = $q.defer();
+       getObjectStore(DB_STORE_NAME, 'readonly').then(
+            function (store) {
+              var request = store.get(id);
+              request.onerror = function(event) {
+              deferred.resolve( null);
+              };
+              request.onsuccess = function(event) {
+                if(typeof request.result!='undefined'){              
+                  deferred.resolve(request.result.value);
+                }else{
+                  deferred.resolve(null);
+                }
+              };
+            })
+            return deferred.promise;
+          }
+     
+    function getObjectStore(store_name, mode) {
+        var deferred = $q.defer();
+             openDb().then(
+            function (db) {
+              var tx = db.transaction(store_name, mode);
+              deferred.resolve(tx.objectStore(store_name));
+          });
+          return deferred.promise;
+    }
+  
+       vm.db=null;
+       function openDb () {
+        var deferred = $q.defer();
+        if(vm.db==null){       
+        var req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onsuccess = function (evt) {
+          vm.db=this.result
+          deferred.resolve(vm.db);         
+        };
+        req.onerror = function (evt) {
+          console.error("openDb:", evt.target.errorCode);
+          deferred.reject();
+        };
+        req.onupgradeneeded = function (evt) {         
+          var store = evt.currentTarget.result.createObjectStore(
+            DB_STORE_NAME, { keyPath: 'id', autoIncrement: false });
+            store.createIndex('id', 'id', { unique: true });  
+            store.createIndex('value', 'value', { unique: false }); 
+            openDb().then(
+              function (db) {
+                deferred.resolve(vm.db);  
+              })
+                         
+        };
+      }else{
+        deferred.resolve(vm.db);
+      }
+        return deferred.promise;
+    }
+  };
+})();
+(function () {
+  'use strict';
+
+  InteractionService.$inject = ["$log", "__env", "$rootScope", "datasourceSolverService"];
+  angular.module('dashboardFramework')
+    .service('interactionService', InteractionService);
+
+  /** @ngInject */
+  function InteractionService($log, __env, $rootScope, datasourceSolverService) {
+    
+    var vm = this;
+    //Gadget interaction hash table, {gadgetsource:{emiterField:"field1", targetList: [{gadgetId,overwriteField}]}}
+    vm.interactionHash = {
+
+    };
+
+    vm.setInteractionHash = function(interactionHash){   
+         
+      vm.interactionHash = cleanInteractionHash(interactionHash);
+    };
+
+    vm.getGadgetInteractions = function(gadgetId){
+      return vm.interactionHash[gadgetId] ;
+    }
+
+function cleanInteractionHash(interactionHash){
+  
+  for(var key in interactionHash) {
+   
+    interactionHash[key] = interactionHash[key].filter(function(f){
+      if(typeof f.targetList === 'undefined') {
+        return false;
+      } else{
+        return f.targetList.length > 0;
+      }    
+      
+    });
+    if(interactionHash[key].length===0){
+      delete interactionHash[key];
+    }
+}
+return interactionHash;
+}
+
+    vm.getInteractionHash = function(){      
+      return vm.interactionHash;
+    };
+
+    vm.registerGadget = function (gadgetId) {
+      
+      if(!(gadgetId in vm.interactionHash)){
+        vm.interactionHash[gadgetId] = [];
+      }
+    };
+
+    vm.unregisterGadget = function (gadgetId) {
+      
+      //Delete from sources list
+      delete vm.interactionHash[gadgetId];
+      //Delete from destination list
+      for (var keyGadget in vm.interactionHash) {
+        var destinationList = vm.interactionHash[keyGadget];
+        for (var keyDest in destinationList) {
+          var destinationFieldBundle = destinationList[keyDest];
+          var found = -1; //-1 not found other remove that position in targetList array
+          for (var keyGDest in destinationFieldBundle.targetList) {
+            var destination = destinationFieldBundle.targetList[keyGDest];
+            if (destination.gadgetId == gadgetId) {
+              found = keyGDest;
+              break;
+            }
+          }
+          //delete targetList entry if diferent -1
+          if (found != -1) {
+            destinationBundle.targetList.splice(found, 1);
+          }
+        }
+      }
+    };
+
+    vm.registerGadgetFieldEmitter = function (gadgetId, fieldEmitter) {
+      
+      if(!(gadgetId in vm.interactionHash)){
+        vm.interactionHash[gadgetId] = [];
+      }
+      if(vm.interactionHash[gadgetId].filter(function(f){
+        if(typeof f.emiterField === 'undefined') {
+          return false;
+        } else{
+          return f.emiterField === fieldEmitter
+        }    
+        
+      }).length===0){
+        vm.interactionHash[gadgetId].push(
+          {
+            targetList: [],
+            emiterField: fieldEmitter
+            
+          }
+        )
+      }
+    };
+
+    vm.unregisterGadgetFieldEmitter = function (gadgetId, fieldEmitter) {
+      
+      var indexEmitter;
+      vm.interactionHash[gadgetId].map(function (elem, index) {
+        if (elem.fieldEmitter === fieldEmitter) {
+          indexEmitter = index;
+        }
+      })
+      vm.interactionHash[gadgetId].splice(found, 1);
+    };
+
+    vm.registerGadgetInteractionDestination = function (sourceGadgetId, targetGadgetId, originField, destinationField,dsField,filterChaining, idFilter) {
+      //Auto generated
+      
+      if(!(sourceGadgetId in vm.interactionHash) || (vm.interactionHash[sourceGadgetId].filter(function(f){
+        if(typeof f.emiterField === 'undefined') {
+          return false;
+        } else{
+          return f.emiterField === originField
+        }
+      }).length===0)){
+        vm.registerGadgetFieldEmitter(sourceGadgetId, originField);
+      }
+      var destinationFieldBundle = vm.interactionHash[sourceGadgetId].filter(
+        function (elem) {
+          return elem.emiterField == originField;
+        }
+      );
+      destinationFieldBundle[0].filterChaining = filterChaining;
+      destinationFieldBundle[0].targetList.push({
+        gadgetId: targetGadgetId,
+        idFilter:idFilter,
+        dsField:dsField,
+        overwriteField: destinationField
+      })
+    };
+
+
+
+    vm.registerGadgetFilter = function (sourceGadgetId, filter){
+      
+      if(typeof sourceGadgetId != "undefined" && typeof filter !="undefined"){    
+         
+            for (var indexTarget = 0; indexTarget < filter.targetList.length; indexTarget++) {
+              //if it is of the livefilter type we create three records in the hash
+              if(filter.type === "livefilter"){
+                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
+                  filter.id+'realtime', filter.targetList[indexTarget].overwriteField,filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'realtime');
+                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
+                    filter.id+'startDate', filter.targetList[indexTarget].overwriteField,filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'startDate');
+                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
+                      filter.id+'endDate', filter.targetList[indexTarget].overwriteField, filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'endDate');
+              
+                }else  if(filter.type === "intervaldatefilter" || filter.type === "intervaldatestringfilter"){                          
+                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
+                    filter.id+'startDate', filter.targetList[indexTarget].overwriteField,filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'startDate');
+                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
+                      filter.id+'endDate', filter.targetList[indexTarget].overwriteField, filter.targetList[indexTarget].field, filter.filterChaining, filter.id+'endDate');
+              }
+              else{
+                vm.registerGadgetInteractionDestination(sourceGadgetId, filter.targetList[indexTarget].gadgetId,
+                  filter.id, filter.targetList[indexTarget].overwriteField,filter.targetList[indexTarget].field, filter.filterChaining, filter.id);
+              }
+          }
+            
+      }
+    }
+
+  //When delete filter from gadget
+  vm.unregisterGadgetFilter = function (sourceGadgetId){    
+    var interactionHash = vm.interactionHash[sourceGadgetId];    
+    if(typeof interactionHash!='undefined' &&  interactionHash.length>0){
+      for (var i = 0; i < interactionHash.length; i++) {
+        var interaction = interactionHash[i];
+          var resultTargetList = [];
+          for (var indexTarget = 0; indexTarget < interaction.targetList.length; indexTarget++) {
+            if( typeof interaction.targetList[indexTarget].idFilter === "undefined"){
+              resultTargetList.push(interaction.targetList[indexTarget]);
+            }
+          }
+          //If exist general filters 
+          if(resultTargetList.length>0){
+            interaction.targetList = resultTargetList.slice(0);
+          }else{    
+            delete vm.interactionHash[sourceGadgetId][i];          
+          }
+    }
+      vm.interactionHash[sourceGadgetId] = vm.interactionHash[sourceGadgetId].filter(function (el) { 
+      return el != null; 
+     }); 
+    if(vm.interactionHash[sourceGadgetId].length==0){
+      delete vm.interactionHash[sourceGadgetId];
+    }
+  }
+  }
+
+    vm.registerGadgetFilters = function (sourceGadgetId, config){
+      
+      if(typeof sourceGadgetId != "undefined" && typeof config !="undefined" && config!=null && config.length>0){
+        for (var index = 0; index < config.length; index++) {
+          var filter = config[index];
+          vm.registerGadgetFilter(sourceGadgetId,filter);
+        }
+      }
+    }
+
+  
+
+    vm.getInteractionHashWithoutGadgetFilters = function(){ 
+      
+      var tempInteractionHash=angular.copy(vm.interactionHash);
+      for (var sourceGadgetId in tempInteractionHash) {
+        cleanInteractionHashGadgetFilters(sourceGadgetId,tempInteractionHash)
+      }      
+      return tempInteractionHash;
+    };
+
+
+    function cleanInteractionHashGadgetFilters(sourceGadgetId,tempInteractionHash){ 
+           
+      //filter interactions without idFilter
+      var interactions = tempInteractionHash[sourceGadgetId];
+      for (var i = 0; i < interactions.length; i++) {        
+        var interaction = interactions[i];
+        if(typeof interaction.targetList !== "undefined"){
+          interaction.targetList = interaction.targetList.filter(function(f){
+            return typeof f.idFilter === 'undefined';
+          })
+        }
+      }
+      //clean interactions empty
+      interactions = interactions.filter(function(f){
+                return (typeof f.targetList !== 'undefined' &&  f.targetList.length>0);       
+      });
+    }
+    
+
+
+
+    vm.unregisterGadgetInteractionDestination = function (sourceGadgetId, targetGadgetId, originField, destinationField,filterChaining) {
+      
+      var destinationFieldBundle = vm.interactionHash[sourceGadgetId].filter(
+        function (elem) {
+          return elem.emiterField == originField;
+        }
+      );
+      var found = -1;
+      destinationFieldBundle[0].targetList.map(
+        function (dest, index) {
+          if (dest.overwriteField == destinationField && dest.gadgetId == targetGadgetId) {
+            found = index;
+          }
+        }
+      );
+      if (found != -1) {
+        destinationFieldBundle[0].targetList.splice(found, 1);
+      }
+    };
+
+
+    vm.getInteractionHashForTargetGadget=function(targetGadgetId){      
+      var interactions = vm.getInteractionHashWithoutGadgetFilters();
+      if (Object.keys(interactions).length > 0) {
+        for (var keyGadget in interactions) {
+          var destinationList = interactions[keyGadget];
+          for (var keyGDest in destinationList) {
+            var destination = destinationList[keyGDest];
+            destination.targetList = destination.targetList.filter(function(targ){
+             return targ.gadgetId == targetGadgetId;
+            }) ;             
+          }
+          //clean if targetList is empty 
+          interactions[keyGadget] = destinationList.filter(function(dest){
+            return dest.targetList.length>0;
+           }) ;             
+        }
+        //clean empty interactions property
+        for (var keyGadget in interactions) {            
+          if(interactions[keyGadget]==null || interactions[keyGadget].length==0){
+          delete interactions[keyGadget];
+          }
+        }
+      }
+      return interactions;
+   }
+
+
+
+
+    //SourceFilterData: {"field1":{"value":" ","op":" ","typeAction":""}}},"field2":"value2","field3":"value3"}
+    vm.sendBroadcastFilter = function (gadgetId, sourceFilterData) {             
+      
+      var destinationList = vm.interactionHash[gadgetId];
+      var filterSourceFilterData = [];
+      var listFilters = [];
+      var listActions = [];
+      var listValues = [];
+      try {        
+        if(typeof destinationList[0].filterChaining != "undefined" &&
+            destinationList[0].filterChaining){
+           for (var keySource in sourceFilterData){
+            if(sourceFilterData[keySource].id === gadgetId){
+              filterSourceFilterData[keySource] = sourceFilterData[keySource];
+            }
+          }
+        }else{
+          filterSourceFilterData=sourceFilterData;
+        }
+      } catch (error) {
+        filterSourceFilterData=sourceFilterData; 
+      }      
+      for (var keyDest in destinationList) {
+        var destinationFieldBundle = destinationList[keyDest];
+        //Target list is not empty and field came from triggered gadget data
+        if (destinationFieldBundle.targetList.length > 0 && destinationFieldBundle.emiterField in filterSourceFilterData) {
+          for (var keyGDest in destinationFieldBundle.targetList) {
+            var destination = destinationFieldBundle.targetList[keyGDest];         
+            if(typeof filterSourceFilterData[destinationFieldBundle.emiterField].typeAction == "undefined"){
+              buildFilterEvent(destination,  filterSourceFilterData[destinationFieldBundle.emiterField], gadgetId,listFilters);            
+            }else  if(filterSourceFilterData[destinationFieldBundle.emiterField].typeAction == "filter"){
+              buildFilterEvent(destination,  filterSourceFilterData[destinationFieldBundle.emiterField], gadgetId,listFilters);           
+            }else  if(filterSourceFilterData[destinationFieldBundle.emiterField].typeAction == "value"){             
+              buildValueEvent(destination,  filterSourceFilterData[destinationFieldBundle.emiterField], gadgetId,listValues);
+            }else  if(filterSourceFilterData[destinationFieldBundle.emiterField].typeAction == "action"){
+              buildActionEvent(destination,  filterSourceFilterData[destinationFieldBundle.emiterField], gadgetId,listActions);             
+            }           
+          }
+        }
+      } 
+      //Send filters joined for destiny gadget
+        for (var idGadgetDest in listFilters) {
+          emitToTargets(idGadgetDest, listFilters[idGadgetDest]);
+        }
+        for (var idGadgetDest in listActions) {
+          emitToTargets(idGadgetDest, listActions[idGadgetDest]);
+        }
+        for (var idGadgetDest in listValues) {
+          emitToTargets(idGadgetDest, listValues[idGadgetDest]);
+        }
+    };
+
+    function buildFilterEvent(destination, sourceFilterData, gadgetEmitterId,listFilters) {
+            
+      var sourceFilterDataAux = angular.copy(sourceFilterData);
+      if(typeof listFilters[destination.gadgetId] ==="undefined"){
+        listFilters[destination.gadgetId]={ "type": "filter",  "id": gadgetEmitterId,  "data": []};
+      }    
+        if(typeof sourceFilterDataAux.typeAction === 'undefined' || 
+          sourceFilterDataAux.typeAction === 'filter'){
+            var op ="=";
+            if(typeof sourceFilterDataAux.op!="undefined" && sourceFilterDataAux.op.length>0 ){
+              op = sourceFilterDataAux.op;
+            }
+            var idFilter = destination.overwriteField;
+            if(typeof destination.idFilter !== "undefined"){
+              idFilter = destination.idFilter;
+            }
+
+            var field = destination.overwriteField;
+            if(typeof destination.dsField !== "undefined"){
+              field = destination.dsField;
+            }
+            var name = destination.overwriteField;
+            if(typeof sourceFilterDataAux.name!="undefined" ){
+              name = sourceFilterDataAux.name;
+            }
+            var result = [];
+            if(listFilters[destination.gadgetId].data.length>0){
+               result = listFilters[destination.gadgetId].data.find(function(data){
+                if(data.field === field && 
+                  data.value === sourceFilterDataAux.value && 
+                  data.op === op &&
+                  data.idFilter === idFilter &&
+                  data.name === name){
+                    return true;
+                  }else{
+                    return false;
+                  }
+              })
+             
+            }
+            if( typeof result == 'undefined' || result.length === 0 ){
+            listFilters[destination.gadgetId].data.push({
+              "field": field, 
+              "value": sourceFilterDataAux.value,
+              "op":op,
+              "idFilter":idFilter,
+              "name":name
+            })
+          }
+        }
+    }
+
+    function buildActionEvent(destination,  sourceFilterData, gadgetEmitterId,listActions) {
+      
+      var sourceFilterDataAux = angular.copy(sourceFilterData);
+      //we add first de filter event by the parent filter and then we add the chaining filter with the same filterId in order to propagate filters
+      if(typeof listActions[destination.gadgetId] ==="undefined"){
+        listActions[destination.gadgetId]={ "type": "action",  "id": gadgetEmitterId,  "data": []};
+      }
+      
+        if(typeof sourceFilterDataAux.typeAction === 'undefined' || 
+        sourceFilterDataAux.typeAction === 'action'){
+          listActions[destination.gadgetId].data.push({         
+            "value": sourceFilterDataAux.value
+          })
+      }
+      
+     
+    }
+
+function buildValueEvent(destination,  sourceFilterData, gadgetEmitterId,listValues) {
+      
+      var sourceFilterDataAux = angular.copy(sourceFilterData);
+      //we add first de filter event by the parent filter and then we add the chaining filter with the same filterId in order to propagate filters
+      if(typeof listValues[destination.gadgetId] ==="undefined"){
+        listValues[destination.gadgetId]={ "type": "value",  "id": gadgetEmitterId,  "data":{}};
+      }      
+        if(typeof sourceFilterDataAux.typeAction === 'undefined' || 
+        sourceFilterDataAux.typeAction === 'value'){
+          listValues[destination.gadgetId].data = {"topic":destination.overwriteField,"value":sourceFilterDataAux.value};
+      }
+      
+     
+    }
+
+
+    //Gadget interaction hash table, {gadgetsource:{emiterField:"field1", targetList: [{gadgetId,overwriteField}]}}
+    vm.interactionHash
+
+    vm.generateInitialDatalinkFiltersForGadgetId = function (gadgetId){
+      var filterList=[];
+
+      if (__env.initialDatalink) {
+        for (var idParameter in __env.initialDatalink) { //objects in initial datalink origin parameters
+          if(vm.interactionHash.hasOwnProperty(idParameter)) { //is object in interactionhash
+            for (var parameter in __env.initialDatalink[idParameter]) { //fields in object of initial datalink
+              for (var dtForParameterIndex in vm.interactionHash[idParameter]) { //datalinks for parameters
+                var dtForParameter = vm.interactionHash[idParameter][dtForParameterIndex];
+                if (dtForParameter.emiterField == __env.initialDatalink[idParameter][parameter].field) { //if emiter field is the field in initial object
+                  for (var indexTargetList in dtForParameter.targetList) { 
+                    var targetElem = dtForParameter.targetList[indexTargetList];
+                    if (targetElem.gadgetId === gadgetId) { //if gadgetId (fn param) is in the target list of datalinks
+                      //ADD to filter list
+                      filterList.push({
+                        origin: idParameter,
+                        data: [
+                          {
+                            value: __env.initialDatalink[idParameter][parameter].value,
+                            op: __env.initialDatalink[idParameter][parameter].op,
+                            field: targetElem.overwriteField, 
+                            idFilter: targetElem.overwriteField,
+                            name: targetElem.overwriteField
+                          }]
+                      });
+                    }
+                  }
+                }
+              }
+              
+            }
+          }
+        }
+      }
+      return filterList;
+    }
+
+    vm.generateFiltersForGadgetIdWithDatastatus = function(gadgetid, addDatastatusFn, filters) {
+      var initialDatalinks = this.generateInitialDatalinkFiltersForGadgetId(gadgetid);
+      if (initialDatalinks.length > 0) { //{origin:{"{"id":"origin","data":[{"field":"countrydest","value":"American Samoa","op":"=","idFilter":"countrydest","name":"countrydest"}]}"}}
+        for (var index in initialDatalinks) {
+          var initialDatalink = initialDatalinks[index];
+          var dataEvent = {
+            type: "filter",
+            id: initialDatalink.origin,
+            data: initialDatalink.data
+          }
+          for(var index in dataEvent.data){
+            addDatastatusFn(dataEvent,index);
+          }
+          //filters with id for changing in external filter. Diference sendAndSubscribe (not working id, data) and updatedatasourceAndtrigger (with id)
+          var fi = datasourceSolverService.buildFilterStt(dataEvent).filter.data;
+          filters = filters.concat({"id":dataEvent.id,"data":fi});
+        }
+      }
+      return filters;
+    }
+
+    function emitToTargets(id, data) {
+      $rootScope.$broadcast(id, data);
+    }
+
+    vm.emitForClean = function (id,data){
+        $rootScope.$broadcast(id, data);
+    }
+
+    function copyObject (src) {
+      return Object.assign({}, src);
+    }      
+
+
+  };
+})();
+
+(function () {
+  'use strict';
+
+  HttpService.$inject = ["$window", "$http", "$log", "__env", "$rootScope", "localStorageService"];
+  angular.module('dashboardFramework')
+    .service('httpService', HttpService);
+
+  /** @ngInject */
+  function HttpService($window,$http, $log, __env, $rootScope,localStorageService) {
+      var vm = this;
+
+      if (sessionStorage.getItem("dashboardEngineOauthtoken") == null && sessionStorage.getItem("sessionToken") != null) {
+        sessionStorage.setItem("dashboardEngineOauthtoken", sessionStorage.getItem("sessionToken"))
+      }
+
+      $http.defaults.headers.common['Authorization'] = 'Bearer '+sessionStorage.getItem("dashboardEngineOauthtoken");
+
+      vm.modelurl = __env.dashboardEngineBungleMode?'/dashboards/bunglemodel/':'/dashboards/model/';
+
+      vm.getDatasources = function(){
+        return $http.get(__env.endpointControlPanel + '/datasources/getUserGadgetDatasources',{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.getsampleDatasources = function(ds){
+        return $http.get(__env.endpointControlPanel + '/datasources/getSampleDatasource/'+ds,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.getDatasourceById = function(datasourceId){
+        return $http.get(__env.endpointControlPanel + '/datasources/getDatasourceById/' + datasourceId,{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+      vm.getDatasourceByIdentification = function(datasourceIdentification){
+        return $http.get(__env.endpointControlPanel + '/datasources/getDatasourceByIdentification/' + datasourceIdentification,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+      
+      vm.getFieldsFromDatasourceId = function(datasourceId){
+        return $http.get(__env.endpointControlPanel + '/datasources/getSampleDatasource/' + datasourceId,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.getGadgetConfigById = function(gadgetId){
+
+        return $http.get(__env.endpointControlPanel + '/gadgets/getGadgetConfigById/' + gadgetId,{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.getUserGadgetsByType = function(type){
+        return $http.get(__env.endpointControlPanel + '/gadgets/getUserGadgetsByType/' + type,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.getUserGadgetTemplate = function(type){
+        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getUserGadgetTemplate',{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+     
+      vm.getUserGadgetTemplateByIdentification = function(identification){
+        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getGadgetTemplateByIdentification/' + identification,{'headers': { 'Authorization': vm.addBearer() + __env.dashboardEngineOauthtoken }});
+      }
+
+      vm.getUserGadgetTemplateByType = function(type){
+        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getUserGadgetTemplate/' + type,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+      vm.getGadgetTemplateByIdentification = function(identification){
+        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getGadgetTemplateByIdentification/'+ identification,{'headers': { 'Authorization': vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+        }
+      vm.getGadgetMeasuresByGadgetId = function(gadgetId){
+        return $http.get(__env.endpointControlPanel + '/gadgets/getGadgetMeasuresByGadgetId/' + gadgetId, {'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+      vm.getUserGadgetsAndTemplates = function(){
+        return $http.get(__env.endpointControlPanel + '/gadgets/getUserGadgetsAndTemplates/',{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      function clearDashboardTempElements(model) {
+        model.pages.map(function(p){p.layers.map(function(l){l.gridboard.map(function(g){
+          if(g.template){
+            if (g.content) {
+              delete g.content;
+            }
+            if (g.contentcode) {
+              delete g.contentcode;
+            }
+            if (g.tconfig) {
+              delete g.tconfig;
+            }
+          }
+        })})});
+      }
+
+      vm.saveDashboard = function(id, dashboard,message){
+        var model = JSON.parse(dashboard.data.model);
+        model.updatedAt = new Date().getTime();   
+        clearDashboardTempElements(model);
+        localStorageService.setItem(id,{"model":JSON.stringify(model)},"savedByUser",model.updatedAt); 
+        var parameters={} ; 
+        if(message){
+          parameters={'commit-msg-inputs':message};
+        }    
+        return $http.put(__env.endpointControlPanel + '/dashboards/savemodel/' + id, {"model":JSON.stringify(model)},{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") },'params':parameters});
+      }
+      vm.saveDashboardToken = function(id, dashboard, token){
+        var model = JSON.parse(dashboard.data.model);
+        model.updatedAt = new Date().getTime();                      
+        localStorageService.setItem(id,{"model":JSON.stringify(model)},"savedByUser",model.updatedAt);  
+        return $http.put(__env.endpointControlPanel + '/dashboardapi/savemodel/' + id, JSON.parse(dashboard.data.model) ,{'headers': { 'Authorization':token }});
+      }
+      vm.deleteDashboard = function(id){
+        return $http.put(__env.endpointControlPanel + '/dashboards/delete/' + id,{},{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+      vm.freeResource = function(id){
+        return $http.get(__env.endpointControlPanel + '/dashboards/freeResource/'+ id, {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.getHeaderLibsById = function(id){
+        return $http.get(__env.endpointControlPanel + '/dashboards/headerlibs/' + id, {'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.saveHeaderLibsById = function(id,headerlibs){
+        return $http.put(__env.endpointControlPanel + '/dashboards/saveheaderlibs/' + id,headerlibs, {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken"), 'content-type': 'text/html' }});
+      }
+
+      
+      vm.saveHeaderLibsById = function(id,headerlibs){
+        return $http.put(__env.endpointControlPanel + '/dashboards/saveheaderlibs/' + id,headerlibs, {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken"), 'content-type': 'text/html' }});
+      }
+
+      vm.getTemplateTypes = function(){
+        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getTemplateTypes' , {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.getGadgetTemplateType = function(id){
+        return $http.get(__env.endpointControlPanel + '/gadgettemplates/getTemplateTypeById/' + id, {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      //favorite gadgets
+      vm.getFavoriteGadgetGetallidentifications = function(){
+        return $http.get(__env.endpointControlPanel + '/api/favoritegadget/getallidentifications' );
+      }
+      vm.getFavoriteGadgetGetall = function(){
+        return $http.get(__env.endpointControlPanel + '/api/favoritegadget/getall' );
+      }
+      vm.getFavoriteGadgetByIdentification = function(identification){
+        return $http.get(__env.endpointControlPanel + '/api/favoritegadget/' + identification);
+      }
+      vm.existFavoriteGadgetByIdentification = function(identification){
+        return $http.get(__env.endpointControlPanel + '/api/favoritegadget/existwithidentification/' + identification);
+      }
+      vm.createFavoriteGadget = function (favoriteGadget){
+        return $http.post(__env.endpointControlPanel + '/api/favoritegadget/' ,JSON.stringify(favoriteGadget));
+      }
+      vm.createGadget = function (gadget){
+        return $http.post(__env.endpointControlPanel + '/api/gadgets/' ,JSON.stringify(gadget));
+      }
+      vm.updateGadget = function (gadget){
+        return $http.put(__env.endpointControlPanel + '/api/gadgets/' ,JSON.stringify(gadget));
+      }
+      vm.updateFavoriteGadget = function (favoriteGadget){
+        return $http.put(__env.endpointControlPanel + '/api/favoritegadget/' + identification,JSON.stringify(favoriteGadget));
+      }
+      vm.deleteFavoriteGadget = function (identification){
+        return $http.delete(__env.endpointControlPanel + '/api/favoritegadget/' + identification);
+      }
+      //end favorite gadgets
+      vm.updateGadgetConf = function (id,config){
+        return $http.post(__env.endpointControlPanel + '/gadgets/updateconfig/'+id , config,{'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+      //CRUD dashboardengine services
+      vm.getEntityCrudInfo = function(identification){
+        return $http.get(__env.endpointDashboardEngine + '/api/getEntityCrudInfo/' + identification);
+      }   
+      vm.getOntologyFieldsAndDesc = function(identification){
+        return $http.get(__env.endpointDashboardEngine + '/api/getOntologyFieldsAndDesc/' + identification);
+      }
+      vm.getEntities = function(){
+        return $http.get(__env.endpointDashboardEngine + '/api/getEntities');
+      }
+      vm.getEntitiesQueryPermission = function(){
+        return $http.get(__env.endpointDashboardEngine + '/api/getEntitiesQueryPermission');
+      }     
+      vm.queryParams = function (selectStatement){        
+        return $http.post(__env.endpointDashboardEngine + '/api/queryParams' ,JSON.stringify(selectStatement));
+      }
+      vm.findById = function (oid,ontologyID){     
+        var crudDTO = {ontologyID:ontologyID,oid:oid};   
+        return $http.post(__env.endpointDashboardEngine + '/api/findById' ,JSON.stringify(crudDTO));
+      }
+      vm.deleteById = function (oid,ontologyID){     
+        var crudDTO = {ontologyID:ontologyID,oid:oid};   
+        return $http.post(__env.endpointDashboardEngine + '/api/deleteById' ,JSON.stringify(crudDTO));
+      }
+      vm.insert = function (body,ontologyID){     
+        var crudDTO = {ontologyID:ontologyID,data:JSON.stringify(body)};   
+        return $http.post(__env.endpointDashboardEngine + '/api/insert' ,JSON.stringify(crudDTO));
+      }
+      vm.update = function (body,ontologyID,oid){     
+        var crudDTO = {ontologyID:ontologyID,data:JSON.stringify(body),oid:oid};   
+        return $http.post(__env.endpointDashboardEngine + '/api/update' ,JSON.stringify(crudDTO));
+      }
+      vm.downloadEntitySchemaCsv = function(ontology){         
+        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntitySchemaCsv/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken");       
+      }
+      vm.downloadEntitySchemaJson = function(ontology){         
+        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntitySchemaJson/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken");       
+      }
+      vm.downloadEntityAllCsv = function(ontology){         
+        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntityAllCsv/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken");       
+      }
+      vm.downloadEntityAllJson = function(ontology){         
+        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntityAllJson/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken");       
+      }
+      vm.downloadEntitySelectedCsv = function(ontology,select){         
+        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntitySelectedCsv/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken")+'&&selec='+select;       
+      }
+      vm.downloadEntitySelectedJson = function(ontology,select){         
+        $window.location.href =__env.endpointDashboardEngine + '/api/downloadEntitySelectedJson/'+ontology+'?oauthtoken='+sessionStorage.getItem("dashboardEngineOauthtoken")+'&&selec='+select;       
+      }
+      vm.isComplexSchema = function(ontology){
+        var crudDTO = {ontologyID:ontology,data:null,oid:null}; 
+        return $http.post(__env.endpointDashboardEngine + '/api/isComplexSchema',JSON.stringify(crudDTO));
+      }
+      vm.validationDownloadEntity = function(ontology,type){
+        return $http.get(__env.endpointDashboardEngine + '/api/validationDownloadEntity/' + ontology+'/'+type);
+      }
+      vm.validationDownloadEntitySelected = function(ontology,select,type){
+        return $http.get(__env.endpointDashboardEngine + '/api/validationDownloadEntitySelected/' + ontology+'/'+type+'?selec='+select);
+      }
+      //end CRUD dashboardengine services
+      vm.isAlive = function(id){
+        return $http.get(__env.endpointControlPanel + '/dashboards/isalive', {'headers': { 'Authorization':sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+
+      vm.setDashboardEngineCredentials = function () {
+        if(sessionStorage.getItem("dashboardEngineOauthtoken") === '' || !sessionStorage.getItem("dashboardEngineOauthtoken")){//No oauth token, trying login user/pass
+          if(__env.dashboardEngineUsername != '' && __env.dashboardEngineUsername){
+            var authdata = 'Basic ' + btoa(__env.dashboardEngineUsername + ':' + __env.dashboardEnginePassword);
+            $rootScope.globals = {
+              currentUser: {
+                  username: __env.dashboardEngineUsername,
+                  authdata: __env.dashboardEnginePassword
+              }
+            };
+          }
+          else{//anonymous login
+            var authdata = 'anonymous';
+          }
+        }
+        else{//oauth2 login
+          var authdata = "Bearer " + sessionStorage.getItem("dashboardEngineOauthtoken");
+          $rootScope.globals = {
+            currentUser: {
+                oauthtoken: sessionStorage.getItem("dashboardEngineOauthtoken")
+            }
+          };
+        }
+      
+      };
+
+      vm.addBearer = function (){
+        if(__env.dashboardEngineOauthtokenFromQP==null || __env.dashboardEngineOauthtokenFromQP==false){
+          return '';          
+        }else{
+          return 'Bearer ';
+        }
+
+      }
+      vm.setDashboardEngineCredentialsAndLogin = function () {
+        vm.setDashboardEngineCredentials();
+      
+        return $http.get(__env.endpointDashboardEngine + __env.dashboardEngineLoginRest, {headers: {Authorization: authdata}, timeout : __env.dashboardEngineLoginRestTimeout});
+      };
+
+      vm.getDashboardModel = function(id){
+        return $http.get(__env.endpointControlPanel + vm.modelurl + id);
+      }
+
+      vm.insertHttp = function(token, clientPlatform, clientPlatformId, ontology, data){
+        return $http.get(__env.restUrl + "/client/join?token=" + token + "&clientPlatform=" + clientPlatform + "&clientPlatformId=" + clientPlatformId).then(
+          function(e){
+            $http.defaults.headers.common['Authorization'] = e.data.sessionKey;
+            return $http.post(__env.restUrl + "/ontology/" + ontology,data);
+          }
+        )
+      }
+
+      //Rest solver
+
+      vm.restConnect = function(id){
+        return $http.get(__env.endpointDashboardEngine + '/loginRest');
+      }
+
+      vm.solveDatasource = function(datasourceParams){
+        return $http.post(__env.endpointDashboardEngine + '/dsengine/rest/solver/' + datasourceParams.ds ,JSON.stringify(datasourceParams));
+      }
+
+      vm.createOrUpdateView = function(viewState){
+        return $http.put(__env.endpointControlPanel + '/dashboards/createOrUpdateView/' + $rootScope.dashboard + "/" +  viewState.name ,JSON.stringify(viewState),{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.deleteView = function(viewName){
+        return $http.delete(__env.endpointControlPanel + '/dashboards/deleteView/' + $rootScope.dashboard + "/" +  viewName,{},{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+      
+  };
+})();
+
+(function () {
+  'use strict';
+
+  angular.module('dashboardFramework')
+    .service('gadgetManagerService', GadgetManagerService);
+
+  /** @ngInject */
+  function GadgetManagerService() {
+      var vm = this;
+      vm.dashboardModel = {};
+      vm.selectedpage = 0;
+      vm.gadgetFullScreen = null;
+      vm.loadedList = {}
+      vm.gadgetContextList = {}
+
+      vm.setDashboardModelAndPage = function(dashboard,selectedpage,gadgetFullScreen){
+        vm.dashboardModel = dashboard;
+        vm.selectedpage = selectedpage;
+        vm.gadgetFullScreen = gadgetFullScreen;
+
+        initLoadGadgetMonitor();
+      }
+
+      //Autoregister gadget
+      vm.registerGadgetContext = function (id, context) {
+        vm.gadgetContextList[id] = context
+      }
+
+      vm.getGadgetContext = function (id) {
+        return vm.gadgetContextList[id]
+      }
+
+      function initLoadGadgetMonitor(){
+        //loaded list
+        if(vm.gadgetFullScreen){
+          vm.loadedList[vm.gadgetFullScreen] = 1;
+        }
+        else{
+          var pagegadgets = vm.returnGadgets();
+          for(var ig in pagegadgets){
+            if(pagegadgets[ig].type !== 'gadgetfilter'){
+              if(pagegadgets[ig].id in vm.loadedList){
+                vm.loadedList[pagegadgets[ig].id]++;
+              }
+              else{
+                vm.loadedList[pagegadgets[ig].id] = 1;
+              }
+            }
+          }
+        }
+
+        //receive gadget finish
+        window.addEventListener('gadgetloaded', function (e) {
+          var gid = e.detail;
+          vm.loadedList[gid]--;
+          if(checkAllLoaded()){
+            window.postMessage("dashboardloaded", "*");
+            if(window.self !== window.top){
+              window.parent.postMessage("dashboardloaded", "*");
+            }
+          }
+          
+        }, false);
+      }
+
+      function checkAllLoaded(){
+        for(var g in vm.loadedList){
+          if(vm.loadedList[g] != 0){
+            return false;
+          }
+        }
+        return true;
+      }
+
+      vm.findGadgetById = function(gadgetId,page){
+        var page = vm.dashboardModel.pages[page || vm.selectedpage];
+        for(var layerIndex in page.layers){
+          var layer = page.layers[layerIndex];
+          var gadgets = layer.gridboard.filter(function(gadget){return gadget.id === gadgetId});
+          if(gadgets.length){
+            return gadgets[0];
+          }
+        }
+        return null;
+      }
+
+      vm.findGadgetByIdAllPages = function(gadgetId){
+        for(var pageindex in vm.dashboardModel.pages){
+          var g = vm.findGadgetById(gadgetId,pageindex);
+          if(g != null){
+            return g;
+          }
+        }
+        return null;
+      }
+
+      vm.returnGadgets = function(page){
+        var gadgets = [];     
+        var page = vm.dashboardModel.pages[page || vm.selectedpage];
+        for(var layerIndex in page.layers){
+          var layer = page.layers[layerIndex];
+          var gadgetsAux = layer.gridboard.filter(function(gadget){return typeof gadget.id != "undefined"});
+          if(gadgetsAux.length){
+            gadgets = gadgets.concat(gadgetsAux);
+          }
+        }
+        return gadgets;
+      }
+
+      vm.getGadgetsContext = function(page){
+        var gadgetsContext = [];     
+        var page = vm.dashboardModel.pages[page || vm.selectedpage];
+        for(var layerIndex in page.layers){
+          var layer = page.layers[layerIndex];
+          var gadgetsContextAux = layer
+            .gridboard
+            .filter(function(gadget){return typeof gadget.id != "undefined"})
+            .map(function(gadget){return vm.getGadgetContext(gadget.id)});
+          if(gadgetsContextAux.length){
+            gadgetsContext = gadgetsContext.concat(gadgetsContextAux);
+          }
+        }
+        return gadgetsContext;
+      }
+      
+  }
+})();
+
+(function () {
+  'use strict';
+
+  FilterService.$inject = ["$log", "__env", "$rootScope", "$timeout", "interactionService", "$q"];
+  angular.module('dashboardFramework')
+    .service('filterService', FilterService);
+
+  /** @ngInject */
+  function FilterService($log, __env, $rootScope,$timeout, interactionService,$q) {
+
+    var vm = this;
+
+    //structure config =  [{"type":" ", "field":" ","name":" ","op":" ","typeAction":"","initialFilter":"",value:""}]
+
+
+    vm.sendFilters = function (id, tempConfig) {
+      var config = JSON.parse(JSON.stringify(tempConfig));
+      //send to broadcastfilter all filters with op and typeAction:{action, value, data}
+      var filterStt = {};
+      for (var index = 0; index < config.length; index++) {
+        if (config[index].typeAction === "action") {
+          //value can contain the values start, stop or refresh 
+          filterStt[config[index].id] = {
+            value: config[index].value,
+            typeAction: config[index].typeAction
+          };
+        } else if (config[index].typeAction === "filter" || config[index].typeAction === "value") {
+          //type lifefilter special behavior
+          if (config[index].type === "livefilter") {
+
+            //send start/stop timeinterval
+            filterStt[config[index].id + 'realtime'] = {
+              value: config[index].data.realtime,
+              typeAction: "action"
+            };
+            //send dates
+            filterStt[config[index].id + 'startDate'] = {
+              value: config[index].data.startDate,
+              op: '>=',
+              typeAction: "filter",
+              name: "startDate",
+              initialFilter: config[index].initialFilter
+            };
+            filterStt[config[index].id + 'endDate'] = {
+              value: config[index].data.endDate,
+              op: '<=',
+              typeAction: "filter",
+              name: "endDate",
+              initialFilter: config[index].initialFilter
+            };
+          } else if (config[index].type === "multiselectfilter" 
+            || config[index].type === "multiselectdsfilter") {
+          
+            if(typeof config[index].data.optionsSelected !== 'undefined' 
+              && config[index].data.optionsSelected.length>0 ){
+                filterStt[config[index].id] = {
+                  value: "(" +createIn(config[index].data.optionsSelected,true) +")",
+                  op: 'IN',
+                  name: config[index].name,
+                  typeAction: "filter",
+                  initialFilter: config[index].initialFilter
+                };
+          }else{
+            filterStt[config[index].id] = {
+              value: null,
+              op: 'IN',
+              name: config[index].name,
+              typeAction: "filter",
+              initialFilter: config[index].initialFilter
+            };
+          }
+          }else if (config[index].type === "multiselectnumberfilter"
+            || config[index].type === "multiselectnumberdsfilter") {
+            if(typeof config[index].data.optionsSelected !== 'undefined' 
+              && config[index].data.optionsSelected.length>0 ){
+                filterStt[config[index].id] = {
+                  value: "(" +createIn(config[index].data.optionsSelected,false) +")",
+                  op: 'IN',
+                  name: config[index].name,
+                  typeAction: "filter",
+                  initialFilter: config[index].initialFilter
+                };
+             }else{
+              filterStt[config[index].id] = {
+                value: null,
+                op: 'IN',
+                name: config[index].name,
+                typeAction: "filter",
+                initialFilter: config[index].initialFilter
+              };
+             }
+           }
+           else if (config[index].type === "simpleselectfilter" || 
+              config[index].type === "simpleselectdsfilter") {
+                if(typeof config[index].data.optionsSelected !== 'undefined'
+                  && config[index].data.optionsSelected!=null 
+                  && config[index].data.optionsSelected.length>0      ){
+                    var quote = config[index].data.optionsSelected.split("'").length -1;
+                    var quotes = config[index].data.optionsSelected.split('"').length -1;
+                    var value=  config[index].data.optionsSelected;
+                    if( quote!==2 && quotes!==2  ){
+                      value="'"+value+"'";
+                    }
+                    filterStt[config[index].id] = {
+                      value:value,
+                      op:  config[index].op,
+                      name: config[index].name,
+                      typeAction: "filter",
+                      initialFilter: config[index].initialFilter
+                    };
+                }else{
+                  filterStt[config[index].id] = {
+                    value:null,
+                    op:  config[index].op,
+                    name: config[index].name,
+                    typeAction: "filter",
+                    initialFilter: config[index].initialFilter
+                  };
+                }
+           } else if (config[index].type === "simpleselectnumberfilter" || 
+              config[index].type === "simpleselectnumberdsfilter") {
+                if(typeof config[index].data.optionsSelected !== 'undefined'
+                  && config[index].data.optionsSelected!=null 
+                    ){              
+                    filterStt[config[index].id] = {
+                      value: Number(config[index].data.optionsSelected),
+                      op: config[index].op,
+                      name: config[index].name,
+                      typeAction: "filter",
+                      initialFilter: config[index].initialFilter
+                    };
+                }else{
+                  filterStt[config[index].id] = {
+                    value: null,
+                    op: config[index].op,
+                    name: config[index].name,
+                    typeAction: "filter",
+                    initialFilter: config[index].initialFilter
+                  };
+                }
+           }else  if (config[index].type === "intervaldatefilter") {            
+            //send dates
+            var starDate = config[index].data.startDate;
+            var endDate = config[index].data.endDate;
+            if(typeof starDate !== 'undefined' && starDate!=null ){
+              starDate= "TIMESTAMP('"+starDate+"')";
+              filterStt[config[index].id + 'startDate'] = {
+                  value: starDate,
+                  op: '>=',
+                  typeAction: "filter",
+                  name: "startDate",
+                  initialFilter: config[index].initialFilter
+                };
+           }
+           if(typeof endDate !== 'undefined' && endDate!=null ){
+            endDate= "TIMESTAMP('"+endDate+"')";
+            filterStt[config[index].id + 'endDate'] = {
+              value: endDate,
+              op: '<=',
+              typeAction: "filter",
+              name: "endDate",
+              initialFilter: config[index].initialFilter
+            };
+          }
+          } else  if (config[index].type === "intervaldatestringfilter") {                      
+            //send dates
+            var starDate = config[index].data.startDate;
+            var endDate = config[index].data.endDate;
+            if(typeof starDate !== 'undefined' && starDate!=null ){
+              starDate= "'"+starDate+"'";
+              filterStt[config[index].id + 'startDate'] = {
+                  value: starDate,
+                  op: '>=',
+                  typeAction: "filter",
+                  name: "startDate",
+                  initialFilter: config[index].initialFilter
+                };
+           }
+           if(typeof endDate !== 'undefined' && endDate!=null ){
+            endDate= "'"+endDate+"'";
+            filterStt[config[index].id + 'endDate'] = {
+              value: endDate,
+              op: '<=',
+              typeAction: "filter",
+              name: "endDate",
+              initialFilter: config[index].initialFilter
+            };
+          }
+          } else if (config[index].type === "textfilter" ){
+            
+              if( config[index].value != null && typeof config[index].value != "undefined" && (config[index].value + "").length > 0) {          
+                  var quote = config[index].value.split("'").length -1;
+                  var quotes = config[index].value.split('"').length -1;
+                  var value= config[index].value
+                  if( quote!==2 && quotes!==2  ){
+                    value="'"+value+"'";
+                  }
+                filterStt[config[index].id] = {
+                  value: value,
+                  op: config[index].op,
+                  name: config[index].name,
+                  typeAction: config[index].typeAction,
+                  initialFilter: config[index].initialFilter
+                };
+              }else{
+                filterStt[config[index].id] = {
+                  value: null,
+                  op: config[index].op,
+                  name: config[index].name,
+                  typeAction: config[index].typeAction,
+                  initialFilter: config[index].initialFilter
+                };
+              }
+          }  
+          else if (config[index].type === "numberfilter" && typeof config[index] != "undefined") {
+            if (  config[index].value != null && typeof config[index].value != "undefined" && (config[index].value + "").length > 0) {
+             filterStt[config[index].id] = {
+              value: Number(config[index].value),
+              op: config[index].op,
+              name: config[index].name,
+              typeAction: config[index].typeAction,
+              initialFilter: config[index].initialFilter
+            };
+          }else{
+            filterStt[config[index].id] = {
+              value: null,
+              op: config[index].op,
+              name: config[index].name,
+              typeAction: config[index].typeAction,
+              initialFilter: config[index].initialFilter
+            };
+          }
+          }
+        }
+      }
+      interactionService.sendBroadcastFilter(id, filterStt);
+    }
+
+
+    vm.getInitialFilters = function (id,tempConfig) {
+        var defered = $q.defer();
+        var promise = defered.promise;
+      if(typeof tempConfig !== "undefined" && tempConfig != null){
+        var config = JSON.parse(JSON.stringify(tempConfig));
+
+        var filterStt = {};
+        for (var index = 0; index < config.length; index++) {
+          if (config[index].initialFilter) {
+        
+            if (config[index].typeAction === "filter" || config[index].typeAction === "value") {
+              //type lifefilter special behavior
+              if (config[index].type === "livefilter") {
+                //send dates
+                filterStt[config[index].id + 'startDate'] = {
+                  value: config[index].data.startDate,
+                  op: '>=',
+                  name: "startDate",
+                  typeAction: "filter",
+                  initialFilter: config[index].initialFilter
+                };
+                filterStt[config[index].id + 'endDate'] = {
+                  value: config[index].data.endDate,
+                  op: '<=',
+                  name: "endDate",
+                  typeAction: "filter",
+                  initialFilter: config[index].initialFilter
+                };
+              } else if (config[index].type === "multiselectfilter" 
+                || config[index].type === "multiselectdsfilter") {
+                if(typeof config[index].data.optionsSelected !== 'undefined' 
+                  && config[index].data.optionsSelected.length>0 ){
+                    filterStt[config[index].id] = {
+                      value: "(" +createIn(config[index].data.optionsSelected,true) +")",
+                      op: 'IN',
+                      name: config[index].name,
+                      typeAction: "filter",
+                      initialFilter: config[index].initialFilter
+                    };
+                }else{
+                  filterStt[config[index].id] = {
+                    value: null,
+                    op: 'IN',
+                    name: config[index].name,
+                    typeAction: "filter",
+                    initialFilter: config[index].initialFilter
+                  };
+                }
+              } else if (config[index].type === "multiselectnumberfilter" 
+               || config[index].type === "multiselectnumberdsfilter") {
+                if(typeof config[index].data.optionsSelected !== 'undefined' 
+                && config[index].data.optionsSelected.length>0 ){
+                filterStt[config[index].id] = {
+                  value: "(" +createIn(config[index].data.optionsSelected,false) +")",
+                  op: 'IN',
+                  name: config[index].name,
+                  typeAction: "filter",
+                  initialFilter: config[index].initialFilter
+                };
+                }else{
+                  filterStt[config[index].id] = {
+                    value: null,
+                    op: 'IN',
+                    name: config[index].name,
+                    typeAction: "filter",
+                    initialFilter: config[index].initialFilter
+                  };
+                }
+              } else if (config[index].type === "simpleselectfilter" || config[index].type === "simpleselectdsfilter") {
+                if(typeof config[index].data.optionsSelected !== 'undefined'
+                   && config[index].data.optionsSelected!=null   
+                   && config[index].data.optionsSelected.length>0    ){
+                    var quote = config[index].data.optionsSelected.split("'").length -1;
+                    var quotes = config[index].data.optionsSelected.split('"').length -1;
+                    var value= config[index].data.optionsSelected;
+                    if( quote!==2 && quotes!==2  ){
+                      value="'"+value+"'";
+                    }
+                    filterStt[config[index].id] = {
+                      value:value,
+                      op:  config[index].op,
+                      name: config[index].name,
+                      typeAction: "filter",
+                      initialFilter: config[index].initialFilter
+                    };
+                 }else{
+                  filterStt[config[index].id] = {
+                    value:null,
+                    op:  config[index].op,
+                    name: config[index].name,
+                    typeAction: "filter",
+                    initialFilter: config[index].initialFilter
+                  };
+                 }
+               } else if (config[index].type === "simpleselectnumberfilter" || config[index].type === "simpleselectnumberdsfilter") {
+                if(typeof config[index].data.optionsSelected !== 'undefined'
+                   && config[index].data.optionsSelected!=null
+                   && config[index].data.optionsSelected.length>0  ){              
+                    filterStt[config[index].id] = {
+                      value: Number(config[index].data.optionsSelected),
+                      op:  config[index].op,
+                      name: config[index].name,
+                      typeAction: "filter",
+                      initialFilter: config[index].initialFilter
+                    };
+                 }else{
+                  filterStt[config[index].id] = {
+                    value: null,
+                    op:  config[index].op,
+                    name: config[index].name,
+                    typeAction: "filter",
+                    initialFilter: config[index].initialFilter
+                  };
+                 }
+               } 
+               else if (config[index].type === "intervaldatefilter") {                        
+                        //send dates
+                    var starDate = config[index].data.startDate;
+                    var endDate = config[index].data.endDate;
+                    if(typeof starDate !== 'undefined' && starDate!=null ){
+                      starDate= "TIMESTAMP('"+starDate+"')";
+                      filterStt[config[index].id + 'startDate'] = {
+                          value: starDate,
+                          op: '>=',
+                          typeAction: "filter",
+                          name: "startDate",
+                          initialFilter: config[index].initialFilter
+                        };
+                  }
+                  if(typeof endDate !== 'undefined' && endDate!=null ){
+                    endDate= "TIMESTAMP('"+endDate+"')";
+                    filterStt[config[index].id + 'endDate'] = {
+                      value: endDate,
+                      op: '<=',
+                      typeAction: "filter",
+                      name: "endDate",
+                      initialFilter: config[index].initialFilter
+                    };
+                  }  
+                }else if (config[index].type === "intervaldatestringfilter") {                                             
+                      //send dates
+                  var starDate = config[index].data.startDate;
+                  var endDate = config[index].data.endDate;
+                  if(typeof starDate !== 'undefined' && starDate!=null ){
+                    starDate= "'"+starDate+"'";
+                    filterStt[config[index].id + 'startDate'] = {
+                        value: starDate,
+                        op: '>=',
+                        typeAction: "filter",
+                        name: "startDate",
+                        initialFilter: config[index].initialFilter
+                      };
+                }
+                if(typeof endDate !== 'undefined' && endDate!=null ){
+                  endDate= "'"+endDate+"'";
+                  filterStt[config[index].id + 'endDate'] = {
+                    value: endDate,
+                    op: '<=',
+                    typeAction: "filter",
+                    name: "endDate",
+                    initialFilter: config[index].initialFilter
+                  };
+                }  
+                }else if (config[index].type === "textfilter" ) {
+                if(config[index].value != null && typeof config[index].value != "undefined" && (config[index].value + "").length > 0) {
+                var quote = config[index].value.split("'").length -1;
+                  var quotes = config[index].value.split('"').length -1;
+                  var value = config[index].value ;
+                  if(quote!==2 && quotes!==2){
+                    value  ="'"+value+"'";
+                  }                
+                  filterStt[config[index].id] = {
+                    value: value,
+                    op: config[index].op,
+                    name: config[index].name,
+                    typeAction: config[index].typeAction,
+                    initialFilter: config[index].initialFilter
+                  };
+                }else{
+                  filterStt[config[index].id] = {
+                    value: null,
+                    op: config[index].op,
+                    name: config[index].name,
+                    typeAction: config[index].typeAction,
+                    initialFilter: config[index].initialFilter
+                  };
+                }
+              }else if (config[index].type === "numberfilter" && typeof config[index] != "undefined") {
+               if (  config[index].value != null && typeof config[index].value != "undefined" && (config[index].value + "").length > 0) {
+                filterStt[config[index].id] = {
+                  value: Number(config[index].value),
+                  op: config[index].op,
+                  name: config[index].name,
+                  typeAction: config[index].typeAction,
+                  initialFilter: config[index].initialFilter
+                };
+              }else{
+                filterStt[config[index].id] = {
+                  value: null,
+                  op: config[index].op,
+                  name: config[index].name,
+                  typeAction: config[index].typeAction,
+                  initialFilter: config[index].initialFilter
+                };
+              }
+            }
+          }
+          }
+        }
+      interactionService.sendBroadcastFilter(id, filterStt);
+      defered.resolve(filterStt);
+      }else{
+        defered.resolve(); 
+      }
+      
+      
+
+      return promise;
+
+    }
+
+
+    vm.cleanAllFilters = function (id,tempConfig) {
+      if(typeof tempConfig!=='undefined'){
+          var config = JSON.parse(JSON.stringify(tempConfig));
+          //First clean gadget filters     
+          for (var index = 0; index < config.length; index++) {
+            for (var i = 0; i < config[index].targetList.length; i++) {
+              if (config[index].typeAction === "filter" || config[index].typeAction === "value") {
+                //type lifefilter special behavior
+                if (config[index].type === "livefilter") {
+                //DO NOTHING 
+                } else if (typeof config[index] != "undefined") {
+                
+                  sendclean(config[index].targetList[i].gadgetId,id,config[index].targetList[i].field);
+            
+                }
+              }
+            }
+          }
+
+          //second clean filters on gadgets targets 
+          var interactions = interactionService.getGadgetInteractions(id);
+          for (var index = 0; index < interactions.length; index++) {
+            for (var i = 0; i < interactions[index].targetList.length; i++) {
+              if(interactions[index].targetList[i].gadgetId!==id){
+                sendclean(interactions[index].targetList[i].gadgetId,id,interactions[index].targetList[i].overwriteField);
+              }
+            }
+          }
+
+      }
+    }
+    function sendclean(id,gadgetId,field){
+      $timeout(function() { interactionService.emitForClean(id,{id: gadgetId,type:'filter',data:[],field:field})},100);
+    }
+    function createIn(optionsSelected,quotes){
+      var signals =[];
+      for(var index = 0; index < optionsSelected.length; index++){
+        if(quotes){
+          signals.push("'"+optionsSelected[index]+"'");
+        }else{
+          signals.push(optionsSelected[index]);
+        }
+      }
+     return signals.join(",");
+    }
+    
+
+  };
+})();
+(function () {
+  'use strict';
+
+  FavoriteGadgetService.$inject = ["httpService", "$log", "__env", "$rootScope", "$timeout", "$q"];
+  angular.module('dashboardFramework')
+    .service('favoriteGadgetService', FavoriteGadgetService);
+
+  /** @ngInject */
+  function FavoriteGadgetService(httpService, $log, __env, $rootScope, $timeout, $q) {
+
+    var vm = this;
+
+    vm.create = function (data) {
+      var defered = $q.defer();
+      var promise = defered.promise;
+      httpService.existFavoriteGadgetByIdentification(data.identification).then(function (resultExist) {
+        if (resultExist.data) {
+          defered.resolve({
+            status: "error",
+            message: "Error. There is already a favorite with that identifier"
+          });
+        } else {
+          httpService.createFavoriteGadget(addMetainfFromContext(data)).then(function (resultCreate) {
+            if (resultCreate.status == 200) {
+              window.postMessage("addNewFavoriteGadget", "*");
+              if(window.self !== window.top){
+                window.parent.postMessage("addNewFavoriteGadget", "*");
+              }
+              defered.resolve({
+                status: "ok",
+                message: "Favorite gadget created"
+              });
+            } else {
+              console.log(resultCreate);
+              defered.resolve({
+                status: "error",
+                message: "Error. There was a problem during creation"
+              });
+            }
+          }).catch(function (error) {
+            console.log(error);
+            defered.resolve({
+              status: "error",
+              message: "Error. There was a problem during creation"
+            });
+          });
+        }
+      });
+      return promise;
+    }
+
+    vm.getAllIdentifications = function () { 
+      var defered = $q.defer();
+      var promise = defered.promise;
+      httpService.getFavoriteGadgetGetallidentifications().then(function (response) {
+        defered.resolve(response.data);
+      }).catch(function (error) {
+        defered.resolve([]);
+      })
+      return promise;
+    }
+
+    vm.getFavoriteGadgetByIdentification = function (identification) {
+      var defered = $q.defer();
+      var promise = defered.promise;
+      httpService.getFavoriteGadgetByIdentification(identification).then(function (response) {
+        defered.resolve(response.data);
+      }).catch(function (error) {
+        defered.resolve([]);
+      })
+      return promise;
+    }
+
+
+    vm.delete = function (identification) {
+      return httpService.deleteFavoriteGadget(identification);
+    }
+
+    vm.exist = function (identification) {
+      var defered = $q.defer();
+      var promise = defered.promise;
+      httpService.existFavoriteGadgetByIdentification(data.identification).then(function (resultExist) {        
+          defered.resolve(resultExist.data);
+      })
+      return promise;
+      }
+
+    function addMetainfFromContext(data) { //add metainf to gadget favorite from window.gfmetainf
+      if (window.gfmetainf !== null) {
+        data['metainf'] = window.gfmetainf;
+      }
+      return data;
+    }  
+  };
+})();
+(function () {
+  'use strict';
+
+  DatasourceSolverService.$inject = ["__env", "socketService", "socketHttpService", "httpService", "$mdDialog", "$interval", "$rootScope", "urlParamService", "$q", "utilsService", "$timeout"];
+  angular.module('dashboardFramework')
+    .service('datasourceSolverService', DatasourceSolverService);
+
+  /** @ngInject */
+  function DatasourceSolverService(__env, socketService, socketHttpService, httpService, $mdDialog, $interval, $rootScope, urlParamService, $q, utilsService,$timeout) {
+    var vm = this;
+    vm.gadgetToDatasource = {};
+
+    vm.pendingDatasources = {};
+    vm.poolingDatasources = {};
+    vm.streamingDatasources = {};
+
+    vm.heartbeatTimeoutObj;
+
+    vm.arrayintervals=[];
+    //Adding dashboard for security comprobations
+    //vm.dashboard = $rootScope.dashboard ? $rootScope.dashboard : "";
+
+    vm.addListenerForHeartbeat = function(){
+      socketService.addListenerForHeartbeat(
+        function(){
+          vm.reactivateHeartbeatTimeout();
+        }
+      )
+    }
+
+    vm.reactivateHeartbeatTimeout = function (){
+      if(vm.heartbeatTimeoutObj){
+        $timeout.cancel(vm.heartbeatTimeoutObj);
+      }
+      vm.heartbeatTimeoutObj = $timeout(
+        function(){
+          console.log("Error timeout heartbeat while reconnecting")
+          reconnect();
+        },
+        __env.globalSockMaxWaitTimeout || 50000
+      );
+    }
+
+    function reconnect(){
+      if(socketService.isConnected()){
+        console.log("Closing connection after " + (__env.globalSockMaxWaitTimeout || 5000) + " ms");
+        vm.disconnect().then(
+          function(){
+            console.log("Opening new connection after " + (__env.globalSockMaxWaitTimeout || 5000) + " ms");
+            initConnection();
+            vm.reactivateHeartbeatTimeout()
+        });
+      }
+      else{
+        initConnection();
+        vm.reactivateHeartbeatTimeout()
+      }
+    }
+
+    function initConnection(){
+      httpService.setDashboardEngineCredentials();
+      if (__env.dashboardEngineProtocol == "rest") {//enable rest mode
+        socketService = socketHttpService;
+      }
+      socketService.connect(vm.reactivateHeartbeatTimeout,vm.addListenerForHeartbeat);
+    }
+
+    initConnection();
+
+    //datasource {"name":"name","type":"query","refresh":"refresh",triggers:[{params:{where:[],project:[],filter:[]},emiter:""}]}
+
+
+    function connectRegisterSingleDatasourceAndFirstShot(datasource) {
+
+      if (datasource.type == "query") {//Query datasource. We don't need RT conection only request-response
+        if (datasource.refresh == 0) {//One shot datasource, we don't need to save it, only execute it once
+
+          for (var i = 0; i < datasource.triggers.length; i++) {
+            socketService.connectAndSendAndSubscribe([{ "msg": fromTriggerToMessage(datasource.triggers[i], datasource.name), id: datasource.triggers[i].emitTo, callback: vm.emitToTargets }]);
+          }
+        }
+        else {//Interval query datasource, we need to register this datasource in order to pooling results
+          vm.poolingDatasources[datasource.name] = datasource;
+          var intervalId = $interval(/*Datasource passed as parameter in order to call every refresh time*/
+            function (datasource) {
+              for (var i = 0; i < datasource.triggers.length; i++) {
+                if (typeof datasource.triggers[i].isActivated === "undefined" || datasource.triggers[i].isActivated) {
+                  socketService.connectAndSendAndSubscribe([{ "msg": fromTriggerToMessage(datasource.triggers[i], datasource.name), id: datasource.triggers[i].emitTo, callback: vm.emitToTargets }]);
+                }
+              }
+            }, datasource.refresh * 1000, 0, true, datasource
+          );
+          vm.poolingDatasources[datasource.name].intervalId = intervalId;
+        }
+      }
+      else {//Streaming datasource
+
+      }
+    }
+
+    //Method from gadget to drill up and down the datasource
+    vm.drillDown = function (gadgetId) { }
+    vm.drillUp = function (gadgetId) { }
+
+    vm.updateDatasourceTriggerAndShot = function (gadgetID, updateInfo,intents ) {
+
+      var accessInfo = vm.gadgetToDatasource[gadgetID];
+      if (typeof accessInfo !== 'undefined') {
+
+        var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
+        if (updateInfo != null && updateInfo.constructor === Array) {
+          for (var index in updateInfo) {
+            updateQueryParams(dsSolver, updateInfo[index]);
+          }
+        } else {
+          updateQueryParams(dsSolver, updateInfo);
+        }
+        var solverCopy = angular.copy(dsSolver);
+        solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(gadgetID);
+        for (var index in dsSolver.params.filter) {
+          var bundleFilters = dsSolver.params.filter[index].data;
+          for (var indexB in bundleFilters) {
+            solverCopy.params.filter.push(bundleFilters[indexB]);
+          }
+        }
+
+        socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, accessInfo.ds), id: angular.copy(gadgetID), type: "filter", callback: vm.emitToTargets });
+      }else{
+        if(typeof intents ==='undefined'){
+          intents = 10;
+        }
+        if(intents > 0){
+          $timeout(function() {vm.updateDatasourceTriggerAndShot(gadgetID, updateInfo,intents-1)}, 100);
+        }
+      }
+
+    }
+
+    vm.updateDatasourceTriggerAndRefresh = function (gadgetID, updateInfo) {
+      var accessInfo = vm.gadgetToDatasource[gadgetID];
+      var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
+      if (updateInfo != null && updateInfo.constructor === Array) {
+        for (var index in updateInfo) {
+          updateQueryParams(dsSolver, updateInfo[index]);
+        }
+      } else {
+        updateQueryParams(dsSolver, updateInfo);
+      }
+      var solverCopy = angular.copy(dsSolver);
+      solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(gadgetID);
+      for (var index in dsSolver.params.filter) {
+        var bundleFilters = dsSolver.params.filter[index].data;
+        for (var indexB in bundleFilters) {
+          solverCopy.params.filter.push(bundleFilters[indexB]);
+        }
+      }
+      socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, accessInfo.ds), id: angular.copy(gadgetID), type: "refresh", callback: vm.emitToTargets });
+    }
+
+    vm.startRefreshIntervalData = function (gadgetID) {
+      try {
+        var accessInfo = vm.gadgetToDatasource[gadgetID];
+        var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
+        dsSolver.isActivated = true;
+        var solverCopy = angular.copy(dsSolver);
+        solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(gadgetID);
+        for (var index in dsSolver.params.filter) {
+          var bundleFilters = dsSolver.params.filter[index].data;
+          for (var indexB in bundleFilters) {
+            solverCopy.params.filter.push(bundleFilters[indexB]);
+          }
+        }
+        socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, accessInfo.ds), id: angular.copy(gadgetID), type: "refresh", callback: vm.emitToTargets });
+    } catch (error) {
+
+    }
+    }
+
+    vm.stopRefreshIntervalData = function (gadgetID) {
+      try {
+        var accessInfo = vm.gadgetToDatasource[gadgetID];
+        var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
+        dsSolver.isActivated = false;
+    } catch (error) {
+    }
+    }
+
+    vm.refreshIntervalData = function (gadgetID) {
+      try {
+        var accessInfo = vm.gadgetToDatasource[gadgetID];
+        var dsSolver = vm.poolingDatasources[accessInfo.ds].triggers[accessInfo.index];
+        var solverCopy = angular.copy(dsSolver);
+        solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(gadgetID);
+        for (var index in dsSolver.params.filter) {
+          var bundleFilters = dsSolver.params.filter[index].data;
+          for (var indexB in bundleFilters) {
+            solverCopy.params.filter.push(bundleFilters[indexB]);
+          }
+        }
+        socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, accessInfo.ds), id: angular.copy(gadgetID), type: "refresh", callback: vm.emitToTargets });
+    } catch (error) {
+    }
+    }
+
+
+    //update info has the filter, group, project id to allow override filters from same gadget and combining with others
+    function updateQueryParams(trigger, updateInfo) {
+      var index = 0;//index filter
+      var overwriteFilter = trigger.params.filter.filter(function (sfilter, i) {
+        if (sfilter.id == updateInfo.filter.id) {
+          index = i;
+        }
+        return sfilter.id == updateInfo.filter.id;
+      });
+      if (overwriteFilter.length > 0) {//filter founded, we need to override it
+        if (updateInfo.filter.data.length == 0) {//with empty array we delete it, remove filter action
+          trigger.params.filter.splice(index, 1);
+        }
+        else { //override filter, for example change filter data and no adding
+          overwriteFilter[0].data = updateInfo.filter.data;
+        }
+      }
+      else {
+        trigger.params.filter.push(updateInfo.filter);
+      }
+
+      if (updateInfo.group && updateInfo.group.length > 0) {//For group that only change in drill options, we need to override all elements
+        trigger.params.group = updateInfo.group;
+      }
+
+      if (updateInfo.project  && updateInfo.project.length > 0) {//For project that only change in drill options, we need to override all elements
+        trigger.params.project = updateInfo.project;
+      }
+    }
+
+    vm.registerSingleDatasourceAndFirstShot = function (datasource, firstShot) {
+
+      if (datasource.type == "query") {//Query datasource. We don't need RT conection only request-response
+        if (!(datasource.name in vm.poolingDatasources)) {
+          vm.poolingDatasources[datasource.name] = datasource;
+          vm.poolingDatasources[datasource.name].triggers[0].listeners = 1;
+          vm.gadgetToDatasource[datasource.triggers[0].emitTo] = { "ds": datasource.name, "index": 0 };
+        }
+        else if (!(datasource.triggers[0].emitTo in vm.gadgetToDatasource)) {
+          vm.poolingDatasources[datasource.name].triggers.push(datasource.triggers[0]);
+          var newposition = vm.poolingDatasources[datasource.name].triggers.length - 1
+          vm.poolingDatasources[datasource.name].triggers[newposition].listeners = 1;
+          vm.gadgetToDatasource[datasource.triggers[0].emitTo] = { "ds": datasource.name, "index": newposition };
+        }
+        else {
+          var gpos = vm.gadgetToDatasource[datasource.triggers[0].emitTo];
+          vm.poolingDatasources[datasource.name].triggers[gpos.index].listeners++;
+        }
+        //One shot datasource, for pooling and
+        if (firstShot != null && firstShot) {
+          for (var i = 0; i < datasource.triggers.length; i++) {
+            console.log("firstShot", datasource.triggers);
+            socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(datasource.triggers[i], datasource.name), id: angular.copy(datasource.triggers[i].emitTo), type: "refresh", callback: vm.emitToTargets });
+          }
+        }
+        if (datasource.refresh != 0) {//Interval query datasource, we need to register this datasource in order to pooling results
+          var i;
+
+
+          if(typeof vm.poolingDatasources[datasource.name].intervalId!='undefined'){
+            $interval.cancel(vm.poolingDatasources[datasource.name].intervalId);
+          }
+          vm.poolingDatasources[datasource.name].intervalId = $interval(/*Datasource passed as parameter in order to call every refresh time*/
+            function (datasource) {
+              for (var i = 0; i < vm.poolingDatasources[datasource.name].triggers.length; i++) {
+
+                var solverCopy = angular.copy(vm.poolingDatasources[datasource.name].triggers[i]);
+                solverCopy.params.filter = urlParamService.generateFiltersForGadgetId(vm.poolingDatasources[datasource.name].triggers[i].emitTo);
+                for (var index in vm.poolingDatasources[datasource.name].triggers[i].params.filter) {
+                  var bundleFilters = vm.poolingDatasources[datasource.name].triggers[i].params.filter[index].data;
+                  for (var indexB in bundleFilters) {
+                    solverCopy.params.filter.push(bundleFilters[indexB]);
+                  }
+                }
+                //Keep filters if already exist
+                if (vm.poolingDatasources[datasource.name].triggers[i].params && vm.poolingDatasources[datasource.name].triggers[i].params.filter) {
+                  solverCopy.params.filter = vm.concatAndRemoveDuplicatedFieldFilter(solverCopy.params.filter, vm.poolingDatasources[datasource.name].triggers[i].params.filter)
+                }
+
+                if (typeof vm.poolingDatasources[datasource.name].triggers[i].isActivated === "undefined" || vm.poolingDatasources[datasource.name].triggers[i].isActivated) {
+                  console.log("sendAndSubscribe", solverCopy);
+                  socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(solverCopy, datasource.name), id: angular.copy(vm.poolingDatasources[datasource.name].triggers[i].emitTo), type: "refresh", callback: vm.emitToTargets });
+                }
+              }
+            }, datasource.refresh * 1000, 0, true, datasource
+          );
+
+          //vm.poolingDatasources[datasource.name].intervalId = intervalId;
+        }
+      }
+      else {//Streaming datasource
+
+      }
+    }
+
+
+    vm.getDataFromDataSource = function (datasource, callback) {
+      socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(datasource.triggers[0], datasource.name), id: angular.copy(datasource.triggers[0].emitTo), type: "refresh", callback: callback });
+    }
+    vm.getDataFromDataSourceForFilter = function (datasource, callback) {
+      socketService.sendAndSubscribe({ "msg": fromTriggerToMessage(datasource.triggers[0], datasource.name), id: generateUUID(), type: "refresh", callback: callback });
+    }
+
+    function generateUUID(){
+      return (new Date()).getTime() + Math.floor(((Math.random()*1000000)));
+    }
+
+
+
+    vm.get = function (datasourcename, triggers) {
+      var deferred = $q.defer();
+      socketService.sendAndSubscribe({
+        "msg": fromTriggerToMessage({"params":triggers?triggers:{}}, datasourcename),
+        id: 1,
+        type: "refresh",
+        callback: function(id,name,data){
+          if(data.error){
+            console.error("Error in response datasource: " + data.data);
+            deferred.reject(data.data);
+          }
+          else{
+            deferred.resolve(JSON.parse(data.data));
+
+          }
+        }
+      });
+      return deferred.promise;
+    }
+
+    vm.getOne = function (datasourcename) {
+      return vm.get(datasourcename,{"limit":1});
+    }
+
+    vm.from = function(datasource){
+      var datasourceCallBuilder = {
+        datasource: datasource,
+        params: {},
+        filter: function(field_filters,value,op){
+          var filterList;
+          if(Array.isArray(field_filters)){
+            filterList = field_filters.map(function(filter){filter.op = (filter.op?filter.op:"="); return filter});
+          }
+          else{
+            filterList = [{"field":field_filters,"op":op?op:"=","exp":value}]
+          }
+          this.params.filter =  (this.params.filter || []).concat(filterList)
+          return this;
+        },
+        skip: function(skip){
+          this.params.offset = skip;
+          return this;
+        },
+        limit: function(limit){
+          this.params.limit = limit;
+          return this;
+        },
+        group: function(group_groups){
+          var groupList;
+          if(Array.isArray(group_groups)){
+            groupList = group_groups;
+          }
+          else{
+            groupList = [group_groups]
+          }
+          this.params.group = (this.params.group || []).concat(groupList)
+          return this;
+        },
+        project: function(field_projects,alias,op){
+          var projectList;
+          if(Array.isArray(field_projects)){
+            projectList = field_projects;
+          }
+          else{
+            var project = {"field":field_projects};
+            if(alias){
+              project.alias = alias
+            }
+            else{
+              project.alias = field_projects
+            }
+            if(op){
+              project.op = op
+            }
+            projectList = [project]
+          }
+          this.params.project = (this.params.project || []).concat(projectList)
+          return this;
+        },
+        sort: function(field_sorts,asc){
+          var sortList;
+          if(Array.isArray(field_sorts)){
+            sortList = field_sorts;
+          }
+          else{
+            var sort = {"field":field_sorts};
+            if(typeof asc !== 'undefined'){
+              sort.asc = asc;
+            }
+            else{
+              sort.asc = true;
+            }
+            sortList = [sort]
+          }
+          this.params.sort = (this.params.sort || []).concat(sortList)
+          return this;
+        },
+        param: function(field_params,value){
+          var paramList;
+          if(Array.isArray(field_params)){
+            paramList = field_params;
+          }
+          else{
+            var param = {"field":field_params,"param":param};
+            paramList = [param]
+          }
+          this.params.param = (this.params.param || []).concat(paramList)
+          return this;
+        },
+        debug: function(debug){
+          if(typeof debug !== 'undefined'){
+            this.params.debug = debug;
+          }
+          else{
+            this.params.debug = true;
+          }
+          return this;
+        },
+        execute: function(){
+          if (this.datasource) {
+            this.buildparams()
+            return vm.get(this.datasource,this.params);
+          } else {
+            console.log("No datasource selected")
+          }
+        },
+        buildparams: function(){
+          if (this.params.group && !this.params.project) {
+            var that = this;
+            this.params.project=[]
+            this.params.group.forEach(
+              function(group){
+                that.params.project.push({
+                  field: group
+                })
+              }
+            )
+          }
+          return this.params
+        }
+      }
+
+      //aliases
+      datasourceCallBuilder.where = datasourceCallBuilder.filter;
+      datasourceCallBuilder.offset = datasourceCallBuilder.skip;
+      datasourceCallBuilder.max = datasourceCallBuilder.limit;
+      datasourceCallBuilder.select = datasourceCallBuilder.project;
+      datasourceCallBuilder.exec = datasourceCallBuilder.execute;
+      datasourceCallBuilder.build = datasourceCallBuilder.buildparams;
+
+      return datasourceCallBuilder;
+    }
+
+    vm.getFields = function(datasource){
+      return vm.getOne(datasource).then(
+        function(data){
+          var deferred = $q.defer();
+          if(data.length){
+            deferred.resolve(utilsService.sort_jsonarray(utilsService.getJsonFields(data[0],"",[]),"field"));
+          }
+          else{
+            deferred.reject("No data found");
+          }
+          return deferred.promise;
+        }
+      );
+    }
+
+    function fromTriggerToMessage(trigger, dsname) {
+      var baseMsg = trigger.params;
+      baseMsg.ds = dsname;
+      vm.dashboard = $rootScope.dashboard ? $rootScope.dashboard : "";
+      baseMsg.dashboard = vm.dashboard;
+      return baseMsg;
+    }
+
+
+
+    vm.emitToTargets = function (id, name, data) {
+      //pendingDatasources
+     var parseData = [];
+      try {
+        parseData = JSON.parse(data.data);
+      } catch (error) {
+        parseData = [];
+      }
+
+      $rootScope.$broadcast(id,
+        {
+          type: "data",
+          name: name,
+          data: parseData,
+          startTime: data.startTime
+        }
+      );
+    }
+
+    vm.registerDatasource = function (datasource) {
+      vm.poolingDatasources[datasource.name] = datasource;
+    }
+
+    vm.registerDatasourceTrigger = function (datasource, trigger) {//add streaming too
+      if (!(datasource.name in vm.poolingDatasources)) {
+        vm.poolingDatasources[datasource.name] = datasource;
+      }
+      vm.poolingDatasources[name].triggers.push(trigger);
+      //trigger one shot
+    }
+
+    vm.unregisterDatasourceTrigger = function (name, emiter) {
+
+      if (name in vm.pendingDatasources && vm.pendingDatasources[name].triggers.length == 0) {
+        vm.pendingDatasources[name].triggers = vm.pendingDatasources[name].triggers.filter(function (trigger) { return trigger.emitTo != emiter });
+
+        if (vm.pendingDatasources[name].triggers.length == 0) {
+          delete vm.pendingDatasources[name];
+        }
+      }
+      if (name in vm.poolingDatasources ) {
+        var trigger = vm.poolingDatasources[name].triggers.filter(function (trigger) { return trigger.emitTo == emiter });
+        trigger[0].listeners--;
+        delete vm.gadgetToDatasource[emiter];
+
+        if (trigger[0].listeners == 0 || isNaN(trigger[0].listeners) ) {
+          vm.poolingDatasources[name].triggers = vm.poolingDatasources[name].triggers.filter(function (trigger) { return trigger.emitTo != emiter });
+        }
+
+        if (vm.poolingDatasources[name].triggers.length == 0) {
+          $interval.cancel(vm.poolingDatasources[name].intervalId);
+          delete vm.poolingDatasources[name];
+          socketService.cleanqueue();
+        }
+      }
+      if (name in vm.streamingDatasources && vm.streamingDatasources[name].triggers.length == 0) {
+        vm.streamingDatasources[name].triggers = vm.streamingDatasources[name].triggers.filter(function (trigger) { return trigger.emitTo != emiter });
+
+        if (vm.streamingDatasources[name].triggers.length == 0) {
+          delete vm.streamingDatasources[name];
+        }
+      }
+    }
+
+    vm.disconnect = function () {
+      return socketService.disconnect();
+    }
+
+
+
+    //Create filter
+    vm.buildFilterStt = function (dataEvent) {
+      return {
+        filter: {
+          id: dataEvent.id,
+          data: dataEvent.data.map(
+            function (f) {
+              //quotes for string identification
+              if (typeof f.value === "string") {
+                // var re = /^([\+-]?\d{4}(?!\d{2}\b))((-?)((0[1-9]|1[0-2])(\3([12]\d|0[1-9]|3[01]))?|W([0-4]\d|5[0-2])(-?[1-7])?|(00[1-9]|0[1-9]\d|[12]\d{2}|3([0-5]\d|6[1-6])))([T\s]((([01]\d|2[0-3])((:?)[0-5]\d)?|24\:?00)([\.,]\d+(?!:))?)?(\17[0-5]\d([\.,]\d+)?)?([zZ]|([\+-])([01]\d|2[0-3]):?([0-5]\d)?)?)?)?$/;
+
+                /*  if(f.value.length>4 && re.test(f.value)){
+                    f.value = "\'" + f.value + "\'"
+                  }  */
+                if ((typeof f.op != 'undefined' && f.op != null && f.op.toUpperCase() !== "IN" && f.op.toUpperCase() !== "BETWEEN") && f.value.indexOf("'") < 0) {
+                  f.value = "\'" + f.value + "\'"
+                }
+              }
+              return {
+                field: f.field,
+                op: f.op,
+                exp: f.value
+              }
+            }
+          )
+        },
+        group: [],
+        project: []
+      }
+    }
+
+    vm.concatAndRemoveDuplicatedFieldFilter = function(filterKeep, filterAdd) {
+      if (!filterAdd) {
+        return filterKeep;
+      } else {
+        filterAdd.forEach(
+          function(fa) {
+            var sameFieldList = filterKeep.filter(function(fk) {
+              return fk.field === fa.field
+            });
+            if (!(sameFieldList && sameFieldList.length > 0)) {
+              filterKeep.push(fa);
+            }
+          }
+        );
+        return filterKeep;
+      }
+    }
+  }
+})();
+
+(function () {
     'use strict';
 
     RetryHttpProviderConfig.$inject = ["$httpProvider"];
@@ -14367,7 +14609,6 @@ function buildValueEvent(destination,  sourceFilterData, gadgetEmitterId,listVal
     }
 
 })();
-!function(e,i,n){"use strict";var t=function(){return"lfobjyxxxxxxxx".replace(/[xy]/g,function(e){var i=16*Math.random()|0,n="x"==e?i:3&i|8;return n.toString(16)})},l=function(e){var i=e.type,n=e.name;return o(i,n)?"image":r(i,n)?"video":s(i,n)?"audio":"object"},o=function(e,i){return!(!e.match("image.*")&&!i.match(/\.(gif|png|jpe?g)$/i))},r=function(e,i){return!(!e.match("video.*")&&!i.match(/\.(og?|mp4|webm|3gp)$/i))},s=function(e,i){return!(!e.match("audio.*")&&!i.match(/\.(ogg|mp3|wav)$/i))},a=function(i){var n={key:t(),lfFile:i,lfFileName:i.name,lfFileType:i.type,lfTagType:l(i),lfDataUrl:e.URL.createObjectURL(i),isRemote:!1};return n},f=function(e,i,n){var o={name:i,type:n},r={key:t(),lfFile:void 0,lfFileName:i,lfFileType:n,lfTagType:l(o),lfDataUrl:e,isRemote:!0};return r},c=i.module("lfNgMdFileInput",["ngMaterial"]);c.directive("lfFile",function(){return{restrict:"E",scope:{lfFileObj:"=",lfUnknowClass:"="},link:function(e,i,n){var t=e.lfFileObj.lfDataUrl,l=e.lfFileObj.lfFileType,o=e.lfFileObj.lfTagType,r=e.lfUnknowClass;switch(o){case"image":i.replaceWith('<img src="'+t+'" />');break;case"video":i.replaceWith('<video controls><source src="'+t+'""></video>');break;case"audio":i.replaceWith('<audio controls><source src="'+t+'""></audio>');break;default:void 0==e.lfFileObj.lfFile&&(l="unknown/unknown"),i.replaceWith('<object type="'+l+'" data="'+t+'"><div class="lf-ng-md-file-input-preview-default"><md-icon class="lf-ng-md-file-input-preview-icon '+r+'"></md-icon></div></object>')}}}}),c.run(["$templateCache",function(e){e.put("lfNgMdFileinput.html",['<div layout="column" class="lf-ng-md-file-input" ng-model="'+t()+'">','<div layout="column" class="lf-ng-md-file-input-preview-container" ng-class="{\'disabled\':isDisabled}" ng-show="isDrag || (isPreview && lfFiles.length)">','<md-button aria-label="remove all files" class="close lf-ng-md-file-input-x" ng-click="removeAllFiles($event)" ng-hide="!lfFiles.length || !isPreview" >&times;</md-button>','<div class="lf-ng-md-file-input-drag">','<div layout="row" layout-align="center center" class="lf-ng-md-file-input-drag-text-container" ng-show="(!lfFiles.length || !isPreview) && isDrag">','<div class="lf-ng-md-file-input-drag-text">{{strCaptionDragAndDrop}}</div>',"</div>",'<div class="lf-ng-md-file-input-thumbnails" ng-if="isPreview == true">','<div class="lf-ng-md-file-input-frame" ng-repeat="lffile in lfFiles" ng-click="onFileClick(lffile)">','<div class="lf-ng-md-file-input-x" aria-label="remove {{lffile.lFfileName}}" ng-click="removeFile(lffile,$event)">&times;</div>','<lf-file lf-file-obj="lffile" lf-unknow-class="strUnknowIconCls"/>','<div class="lf-ng-md-file-input-frame-footer">','<div class="lf-ng-md-file-input-frame-caption">{{lffile.lfFileName}}</div>',"</div>","</div>","</div>",'<div class="clearfix" style="clear:both"></div>',"</div>","</div>",'<div layout="row" class="lf-ng-md-file-input-container" >','<div class="lf-ng-md-file-input-caption" layout="row" layout-align="start center" flex ng-class="{\'disabled\':isDisabled}" >','<md-icon class="lf-icon" ng-class="strCaptionIconCls"></md-icon>','<div flex class="lf-ng-md-file-input-caption-text-default" ng-show="!lfFiles.length">',"{{strCaptionPlaceholder}}","</div>",'<div flex class="lf-ng-md-file-input-caption-text" ng-hide="!lfFiles.length">','<span ng-if="isCustomCaption">{{strCaption}}</span>','<span ng-if="!isCustomCaption">','{{ lfFiles.length == 1 ? lfFiles[0].lfFileName : lfFiles.length+" files selected" }}',"</span>","</div>",'<md-progress-linear md-mode="determinate" value="{{floatProgress}}" ng-show="intLoading && isProgress"></md-progress-linear>',"</div>",'<md-button aria-label="remove all files" ng-disabled="isDisabled" ng-click="removeAllFiles()" ng-hide="!lfFiles.length || intLoading" class="md-raised lf-ng-md-file-input-button lf-ng-md-file-input-button-remove" ng-class="strRemoveButtonCls">','<md-icon class="lf-icon" ng-class="strRemoveIconCls"></md-icon> ',"{{strCaptionRemove}}","</md-button>",'<md-button aria-label="submit" ng-disabled="isDisabled" ng-click="onSubmitClick()" class="md-raised md-warn lf-ng-md-file-input-button lf-ng-md-file-input-button-submit" ng-class="strSubmitButtonCls" ng-show="lfFiles.length && !intLoading && isSubmit">','<md-icon class="lf-icon" ng-class="strSubmitIconCls"></md-icon> ',"{{strCaptionSubmit}}","</md-button>",'<md-button aria-label="browse" ng-disabled="isDisabled" ng-click="openDialog($event, this)" class="md-raised lf-ng-md-file-input-button lf-ng-md-file-input-button-brower" ng-class="strBrowseButtonCls">','<md-icon class="lf-icon" ng-class="strBrowseIconCls"></md-icon> ',"{{strCaptionBrowse}}",'<input type="file" aria-label="{{strAriaLabel}}" accept="{{accept}}" ng-disabled="isDisabled" class="lf-ng-md-file-input-tag" />',"</md-button>","</div>","</div>"].join(""))}]),c.filter("lfTrusted",["$sce",function(e){return function(i){return e.trustAsResourceUrl(i)}}]),c.directive("lfRequired",function(){return{restrict:"A",require:"ngModel",link:function(e,i,n,t){t&&(t.$validators.required=function(e,i){return e?e.length>0:!1})}}}),c.directive("lfMaxcount",function(){return{restrict:"A",require:"ngModel",link:function(e,i,n,t){if(t){var l=-1;n.$observe("lfMaxcount",function(e){var i=parseInt(e,10);l=isNaN(i)?-1:i,t.$validate()}),t.$validators.maxcount=function(e,i){return e?e.length<=l:!1}}}}}),c.directive("lfFilesize",function(){return{restrict:"A",require:"ngModel",link:function(e,i,n,t){if(t){var l=-1;n.$observe("lfFilesize",function(e){var i=/^[1-9][0-9]*(Byte|KB|MB)$/;if(i.test(e)){var n=["Byte","KB","MB"],o=e.match(i)[1],r=e.substring(0,e.indexOf(o));n.every(function(e,i){return o===e?(l=parseInt(r)*Math.pow(1024,i),!1):!0})}else l=-1;t.$validate()}),t.$validators.filesize=function(e,i){if(!e)return!1;var n=!0;return e.every(function(e,i){return e.lfFile.size>l?(n=!1,!1):!0}),n}}}}}),c.directive("lfTotalsize",function(){return{restrict:"A",require:"ngModel",link:function(e,n,t,l){if(l){var o=-1;t.$observe("lfTotalsize",function(e){var i=/^[1-9][0-9]*(Byte|KB|MB)$/;if(i.test(e)){var n=["Byte","KB","MB"],t=e.match(i)[1],r=e.substring(0,e.indexOf(t));n.every(function(e,i){return t===e?(o=parseInt(r)*Math.pow(1024,i),!1):!0})}else o=-1;l.$validate()}),l.$validators.totalsize=function(e,n){if(!e)return!1;var t=0;return i.forEach(e,function(e,i){t+=e.lfFile.size}),o>t}}}}}),c.directive("lfMimetype",function(){return{restrict:"A",require:"ngModel",link:function(e,i,t,l){if(l){var o;t.$observe("lfMimetype",function(e){var i=e.replace(/,/g,"|");o=new RegExp(i,"i"),l.$validate()}),l.$validators.mimetype=function(e,i){if(!e)return!1;var t=!0;return e.every(function(e,i){return e.lfFile!==n&&e.lfFile.type.match(o)?!0:(t=!1,!1)}),t}}}}}),c.directive("lfNgMdFileInput",["$q","$compile","$timeout",function(e,t,l){return{restrict:"E",templateUrl:"lfNgMdFileinput.html",replace:!0,require:"ngModel",scope:{lfFiles:"=?",lfApi:"=?",lfOption:"=?",lfCaption:"@?",lfPlaceholder:"@?",lfDragAndDropLabel:"@?",lfBrowseLabel:"@?",lfRemoveLabel:"@?",lfSubmitLabel:"@?",lfOnFileClick:"=?",lfOnSubmitClick:"=?",lfOnFileRemove:"=?",accept:"@?",ngDisabled:"=?",ngChange:"&?"},link:function(t,o,r,s){var c=i.element(o[0].querySelector(".lf-ng-md-file-input-tag")),u=i.element(o[0].querySelector(".lf-ng-md-file-input-drag")),d=i.element(o[0].querySelector(".lf-ng-md-file-input-thumbnails")),m=0;t.intLoading=0,t.floatProgress=0,t.isPreview=!1,t.isDrag=!1,t.isMutiple=!1,t.isProgress=!1,t.isCustomCaption=!1,t.isSubmit=!1,i.isDefined(r.preview)&&(t.isPreview=!0),i.isDefined(r.drag)&&(t.isDrag=!0),i.isDefined(r.multiple)?(c.attr("multiple","multiple"),t.isMutiple=!0):c.removeAttr("multiple"),i.isDefined(r.progress)&&(t.isProgress=!0),i.isDefined(r.submit)&&(t.isSubmit=!0),t.isDisabled=!1,i.isDefined(r.ngDisabled)&&t.$watch("ngDisabled",function(e){t.isDisabled=e}),t.strBrowseIconCls="lf-browse",t.strRemoveIconCls="lf-remove",t.strCaptionIconCls="lf-caption",t.strSubmitIconCls="lf-submit",t.strUnknowIconCls="lf-unknow",t.strBrowseButtonCls="md-primary",t.strRemoveButtonCls="",t.strSubmitButtonCls="md-accent",i.isDefined(r.lfOption)&&i.isObject(t.lfOption)&&(t.lfOption.hasOwnProperty("browseIconCls")&&(t.strBrowseIconCls=t.lfOption.browseIconCls),t.lfOption.hasOwnProperty("removeIconCls")&&(t.strRemoveIconCls=t.lfOption.removeIconCls),t.lfOption.hasOwnProperty("captionIconCls")&&(t.strCaptionIconCls=t.lfOption.captionIconCls),t.lfOption.hasOwnProperty("unknowIconCls")&&(t.strUnknowIconCls=t.lfOption.unknowIconCls),t.lfOption.hasOwnProperty("submitIconCls")&&(t.strSubmitIconCls=t.lfOption.submitIconCls),t.lfOption.hasOwnProperty("strBrowseButtonCls")&&(t.strBrowseButtonCls=t.lfOption.strBrowseButtonCls),t.lfOption.hasOwnProperty("strRemoveButtonCls")&&(t.strRemoveButtonCls=t.lfOption.strRemoveButtonCls),t.lfOption.hasOwnProperty("strSubmitButtonCls")&&(t.strSubmitButtonCls=t.lfOption.strSubmitButtonCls)),t.accept=t.accept||"",t.lfFiles=[],t[r.ngModel]=t.lfFiles,t.lfApi=new function(){var e=this;e.removeAll=function(){t.removeAllFiles()},e.removeByName=function(e){t.removeFileByName(e)},e.addRemoteFile=function(e,i,n){var l=f(e,i,n);t.lfFiles.push(l)}},t.strCaption="",t.strCaptionPlaceholder="Select file",t.strCaptionDragAndDrop="Drag & drop files here...",t.strCaptionBrowse="Browse",t.strCaptionRemove="Remove",t.strCaptionSubmit="Submit",t.strAriaLabel="",i.isDefined(r.ariaLabel)&&(t.strAriaLabel=r.ariaLabel),i.isDefined(r.lfPlaceholder)&&t.$watch("lfPlaceholder",function(e){t.strCaptionPlaceholder=e}),i.isDefined(r.lfCaption)&&(t.isCustomCaption=!0,t.$watch("lfCaption",function(e){t.strCaption=e})),t.lfDragAndDropLabel&&(t.strCaptionDragAndDrop=t.lfDragAndDropLabel),t.lfBrowseLabel&&(t.strCaptionBrowse=t.lfBrowseLabel),t.lfRemoveLabel&&(t.strCaptionRemove=t.lfRemoveLabel),t.lfSubmitLabel&&(t.strCaptionSubmit=t.lfSubmitLabel),t.openDialog=function(e,i){e&&l(function(){e.preventDefault(),e.stopPropagation();var i=e.target.children[2];i!==n&&c[0].click()},0)},t.removeAllFilesWithoutVaildate=function(){t.isDisabled||(t.lfFiles.length=0,d.empty())},t.removeAllFiles=function(e){t.removeAllFilesWithoutVaildate(),g()},t.removeFileByName=function(e,i){t.isDisabled||(t.lfFiles.every(function(i,n){return i.lfFileName==e?(t.lfFiles.splice(n,1),!1):!0}),g())},t.removeFile=function(e){t.lfFiles.every(function(n,l){return n.key==e.key?(i.isFunction(t.lfOnFileRemove)&&t.lfOnFileRemove(n,l),t.lfFiles.splice(l,1),!1):!0}),g()},t.onFileClick=function(e){i.isFunction(t.lfOnFileClick)&&t.lfFiles.every(function(i,n){return i.key==e.key?(t.lfOnFileClick(i,n),!1):!0})},t.onSubmitClick=function(){i.isFunction(t.lfOnSubmitClick)&&t.lfOnSubmitClick(t.lfFiles)},u.bind("dragover",function(e){e.stopPropagation(),e.preventDefault(),!t.isDisabled&&t.isDrag&&u.addClass("lf-ng-md-file-input-drag-hover")}),u.bind("dragleave",function(e){e.stopPropagation(),e.preventDefault(),!t.isDisabled&&t.isDrag&&u.removeClass("lf-ng-md-file-input-drag-hover")}),u.bind("drop",function(e){if(e.stopPropagation(),e.preventDefault(),!t.isDisabled&&t.isDrag){u.removeClass("lf-ng-md-file-input-drag-hover"),i.isObject(e.originalEvent)&&(e=e.originalEvent);var n=e.target.files||e.dataTransfer.files,l=t.accept.replace(/,/g,"|"),o=new RegExp(l,"i"),r=[];i.forEach(n,function(e,i){e.type.match(o)&&r.push(e)}),p(r)}}),c.bind("change",function(e){var i=e.files||e.target.files;p(i)});var p=function(e){if(!(e.length<=0)){t.lfFiles.map(function(e){return e.lfFileName});if(t.floatProgress=0,t.isMutiple){m=e.length,t.intLoading=m;for(var i=0;i<e.length;i++){var n=e[i];setTimeout(v(n),100*i)}}else{m=1,t.intLoading=m;for(var i=0;i<e.length;i++){var n=e[i];t.removeAllFilesWithoutVaildate(),v(n);break}}c.val("")}},g=function(){i.isFunction(t.ngChange)&&t.ngChange(),s.$validate()},v=function(e){b(e).then(function(i){var l=!1;if(t.lfFiles.every(function(i,t){var o=i.lfFile;return i.isRemote?!0:o.name!==n&&o.name==e.name?(o.size==e.size&&o.lastModified==e.lastModified&&(l=!0),!1):!0}),!l){var o=a(e);t.lfFiles.push(o)}0==t.intLoading&&g()},function(e){},function(e){})},b=function(i,n){var l=e.defer(),o=new FileReader;return o.onloadstart=function(){l.notify(0)},o.onload=function(e){},o.onloadend=function(e){l.resolve({index:n,result:o.result}),t.intLoading--,t.floatProgress=(m-t.intLoading)/m*100},o.onerror=function(e){l.reject(o.result),t.intLoading--,t.floatProgress=(m-t.intLoading)/m*100},o.onprogress=function(e){l.notify(e.loaded/e.total)},o.readAsArrayBuffer(i),l.promise}}}}])}(window,window.angular);
 (function () {
   'use strict';
 
@@ -14456,7 +14697,7 @@ else{//Default config
 (function () {
   'use strict';
 
-  MainController.$inject = ["$window", "$rootScope", "$scope", "$mdDialog", "$mdPanel", "$timeout", "$interval", "httpService", "interactionService", "urlParamService", "gadgetManagerService", "filterService", "utilsService", "datasourceSolverService", "favoriteGadgetService", "$translate", "localStorageService", "__env", "cacheBoard"];
+  MainController.$inject = ["$window", "$rootScope", "$scope", "$mdDialog", "$mdPanel", "$timeout", "$interval", "httpService", "interactionService", "urlParamService", "gadgetManagerService", "filterService", "utilsService", "datasourceSolverService", "favoriteGadgetService", "$translate", "localStorageService", "__env", "cacheBoard", "viewService"];
   angular.module('dashboardFramework')
     .component('dashboard', {
       templateUrl: 'app/dashboard.html',
@@ -14474,7 +14715,7 @@ else{//Default config
     });
 
   /** @ngInject */
-  function MainController($window, $rootScope, $scope,  $mdDialog,$mdPanel, $timeout,$interval,  httpService, interactionService,urlParamService, gadgetManagerService,filterService,utilsService,datasourceSolverService,favoriteGadgetService, $translate, localStorageService, __env, cacheBoard) {
+  function MainController($window, $rootScope, $scope,  $mdDialog,$mdPanel, $timeout,$interval,  httpService, interactionService,urlParamService, gadgetManagerService,filterService,utilsService,datasourceSolverService,favoriteGadgetService, $translate, localStorageService, __env, cacheBoard, viewService) {
     var vm = this;
     
     $window.onbeforeunload = function(){
@@ -14546,10 +14787,19 @@ else{//Default config
         if(vm.dashboard.interactionHash){
           interactionService.setInteractionHash(vm.dashboard.interactionHash);
         }
-         //If interaction hash then recover connections
-         if(vm.dashboard.parameterHash){
+
+        //If interaction hash then recover connections
+        if(vm.dashboard.parameterHash){
           urlParamService.seturlParamHash(vm.dashboard.parameterHash);
+          if ("activeView" in __env.urlParameters) {
+            viewService.setDashboardAndLoadViewData(vm.dashboard, __env.urlParameters["activeView"])
+          } else {
+            viewService.setDashboardAndLoadViewData(vm.dashboard)
+          }
+        } else {
+          viewService.setDashboardAndLoadViewData(vm.dashboard)
         }
+
         if(typeof vm.dashboard.gridOptions.displayGrid === "undefined" ||
                   vm.dashboard.gridOptions.displayGrid === null ){
           vm.dashboard.gridOptions.displayGrid = "onDrag&Resize";
@@ -15794,20 +16044,23 @@ else{//Default config
 })();
 
 angular.module('dashboardFramework').run(['$templateCache', function($templateCache) {$templateCache.put('app/dashboard.html','<div class=menusidebardashboard ng-if=vm.drawAddGadgets style="width: 0px; border-right: 1px solid #d7dadc;"><leftsidemenu config=vm.dashboard></leftsidemenu></div><div class=dashboardcontent style="margin-left: 0px;"><edit-dashboard ng-if=vm.editmode iframe=vm.iframe id=vm.id public=vm.public dashboard=vm.dashboard selectedpage=vm.selectedpage synopticedit=vm.synopticEdit></edit-dashboard><edit-synoptic id=vm.id public=vm.public dashboard=vm.dashboard selectedpage=vm.selectedpage synopticedit=vm.synopticEdit></edit-synoptic><ng-include src="\'app/partials/view/header.html\'"></ng-include><ng-include src="\'app/partials/view/tabsnav.html\'"></ng-include><span><div id=printing ng-repeat="page in vm.dashboard.pages" ng-if="vm.checkIndex($index) && !vm.gadgetFullScreen"><synopticeditor ng-if="vm.synopticEdit.showSynoptic && vm.synopticEdit.showEditor" config=vm.synopticEdit synoptic=vm.dashboard.synoptic dashboardheader=vm.dashboard.header synopticinit=vm.dashboard.synopticInit imagelib=vm.dashboard.imagelib iframe=vm.iframe></synopticeditor><page page=page synopticedit=vm.synopticEdit iframe=vm.iframe editbuttonsiframe=vm.dashboard.editButtonsIframe tabson="vm.dashboard.pages.length > 1" gridoptions=vm.dashboard.gridOptions dashboardheader=vm.dashboard.header editmode=vm.editmode selectedlayer=vm.selectedlayer showfavoritesg=vm.dashboard.showfavoritesg synoptic=vm.dashboard.synoptic class=flex ng-if=vm.checkIndex($index)></page></div><element-full-screen ng-if=vm.gadgetFullScreen id={{vm.gadgetFullScreen.id}} idtemplate={{vm.gadgetFullScreen.idtemplate}} iframe=vm.iframe element=vm.gadgetFullScreen editmode=vm.editmode gridoptions=vm.dashboard.gridOptions></element-full-screen></span></div><div class=menurightsidebardashboard ng-if=vm.drawAddGadgets style="width: 0px; background-color: white ;  border-left: 1px solid #d7dadc;"><rightsidemenu></rightsidemenu></div>');
+$templateCache.put('app/partials/view/header.html','<md-toolbar ng-if=vm.dashboard.header.enable layout=row class=md-hue-2 layout-align="space-between center" ng-style="{\'height\': + vm.dashboard.header.height + \'px\', \'background\': vm.dashboard.header.backgroundColor}"><md-headline layout=row layout-align="start center" class=left-margin-10><img ng-if=vm.dashboard.header.logo.filedata ng-src={{vm.dashboard.header.logo.filedata}} ng-style="{\'height\': + vm.dashboard.header.logo.height + \'px\'}" style="padding-left: 12px; padding-right: 12px"><span class=header-title ng-style="{\'color\': vm.dashboard.header.textColor}">{{\'&nbsp;\' + vm.dashboard.header.title | translate}} </span><span class=header-title ng-style="{\'color\': vm.dashboard.header.iconColor}" ng-if=vm.dashboard.navigation.showBreadcrumbIcon>></span> <span class=header-page-title ng-style="{\'color\': vm.dashboard.header.pageColor}" ng-if=vm.dashboard.navigation.showBreadcrumb>{{vm.dashboard.pages[vm.selectedpage].title | translate}}</span></md-headline></md-toolbar>');
+$templateCache.put('app/partials/view/sidenav.html','<md-sidenav class="md-sidenav-right md-whiteframe-4dp" md-component-id=right><header class=nav-header></header><md-content flex="" role=navigation class="_md flex"><md-subheader class="md-no-sticky sidenav-subheader">Dashboard Pages</md-subheader><md-list class=md-hue-2><span ng-repeat="page in vm.dashboard.pages"><md-list-item md-colors="{background: ($index===vm.selectedpage ? \'primary\' : \'grey-A100\')}" ng-click=vm.setIndex($index) flex><md-icon ng-class="{{page.icon}} === \'\' ? \'ng-hide\' : \'sidenav-page-icon\'" md-colors="{color: ($index===vm.selectedpage ? \'grey-A100\' : \'primary\')}">{{page.icon}}</md-icon><p class=sidenav-page-title>{{page.title | translate}}</p></md-list-item></span></md-list></md-content></md-sidenav>');
+$templateCache.put('app/partials/view/tabsnav.html','<md-nav-bar ng-if="vm.dashboard.pages.length > 1" md-dynamic-height md-border-bottom><span ng-repeat="page in vm.dashboard.pages"><md-nav-item label=one md-nav-click=vm.setIndex($index)>{{page.title | translate}}</md-nav-item></span></md-nav-bar>');
 $templateCache.put('app/partials/edit/addEditDataDiscoveryMetrics.html','<md-dialog aria-label="Add Metrics"><md-toolbar><div class=md-toolbar-tools><h2>Metric</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader ng-if="index === undefined" class="md-primary form-header">Add new metric:</md-subheader><md-subheader ng-if="index !== undefined" class="md-primary form-header">Edit metric:</md-subheader><md-input-container flex=25><label>Metric Name</label> <input type=text class=flex ng-model=name></md-input-container><md-input-container flex=75><label>Metric Formula</label> <input type=text class=flex ng-model=formula></md-input-container></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-if="index === undefined" ng-click=createMetric() class="md-raised md-primary">Create</md-button><md-button ng-if="index !== undefined" ng-click=editMetric() class="md-raised md-primary">Edit</md-button><md-button ng-click=cancel() class="md-raised md-primary">Close</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/addFavoriteGadgetDialog.html','<md-dialog aria-label=Container><md-toolbar><div class=md-toolbar-tools><h2>Add to Favorites</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content layout-padding><div layout=row ng-if=showAlert ng-class=isOK layout-margin layout-align="left center"><label>{{message}}</label></div><div layout=row layout-margin layout-align="left center"><md-input-container class=md-block flex=60><label>Identifier</label> <input class=flex ng-model=identifier required md-autofocus></md-input-container><md-checkbox flex=50 ng-model=saveconnections class=checkbox-adjust placeholder="Save connections" md-autofocus><md-tooltip md-direction=top>Enable/Disable Save connections</md-tooltip>Save connections</md-checkbox></div></md-dialog-content><md-dialog-actions layout=row><md-button ng-disabled=validateImputIdentifier() ng-click=addFavoriteGadget() class="md-raised md-primary">CREATE</md-button><md-button ng-click=hide() class="md-raised md-primary">CLOSE</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/addFavoriteGadgetDropDialog.html','<md-dialog aria-label="Add Gadget"><md-toolbar><div class=md-toolbar-tools><h2>Select Favorite Gadget to add</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-input-container><label>Select</label><md-select ng-model=gadget md-on-open=loadGadgets()><md-option ng-value=gadget ng-repeat="gadget in gadgets"><em>{{gadget}}</em></md-option></md-select></md-input-container><md-dialog-actions layout=row><span flex></span><md-button class=md-warm ng-click=cancel()>Cancel</md-button><md-button class="md-raised md-primary" ng-click=addGadget()>Add</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/addGadgetDialog.html','<md-dialog aria-label="Add Gadget"><md-toolbar><div class=md-toolbar-tools><h2>Select Gadget to add</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-input-container><label>Select gadget type</label><md-select ng-model=gadget md-on-open=loadGadgets()><md-option ng-value=gadget ng-repeat="gadget in gadgets"><em>{{gadget.identification}}</em></md-option></md-select></md-input-container><md-dialog-actions layout=row><span flex></span><md-button class=md-warm ng-click=cancel()>Cancel</md-button><md-button class="md-raised md-primary" ng-click=addGadget()>Add Gadget</md-button><md-button class="md-raised md-primary" ng-click=newGadget()>New Gadget</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/addGadgetTemplateDialog.html','<md-dialog aria-label="Add Gadget"><md-toolbar><div class=md-toolbar-tools><h2>Create using template?</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-input-container><label>Select Template Type</label><md-select ng-model=templatetype ng-change="template == null"><md-option ng-value=ttype.id ng-repeat="ttype in templatetypes">{{ttype.identification}}</md-option></md-select></md-input-container><md-input-container><label>Select Template</label><md-select ng-model=template md-on-open=loadTemplates(templatetype)><md-option ng-value=template ng-repeat="template in templates"><span><strong>{{template.identification}} </strong></span><span>{{template.description}}</span></md-option></md-select></md-input-container><md-dialog-actions layout=row><span flex></span><md-button class=md-warn ng-click=noUseTemplate()>No, start with empty {{templatetype}} template</md-button><md-button class="md-raised md-primary" ng-click=useTemplate()>Yes, copy {{template.identification}} for edit</md-button></md-dialog-actions></form></md-dialog>');
-$templateCache.put('app/partials/edit/addGadgetTemplateParameterDialog.html','<style>.el-tooltip__popper.is-light {\r\n    z-index: 9000000 !important;\r\n  }\r\n\r\n  #rightsidemenu {\r\n    font-size: 12px;\r\n  }\r\n\r\n  .el-card__body {\r\n    padding: 10px;\r\n  }\r\n\r\n  .el-card__header {\r\n    padding-top: 2px;\r\n    padding-bottom: 2px;\r\n    padding-left: 8px;\r\n    background-color: #f0f1f2;\r\n  }\r\n\r\n  .el-divider--horizontal {\r\n    display: block;\r\n    height: 1px;\r\n    width: 100%;\r\n    margin: 12px 0;\r\n  }\r\n\r\n  .apply-icons-grey {\r\n    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(162deg) brightness(93%) contrast(88%);\r\n  }\r\n\r\n  .btn-primary {\r\n    color: #fff;\r\n    border-color: #1168A6;\r\n    background-color: #1168A6;\r\n    box-shadow: 0 2px 5px 0 rgb(46 108 153 / 20%) !important;\r\n    border-radius: 2px;\r\n    min-width: 40px;\r\n    min-height: 32px;\r\n  }\r\n\r\n  .btn {\r\n    outline: none !important;\r\n    font-size: 12px;\r\n  }\r\n\r\n\r\n  .btn-primary-save {\r\n    color: #FFFFFF;\r\n    background-color: #1168A6;\r\n    box-shadow: none !important;\r\n    border-radius: 2px;\r\n    min-width: 70px;\r\n    min-height: 32px;\r\n    border: none;\r\n  }\r\n  #divrightsidemenubody>div>div{\r\n    width: 400px!important;\r\n  }</style><el-card class=box-card shadow=always style="width: 100%;height: 99.5%;"><div slot=header class=clearfix style="background-color: #F0F1F2;padding-top: 2px;padding-bottom: 2px;"><span style="line-height: 40px;   font-size: 14px;      font-weight: 500;   padding-left: 8px;   color: #303133;">{{element.template || config.template}} {{inline?" (Inline)":" (Prebuild)"}}</span><el-button ng-click=close() style="float: right; font-size: 16px;    padding-top: 10px;  padding-right: 8px;" type=text><i class="el-icon-close apply-icons-grey"></i></el-button><button ng-if="create || !inline" id=createBtn ng-click=save() class="btn btn-primary btn-primary-save" style="float: right!important;      min-width: 50px!important;      min-height: 25px!important;      margin-top: 5px!important;      margin-right: 10px!important;"><span>Save</span></button></div><form ng-cloak style="height: 91vh;  overflow-y: auto;"><div ng-if="create && !inline" class="el-input el-input--mini" style="margin-left: 22.5px !important;  width:85%!important;"><label class=el-form-item__label>Gadget Identification</label> <input type=text minlength=5 name=identification autocomplete=off ng-model=dat.ident pattern=[a-zA-Z0-9_-]* class=el-input__inner> <label class=el-form-item__label>Gadget description</label> <input type=text minlength=5 name=description autocomplete=off ng-model=dat.desc class=el-input__inner><div class="el-divider el-divider--horizontal"></div></div><div flex=""><div id=gform><gform-drawer :elements=list2 v-model=gformvalue></gform-drawer></div></div></form></el-card>');
+$templateCache.put('app/partials/edit/addGadgetTemplateParameterDialog.html','<style>.el-tooltip__popper.is-light {\n    z-index: 9000000 !important;\n  }\n\n  #rightsidemenu {\n    font-size: 12px;\n  }\n\n  .el-card__body {\n    padding: 10px;\n  }\n\n  .el-card__header {\n    padding-top: 2px;\n    padding-bottom: 2px;\n    padding-left: 8px;\n    background-color: #f0f1f2;\n  }\n\n  .el-divider--horizontal {\n    display: block;\n    height: 1px;\n    width: 100%;\n    margin: 12px 0;\n  }\n\n  .apply-icons-grey {\n    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(162deg) brightness(93%) contrast(88%);\n  }\n\n  .btn-primary {\n    color: #fff;\n    border-color: #1168A6;\n    background-color: #1168A6;\n    box-shadow: 0 2px 5px 0 rgb(46 108 153 / 20%) !important;\n    border-radius: 2px;\n    min-width: 40px;\n    min-height: 32px;\n  }\n\n  .btn {\n    outline: none !important;\n    font-size: 12px;\n  }\n\n\n  .btn-primary-save {\n    color: #FFFFFF;\n    background-color: #1168A6;\n    box-shadow: none !important;\n    border-radius: 2px;\n    min-width: 70px;\n    min-height: 32px;\n    border: none;\n  }\n  #divrightsidemenubody>div>div{\n    width: 400px!important;\n  }</style><el-card class=box-card shadow=always style="width: 100%;height: 99.5%;"><div slot=header class=clearfix style="background-color: #F0F1F2;padding-top: 2px;padding-bottom: 2px;"><span style="line-height: 40px;   font-size: 14px;      font-weight: 500;   padding-left: 8px;   color: #303133;">{{element.template || config.template}} {{inline?" (Inline)":" (Prebuild)"}}</span><el-button ng-click=close() style="float: right; font-size: 16px;    padding-top: 10px;  padding-right: 8px;" type=text><i class="el-icon-close apply-icons-grey"></i></el-button><button ng-if="create || !inline" id=createBtn ng-click=save() class="btn btn-primary btn-primary-save" style="float: right!important;      min-width: 50px!important;      min-height: 25px!important;      margin-top: 5px!important;      margin-right: 10px!important;"><span>Save</span></button></div><form ng-cloak style="height: 91vh;  overflow-y: auto;"><div ng-if="create && !inline" class="el-input el-input--mini" style="margin-left: 22.5px !important;  width:85%!important;"><label class=el-form-item__label>Gadget Identification</label> <input type=text minlength=5 name=identification autocomplete=off ng-model=dat.ident pattern=[a-zA-Z0-9_-]* class=el-input__inner> <label class=el-form-item__label>Gadget description</label> <input type=text minlength=5 name=description autocomplete=off ng-model=dat.desc class=el-input__inner><div class="el-divider el-divider--horizontal"></div></div><div flex=""><div id=gform><gform-drawer :elements=list2 v-model=gformvalue></gform-drawer></div></div></form></el-card>');
 $templateCache.put('app/partials/edit/addTemplateDialog.html','<md-dialog aria-label="Add Gadget"><md-toolbar><div class=md-toolbar-tools><h2>Select Custom Gadget to add</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-input-container><label>Select type</label><md-select ng-model=template md-on-open=loadTemplates() md-on-change=loadGadgets()><md-option ng-value=template ng-repeat="template in templates"><em>{{template.identification}}</em></md-option></md-select></md-input-container><md-input-container><label>Select custom gadget</label><md-select ng-model=gadget md-on-open=loadGadgets()><md-option ng-value=gadget ng-repeat="gadget in gadgets"><em>{{gadget.identification}}</em></md-option></md-select></md-input-container><md-dialog-actions layout=row><span flex></span><md-button class=md-warm ng-click=cancel()>Cancel</md-button><md-button class="md-raised md-primary" ng-click=addGadget()>Add Gadget</md-button><md-button class="md-raised md-primary" ng-click=newGadget()>New Gadget</md-button><md-button class="md-raised md-primary" ng-click=newGadgetInline()>New Gadget Inline</md-button></md-dialog-actions></form></md-dialog>');
-$templateCache.put('app/partials/edit/addversionDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title>Commit Message</div><div class=md-dialog-alert-text>Resource Versioning is enabled, introduce commit message for these changes if you will.</div><md-input-container flex=60><input ng-model=message md-autofocus></md-input-container></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class=cancel-button ng-click=skip()>Skip</md-button><md-button class=ok-button ng-click=commit()>Commit</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/addWidgetBottomSheet.html','<md-bottom-sheet class="md-grid addGadget-sheet" layout=column><div layout=row style="margin-top: 4px;" layout-align=left ng-cloak><span class=addGadget-title>Drag and drop your gadget</span><md-button class="md-mini md-icon-button cross-close" aria-label="Open Menu" ng-click=closeBottomSheet()><img src=/controlpanel/static/images/dashboards/icon_button_cross_black.svg></md-button></div><div ng-cloak class=row-button-gad><div layout=row layout-align="center center" layout-wrap style="margin-bottom: 15px;  margin-top: -10px;"><div flex=9><div class=dragg-button-gad id=line draggable=true ng-click="checkGadgetType(\'line\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/linechart.svg><div class=gadget-text>Line chart</div></div></div><div flex=9><div class=dragg-button-gad id=bar draggable=true ng-click="checkGadgetType(\'bar\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/chart-bar.svg><div class=gadget-text>Bar chart</div></div></div><div flex=9><div class=dragg-button-gad id=mixed draggable=true ng-click="checkGadgetType(\'mixed\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/mixedchart.svg><div class=gadget-text>Mixed chart</div></div></div><div flex=9><div class=dragg-button-gad id=pie draggable=true ng-click="checkGadgetType(\'pie\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/pie.svg><div class=gadget-text>Pie chart</div></div></div><div flex=9><div class=dragg-button-gad id=wordcloud draggable=true ng-click="checkGadgetType(\'wordcloud\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/wordcloud.svg><div class=gadget-text>Word cloud</div></div></div><div flex=9><div class=dragg-button-gad id=map draggable=true ng-click="checkGadgetType(\'map\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/map.svg><div class=gadget-text>Map</div></div></div><div flex=9><div class=dragg-button-gad id=radar draggable=true ng-click="checkGadgetType(\'radar\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/radar1.svg><div class=gadget-text>Radar</div></div></div><div flex=9><div class=dragg-button-gad id=table draggable=true ng-click="checkGadgetType(\'table\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/table.svg><div class=gadget-text>Table</div></div></div><div flex=9><div class=dragg-button-gad id=datadiscovery draggable=true ng-click="checkGadgetType(\'datadiscovery\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/datadiscovery.svg><div class=gadget-text>Datadiscovery</div></div></div><div flex=9><div class=dragg-button-gad id=customgadget draggable=true ng-click="checkGadgetType(\'customgadget\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/templates.svg><div class=gadget-text>Custom Gadget</div></div></div><div flex=9><div class=dragg-button-gad id=html5 draggable=true ng-click="checkGadgetType(\'html5\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/icon_live_html.svg><div class=gadget-text>HTML 5</div></div></div><div flex=9><div class=dragg-button-gad id=gadgetfilter draggable=true ng-click="checkGadgetType(\'gadgetfilter\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/filter.svg><div class=gadget-text>Filter</div></div></div><div flex=9 ng-if=dashboard.showfavoritesg><div class=dragg-button-gad id=favoritegadget draggable=true ng-click="checkGadgetType(\'favoritegadget\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/icon_star.svg><div class=gadget-text>Favorite</div></div></div><div flex=9><div class=dragg-button-gad id=livehtml draggable=true ng-click="checkGadgetType(\'livehtml\')"><img style="height: 37px;width: 37px;" src=/controlpanel/static/images/dashboards/script.svg><div class=gadget-text>From template</div></div></div></div></div></md-bottom-sheet>');
+$templateCache.put('app/partials/edit/addversionDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title>Commit Message</div><div class=md-dialog-alert-text>Resource Versioning is enabled, introduce commit message for these changes if you will.</div><md-input-container flex=60><input ng-model=message md-autofocus></md-input-container></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class=cancel-button ng-click=skip()>Skip</md-button><md-button class=ok-button ng-click=commit()>Commit</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/askAddHeaderLibsToDashboardDialog.html','<md-dialog><md-toolbar><div class=md-toolbar-tools><h2>Add Gadget Libs to Header Libs?</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column><md-subheader class="">Gadget libs have not been included in the headers. Would you like to add them?<br><br>(The page will be refreshed in order to load them properly)</md-subheader><div flex><div id=headerlibseditor style=height:500px></div></div></div></md-dialog-content><md-dialog-actions layout=row><md-button class="md-raised md-secondary" ng-click=cancel()>Close</md-button><md-button class="md-primary md-raised" ng-click=saveAndReload()>Save And Reload Page</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/askCloseDashboardDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title><span ng-if=!showSynoptic>Dashboard Editor</span><span ng-if=showSynoptic>Synoptic Editor</span></div><div class=md-dialog-alert-text><span ng-if=!showSynoptic>Would you like to save Dashboard before Close?. </span><span ng-if=showSynoptic>Would you like to save Synoptic before Close?. </span>If you close without saving the changes will be lost</div></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class="md-raised md-secondary" ng-click="answer(\'CLOSE\')">Close</md-button><md-button class="md-raised md-primary" ng-click="answer(\'SAVE\')">Save</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/askDeleteDashboardDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title>Dashboard Delete</div><div class=md-dialog-alert-text>Do you want to delete this dashboard?</div></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class="md-raised md-secondary" ng-click="answer(\'CLOSE\')">Close</md-button><md-button class="md-raised md-primary" ng-click="answer(\'DELETE\')">Delete</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/dashboardInUseDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title><span ng-if=!showSynoptic>Dashboard Editor</span><span ng-if=showSynoptic>Synoptic Editor</span></div><div class=md-dialog-alert-text><span ng-if=!showSynoptic>This dashboard is being edited by another user. </span><span ng-if=showSynoptic>This synoptic is being edited by another user. </span>Do you want to continue or back to the list?</div></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class="md-raised md-secondary" ng-click=hide()>Continue</md-button><md-button class="md-raised md-primary" ng-click=ok()>Back</md-button></md-dialog-actions></form></md-dialog>');
-$templateCache.put('app/partials/edit/datalinkDialog.html','<md-dialog aria-label=Pages><md-toolbar><div class=md-toolbar-tools><h2>Datalink</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Add new connection:</md-subheader><md-list><md-list-item class=md-no-proxy><md-input-container flex=25><label>Source</label> <input class=flex list=gadgetsSourceslist ng-model=emitterGadget ng-change=refreshGadgetEmitterFields(emitterGadget)><datalist id=gadgetsSourceslist><option ng-repeat="gadget in gadgetsSources" ng-value=gadget.prettyTitle></option></datalist></md-input-container><md-input-container flex=25><label>Source Field</label> <input class=flex list=emitterGadgetFieldlist ng-model=emitterGadgetField><datalist id=emitterGadgetFieldlist><option ng-repeat="field in gadgetEmitterFields" ng-value=field.field>{{field.field}}</option></datalist></md-input-container><md-input-container flex=25 style="padding-bottom: 25px!important;"><label>Target Gadget</label><md-select ng-model=targetGadget aria-label="Target Gadget" placeholder="Target Gadget" class=flex ng-change=refreshGadgetTargetFields(targetGadget)><md-option ng-repeat="gadget in gadgetsTargets" ng-value=gadget.id>{{prettyGadgetInfo(gadget)}}</md-option></md-select></md-input-container><md-input-container flex=25><label>{{targetDatasource?\'Target Field\' + \'(\' + targetDatasource + \')\':\'Target Field\'}}</label> <input class=flex list=targetGadgetFieldlist ng-model=targetGadgetField><datalist id=targetGadgetFieldlist><option ng-repeat="field in gadgetTargetFields" ng-value=field.field>{{field.field}}</option></datalist></md-input-container><md-input-container class=hide flex=25><md-checkbox ng-model=filterChaining class=flex>Unchained filter</md-checkbox></md-input-container><md-input-container flex=5><md-button class="md-icon-button md-primary" aria-label="Add Connection" ng-click=create(findEmitterGadgetID(emitterGadget),emitterGadgetField,targetGadget,targetGadgetField,filterChaining)><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list><md-subheader class="md-primary form-header">Connections:</md-subheader><md-table-container style="margin-bottom: 12px;"><table md-table ng-model=connections md-progress=promise><thead md-head><tr md-row><th md-column><span>Source Gadget</span></th><th md-column><span>Source Field</span></th><th md-column><span>Target Gadget</span></th><th md-column><span>Target Field</span></th><th md-column><span>Options</span></th></tr></thead><tbody md-body><tr md-row md-select=c md-select-id=name md-auto-select ng-repeat="c in connections"><td md-cell>{{ generateGadgetInfo(c.source) }}</td><td md-cell>{{c.sourceField}}</td><td md-cell>{{ generateGadgetInfo(c.target) }}</td><td md-cell>{{c.targetField}}</td><td md-cell><md-button class="md-icon-button md-primary" aria-label="Edit Connection" ng-click=edit(c.source,c.sourceField,c.target,c.targetField,c.filterChaining)><md-icon>create</md-icon></md-button><md-button class="md-icon-button md-warn" aria-label="Delete connection" ng-click=delete(c.source,c.sourceField,c.target,c.targetField,c.filterChaining)><md-icon>clear</md-icon></md-button></td></tr></tbody></table></md-table-container></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-raised md-primary">Close</md-button></md-dialog-actions></form></md-dialog>');
+$templateCache.put('app/partials/edit/datalinkDialog.html','<md-dialog aria-label=Pages><md-toolbar><div class=md-toolbar-tools><h2>Datalink</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Add new connection:</md-subheader><md-list><md-list-item class=md-no-proxy><md-input-container flex=25><label>Source</label> <input list=gadgetsSourceslist id=gadgetsSourceslis ng-model=emitterGadget ng-change=refreshGadgetEmitterFields(emitterGadget)><datalist id=gadgetsSourceslist><option ng-repeat="gadget in gadgetsSources" value={{gadget.prettyTitle}}>{{gadget.prettyTitle}}</option></datalist></md-input-container><md-input-container flex=25><label>Source Field</label> <input list=emitterGadgetFieldlist id=emitterGadgetFieldlis ng-model=emitterGadgetField><datalist id=emitterGadgetFieldlist><option ng-repeat="field in gadgetEmitterFields" value={{field.field}}>{{field.field}}</option></datalist></md-input-container><md-input-container flex=25 style="padding-bottom: 25px!important;"><label>Target Gadget</label><md-select ng-model=targetGadget aria-label="Target Gadget" placeholder="Target Gadget" class=flex ng-change=refreshGadgetTargetFields(targetGadget)><md-option ng-repeat="gadget in gadgetsTargets" ng-value=gadget.id>{{prettyGadgetInfo(gadget)}}</md-option></md-select></md-input-container><md-input-container flex=25><label>{{targetDatasource?\'Target Field\' + \'(\' + targetDatasource + \')\':\'Target Field\'}}</label> <input class=flex id=targetGadgetFieldlis list=targetGadgetFieldlist ng-model=targetGadgetField><datalist id=targetGadgetFieldlist><option ng-repeat="field in gadgetTargetFields" value={{field.field}}>{{field.field}}</option></datalist></md-input-container><md-input-container class=hide flex=25><md-checkbox ng-model=filterChaining class=flex>Unchained filter</md-checkbox></md-input-container><md-input-container flex=5><md-button class="md-icon-button md-primary" aria-label="Add Connection" ng-click=create(findEmitterGadgetID(emitterGadget),emitterGadgetField,targetGadget,targetGadgetField,filterChaining)><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list><md-subheader class="md-primary form-header">Connections:</md-subheader><md-table-container style="margin-bottom: 12px;"><table md-table ng-model=connections md-progress=promise><thead md-head><tr md-row><th md-column><span>Source Gadget</span></th><th md-column><span>Source Field</span></th><th md-column><span>Target Gadget</span></th><th md-column><span>Target Field</span></th><th md-column><span>Options</span></th></tr></thead><tbody md-body><tr md-row md-select=c md-select-id=name md-auto-select ng-repeat="c in connections"><td md-cell>{{ generateGadgetInfo(c.source) }}</td><td md-cell>{{c.sourceField}}</td><td md-cell>{{ generateGadgetInfo(c.target) }}</td><td md-cell>{{c.targetField}}</td><td md-cell><md-button class="md-icon-button md-primary" aria-label="Edit Connection" ng-click=edit(c.source,c.sourceField,c.target,c.targetField,c.filterChaining)><md-icon>create</md-icon></md-button><md-button class="md-icon-button md-warn" aria-label="Delete connection" ng-click=delete(c.source,c.sourceField,c.target,c.targetField,c.filterChaining)><md-icon>clear</md-icon></md-button></td></tr></tbody></table></md-table-container></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-raised md-primary">Close</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/datasourcesDialog.html','<md-dialog aria-label=Layers><md-toolbar><div class=md-toolbar-tools><h2>Page Datasources</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Datasources:</md-subheader><md-list><md-list-item ng-repeat="(nameDatasource, data) in dashboard.pages[selectedpage].datasources"><md-input-container flex=60><label>Datasource name</label> <input ng-model=nameDatasource md-autofocus disabled></md-input-container><md-input-container flex=40><md-button ng-if="data.triggers.length == 0" class="md-icon-button md-warn" aria-label="Delete Datasource" ng-click=delete(nameDatasource)><md-icon>clear</md-icon></md-button></md-input-container></md-list-item></md-list><md-subheader>Add New Datasource</md-subheader><md-list><md-list-item><md-input-container flex=80><md-select required md-autofocus placeholder="Select new page datasource" ng-model=datasource md-on-open=loadDatasources()><md-option ng-if=!dashboard.pages[selectedpage].datasources[datasource.identification] ng-value=datasource ng-repeat="datasource in datasources">{{datasource.identification}}</md-option></md-select></md-input-container><md-input-container flex=30><md-button class="md-icon-button md-primary" aria-label="Add Datasource" ng-click=create()><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-raised md-primary">Close</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/deleteErrorDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title><span ng-if=!showSynoptic>Dashboard Editor</span><span ng-if=showSynoptic>Synoptic Editor</span></div><div class=md-dialog-alert-text><span ng-if=!showSynoptic>There was an error deleting your dashboard! </span><span ng-if=showSynoptic>There was an error deleting your synoptic!</span></div></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class=ok-button ng-click="answer(\'OK\')">Ok</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/deleteOKDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title><span ng-if=!showSynoptic>Dashboard Editor</span><span ng-if=showSynoptic>Synoptic Editor</span></div><div class=md-dialog-alert-text><span ng-if=!showSynoptic>Your dashboard was successfully Deleted! </span><span ng-if=showSynoptic>Your synoptic was successfully Deleted!</span></div></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class=ok-button ng-click="answer(\'OK\')">Ok</md-button></md-dialog-actions></form></md-dialog>');
@@ -15821,7 +16074,7 @@ $templateCache.put('app/partials/edit/editDashboardSidenav.html','<md-sidenav cl
 $templateCache.put('app/partials/edit/editDashboardStyleDialog.html','<md-dialog aria-label=Layers><md-toolbar><div class=md-toolbar-tools><h2>Styled</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Gadgets Header:</md-subheader><div layout=row layout-margin layout-align="left center" style="margin: 10px 15px;"><md-checkbox flex=5 ng-model=style.header.enable class=checkbox-adjust placeholder="Enable Header"><md-tooltip md-direction=top>Enable/Disable Header</md-tooltip></md-checkbox><md-input-container flex=20><input ng-model=style.header.height type=number placeholder="Header Height"></md-input-container><md-input-container flex=30><label>Header Background</label><color-picker flex=40 ng-model=style.header.backgroundColor></color-picker></md-input-container></div><md-subheader class="md-primary form-header">Gadgets title:</md-subheader><div layout=row layout-margin layout-align="left center" style="margin: 10px 15px;"><md-input-container flex=30><label>Header Text Color</label><color-picker flex=50 ng-model=style.header.title.textColor></color-picker></md-input-container><md-input-container flex=30><label>Header Icon Color</label><color-picker flex=50 ng-model=style.header.title.iconColor></color-picker></md-input-container></div><md-subheader class="md-primary form-header">Gadgets body:</md-subheader><div layout=row layout-margin layout-align="left center" style="margin: 10px 15px;"><md-input-container flex=30><label>Body Background</label><color-picker flex=100 ng-model=style.backgroundColor></color-picker></md-input-container><md-input-container flex=50><input ng-model=style.padding type=number placeholder="Content Padding"></md-input-container></div><div layout=row layout-margin layout-align="left center" style="margin: 10px 15px;"><md-input-container flex=33><input ng-model=style.border.width type=number placeholder="Border width"></md-input-container><md-input-container flex=33><input ng-model=style.border.radius type=number placeholder="Corner Radius"></md-input-container><md-input-container flex=30><label>Border Color</label><color-picker flex=33 ng-model=style.border.color></color-picker></md-input-container></div><md-subheader class="md-primary form-header">Gadgets Template:</md-subheader><div layout=row layout-margin layout-align="left center" style="margin: 10px 15px;"><md-checkbox flex=50 ng-model=style.nomargin class=checkbox-adjust placeholder="Hide button clean filters">No margin</md-checkbox></div></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-primary md-raised">Close</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/editDataDiscoveryColumnStyle.html','<md-dialog aria-label="Add Metrics"><md-toolbar><div class=md-toolbar-tools><h2>Column Style</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Column Alias:</md-subheader><md-input-container flex=50><label>Alias</label> <input ng-model=alias md-autofocus></md-input-container><md-subheader class="md-primary form-header">Conditional Style:</md-subheader><md-list><md-list-item ng-repeat="style in styles"><md-input-container flex=10><label>Condition</label><md-select ng-model=style.cond placeholder="Select a operation"><md-option value=all>all</md-option><md-option value=data>data</md-option><md-option value=total>total</md-option><md-option value=subtotals>subtotals</md-option><md-option value=equal>=</md-option><md-option value=mayorequal>>=</md-option><md-option value=minorequal>&#60;=</md-option><md-option value=mayor>></md-option><md-option value=minor>&#60;</md-option><md-option value=between>between</md-option><md-option value=in>in</md-option></md-select></md-input-container><md-input-container flex=30 style="height: 35px;"><label>Value</label> <input ng-model=style.val></md-input-container><md-input-container ng-if="style.cond == \'between\'" flex=30 style="height: 35px;"><label>Value</label> <input type=text class=flex ng-model=val2></md-input-container><md-input-container flex=30 style="height: 35px;"><label>CSS Style</label> <input ng-model=style.style></md-input-container><md-input-container flex=30 style="height: 35px;"><label>Transform value function</label> <input type=text class=flex ng-model=style.vfunction></md-input-container><md-input-container flex=30><md-button class="md-icon-button md-warn" aria-label="Delete layer" ng-click=delete($index)><md-icon>clear</md-icon></md-button></md-input-container></md-list-item></md-list><md-subheader>Add New Conditional Style</md-subheader><md-list><md-list-item class=md-no-proxy><md-input-container flex=15><label>Condition</label><md-select ng-model=cond aria-label=condition placeholder=Condition class=flex><md-option value=all>all</md-option><md-option value=data>data</md-option><md-option value=total>total</md-option><md-option value=subtotals>subtotals</md-option><md-option value=equal>=</md-option><md-option value=mayorequal>>=</md-option><md-option value=minorequal>&#60;=</md-option><md-option value=mayor>></md-option><md-option value=minor>&#60;</md-option><md-option value=between>between</md-option><md-option value=in>in</md-option></md-select></md-input-container><md-input-container flex=30 style="height: 35px;"><label>Value</label> <input type=text class=flex ng-model=val></md-input-container><md-input-container ng-if="cond == \'between\'" flex=30 style="height: 35px;"><label>Value</label> <input type=text class=flex ng-model=val2></md-input-container><md-input-container flex=30 style="height: 35px;"><label>CSS Style</label> <input type=text class=flex ng-model=style></md-input-container><md-input-container flex=30 style="height: 35px;"><label>Transform value function</label> <input type=text class=flex ng-model=vfunction></md-input-container><md-input-container flex=10><md-button class="md-icon-button md-primary" aria-label="Add layer" ng-click=create()><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=cancel() class="md-raised md-primary">Close</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/editFavoriteGadgetListDialog.html','<md-dialog aria-label=Pages><md-toolbar><div class=md-toolbar-tools><h2>Favorite Gadgets</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-table-container style="margin-bottom: 12px;"><table md-table ng-model=identifications md-progress=promise><thead md-head><tr md-row><th md-column><span>identification</span></th><th md-column><span>Delete</span></th></tr></thead><tbody md-body><tr md-row md-select=c md-select-id=name md-auto-select ng-repeat="c in identifications"><td md-cell>{{c}}</td><td md-cell><md-button class="md-icon-button md-warn md-button ng-scope md-ink-ripple" aria-label=Select ng-click=delete(c)><md-icon>clear</md-icon></md-button></td></tr></tbody></table></md-table-container></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-raised md-primary">Close</md-button></md-dialog-actions></form></md-dialog>');
-$templateCache.put('app/partials/edit/editFilterDialog.html','<md-dialog aria-label=Container><md-toolbar><div class=md-toolbar-tools><h2>Edit Filters</h2><span flex></span><md-button class=md-icon-button ng-mousedown=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content layout-padding><md-subheader class="md-primary form-header">Filters:</md-subheader><div layout=row layout-margin layout-align="left center"><md-table-container style="margin-bottom: 12px;"><table md-table ng-model=element.filters md-progress=promise><thead md-head><tr md-row><th md-column><span>Identifier</span></th><th md-column><span>Type Filter</span></th><th md-column><span>Label Name</span></th><th md-column><span>Initially Filtered</span></th><th md-column><span>Hidden</span></th><th md-column><span>Options</span></th></tr></thead><tbody md-body><tr md-row md-select=c md-select-id=name md-auto-select ng-repeat="c in element.filters"><td md-cell>{{c.id}}</td><td md-cell>{{c.type}}</td><td md-cell>{{c.name}}</td><td md-cell><md-checkbox ng-disabled=true ng-model=c.initialFilter class=flex></md-checkbox></td><td md-cell><md-checkbox ng-disabled=true ng-model=c.hide class=flex></md-checkbox></td><td md-cell><md-button class="md-icon-button md-primary" aria-label="Edit Connection" ng-click=editFilter(c.id)><md-icon>create</md-icon></md-button><md-button class="md-icon-button md-warn" aria-label="Delete connection" ng-click=deleteFilter(c.id)><md-icon>clear</md-icon></md-button></td></tr></tbody></table></md-table-container></div><md-subheader class="md-primary form-header">Add new filter:</md-subheader><div layout=row layout-margin layout-align="left center"><md-input-container class=md-block flex=15><label>Identifier</label> <input class=flex ng-model=tempFilter.id required md-autofocus></md-input-container><md-input-container class=md-block flex=15 style="padding-bottom: 25px!important;"><label>Type Filter</label><md-select ng-model=tempFilter.type aria-label="type filter" placeholder="Type Filter" class=flex md-on-open=hideFields() ng-change=hideFields(tempFilter.type)><md-option ng-repeat="typeElement in typeList" ng-value=typeElement.id>{{typeElement.description}}</md-option></md-select></md-input-container><md-input-container class=md-block flex=15><label>Target Field</label> <input class=flex list=targetGadgetFieldlist ng-model=targetGadgetField><datalist id=targetGadgetFieldlist><option ng-repeat="field in gadgetTargetFields" ng-value=field.field>{{field.field}}</option></datalist></md-input-container><md-checkbox flex=15 ng-model=tempFilter.initialFilter ng-hide=hideInitialFilter class=checkbox-adjust placeholder="Initially filtered">Initially filtered</md-checkbox><md-checkbox flex=15 ng-model=tempFilter.hide class=checkbox-adjust ng-hide=hideHide placeholder="Hidden filter">Hide</md-checkbox></div><div layout=row layout-margin layout-align="left center"><md-input-container ng-hide=hideLabelName class=md-block flex-gt-sm><label>label Name</label> <input ng-model=tempFilter.name md-autofocus></md-input-container><md-input-container ng-hide=hideDatasource class=md-block flex=15 style="margin-bottom: 32px;"><label>Datasource</label><md-select required md-autofocus placeholder="Select datasource" ng-model=tempFilter.data.ds ng-model-options="{trackBy: \'$value\'}" md-on-open=loadDatasources() ng-change=setdsTargetFields()><md-option value=""></md-option><md-option ng-value=datasource.identification ng-repeat="datasource in datasources">{{datasource.identification}}</md-option></md-select></md-input-container><md-input-container ng-hide=hideDatasource class=md-block flex=15><label>Options Values</label> <input class=flex list=targetfieldlistopt ng-model=tempFilter.data.dsFieldValue><datalist id=targetfieldlistopt><option ng-repeat="field in dsTargetFields" ng-value=field.field>{{field.field}}</option></datalist></md-input-container><md-input-container ng-hide=hideDatasource class=md-block flex=15><label>Options Descriptions</label> <input class=flex list=targetfieldlistdesc ng-model=tempFilter.data.dsFieldDes><datalist id=targetfieldlistdesc><option ng-repeat="field in dsTargetFields" ng-value=field.field>{{field.field}}</option></datalist></md-input-container><md-input-container ng-hide=hideOperator class=md-block style="padding-bottom: 25px!important;" flex-gt-sm><label>Operator</label><md-select ng-model=tempFilter.op aria-label=Operator placeholder=Operator class=flex><md-option ng-repeat="opElement in opList" ng-value=opElement.id>{{opElement.description}}</md-option></md-select></md-input-container><md-input-container class=md-block flex-gt-sm ng-hide=hideValue><label>Value</label> <input ng-model=tempFilter.value md-autofocus></md-input-container><md-list ng-hide=hideOptions><md-list-item class=md-no-proxy><md-input-container class=md-block flex-gt-sm><label>Value</label> <input ng-model=option md-autofocus></md-input-container><md-input-container class=md-block flex-gt-sm><label>Description</label> <input ng-model=description md-autofocus></md-input-container><md-input-container class=md-block flex-gt-sm><md-button class="md-icon-button md-primary" aria-label="Add Option" ng-click=addOption(option,description)><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list><md-table-container style="margin-bottom: 12px;" ng-hide=hideOptions><table md-table ng-model=tempFilter.data.options md-progress=promise><thead md-head><tr md-row><th md-column><span>Value</span></th><th md-column><span>Description</span></th><th md-column><span></span></th></tr></thead><tbody md-body><tr md-row md-select=opts md-select-id=name md-auto-select ng-repeat="opts in tempFilter.data.options"><td md-cell>{{opts}}</td><td md-cell>{{tempFilter.data.optionsDescription[$index]}}</td><td md-cell><md-button class="md-icon-button md-warn" aria-label="Delete target" ng-click=deleteOption(opts)><md-icon>clear</md-icon></md-button></td></tr></tbody></table></md-table-container></div><md-subheader ng-if="element.type!=\'gadgetfilter\'" class="md-primary form-header">Filter layout:</md-subheader><div layout=row ng-if="element.type!=\'gadgetfilter\'" layout-margin layout-align="left center"><md-checkbox flex=50 ng-model=element.filtersInModal class=checkbox-adjust placeholder="Show filters in modal">Show filters in modal</md-checkbox><md-checkbox flex=50 ng-model=element.hideBadges class=checkbox-adjust placeholder="Hide active filters">Hide active filters</md-checkbox><md-checkbox flex=50 ng-model=element.hidebuttonclear class=checkbox-adjust placeholder="Hide button clean filters">Hide button clean filters</md-checkbox></div></md-dialog-content></form><md-dialog-actions layout=row><md-input-container class=md-block><md-button ng-mousedown=addFilter() class="md-raised md-primary">CREATE</md-button></md-input-container><md-input-container class=md-block><md-button ng-mousedown=hide() class="md-raised md-primary">Close</md-button></md-input-container></md-dialog-actions></md-dialog>');
+$templateCache.put('app/partials/edit/editFilterDialog.html','<md-dialog aria-label=Container><md-toolbar><div class=md-toolbar-tools><h2>Edit Filters</h2><span flex></span><md-button class=md-icon-button ng-mousedown=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content layout-padding><md-subheader class="md-primary form-header">Filters:</md-subheader><div layout=row layout-margin layout-align="left center"><md-table-container style="margin-bottom: 12px;"><table md-table ng-model=element.filters md-progress=promise><thead md-head><tr md-row><th md-column><span>Identifier</span></th><th md-column><span>Type Filter</span></th><th md-column><span>Label Name</span></th><th md-column><span>Initially Filtered</span></th><th md-column><span>Hidden</span></th><th md-column><span>Options</span></th></tr></thead><tbody md-body><tr md-row md-select=c md-select-id=name md-auto-select ng-repeat="c in element.filters"><td md-cell>{{c.id}}</td><td md-cell>{{c.type}}</td><td md-cell>{{c.name}}</td><td md-cell><md-checkbox ng-disabled=true ng-model=c.initialFilter class=flex></md-checkbox></td><td md-cell><md-checkbox ng-disabled=true ng-model=c.hide class=flex></md-checkbox></td><td md-cell><md-button class="md-icon-button md-primary" aria-label="Edit Connection" ng-click=editFilter(c.id)><md-icon>create</md-icon></md-button><md-button class="md-icon-button md-warn" aria-label="Delete connection" ng-click=deleteFilter(c.id)><md-icon>clear</md-icon></md-button></td></tr></tbody></table></md-table-container></div><md-subheader class="md-primary form-header">Add new filter:</md-subheader><div layout=row layout-margin layout-align="left center"><md-input-container class=md-block flex=15><label>Identifier</label> <input class=flex ng-model=tempFilter.id required md-autofocus></md-input-container><md-input-container class=md-block flex=15 style="padding-bottom: 25px!important;"><label>Type Filter</label><md-select ng-model=tempFilter.type aria-label="type filter" placeholder="Type Filter" class=flex md-on-open=hideFields() ng-change=hideFields(tempFilter.type)><md-option ng-repeat="typeElement in typeList" ng-value=typeElement.id>{{typeElement.description}}</md-option></md-select></md-input-container><md-input-container class=md-block flex=15><label>Target Field</label> <input class=flex id=targetGadgetFieldlis list=targetGadgetFieldlist ng-model=targetGadgetField><datalist id=targetGadgetFieldlist><option ng-repeat="field in gadgetTargetFields" value={{field.field}}>{{field.field}}</option></datalist></md-input-container><md-checkbox flex=15 ng-model=tempFilter.initialFilter ng-hide=hideInitialFilter class=checkbox-adjust placeholder="Initially filtered">Initially filtered</md-checkbox><md-checkbox flex=15 ng-model=tempFilter.hide class=checkbox-adjust ng-hide=hideHide placeholder="Hidden filter">Hide</md-checkbox></div><div layout=row layout-margin layout-align="left center"><md-input-container ng-hide=hideLabelName class=md-block flex-gt-sm><label>label Name</label> <input ng-model=tempFilter.name md-autofocus></md-input-container><md-input-container ng-hide=hideDatasource class=md-block flex=15 style="margin-bottom: 32px;"><label>Datasource</label><md-select required md-autofocus placeholder="Select datasource" ng-model=tempFilter.data.ds ng-model-options="{trackBy: \'$value\'}" md-on-open=loadDatasources() ng-change=setdsTargetFields()><md-option value=""></md-option><md-option ng-value=datasource.identification ng-repeat="datasource in datasources">{{datasource.identification}}</md-option></md-select></md-input-container><md-input-container ng-hide=hideDatasource class=md-block flex=15><label>Options Values</label> <input class=flex id=targetfieldlistop list=targetfieldlistopt ng-model=tempFilter.data.dsFieldValue><datalist id=targetfieldlistopt><option ng-repeat="field in dsTargetFields" value={{field.field}}>{{field.field}}</option></datalist></md-input-container><md-input-container ng-hide=hideDatasource class=md-block flex=15><label>Options Descriptions</label> <input class=flex id=targetfieldlistdes list=targetfieldlistdesc ng-model=tempFilter.data.dsFieldDes><datalist id=targetfieldlistdesc><option ng-repeat="field in dsTargetFields" value={{field.field}}>{{field.field}}</option></datalist></md-input-container><md-input-container ng-hide=hideOperator class=md-block style="padding-bottom: 25px!important;" flex-gt-sm><label>Operator</label><md-select ng-model=tempFilter.op aria-label=Operator placeholder=Operator class=flex><md-option ng-repeat="opElement in opList" ng-value=opElement.id>{{opElement.description}}</md-option></md-select></md-input-container><md-input-container class=md-block flex-gt-sm ng-hide=hideValue><label>Value</label> <input ng-model=tempFilter.value md-autofocus></md-input-container><md-list ng-hide=hideOptions><md-list-item class=md-no-proxy><md-input-container class=md-block flex-gt-sm><label>Value</label> <input ng-model=option md-autofocus></md-input-container><md-input-container class=md-block flex-gt-sm><label>Description</label> <input ng-model=description md-autofocus></md-input-container><md-input-container class=md-block flex-gt-sm><md-button class="md-icon-button md-primary" aria-label="Add Option" ng-click=addOption(option,description)><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list><md-table-container style="margin-bottom: 12px;" ng-hide=hideOptions><table md-table ng-model=tempFilter.data.options md-progress=promise><thead md-head><tr md-row><th md-column><span>Value</span></th><th md-column><span>Description</span></th><th md-column><span></span></th></tr></thead><tbody md-body><tr md-row md-select=opts md-select-id=name md-auto-select ng-repeat="opts in tempFilter.data.options"><td md-cell>{{opts}}</td><td md-cell>{{tempFilter.data.optionsDescription[$index]}}</td><td md-cell><md-button class="md-icon-button md-warn" aria-label="Delete target" ng-click=deleteOption(opts)><md-icon>clear</md-icon></md-button></td></tr></tbody></table></md-table-container></div><md-subheader ng-if="element.type!=\'gadgetfilter\'" class="md-primary form-header">Filter layout:</md-subheader><div layout=row ng-if="element.type!=\'gadgetfilter\'" layout-margin layout-align="left center"><md-checkbox flex=50 ng-model=element.filtersInModal class=checkbox-adjust placeholder="Show filters in modal">Show filters in modal</md-checkbox><md-checkbox flex=50 ng-model=element.hideBadges class=checkbox-adjust placeholder="Hide active filters">Hide active filters</md-checkbox><md-checkbox flex=50 ng-model=element.hidebuttonclear class=checkbox-adjust placeholder="Hide button clean filters">Hide button clean filters</md-checkbox></div></md-dialog-content></form><md-dialog-actions layout=row><md-input-container class=md-block><md-button ng-mousedown=addFilter() class="md-raised md-primary">CREATE</md-button></md-input-container><md-input-container class=md-block><md-button ng-mousedown=hide() class="md-raised md-primary">Close</md-button></md-input-container></md-dialog-actions></md-dialog>');
 $templateCache.put('app/partials/edit/editGadgetDialog.html','<md-dialog class=modal-lg aria-label=GadgetEditor><md-toolbar><div class=md-toolbar-tools><h2>Edit Gadget</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak style=min-width:800px><md-subheader class="md-primary form-header">Edit Content:</md-subheader><md-input-container><label>Datasource</label><md-select required md-autofocus placeholder="Select new template datasource" ng-model=element.datasource ng-model-options="{trackBy: \'$value.name\'}" md-on-open=loadDatasources()><md-option value=""></md-option><md-option ng-value={name:datasource.identification,id:datasource.id,refresh:datasource.refresh,type:datasource.mode} ng-repeat="datasource in datasources">{{datasource.identification}}</md-option></md-select></md-input-container><div style=margin-top:25px;><md-input-container layout=horizontal layout-padding class=md-dialog-content style="margin-top: -32px;margin-bottom: -28px;"><md-toolbar flex ng-if="contenteditor.html === element.content" class="small-toolbar green-toolbar"><h5 class=no-margin><span>HTML Compiled & Synchronized</span></h5></md-toolbar><md-toolbar flex ng-if="contenteditor.html !== element.content" class="small-toolbar md-accent"><h5 class=no-margin><span>HTML NO compiled & NO Synchronized</span></h5></md-toolbar><div flex=0></div><md-toolbar flex ng-if="contenteditor.js === element.contentcode" class="small-toolbar green-toolbar"><h5 class=no-margin><span>JS Compiled & Synchronized</span></h5></md-toolbar><md-toolbar flex ng-if="contenteditor.js !== element.contentcode" class="small-toolbar md-accent"><h5 class=no-margin><span>JS NO compiled & NO Synchronized</span></h5></md-toolbar></md-input-container><md-input-container layout=horizontal layout-padding><div flex><div id=htmleditor style=height:350px></div></div><div flex><div id=jseditor style=height:350px></div></div></md-input-container></div><div layout=row layout-align="end center" style=margin-top:25px;><md-dialog-actions layout=row><span flex></span><md-button ng-click=compile() ng-show=!livecompilation class="md-raised md-secondary">Compile & Synchronize</md-button><md-button ng-click="livecompilation = !livecompilation" class="md-raised md-secondary">{{livecompilation?\'Disable Live Compilation\':\'Enable Live Compilation\'}}</md-button><md-button ng-click=hide() class="md-raised md-primary">Close</md-button></md-dialog-actions></div></form></md-dialog>');
 $templateCache.put('app/partials/edit/editGadgetHTML5Dialog.html','<md-dialog class=modal-lg aria-label=GadgetEditor><md-toolbar><div class=md-toolbar-tools><h2>Edit Gadget</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-subheader class="md-primary form-header">Edit Content:</md-subheader><div style=margin-top:25px;><md-input-container layout=horizontal layout-padding class=md-dialog-content style="margin-top: -32px;margin-bottom: -28px;"><md-toolbar ng-if="contenteditor.html === element.content" flex class="small-toolbar green-toolbar"><h5 class=no-margin><span>HTML 5 Compiled & Synchronized</span></h5></md-toolbar><md-toolbar ng-if="contenteditor.html !== element.content" flex class="small-toolbar md-accent"><h5 class=no-margin><span>HTML 5 NO compiled & NO Synchronized</span></h5></md-toolbar></md-input-container></div><md-input-container class=md-dialog-content><div flex><div id=htmleditor style=height:350px></div></div></md-input-container><md-dialog-actions layout=row><span flex></span><md-button ng-click=compile() ng-show=!livecompilation class="md-raised md-secondary">Compile & Synchronize</md-button><md-button ng-click="livecompilation = !livecompilation" class="md-raised md-secondary">{{livecompilation?\'Disable Live Compilation\':\'Enable Live Compilation\'}}</md-button><md-button ng-click=hide() class="md-raised md-primary">Close</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/editPageButtons.html','<div class=sidenav-fab layout=row layout-align="center end"><md-button class="md-fab md-mini md-primary" ng-click=main.sidenav.toggle()><md-icon>settings</md-icon></md-button><md-button class="md-fab md-mini md-danger" ng-click=main.addItem()><md-icon>add</md-icon><md-tooltip>Add widget</md-tooltip></md-button></div>');
@@ -15831,31 +16084,31 @@ $templateCache.put('app/partials/edit/gadgetDeleted.html','<md-dialog><form ng-c
 $templateCache.put('app/partials/edit/initLocalStorageDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title>Editor</div><div class=md-dialog-alert-text>Do you have a local version later than the version recovered from the server, do you want to load the local version?</div></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class=cancel-button ng-click=hide()>Cancel</md-button><md-button class=ok-button ng-click=ok()>OK</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/layersDialog.html','<md-dialog aria-label=Layers><form ng-cloak><md-toolbar><div class=md-toolbar-tools><h2>Page Layers</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><md-dialog-content><md-subheader>Layers</md-subheader><md-list><md-list-item ng-repeat="layer in dashboard.pages[selectedpage].layers"><md-input-container flex=70><label>Layer name</label> <input ng-model=layer.title required md-autofocus></md-input-container><md-input-container flex=30><md-button ng-if="!$first && dashboard.pages.length > 1" class="md-icon-button md-primary" aria-label=up ng-click=moveUpLayer($index)><md-icon>arrow_upward</md-icon></md-button><md-button ng-if="!$last && dashboard.pages.length > 1" class="md-icon-button md-primary" aria-label=down ng-click=moveDownLayer($index)><md-icon>arrow_downward</md-icon></md-button><md-button ng-if="dashboard.pages[selectedpage].layers.length > 1" class="md-icon-button md-warn" aria-label="Delete layer" ng-click=delete($index)><md-icon>clear</md-icon></md-button></md-input-container></md-list-item></md-list><md-subheader>Add New Layer</md-subheader><md-list><md-list-item><md-input-container flex=70><label>Layer name</label> <input ng-model=title required md-autofocus></md-input-container><md-input-container flex=30><md-button class="md-icon-button md-primary" aria-label="Add layer" ng-click=create()><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class=md-primary>Close</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/pagesDialog.html','<md-dialog class=dialog-lg aria-label=Pages><md-toolbar><div class=md-toolbar-tools><h2>Pages</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Add New Page:</md-subheader><md-list><md-list-item><md-input-container flex=40><label>Page name</label> <input ng-model=title required md-autofocus></md-input-container><md-autocomplete style="margin-right: 6px;" flex=30 ng-disabled=false md-no-cache=false md-selected-item=selectedIconItem md-search-text-change=ctrl.searchTextChange(ctrl.searchText) md-search-text=searchIconText md-selected-item-change=ctrl.selectedItemChange(item) md-items="icon in queryIcon(searchIconText)" md-item-text=icon md-min-length=0 md-menu-class=autocomplete-custom-template md-floating-label="Select icon of page"><md-item-template><span class=item-title><md-icon>{{icon}}</md-icon><span>{{icon}}</span></span></md-item-template></md-autocomplete><lf-ng-md-file-input flex=30 lf-files=file lf-placeholder="" lf-browse-label="Change Background Img" accept=image/* progress lf-filesize=5MB lf-remove-label=""></lf-ng-md-file-input><md-input-container class=btn-add-page><md-button class="md-icon-button md-primary" aria-label="Add page" ng-click=create()><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list><md-subheader class="md-primary form-header">Pages:</md-subheader><md-list><md-list-item ng-repeat="page in dashboard.pages"><md-input-container flex=40><label>Page name</label> <input ng-model=page.title required md-autofocus></md-input-container><md-autocomplete flex=30 ng-disabled=false md-no-cache=false md-selected-item=ctrl.icons[$index] md-search-text-change=ctrl.searchTextChange(ctrl.searchText) md-search-text=page.icon md-selected-item-change=ctrl.selectedItemChange(item) md-items="icon in queryIcon(page.icon)" md-item-text=icon md-min-length=0 md-menu-class=autocomplete-custom-template md-floating-label="Select icon of page"><md-item-template><span class=item-title><md-icon>{{icon}}</md-icon><span>{{icon}}</span></span></md-item-template></md-autocomplete><md-input-container flex=30><label>Background Color</label><color-picker options="{restrictToFormat:false, preserveInputFormat:false}" ng-model=page.background.color></color-picker></md-input-container><lf-ng-md-file-input ng-change=onFilesChange($index) lf-api=apiUpload[$index] lf-files=auxUpload[$index].file lf-placeholder="" lf-browse-label="Change Background Img" accept=image/* progress lf-filesize=5MB lf-remove-label=""></lf-ng-md-file-input><md-input-container flex=30 class=btn-add-page><md-button ng-if="!$first && dashboard.pages.length > 1" class="md-icon-button md-primary" aria-label=up ng-click=moveUpPage($index)><md-icon>arrow_upward</md-icon></md-button><md-button ng-if="!$last && dashboard.pages.length > 1" class="md-icon-button md-primary" aria-label=down ng-click=moveDownPage($index)><md-icon>arrow_downward</md-icon></md-button><md-button ng-if="dashboard.pages.length > 1" class="md-icon-button md-warn" aria-label="Delete page" ng-click=delete($index)><md-icon>clear</md-icon></md-button></md-input-container></md-list-item></md-list></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-primary md-raised">Close</md-button></md-dialog-actions></form></md-dialog>');
-$templateCache.put('app/partials/edit/saveAsPrebuildGadgetDialog.html','<md-dialog aria-label=Layers><md-toolbar><div class=md-toolbar-tools><h2>Save As Prebuild Gadget</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Type indentification and descripcion to save as Prebuild Gadget</md-subheader><div layout=row style=margin-top:25px;><md-input-container flex=100 class=md-block><label>Identification</label> <input ng-model=identification minlength=5 maxlength=255 ng-pattern=/^[a-zA-Z_0-9]+$/ md-autofocus placeholder="Type more than 5 characters"></md-input-container></div><div layout=row style=margin-top:25px;><md-input-container flex=100 class=md-block><label>Description</label> <textarea ng-model=description minlength=5 maxlength=512 rows=2 placeholder="Type more than 5 characters">\r\n        </textarea></md-input-container></div></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-raised md-secondary">Cancel</md-button><md-button ng-disabled="!(identification.length >=5 && identification.length <=255 && description.length >=5 && description.length <=512)" ng-click=saveAsPrebuildGadget() class="md-primary md-raised">Save</md-button></md-dialog-actions></form></md-dialog>');
+$templateCache.put('app/partials/edit/saveAsPrebuildGadgetDialog.html','<md-dialog aria-label=Layers><md-toolbar><div class=md-toolbar-tools><h2>Save As Prebuild Gadget</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Type indentification and descripcion to save as Prebuild Gadget</md-subheader><div layout=row style=margin-top:25px;><md-input-container flex=100 class=md-block><label>Identification</label> <input ng-model=identification minlength=5 maxlength=255 ng-pattern=/^[a-zA-Z_0-9]+$/ md-autofocus placeholder="Type more than 5 characters"></md-input-container></div><div layout=row style=margin-top:25px;><md-input-container flex=100 class=md-block><label>Description</label> <textarea ng-model=description minlength=5 maxlength=512 rows=2 placeholder="Type more than 5 characters">\n        </textarea></md-input-container></div></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-raised md-secondary">Cancel</md-button><md-button ng-disabled="!(identification.length >=5 && identification.length <=255 && description.length >=5 && description.length <=512)" ng-click=saveAsPrebuildGadget() class="md-primary md-raised">Save</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/saveDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title><span ng-if=!showSynoptic>Dashboard Editor</span><span ng-if=showSynoptic>Synoptic Editor</span></div><div class=md-dialog-alert-text><span ng-if=!showSynoptic>Your dashboard was successfully saved!</span><span ng-if=showSynoptic>Your synoptic was successfully saved!</span></div></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class="md-raised md-primary" ng-click="answer(\'OK\')">Ok</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/saveErrorDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title><span ng-if=!showSynoptic>Dashboard Editor</span><span ng-if=showSynoptic>Synoptic Editor</span></div><div class=md-dialog-alert-text><span ng-if=!showSynoptic>There was an error saving your dashboard! </span><span ng-if=showSynoptic>There was an error saving your synoptic!</span></div></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class=ok-button ng-click="answer(\'OK\')">Ok</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/partials/edit/saveSynopticDialog.html','<md-dialog><form ng-cloak><md-dialog-content><div class=md-dialog-content layout=column layout-align="center center"><div class=md-dialog-alert-title>Synoptic Editor</div><div class=md-dialog-alert-text>Your synoptic has been temporarily stored, save the dashboard to save it permanently.</div></div></md-dialog-content><md-dialog-actions layout=row layout-align="center center"><md-button class=ok-button ng-click="answer(\'OK\')">Ok</md-button></md-dialog-actions></form></md-dialog>');
-$templateCache.put('app/partials/edit/urlParamDialog.html','<md-dialog aria-label=Pages><md-toolbar><div class=md-toolbar-tools><h2>URL Parameters</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Add new parameter:</md-subheader><md-list><md-list-item class=md-no-proxy><md-input-container flex=25><label>Parameter Name</label> <input type=text class=flex ng-model=paramName></md-input-container><md-input-container flex=25 style="padding-bottom: 25px!important;"><label>Parameter Type</label><md-select ng-model=type aria-label="Source Field" placeholder="Parameter Type" class=flex><md-option ng-repeat="type in types" ng-value=type>{{type}}</md-option></md-select></md-input-container><md-input-container flex=25 style="padding-bottom: 25px!important;"><label>Target Gadget</label><md-select ng-model=targetGadget aria-label="Target Gadget" placeholder="Target Gadget" class=flex ng-change=refreshGadgetTargetFields(targetGadget)><md-option ng-repeat="gadget in gadgetsTargets" ng-value=gadget.id>{{prettyGadgetInfo(gadget)}}</md-option></md-select></md-input-container><md-input-container flex=25><label>{{targetDatasource?\'Target Field\' + \'(\' + targetDatasource + \')\':\'Target Field\'}}</label> <input class=flex list=targetGadgetFieldlist ng-model=targetGadgetField><datalist id=targetGadgetFieldlist><option ng-repeat="field in gadgetTargetFields" ng-value=field.field>{{field.field}}</option></datalist></md-input-container><md-input-container flex=25><md-checkbox ng-model=mandatory class=flex>Mandatory</md-checkbox></md-input-container><md-input-container flex=5><md-button class="md-icon-button md-primary" aria-label="Add Connection" ng-click=create(paramName,type,targetGadget,targetGadgetField,mandatory)><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list><md-subheader class="md-primary form-header">Parameters:</md-subheader><md-table-container style="margin-bottom: 12px;"><table md-table ng-model=parameters md-progress=promise><thead md-head><tr md-row><th md-column><span>Parameter Name</span></th><th md-column><span>Parameter Type</span></th><th md-column><span>Target Gadget</span></th><th md-column><span>Target Field</span></th><th md-column><span>Mandatory</span></th><th md-column><span>Options</span></th></tr></thead><tbody md-body><tr md-row md-select=c md-select-id=name md-auto-select ng-repeat="c in parameters"><td md-cell>{{c.paramName | translate}}</td><td md-cell>{{c.type}}</td><td md-cell>{{ generateGadgetInfo(c.target) }}</td><td md-cell>{{c.targetField}}</td><td md-cell><md-checkbox ng-model=c.mandatory ng-disabled=true class=flex></md-checkbox></td><td md-cell><md-button class="md-icon-button md-primary" aria-label="Edit Connection" ng-click=edit(c.paramName,c.type,c.target,c.targetField,c.mandatory)><md-icon>create</md-icon></md-button><md-button class="md-icon-button md-warn" aria-label="Delete connection" ng-click=delete(c.paramName,c.type,c.target,c.targetField,c.mandatory)><md-icon>clear</md-icon></md-button></td></tr></tbody></table></md-table-container></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-raised md-primary">Close</md-button></md-dialog-actions></form></md-dialog>');
-$templateCache.put('app/partials/view/header.html','<md-toolbar ng-if=vm.dashboard.header.enable layout=row class=md-hue-2 layout-align="space-between center" ng-style="{\'height\': + vm.dashboard.header.height + \'px\', \'background\': vm.dashboard.header.backgroundColor}"><md-headline layout=row layout-align="start center" class=left-margin-10><img ng-if=vm.dashboard.header.logo.filedata ng-src={{vm.dashboard.header.logo.filedata}} ng-style="{\'height\': + vm.dashboard.header.logo.height + \'px\'}" style="padding-left: 12px; padding-right: 12px"><span class=header-title ng-style="{\'color\': vm.dashboard.header.textColor}">{{\'&nbsp;\' + vm.dashboard.header.title | translate}} </span><span class=header-title ng-style="{\'color\': vm.dashboard.header.iconColor}" ng-if=vm.dashboard.navigation.showBreadcrumbIcon>></span> <span class=header-page-title ng-style="{\'color\': vm.dashboard.header.pageColor}" ng-if=vm.dashboard.navigation.showBreadcrumb>{{vm.dashboard.pages[vm.selectedpage].title | translate}}</span></md-headline></md-toolbar>');
-$templateCache.put('app/partials/view/sidenav.html','<md-sidenav class="md-sidenav-right md-whiteframe-4dp" md-component-id=right><header class=nav-header></header><md-content flex="" role=navigation class="_md flex"><md-subheader class="md-no-sticky sidenav-subheader">Dashboard Pages</md-subheader><md-list class=md-hue-2><span ng-repeat="page in vm.dashboard.pages"><md-list-item md-colors="{background: ($index===vm.selectedpage ? \'primary\' : \'grey-A100\')}" ng-click=vm.setIndex($index) flex><md-icon ng-class="{{page.icon}} === \'\' ? \'ng-hide\' : \'sidenav-page-icon\'" md-colors="{color: ($index===vm.selectedpage ? \'grey-A100\' : \'primary\')}">{{page.icon}}</md-icon><p class=sidenav-page-title>{{page.title | translate}}</p></md-list-item></span></md-list></md-content></md-sidenav>');
-$templateCache.put('app/partials/view/tabsnav.html','<md-nav-bar ng-if="vm.dashboard.pages.length > 1" md-dynamic-height md-border-bottom><span ng-repeat="page in vm.dashboard.pages"><md-nav-item label=one md-nav-click=vm.setIndex($index)>{{page.title | translate}}</md-nav-item></span></md-nav-bar>');
-$templateCache.put('app/components/view/datadiscoveryComponent/datadiscovery.html','<div ng-if="vm.type != \'removed\' " style=height:100% layout=row flex><div flex layout=column><datadiscovery-field-selector flex ng-if="vm.ds && vm.config.config.editFields" columns=vm.config.config.discovery.columns config=vm.config.config></datadiscovery-field-selector><datadiscovery-data-draw flex ng-if=vm.ds reload-data-link=vm.reloadDataLink(reloadchild) get-data-and-style=vm.getDataAndStyle(getDataAndStyleChild) columns=vm.config.config.discovery.columns id=vm.id datastatus=vm.datastatus datasource=vm.ds config=vm.config.config filters=vm.filters></datadiscovery-data-draw></div><datadiscovery-field-picker flex=30 ng-if="vm.ds && vm.config.config.editFields" datasource=vm.ds id=vm.id fields=vm.config.config.discovery.fields.list metrics=vm.config.config.discovery.metrics.list></datadiscovery-field-picker></div><div ng-if="vm.type == \'removed\' " class="no-data-gadget wasremoved" layout=column><div class=no-data-title>NO DATA</div><div class=no-data-text>Sorry, we couldn\xB4t load the visual information for this gadget. This gadget was removed.</div></div>');
-$templateCache.put('app/components/view/elementComponent/element.html','<gridster-item ng-hide="!vm.editmode && !vm.datastatus && vm.element.showOnlyFiltered" item=vm.element ng-style="{\'background-color\':vm.element.backgroundColor, \'border-width\': vm.element.border.width + \'px\', \'border-color\': vm.element.border.color, \'border-radius\': vm.element.border.radius + \'px\', \'border-style\': \'solid\'}" ng-class="vm.isMaximized ? \'animate-show-hide widget-maximize\': \'animate-show-hide\'"><div class="element-container fullcontainer"><div class="md-toolbar-tools widget-header md-hue-2" flex ng-if=vm.element.header.enable ng-style="{\'background\':vm.element.header.backgroundColor, \'height\': vm.element.header.height + \'px\'}"><md-icon ng-if=vm.element.header.title.icon ng-style="{\'color\':vm.element.header.title.iconColor,\'font-size\' : \'24px\'}">{{vm.element.header.title.icon}}</md-icon><h5 ng-if="vm.element.header.enable && !vm.element.toolsopts.hideHeaderTitle" class=gadget-title flex ng-style="{\'color\':vm.element.header.title.textColor}" md-truncate>{{vm.element.header.title.text | translate}}</h5><div ng-repeat="menuOption in vm.element.customMenuOptions"><md-button ng-if="menuOption.position == \'header\'" ng-click=vm.sendCustomMenuOption(menuOption.id) style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src="{{menuOption.imagePath ? menuOption.imagePath : \'/controlpanel/static/images/dashboards/icon_button_controls.svg\'}}"><md-tooltip>{{menuOption.description}}</md-tooltip></md-button></div><md-button ng-if=vm.showFiltersInBody() ng-click="vm.toggleRight(vm.element.id+\'rightSidenav\')" style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/icon_filter.svg><md-tooltip>Filter</md-tooltip></md-button><md-button ng-if="vm.showfiltersInModal() " ng-click=vm.openFilterDialog() style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/icon_filter.svg><md-tooltip>Filter</md-tooltip></md-button><md-button ng-if="vm.editmode && vm.element.header.enable" style="margin-right: 10px;" class="drag-handler md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/Icon_move.svg><md-tooltip>Move</md-tooltip></md-button><div id="{{vm.element.id + \'toolbarheader\'}}"></div><div flex=nogrow layout-align="center right" ng-if="vm.editmode || (!vm.element.notshowDotsMenu && !vm.element.toolsopts.notshowDotsMenu )"><md-menu-bar><md-menu md-position-mode="target-right bottom" md-offset="-4 0"><button ng-click=$mdMenu.open() style="padding: 0px"><img ng-src={{vm.baseimg}}/static/images/dashboards/more.svg><md-tooltip>Options</md-tooltip></button><md-menu-content width=5><md-menu-item><md-button ng-click=vm.toggleFullScreen() aria-label=Fullscreen><img ng-if=!vm.isMaximized ng-src={{vm.baseimg}}/static/images/dashboards/Icon_full.svg> <img ng-if=vm.isMaximized ng-src={{vm.baseimg}}/static/images/dashboards/icon_minimize.svg> <span ng-if=!vm.isMaximized>Maximize</span> <span ng-if=vm.isMaximized>Restore</span></md-button></md-menu-item><md-menu-item ng-if="(!vm.iframe || vm.iframe && vm.editbuttonsiframe.filterGadgetMenu) && vm.editmode && vm.element.type != \'html5\'"><md-button ng-click=vm.openEditFilterDialog() aria-label="Edit Filter"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_menu_filter.svg> <span>Edit Filters</span></md-button></md-menu-item><md-menu-item ng-if="(!vm.iframe || vm.iframe && vm.editbuttonsiframe.saveAsPrebuildGadget) && vm.editmode && (vm.element.type == \'livehtml\' ||  vm.element.type == \'vuetemplate\' ||  vm.element.type == \'reacttemplate\') && !vm.element.gadgetid && !vm.element.tempgadget"><md-button ng-click=vm.openSaveAsPrebuildGadgetDialog() aria-label="Save as Prebuild Gadget"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_button_download_black.svg> <span>Save as Prebuild Gadget</span></md-button></md-menu-item><md-menu-item ng-if=!vm.element.toolsopts.hideDownloadExcel><md-button ng-click=vm.downloadData() aria-label=Download><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_download_data.png style="height:20px;color: #060E14;"> <span>Download Data</span></md-button></md-menu-item><md-menu-item ng-if="!vm.iframe && vm.editmode && vm.element.type === \'livehtml\'"><md-button ng-click=vm.openEditCustomMenuOptionsDialog() aria-label="Custom Menu Options"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_button_menu.svg style=height:20px;> <span>Custom Menu Options</span></md-button></md-menu-item><md-menu-item ng-if=vm.showfavoritesg><md-button ng-click=vm.addFavoriteDialog() aria-label="Add to Favorites"><img ng-src={{vm.baseimg}}/static/images/dashboards/star-default.svg style="height:20px;color: #060E14;"> <span>Add to Favorites</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && (!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.stylingGadgetMenu) )"><md-button ng-click=vm.openEditContainerDialog() aria-label="Edit Container"><img ng-src={{vm.baseimg}}/static/images/dashboards/style.svg> <span>Styling</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) && (vm.element.type == \'livehtml\' ||  vm.element.type == \'vuetemplate\' ||  vm.element.type == \'reacttemplate\')"><md-button ng-if="vm.element.template == null" ng-click=vm.openEditGadgetDialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button><md-button ng-if="vm.element.template != null" ng-click=vm.openEditTemplateParamsDialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode  && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) &&  (vm.element.type == \'html5\' )"><md-button ng-click=vm.openEditGadgetHTML5Dialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode  && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) && (vm.element.type != \'livehtml\' && vm.element.type != \'html5\'&& vm.element.type != \'gadgetfilter\'   && vm.element.type != \'vuetemplate\'  && vm.element.type != \'reacttemplate\')"><md-button ng-click=vm.openEditGadgetIframe() aria-label="Edit Container"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && (!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.removeGadgetMenu) )"><md-button ng-click=vm.deleteElement()><img ng-src={{vm.baseimg}}/static/images/dashboards/delete.svg> <span>Remove</span></md-button></md-menu-item><div ng-repeat="menuOption in vm.element.customMenuOptions"><md-menu-item ng-if="menuOption.position == \'menu\'"><md-button ng-click=vm.sendCustomMenuOption(menuOption.id)><img ng-src="{{menuOption.imagePath ? menuOption.imagePath : \'/controlpanel/static/images/dashboards/icon_button_controls.svg\'}}" style=height:20px;> <span>{{menuOption.description}}</span></md-button></md-menu-item></div></md-menu-content></md-menu></md-menu-bar></div></div><div flex ng-if=!vm.element.header.enable class=item-buttons><div ng-repeat="menuOption in vm.element.customMenuOptions"><md-button ng-if="menuOption.position == \'header\'" ng-click=vm.sendCustomMenuOption(menuOption.id) style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src="{{menuOption.imagePath ? menuOption.imagePath : \'/controlpanel/static/images/dashboards/icon_button_controls.svg\'}}"><md-tooltip>{{menuOption.description}}</md-tooltip></md-button></div><md-button ng-if=vm.showFiltersInBody() ng-click="vm.toggleRight(vm.element.id+\'rightSidenav\')" style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/icon_filter.svg><md-tooltip>Filter</md-tooltip></md-button><md-button ng-if=vm.showfiltersInModal() ng-click=vm.openFilterDialog() style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/icon_filter.svg><md-tooltip>Filter</md-tooltip></md-button><md-button ng-if=vm.editmode style="margin: 0px 10px 0px 0px;" class="drag-handler md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/Icon_move.svg><md-tooltip>Move</md-tooltip></md-button><div flex=nogrow layout-align="center right" ng-if="vm.editmode || (!vm.element.notshowDotsMenu && !vm.element.toolsopts.notshowDotsMenu)"><md-menu-bar><md-menu md-position-mode="target-right bottom" md-offset="-4 0"><button ng-click=$mdMenu.open() style="padding: 0px"><img ng-src={{vm.baseimg}}/static/images/dashboards/more.svg><md-tooltip>Options</md-tooltip></button><md-menu-content width=5><md-menu-item><md-button ng-click=vm.toggleFullScreen() aria-label=Fullscreen><img ng-if=!vm.isMaximized ng-src={{vm.baseimg}}/static/images/dashboards/Icon_full.svg> <img ng-if=vm.isMaximized ng-src={{vm.baseimg}}/static/images/dashboards/icon_minimize.svg> <span ng-if=!vm.isMaximized>Maximize</span> <span ng-if=vm.isMaximized>Restore</span></md-button></md-menu-item><md-menu-item ng-if="(!vm.iframe || vm.iframe && vm.editbuttonsiframe.filterGadgetMenu) && vm.editmode && vm.element.type != \'html5\'"><md-button ng-click=vm.openEditFilterDialog() aria-label="Edit Filter"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_menu_filter.svg> <span>Edit Filters</span></md-button></md-menu-item><md-menu-item ng-if=!vm.element.toolsopts.hideDownloadExcel><md-button ng-click=vm.downloadData() aria-label=Download><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_download_data.png style="height:20px;color: #060E14;"> <span>Download Data</span></md-button></md-menu-item><md-menu-item ng-if="!vm.iframe && vm.editmode && vm.element.type === \'livehtml\'"><md-button ng-click=vm.openEditCustomMenuOptionsDialog() aria-label="Custom Menu Options"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_button_menu.svg style=height:20px;> <span>Custom Menu Options</span></md-button></md-menu-item><md-menu-item ng-if=vm.showfavoritesg><md-button ng-click=vm.addFavoriteDialog() aria-label="Add to Favorites"><img ng-src={{vm.baseimg}}/static/images/dashboards/star-default.svg style="height:20px;color: #060E14;"> <span>Add to Favorites</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && (!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.stylingGadgetMenu) )"><md-button ng-click=vm.openEditContainerDialog() aria-label="Edit Container"><img ng-src={{vm.baseimg}}/static/images/dashboards/style.svg> <span>Styling</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) )|| vm.eventedit) && (vm.element.type == \'livehtml\' ||  vm.element.type == \'vuetemplate\' ||  vm.element.type == \'reacttemplate\')"><md-button ng-if="vm.element.template == null" ng-click=vm.openEditGadgetDialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button><md-button ng-if="vm.element.template != null" ng-click=vm.openEditTemplateParamsDialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) &&  (vm.element.type == \'html5\' )"><md-button ng-click=vm.openEditGadgetHTML5Dialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) && (vm.element.type != \'livehtml\' && vm.element.type != \'html5\'  && vm.element.type != \'gadgetfilter\'  && vm.element.type != \'vuetemplate\'  && vm.element.type != \'reacttemplate\')"><md-button ng-click=vm.openEditGadgetIframe() aria-label="Edit Container"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && (!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.removeGadgetMenu) )"><md-button ng-click=vm.deleteElement()><img ng-src={{vm.baseimg}}/static/images/dashboards/delete.svg> <span>Remove</span></md-button></md-menu-item><div ng-repeat="menuOption in vm.element.customMenuOptions"><md-menu-item ng-if="menuOption.position == \'menu\'"><md-button ng-click=vm.sendCustomMenuOption(menuOption.id)><img ng-src="{{menuOption.imagePath ? menuOption.imagePath : \'/controlpanel/static/images/dashboards/icon_button_controls.svg\'}}" style=height:20px;> <span>{{menuOption.description}}</span></md-button></md-menu-item></div></md-menu-content></md-menu></md-menu-bar></div></div><div layout=row layout-wrap layout-align="end start" ng-if="(vm.element.hideBadges === undefined || vm.element.hideBadges === false) && vm.element.type != \'gadgetfilter\'"><div ng-class=vm.elemntbadgesclass() ng-repeat=" data in vm.datastatus" style="margin-top: 5px; text-align: left; z-index:1"><div class=filter flex=20><span class=badges-filters title="{{data.name}} {{data.op}} {{data.value}}">{{data.name}} <span style="margin-left: 10px;margin-right: 2px" ng-click=vm.deleteFilter(data.id,data.field,data.op)>X</span></span></div></div></div><md-sidenav style="min-width: 50px !important;    width: 100% !important;    max-width: 257px !important;" ng-if="(vm.element.filtersInModal === undefined || vm.element.filtersInModal === false) && vm.element.type != \'gadgetfilter\' " class=md-sidenav-right md-component-id={{vm.element.id}}rightSidenav md-disable-backdrop="" md-whiteframe=4><md-content style="padding: 24px"><div layout=row layout-align="end start"><button type=button aria-label=Close style="background: 0 0;border: none; outline: 0; cursor: pointer;" ng-click="vm.toggleRight(vm.element.id+\'rightSidenav\')"><span style="font-size: 16px !important;" class="ods-dialog__close ods-icon ods-icon-close"></span></button></div><div id=_{{vm.element.id}}filters><filter id=vm.element.id datasource=vm.element.datasource config=vm.config hidebuttonclear=vm.element.hidebuttonclear buttonbig=false></filter></div></md-content></md-sidenav><livehtml ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\'}" ng-if="(vm.element.type == \'livehtml\' && (!vm.element.subtype || vm.element.subtype.startsWith(\'angularJS\'))) || vm.element.type == \'gadgetfilter\'" livecontent=vm.element.content filters=vm.config livecontentcode=vm.element.contentcode gadgetid=vm.element.gadgetid datasource=vm.element.datasource custommenuoptions=vm.element.customMenuOptions ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus showonlyfiltered=vm.element.showOnlyFiltered template=vm.element.template params=vm.element.params toolsopts=vm.element.toolsopts></livehtml><vuetemplate ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\'}" ng-if="vm.element.type == \'livehtml\' && vm.element.subtype.startsWith(\'vueJS\')" livecontent=vm.element.content filters=vm.config livecontentcode=vm.element.contentcode datasource=vm.element.datasource custommenuoptions=vm.element.customMenuOptions ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus showonlyfiltered=vm.element.showOnlyFiltered template=vm.element.template params=vm.element.params gadgetid=vm.element.gadgetid toolsopts=vm.element.toolsopts></vuetemplate><reacttemplate ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\'}" ng-if="vm.element.type == \'livehtml\' && vm.element.subtype.startsWith(\'reactJS\')" livecontent=vm.element.content filters=vm.config livecontentcode=vm.element.contentcode datasource=vm.element.datasource custommenuoptions=vm.element.customMenuOptions ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus showonlyfiltered=vm.element.showOnlyFiltered template=vm.element.template params=vm.element.params gadgetid=vm.element.gadgetid toolsopts=vm.element.toolsopts></reacttemplate><gadget ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\', \'display\': \'inline-block\', \'width\': \'calc(100% - 40px)\', \'position\': \'absolute\',\'top\': \'50%\',\'left\': \'50%\',\'transform\': \'translate(-50%, -50%)\'}" ng-if="vm.element.type != \'livehtml\'&& vm.element.type != \'html5\' && vm.element.type != \'gadgetfilter\' && vm.element.type != \'datadiscovery\'" ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus filters=vm.config></gadget><html5 ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\'}" ng-if="vm.element.type == \'html5\'" livecontent=vm.element.content datasource=vm.element.datasource ng-class=vm.elemntbodyclass() id=vm.element.id></html5><datadiscovery ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\', \'display\': \'inline-block\', \'width\': \'calc(100% - 40px)\', \'position\': \'absolute\',\'top\': \'50%\',\'left\': \'50%\',\'transform\': \'translate(-50%, -50%)\'}" ng-if="vm.element.type === \'datadiscovery\'" ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus filters=vm.config></datadiscovery><md-content ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\':\'0px 22px 22px 22px\', \'height\': \'calc(100% - \'+ (vm.element.header.height+22) + \'px)\'}" ng-if="vm.element.type == \'gadgetfilter\' && vm.element.header.enable"><div id=__{{vm.element.id}}filters class=ovfl><filter id=vm.element.id datasource=vm.element.datasource config=vm.config hidebuttonclear=vm.element.hidebuttonclear buttonbig=false></filter></div></md-content><md-content ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\':\'0px 22px 22px 22px\', \'height\': \'calc(100% - 22px)\'}" ng-if="vm.element.type == \'gadgetfilter\' && !vm.element.header.enable"><div id=__{{vm.element.id}}filters class=ovfl><filter id=vm.element.id datasource=vm.element.datasource config=vm.config hidebuttonclear=vm.element.hidebuttonclear buttonbig=false></filter></div></md-content><div ng-if="vm.datastatus == \'removed\'" class="no-data-gadget wasremoved" layout=column><div class=no-data-title>NO DATA</div><div class=no-data-text>Sorry, we couldn\xB4t load the visual information for this gadget. This gadget was removed.<br>Internal ID: {{vm.element.gadgetid}}</div></div></div></gridster-item>');
-$templateCache.put('app/components/view/filterComponent/filter.html','<div ng-repeat="(index,item) in vm.tempConfig" id={{vm.tempConfig[index].htmlId}}><div ng-class="{\'ng-hide\': vm.tempConfig[index].hide}"><textfilter ng-if="item.type == \'textfilter\'  " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></textfilter><numberfilter ng-if="item.type == \'numberfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></numberfilter><intervaldatefilter ng-if="item.type == \'intervaldatefilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></intervaldatefilter><intervaldatestringfilter ng-if="item.type == \'intervaldatestringfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></intervaldatestringfilter><activaterefreshaction ng-if="item.type == \'activaterefreshaction\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></activaterefreshaction><livefilter ng-if="item.type == \'livefilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></livefilter><simpleselectfilter ng-if="item.type == \'simpleselectfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></simpleselectfilter><simpleselectnumberfilter ng-if="item.type == \'simpleselectnumberfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></simpleselectnumberfilter><simpleselectdsfilter ng-if="item.type == \'simpleselectdsfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></simpleselectdsfilter><simpleselectnumberdsfilter ng-if="item.type == \'simpleselectnumberdsfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></simpleselectnumberdsfilter><multiselectfilter ng-if="item.type == \'multiselectfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></multiselectfilter><multiselectnumberfilter ng-if="item.type == \'multiselectnumberfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></multiselectnumberfilter><multiselectdsfilter ng-if="item.type == \'multiselectdsfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></multiselectdsfilter><multiselectnumberdsfilter ng-if="item.type == \'multiselectnumberdsfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></multiselectnumberdsfilter></div></div><md-button ng-class="vm.buttonbig ? \'ok-button\' : \'ok-button-small\'" ng-click=vm.sendFilters()>OK</md-button><md-button ng-class="vm.buttonbig ? \'ok-button\' : \'ok-button-small\'" ng-if="vm.hidebuttonclear === undefined || vm.hidebuttonclear === false" ng-click=vm.cleanFilters()>CLEAN FILTERS</md-button>');
-$templateCache.put('app/components/view/elementFullScreenComponent/elementFullScreen.html','<gridster options=vm.gridoptions class=flex><element id={{vm.element.id}} idtemplate={{vm.element.idtemplate}} iframe=vm.iframe element=vm.element editmode=vm.editmode></element></gridster>');
-$templateCache.put('app/components/view/html5Component/html5.html','<iframe ng-attr-id="{{vm.id + \'_html5\'}}" style="height: 100%; width: 100%; padding: 0; margin: 0;" frameborder=0></iframe>');
-$templateCache.put('app/components/view/gadgetComponent/gadget.html','<div class=spinner-margin-top ng-if="vm.type == \'loading\'" layout=row layout-sm=column layout-align=space-around><div class=sk-chase><div class=sk-chase-dot></div><div class=sk-chase-dot></div><div class=sk-chase-dot></div><div class=sk-chase-dot></div><div class=sk-chase-dot></div><div class=sk-chase-dot></div></div></div><div class=spinner-overlay ng-if="vm.status == \'pending\'" layout=row layout-sm=column layout-align=space-around><md-progress-linear md-mode=indeterminate></md-progress-linear></div><div ng-if="vm.type == \'nodata\' || vm.showNoData  " class=no-data-gadget layout=column><div class=no-data-title>NO DATA</div><div class=no-data-text>Sorry, we couldn\xB4t load the visual information for this gadget. Try again.</div></div><div ng-if="vm.type == \'removed\' || vm.showNoData  " class="no-data-gadget wasremoved" layout=column><div class=no-data-title>NO DATA</div><div class=no-data-text>Sorry, we couldn\xB4t load the visual information for this gadget. This gadget was removed.</div></div><canvas ng-if="vm.type == \'line\'" chart-dataset-override=vm.datasetOverride chart-click=vm.clickChartEventProcessorEmitter class="chart chart-line" chart-data=vm.data chart-labels=vm.labels chart-series=vm.series chart-options=vm.optionsChart></canvas><canvas ng-if="vm.type == \'mixed\'" chart-dataset-override=vm.datasetOverride chart-click=vm.clickChartEventProcessorEmitter class=chart-bar chart-data=vm.data chart-labels=vm.labels chart-series=vm.series chart-options=vm.optionsChart></canvas><canvas ng-if="vm.type == \'bar\'" chart-dataset-override=vm.datasetOverride chart-click=vm.clickChartEventProcessorEmitter class="chart chart-bar" chart-data=vm.data chart-labels=vm.labels chart-series=vm.series chart-options=vm.optionsChart></canvas><canvas ng-if="vm.type == \'pie\' && vm.classPie()" chart-click=vm.clickChartEventProcessorEmitter class="chart chart-pie" chart-data=vm.data chart-labels=vm.labels chart-options=vm.optionsChart chart-colors=vm.swatches.global></canvas><canvas ng-if="vm.type == \'pie\' && !vm.classPie()" chart-click=vm.clickChartEventProcessorEmitter class="chart chart-doughnut" chart-data=vm.data chart-labels=vm.labels chart-options=vm.optionsChart chart-colors=vm.swatches.global></canvas><canvas ng-if="vm.type == \'radar\'" chart-dataset-override=vm.datasetOverride chart-click=vm.clickChartEventProcessorEmitter class="chart chart-radar" chart-data=vm.data chart-labels=vm.labels chart-series=vm.series chart-options=vm.optionsChart></canvas><word-cloud ng-if="vm.type == \'wordcloud\'" words=vm.words on-click=vm.clickWordCloudEventProcessorEmitter width=vm.width height=vm.height padding=0 use-tooltip=false use-transition=true></word-cloud><leaflet id="{{\'lmap\' + vm.id}}" ng-if="vm.type == \'map\'" lf-center=vm.center markers=vm.markers height={{vm.height}} width=100%></leaflet><md-table-container ng-style="{\'height\': \'calc(100% - \'+{{vm.config.config.tablePagination.style.trHeightFooter}}+\'px\'+\')\'}" ng-if="vm.type == \'table\'"><table md-table md-progress=promise md-row-select=vm.config.config.tablePagination.options.rowSelection ng-model=vm.selected class="table-light table-hover"><thead md-head ng-if=!vm.config.config.tablePagination.options.decapitate ng-style="{\'background-color\':vm.config.config.tablePagination.style.backGroundTHead}" md-order=vm.config.config.tablePagination.order><tr md-row ng-style="{\'height\':vm.config.config.tablePagination.style.trHeightHead}"><th ng-if=vm.showCheck[$index] ng-style="{\'color\':vm.config.config.tablePagination.style.textColorTHead}" md-column ng-repeat="measure in vm.measures" md-order-by={{measure.config.order}}><span>{{measure.config.name | translate}}</span></th></tr></thead><tbody md-body><tr md-row md-auto-select=true md-on-select=vm.selectItemTable md-select=dat ng-style="{\'height\':vm.config.config.tablePagination.style.trHeightBody}" ng-repeat="dat in vm.data | orderBy: vm.getValueOrder(vm.config.config.tablePagination.order) : vm.config.config.tablePagination.order.charAt(0) === \'-\' |  limitTo: vm.config.config.tablePagination.limit : (vm.config.config.tablePagination.page -1) * vm.config.config.tablePagination.limit"><td ng-if=vm.showCheck[$index] ng-style="{\'color\':vm.config.config.tablePagination.style.textColorBody}" md-cell ng-repeat="value in dat">{{value}}</td></tr></tbody></table></md-table-container><div ng-if="vm.type == \'table\'" class="md-table-toolbar md-default" style="min-height: 30px;height: 30px; position: absolute;"><div class=md-toolbar-tools><md-button class=md-icon-button ng-click=vm.toggleDecapite()><md-icon style="color: #ACACAC;  font-size: 18px;">calendar_view_day</md-icon></md-button><md-menu md-position-mode="target-left bottom"><md-button class=md-icon-button ng-click=$mdMenu.open() style="margin-right: 12px;"><md-icon style="color: #ACACAC;  font-size: 18px; margin-right: 8px">visibility</md-icon></md-button><md-menu-content width=2><md-menu-item ng-repeat="measure in vm.measures"><md-checkbox class=blue ng-model=vm.showCheck[$index] ng-checked=true>{{measure.config.name | translate}}</md-checkbox></md-menu-item></md-menu-content></md-menu></div></div><md-table-pagination ng-if="vm.type == \'table\'" md-limit=vm.config.config.tablePagination.limit md-limit-options="vm.notSmall ? vm.config.config.tablePagination.limitOptions : undefined" md-page=vm.config.config.tablePagination.page md-total={{vm.data.length}} md-page-select="vm.config.config.tablePagination.options.pageSelect && vm.notSmall" md-boundary-links="vm.config.config.tablePagination.options.boundaryLinks && vm.notSmall" ng-style="{\'background-color\':vm.config.config.tablePagination.style.backGroundTFooter,\'height\':vm.config.config.tablePagination.style.trHeightFooter, \'color\':vm.config.config.tablePagination.style.textColorFooter}"></md-table-pagination>');
-$templateCache.put('app/components/view/synopticComponent/synoptic.html','<div id=synopticbody></div>');
-$templateCache.put('app/components/view/pageComponent/page.html','<div class=page-dashboard-container ng-style="{\'background-image\':\'url(\' + vm.page.background.filedata + \')\',\'background-color\': vm.page.background.color }"><synoptic ng-if="vm.synopticedit.showSynoptic && !vm.synopticedit.showEditor" style="position: absolute; z-index:1 ;left:0px;" synoptic=vm.synoptic backgroundcolorstyle=vm.page.background.color></synoptic><span ng-repeat="layer in vm.page.layers"><gridster ng-style=vm.pageStyle() ng-if="(vm.synopticedit.showSynoptic && !vm.synopticedit.showEditor && (vm.page.combinelayers || vm.page.selectedlayer == $index))||(!vm.synopticedit.showSynoptic && (vm.page.combinelayers || vm.page.selectedlayer == $index)) " options=vm.gridoptions class=flex><element ng-style="{\'z-index\':$parent.$index*500+1}" ng-if=item.id id={{item.id}} idtemplate={{item.idtemplate}} iframe=vm.iframe editbuttonsiframe=vm.editbuttonsiframe element=item editmode=vm.editmode showfavoritesg=vm.showfavoritesg eventedit=vm.gridoptions.eventedit ng-repeat="item in layer.gridboard"></element></gridster></span></div>');
-$templateCache.put('app/components/view/synopticEditorComponent/synopticEditor.html','<iframe id=synoptic_editor ng-style="vm.dashboardheader.enable && {\'height\': \'calc(100% - \'+{{vm.dashboardheader.height }}+\'px\'+\')\',\'position\': \'absolute\',\'left\':\'0px\',\'z-index\':vm.config.zindexEditor,\'border-style\': \'none\'} || {\'height\': \'100%\',\'position\': \'absolute\',\'z-index\':vm.config.zindexEditor,\'border-style\': \'none\'}" src=/controlpanel/static/svg/editor/svg-editor.html width=100% onload=initsvgImage();></iframe>');
+$templateCache.put('app/partials/edit/urlParamDialog.html','<md-dialog aria-label=Pages><md-toolbar><div class=md-toolbar-tools><h2>URL Parameters</h2><span flex></span><md-button class=md-icon-button ng-click=cancel()><b>X</b></md-button></div></md-toolbar><form ng-cloak><md-dialog-content><md-subheader class="md-primary form-header">Add new parameter:</md-subheader><md-list><md-list-item class=md-no-proxy><md-input-container flex=25><label>Parameter Name</label> <input type=text class=flex ng-model=paramName></md-input-container><md-input-container flex=25 style="padding-bottom: 25px!important;"><label>Parameter Type</label><md-select ng-model=type aria-label="Source Field" placeholder="Parameter Type" class=flex><md-option ng-repeat="type in types" ng-value=type>{{type}}</md-option></md-select></md-input-container><md-input-container flex=25 style="padding-bottom: 25px!important;"><label>Target Gadget</label><md-select ng-model=targetGadget aria-label="Target Gadget" placeholder="Target Gadget" class=flex ng-change=refreshGadgetTargetFields(targetGadget)><md-option ng-repeat="gadget in gadgetsTargets" ng-value=gadget.id>{{prettyGadgetInfo(gadget)}}</md-option></md-select></md-input-container><md-input-container flex=25><label>{{targetDatasource?\'Target Field\' + \'(\' + targetDatasource + \')\':\'Target Field\'}}</label> <input class=flex id=targetGadgetFieldlis list=targetGadgetFieldlist ng-model=targetGadgetField><datalist id=targetGadgetFieldlist><option ng-repeat="field in gadgetTargetFields" ng-value=field.field>{{field.field}}</option></datalist></md-input-container><md-input-container flex=25><md-checkbox ng-model=mandatory class=flex>Mandatory</md-checkbox></md-input-container><md-input-container flex=5><md-button class="md-icon-button md-primary" aria-label="Add Connection" ng-click=create(paramName,type,targetGadget,targetGadgetField,mandatory)><md-icon>add</md-icon></md-button></md-input-container></md-list-item></md-list><md-subheader class="md-primary form-header">Parameters:</md-subheader><md-table-container style="margin-bottom: 12px;"><table md-table ng-model=parameters md-progress=promise><thead md-head><tr md-row><th md-column><span>Parameter Name</span></th><th md-column><span>Parameter Type</span></th><th md-column><span>Target Gadget</span></th><th md-column><span>Target Field</span></th><th md-column><span>Mandatory</span></th><th md-column><span>Options</span></th></tr></thead><tbody md-body><tr md-row md-select=c md-select-id=name md-auto-select ng-repeat="c in parameters"><td md-cell>{{c.paramName | translate}}</td><td md-cell>{{c.type}}</td><td md-cell>{{ generateGadgetInfo(c.target) }}</td><td md-cell>{{c.targetField}}</td><td md-cell><md-checkbox ng-model=c.mandatory ng-disabled=true class=flex></md-checkbox></td><td md-cell><md-button class="md-icon-button md-primary" aria-label="Edit Connection" ng-click=edit(c.paramName,c.type,c.target,c.targetField,c.mandatory)><md-icon>create</md-icon></md-button><md-button class="md-icon-button md-warn" aria-label="Delete connection" ng-click=delete(c.paramName,c.type,c.target,c.targetField,c.mandatory)><md-icon>clear</md-icon></md-button></td></tr></tbody></table></md-table-container></md-dialog-content><md-dialog-actions layout=row><span flex></span><md-button ng-click=hide() class="md-raised md-primary">Close</md-button></md-dialog-actions></form></md-dialog>');
 $templateCache.put('app/components/edit/editDashboardComponent/edit.dashboard.html','<ng-include ng-if=" ed.showHideButtons()" src="\'app/partials/edit/editDashboardButtons.html\'"></ng-include><ng-include src="\'app/partials/edit/editDashboardSidenav.html\'"></ng-include>');
 $templateCache.put('app/components/edit/editDashboardComponent/edit.synoptic.html','<div class=editsynoptic></div>');
-$templateCache.put('app/components/edit/rightSideMenuComponent/rightsidemenu.html','<style>.el-tooltip__popper.is-light {\r\n    z-index: 9000000 !important;\r\n  }\r\n\r\n  #rightsidemenu {\r\n    font-size: 12px;\r\n  }\r\n\r\n  .el-card__body {\r\n    padding: 10px;\r\n  }\r\n\r\n  .el-card__header {\r\n    padding-top: 2px;\r\n    padding-bottom: 2px;\r\n    padding-left: 8px;\r\n    background-color: #f0f1f2;\r\n  }\r\n  .el-card {\r\n    border: 1px solid #EBEEF5;\r\n    background-color: #FFF;\r\n    color: #303133;\r\n    -webkit-transition: .3s;\r\n    transition: .3s;\r\n}\r\n  .el-divider--horizontal {\r\n    display: block;\r\n    height: 1px;\r\n    width: 100%;\r\n    margin: 12px 0;\r\n  }\r\n\r\n  .apply-icons-grey {\r\n    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(162deg) brightness(93%) contrast(88%);\r\n  }\r\n\r\n  .leafstyle {\r\n    border: 1px solid #d7dadc;\r\n    width: 93%;\r\n    margin: 3px 2px 3px 2px;\r\n    padding: 1px 2px 1px 10px;\r\n    height: auto;\r\n  }\r\n\r\n  .is-leaf.el-tree-node__expand-icon.el-icon-caret-right {\r\n    display: none;\r\n  }\r\n\r\n  .el-tabs__item {\r\n    font-size: 12px;\r\n  }\r\n  dashboard span {\r\n    height: auto;\r\n}</style><div id=rightsidemenu><div id=divrightsidemenubody></div></div>');
-$templateCache.put('app/components/edit/leftSideMenuComponent/leftsidemenu.html','<style>.el-tooltip__popper.is-light {\r\n    z-index: 9000000 !important;\r\n  }\r\n\r\n  .el-popover {\r\n    z-index: 9000000 !important;\r\n    padding: 0px;\r\n    max-width: 300px\r\n  }\r\n\r\n  .img-container {\r\n    text-align: center !important;\r\n  }\r\n\r\n  .img-container img {\r\n    height: 35px !important;\r\n  }\r\n\r\n  .img-popup-container img {\r\n    height: auto !important;\r\n    min-height: 150px;\r\n    max-width: 270px;\r\n  }\r\n\r\n  .text-container {\r\n    padding-top: 14px;\r\n  }\r\n\r\n  .text-container > .label {\r\n    font-weight:bold;\r\n  }\r\n\r\n  .el-popover--plain {\r\n    padding: 0px !important\r\n  }\r\n\r\n  #leftsidemenu {\r\n    font-size: 12px;\r\n  }\r\n\r\n  .el-card__body {\r\n    padding: 10px;\r\n  }\r\n\r\n  .el-card__header {\r\n    padding-top: 2px;\r\n    padding-bottom: 2px;\r\n    padding-left: 8px;\r\n    background-color:#f0f1f2;\r\n  }\r\n  .el-divider--horizontal {\r\n    display: block;\r\n    height: 1px;\r\n    width: 100%;\r\n    margin: 12px 0;\r\n}\r\n.apply-icons-grey {\r\n          filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(162deg) brightness(93%) contrast(88%);\r\n}\r\n.leafstyle { \r\n  border: 1px solid #d7dadc;\r\n    width: 93%;\r\n    margin: 3px 2px 3px 2px;\r\n    padding: 1px 2px 1px 10px;\r\n    height: auto;\r\n}\r\n\r\n.is-leaf.el-tree-node__expand-icon.el-icon-caret-right{display: none;}\r\n.el-tabs__item{ font-size: 12px;}\r\n\r\n.gtype {\r\n  text-align: center;\r\n  height: 95px\r\n}\r\n\r\n.gtype .el-card{\r\n  padding: \'5px\';\r\n  transition: none;\r\n  box-shadow: none !important;\r\n  transition: none !important;\r\n}\r\n\r\n.cardcontainer {\r\n  cursor: grab !important;\r\n  z-index: 1000 !important;\r\n  position: relative;\r\n}\r\n\r\n.gtype .el-card:hover {\r\n  border: 1px solid #c7c8cc;\r\n}\r\n\r\n.gtype img{\r\n  text-align: center;\r\n  position: relative;\r\n  z-index:-1000;\r\n}\r\n\r\n.gtype .text-container {\r\n    padding-top: 5px;\r\n    margin-left: -5px;\r\n    margin-right: -5px;\r\n    display: flex;\r\n    height: 29px;\r\n    line-height: 15px;\r\n    font-size: 12px;\r\n    align-items: center;\r\n    flex-direction: column;\r\n    justify-content: space-around;\r\n  }\r\n\r\n  .gtype .text-container > .label {\r\n    font-weight:initial;\r\n  }\r\n\r\n  #leftsidemenu .el-tabs__content {\r\n    height: 90% !important;\r\n    overflow: scroll !important;\r\n  }</style><div id=leftsidemenu><el-card class=box-card shadow=always style="width: 100%;height: 99.5%;"><div slot=header class=clearfix><span style="line-height: 40px;   font-size: 14px;      font-weight: 500;      color: #303133;">Gadgets</span><el-button v-on:click=hideLeftSideMenu() style="float: right; font-size: 18px!important;   padding-top: 8px;" type=text><i class="el-icon-close apply-icons-grey"></i></el-button></div><template><el-tabs v-model=activeName @tab-click=handleClick><el-tab-pane label=Create name=first><el-input size=small placeholder=Search prefix-icon=el-icon-search v-model=filterTextCreate></el-input><el-collapse :value="[\'Predefined\']"><el-collapse-item :title=section.label v-for="section in data" :name=section.label><el-row :gutter=10><el-col :span=8 class=gtype v-for="elem in section.children" v-if=elem.label.toUpperCase().includes(filterTextCreate.toUpperCase())><el-card><el-popover :open-delay=opendelay placement=right trigger=hover><el-card :body-style="{ padding: \'14px\' }"><div class="img-container img-popup-container"><img :src=elem.image class=image></div><div class=text-container><span class=label v-html=elem.label></span><div class=bottom><span v-html=elem.desc></span></div></div></el-card><div slot=reference draggable @dragstart="handleDragStartGrid(elem, $event)" class=cardcontainer><div class=img-container><img :src=elem.image></div><div class=text-container><span class=label v-if="elem.label.length<=24" v-html=elem.label></span> <span class=label v-if="elem.label.length>24" v-html="elem.label.substring(0,24)+\'...\'"></span></div></div></el-popover></el-card></el-col></el-row></el-collapse-item></el-collapse></el-tab-pane><el-tab-pane label=Prebuild name=second><el-input size=small placeholder=Search prefix-icon=el-icon-search v-model=filterTextPrebuild></el-input><el-divider></el-divider><el-tree class=filter-tree :data=dataPrebuild :props=defaultProps :filter-node-method=filterNode style="overflow-y: auto; height: 80%;" @node-drag-start=handleDragStart draggable :allow-drop=allowDrop :allow-drag=allowDrag node-key=id :default-expanded-keys="[\'Predefined\', \'Custom\']" ref=treePrebuild><span class=custom-tree-node v-bind:class="{ leafstyle: data.drag}" slot-scope="{ node, data }"><img v-if=data.image style="height: 14px; padding-right: 6px;padding-top: 4px;" :src=data.image><el-tooltip :content=node.label placement=right :open-delay=opendelay effect=light><span v-if=!data.image style=font-weight:bold v-html=node.label></span> <span v-if="data.image && node.label.length<=24" v-html=node.label></span> <span v-if="data.image && node.label.length>24" v-html="node.label.substring(0,24)+\'..\'"></span></el-tooltip><img v-if=data.drag style="height: 20px; float: right;" class=apply-icons-grey src=/controlpanel/static/images/dashboards/drag.svg></span></el-tree></el-tab-pane><el-tab-pane label=Favorites name=third><el-input size=small placeholder=Search prefix-icon=el-icon-search v-model=filterTextFavorite></el-input><el-divider></el-divider><el-tree class=filter-tree :data=dataFavorite :props=defaultProps :filter-node-method=filterNode style="overflow-y: auto; height: 80%;" @node-drag-start=handleDragStart draggable :allow-drop=allowDrop :allow-drag=allowDrag ref=treeFavorite><span class=custom-tree-node v-bind:class="{ leafstyle: data.drag}" slot-scope="{ node, data }"><img v-if=data.image style="height: 14px; padding-right: 6px;padding-top: 4px;" :src=data.image><el-tooltip :content=node.label placement=right :open-delay=opendelay effect=light><span v-if=!data.image style=font-weight:bold v-html=node.label></span> <span v-if="data.image && node.label.length<=24" v-html=node.label></span> <span v-if="data.image && node.label.length>24" v-html="node.label.substring(0,24)+\'..\'"></span></el-tooltip><img v-if=data.drag style="height: 20px; float: right;" class=apply-icons-grey src=/controlpanel/static/images/dashboards/drag.svg></span></el-tree></el-tab-pane></el-tabs></template></el-card></div>');
+$templateCache.put('app/components/edit/leftSideMenuComponent/leftsidemenu.html','<style>.el-tooltip__popper.is-light {\n    z-index: 9000000 !important;\n  }\n\n  .el-popover {\n    z-index: 9000000 !important;\n    padding: 0px;\n    max-width: 300px\n  }\n\n  .img-container {\n    text-align: center !important;\n  }\n\n  .img-container img {\n    height: 35px !important;\n  }\n\n  .img-popup-container img {\n    height: auto !important;\n    min-height: 150px;\n    max-width: 270px;\n  }\n\n  .text-container {\n    padding-top: 14px;\n  }\n\n  .text-container > .label {\n    font-weight:bold;\n  }\n\n  .el-popover--plain {\n    padding: 0px !important\n  }\n\n  #leftsidemenu {\n    font-size: 12px;\n  }\n\n  .el-card__body {\n    padding: 10px;\n  }\n\n  .el-card__header {\n    padding-top: 2px;\n    padding-bottom: 2px;\n    padding-left: 8px;\n    background-color:#f0f1f2;\n  }\n  .el-divider--horizontal {\n    display: block;\n    height: 1px;\n    width: 100%;\n    margin: 12px 0;\n}\n.apply-icons-grey {\n          filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(162deg) brightness(93%) contrast(88%);\n}\n.leafstyle { \n  border: 1px solid #d7dadc;\n    width: 93%;\n    margin: 3px 2px 3px 2px;\n    padding: 1px 2px 1px 10px;\n    height: auto;\n}\n\n.is-leaf.el-tree-node__expand-icon.el-icon-caret-right{display: none;}\n.el-tabs__item{ font-size: 12px;}\n\n.gtype {\n  text-align: center;\n  height: 95px\n}\n\n.gtype .el-card{\n  padding: \'5px\';\n  transition: none;\n  box-shadow: none !important;\n  transition: none !important;\n}\n\n.cardcontainer {\n  cursor: grab !important;\n  z-index: 1000 !important;\n  position: relative;\n}\n\n.gtype .el-card:hover {\n  border: 1px solid #c7c8cc;\n}\n\n.gtype img{\n  text-align: center;\n  position: relative;\n  z-index:-1000;\n}\n\n.gtype .text-container {\n    padding-top: 5px;\n    margin-left: -5px;\n    margin-right: -5px;\n    display: flex;\n    height: 29px;\n    line-height: 15px;\n    font-size: 12px;\n    align-items: center;\n    flex-direction: column;\n    justify-content: space-around;\n  }\n\n  .gtype .text-container > .label {\n    font-weight:initial;\n  }\n\n  #leftsidemenu .el-tabs__content {\n    height: 90% !important;\n    overflow: scroll !important;\n  }</style><div id=leftsidemenu><el-card class=box-card shadow=always style="width: 100%;height: 99.5%;"><div slot=header class=clearfix><span style="line-height: 40px;   font-size: 14px;      font-weight: 500;      color: #303133;">Gadgets</span><el-button v-on:click=hideLeftSideMenu() style="float: right; font-size: 18px!important;   padding-top: 8px;" type=text><i class="el-icon-close apply-icons-grey"></i></el-button></div><template><el-tabs v-model=activeName @tab-click=handleClick><el-tab-pane label=Create name=first><el-input size=small placeholder=Search prefix-icon=el-icon-search v-model=filterTextCreate></el-input><el-collapse :value="[\'Predefined\']"><el-collapse-item :title=section.label v-for="section in data" :name=section.label><el-row :gutter=10><el-col :span=8 class=gtype v-for="elem in section.children" v-if=elem.label.toUpperCase().includes(filterTextCreate.toUpperCase())><el-card><el-popover :open-delay=opendelay placement=right trigger=hover><el-card :body-style="{ padding: \'14px\' }"><div class="img-container img-popup-container"><img :src=elem.image class=image></div><div class=text-container><span class=label v-html=elem.label></span><div class=bottom><span v-html=elem.desc></span></div></div></el-card><div slot=reference draggable @dragstart="handleDragStartGrid(elem, $event)" class=cardcontainer><div class=img-container><img :src=elem.image></div><div class=text-container><span class=label v-if="elem.label.length<=24" v-html=elem.label></span> <span class=label v-if="elem.label.length>24" v-html="elem.label.substring(0,24)+\'...\'"></span></div></div></el-popover></el-card></el-col></el-row></el-collapse-item></el-collapse></el-tab-pane><el-tab-pane label=Prebuild name=second><el-input size=small placeholder=Search prefix-icon=el-icon-search v-model=filterTextPrebuild></el-input><el-divider></el-divider><el-tree class=filter-tree :data=dataPrebuild :props=defaultProps :filter-node-method=filterNode style="overflow-y: auto; height: 80%;" @node-drag-start=handleDragStart draggable :allow-drop=allowDrop :allow-drag=allowDrag node-key=id :default-expanded-keys="[\'Predefined\', \'Custom\']" ref=treePrebuild><span class=custom-tree-node v-bind:class="{ leafstyle: data.drag}" slot-scope="{ node, data }"><img v-if=data.image style="height: 14px; padding-right: 6px;padding-top: 4px;" :src=data.image><el-tooltip :content=node.label placement=right :open-delay=opendelay effect=light><span v-if=!data.image style=font-weight:bold v-html=node.label></span> <span v-if="data.image && node.label.length<=24" v-html=node.label></span> <span v-if="data.image && node.label.length>24" v-html="node.label.substring(0,24)+\'..\'"></span></el-tooltip><img v-if=data.drag style="height: 20px; float: right;" class=apply-icons-grey src=/controlpanel/static/images/dashboards/drag.svg></span></el-tree></el-tab-pane><el-tab-pane label=Favorites name=third><el-input size=small placeholder=Search prefix-icon=el-icon-search v-model=filterTextFavorite></el-input><el-divider></el-divider><el-tree class=filter-tree :data=dataFavorite :props=defaultProps :filter-node-method=filterNode style="overflow-y: auto; height: 80%;" @node-drag-start=handleDragStart draggable :allow-drop=allowDrop :allow-drag=allowDrag ref=treeFavorite><span class=custom-tree-node v-bind:class="{ leafstyle: data.drag}" slot-scope="{ node, data }"><img v-if=data.image style="height: 14px; padding-right: 6px;padding-top: 4px;" :src=data.image><el-tooltip :content=node.label placement=right :open-delay=opendelay effect=light><span v-if=!data.image style=font-weight:bold v-html=node.label></span> <span v-if="data.image && node.label.length<=24" v-html=node.label></span> <span v-if="data.image && node.label.length>24" v-html="node.label.substring(0,24)+\'..\'"></span></el-tooltip><img v-if=data.drag style="height: 20px; float: right;" class=apply-icons-grey src=/controlpanel/static/images/dashboards/drag.svg></span></el-tree></el-tab-pane></el-tabs></template></el-card></div>');
+$templateCache.put('app/components/edit/rightSideMenuComponent/rightsidemenu.html','<style>.el-tooltip__popper.is-light {\n    z-index: 9000000 !important;\n  }\n\n  #rightsidemenu {\n    font-size: 12px;\n  }\n\n  .el-card__body {\n    padding: 10px;\n  }\n\n  .el-card__header {\n    padding-top: 2px;\n    padding-bottom: 2px;\n    padding-left: 8px;\n    background-color: #f0f1f2;\n  }\n  .el-card {\n    border: 1px solid #EBEEF5;\n    background-color: #FFF;\n    color: #303133;\n    -webkit-transition: .3s;\n    transition: .3s;\n}\n  .el-divider--horizontal {\n    display: block;\n    height: 1px;\n    width: 100%;\n    margin: 12px 0;\n  }\n\n  .apply-icons-grey {\n    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(162deg) brightness(93%) contrast(88%);\n  }\n\n  .leafstyle {\n    border: 1px solid #d7dadc;\n    width: 93%;\n    margin: 3px 2px 3px 2px;\n    padding: 1px 2px 1px 10px;\n    height: auto;\n  }\n\n  .is-leaf.el-tree-node__expand-icon.el-icon-caret-right {\n    display: none;\n  }\n\n  .el-tabs__item {\n    font-size: 12px;\n  }\n  dashboard span {\n    height: auto;\n}</style><div id=rightsidemenu><div id=divrightsidemenubody></div></div>');
+$templateCache.put('app/components/view/elementComponent/element.html','<gridster-item ng-hide="!vm.editmode && !vm.datastatus && vm.element.showOnlyFiltered" item=vm.element ng-style="{\'background-color\':vm.element.backgroundColor, \'border-width\': vm.element.border.width + \'px\', \'border-color\': vm.element.border.color, \'border-radius\': vm.element.border.radius + \'px\', \'border-style\': \'solid\'}" ng-class="vm.isMaximized ? \'animate-show-hide widget-maximize\': \'animate-show-hide\'"><div class="element-container fullcontainer"><div class="md-toolbar-tools widget-header md-hue-2" flex ng-if=vm.element.header.enable ng-style="{\'background\':vm.element.header.backgroundColor, \'height\': vm.element.header.height + \'px\'}"><md-icon ng-if=vm.element.header.title.icon ng-style="{\'color\':vm.element.header.title.iconColor,\'font-size\' : \'24px\'}">{{vm.element.header.title.icon}}</md-icon><h5 ng-if="vm.element.header.enable && !vm.element.toolsopts.hideHeaderTitle" class=gadget-title flex ng-style="{\'color\':vm.element.header.title.textColor}" md-truncate>{{vm.element.header.title.text | translate}}</h5><div ng-repeat="menuOption in vm.element.customMenuOptions"><md-button ng-if="menuOption.position == \'header\'" ng-click=vm.sendCustomMenuOption(menuOption.id) style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src="{{menuOption.imagePath ? menuOption.imagePath : \'/controlpanel/static/images/dashboards/icon_button_controls.svg\'}}"><md-tooltip>{{menuOption.description}}</md-tooltip></md-button></div><md-button ng-if=vm.showFiltersInBody() ng-click="vm.toggleRight(vm.element.id+\'rightSidenav\')" style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/icon_filter.svg><md-tooltip>Filter</md-tooltip></md-button><md-button ng-if="vm.showfiltersInModal() " ng-click=vm.openFilterDialog() style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/icon_filter.svg><md-tooltip>Filter</md-tooltip></md-button><md-button ng-if="vm.editmode && vm.element.header.enable" style="margin-right: 10px;" class="drag-handler md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/Icon_move.svg><md-tooltip>Move</md-tooltip></md-button><div id="{{vm.element.id + \'toolbarheader\'}}"></div><div flex=nogrow layout-align="center right" ng-if="vm.editmode || (!vm.element.notshowDotsMenu && !vm.element.toolsopts.notshowDotsMenu )"><md-menu-bar><md-menu md-position-mode="target-right bottom" md-offset="-4 0"><button ng-click=$mdMenu.open() style="padding: 0px"><img ng-src={{vm.baseimg}}/static/images/dashboards/more.svg><md-tooltip>Options</md-tooltip></button><md-menu-content width=5><md-menu-item><md-button ng-click=vm.toggleFullScreen() aria-label=Fullscreen><img ng-if=!vm.isMaximized ng-src={{vm.baseimg}}/static/images/dashboards/Icon_full.svg> <img ng-if=vm.isMaximized ng-src={{vm.baseimg}}/static/images/dashboards/icon_minimize.svg> <span ng-if=!vm.isMaximized>Maximize</span> <span ng-if=vm.isMaximized>Restore</span></md-button></md-menu-item><md-menu-item ng-if="(!vm.iframe || vm.iframe && vm.editbuttonsiframe.filterGadgetMenu) && vm.editmode && vm.element.type != \'html5\'"><md-button ng-click=vm.openEditFilterDialog() aria-label="Edit Filter"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_menu_filter.svg> <span>Edit Filters</span></md-button></md-menu-item><md-menu-item ng-if="(!vm.iframe || vm.iframe && vm.editbuttonsiframe.saveAsPrebuildGadget) && vm.editmode && (vm.element.type == \'livehtml\' ||  vm.element.type == \'vuetemplate\' ||  vm.element.type == \'reacttemplate\') && !vm.element.gadgetid && !vm.element.tempgadget"><md-button ng-click=vm.openSaveAsPrebuildGadgetDialog() aria-label="Save as Prebuild Gadget"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_button_download_black.svg> <span>Save as Prebuild Gadget</span></md-button></md-menu-item><md-menu-item ng-if=!vm.element.toolsopts.hideDownloadExcel><md-button ng-click=vm.downloadData() aria-label=Download><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_download_data.png style="height:20px;color: #060E14;"> <span>Download Data</span></md-button></md-menu-item><md-menu-item ng-if="!vm.iframe && vm.editmode && vm.element.type === \'livehtml\'"><md-button ng-click=vm.openEditCustomMenuOptionsDialog() aria-label="Custom Menu Options"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_button_menu.svg style=height:20px;> <span>Custom Menu Options</span></md-button></md-menu-item><md-menu-item ng-if=vm.showfavoritesg><md-button ng-click=vm.addFavoriteDialog() aria-label="Add to Favorites"><img ng-src={{vm.baseimg}}/static/images/dashboards/star-default.svg style="height:20px;color: #060E14;"> <span>Add to Favorites</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && (!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.stylingGadgetMenu) )"><md-button ng-click=vm.openEditContainerDialog() aria-label="Edit Container"><img ng-src={{vm.baseimg}}/static/images/dashboards/style.svg> <span>Styling</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) && (vm.element.type == \'livehtml\' ||  vm.element.type == \'vuetemplate\' ||  vm.element.type == \'reacttemplate\')"><md-button ng-if="vm.element.template == null" ng-click=vm.openEditGadgetDialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button><md-button ng-if="vm.element.template != null" ng-click=vm.openEditTemplateParamsDialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode  && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) &&  (vm.element.type == \'html5\' )"><md-button ng-click=vm.openEditGadgetHTML5Dialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode  && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) && (vm.element.type != \'livehtml\' && vm.element.type != \'html5\'&& vm.element.type != \'gadgetfilter\'   && vm.element.type != \'vuetemplate\'  && vm.element.type != \'reacttemplate\')"><md-button ng-click=vm.openEditGadgetIframe() aria-label="Edit Container"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && (!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.removeGadgetMenu) )"><md-button ng-click=vm.deleteElement()><img ng-src={{vm.baseimg}}/static/images/dashboards/delete.svg> <span>Remove</span></md-button></md-menu-item><div ng-repeat="menuOption in vm.element.customMenuOptions"><md-menu-item ng-if="menuOption.position == \'menu\'"><md-button ng-click=vm.sendCustomMenuOption(menuOption.id)><img ng-src="{{menuOption.imagePath ? menuOption.imagePath : \'/controlpanel/static/images/dashboards/icon_button_controls.svg\'}}" style=height:20px;> <span>{{menuOption.description}}</span></md-button></md-menu-item></div></md-menu-content></md-menu></md-menu-bar></div></div><div flex ng-if=!vm.element.header.enable class=item-buttons><div ng-repeat="menuOption in vm.element.customMenuOptions"><md-button ng-if="menuOption.position == \'header\'" ng-click=vm.sendCustomMenuOption(menuOption.id) style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src="{{menuOption.imagePath ? menuOption.imagePath : \'/controlpanel/static/images/dashboards/icon_button_controls.svg\'}}"><md-tooltip>{{menuOption.description}}</md-tooltip></md-button></div><md-button ng-if=vm.showFiltersInBody() ng-click="vm.toggleRight(vm.element.id+\'rightSidenav\')" style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/icon_filter.svg><md-tooltip>Filter</md-tooltip></md-button><md-button ng-if=vm.showfiltersInModal() ng-click=vm.openFilterDialog() style="margin-right: 10px;" class="cursor-hand md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/icon_filter.svg><md-tooltip>Filter</md-tooltip></md-button><md-button ng-if=vm.editmode style="margin: 0px 10px 0px 0px;" class="drag-handler md-icon-button"><img draggable=false ng-src={{vm.baseimg}}/static/images/dashboards/Icon_move.svg><md-tooltip>Move</md-tooltip></md-button><div flex=nogrow layout-align="center right" ng-if="vm.editmode || (!vm.element.notshowDotsMenu && !vm.element.toolsopts.notshowDotsMenu)"><md-menu-bar><md-menu md-position-mode="target-right bottom" md-offset="-4 0"><button ng-click=$mdMenu.open() style="padding: 0px"><img ng-src={{vm.baseimg}}/static/images/dashboards/more.svg><md-tooltip>Options</md-tooltip></button><md-menu-content width=5><md-menu-item><md-button ng-click=vm.toggleFullScreen() aria-label=Fullscreen><img ng-if=!vm.isMaximized ng-src={{vm.baseimg}}/static/images/dashboards/Icon_full.svg> <img ng-if=vm.isMaximized ng-src={{vm.baseimg}}/static/images/dashboards/icon_minimize.svg> <span ng-if=!vm.isMaximized>Maximize</span> <span ng-if=vm.isMaximized>Restore</span></md-button></md-menu-item><md-menu-item ng-if="(!vm.iframe || vm.iframe && vm.editbuttonsiframe.filterGadgetMenu) && vm.editmode && vm.element.type != \'html5\'"><md-button ng-click=vm.openEditFilterDialog() aria-label="Edit Filter"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_menu_filter.svg> <span>Edit Filters</span></md-button></md-menu-item><md-menu-item ng-if=!vm.element.toolsopts.hideDownloadExcel><md-button ng-click=vm.downloadData() aria-label=Download><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_download_data.png style="height:20px;color: #060E14;"> <span>Download Data</span></md-button></md-menu-item><md-menu-item ng-if="!vm.iframe && vm.editmode && vm.element.type === \'livehtml\'"><md-button ng-click=vm.openEditCustomMenuOptionsDialog() aria-label="Custom Menu Options"><img ng-src={{vm.baseimg}}/static/images/dashboards/icon_button_menu.svg style=height:20px;> <span>Custom Menu Options</span></md-button></md-menu-item><md-menu-item ng-if=vm.showfavoritesg><md-button ng-click=vm.addFavoriteDialog() aria-label="Add to Favorites"><img ng-src={{vm.baseimg}}/static/images/dashboards/star-default.svg style="height:20px;color: #060E14;"> <span>Add to Favorites</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && (!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.stylingGadgetMenu) )"><md-button ng-click=vm.openEditContainerDialog() aria-label="Edit Container"><img ng-src={{vm.baseimg}}/static/images/dashboards/style.svg> <span>Styling</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) )|| vm.eventedit) && (vm.element.type == \'livehtml\' ||  vm.element.type == \'vuetemplate\' ||  vm.element.type == \'reacttemplate\')"><md-button ng-if="vm.element.template == null" ng-click=vm.openEditGadgetDialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button><md-button ng-if="vm.element.template != null" ng-click=vm.openEditTemplateParamsDialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) &&  (vm.element.type == \'html5\' )"><md-button ng-click=vm.openEditGadgetHTML5Dialog() aria-label="Gadget Editor"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && ((!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.editGadgetMenu) ) || vm.eventedit) && (vm.element.type != \'livehtml\' && vm.element.type != \'html5\'  && vm.element.type != \'gadgetfilter\'  && vm.element.type != \'vuetemplate\'  && vm.element.type != \'reacttemplate\')"><md-button ng-click=vm.openEditGadgetIframe() aria-label="Edit Container"><img ng-src={{vm.baseimg}}/static/images/dashboards/edit.svg> <span>Edit</span></md-button></md-menu-item><md-menu-item ng-if="vm.editmode && (!vm.iframe || (vm.iframe &&  vm.editbuttonsiframe.removeGadgetMenu) )"><md-button ng-click=vm.deleteElement()><img ng-src={{vm.baseimg}}/static/images/dashboards/delete.svg> <span>Remove</span></md-button></md-menu-item><div ng-repeat="menuOption in vm.element.customMenuOptions"><md-menu-item ng-if="menuOption.position == \'menu\'"><md-button ng-click=vm.sendCustomMenuOption(menuOption.id)><img ng-src="{{menuOption.imagePath ? menuOption.imagePath : \'/controlpanel/static/images/dashboards/icon_button_controls.svg\'}}" style=height:20px;> <span>{{menuOption.description}}</span></md-button></md-menu-item></div></md-menu-content></md-menu></md-menu-bar></div></div><div layout=row layout-wrap layout-align="end start" ng-if="(vm.element.hideBadges === undefined || vm.element.hideBadges === false) && vm.element.type != \'gadgetfilter\'"><div ng-class=vm.elemntbadgesclass() ng-repeat=" data in vm.datastatus" style="margin-top: 5px; text-align: left; z-index:1"><div class=filter flex=20><span class=badges-filters title="{{data.name}} {{data.op}} {{data.value}}">{{data.name}} <span style="margin-left: 10px;margin-right: 2px" ng-click=vm.deleteFilter(data.id,data.field,data.op)>X</span></span></div></div></div><md-sidenav style="min-width: 50px !important;    width: 100% !important;    max-width: 300px !important;" ng-if="(vm.element.filtersInModal === undefined || vm.element.filtersInModal === false) && vm.element.type != \'gadgetfilter\' " class=md-sidenav-right md-component-id={{vm.element.id}}rightSidenav md-disable-backdrop="" md-whiteframe=4><md-content style="padding: 24px"><div layout=row layout-align="end start"><button type=button aria-label=Close style="background: 0 0;border: none; outline: 0; cursor: pointer;" ng-click="vm.toggleRight(vm.element.id+\'rightSidenav\')"><span style="font-size: 16px !important;" class="ods-dialog__close ods-icon ods-icon-close"></span></button></div><h3 style="margin-top: -15px;">{{\'Filters\' | translate}}:</h3><div id=_{{vm.element.id}}filters class=gadget-filters><filter id=vm.element.id datasource=vm.element.datasource config=vm.config hidebuttonclear=vm.element.hidebuttonclear buttonbig=false></filter></div></md-content></md-sidenav><livehtml ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\'}" ng-if="(vm.element.type == \'livehtml\' && (!vm.element.subtype || vm.element.subtype.startsWith(\'angularJS\'))) || vm.element.type == \'gadgetfilter\'" livecontent=vm.element.content filters=vm.config livecontentcode=vm.element.contentcode gadgetid=vm.element.gadgetid datasource=vm.element.datasource custommenuoptions=vm.element.customMenuOptions ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus showonlyfiltered=vm.element.showOnlyFiltered template=vm.element.template params=vm.element.params toolsopts=vm.element.toolsopts></livehtml><vuetemplate ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\'}" ng-if="vm.element.type == \'livehtml\' && vm.element.subtype.startsWith(\'vueJS\')" livecontent=vm.element.content filters=vm.config livecontentcode=vm.element.contentcode datasource=vm.element.datasource custommenuoptions=vm.element.customMenuOptions ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus showonlyfiltered=vm.element.showOnlyFiltered template=vm.element.template params=vm.element.params gadgetid=vm.element.gadgetid toolsopts=vm.element.toolsopts></vuetemplate><reacttemplate ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\'}" ng-if="vm.element.type == \'livehtml\' && vm.element.subtype.startsWith(\'reactJS\')" livecontent=vm.element.content filters=vm.config livecontentcode=vm.element.contentcode datasource=vm.element.datasource custommenuoptions=vm.element.customMenuOptions ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus showonlyfiltered=vm.element.showOnlyFiltered template=vm.element.template params=vm.element.params gadgetid=vm.element.gadgetid toolsopts=vm.element.toolsopts></reacttemplate><gadget ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\', \'display\': \'inline-block\', \'width\': \'calc(100% - 40px)\', \'position\': \'absolute\',\'top\': \'50%\',\'left\': \'50%\',\'transform\': \'translate(-50%, -50%)\'}" ng-if="vm.element.type != \'livehtml\'&& vm.element.type != \'html5\' && vm.element.type != \'gadgetfilter\' && vm.element.type != \'datadiscovery\'" ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus filters=vm.config></gadget><html5 ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\'}" ng-if="vm.element.type == \'html5\'" livecontent=vm.element.content datasource=vm.element.datasource ng-class=vm.elemntbodyclass() id=vm.element.id></html5><datadiscovery ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\': vm.element.padding + \'px\', \'display\': \'inline-block\', \'width\': \'calc(100% - 40px)\', \'position\': \'absolute\',\'top\': \'50%\',\'left\': \'50%\',\'transform\': \'translate(-50%, -50%)\'}" ng-if="vm.element.type === \'datadiscovery\'" ng-class=vm.elemntbodyclass() id=vm.element.id datastatus=vm.datastatus filters=vm.config></datadiscovery><md-content ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\':\'0px 22px 22px 22px\', \'height\': \'calc(100% - \'+ (vm.element.header.height+22) + \'px)\'}" ng-if="vm.element.type == \'gadgetfilter\' && vm.element.header.enable"><div id=__{{vm.element.id}}filters class=ovfl><filter id=vm.element.id datasource=vm.element.datasource config=vm.config hidebuttonclear=vm.element.hidebuttonclear buttonbig=false></filter></div></md-content><md-content ng-style="{\'background-color\':vm.element.backgroundColor, \'padding\':\'0px 22px 22px 22px\', \'height\': \'calc(100% - 22px)\'}" ng-if="vm.element.type == \'gadgetfilter\' && !vm.element.header.enable"><div id=__{{vm.element.id}}filters class=ovfl><filter id=vm.element.id datasource=vm.element.datasource config=vm.config hidebuttonclear=vm.element.hidebuttonclear buttonbig=false></filter></div></md-content><div ng-if="vm.datastatus == \'removed\'" class="no-data-gadget wasremoved" layout=column><div class=no-data-title>NO DATA</div><div class=no-data-text>Sorry, we couldn\xB4t load the visual information for this gadget. This gadget was removed.<br>Internal ID: {{vm.element.gadgetid}}</div></div></div></gridster-item>');
+$templateCache.put('app/components/view/datadiscoveryComponent/datadiscovery.html','<div ng-if="vm.type != \'removed\' " style=height:100% layout=row flex><div flex layout=column><datadiscovery-field-selector flex ng-if="vm.ds && vm.config.config.editFields" columns=vm.config.config.discovery.columns config=vm.config.config></datadiscovery-field-selector><datadiscovery-data-draw flex ng-if=vm.ds reload-data-link=vm.reloadDataLink(reloadchild) get-data-and-style=vm.getDataAndStyle(getDataAndStyleChild) columns=vm.config.config.discovery.columns id=vm.id datastatus=vm.datastatus datasource=vm.ds config=vm.config.config filters=vm.filters></datadiscovery-data-draw></div><datadiscovery-field-picker flex=30 ng-if="vm.ds && vm.config.config.editFields" datasource=vm.ds id=vm.id fields=vm.config.config.discovery.fields.list metrics=vm.config.config.discovery.metrics.list></datadiscovery-field-picker></div><div ng-if="vm.type == \'removed\' " class="no-data-gadget wasremoved" layout=column><div class=no-data-title>NO DATA</div><div class=no-data-text>Sorry, we couldn\xB4t load the visual information for this gadget. This gadget was removed.</div></div>');
+$templateCache.put('app/components/view/elementFullScreenComponent/elementFullScreen.html','<gridster options=vm.gridoptions class=flex><element id={{vm.element.id}} idtemplate={{vm.element.idtemplate}} iframe=vm.iframe element=vm.element editmode=vm.editmode></element></gridster>');
+$templateCache.put('app/components/view/filterComponent/filter.html','<div ng-repeat="(index,item) in vm.tempConfig" id={{vm.tempConfig[index].htmlId}} class=filter-item><div ng-class="{\'ng-hide\': vm.tempConfig[index].hide}"><textfilter ng-if="item.type == \'textfilter\'  " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></textfilter><numberfilter ng-if="item.type == \'numberfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></numberfilter><intervaldatefilter ng-if="item.type == \'intervaldatefilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></intervaldatefilter><intervaldatestringfilter ng-if="item.type == \'intervaldatestringfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></intervaldatestringfilter><activaterefreshaction ng-if="item.type == \'activaterefreshaction\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></activaterefreshaction><livefilter ng-if="item.type == \'livefilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></livefilter><simpleselectfilter ng-if="item.type == \'simpleselectfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></simpleselectfilter><simpleselectnumberfilter ng-if="item.type == \'simpleselectnumberfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></simpleselectnumberfilter><simpleselectdsfilter ng-if="item.type == \'simpleselectdsfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></simpleselectdsfilter><simpleselectnumberdsfilter ng-if="item.type == \'simpleselectnumberdsfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></simpleselectnumberdsfilter><multiselectfilter ng-if="item.type == \'multiselectfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></multiselectfilter><multiselectnumberfilter ng-if="item.type == \'multiselectnumberfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></multiselectnumberfilter><multiselectdsfilter ng-if="item.type == \'multiselectdsfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></multiselectdsfilter><multiselectnumberdsfilter ng-if="item.type == \'multiselectnumberdsfilter\' " idfilter=vm.tempConfig[index].id resultfilter=vm.resultFilters[index] datasource=vm.datasource config=vm.tempConfig[index]></multiselectnumberdsfilter></div></div><div class=filters-buttons><md-button class=filterBtn ng-click=vm.sendFilters()>{{\'FILTER\' | translate}}</md-button><md-button class=cleanBtn ng-if="vm.hidebuttonclear === undefined || vm.hidebuttonclear === false" ng-click=vm.cleanFilters()>{{\'CLEAN\' | translate}}</md-button></div>');
+$templateCache.put('app/components/view/gadgetComponent/gadget.html','<div class=spinner-margin-top ng-if="vm.type == \'loading\'" layout=row layout-sm=column layout-align=space-around><div class=sk-chase><div class=sk-chase-dot></div><div class=sk-chase-dot></div><div class=sk-chase-dot></div><div class=sk-chase-dot></div><div class=sk-chase-dot></div><div class=sk-chase-dot></div></div></div><div class=spinner-overlay ng-if="vm.status == \'pending\'" layout=row layout-sm=column layout-align=space-around><md-progress-linear md-mode=indeterminate></md-progress-linear></div><div ng-if="vm.type == \'nodata\' || vm.showNoData  " class=no-data-gadget layout=column><div class=no-data-title>NO DATA</div><div class=no-data-text>Sorry, we couldn\xB4t load the visual information for this gadget. Try again.</div></div><div ng-if="vm.type == \'removed\' || vm.showNoData  " class="no-data-gadget wasremoved" layout=column><div class=no-data-title>NO DATA</div><div class=no-data-text>Sorry, we couldn\xB4t load the visual information for this gadget. This gadget was removed.</div></div><canvas ng-if="vm.type == \'line\'" chart-dataset-override=vm.datasetOverride chart-click=vm.clickChartEventProcessorEmitter class="chart chart-line" chart-data=vm.data chart-labels=vm.labels chart-series=vm.series chart-options=vm.optionsChart></canvas><canvas ng-if="vm.type == \'mixed\'" chart-dataset-override=vm.datasetOverride chart-click=vm.clickChartEventProcessorEmitter class=chart-bar chart-data=vm.data chart-labels=vm.labels chart-series=vm.series chart-options=vm.optionsChart></canvas><canvas ng-if="vm.type == \'bar\'" chart-dataset-override=vm.datasetOverride chart-click=vm.clickChartEventProcessorEmitter class="chart chart-bar" chart-data=vm.data chart-labels=vm.labels chart-series=vm.series chart-options=vm.optionsChart></canvas><canvas ng-if="vm.type == \'pie\' && vm.classPie()" chart-click=vm.clickChartEventProcessorEmitter class="chart chart-pie" chart-data=vm.data chart-labels=vm.labels chart-options=vm.optionsChart chart-colors=vm.swatches.global></canvas><canvas ng-if="vm.type == \'pie\' && !vm.classPie()" chart-click=vm.clickChartEventProcessorEmitter class="chart chart-doughnut" chart-data=vm.data chart-labels=vm.labels chart-options=vm.optionsChart chart-colors=vm.swatches.global></canvas><canvas ng-if="vm.type == \'radar\'" chart-dataset-override=vm.datasetOverride chart-click=vm.clickChartEventProcessorEmitter class="chart chart-radar" chart-data=vm.data chart-labels=vm.labels chart-series=vm.series chart-options=vm.optionsChart></canvas><word-cloud ng-if="vm.type == \'wordcloud\'" words=vm.words on-click=vm.clickWordCloudEventProcessorEmitter width=vm.width height=vm.height padding=0 use-tooltip=false use-transition=true></word-cloud><leaflet id="{{\'lmap\' + vm.id}}" ng-if="vm.type == \'map\'" lf-center=vm.center markers=vm.markers height={{vm.height}} width=100%></leaflet><md-table-container ng-style="{\'height\': \'calc(100% - \'+{{vm.config.config.tablePagination.style.trHeightFooter}}+\'px\'+\')\'}" ng-if="vm.type == \'table\'"><table md-table md-progress=promise md-row-select=vm.config.config.tablePagination.options.rowSelection ng-model=vm.selected class="table-light table-hover"><thead md-head ng-if=!vm.config.config.tablePagination.options.decapitate ng-style="{\'background-color\':vm.config.config.tablePagination.style.backGroundTHead}" md-order=vm.config.config.tablePagination.order><tr md-row ng-style="{\'height\':vm.config.config.tablePagination.style.trHeightHead}"><th ng-if=vm.showCheck[$index] ng-style="{\'color\':vm.config.config.tablePagination.style.textColorTHead}" md-column ng-repeat="measure in vm.measures" md-order-by={{measure.config.order}}><span>{{measure.config.name | translate}}</span></th></tr></thead><tbody md-body><tr md-row md-auto-select=true md-on-select=vm.selectItemTable md-select=dat ng-style="{\'height\':vm.config.config.tablePagination.style.trHeightBody}" ng-repeat="dat in vm.data | orderBy: vm.getValueOrder(vm.config.config.tablePagination.order) : vm.config.config.tablePagination.order.charAt(0) === \'-\' |  limitTo: vm.config.config.tablePagination.limit : (vm.config.config.tablePagination.page -1) * vm.config.config.tablePagination.limit"><td ng-if=vm.showCheck[$index] ng-style="{\'color\':vm.config.config.tablePagination.style.textColorBody}" md-cell ng-repeat="value in dat">{{value}}</td></tr></tbody></table></md-table-container><div ng-if="vm.type == \'table\'" class="md-table-toolbar md-default" style="min-height: 30px;height: 30px; position: absolute;"><div class=md-toolbar-tools><md-button class=md-icon-button ng-click=vm.toggleDecapite()><md-icon style="color: #ACACAC;  font-size: 18px;">calendar_view_day</md-icon></md-button><md-menu md-position-mode="target-left bottom"><md-button class=md-icon-button ng-click=$mdMenu.open() style="margin-right: 12px;"><md-icon style="color: #ACACAC;  font-size: 18px; margin-right: 8px">visibility</md-icon></md-button><md-menu-content width=2><md-menu-item ng-repeat="measure in vm.measures"><md-checkbox class=blue ng-model=vm.showCheck[$index] ng-checked=true>{{measure.config.name | translate}}</md-checkbox></md-menu-item></md-menu-content></md-menu></div></div><md-table-pagination ng-if="vm.type == \'table\'" md-limit=vm.config.config.tablePagination.limit md-limit-options="vm.notSmall ? vm.config.config.tablePagination.limitOptions : undefined" md-page=vm.config.config.tablePagination.page md-total={{vm.data.length}} md-page-select="vm.config.config.tablePagination.options.pageSelect && vm.notSmall" md-boundary-links="vm.config.config.tablePagination.options.boundaryLinks && vm.notSmall" ng-style="{\'background-color\':vm.config.config.tablePagination.style.backGroundTFooter,\'height\':vm.config.config.tablePagination.style.trHeightFooter, \'color\':vm.config.config.tablePagination.style.textColorFooter}"></md-table-pagination>');
+$templateCache.put('app/components/view/html5Component/html5.html','<iframe ng-attr-id="{{vm.id + \'_html5\'}}" style="height: 100%; width: 100%; padding: 0; margin: 0;" frameborder=0></iframe>');
+$templateCache.put('app/components/view/pageComponent/page.html','<div class=page-dashboard-container ng-style="{\'background-image\':\'url(\' + vm.page.background.filedata + \')\',\'background-color\': vm.page.background.color }"><synoptic ng-if="vm.synopticedit.showSynoptic && !vm.synopticedit.showEditor" style="position: absolute; z-index:1 ;left:0px;" synoptic=vm.synoptic backgroundcolorstyle=vm.page.background.color></synoptic><span ng-repeat="layer in vm.page.layers"><gridster ng-style=vm.pageStyle() ng-if="(vm.synopticedit.showSynoptic && !vm.synopticedit.showEditor && (vm.page.combinelayers || vm.page.selectedlayer == $index))||(!vm.synopticedit.showSynoptic && (vm.page.combinelayers || vm.page.selectedlayer == $index)) " options=vm.gridoptions class=flex><element ng-style="{\'z-index\':$parent.$index*500+1}" ng-if=item.id id={{item.id}} idtemplate={{item.idtemplate}} iframe=vm.iframe editbuttonsiframe=vm.editbuttonsiframe element=item editmode=vm.editmode showfavoritesg=vm.showfavoritesg eventedit=vm.gridoptions.eventedit ng-repeat="item in layer.gridboard"></element></gridster></span></div>');
+$templateCache.put('app/components/view/synopticComponent/synoptic.html','<div id=synopticbody></div>');
+$templateCache.put('app/components/view/synopticEditorComponent/synopticEditor.html','<iframe id=synoptic_editor ng-style="vm.dashboardheader.enable && {\'height\': \'calc(100% - \'+{{vm.dashboardheader.height }}+\'px\'+\')\',\'position\': \'absolute\',\'left\':\'0px\',\'z-index\':vm.config.zindexEditor,\'border-style\': \'none\'} || {\'height\': \'100%\',\'position\': \'absolute\',\'z-index\':vm.config.zindexEditor,\'border-style\': \'none\'}" src=/controlpanel/static/svg/editor/svg-editor.html width=100% onload=initsvgImage();></iframe>');
+$templateCache.put('app/components/view/datadiscoveryComponent/datadiscoveryComponents/datadiscoveryDataDraw.html','<div style=overflow:auto;height:100%;width:100%><div ng-hide="vm.status != \'ready\'" class=container></div><div ng-hide="vm.status != \'error\'" class=container>{{vm.error}}</div><div class=spinner-overlay ng-if="vm.status == \'pending\'" layout=row layout-sm=column layout-align=space-around style=overflow:hidden;position:relative><md-progress-linear md-mode=indeterminate></md-progress-linear></div></div>');
+$templateCache.put('app/components/view/datadiscoveryComponent/datadiscoveryComponents/datadiscoveryFieldPicker.html','<md-content style=height:100% layout=column><md-subheader flex=5 layout=row><md-button aria-label="Reload Fields" ng-click=vm.reloadFields() class="md-icon-button md-primary"><md-icon>replay</md-icon></md-button><label>{{vm.datasource.identification}}</label></md-subheader><hr><md-subheader class=md-secondary flex=5><md-icon class=md-secondary>view_list</md-icon><span>Attributes</span></md-subheader><ul flex class="fieldPicker attrPicker" data-as-sortable=vm.dragPickerControl data-ng-model=vm.fields style=padding-left:0px;overflow-y:auto;overflow-x:hidden><li data-as-sortable-item data-as-sortable-item-handle data-ng-repeat="field in vm.fields" ng-click=null class="datacolumn pickercolumn"><md-tooltip>{{field.field}}</md-tooltip><label data-as-sortable-item-handle><md-icon ng-if="field.type==\'string\'">line_weight</md-icon><md-icon ng-if="field.type==\'integer\' || field.type==\'number\'">score</md-icon><md-icon ng-if="field.type==\'boolean\'">exposure</md-icon>{{ field.field }}</label><md-button aria-label="Clear Metric" ng-click=vm.removeAttr($index) class="md-icon-button md-accent pull-right"><md-icon>clear</md-icon></md-button></li></ul><md-subheader class=md-primary flex=5><md-icon class=md-primary>insert_chart_outlined</md-icon><span>Metrics</span></md-subheader><ul flex class="fieldPicker metricPicker" data-as-sortable=vm.dragPickerControl data-ng-model=vm.metrics style=padding-left:0px;overflow-y:auto;overflow-x:hidden><li data-as-sortable-item data-as-sortable-item-handle data-ng-repeat="field in vm.metrics" ng-click=null class="datacolumn pickercolumn"><md-tooltip>{{field.field + \': \' + field.formula}}</md-tooltip><label titledata-as-sortable-item-handle><md-icon>functions</md-icon>{{ field.field }}</label><md-button aria-label="Clear Metric" ng-click=vm.removeMetric($index) class="md-icon-button md-accent pull-right"><md-icon>clear</md-icon></md-button><md-button aria-label="Edit Metric" ng-click=vm.metricDialog($index) class="md-icon-button md-primary pull-right"><md-icon>edit</md-icon></md-button></li></ul><md-button ng-click=vm.metricDialog() flex=5 style=padding-left:0px class="addmetric md-raised"><md-icon>add</md-icon></md-button></md-content>');
+$templateCache.put('app/components/view/datadiscoveryComponent/datadiscoveryComponents/datadiscoveryFieldSelector.html','<md-content><div ng-on-drop=vm.onDrop() class="sortable-row columnSelector" as-sortable=vm.dragSelectControl data-ng-model=vm.columns.list><div ng-repeat="field in vm.columns.list" as-sortable-item><div as-sortable-item-handle><span ng-if="field.asc === undefined" ng-init=vm.onDrop(field)></span><md-tooltip ng-if="field.type==\'metric\'">{{field.formula}}</md-tooltip><label data-as-sortable-item-handle><md-icon ng-if="field.type==\'string\'">line_weight</md-icon><md-icon ng-if="field.type==\'integer\' || field.type==\'number\'">score</md-icon><md-icon ng-if="field.type==\'boolean\'">exposure</md-icon><md-icon ng-if="field.type==\'metric\'">functions</md-icon>{{ field.field }}</label><md-button ng-if="field.type !== \'metric\' && vm.columns.subtotalEnable" aria-label="Enable subtotals" class=md-icon-button ng-click=vm.toggleSubtotalField($index);vm.refreshModel() class=pull-right><md-icon ng-class="{\'md-primary\': vm.columns.subtotalFields.indexOf($index) !== -1}">notes</md-icon></md-button><md-button aria-label="Edit Dynamic Style" class=md-icon-button ng-click=vm.openColumnStyleDialog($index) class=pull-right><md-icon>brush</md-icon></md-button><md-button aria-label="Change sort" class=md-icon-button ng-click="(field.asc == true?field.asc = false:(field.asc == null?field.asc = true:field.asc = null));vm.columns.subtotalEnable=field.asc!=null;vm.refreshModel()" class=pull-right><md-icon ng-if="field.asc === null">block</md-icon><md-icon ng-if="field.asc == true " ng-click="field.asc = false">arrow_downward</md-icon><md-icon ng-if="field.asc == false" ng-click="field.asc = null">arrow_upward</md-icon></md-button><md-button aria-label=Clear ng-click=vm.removeColumn($index) class="md-icon-button md-accent"><md-icon>clear</md-icon></md-button></div></div></div></md-content>');
 $templateCache.put('app/components/view/filterComponent/filtersComponents/activaterefreshaction.html','<ods-form v-model=dynamicValidateForm><ods-form-item :label=dynamicValidateForm.inputName><ods-switch v-model=dynamicValidateForm.inputValue active-value=start inactive-value=stop @change=valueChange></ods-switch></ods-form-item></ods-form>');
 $templateCache.put('app/components/view/filterComponent/filtersComponents/intervaldatefilter.html','<ods-form v-model=dynamicValidateForm><label class=ods-form-item__label style="display: block;   width: 100%;  text-align: left;">{{dynamicValidateForm.inputName}}</label><ods-date-picker v-model=dynamicValidateForm.intervalDates size=deci type=datetimerange range-separator=To start-placeholder="Start date" @change=dateChange end-placeholder="End date"></ods-date-picker></ods-form>');
 $templateCache.put('app/components/view/filterComponent/filtersComponents/intervaldatestringfilter.html','<ods-form v-model=dynamicValidateForm><label class=ods-form-item__label style="display: block;   width: 100%;  text-align: left;">{{dynamicValidateForm.inputName}}</label><ods-date-picker v-model=dynamicValidateForm.intervalDates size=deci type=datetimerange range-separator=To start-placeholder="Start date" @change=dateChange end-placeholder="End date"></ods-date-picker></ods-form>');
-$templateCache.put('app/components/view/filterComponent/filtersComponents/livefilter.html','<ods-form v-model=dynamicValidateForm><div class=default-form><ods-row><ods-col><span class=ods-form-item__label>REALTIME</span><ods-switch v-model=dynamicValidateForm.realtime active-value=start inactive-value=stop style="padding-top: 10px;\r\n          padding-left: 10px;" @change=realTimeChange></ods-switch></ods-col></ods-row><ods-row style="height: 42px;"><ods-col v-if="dynamicValidateForm.realtime==\'stop\'"><ods-form-item><span class=ods-form-item__label>FROM</span><ods-date-picker v-model=dynamicValidateForm.intervalDates type=datetimerange range-separator=To start-placeholder="Start date" @change=dateChange end-placeholder="End date"></ods-date-picker></ods-form-item></ods-col><ods-col v-else><ods-form-item><ods-select v-model=dynamicValidateForm.selectedPeriod placeholder=Select @change=periodChange><ods-option v-for="item in dynamicValidateForm.options" :key=item.value :label=item.label :value=item.value></ods-option></ods-select></ods-form-item></ods-col></ods-row></div></ods-form>');
+$templateCache.put('app/components/view/filterComponent/filtersComponents/livefilter.html','<ods-form v-model=dynamicValidateForm><div class=default-form><ods-row><ods-col><span class=ods-form-item__label>REALTIME</span><ods-switch v-model=dynamicValidateForm.realtime active-value=start inactive-value=stop style="padding-top: 10px;\n          padding-left: 10px;" @change=realTimeChange></ods-switch></ods-col></ods-row><ods-row style="height: 42px;"><ods-col v-if="dynamicValidateForm.realtime==\'stop\'"><ods-form-item><span class=ods-form-item__label>FROM</span><ods-date-picker v-model=dynamicValidateForm.intervalDates type=datetimerange range-separator=To start-placeholder="Start date" @change=dateChange end-placeholder="End date"></ods-date-picker></ods-form-item></ods-col><ods-col v-else><ods-form-item><ods-select v-model=dynamicValidateForm.selectedPeriod placeholder=Select @change=periodChange><ods-option v-for="item in dynamicValidateForm.options" :key=item.value :label=item.label :value=item.value></ods-option></ods-select></ods-form-item></ods-col></ods-row></div></ods-form>');
 $templateCache.put('app/components/view/filterComponent/filtersComponents/multiselectdsfilter.html','<ods-form v-model=dynamicValidateForm><form v-on:submit.prevent=noop><ods-form-item :label=dynamicValidateForm.inputName><ods-select v-model=dynamicValidateForm.optionsSelected multiple collapse-tags placeholder=Select @change=valueChange><ods-option v-for="item in dynamicValidateForm.options" :key=item.value :label=item.label :value=item.value></ods-option></ods-select></ods-form-item></form></ods-form>');
 $templateCache.put('app/components/view/filterComponent/filtersComponents/multiselectfilter.html','<ods-form v-model=dynamicValidateForm><form v-on:submit.prevent=noop><ods-form-item :label=dynamicValidateForm.inputName><ods-select v-model=dynamicValidateForm.optionsSelected multiple collapse-tags placeholder=Select @change=valueChange><ods-option v-for="item in dynamicValidateForm.options" :key=item.value :label=item.label :value=item.value></ods-option></ods-select></ods-form-item></form></ods-form>');
 $templateCache.put('app/components/view/filterComponent/filtersComponents/multiselectnumberdsfilter.html','<ods-form v-model=dynamicValidateForm><form v-on:submit.prevent=noop><ods-form-item :label=dynamicValidateForm.inputName><ods-select v-model=dynamicValidateForm.optionsSelected multiple collapse-tags placeholder=Select @change=valueChange><ods-option v-for="item in dynamicValidateForm.options" :key=item.value :label=item.label :value=item.value></ods-option></ods-select></ods-form-item></form></ods-form>');
@@ -15866,9 +16119,6 @@ $templateCache.put('app/components/view/filterComponent/filtersComponents/simple
 $templateCache.put('app/components/view/filterComponent/filtersComponents/simpleselectnumberdsfilter.html','<ods-form v-model=dynamicValidateForm><form v-on:submit.prevent=noop><ods-form-item :label=dynamicValidateForm.inputName><ods-select v-model=dynamicValidateForm.optionsSelected collapse-tags clearable placeholder=Select @change=valueChange><ods-option v-for="item in dynamicValidateForm.options" :key=item.value :label=item.label :value=item.value></ods-option></ods-select></ods-form-item></form></ods-form>');
 $templateCache.put('app/components/view/filterComponent/filtersComponents/simpleselectnumberfilter.html','<ods-form v-model=dynamicValidateForm><form v-on:submit.prevent=noop><ods-form-item :label=dynamicValidateForm.inputName><ods-select v-model=dynamicValidateForm.optionsSelected collapse-tags clearable placeholder=Select @change=valueChange><ods-option v-for="item in dynamicValidateForm.options" :key=item :label=item :value=item></ods-option></ods-select></ods-form-item></form></ods-form>');
 $templateCache.put('app/components/view/filterComponent/filtersComponents/textfilter.html','<ods-form v-model=dynamicValidateForm v-on:submit.prevent=noop><form v-on:submit.prevent=noop><ods-form-item :label=dynamicValidateForm.inputName><ods-input type=text placeholder="Please input" v-model=dynamicValidateForm.inputValue @change=valueChange></ods-input></ods-form-item></form></ods-form>');
+$templateCache.put('app/components/view/templateComponent/liveHTMLComponent/livehtml.html','<div id=testhtml></div>');
 $templateCache.put('app/components/view/templateComponent/vueTemplateComponent/vuetemplate.html','<div id=testhtml></div>');
-$templateCache.put('app/components/view/datadiscoveryComponent/datadiscoveryComponents/datadiscoveryDataDraw.html','<div style=overflow:auto;height:100%;width:100%><div ng-hide="vm.status != \'ready\'" class=container></div><div ng-hide="vm.status != \'error\'" class=container>{{vm.error}}</div><div class=spinner-overlay ng-if="vm.status == \'pending\'" layout=row layout-sm=column layout-align=space-around style=overflow:hidden;position:relative><md-progress-linear md-mode=indeterminate></md-progress-linear></div></div>');
-$templateCache.put('app/components/view/datadiscoveryComponent/datadiscoveryComponents/datadiscoveryFieldPicker.html','<md-content style=height:100% layout=column><md-subheader flex=5 layout=row><md-button aria-label="Reload Fields" ng-click=vm.reloadFields() class="md-icon-button md-primary"><md-icon>replay</md-icon></md-button><label>{{vm.datasource.identification}}</label></md-subheader><hr><md-subheader class=md-secondary flex=5><md-icon class=md-secondary>view_list</md-icon><span>Attributes</span></md-subheader><ul flex class="fieldPicker attrPicker" data-as-sortable=vm.dragPickerControl data-ng-model=vm.fields style=padding-left:0px;overflow-y:auto;overflow-x:hidden><li data-as-sortable-item data-as-sortable-item-handle data-ng-repeat="field in vm.fields" ng-click=null class="datacolumn pickercolumn"><md-tooltip>{{field.field}}</md-tooltip><label data-as-sortable-item-handle><md-icon ng-if="field.type==\'string\'">line_weight</md-icon><md-icon ng-if="field.type==\'integer\' || field.type==\'number\'">score</md-icon><md-icon ng-if="field.type==\'boolean\'">exposure</md-icon>{{ field.field }}</label><md-button aria-label="Clear Metric" ng-click=vm.removeAttr($index) class="md-icon-button md-accent pull-right"><md-icon>clear</md-icon></md-button></li></ul><md-subheader class=md-primary flex=5><md-icon class=md-primary>insert_chart_outlined</md-icon><span>Metrics</span></md-subheader><ul flex class="fieldPicker metricPicker" data-as-sortable=vm.dragPickerControl data-ng-model=vm.metrics style=padding-left:0px;overflow-y:auto;overflow-x:hidden><li data-as-sortable-item data-as-sortable-item-handle data-ng-repeat="field in vm.metrics" ng-click=null class="datacolumn pickercolumn"><md-tooltip>{{field.field + \': \' + field.formula}}</md-tooltip><label titledata-as-sortable-item-handle><md-icon>functions</md-icon>{{ field.field }}</label><md-button aria-label="Clear Metric" ng-click=vm.removeMetric($index) class="md-icon-button md-accent pull-right"><md-icon>clear</md-icon></md-button><md-button aria-label="Edit Metric" ng-click=vm.metricDialog($index) class="md-icon-button md-primary pull-right"><md-icon>edit</md-icon></md-button></li></ul><md-button ng-click=vm.metricDialog() flex=5 style=padding-left:0px class="addmetric md-raised"><md-icon>add</md-icon></md-button></md-content>');
-$templateCache.put('app/components/view/datadiscoveryComponent/datadiscoveryComponents/datadiscoveryFieldSelector.html','<md-content><div ng-on-drop=vm.onDrop() class="sortable-row columnSelector" as-sortable=vm.dragSelectControl data-ng-model=vm.columns.list><div ng-repeat="field in vm.columns.list" as-sortable-item><div as-sortable-item-handle><span ng-if="field.asc === undefined" ng-init=vm.onDrop(field)></span><md-tooltip ng-if="field.type==\'metric\'">{{field.formula}}</md-tooltip><label data-as-sortable-item-handle><md-icon ng-if="field.type==\'string\'">line_weight</md-icon><md-icon ng-if="field.type==\'integer\' || field.type==\'number\'">score</md-icon><md-icon ng-if="field.type==\'boolean\'">exposure</md-icon><md-icon ng-if="field.type==\'metric\'">functions</md-icon>{{ field.field }}</label><md-button ng-if="field.type !== \'metric\' && vm.columns.subtotalEnable" aria-label="Enable subtotals" class=md-icon-button ng-click=vm.toggleSubtotalField($index);vm.refreshModel() class=pull-right><md-icon ng-class="{\'md-primary\': vm.columns.subtotalFields.indexOf($index) !== -1}">notes</md-icon></md-button><md-button aria-label="Edit Dynamic Style" class=md-icon-button ng-click=vm.openColumnStyleDialog($index) class=pull-right><md-icon>brush</md-icon></md-button><md-button aria-label="Change sort" class=md-icon-button ng-click="(field.asc == true?field.asc = false:(field.asc == null?field.asc = true:field.asc = null));vm.columns.subtotalEnable=field.asc!=null;vm.refreshModel()" class=pull-right><md-icon ng-if="field.asc === null">block</md-icon><md-icon ng-if="field.asc == true " ng-click="field.asc = false">arrow_downward</md-icon><md-icon ng-if="field.asc == false" ng-click="field.asc = null">arrow_upward</md-icon></md-button><md-button aria-label=Clear ng-click=vm.removeColumn($index) class="md-icon-button md-accent"><md-icon>clear</md-icon></md-button></div></div></div></md-content>');
-$templateCache.put('app/components/view/templateComponent/reactTemplateComponent/reacttemplate.html','<div class=rootapp></div><div class=styles></div>');
-$templateCache.put('app/components/view/templateComponent/liveHTMLComponent/livehtml.html','<div id=testhtml></div>');}]);
+$templateCache.put('app/components/view/templateComponent/reactTemplateComponent/reacttemplate.html','<div class=rootapp></div><div class=styles></div>');}]);

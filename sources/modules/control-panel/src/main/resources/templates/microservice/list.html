@@ -382,7 +382,8 @@
 	<script th:src="@{/static/vendor/json/mountable.min.js}" type="text/javascript"></script>
 	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
 	
-	<script type="text/javascript" th:inline="javascript">	
+	<script type="text/javascript" th:inline="javascript">
+	function navigateUrl(url){  window.location.href = url;	}
 	
 	// TEMPLATE SEARCH FORM.
 	var sname = [[${param.name}]] || '';
@@ -523,6 +524,12 @@
 		
 		loadGlobalConfig();
 		
+		if (!$('body').hasClass('page-sidebar-closed')) {
+			  $('.sidebar-toggler').trigger('click'); 
+			  setTimeout(() => {
+			    $('.sidebar-toggler').trigger('click'); 
+			  }, 100);
+			}
 	});
 	
 	var globalConfig = [[${globalConfig}]]
@@ -648,8 +655,15 @@ var deleteConfigurationConfirmation = function() {
 		});	
 	}
 	
+var successMessage = /*[[${success}]]*/ null;
+
+
+if (successMessage) {
+	succesMessage = /*[[#{microservice.create.success}]]*/ "Microservice created successfully";;
+    toastr.success(successMessage);
+}
 	
-	
+
 	
 	</script>
 	

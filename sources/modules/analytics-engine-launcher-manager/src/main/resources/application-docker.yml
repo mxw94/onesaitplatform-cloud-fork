@@ -24,9 +24,8 @@ onesaitplatform: #Config onesaitplatform specific
       username: ${REALTIMEDBUSER}
       password: ${REALTIMEDBPASS}
       writeConcern: ${REALTIMEDBWRITECONCERN}
-      quasar.connector.http.endpoint: http://${QUASARHOST}:${QUASARPORT}/query/fs/
-      quasar.maxHttpConnections: ${MAXCONN}
-      quasar.maxHttpConnectionsPerRoute: ${MAXCONNROUTE}
+      maxHttpConnections: ${MAXCONN}
+      maxHttpConnectionsPerRoute: ${MAXCONNROUTE}
    database.minio:
       access-key: ${MINIO_ROOT_USER}
       secret-key: ${MINIO_ROOT_PASSWORD}

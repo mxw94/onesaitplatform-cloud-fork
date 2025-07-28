@@ -127,19 +127,6 @@ services:
     labels:
       io.rancher.container.pull_image: always
       io.rancher.scheduler.affinity:host_label: node={{WORKER2DEPLOY}}
-  quasar:
-    privileged: true
-    image: moaf-nexus.westeurope.cloudapp.azure.com:443/onesaitplatform/quasar:{{IMAGE_TAG}}
-    environment:
-      AUTHPARAMS: platformadmin:0pen-platf0rm-2018!@
-      AUTHDB: admin
-    stdin_open: true
-    tty: true
-    links:
-    - realtimedb:realtimedb
-    labels:
-      io.rancher.container.pull_image: always
-      io.rancher.scheduler.affinity:host_label: node={{WORKER2DEPLOY}}
   kafka:
     privileged: true
     image: moaf-nexus.westeurope.cloudapp.azure.com:443/onesaitplatform/kafka-secured:{{IMAGE_TAG}}
@@ -186,7 +173,6 @@ services:
     tty: true
     links:
     - monitoringuiservice:monitoringuiservice
-    - quasar:quasar
     - realtimedb:realtimedb
     - configdb:configdb
     - routerservice:routerservice
@@ -205,7 +191,6 @@ services:
     tty: true
     links:
     - monitoringuiservice:monitoringuiservice
-    - quasar:quasar
     - realtimedb:realtimedb
     - configdb:configdb
     - schedulerdb:schedulerdb
@@ -248,7 +233,6 @@ services:
     - /datadrive/onesaitplatform/webprojects:/usr/local/webprojects
     links:
     - monitoringuiservice:monitoringuiservice
-    - quasar:quasar
     - realtimedb:realtimedb
     - elasticdb:elasticdb
     - configdb:configdb

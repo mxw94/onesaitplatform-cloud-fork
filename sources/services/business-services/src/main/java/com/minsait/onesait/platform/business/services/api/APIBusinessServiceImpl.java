@@ -185,7 +185,7 @@ public class APIBusinessServiceImpl implements APIBusinessService {
 			throw new OPResourceServiceException("Selected API with ontology " + ontology + " has no records");
 		}
 		try {
-			return mapper.readValue(arrayResult.get(0).asText(), JsonNode.class);
+			return mapper.readValue(arrayResult.get(0).toString(), JsonNode.class);
 		} catch (final IOException e) {
 			throw new OPResourceServiceException(
 					"Error while parsing json for ontology " + ontology.getIdentification());

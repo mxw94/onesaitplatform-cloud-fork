@@ -17,16 +17,32 @@ package com.minsait.onesait.platform.bpm.config;
 import org.camunda.bpm.engine.spring.SpringProcessEngineConfiguration;
 import org.camunda.bpm.spring.boot.starter.configuration.Ordering;
 import org.camunda.bpm.spring.boot.starter.configuration.impl.AbstractCamundaConfiguration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 @Order(Ordering.DEFAULT_ORDER + 1)
 public class ProcessEngineConfigurationOP extends AbstractCamundaConfiguration {
+
+	@Value("${onesaitplatform.bpm.properties.path:bpm.properties}")
+	private String propertiesPath;
+
 	@Override
 	public void preInit(SpringProcessEngineConfiguration processEngineConfiguration) {
 		processEngineConfiguration.setGroupResourceWhitelistPattern("[a-zA-Z0-9-._]+");
 		processEngineConfiguration.setUserResourceWhitelistPattern("[a-zA-Z0-9-_.@]+");
 		processEngineConfiguration.setTenantResourceWhitelistPattern("[a-zA-Z0-9-._@]+");
+		try {
+			CustomExpressionLanguage.setPropertiesPath(propertiesPath);
+			CustomExpressionLanguage.loadProperties();
+			processEngineConfiguration.getExpressionManager().addFunction("getVar",
+					CustomExpressionLanguage.class.getMethod("getVar", String.class));
+		} catch (SecurityException | NoSuchMethodException e) {
+			log.error("Error getting Custom Expression Language.", e);
+		}
 	}
 }

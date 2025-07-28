@@ -52,11 +52,11 @@ public interface InternationalizationRepository extends JpaRepository<Internatio
 
 	public List<Internationalization> findByUserOrderByUpdatedAtAsc(User user);
 
-	@Query("SELECT i FROM Internationalization AS i WHERE i.identification LIKE %:identification% AND i.description LIKE %:description% ORDER BY i.identification ASC")
-	public List<Internationalization> findByIdentificationContainingAndDescriptionContaining(
+	@Query("SELECT i FROM Internationalization AS i WHERE LOWER(i.identification) LIKE CONCAT('%',LOWER(:identification),'%') AND LOWER(i.description) LIKE CONCAT('%',LOWER(:description),'%') ORDER BY i.identification ASC")
+	public List<Internationalization> findByIdentificationContainingAndDescriptionContaining(   
 			@Param("identification") String identification, @Param("description") String description);
 
-	@Query("SELECT i FROM Internationalization AS i WHERE i.identification LIKE %:identification% AND i.description LIKE %:description% AND (i.user=:user OR i.isPublic=True) ORDER BY i.identification ASC")
+	@Query("SELECT i FROM Internationalization AS i WHERE LOWER(i.identification) LIKE CONCAT('%',LOWER(:identification),'%') AND LOWER(i.description) LIKE CONCAT('%',LOWER(:description),'%')AND (i.user=:user OR i.isPublic=True) ORDER BY i.identification ASC")
 	public List<Internationalization> findByUserAndIdentificationContainingAndDescriptionContainingOrderByIdentificationAsc(
 			@Param("user") User user, @Param("identification") String identification,
 			@Param("description") String description);

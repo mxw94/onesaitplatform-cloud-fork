@@ -283,6 +283,10 @@ if [[ "$MODULE_RTDBMAINTAINER" = true && "$(docker images -q $USERNAME/rtdbmaint
 	buildImage $homepath/../../../../sources/modules/rtdb-maintainer rtdbmaintainer $MODULE_TAG
 fi
 
+if [[ "$MODULE_COMMUNICATION_MANAGER" = true && "$(docker images -q $USERNAME/communication-manager 2> /dev/null)" == "" ]]; then
+	buildImage $homepath/../../../../sources/modules/communication-manager/onesaitplatform-notification-services communication-manager $MODULE_TAG
+fi
+
 if [[ "$MODULE_FLOWENGINE" = true && "$(docker images -q $USERNAME/flowengine 2> /dev/null)" == "" ]]; then
 	prepareNodeRED
 	buildImage $homepath/../../../../sources/modules/flow-engine flowengine $MODULE_TAG
@@ -299,7 +303,7 @@ if [[ "$MODULE_GATEWAY" = true && "$(docker images -q $USERNAME/microservices-ga
    echo "Docker image generation for onesaitplatform module: microservices-gateway"
 	cd $homepath/../../../../sources/modules/microservices-gateway/docker
 	cp $homepath/../../../../sources/modules/microservices-gateway/target/*.jar $homepath/../../../../sources/modules/microservices-gateway/docker/
-   buildImage2 $homepath/../../../../sources/modules/microservices-gateway microservices-gateway/docker $MODULE_TAG Dockerfile
+    buildImage2 $homepath/../../../../sources/modules/microservices-gateway/docker microservices-gateway $MODULE_TAG Dockerfile
 	rm $homepath/../../../../sources/modules/microservices-gateway/docker/*.jar
 
 fi
@@ -320,7 +324,7 @@ if [[ "$MODULE_REPORT_ENGINE" = true && "$(docker images -q $USERNAME/report-eng
 	buildImage $homepath/../../../../sources/modules/report-engine report-engine $MODULE_TAG
 fi
 
-if [[ "$MODULE_KEYCLOAK_MANAGER" = true && "$(docker images -q $USERNAME/microservices-gateway 2> /dev/null)" == "" ]]; then
+if [[ "$MODULE_KEYCLOAK_MANAGER" = true && "$(docker images -q $USERNAME/keycloak-manager 2> /dev/null)" == "" ]]; then
    echo "Docker image generation for onesaitplatform module: keycloak-manager"
 	cd $homepath/../../../../tools/keycloak/onesaitplatform-keycloak-manager/docker
 	cp $homepath/../../../../tools/keycloak/onesaitplatform-keycloak-manager/target/*.jar $homepath/../../../../tools/keycloak/onesaitplatform-keycloak-manager/docker/
@@ -444,6 +448,12 @@ if [[ "$PERSISTENCE_KAFKA" = true && "$(docker images -q $USERNAME/kafka-secured
    rm onesaitplatform-kafka-login*.jar
 fi
 
+if [[ "$PERSISTENCE_MIRROR_MAKER_2" = true && "$(docker images -q $USERNAME/kafka-mirror-maker-2 2> /dev/null)" == "" ]]; then
+	echo "KAFKA image generation with Docker CLI: "
+   cd $homepath/../dockerfiles/kafka-cluster/mirror-maker-2
+   buildImage2 $homepath/../dockerfiles/kafka-cluster/mirror-maker-2 kafka-mirror-maker-2 $PERSISTENCE_TAG Dockerfile
+fi
+
 if [[ "$PERSISTENCE_ZOOKEEPER" = true && "$(docker images -q $USERNAME/zookeeper-secured 2> /dev/null)" == "" ]]; then
    echo "ZOOKEEPER image generation with Docker CLI: "
 	cd $homepath/../dockerfiles/kafka-cluster/zookeeper
@@ -541,11 +551,15 @@ fi
 
 if [[ "$INFRA_STREAMSETS3231" = true && "$(docker images -q $USERNAME/streamsets 2> /dev/null)" == "" ]]; then
    echo "Streamsets image generation with Docker CLI: "
+   cd $homepath/../../../../tools/DataflowOnesaitPlatformNode/3.23
+	cp -rf onesaitplatform-streamsets $homepath/../dockerfiles/streamsets3231/  
    buildImage2 $homepath/../dockerfiles/streamsets3231 streamsets $INFRA_TAG Dockerfile
 fi
 
 if [[ "$INFRA_STREAMSETS3233" = true && "$(docker images -q $USERNAME/streamsets 2> /dev/null)" == "" ]]; then
    echo "Streamsets image generation with Docker CLI: "
+   cd $homepath/../../../../tools/DataflowOnesaitPlatformNode/3.23
+	cp -rf onesaitplatform-streamsets $homepath/../dockerfiles/streamsets3233/
    buildImage2 $homepath/../dockerfiles/streamsets3233 streamsets $INFRA_TAG Dockerfile
 fi
 
@@ -623,12 +637,12 @@ if [[ "$INFRA_DATACLEANER372" = true && "$(docker images -q $USERNAME/data-clean
 	rm -rf $homepath/../../../../devops/build-deploy/docker/dockerfiles/data-cleaner-372/OpenRefine372
 fi
 
-if [[ "$INFRA_LOGCENTRALIZER" = true && "$(docker images -q $USERNAME/data-cleaner 2> /dev/null)" == "" ]]; then
+if [[ "$INFRA_LOGCENTRALIZER" = true && "$(docker images -q $USERNAME/log-centralizer 2> /dev/null)" == "" ]]; then
    echo "Log Centralizer image generation with Docker CLI: "
    buildImage2 $homepath/../dockerfiles/log-centralizer log-centralizer $INFRA_TAG Dockerfile
 fi
 
-if [[ "$INFRA_LOGCENTRALIZER_OCP" = true && "$(docker images -q $USERNAME/data-cleaner 2> /dev/null)" == "" ]]; then
+if [[ "$INFRA_LOGCENTRALIZER_OCP" = true && "$(docker images -q $USERNAME/log-centralizerr 2> /dev/null)" == "" ]]; then
    echo "Log Centralizer OCP image generation with Docker CLI: "
    buildImage2 $homepath/../dockerfiles/log-centralizer log-centralizer $INFRA_TAG Dockerfile.ocp
 fi
@@ -673,7 +687,7 @@ if [[ "$INFRA_MLFLOW" = true && "$(docker images -q $USERNAME/modelsmanager 2> /
    buildImage2 $homepath/../dockerfiles/mlflow modelsmanager $INFRA_TAG Dockerfile
 fi
 
-if [[ "$INFRA_DATALABELING" = true && "$(docker images -q $USERNAME/modelsmanager 2> /dev/null)" == "" ]]; then
+if [[ "$INFRA_DATALABELING" = true && "$(docker images -q $USERNAME/datalabeling 2> /dev/null)" == "" ]]; then
    echo "Copying DataLabeling sources to target directory"
    cp -r $homepath/../../../../tools/label-studio $homepath/../../../../devops/build-deploy/docker/dockerfiles/datalabeling/label-studio
    echo "Copying Dokerfile into label-studio directory"
@@ -699,6 +713,7 @@ if [ "$PUSH2GCPREGISTRY" = true ]; then
 	pushImage2GCPRegistry opensearch $PERSISTENCE_TAG
 	pushImage2GCPRegistry zookeeper-secured $PERSISTENCE_TAG
 	pushImage2GCPRegistry kafka-secured $PERSISTENCE_TAG
+	pushImage2GCPRegistry kafka-mirror-maker-2 $PERSISTENCE_TAG
 	pushImage2GCPRegistry timescaledb $PERSISTENCE_TAG
 	pushImage2GCPRegistry analytics-engine $PERSISTENCE_TAG
 	pushImage2GCPRegistry nebula-graph $PERSISTENCE_TAG
@@ -727,6 +742,7 @@ if [ "$PUSH2GCPREGISTRY" = true ]; then
 	pushImage2GCPRegistry rest-planner $MODULE_TAG
 	pushImage2GCPRegistry report-engine $MODULE_TAG
 	pushImage2GCPRegistry keycloak-manager $MODULE_TAG
+	pushImage2GCPRegistry communication-manager $MODULE_TAG
 	pushImage2GCPRegistry serverless-manager $MODULE_TAG
 	pushImage2GCPRegistry analytics-engine-launcher-manager $MODULE_TAG
 	pushImage2GCPRegistry plugin-manager $MODULE_TAG
@@ -767,6 +783,7 @@ if [ "$PUSH2DOCKERHUBREGISTRY" = true ]; then
 	pushImage2Registry opensearch $PERSISTENCE_TAG
 	pushImage2Registry zookeeper-secured $PERSISTENCE_TAG
 	pushImage2Registry kafka-secured $PERSISTENCE_TAG
+	pushImage2Registry kafka-mirror-maker-2 $PERSISTENCE_TAG
 	pushImage2Registry timescaledb $PERSISTENCE_TAG
 	pushImage2Registry analytics-engine $PERSISTENCE_TAG
 	pushImage2Registry nebula-graph $PERSISTENCE_TAG
@@ -795,6 +812,7 @@ if [ "$PUSH2DOCKERHUBREGISTRY" = true ]; then
 	pushImage2Registry rest-planner $MODULE_TAG
 	pushImage2Registry report-engine $MODULE_TAG
 	pushImage2Registry keycloak-manager $MODULE_TAG
+	pushImage2Registry communication-manager $MODULE_TAG
 	pushImage2Registry serverless-manager $MODULE_TAG
 	pushImage2Registry analytics-engine-launcher-manager $MODULE_TAG
 	pushImage2Registry plugin-manager $MODULE_TAG
@@ -837,6 +855,7 @@ if [ "$PUSH2PRIVREGISTRY" = true ]; then
 	pushImage2Registry opensearch $PERSISTENCE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry zookeeper-secured $PERSISTENCE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry kafka-secured $PERSISTENCE_TAG $PRIVATE_REGISTRY/
+	pushImage2Registry kafka-mirror-maker-2 $PERSISTENCE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry timescaledb $PERSISTENCE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry analytics-engine $PERSISTENCE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry nebula-graph $PERSISTENCE_TAG $PRIVATE_REGISTRY/
@@ -865,6 +884,7 @@ if [ "$PUSH2PRIVREGISTRY" = true ]; then
 	pushImage2Registry rest-planner $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry report-engine $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry keycloak-manager $MODULE_TAG $PRIVATE_REGISTRY/
+	pushImage2Registry communication-manager $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry serverless-manager $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry analytics-engine-launcher-manager $MODULE_TAG $PRIVATE_REGISTRY/
 	pushImage2Registry plugin-manager $MODULE_TAG $PRIVATE_REGISTRY/

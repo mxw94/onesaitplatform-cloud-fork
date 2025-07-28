@@ -18,30 +18,37 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
-import com.minsait.onesait.platform.config.model.Email;
 import com.minsait.onesait.platform.config.model.GitEditorConfig;
 import com.minsait.onesait.platform.config.model.User;
-import com.minsait.onesait.platform.config.model.WebProject;
+import com.minsait.onesait.platform.config.versioning.VersionableVO;
 
 public interface GitEditorConfigRepository extends JpaRepository<GitEditorConfig, String> {
 
+	@Override
 	Optional<GitEditorConfig> findById(String id);
-	
+
+	@Override
 	List<GitEditorConfig> findAll();
-	
+
 	GitEditorConfig findByResourceId(String id);
-	
-	
-	
+
+	@Modifying
+	@Transactional
+	void deleteByIdNotIn(Collection<String> ids);
+
+	default List<GitEditorConfig> findByUser(User user) {
+		return findAll();
+	}
+
+	@Query("SELECT new com.minsait.onesait.platform.config.versioning.VersionableVO(o.id, o.id, 'GitEditorConfig') FROM GitEditorConfig AS o")
+	public List<VersionableVO> findVersionableViews();
+
 	@Transactional
 	void deleteByResourceId(String id);
-	
-
-
 
 }

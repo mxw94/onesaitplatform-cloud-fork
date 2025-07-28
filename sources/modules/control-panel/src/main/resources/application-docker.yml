@@ -11,6 +11,13 @@ master:
       driver-class-name: ${CONFIGDB_DRIVER}
 edge.base.url: ${EDGE_BASE_URL}
 onesaitplatform:
+   cache: 
+      l2:
+         evict-time: ${SECOND_LEVEL_CACHE_EXPIRATION}
+         evict: ${L2_EVICT}
+      hazelcast:
+         evict-time: ${HZ_EVICT_TIME}
+         evict: ${HZ_EVICT} 
    web.staticresurces.cache.minutes: ${STATIC_RESOURCES_CACHE_MINUTES}
    bpm.url: https://${SERVER_NAME}/bpm-engine
    microservices:
@@ -61,6 +68,7 @@ onesaitplatform:
       realms:
          max.users.app.assign.table: ${MAX_USERS_APP_ASSIGN_TABLE}
          max.users.combo: ${MAX_USERS_COMBO}
+      internationalization.basename: ${I18N_BASE_PATH}
    binaryfiles: 
           limit: ${BINARYFILESLIMIT}
           showAuditFiles: ${BINARYFILESSHOWAUDITFILES}
@@ -72,7 +80,6 @@ onesaitplatform:
       username: ${REALTIMEDBUSER}
       password: ${REALTIMEDBPASS}
       writeConcern: ${REALTIMEDBWRITECONCERN}
-      quasar.connector.http.endpoint: http://${QUASARHOST}:${QUASARPORT}/query/fs/
    database.elasticsearch.enabled: ${ELASTICSEARCH_ENABLED}
    database.opensearch.enabled: ${OPENSEARCH_ENABLED}
    database.minio:

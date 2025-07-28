@@ -22,8 +22,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import jakarta.servlet.http.HttpServletRequest;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -36,6 +34,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.minsait.onesait.platform.business.services.bundles.BundleBusinessService;
 import com.minsait.onesait.platform.business.services.prometheus.PrometheusService;
 import com.minsait.onesait.platform.config.dto.DeploymentDTO;
 import com.minsait.onesait.platform.config.dto.NodeDTO;
@@ -50,6 +49,7 @@ import com.minsait.onesait.platform.config.repository.ClientPlatformRepository;
 import com.minsait.onesait.platform.config.repository.DashboardRepository;
 import com.minsait.onesait.platform.config.repository.MenuFavoritesRepository;
 import com.minsait.onesait.platform.config.services.main.MainService;
+import com.minsait.onesait.platform.config.services.main.dto.KpisDTO;
 import com.minsait.onesait.platform.config.services.menu.MenuService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.project.MainPageResourceDTO;
@@ -64,6 +64,7 @@ import com.minsait.onesait.platform.controlpanel.service.kubernetes.KubernetesMa
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
@@ -105,11 +106,13 @@ public class MainPageController {
 	KubernetesManagerService kubernetesClient;
 	@Autowired
 	private MenuFavoritesRepository favRepository;
+	@Autowired
+	private BundleBusinessService bundleBusinessService;
 
 	@GetMapping("/main")
 	public String main(Model model, HttpServletRequest request) {
 		final User user = userService.getUser(utils.getUserId());
-		MenuFavorites fav = favRepository.findByUser(user);
+		final MenuFavorites fav = favRepository.findByUser(user);
 		final String viewModel = mainService.getviewPanelUser(user);
 		final String userRole = utils.getRoleOrParent();
 		model.addAttribute("userRole", userRole);
@@ -149,21 +152,31 @@ public class MainPageController {
 			if (prometheusEnabled) {
 				model.addAttribute("kpis", mainService.createKPIsNew());
 			} else {
-				model.addAttribute("kpis", mainService.createKPIs());
+				final List<KpisDTO> kpis = mainService.createKPIs();
+				kpis.forEach(kpi -> {
+					try {
+						if (kpi.getIdentification().equals("Bundles")) {
+							kpi.setValue(bundleBusinessService.getBundles().size());
+						}
+					} catch (final Exception e) {
+						log.warn("Could not load bundles, review your configuration");
+					}
+				});
+				model.addAttribute("kpis", kpis);
 
 				try {
-					List<NodeDTO> nodeMetrics = kubernetesClient.getNodeMetrics();
-					List<DeploymentDTO> deploymentList = kubernetesClient.getModulesByNamespace();
+					final List<NodeDTO> nodeMetrics = kubernetesClient.getNodeMetrics();
+					final List<DeploymentDTO> deploymentList = kubernetesClient.getModulesByNamespace();
 
 					EnvironmentDTO environmentDTO = environmentHelper.setConfiguration();
 					environmentDTO = environmentHelper.setGlobalMetrics(nodeMetrics, environmentDTO);
 					environmentDTO = environmentHelper.setEnvironmentData(deploymentList, environmentDTO);
 
 					model.addAttribute("environment", environmentDTO);
-				} catch (IOException e) {
+				} catch (final IOException e) {
 					e.printStackTrace();
 					model.addAttribute("environment", new EnvironmentDTO());
-				} catch (RuntimeException e) {
+				} catch (final RuntimeException e) {
 					e.printStackTrace();
 					model.addAttribute("environment", new EnvironmentDTO());
 				}
@@ -246,12 +259,12 @@ public class MainPageController {
 	public @ResponseBody ProjectTablePaginationDTO listprojectspageable(HttpServletRequest request,
 			@RequestParam(required = false, name = "name") String identification) {
 
-		Integer page = Integer.valueOf(request.getParameter("start"));
-		Integer limit = Integer.valueOf(request.getParameter("length"));
-		Integer draw = Integer.valueOf(request.getParameter("draw"));
-		String filter = request.getParameter("search[value]");
+		final Integer page = Integer.valueOf(request.getParameter("start"));
+		final Integer limit = Integer.valueOf(request.getParameter("length"));
+		final Integer draw = Integer.valueOf(request.getParameter("draw"));
+		final String filter = request.getParameter("search[value]");
 
-		String columnIndex = request.getParameter("order[0][column]");
+		final String columnIndex = request.getParameter("order[0][column]");
 		String columName = request.getParameter("columns[" + columnIndex + "][name]");
 		String order = request.getParameter("order[0][dir]");
 
@@ -267,25 +280,25 @@ public class MainPageController {
 
 		final Integer countProjects = projectService.countProjectIdentification(filter, utils.getUserId());
 
-		ProjectTablePaginationDTO projectTable = new ProjectTablePaginationDTO();
+		final ProjectTablePaginationDTO projectTable = new ProjectTablePaginationDTO();
 		projectTable.setITotalRecords(countProjects);
 		projectTable.setITotalDisplayRecords(countProjects);
 		projectTable.setDraw(draw);
 
-		List<ProjectTableDTO> projectsWithResources = new ArrayList<>();
+		final List<ProjectTableDTO> projectsWithResources = new ArrayList<>();
 
-		for (ProjectTableDTO projectDTO : projectsList) {
+		for (final ProjectTableDTO projectDTO : projectsList) {
 
-			String userId = projectDTO.getUser().getUserId();
-			Set<ProjectResourceAccess> setProject = projectService.getAllResourcesAccesses(projectDTO.getId());
-			
+			final String userId = projectDTO.getUser().getUserId();
+			final Set<ProjectResourceAccess> setProject = projectService.getAllResourcesAccesses(projectDTO.getId());
+
 			final Collection<List<ProjectResourceAccess>> prfil = setProject.stream()
 					.collect(Collectors.groupingBy(ProjectResourceAccess::getResource)).values();
 			final List<ProjectResourceAccess> pra = new ArrayList<>();
 			for (final List<ProjectResourceAccess> elem : prfil) {
 				Boolean found = false;
 				if (elem.size() > 1) {
-					for (ProjectResourceAccess praelem : elem) {
+					for (final ProjectResourceAccess praelem : elem) {
 						if (praelem.getUser() != null && praelem.getUser().getUserId().equals(userId)) {
 							pra.add(praelem);
 							found = true;
@@ -297,10 +310,10 @@ public class MainPageController {
 				}
 			}
 
-			List<MainPageResourceDTO> resources = new ArrayList<>();
+			final List<MainPageResourceDTO> resources = new ArrayList<>();
 			for (int i = 0; i < pra.size(); i++) {
-				ProjectResourceAccess access = pra.get(i);
-				MainPageResourceDTO resource = mainService.createResourceFromProjectAccess(access);
+				final ProjectResourceAccess access = pra.get(i);
+				final MainPageResourceDTO resource = mainService.createResourceFromProjectAccess(access);
 				resources.add(resource);
 
 			}
@@ -317,12 +330,12 @@ public class MainPageController {
 	@PostMapping(value = "/main/updateview")
 	public @ResponseBody ResponseEntity<String> updateview(HttpServletRequest request) {
 		try {
-			String view = request.getParameter("view");
+			final String view = request.getParameter("view");
 			final User user = userService.getUser(utils.getUserId());
 			mainService.updateviewPanelUser(user, view);
 			final String viewModel = mainService.getviewPanelUser(user);
 			return new ResponseEntity<>(viewModel, HttpStatus.OK);
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 		}
 

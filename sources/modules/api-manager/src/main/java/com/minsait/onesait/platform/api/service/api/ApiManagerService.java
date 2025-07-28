@@ -29,6 +29,8 @@ import java.util.regex.Pattern;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +41,7 @@ import com.minsait.onesait.platform.config.model.Api.ApiType;
 import com.minsait.onesait.platform.config.model.ApiOperation;
 import com.minsait.onesait.platform.config.model.ApiOperation.Type;
 import com.minsait.onesait.platform.config.model.ApiQueryParameter;
+import com.minsait.onesait.platform.config.model.ApiQueryParameter.DataType;
 import com.minsait.onesait.platform.config.model.ApiQueryParameter.HeaderType;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.repository.ApiOperationRepository;
@@ -278,7 +281,7 @@ public class ApiManagerService {
 	}
 
 	private String getCustomParamValue(ApiQueryParameter customqueryparameter, HttpServletRequest request,
-			ApiOperation customSQL, String body) {
+			ApiOperation customSQL, String body) throws JSONException {
 		switch (customqueryparameter.getHeaderType()) {
 		case PATH:
 			String paramvalue = null;
@@ -297,7 +300,8 @@ public class ApiManagerService {
 		case HEADER:
 			return request.getHeader(customqueryparameter.getName());
 		case BODY:
-			return body;
+			final JSONObject jsonBody = new JSONObject(body);
+			return jsonBody.getString(customqueryparameter.getName());
 		default:
 			return null;
 		}
@@ -339,7 +343,7 @@ public class ApiManagerService {
 	}
 
 	public Map<String, String> getCustomParametersValues(HttpServletRequest request, String body,
-			Set<ApiQueryParameter> queryParametersCustomQuery, ApiOperation customSQL) {
+			Set<ApiQueryParameter> queryParametersCustomQuery, ApiOperation customSQL) throws JSONException {
 
 		final HashMap<String, String> customqueryparametersvalues = new HashMap<>();
 		for (final ApiQueryParameter customqueryparameter : queryParametersCustomQuery) {

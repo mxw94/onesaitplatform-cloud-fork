@@ -1,0 +1,9 @@
+{
+  "mappers": [
+        {
+            "name": "oidc-custom-mapper",
+            "fileName": "my-script-mapper.js",
+            "description": "OIDC JS custom mapper"
+        }
+    ]
+}

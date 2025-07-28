@@ -38,6 +38,8 @@ public interface MultitenancyService {
 
 	Optional<MasterUser> findUser(String userId);
 
+	List<String> getTenantsInVerticalOrdered();
+
 	List<Tenant> getTenantsForCurrentVertical();
 
 	Optional<Tenant> getTenant(String tenant);

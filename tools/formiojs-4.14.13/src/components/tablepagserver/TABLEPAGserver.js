@@ -151,7 +151,7 @@ export default class TablePagServerComponent extends Component {
     if (this.component.dsParameters && this.component.typedatasource === 'datasource') {
       for (let i = 0; i < this.component.dsParameters.length; i++) {
         const field = this.component.dsParameters[i].param;
-        let value = this.component.dsParameters[i].value ? this.interpolate(this.component.dsParameters[i].value, {
+        var value = this.component.dsParameters[i].value ? this.interpolateWithoutTranslate(this.component.dsParameters[i].value, {
           metadata: submission.metadata || {},
           submission: submission,
           data: this.rootValue,
@@ -170,12 +170,25 @@ export default class TablePagServerComponent extends Component {
     if (window.formtables[that.id] && typeof window.formtables[that.id].orderBy ==='number') {
       window.from(datasource, this.component.typedatasource).where(filters).param(params).sort([{ 'field':that.component.attrs[window.formtables[that.id].orderBy].value,'asc':window.formtables[that.id].desc }]).skip( (that.pagSelected -1) * that.component.elementsPerPage ).limit(that.component.elementsPerPage).exec().then(function(data) {
         that.datasourceData = data;
+        if (data && data.error && data.error==='true') {
+          that.datasourceData = [];
+        }
+        that.renderData(that, base);
+      }).catch(function(error) {
+        that.datasourceData = [];
         that.renderData(that, base);
       });
     } //sort
     else {
       window.from(datasource, this.component.typedatasource).where(filters).param(params).skip( (that.pagSelected -1) * that.component.elementsPerPage ).limit(that.component.elementsPerPage).exec().then(function(data) {
         that.datasourceData = data;
+        if (data && data.error && data.error==='true') {
+          console.log('table pag server : data error');
+          that.datasourceData = [];
+        }
+        that.renderData(that, base);
+      }).catch(function(error) {
+        that.datasourceData = [];
         that.renderData(that, base);
       });
    }
@@ -346,11 +359,23 @@ export default class TablePagServerComponent extends Component {
       noDataStyle = ' pointer-events: none; opacity: .45; ';
     }
     const thatid = that.id;
+    const selectorPag =` <select class="regbypage-footer-tablepag" onchange="window.formtables['${thatid}'].changeLimitPage(this.value,'${that.id}')">
+    <option value="10" ${that.component.elementsPerPage==='10'?'selected':''}>10</option>
+    <option value="25" ${that.component.elementsPerPage==='25'?'selected':''}>25</option>
+    <option value="50" ${that.component.elementsPerPage==='50'?'selected':''}>50</option>
+    <option value="100" ${that.component.elementsPerPage==='100'?'selected':''}>100</option>
+    </select>`;
     const numpagshowed = window.formtables[thatid].pagSelected;
-    const tpag = ` <span style="padding: 8px;font-style:italic; font-size: 10px;"> ${that.t('Elements per page') || 'Elements per page'} </span><span  style="padding: 8px;font-size: 11px;border-right:1px solid #d7dadc">${that.component.elementsPerPage}</span>`;
+    const tpag = ` <span style="padding: 8px;font-style:italic; font-size: 10px;"> ${that.t('Elements per page') || 'Elements per page'} </span>${selectorPag}`;
     var result = `<table class="table tablepag">${ths}<tbody>${trdata}</tbody></table><div class="formio-table-footer"  ><div style="display: inherit;">${tpag}<nav aria-label="Page navigation"  style="margin-top:0px;">  <ul class="pagination pagination-sm" style="border-right:1px solid #d7dadc;border-radius: 0;"><li class="page-item">  <a class="page-link" style="color:rgb(255, 255, 255); background-color: rgb(17, 104, 166);border: none; border-top-left-radius: 0;  border-bottom-left-radius: 0;  border-top-right-radius: 0;    border-bottom-right-radius: 0;    padding-top: 8px;    padding-bottom: 8px;font-size:11px;">${numpagshowed}</a> </li></ul></nav></div><div style="display: inherit;margin-left:auto;"><button  style="max-height: 32px;border-left:1px solid #d7dadc;border-right:1px solid #d7dadc;${noDataStyle}" class="btn" onclick="window.formtables['${thatid}'].selectPag(window.formtables['${thatid}'].pagSelected - 1,'${that.id}')"><i  class="op-icon-chevron-left-small" ></i></button></li><button style="max-height: 32px;${noDataStyle}" class="btn" onclick="window.formtables['${thatid}'].selectPag(window.formtables['${that.id}'].pagSelected + 1,'${that.id}')"><i  class="op-icon-chevron-right-small"></i></button></div></div>`;
     document.getElementById(`listpag${that.id}`).innerHTML = result;
     // that.parent.refresh();
+  }
+
+  changeLimitPage(limit,id) {
+    window.formtables[id].component.elementsPerPage = limit;
+    window.formtables[id].pagSelected = 1;
+    window.formtables[id].renderContentDatasource();
   }
 
   selectPag(selection,id) {
@@ -388,22 +413,22 @@ export default class TablePagServerComponent extends Component {
     var columns ='';
     if (this.component.attrs && this.component.attrs.length>0) {
       for (var i = 0;i<this.component.attrs.length;i++ ) {
-        columns= `${columns} <input type="checkbox" onchange="window.formtables['${this.id}'].showhidecolumn(window.formtables['${this.id}'],${i},this.checked)" ${!window.formtables[this.id].component.attrs[i].initiallyHiddenBooleanValue?'checked':''}> <label> ${this.t(this.component.attrs[i].value)}</label><br>`;
+        columns= `${columns} <input type="checkbox" onchange="window.formtables['${this.id}'].showhidecolumn(window.formtables['${this.id}'],${i},this.checked)" ${!window.formtables[this.id].component.attrs[i].initiallyHiddenBooleanValue?'checked':''}> <label> ${this.t(this.component.attrs[i].attr)}</label><br>`;
       }
     }
     this.component.content = `
-    <div id="tableDropdown${this.id}" style="position: absolute; z-index: 500; margin-left: 50px; margin-top: -30px; background: white; padding: 20px; display:none; box-shadow: 0 2px 6px rgba(0,0,0,0.2); border-radius: 10px; border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;"> 
+    <div id="tableDropdown${this.id}" style="position: absolute; z-index: 500; right: 100px; margin-top: -30px; background: white; padding: 20px; display:none; box-shadow: 0 2px 6px rgba(0,0,0,0.2); border-radius: 10px; border-top-left-radius: 10px; border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-bottom-left-radius: 10px;"> 
         <button class="btn btn-light" style=" position: absolute; top: 0; right: 0; padding: 4px; margin: 8px; background: white !important; color: black !important;" onclick="window.formtables['${this.id}'].showhidedropdown('${this.id}')"><i class="op-icon-close  bg-white" style="font-size:x-small;"></i></button>
         ${columns}
         </div>
     </div>
     <div  class="input-group mb-3" style="margin-left: 0px;">
       <input oninput="window.formtables['${this.id}'].renderData( window.formtables['${this.id}'],window.showformbase,true)" id="inputsearch${this.id}" type="search" class="form-control input-sm input-inline" aria-controls="formsTable" placeholder="${this.t('Search') || 'Search'}" style="height: 24px;max-width:260px;${this.component.hideSearch?'display:none;':''}">
-      <div>
-        <button data-toggle="tooltip" title="${this.t('Manage Columns')}" class="btn btn-secondary" style="margin-left: 10px;padding: 3px 10px;" onclick="window.formtables['${this.id}'].showhidedropdown('${this.id}')"><i class="op-icon-list" style="font-size:x-small;"></i></button>    
+      <div class="div-manage-columns">
+        <button data-toggle="tooltip" title="${this.t('Manage Columns')}" class="btn btn-secondary manage-columns"   onclick="window.formtables['${this.id}'].showhidedropdown('${this.id}')"><i class="op-icon-list" style="font-size:x-small;"></i></button>    
       </div>
      </div>
-    <div id="listpag${this.id}" class ="listpagform"  style="width:auto">></div>`;
+    <div id="listpag${this.id}" class ="listpagform"  style="width:auto"></div>`;
     return this.renderTemplate('html', {
       component: this.component,
       tag: this.component.tag,

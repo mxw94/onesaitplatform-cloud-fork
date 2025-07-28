@@ -188,8 +188,11 @@ public class InternationalizationServiceImpl implements InternationalizationServ
 			} else {
 				if (inter.isPublic()) {
 					return true;
+				} else if( inter.getUser().getUserId().equals(userId)){
+					return true;
+					
 				} else {
-					return inter.getUser().getUserId().equals(userId);
+					return resourceService.hasAccess(user.getUserId(), inter.getId(), ResourceAccessType.VIEW);
 				}
 			}
 		}

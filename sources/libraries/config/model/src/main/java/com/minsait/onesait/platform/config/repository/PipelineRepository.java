@@ -37,7 +37,7 @@ public interface PipelineRepository extends JpaRepository<Pipeline, String> {
 	List<Pipeline> findAll();
 
 	Pipeline findByIdentification(String pipelineId);
-	
+
 	List<Pipeline> findByUser(User user);
 
 	List<Pipeline> findByInstance(DataflowInstance instance);
@@ -62,11 +62,14 @@ public interface PipelineRepository extends JpaRepository<Pipeline, String> {
 
 	Pipeline findByIdstreamsets(String idstreamsets);
 
-	@Query("SELECT new com.minsait.onesait.platform.config.dto.PipelineForList(o.id, o.identification, o.idstreamsets, o.user, o.isPublic, 'null') " + "FROM Pipeline AS o ")
+	@Query("SELECT new com.minsait.onesait.platform.config.dto.PipelineForList(o.id, o.identification, o.idstreamsets, o.user, o.isPublic, 'null') "
+			+ "FROM Pipeline AS o ")
 	List<PipelineForList> findAllPipelineList();
-	
+
 	@Query("SELECT o FROM Pipeline AS o WHERE o.identification =:identification OR o.id=:identification")
 	Pipeline findByIdentificationOrId(@Param("identification") String identification);
+
+	List<Pipeline> findAllByidstreamsetsIn(Iterable<String> idStreamsets);
 
 	@Modifying
 	@Transactional

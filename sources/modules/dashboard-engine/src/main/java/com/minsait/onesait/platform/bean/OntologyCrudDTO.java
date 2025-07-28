@@ -31,8 +31,6 @@ public class OntologyCrudDTO {
 
 	private String uniqueId;
 
-	private boolean quasar;
-
 	@Override
 	public String toString() {
 		return getIdentification();

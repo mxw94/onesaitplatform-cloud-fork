@@ -43,6 +43,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.minsait.onesait.platform.business.services.ontology.OntologyBusinessService;
+import com.minsait.onesait.platform.business.services.ontology.OntologyServiceStatusBean;
+import com.minsait.onesait.platform.business.services.presto.datasource.PrestoDatasourceConfigurationService;
+import com.minsait.onesait.platform.business.services.presto.datasource.PrestoDatasourceService;
 import com.minsait.onesait.platform.config.model.DataModel;
 import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyUserAccess;
@@ -51,9 +54,13 @@ import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.services.app.AppService;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionService;
 import com.minsait.onesait.platform.config.services.exceptions.OntologyServiceException;
+import com.minsait.onesait.platform.config.services.objectstorage.S3ExternalService;
 import com.minsait.onesait.platform.config.services.ontology.OntologyService;
 import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.virtual.bucket.VirtualBucketService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+
+import jakarta.servlet.http.HttpSession;
 
 @RunWith(MockitoJUnitRunner.Silent.class)
 public class OntologyControllerTest {
@@ -75,7 +82,7 @@ public class OntologyControllerTest {
 	private OntologyController ontologyController;
 
 	private MockMvc mockMvc;
-
+	
 	@Before
 	public void setup() {
 		// Setup Spring test in standalone mode

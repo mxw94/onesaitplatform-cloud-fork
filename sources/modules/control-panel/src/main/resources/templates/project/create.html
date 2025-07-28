@@ -339,7 +339,7 @@
 		                                    <div class="col-md-10 col-sm-6 col-xs-12">
 		                                        <div class="form-group">
 		                                            <label class="control-label" th:text="#{project.description}">Description</label><span class="required"> *</span>
-													<textarea id="projectdescription" th:required="true" maxlength="50" th:readonly="${(projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0) && !(#authentication.name == projectObj.user.userId) ? 'readonly' : null}" th:field="*{description}" class="form-control" th:placeholder="#{project.description}" style="height : 100px;">
+													<textarea id="projectdescription" th:required="true" maxlength="255" th:readonly="${(projectObj.usersAppDeveloper.?[userId == #authentication.name].size() > 0) && !(#authentication.name == projectObj.user.userId) ? 'readonly' : null}" th:field="*{description}" class="form-control" th:placeholder="#{project.description}" style="height : 100px;">
 													</textarea>
 		                                        </div>
 		                                    </div>
@@ -381,8 +381,7 @@
 								</div>
 							</div>
 						</div>
-					
-    					
+
     						<div class="tab-pane fade in" id="tab_2">
     							<div th:insert="project/fragments/users-tab" id="users-tab-fragment"></div>
     						</div>

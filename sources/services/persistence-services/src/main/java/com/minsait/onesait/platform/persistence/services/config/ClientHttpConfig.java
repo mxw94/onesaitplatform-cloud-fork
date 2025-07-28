@@ -17,29 +17,18 @@ package com.minsait.onesait.platform.persistence.services.config;
 import java.security.KeyManagementException;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
-import java.security.cert.X509Certificate;
 
-import jakarta.annotation.PostConstruct;
-import javax.net.ssl.SSLContext;
-
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.conn.ssl.TrustStrategy;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.commons.ssl.SSLUtil;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @Configuration
@@ -48,11 +37,9 @@ public class ClientHttpConfig {
 	@Autowired
 	private IntegrationResourcesService integrationResourcesService;
 
-	@Value("${onesaitplatform.database.mongodb.quasar.maxHttpConnections:10}")
+	@Value("${onesaitplatform.database.mongodb.maxHttpConnections:10}")
 	private int MAX_TOTAL_CONNECTIONS;
 
-
-	
 	@Bean("dataHubRest")
 	public RestTemplate restTemplate() throws GenericOPException {
 		RestTemplate rt;
@@ -68,7 +55,7 @@ public class ClientHttpConfig {
 
 	private int getTimeout() {
 		return ((Integer) integrationResourcesService.getGlobalConfiguration().getEnv().getDatabase()
-				.get("mongodb-quasar-timeout")).intValue();
+				.get("mongodb-timeout")).intValue();
 	}
 
 	@PostConstruct

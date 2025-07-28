@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.config.model;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.eclipse.persistence.config.CacheIsolationType;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -42,6 +43,7 @@ import lombok.Setter;
 @Entity
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "PROJECT")
+@org.eclipse.persistence.annotations.Cache(isolation = CacheIsolationType.ISOLATED)
 @Configurable
 public class ProjectList extends ProjectParent {
 
@@ -53,8 +55,7 @@ public class ProjectList extends ProjectParent {
 	@Setter
 	@JsonIgnore
 	private Set<User> users = new HashSet<>();
-	
-	
+
 //	@Fetch(FetchMode.JOIN)
 	@ManyToMany(cascade = { CascadeType.PERSIST }, mappedBy = "projectsUserAppDeveloper", fetch = FetchType.EAGER)
 	@Getter

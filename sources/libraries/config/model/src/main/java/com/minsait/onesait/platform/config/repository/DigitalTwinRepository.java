@@ -49,17 +49,19 @@ public interface DigitalTwinRepository extends JpaRepository<DigitalTwin, String
 	List<DigitalTwin> findByUser(User user);
 
 	List<DigitalTwin> findByUserAndIsPublicTrueAndIdentificationLike(User user, String identification);
-	
+
 	Optional<DigitalTwin> findByUserAndIsPublicTrueAndId(User user, String id);
 
 	List<DigitalTwin> findByTemplateId(DigitalTwinTemplate typeId);
+
+	List<DigitalTwin> findByTemplateId(String typeId);
 
 	@Query("SELECT o.identification FROM DigitalTwin AS o where o.templateId = :templateId")
 	List<String> findNamesByTemplateId(@Param("templateId") DigitalTwinTemplate templateId);
 
 	@Query("SELECT o.id FROM DigitalTwin AS o where o.templateId = :templateId")
 	List<String> findIdsByTemplateId(@Param("templateId") DigitalTwinTemplate templateId);
-	
+
 	@Query("SELECT o FROM DigitalTwin AS o where o.templateId = :templateId")
 	List<DigitalTwin> findAllByTemplateId(@Param("templateId") DigitalTwinTemplate templateId);
 
@@ -71,9 +73,10 @@ public interface DigitalTwinRepository extends JpaRepository<DigitalTwin, String
 
 	@Query("SELECT o.id FROM DigitalTwin AS o where o.user = :user AND o.templateId = :templateId")
 	List<String> findIdsByUserAndTypeId(@Param("user") User user, @Param("templateId") DigitalTwinTemplate templateId);
-	
+
 	@Query("SELECT o FROM DigitalTwin AS o where o.user = :user AND o.templateId = :templateId")
-	List<DigitalTwin> findAllByUserAndTypeId(@Param("user") User user, @Param("templateId") DigitalTwinTemplate templateId);
+	List<DigitalTwin> findAllByUserAndTypeId(@Param("user") User user,
+			@Param("templateId") DigitalTwinTemplate templateId);
 
 	@Modifying
 	@Transactional

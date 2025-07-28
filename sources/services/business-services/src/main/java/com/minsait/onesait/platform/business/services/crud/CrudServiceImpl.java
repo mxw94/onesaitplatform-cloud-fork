@@ -17,8 +17,6 @@ package com.minsait.onesait.platform.business.services.crud;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.json.JSONObject;
@@ -144,51 +142,40 @@ public class CrudServiceImpl implements CrudService {
 							.map(column -> selectStatement.getOntology() + "." + column).collect(Collectors.toList()));
 					selectStatement.getColumns().add("_id");
 				} else {
-					if (useQuasar()) {
-						selectStatement.setColumns(Arrays.asList("_id", selectStatement.getOntology() + ".*"));
-						selectStatement.setLimit(selectStatement.getLimit() + selectStatement.getOffset());
-					} else {
-						selectStatement.setColumns(Arrays.asList("*"));
-						selectStatement.setAlias("c");
-					}
+					selectStatement.setColumns(Arrays.asList("*"));
+					selectStatement.setAlias("c");
+
 				}
 				if (selectStatement.getWhere() != null && !selectStatement.getWhere().isEmpty()) {
-					if (useQuasar()) {
-						selectStatement.getWhere().stream().forEach(where -> {
-							where.setColumn(selectStatement.getOntology() + "." + where.getColumn());
-						});
-					} else {
-						selectStatement.getWhere().stream().forEach(where -> {
-							if (where.getColumn().contains("elemAt(")) {
-								String col = where.getColumn().replace("elemAt(", "elemAt(c.");
-								where.setColumn(col);
-							} else {
-								where.setColumn("c" + "." + where.getColumn());
-							}
 
-						});
-					}
+					selectStatement.getWhere().stream().forEach(where -> {
+						if (where.getColumn().contains("elemAt(")) {
+							String col = where.getColumn().replace("elemAt(", "elemAt(c.");
+							where.setColumn(col);
+						} else {
+							where.setColumn("c" + "." + where.getColumn());
+						}
+
+					});
+
 				}
 				if (selectStatement.getOrderBy() != null && !selectStatement.getOrderBy().isEmpty()) {
-					if (useQuasar()) {
-						selectStatement.getOrderBy().stream().forEach(order -> {
-							order.setColumn(selectStatement.getOntology() + "." + order.getColumn());
-						});
-					} else {
-						selectStatement.getOrderBy().stream().forEach(order -> {
-							if (order.getColumn().contains("elemAt(")) {
-								String col = order.getColumn().replace("elemAt(", "elemAt(c.");
-								order.setColumn(col);
-							} else {
-								order.setColumn("c" + "." + order.getColumn());
-							}
 
-						});
-					}
+					selectStatement.getOrderBy().stream().forEach(order -> {
+						if (order.getColumn().contains("elemAt(")) {
+							String col = order.getColumn().replace("elemAt(", "elemAt(c.");
+							order.setColumn(col);
+						} else {
+							order.setColumn("c" + "." + order.getColumn());
+						}
+
+					});
+
 				}
 			}
 
-			if (datasource.equals(Ontology.RtdbDatasource.ELASTIC_SEARCH) || datasource.equals(Ontology.RtdbDatasource.OPEN_SEARCH)) {
+			if (datasource.equals(Ontology.RtdbDatasource.ELASTIC_SEARCH)
+					|| datasource.equals(Ontology.RtdbDatasource.OPEN_SEARCH)) {
 				if (selectStatement.getColumns() == null) {
 					selectStatement.setColumns(new ArrayList<>());
 					selectStatement.getColumns().add("o.*");
@@ -200,16 +187,6 @@ public class CrudServiceImpl implements CrudService {
 			return processQuery(query, selectStatement.getOntology(), ApiOperation.Type.GET, "", "", userId);
 		} catch (final Exception e) {
 			return ERROR_TRUE;
-		}
-	}
-
-	@Override
-	public boolean useQuasar() {
-		try {
-			return ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
-					.get("mongodb-use-quasar")).booleanValue();
-		} catch (final RuntimeException e) {
-			return true;
 		}
 	}
 
@@ -230,17 +207,9 @@ public class CrudServiceImpl implements CrudService {
 		final Ontology.RtdbDatasource datasource = ontologyRepository.findByIdentification(ontology)
 				.getRtdbDatasource();
 
-		if (useQuasar()) {
-			if (datasource.equals(Ontology.RtdbDatasource.MONGO)) {
-				return Arrays.asList(ontology);
-			} else {
-				return new ArrayList<>();
-			}
-		} else {
-			final ArrayList list = new ArrayList<>();
-			list.add("*");
-			return list;
-		}
+		final ArrayList list = new ArrayList<>();
+		list.add("*");
+		return list;
 
 	}
 
@@ -250,7 +219,8 @@ public class CrudServiceImpl implements CrudService {
 
 		if (datasource.equals(Ontology.RtdbDatasource.VIRTUAL)) {
 			return virtualDatasourceService.getUniqueColumn(ontology);
-		} else if (datasource.equals(Ontology.RtdbDatasource.ELASTIC_SEARCH) || datasource.equals(Ontology.RtdbDatasource.OPEN_SEARCH)) {
+		} else if (datasource.equals(Ontology.RtdbDatasource.ELASTIC_SEARCH)
+				|| datasource.equals(Ontology.RtdbDatasource.OPEN_SEARCH)) {
 			return "_id";
 		} else if (datasource.equals(Ontology.RtdbDatasource.COSMOS_DB)) {
 			return "id";
@@ -259,7 +229,7 @@ public class CrudServiceImpl implements CrudService {
 		} else if (datasource.equals(Ontology.RtdbDatasource.TIMESCALE)) {
 			return null;
 		} else {
-			if (useQuasar() || useLegacySQL() || findById) {
+			if (useLegacySQL() || findById) {
 				return "_id";
 			} else {
 				return "_id.$oid";
@@ -285,39 +255,11 @@ public class CrudServiceImpl implements CrudService {
 			final String query = selectStatement.generate(false).getStatement();
 			final String result = processQuery(query, ontologyID, ApiOperation.Type.GET, "", oid, userId);
 
-			if (datasource.equals(Ontology.RtdbDatasource.MONGO)) {
-				final Ontology ontology = ontologyService.getOntologyByIdentification(ontologyID, userId);
-				if (useQuasar()) {
-					return findDatesAndReplace(result, ontology.getJsonSchema());
-				} else {
-					return result;
-				}
-			} else {
-				return result;
-			}
+			return result;
+
 		} catch (final Exception e) {
 			return ERROR_TRUE;
 		}
-	}
-
-	private String findDatesAndReplace(String text, String ontology) {
-		// find $date on schema
-		final String pat = "\\x24date";
-		final StringBuffer stringBuffer = new StringBuffer();
-		final Pattern pattern = Pattern.compile(pat);
-		final Matcher matcher = pattern.matcher(ontology);
-		if (matcher.find()) {
-			// if $date then find date and replace
-			final String patDate = "(\"\\d\\d\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d+\\p{Punct}*\\d*Z\")";
-			final Pattern patternDate = Pattern.compile(patDate);
-			final Matcher matcherDate = patternDate.matcher(text);
-			while (matcherDate.find()) {
-				matcherDate.appendReplacement(stringBuffer, "{\"\\$date\":" + matcherDate.group(1) + "}");
-			}
-			matcherDate.appendTail(stringBuffer);
-			return stringBuffer.toString();
-		}
-		return text;
 	}
 
 }

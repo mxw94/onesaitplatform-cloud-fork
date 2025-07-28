@@ -59,12 +59,14 @@ public class WebProjectDTO {
 	private String runCommand;
 	@Parameter(required = false)
 	private String targetDirectory;
+	private String zipNameForm;
 
 	public static WebProjectDTO convert(WebProject wp) {
 		final DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd");
 		return WebProjectDTO.builder().id(wp.getId()).description(wp.getDescription())
 				.identification(wp.getIdentification()).mainFile(wp.getMainFile()).npm(wp.getNpm())
-				.runCommand(wp.getRunCommand()).targetDirectory(wp.getTargetDirectory()).userId(wp.getUser() != null ? wp.getUser().getUserId() : null)
+				.runCommand(wp.getRunCommand()).targetDirectory(wp.getTargetDirectory())
+				.userId(wp.getUser() != null ? wp.getUser().getUserId() : null)
 				.created(wp.getCreatedAt() != null ? dateFormat.format(wp.getCreatedAt()) : null)
 				.updated(wp.getUpdatedAt() != null ? dateFormat.format(wp.getUpdatedAt()) : null).build();
 	}

@@ -26,8 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import jakarta.annotation.PostConstruct;
-import jakarta.servlet.http.HttpServletRequest;
 import javax.ws.rs.BadRequestException;
 
 import org.bson.types.ObjectId;
@@ -62,6 +60,8 @@ import com.minsait.onesait.platform.persistence.interfaces.ManageDBRepository;
 import com.minsait.onesait.platform.persistence.services.QueryToolService;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jsqlparser.JSQLParserException;
 import net.sf.jsqlparser.expression.Expression;
@@ -124,8 +124,6 @@ public class LayersRestImpl implements LayersRest {
 	private void postConstruct() {
 
 		defaultQuery = "select * from ";
-		if (useQuasar())
-			defaultQuery = "select _id,c from ";
 	}
 
 	@Override
@@ -681,13 +679,10 @@ public class LayersRestImpl implements LayersRest {
 			}
 			String queryResult = null;
 			if (query == null) {
-				if (useQuasar()) {
-					queryResult = queryToolService.querySQLAsJson(userId, ontologyIdentification,
-							defaultQuery + ontologyIdentification + " as c", 0);
-				} else {
-					queryResult = queryToolService.querySQLAsJson(userId, ontologyIdentification,
-							defaultQuery + ontologyIdentification, 0);
-				}
+
+				queryResult = queryToolService.querySQLAsJson(userId, ontologyIdentification,
+						defaultQuery + ontologyIdentification, 0);
+
 			} else {
 				queryResult = queryToolService.querySQLAsJson(userId, ontologyIdentification, query, 0);
 			}
@@ -697,15 +692,6 @@ public class LayersRestImpl implements LayersRest {
 		} else {
 			return utils.getMessage("querytool.ontology.access.denied.json",
 					"You don't have permissions for this ontology");
-		}
-	}
-
-	private boolean useQuasar() {
-		try {
-			return ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
-					.get("mongodb-use-quasar")).booleanValue();
-		} catch (final RuntimeException e) {
-			return true;
 		}
 	}
 

@@ -447,13 +447,25 @@
 						    type: 'DELETE',
 						    success: function(result) {
 						    	console.log(result);
-						    	if(result == "/controlpanel/apimanager/list"){
+						    	if(result == "redirect:/apimanager/list"){
 									navigateUrl('/controlpanel/apimanager/list');
 								} else {
 								 	toastr.error(result);	
 								}
 						    	
-						    }
+						    },
+						   error: function(xhr, status, error) {
+									 var errorMessage = 'ERROR!';
+									 if(typeof xhr.responseText !== 'undefined' ){
+										 errorMessage = xhr.responseText;
+									 }
+									 $.alert({
+											title : 'ERROR!',
+											type : 'red',
+											theme : 'light',
+											content :  errorMessage
+										});
+									}
 						});
 					}
 				}

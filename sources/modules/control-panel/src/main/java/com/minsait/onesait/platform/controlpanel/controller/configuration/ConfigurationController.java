@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.controlpanel.controller.configuration;
 
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,9 +37,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.Configuration;
-import com.minsait.onesait.platform.config.model.Form;
-import com.minsait.onesait.platform.config.model.Configuration.Type;
-import com.minsait.onesait.platform.config.model.ProjectResourceAccessList;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
@@ -88,6 +86,7 @@ public class ConfigurationController {
 	private static final String USER_APP_DEVELOPER = "user_app_developer";
 	private static final String APP_WIZARD_ID = "appWizardId";
 	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
+	private static final List<String> UNIQUE_TYPES = Arrays.asList("BPM_TEMPLATES", "EXPIRATIONUSERS", "GOOGLE_ANALYTICS", "JSONSCHEMA_REFS" ,"MAIL", "MICROSERVICES", "MONITORING", "NGINX", "OPENSHIFT", "PRESTO_PROPERTIES", "SCHEDULING", "VERSIONING");
 
 	@GetMapping("/list")
 	public String list(Model model) {
@@ -134,11 +133,24 @@ public class ConfigurationController {
 			log.debug("Missing fields");
 			return "redirect:/configurations/create";
 		}
-		if (configuration.getType().equals(Type.MAIL) && configurationService.getByType(Type.MAIL).size() > 0) {
-			utils.addRedirectMessage("configuration.validation.mail.error", redirectAttributes);
-			log.error("A Mail Configuration already exists. Only one mail configuration are allowed.");
+		List<Configuration> configurations = configurationService.getByType(configuration.getType());
+		for(Configuration config : configurations) {
+			if(configuration.getType().equals(config.getType()) 
+					&& configuration.getEnvironment().trim().equals(config.getEnvironment().trim())
+					&& configuration.getIdentification().trim().equals(config.getIdentification().trim())){
+				
+				utils.addRedirectMessage("configuration.validation.duplicate.error", redirectAttributes);
+				log.error("A configuration already exists. Only one configuration with the same identifier, environment and type is allowed.");
+				return "redirect:/configurations/create";
+			}
+		}
+		
+		if (UNIQUE_TYPES.contains(configuration.getType().toString()) && configurationService.getByType(configuration.getType()).size() > 0) {
+			log.error("A "+ configuration.getType() + " Configuration already exists. Only one mail configuration are allowed.");
+			utils.addRedirectMessage("configuration.validation.type.error", redirectAttributes);
 			return "redirect:/configurations/create";
 		}
+		
 		try {
 			configurationService.createConfiguration(configuration);
 		} catch (final ConfigServiceException e) {
@@ -269,7 +281,7 @@ public class ConfigurationController {
 				}
 			});
 			return new ResponseEntity<>(
-					" This Ontology is shared within the Projects: " + new ObjectMapper().writeValueAsString(projects)
+					" This configuration is shared within the Projects: " + new ObjectMapper().writeValueAsString(projects)
 							+ " , revoke access from projects prior to deleting", HttpStatus.FORBIDDEN);
 		}
 

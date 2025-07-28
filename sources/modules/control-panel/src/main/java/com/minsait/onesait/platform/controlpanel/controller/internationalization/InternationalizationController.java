@@ -39,6 +39,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.minsait.onesait.platform.config.model.Internationalization;
 import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.repository.InternationalizationRepository;
 import com.minsait.onesait.platform.config.services.exceptions.InternationalizationServiceException;
 import com.minsait.onesait.platform.config.services.internationalization.InternationalizationService;
@@ -76,6 +77,8 @@ public class InternationalizationController {
 	private static final String REDIRECT_ERROR_403 = "error/403";
 	private static final String APP_ID = "appId";
 	private static final String APP_WIZARD_ID = "appWizardId";
+	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 
 	@RequestMapping(value = "/list", produces = "text/html")
 	public String list(Model uiModel, HttpServletRequest request,
@@ -104,7 +107,14 @@ public class InternationalizationController {
 	@GetMapping(value = "/create")
 	public String create(Model model) {
 		model.addAttribute(INTERNATIONALIZATION_STR, new Internationalization());
-
+		final Object projectId = httpSession.getAttribute(APP_ID);
+		if (projectId != null) {
+			model.addAttribute(APP_ID, projectId.toString());
+		}
+		final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+		if (projectWizardId != null) {
+			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+		}
 		model.addAttribute(USERS, getUserListDTO());
 		model.addAttribute("schema", internationalizationRepository.findAll());
 		return JSON18N_CREATE;
@@ -124,6 +134,21 @@ public class InternationalizationController {
 
 		try {
 			internationalizationService.createNewInternationalization(internationalization, utils.getUserId(), false);
+			final Object projectId = httpSession.getAttribute(APP_ID);
+			if (projectId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.INTERNATIONALIZATION.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", internationalization.getIdentification());
+				httpSession.removeAttribute(APP_ID);
+				return REDIRECT_PROJECT_SHOW + projectId.toString();
+			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				httpSession.setAttribute("resourceTypeAdded", OPResource.Resources.INTERNATIONALIZATION.toString());
+				httpSession.setAttribute("resourceIdentificationAdded", internationalization.getIdentification());
+				httpSession.setAttribute("resourceAppWizardId", projectWizardId.toString());
+				httpSession.removeAttribute(APP_WIZARD_ID);
+				return REDIRECT_PROJECT_WIZARD;
+			}
 			return "redirect:/internationalizations/list/";
 
 		} catch (final InternationalizationServiceException e) {
@@ -177,6 +202,7 @@ public class InternationalizationController {
 				i18n.setJsoni18n(internationalization.getJsoni18n());
 				i18n.setPublic(internationalization.isPublic());
 				i18n.setLanguage(internationalization.getLanguage());
+				i18n.setOwnerUserId(internationalization.getUser().getUserId());
 
 				model.addAttribute(INTERNATIONALIZATION_STR, i18n);
 

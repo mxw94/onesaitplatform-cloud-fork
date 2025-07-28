@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.eclipse.persistence.annotations.CascadeOnDelete;
+import org.eclipse.persistence.config.CacheIsolationType;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
@@ -60,6 +61,7 @@ import lombok.ToString;
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "ONTOLOGY", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
 @ToString(exclude = { "ontologyAI", "jsonSchema" })
+@org.eclipse.persistence.annotations.Cache(isolation = CacheIsolationType.ISOLATED)
 public class Ontology extends OPResource implements Versionable<Ontology> {
 
 	private static final long serialVersionUID = 1L;
@@ -330,7 +332,7 @@ public class Ontology extends OPResource implements Versionable<Ontology> {
 	@PostLoad
 	protected void trim() {
 		if (getIdentification() != null) {
-			setIdentification(getIdentification().replaceAll(" ", ""));
+			setIdentification(getIdentification().replace(" ", ""));
 		}
 	}
 

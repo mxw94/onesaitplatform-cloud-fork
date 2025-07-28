@@ -11,6 +11,7 @@
       vm.selectedpage = 0;
       vm.gadgetFullScreen = null;
       vm.loadedList = {}
+      vm.gadgetContextList = {}
 
       vm.setDashboardModelAndPage = function(dashboard,selectedpage,gadgetFullScreen){
         vm.dashboardModel = dashboard;
@@ -18,6 +19,15 @@
         vm.gadgetFullScreen = gadgetFullScreen;
 
         initLoadGadgetMonitor();
+      }
+
+      //Autoregister gadget
+      vm.registerGadgetContext = function (id, context) {
+        vm.gadgetContextList[id] = context
+      }
+
+      vm.getGadgetContext = function (id) {
+        return vm.gadgetContextList[id]
       }
 
       function initLoadGadgetMonitor(){
@@ -95,6 +105,22 @@
           }
         }
         return gadgets;
+      }
+
+      vm.getGadgetsContext = function(page){
+        var gadgetsContext = [];     
+        var page = vm.dashboardModel.pages[page || vm.selectedpage];
+        for(var layerIndex in page.layers){
+          var layer = page.layers[layerIndex];
+          var gadgetsContextAux = layer
+            .gridboard
+            .filter(function(gadget){return typeof gadget.id != "undefined"})
+            .map(function(gadget){return vm.getGadgetContext(gadget.id)});
+          if(gadgetsContextAux.length){
+            gadgetsContext = gadgetsContext.concat(gadgetsContextAux);
+          }
+        }
+        return gadgetsContext;
       }
       
   }

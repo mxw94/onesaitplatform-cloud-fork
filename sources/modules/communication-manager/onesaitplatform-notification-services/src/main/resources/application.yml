@@ -1,0 +1,96 @@
+server.servlet.context-path: /communication-manager
+server.port: 27000
+spring:
+  cloud.compatibility-verifier.enabled: false
+  main.allow-circular-references: true
+  application.name: notification-manager
+  data.mongodb:
+    uri: mongodb://localhost:27017
+    database: onesaitplatform_rtdb
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/onesaitplatform_notification_manager?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&useSSL=false&autoReconnect=true
+    username: root
+    password: changeIt!
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10  
+      minimum-idle: 2        
+      idle-timeout: 30000    
+      pool-name: NotificationManagerHikariCP
+      connection-timeout: 30000 
+      validation-timeout: 5000 
+      max-lifetime: 35000
+  jpa:
+    hibernate.ddl-auto: update
+    show-sql: true
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: always
+      schema: classpath:quartz-schema.sql
+    properties:
+      org.quartz.scheduler.instanceName: QuartzScheduler
+      org.quartz.scheduler.instanceId: AUTO
+      org.quartz.threadPool.threadCount: 8
+      #org.quartz.jobStore.class: org.quartz.impl.jdbcjobstore.JobStoreTX
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+  mail:
+    from: online@onesaitplatform.com
+    host: in-v3.mailjet.com
+    port: 587
+    username: 9b48afed94c4fe6e368c84b343b9e954
+    password: a22667a9783a0a56a931ea35e1529913
+    properties.mail:
+      transport.protocol: smtp
+      smtp:
+        port: 587
+        auth: true
+        starttls.enable: false
+        starttls.required: false
+    
+azure:
+  notification:
+    hub-name: onesaitplatform-hub
+    connection-string: Endpoint=sb://onesaitplatform-hub.servicebus.windows.net/;SharedAccessKeyName=DefaultFullSharedAccessSignature;SharedAccessKey=3oSyWtB4hYEem+VeRgRCGfAkIpayTB8fd1FEW1Ww1Fs=
+    
+onesaitplatform:
+   rest-client:
+    connect-timeout: 6000
+    read-timeout: 6000
+   iotclient:  
+    token: 8ecd9e6a5ba04813bef28626d93ccb22
+    deviceTemplate: appclient
+    device: notification-manager
+    urlRestIoTBroker: http://localhost:19000
+   notifierclient:
+    enabled: true
+    server: http://localhost
+    username: developer
+    password: 
+    apikey: 3a98e9550ed841b594907ca5a7f69b54  
+   graylog:
+    host: localhost
+    port: 12201
+ 
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        slidingWindowSize: 4
+        slidingWindowType: COUNT_BASED
+        minimumNumberOfCalls: 2
+        waitDurationInOpenState: 5000ms
+        permittedNumberOfCallsInHalfOpenState: 2
+  retry:
+    configs:
+      default:
+        maxAttempts: 4
+        waitDuration: 2000ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+  
+logging:
+   file.path: ./target/
+   file.name: ${spring.application.name}

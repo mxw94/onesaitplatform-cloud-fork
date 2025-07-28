@@ -165,6 +165,11 @@ public class ClientPlatformManagementController {
 			return new ResponseEntity<>("Identification Error: Use alphanumeric characters and '-', '_'",
 					HttpStatus.BAD_REQUEST);
 		}
+		
+		if (clientPlatformCreate.getIdentification().isEmpty()) {
+			return new ResponseEntity<>("Identification Error: Field cannot be empty",
+					HttpStatus.BAD_REQUEST);
+		}
 
 		// Get Ontologies
 		final User user = userService.getUserByIdentification(utils.getUserId());

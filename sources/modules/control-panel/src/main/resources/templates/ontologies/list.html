@@ -368,7 +368,7 @@
 	        headers: csrf,
 	        success: function(response) {
 	      
-	       $('#ontologies').DataTable().clear().rows.add(response.aaData).draw();
+	       $('#ontologies').DataTable().clear().rows.add(response.aaData).order([0, 'desc']).draw();
 	        
 	        },
 	        error: function(xhr, status, error) {
@@ -466,11 +466,9 @@
 			            d.descriptionFilter = $('#description').val();			       
 			            d.showOwnedFilter= $('#owned').is(':checked');
 			            d.showAuditFilter= $('#audit').is(':checked');
-			            d.showLogFilter= $('#log').is(':checked');
-			           
+			            d.showLogFilter= $('#log').is(':checked');   
 			        }
-			    },
-				          
+			    },         
 	          "columns": [
 	                { "data": "id" , "name": "id"},
                     { "data": "identification", "name": "identification" },
@@ -516,9 +514,8 @@
 							if(data != null){
 									return '<div class="text-left " ><td >'+row.type+'</td></div>'
 								} else{
-									return '<div class="text-left " ><td >'+row.rtdbDatasource+'</td></div>'
+									return '<div class="text-left " ><span style="display: none">'+row.type+'</span><td>'+row.rtdbDatasource+'</td></div>'
 								}
-
 					        }},
 					        // <!-- DATABASE INSTANCE -->
 					        {targets:5, render:function(data, type, row){
@@ -670,29 +667,43 @@
 										}
 									}
 								}
-								
-								
+								// <!-- CLONE--> 
+								if(row.isAuthorizationsPermissions == 'QUERY'){	
+							
+										ontologiesTable = ontologiesTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="'+clone+'" onclick="javascript:cloneOntology(\'' + row.id+ '\' , false);" ><i class="icon-clone"></i></a> ';	
+								}else{
+
 								//	<!-- dropdown -->
 								ontologiesTable = ontologiesTable + '<span class="dropdown">';
-								if(row.isAuthorizationsPermissions != 'ALL'){
-									ontologiesTable = ontologiesTable + '<span  disabled="true"  class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>';	
-								} else{
-									ontologiesTable = ontologiesTable +	'<span  class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>';
-										
-								}
-								if(row.isAuthorizationsPermissions == 'ALL'){
-									ontologiesTable = ontologiesTable +	'<ul class="dropdown-menu dropdown-menu-table download-menu">';
 								
-										
-										if(row.isAuthorizationsPermissions == 'ALL'){	
+									ontologiesTable = ontologiesTable +	'<span  class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>';
+
+									ontologiesTable = ontologiesTable +	'<ul class="dropdown-menu dropdown-menu-table download-menu">';									
 												// <!-- CLONE--> 
-												if(row.isAuthorizationsPermissions == 'ALL'){	
+												if(row.isAuthorizationsPermissions == 'ALL' || row.isAuthorizationsPermissions == 'INSERT' || row.isAuthorizationsPermissions == 'QUERY'){	
 												ontologiesTable = ontologiesTable + '<li>'+
 														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"'  +
 														'onclick="javascript:cloneOntology(\'' + row.id+ '\' , false);" ><i class="icon-clone"></i><span class="span-title-three-dots-icons" text="'+clone+'" >'+clone+'</span></span>'+
 														'</li>';
+												}	
+												// <!-- CRUD -->
+												if(row.rtdbDatasource != 'NEBULA_GRAPH' && row.rtdbDatasource != 'DigitalTwin' && (row.user.userId == userlogin ) || (userRole == "ROLE_ADMINISTRATOR" && row.rtdbDatasource != 'NEBULA_GRAPH' ) || (row.isAuthorizationsPermissions == 'ALL'||row.isAuthorizationsPermissions == 'INSERT' && (row.type == "GENERAL" || row.type == "ASSET") && row.rtdbDatasource != 'NEBULA_GRAPH' )){	
+												ontologiesTable = ontologiesTable + '<li>'+
+														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"'  +
+														'onclick="javascript:navigateUrl(\'' + crudOntologiesConfUrl+  row.id+'/'+'\');" ><i class="icon-crud"></i><span class="span-title-three-dots-icons" text="'+crud+'" >'+crud+'</span></span>'+
+														'</li>';
 													
 												}
+												// <!-- FORM -->
+												if(row.rtdbDatasource != 'NEBULA_GRAPH' && row.rtdbDatasource != 'DigitalTwin' && (row.user.userId == userlogin  && row.listForm!=null && row.listForm.length>0) || (userRole == "ROLE_ADMINISTRATOR" && row.rtdbDatasource != 'NEBULA_GRAPH' && row.listForm!=null && row.listForm.length>0)|| ((row.isAuthorizationsPermissions == 'ALL'||row.isAuthorizationsPermissions == 'INSERT' && (row.type == "GENERAL" || row.type == "ASSET")) && row.rtdbDatasource != 'NEBULA_GRAPH' && row.listForm!=null && row.listForm.length>0) ){	
+												ontologiesTable = ontologiesTable + '<li style="margin-top:-4px;margin-bottom:+5px">'+
+														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"'  +
+														'onclick="javascript:navigateUrl(\'' + showFormUrl+  row.listForm+'/'+'\');" ><i class="la la-edit font-hg"></i><span class="span-title-three-dots-icons" text="'+form+'" style="margin-left: -3px;" >'+form+'</span></span>'+
+														'</li>';
+													
+												}	
+												if(row.isAuthorizationsPermissions == 'ALL'){				
+												
 												//<!-- NEBULA GRAPH --> 
 												if(row.rtdbDatasource == 'NEBULA_GRAPH'){	
 												ontologiesTable = ontologiesTable + '<li>'+
@@ -702,22 +713,7 @@
 													
 												}
 												
-												// <!-- CRUD -->
-												if(row.rtdbDatasource != 'NEBULA_GRAPH' && row.rtdbDatasource != 'DigitalTwin' && (row.user.userId == userlogin ) || (userRole == "ROLE_ADMINISTRATOR" && row.rtdbDatasource != 'NEBULA_GRAPH' )|| ((row.isAuthorizationsPermissions == 'ALL'||row.isAuthorizationsPermissions == 'INSERT') && row.rtdbDatasource != 'NEBULA_GRAPH' )){	
-												ontologiesTable = ontologiesTable + '<li>'+
-														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"'  +
-														'onclick="javascript:navigateUrl(\'' + crudOntologiesConfUrl+  row.id+'/'+'\');" ><i class="icon-crud"></i><span class="span-title-three-dots-icons" text="'+crud+'" >'+crud+'</span></span>'+
-														'</li>';
-													
-												}
-												// <!-- FORM -->
-												if(row.rtdbDatasource != 'NEBULA_GRAPH' && row.rtdbDatasource != 'DigitalTwin' && (row.user.userId == userlogin  && row.listForm!=null) || (userRole == "ROLE_ADMINISTRATOR" && row.rtdbDatasource != 'NEBULA_GRAPH' && row.listForm!=null )|| ((row.isAuthorizationsPermissions == 'ALL'||row.isAuthorizationsPermissions == 'INSERT') && row.rtdbDatasource != 'NEBULA_GRAPH' && row.listForm!=null && row.listForm.length>0) ){	
-												ontologiesTable = ontologiesTable + '<li style="margin-top:-4px;margin-bottom:+5px">'+
-														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"'  +
-														'onclick="javascript:navigateUrl(\'' + showFormUrl+  row.listForm+'/'+'\');" ><i class="la la-edit font-hg"></i><span class="span-title-three-dots-icons" text="'+form+'" style="margin-left: -3px;" >'+form+'</span></span>'+
-														'</li>';
-													
-												}
+												
 												if(row.rtdbDatasource != 'NEBULA_GRAPH' && row.rtdbDatasource != 'DigitalTwin' && !((row.user.userId == userlogin ) || (userRole == "ROLE_ADMINISTRATOR" && row.rtdbDatasource != 'NEBULA_GRAPH' ))){	
 													for( q = 0; q < row.ontologyUserAccesses.length; q++){	
 														if(row.rtdbDatasource != 'DigitalTwin' && !(row.user.userId == userlogin || userRole == "ROLE_ADMINISTRATOR") && row.ontologyUserAccesses[q].user == userlogin && (row.ontologyUserAccesses[q].ontologyUserAccessType == 'ALL' || row.ontologyUserAccesses[q].ontologyUserAccessType == 'INSERT' )){	
@@ -771,11 +767,11 @@
 												
 												ontologiesTable = ontologiesTable + '</ul>';
 										}				
-								}																			
-										
+																												
 											ontologiesTable = ontologiesTable + '</span>'+
-																'</span>'+									
-																'</div>';										
+																				'</span>'+									
+																				'</div>';
+								}	
 								return ontologiesTable;
 									
 																																																															
@@ -883,18 +879,39 @@
 									navigateUrl('/controlpanel/ontologies/list');
 								},
 								 error: function(xhr, status, error) {
-									 var errorMessage = 'Error';
-									 if(typeof xhr.responseJSON !== 'undefined' &&
-											 typeof xhr.responseJSON.cause !== 'undefined' ){
-										 errorMessage = xhr.responseJSON.cause;
-									 }
-									 $.alert({
-											title : 'ERROR!',
-											type : 'red',
-											theme : 'light',
-											content :  errorMessage
+									if (xhr.responseJSON && xhr.responseJSON.missing_dependencies) {
+										var response = xhr.responseJSON;
+										var htmlContent = '<p>' + response.suggestion + '</p>';
+										htmlContent += '<strong style="display: block; text-align: left;">' + [[#{ontology.dependencies.missing}]] + ':</strong>';
+										htmlContent += '<ul style="margin-top: 10px; text-align: left; padding-left: 30px;">';
+
+										response.missing_dependencies.forEach(function(dep) {
+											htmlContent += '<li>' + dep + '</li>';
+										});
+
+										htmlContent += '</ul>';
+
+										$.alert({
+											title: [[#{ontology.dependencies.required}]],
+											type: 'blue',
+											theme: 'light',
+											columnClass: 'medium',
+											content: htmlContent
+										});
+
+									} else {
+										var errorMessage = 'Error';
+										if (typeof xhr.responseJSON !== 'undefined' && typeof xhr.responseJSON.cause !== 'undefined') {
+											errorMessage = xhr.responseJSON.cause;
+										}
+										$.alert({
+											title: 'ERROR!',
+											type: 'red',
+											theme: 'light',
+											content: errorMessage
 										});
 									}
+								}
 							});
 						}
 					}

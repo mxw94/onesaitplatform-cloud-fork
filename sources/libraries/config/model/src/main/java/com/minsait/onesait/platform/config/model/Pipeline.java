@@ -38,6 +38,8 @@ import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 import com.minsait.onesait.platform.config.versioning.VersioningUtils;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
 import com.minsait.onesait.platform.multitenant.util.BeanUtil;
 
 import jakarta.persistence.CascadeType;
@@ -188,10 +190,19 @@ public class Pipeline extends OPResource implements Versionable<Pipeline> {
 		node.put("instance", instance == null ? null : instance.getId());
 		try {
 			final String versionablePath = pathToVersionable(false);
-			final String contentsPath = BeanUtil.getEnv().getProperty("DATAFLOWS_DATA", "/usr/local/dataflows/")
-					+ "pipelines/";
-			final String contentsPathRunInfo = BeanUtil.getEnv().getProperty("DATAFLOWS_DATA", "/usr/local/dataflows/")
-					+ "runInfo/";
+			String contentsPath = BeanUtil.getEnv().getProperty("DATAFLOWS_DATA", "/usr/local/dataflows/");
+
+			String contentsPathRunInfo = BeanUtil.getEnv().getProperty("DATAFLOWS_DATA", "/usr/local/dataflows/");
+
+			final String vertical = Tenant2SchemaMapper
+					.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema());
+			if (!Tenant2SchemaMapper.DEFAULT_VERTICAL_NAME.equals(vertical)) {
+				contentsPath = contentsPath + vertical + File.separator + "pipelines" + File.separator;
+				contentsPathRunInfo = contentsPathRunInfo + vertical + File.separator + "runInfo" + File.separator;
+			} else {
+				contentsPath = contentsPath + "pipelines" + File.separator;
+				contentsPathRunInfo = contentsPathRunInfo + "runInfo" + File.separator;
+			}
 			try {
 				if (new File(contentsPath + getIdstreamsets()).exists()) {
 					if (!new File(versionablePath).exists()) {
@@ -244,10 +255,17 @@ public class Pipeline extends OPResource implements Versionable<Pipeline> {
 		final Pipeline p = Versionable.super.deserialize(content);
 		setIdentification(p.getIdentification());
 		final String versionablePath = pathToVersionable(false);
-		final String contentsPath = BeanUtil.getEnv().getProperty("DATAFLOWS_DATA", "/usr/local/dataflows/")
-				+ "pipelines/";
-		final String contentsPathRunInfo = BeanUtil.getEnv().getProperty("DATAFLOWS_DATA", "/usr/local/dataflows/")
-				+ "runInfo/";
+		String contentsPath = BeanUtil.getEnv().getProperty("DATAFLOWS_DATA", "/usr/local/dataflows/");
+		String contentsPathRunInfo = BeanUtil.getEnv().getProperty("DATAFLOWS_DATA", "/usr/local/dataflows/");
+		final String vertical = Tenant2SchemaMapper
+				.extractVerticalNameFromSchema(MultitenancyContextHolder.getVerticalSchema());
+		if (!Tenant2SchemaMapper.DEFAULT_VERTICAL_NAME.equals(vertical)) {
+			contentsPath = contentsPath + vertical + File.separator + "pipelines" + File.separator;
+			contentsPathRunInfo = contentsPathRunInfo + vertical + File.separator + "runInfo" + File.separator;
+		} else {
+			contentsPath = contentsPath + "pipelines" + File.separator;
+			contentsPathRunInfo = contentsPathRunInfo + "runInfo" + File.separator;
+		}
 		final File zip = new File(versionablePath + File.separator + p.getIdentification() + ".zip");
 		if (zip.exists()) {
 			try {

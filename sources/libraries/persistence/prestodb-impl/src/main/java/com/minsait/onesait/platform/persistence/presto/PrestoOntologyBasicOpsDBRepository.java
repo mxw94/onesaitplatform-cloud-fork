@@ -14,10 +14,16 @@
  */
 package com.minsait.onesait.platform.persistence.presto;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -26,6 +32,11 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -46,6 +57,7 @@ import org.springframework.util.Assert;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.hazelcast.map.IMap;
 import com.minsait.onesait.platform.commons.exception.GenericRuntimeOPException;
 import com.minsait.onesait.platform.commons.model.ComplexWriteResult;
 import com.minsait.onesait.platform.commons.model.ComplexWriteResultType;
@@ -54,7 +66,13 @@ import com.minsait.onesait.platform.commons.model.MultiDocumentOperationResult;
 import com.minsait.onesait.platform.config.components.OntologyVirtualSchemaFieldType;
 import com.minsait.onesait.platform.config.model.OntologyPresto;
 import com.minsait.onesait.platform.config.repository.OntologyPrestoRepository;
+import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
+import com.minsait.onesait.platform.config.services.objectstorage.ObjectStorageService;
+import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
 import com.minsait.onesait.platform.multitenant.Tenant2SchemaMapper;
+import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
 import com.minsait.onesait.platform.persistence.models.ErrorResult;
 import com.minsait.onesait.platform.persistence.presto.generator.PrestoSQLGenerator;
@@ -63,6 +81,9 @@ import com.minsait.onesait.platform.persistence.presto.generator.PrestoSQLTableR
 import com.minsait.onesait.platform.persistence.presto.generator.model.statements.PrestoCreateStatement;
 import com.minsait.onesait.platform.persistence.presto.generator.model.statements.PrestoPreparedStatement;
 import com.minsait.onesait.platform.persistence.presto.parser.JSONResultsetExtractor;
+import com.minsait.onesait.platform.persistence.querytofile.DeleteFileScheduler;
+import com.minsait.onesait.platform.router.service.app.model.OperationModel.QueryToFileResponseType;
+import com.minsait.onesait.platform.router.service.app.querytofile.QueryToFileContextHolder;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -83,6 +104,26 @@ public class PrestoOntologyBasicOpsDBRepository implements PrestoOntologyOpsDBRe
 	private static final String OFFSET_GREATERTHANZERO = "Offset must be greater or equals to 0";
 	private static final String SYSTEM_CATALOG = "system";
 	private static final String INFORMATION_SCHEMA = "information_schema";
+	private static final String DEFAULT_VERTICAL = "onesaitplatform";
+	
+	@Value("#{'${onesaitplatform.database.excludeParse:dual}'.split(',')}")
+	private List<String> excludeParse;
+
+	@Value("${onesaitplatform.database.prestodb.realtimedbCatalog:realtimedb}")
+	private String realtimedbCatalog;
+	
+	@Value("${onesaitplatform.database.querytofile.tempdir:/tmp}")
+	private String queryToFileTempDir;
+	
+	@Value("${onesaitplatform.filequeries.web.rootfolder.path:/tmp}")
+	private String queryToFileWebDirectory;
+	
+	@Value("${onesaitplatform.filequeries.web.basepath:http://localhost/s3_queries}")
+	private String queryToFileWebUrl;
+	
+	private ExecutorService exService = Executors.newFixedThreadPool(5);
+	
+	private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH:mm:ss.SSS");
 
 	@Autowired
 	private OntologyPrestoRepository ontologyPrestoRepository;
@@ -96,12 +137,29 @@ public class PrestoOntologyBasicOpsDBRepository implements PrestoOntologyOpsDBRe
 
 	@Autowired
 	private PrestoSQLHelper prestoSQLHelper;
+	
+	@Autowired(required=false)
+	@Qualifier("queriesToFileStatus")
+	public IMap<String, Boolean> queriesToFileStatusMap;
+	
+	@Autowired
+	private ObjectStorageService objectStorageService;
 
-	@Value("#{'${onesaitplatform.database.excludeParse:dual}'.split(',')}")
-	private List<String> excludeParse;
+	@Autowired
+	private OntologyVirtualRepository ontologyVirtualRepository;
+	
+	@Autowired
+	private MultitenancyService masterUserService;
+	
+	@Autowired
+	private UserTokenService userTokenService;
+	
+	@Autowired
+	private UserService userService;
+	
+	@Autowired
+	private DeleteFileScheduler deleteFileScheduler;
 
-	@Value("${onesaitplatform.database.prestodb.realtimedbCatalog:realtimedb}")
-	private String realtimedbCatalog;
 
 	private NamedParameterJdbcTemplate getJdbTemplate(final String ontology) {
 		try {
@@ -248,15 +306,151 @@ public class PrestoOntologyBasicOpsDBRepository implements PrestoOntologyOpsDBRe
 			ps.setStatement(PrestoSQLTableReplacer.replaceTableNameInSelect(ps.getStatement(), ontologyPrestoRepository,
 					excludeParse, ontology));
 
-			ps.setStatement(prestoSQLHelper.addLimit(ps.getStatement(),
-					Math.min(limit, prestoDatasourceManager.getQueryLimit()), offset));
+			
 
 			final NamedParameterJdbcTemplate jdbcTemplate = getJdbTemplate(ontology);
-			return jdbcTemplate.query(ps.getStatement(), ps.getParams(), new JSONResultsetExtractor(ps.getStatement()));
+			
+			List<String> result;
+			if(!QueryToFileContextHolder.isQueryToFile()) {
+				ps.setStatement(prestoSQLHelper.addLimit(ps.getStatement(),
+						Math.min(limit, prestoDatasourceManager.getQueryLimit()), offset));
+				
+				return jdbcTemplate.query(ps.getStatement(), ps.getParams(), new JSONResultsetExtractor(ps.getStatement()));
+			}else {
+				return this.serializeToFile(ontology, ps, offset, limit, prestoSQLHelper, jdbcTemplate);
+			}
 		} catch (final Exception e) {
 			log.error("Error querying data", e);
 			throw new DBPersistenceException(e, new ErrorResult(ErrorResult.PersistenceType.PRESTO, e.getMessage()),
 					"Error querying data on Presto ontology");
+		}
+	}
+	
+	private List<String> serializeToFile(String ontology, PrestoPreparedStatement ps, int offset, int limit, PrestoSQLHelper helper, NamedParameterJdbcTemplate jdbcTemplate) {
+		LocalDateTime now = LocalDateTime.now();
+	    
+		String filePath; //Where the file is physically located
+		String fileUrl = queryToFileWebUrl; //In case of URL, the URL of the file
+		
+		String fileName=ontology+"_"+now.format(formatter)+".json";//Unique filename 
+		
+		if(QueryToFileContextHolder.getQueryToFileResponseType()==QueryToFileResponseType.URL) { //Create the file in the shared web folder
+				final String vertical_name = masterUserService
+					.getVerticalFromSchema(MultitenancyContextHolder.getVerticalSchema()).getName();
+			
+			
+			if (!vertical_name.equals(DEFAULT_VERTICAL)) { //Adjust URL to Multitenantcy
+				fileUrl+="/"+vertical_name;
+
+			}
+			fileUrl+="/"+fileName;
+			
+			
+			File f=new File(queryToFileWebDirectory);
+			f.mkdirs();
+			
+			filePath = queryToFileWebDirectory+File.separator+fileName;//Build the Physical path for the file in the shared web folder
+			
+		}else {//Create the file in the default folder
+			File f=new File(queryToFileTempDir);
+			f.mkdirs();
+			
+			filePath = queryToFileTempDir+File.separator+fileName;
+		}
+		
+		String queryUUID=UUID.randomUUID().toString();
+		
+		if(queriesToFileStatusMap!=null) {
+			queriesToFileStatusMap.put(queryUUID, Boolean.FALSE, 24, TimeUnit.HOURS);
+		}
+		
+		Future<?> queryFuture = this.exService.submit(()->{
+			
+			int internalOffset=offset;
+			
+			//Check if there is a limit clausule in the query
+			Integer queryLimitValue=null;
+		    if (helper.getLimitValue(ps.getStatement()).isPresent()) {
+		    	// Extraer el valor dentro de los paréntesis
+		    	queryLimitValue = helper.getLimitValue(ps.getStatement()).get();
+		    }
+		    
+		    //Check if there is a skip clausule in the query
+			int initialOffset=0;
+		    if (helper.getOffsetValue(ps.getStatement()).isPresent()) {
+		    	// Extraer el valor dentro de los paréntesis
+		    	initialOffset = internalOffset = helper.getOffsetValue(ps.getStatement()).get();
+		    }
+			
+			
+		    //Iterates the query by offset-limit writing the file
+		    try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
+				writer.write("[");
+				writer.newLine();
+
+				int count;
+				int iterationLimit;
+				boolean first = true;
+				do {
+					count = 0;
+					iterationLimit = limit;
+					
+					if(queryLimitValue!=null && queryLimitValue - (internalOffset - initialOffset) < iterationLimit) {
+						iterationLimit = queryLimitValue - (internalOffset - initialOffset);
+					}
+					if(iterationLimit>0) {
+						ps.setStatement(helper.addLimit(ps.getStatement(), iterationLimit, internalOffset));
+						
+						log.info("Invoke SGDB with jdbcTemplate");
+						List<String> result = jdbcTemplate.query(ps.getStatement(), ps.getParams(),
+								new JSONResultsetExtractor(ps.getStatement()));
+						
+						for (final String str : result) {
+							if (first) {
+								first = false;
+							} else {
+								writer.write(",");
+								writer.newLine();
+							}
+							writer.write(str);
+							count++;
+						}
+						internalOffset += limit;
+					}
+				} while (count == limit);
+				
+
+				writer.newLine();
+				writer.write("]");
+				if(queriesToFileStatusMap!=null) {
+					queriesToFileStatusMap.replace(queryUUID, Boolean.TRUE);
+				}
+		    } catch (IOException e) {
+		    	log.error("Error writing query as file", e);
+		    	if(queriesToFileStatusMap!=null) {
+		    		queriesToFileStatusMap.remove(queryUUID);
+		    	}
+		    	throw new DBPersistenceException("Error querying native", e);
+		    }catch(Exception ex) {
+		    	log.error("Error",ex);
+		    	throw new DBPersistenceException("Error querying native", ex);
+		    }
+		    deleteFileScheduler.scheduleFileDeletion(filePath);
+		});
+							
+		
+		switch(QueryToFileContextHolder.getQueryToFileResponseType()){
+			case DISK:
+				return List.of("{\"type\": \"disk\", \"path\": \""+filePath+"\", \"queryId\": \""+queryUUID+"\"}");
+			case S3_MINIO:
+				final String requesterUser = QueryToFileContextHolder.getUser();
+				final String requesterUserToken = userTokenService.getToken(userService.getUser(requesterUser)).getToken();
+				String path = objectStorageService.uploadLocalFile(requesterUser, requesterUserToken, "/s3_queries", filePath, true, queryFuture);
+				return List.of("{\"type\": \"S3\", \"path\": \""+path+"\", \"queryId\": \""+queryUUID+"\"}");
+			case URL:
+				return List.of("{\"type\": \"URL\", \"path\": \""+fileUrl+"\", \"queryId\": \""+queryUUID+"\"}");
+			default:
+				return List.of("{\"error\": \"NOT SUPPORTED TYPE\"}");
 		}
 	}
 

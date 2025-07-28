@@ -183,6 +183,13 @@ public class Api extends OPResource implements Versionable<Api> {
 	@Getter
 	@Setter
 	private String swaggerJson;
+	
+
+	@Column(name = "SWAGGER_URL")
+	@Lob
+	@Getter
+	@Setter
+	private String swaggerUrl;
 
 	@Column(name = "GRAVITEE_ID", length = 100)
 	@Getter

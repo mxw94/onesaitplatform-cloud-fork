@@ -62,7 +62,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.context.annotation.ConfigurationCondition.ConfigurationPhase;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.http.HttpHeaders;
@@ -495,9 +494,6 @@ public class InitConfigDB {
 
 	@Value("${onesaitplatform.database.mongodb.sslEnabled:false}")
 	private String rtdbSslEnabled;
-
-	@Value("${onesaitplatform.database.mongodb.useQuasar:false}")
-	private String rtdbUseQuasar;
 
 	@Value("${onesaitplatform.server.minio.cookiedomain:localhost}")
 	private String minioCookiedomain;
@@ -1983,7 +1979,7 @@ public class InitConfigDB {
 			config.setYmlConfig(loadFromResources("configurations/jsonSchemaMappings.yml"));
 			configurationRepository.save(config);
 		}
-		
+
 	}
 
 	public void initClientPlatformOntology() {
@@ -2355,7 +2351,7 @@ public class InitConfigDB {
 					.replace("${MONGO_CONNECT_TIMEOUT}", rtdbConnectionTimeout)
 					.replace("${MONGO_WAIT_TIME}", rtdbWaitTime).replace("${MONGO_POOL_SIZE}", rtdbPoolSize)
 					.replace("${REALTIMEDBNAME}", rtdbDatabase).replace("${REALTIMEDBWRITECONCERN}", rtdbWriteConcern)
-					.replace("${MONGO_SSL_ENABLED}", rtdbSslEnabled).replace("${MONGO_USE_QUASAR}", rtdbUseQuasar);
+					.replace("${MONGO_SSL_ENABLED}", rtdbSslEnabled);
 		} catch (final Exception e) {
 			log.error("Error replacing RTDB servers: " + rtdbServers + ".On endpoint configuration file");
 			log.error(e.getMessage());
@@ -3583,8 +3579,20 @@ public class InitConfigDB {
 			dataModel.setUser(getUserAdministrator());
 			dataModelRepository.save(dataModel);
 		}
+
+		if (!dataModelRepository.findById("MASTER-DataModel-33").isPresent()) {
+			final DataModel dataModel = new DataModel();
+			dataModel.setId("MASTER-DataModel-33");
+			dataModel.setIdentification("SchemaOrg-v28");
+			dataModel.setTypeEnum(DataModel.MainType.JSON_LD);
+			dataModel.setJsonSchema(loadFromResources("datamodels/DataModel_SchemaOrg.json"));
+			dataModel.setDescription("SchemaOrg model");
+			dataModel.setLabels("schema org");
+			dataModel.setUser(getUserAdministrator());
+			dataModelRepository.save(dataModel);
+		}
 		dataModelRepository.findAll().forEach(dt -> {
-			if(dt.getUser().isAdmin()) {
+			if (dt.getUser().isAdmin()) {
 				dt.setPublic(true);
 				dataModelRepository.save(dt);
 			}
@@ -9617,8 +9625,9 @@ public class InitConfigDB {
 		gadgetTemplate.setIdentification("BarChart");
 		gadgetTemplate.setPublic(true);
 		gadgetTemplate.setType("vueJS");
-		gadgetTemplate.setHeaderlibs("	<link rel=\"stylesheet\" href=\"/controlpanel/static/css/openLayer7.4.0.css\">\n"
-				+ "	<script src=\"/controlpanel/static/vendor/openLayers-7.4.0/openLayer-7.4.0.min.js\"></script>");
+		gadgetTemplate
+				.setHeaderlibs("	<link rel=\"stylesheet\" href=\"/controlpanel/static/css/openLayer7.4.0.css\">\n"
+						+ "	<script src=\"/controlpanel/static/vendor/openLayers-7.4.0/openLayer-7.4.0.min.js\"></script>");
 
 		gadgetTemplate.setDescription("Bar chart with parameters");
 		gadgetTemplate.setImage(loadFileFromResources("gadgettemplates/img/BarChart.webp"));
@@ -9996,7 +10005,7 @@ public class InitConfigDB {
 					"https://gitlab.devops.onesait.com/onesait/platform/engine/onesait-platform/microservice-templates/microservice-ml.git");
 			mstemplate.setGitUser("devopsonesait");
 			mstemplate.setLanguage(Language.ML_MODEL_ARCHETYPE);
-			mstemplate.setPublic(false);
+			mstemplate.setPublic(true);
 			mstemplate.setRelativePath("sources");
 			mstemplate.setUser(getUserAdministrator());
 			mstemplate.setGraalvm(false);
@@ -10014,7 +10023,7 @@ public class InitConfigDB {
 					"https://gitlab.devops.onesait.com/onesait/platform/engine/onesait-platform/microservice-templates/microservice-iot.git");
 			mstemplate.setGitUser("devopsonesait");
 			mstemplate.setLanguage(Language.IOT_CLIENT_ARCHETYPE);
-			mstemplate.setPublic(false);
+			mstemplate.setPublic(true);
 			mstemplate.setRelativePath("sources");
 			mstemplate.setUser(getUserAdministrator());
 			mstemplate.setGraalvm(false);
@@ -10032,7 +10041,7 @@ public class InitConfigDB {
 					"https://gitlab.devops.onesait.com/onesait/platform/engine/onesait-platform/microservice-templates/microservice-nb.git");
 			mstemplate.setGitUser("devopsonesait");
 			mstemplate.setLanguage(Language.NOTEBOOK_ARCHETYPE);
-			mstemplate.setPublic(false);
+			mstemplate.setPublic(true);
 			mstemplate.setRelativePath("zeppelin-spark");
 			mstemplate.setUser(getUserAdministrator());
 			mstemplate.setGraalvm(false);
@@ -10050,7 +10059,7 @@ public class InitConfigDB {
 					"https://gitlab.devops.onesait.com/onesait/platform/engine/onesait-platform/microservice-templates/microservice-graalvm.git");
 			mstemplate.setGitUser("devopsonesait");
 			mstemplate.setLanguage(Language.Java17);
-			mstemplate.setPublic(false);
+			mstemplate.setPublic(true);
 			mstemplate.setRelativePath("./");
 			mstemplate.setUser(getUserAdministrator());
 			mstemplate.setGraalvm(true);
@@ -10068,7 +10077,7 @@ public class InitConfigDB {
 					"https://gitlab.devops.onesait.com/onesait/platform/engine/onesait-platform/microservice-templates/microservice-java17.git");
 			mstemplate.setGitUser("devopsonesait");
 			mstemplate.setLanguage(Language.Java17);
-			mstemplate.setPublic(false);
+			mstemplate.setPublic(true);
 			mstemplate.setRelativePath("./");
 			mstemplate.setUser(getUserAdministrator());
 			mstemplate.setGraalvm(false);
@@ -10086,7 +10095,7 @@ public class InitConfigDB {
 					"https://gitlab.devops.onesait.com/onesait/platform/engine/onesait-platform/microservice-templates/spring-ai-ollama.git");
 			mstemplate.setGitUser("devopsonesait");
 			mstemplate.setLanguage(Language.Java17);
-			mstemplate.setPublic(false);
+			mstemplate.setPublic(true);
 			mstemplate.setRelativePath("./");
 			mstemplate.setUser(getUserAdministrator());
 			mstemplate.setGraalvm(false);

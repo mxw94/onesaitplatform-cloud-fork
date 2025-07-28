@@ -10,6 +10,12 @@ server:
 # Spring Config + OAuth2 validation services
 spring:
    application.name: onesaitplatform-gitlab-manager
+   boot.admin: #Spring Boot Admin Config   
+      client.url: http://localhost:18100/monitoring
+      client.username: operations
+      client.password: ENC(2Xd2AOD2NrMaWs915/st8C4ILo3qlHXv)
+      client.metadata.user.name: ${spring.boot.admin.username}
+      client.metadata.user.password: ${spring.boot.admin.password}
    main:
       allow-circular-references: true
       lazy-initialization: true
@@ -40,4 +46,8 @@ logging:
    level:
       com.minsait: DEBUG 
       org.springframework: INFO
-      
+
+management.endpoints.web.exposure.include: "*"
+management.endpoint.health.show-details: always
+management.health.ldap.enabled: false
+management.health.elasticsearch.enabled: false

@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.persistence.external.api.rest.client;
 
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
@@ -63,8 +64,8 @@ public class APIRestClientImpl implements APIRestClient {
 			Optional<Map<String, String>> pathParams, Optional<Map<String, String>> queryParams) {
 
 		HttpHeaders headers = getHeaders(operationHeaders);
+		headers.setAccept(Arrays.asList(MediaType.ALL)); 
 		HttpEntity<?> entity = new HttpEntity<>(headers);
-
 		UriComponentsBuilder builder = applyParams(completeUrl, pathParams, queryParams);
 
 		APIRestResponse resp = new APIRestResponse();
@@ -89,8 +90,8 @@ public class APIRestClientImpl implements APIRestClient {
 			Optional<Map<String, String>> pathParams, Optional<Map<String, String>> queryParams) {
 		HttpHeaders headers = getHeaders(operationHeaders);
 		headers.set(CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+		headers.setAccept(Arrays.asList(MediaType.ALL));
 		HttpEntity<?> entity = new HttpEntity<>(data, headers);
-
 		UriComponentsBuilder builder = applyParams(completeUrl, pathParams, queryParams);
 		APIRestResponse resp = new APIRestResponse();
 		try {
@@ -115,8 +116,8 @@ public class APIRestClientImpl implements APIRestClient {
 
 		HttpHeaders headers = getHeaders(operationHeaders);
 		headers.set(CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+		headers.setAccept(Arrays.asList(MediaType.ALL)); 
 		HttpEntity<?> entity = new HttpEntity<>(data, headers);
-
 		UriComponentsBuilder builder = applyParams(completeUrl, pathParams, queryParams);
 		APIRestResponse resp = new APIRestResponse();
 		try {
@@ -140,6 +141,7 @@ public class APIRestClientImpl implements APIRestClient {
 			Optional<Map<String, String>> pathParams, Optional<Map<String, String>> queryParams) {
 		HttpHeaders headers = getHeaders(operationHeaders);
 		headers.set(CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+		headers.setAccept(Arrays.asList(MediaType.ALL));
 		HttpEntity<?> entity = new HttpEntity<>(headers);
 
 		UriComponentsBuilder builder = applyParams(baseUrl, pathParams, queryParams);

@@ -19,9 +19,11 @@ import java.io.FileOutputStream;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -45,6 +47,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.center.git.cache.GitRepositoryCache;
 import com.minsait.onesait.platform.center.git.exception.GitException;
+import com.minsait.onesait.platform.center.git.model.Actions;
 import com.minsait.onesait.platform.center.git.model.AddedUserToProject;
 import com.minsait.onesait.platform.center.git.model.BranchData;
 import com.minsait.onesait.platform.center.git.model.Commit;
@@ -169,28 +172,92 @@ public class GitlabServiceImpl implements GitlabService {
 
 	@Override
 	public void commitToProject(Commit commit) throws GitException {
+	    try {
+	        final GitProjectConfiguration gitProjectConfiguration = getGitDetails(commit.getProjectId());
+	        final ObjectMapper om = new ObjectMapper();
+	        final HashMap<String, Object> map = new HashMap<>();
 
-		try {
-			final GitProjectConfiguration gitProjectConfiguration = getGitDetails(commit.getProjectId());
-			final ObjectMapper om = new ObjectMapper();
-			final HashMap<String, Object> map = new HashMap<>();
-			map.put("branch", commit.getBranch());
-			map.put("commit_message", commit.getMessage());
-			map.put("actions", commit.getActions());
-			final String body = om.writeValueAsString(map);
-			final String url = UriComponentsBuilder
-					.fromHttpUrl(gitProjectConfiguration.getUrl() + BASE_API_APPEND + DO_COMMIT)
-					.buildAndExpand(gitProjectConfiguration.getGitlabProjectId()).toUriString();
+	        map.put("branch", commit.getBranch());
+	        map.put("commit_message", commit.getMessage());
 
-			webClientGit.post().uri(url)
-					.header(HttpHeaders.AUTHORIZATION, BEARER + " " + gitProjectConfiguration.getAccess_token())
-					.accept(MediaType.ALL).contentType(MediaType.APPLICATION_JSON).body(BodyInserters.fromValue(body))
-					.retrieve().toEntity(Commit.class).block();
+	        List<Map<String, Object>> actions = new ArrayList<>();
 
-		} catch (final Exception e) {
-			log.error("Error commiting to project", e);
-			throw new GitException("Error commiting to project", e);
-		}
+	        for (Actions action : commit.getActions()) {
+	            if ("delete".equalsIgnoreCase(action.getAction().name()) && isFolder(action.getFile_path(), gitProjectConfiguration, commit.getBranch())) {
+	                deleteFilesRecursively(action.getFile_path(), gitProjectConfiguration, commit.getBranch(), actions);
+	            } else {
+	                Map<String, Object> normalAction = new HashMap<>();
+	                normalAction.put("action", action.getAction());
+	                normalAction.put("file_path", action.getFile_path());
+
+	                if (action.getPrevious_path() != null) {
+	                    normalAction.put("previous_path", action.getPrevious_path());
+	                }
+	                if (action.getContent() != null) {
+	                    normalAction.put("content", action.getContent());
+	                }
+	                if (action.getEncoding() != null) {
+	                    normalAction.put("encoding", action.getEncoding());
+	                }
+
+	                actions.add(normalAction);
+	            }
+	        }
+
+	        map.put("actions", actions);
+
+	        final String body = om.writeValueAsString(map);
+
+	        final String url = UriComponentsBuilder
+	                .fromHttpUrl(gitProjectConfiguration.getUrl() + BASE_API_APPEND + DO_COMMIT)
+	                .buildAndExpand(gitProjectConfiguration.getGitlabProjectId()).toUriString();
+
+	        webClientGit.post().uri(url)
+	                .header(HttpHeaders.AUTHORIZATION, BEARER + " " + gitProjectConfiguration.getAccess_token())
+	                .accept(MediaType.ALL).contentType(MediaType.APPLICATION_JSON)
+	                .body(BodyInserters.fromValue(body))
+	                .retrieve().toEntity(Commit.class).block();
+
+	    } catch (final Exception e) {
+	        log.error("Error committing to project", e);
+	        throw new GitException("Error committing to project", e);
+	    }
+	}
+
+	private void deleteFilesRecursively(String folderPath, GitProjectConfiguration config, String branch, List<Map<String, Object>> actions) {
+	    List<Directory> itemsInFolder = getDirectoriesFromFolder(folderPath, config, branch);
+
+	    for (Directory item : itemsInFolder) {
+	        if ("tree".equalsIgnoreCase(item.getType())) {
+	            deleteFilesRecursively(item.getPath(), config, branch, actions);
+	        } else {
+	            Map<String, Object> deleteAction = new HashMap<>();
+	            deleteAction.put("action", "delete");
+	            deleteAction.put("file_path", item.getPath());
+	            actions.add(deleteAction);
+	        }
+	    }
+	}
+
+	private List<Directory> getDirectoriesFromFolder(String folderPath, GitProjectConfiguration config, String branch) {
+	    try {
+	        Mono<List<Directory>> mono = getProjectDirectory(config, branch, folderPath);
+	        return mono.block() != null ? mono.block() : new ArrayList<>();
+	    } catch (Exception e) {
+	        log.error("Error retrieving contents from folder {}: {}", folderPath, e.getMessage());
+	        return new ArrayList<>();
+	    }
+	}
+
+	private boolean isFolder(String path, GitProjectConfiguration config, String branch) {
+	    try {
+	        Mono<List<Directory>> mono = getProjectDirectory(config, branch, path);
+	        List<Directory> directories = mono.block();
+	        return directories != null && !directories.isEmpty();
+	    } catch (Exception e) {
+	        log.warn("Error checking if {} is a folder: {}", path, e.getMessage());
+	        return false;
+	    }
 	}
 
 	@Override

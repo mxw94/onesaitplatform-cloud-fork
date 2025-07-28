@@ -14,13 +14,14 @@
  */
 package com.minsait.onesait.platform.config.services.themes;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
@@ -38,24 +39,21 @@ public class ThemesServiceImpl implements ThemesService {
 	private ThemesRepository themesRepository;
 
 	@Override
-	public void createTheme(ThemesDTO themeDTO) {
+	public void createTheme(ThemesDTO themeDTO) throws GenericOPException {
 
 		final Themes theme = new Themes();
 
-		try {
 			if (themesRepository.findIdByIdentification(themeDTO.getIdentification()) != null) {
 				log.error("There is a Theme with the same Identification");
-				throw new GenericOPException("There is a Theme with the same Identification");
+				throw new GenericOPException("There is already a Theme with the same Identification");
 			}
 
 			theme.setIdentification(themeDTO.getIdentification());
 			theme.setJson(themeDTO.getJson().toString());
 
 			themesRepository.save(theme);
-		} catch (final GenericOPException e) {
-			log.error("Error creating a new theme: {}", e.getMessage());
 		}
-	}
+	
 
 	@Override
 	public void updateTheme(ThemesDTO themeDTO) {
@@ -155,6 +153,15 @@ public class ThemesServiceImpl implements ThemesService {
 	@Override
 	public List<String> listThemes() {
 		return themesRepository.findAll().stream().map(Themes::getIdentification).collect(Collectors.toList());
+	}
+	
+	@Override
+	public String getThemeJson() {
+		final List<Themes> activeThemes = themesRepository.findActive();
+		if (activeThemes.size() == 1) {
+			return activeThemes.get(0).getJson();
+		}
+		return "{}";
 	}
 
 }

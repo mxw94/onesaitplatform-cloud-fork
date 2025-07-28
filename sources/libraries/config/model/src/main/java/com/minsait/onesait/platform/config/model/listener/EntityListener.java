@@ -37,6 +37,7 @@ import com.minsait.onesait.platform.multitenant.config.model.Vertical;
 import com.minsait.onesait.platform.multitenant.config.repository.IoTSessionRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterDeviceTokenRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterDigitalTwinDeviceTokenRepository;
+import com.minsait.onesait.platform.multitenant.config.repository.MasterUserHistoricRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepository;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepositoryLazy;
 import com.minsait.onesait.platform.multitenant.config.repository.MasterUserTokenRepository;
@@ -63,6 +64,8 @@ public class EntityListener {
 
 	private static MasterDeviceTokenRepository masterDeviceTokenRepository;
 
+	private static MasterUserHistoricRepository masterUserHistoricRepository;
+
 	private static TenantRepository tenantRepository;
 
 	private static TenantRepositoryLazy tenantRepositoryLazy;
@@ -86,6 +89,7 @@ public class EntityListener {
 		sessionRepository = BeanUtil.getBean(IoTSessionRepository.class);
 		masterUserRepositoryLazy = BeanUtil.getBean(MasterUserRepositoryLazy.class);
 		tenantRepositoryLazy = BeanUtil.getBean(TenantRepositoryLazy.class);
+		masterUserHistoricRepository = BeanUtil.getBean(MasterUserHistoricRepository.class);
 	}
 
 	@PrePersist
@@ -103,17 +107,17 @@ public class EntityListener {
 				final Date createDate = new Date();
 				master.setCreatedAt(user.getCreatedAt());
 				master.setUpdatedAt(user.getUpdatedAt());
-				
+
 				master.setFailedAtemps(0);
 				master.setLastPswdUpdate(createDate);
 				master.setResetPass(null);
 				master.setLastLogin(createDate);
 				masterUserRepositoryLazy.save(master);
-				
+
 				final MasterUserHistoric masterUserHistoric = MasterUserHistoric.builder()
-						.masterUser(masterUserRepository.findByUserId(master.getUserId())).password(user.getPassword()).createdAt(createDate).updatedAt(createDate)
-						.build();
-				
+						.masterUser(masterUserRepository.findByUserId(master.getUserId())).password(user.getPassword())
+						.createdAt(createDate).updatedAt(createDate).build();
+
 				master.getMasterUserHistoric().add(masterUserHistoric);
 				masterUserRepositoryLazy.save(master);
 			}
@@ -125,7 +129,7 @@ public class EntityListener {
 	public void updateUser(Object o) {
 		if (o instanceof User) {
 			final User user = (User) o;
-			MasterUserLazy masterUserDB = masterUserRepositoryLazy.findByUserId(user.getUserId()); 
+			final MasterUserLazy masterUserDB = masterUserRepositoryLazy.findByUserId(user.getUserId());
 			MasterUserLazy master = converter.convertToLazyNoRaw(user, masterUserDB);
 			master.setMasterUserHistoric(masterUserDB.getMasterUserHistoric());
 			final JPAHAS256ConverterCustom shaConverter = new JPAHAS256ConverterCustom();
@@ -140,8 +144,9 @@ public class EntityListener {
 				master.setLastPswdUpdate(createDate);
 				master.setResetPass(null);
 
-				final MasterUserHistoric masterUserHistoric = MasterUserHistoric.builder().masterUser(converter.convert(user)).password(user.getPassword()).createdAt(createDate).updatedAt(createDate)
-						.build();
+				final MasterUserHistoric masterUserHistoric = MasterUserHistoric.builder()
+						.masterUser(converter.convert(user)).password(user.getPassword()).createdAt(createDate)
+						.updatedAt(createDate).build();
 				master.getMasterUserHistoric().add(masterUserHistoric);
 			}
 			master = masterUserRepositoryLazy.save(master);
@@ -157,15 +162,16 @@ public class EntityListener {
 				log.debug("Created Master User Token");
 			} else if (object instanceof Token) {
 				sessionRepository.findByClientPlatform(((Token) object).getClientPlatform().getIdentification())
-				.forEach(s -> sessionRepository.deleteBySessionKey(s.getSessionKey()));
+						.forEach(s -> sessionRepository.deleteBySessionKey(s.getSessionKey()));
 				masterDeviceTokenRepository.deleteByTokenName(((Token) object).getTokenName());
 			} else if (object instanceof User) {
 				// avoid deleting master users from non authorized verticals
 				final User user = (User) object;
 				final MasterUserLazy mUser = masterUserRepository.findLazyByUserId(user.getUserId());
-				
+
 				if (mUser != null) {
 					if (mUser.getTenant().getVerticals().size() == 1) {
+						masterUserHistoricRepository.deleteByUserId(mUser.getUserId());
 						masterUserTokenRepository.deleteByUserId(user.getUserId());
 						masterUserRepositoryLazy.delete(mUser);
 					}

@@ -59,7 +59,6 @@ import com.minsait.onesait.platform.config.services.templates.QueryTemplateServi
 import com.minsait.onesait.platform.persistence.exceptions.DBPersistenceException;
 import com.minsait.onesait.platform.persistence.exceptions.QueryNativeFormatException;
 import com.minsait.onesait.platform.persistence.factory.QueryAsTextDBRepositoryFactory;
-import com.minsait.onesait.platform.persistence.mongodb.quasar.connector.QuasarMongoDBbHttpConnector;
 import com.minsait.onesait.platform.persistence.mongodb.tools.sql.Sql2NativeTool;
 import com.minsait.onesait.platform.persistence.services.util.DataAccessQueryProcessor;
 import com.minsait.onesait.platform.persistence.services.util.QueryParsers;
@@ -99,9 +98,6 @@ public class QueryToolServiceImpl implements QueryToolService {
 	private QueryAsTextDBRepositoryFactory queryAsTextDBRepositoryFactory;
 
 	@Autowired
-	private QuasarMongoDBbHttpConnector quasarConnector;
-
-	@Autowired
 	private IntegrationResourcesService resourcesService;
 
 	@Autowired
@@ -116,15 +112,6 @@ public class QueryToolServiceImpl implements QueryToolService {
 
 	@Value("#{'${onesaitplatform.database.excludeParse:dual}'.split(',')}")
 	private List<String> excludeParse;
-
-	private boolean useQuasar() {
-		try {
-			return ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
-					.get("mongodb-use-quasar")).booleanValue();
-		} catch (final RuntimeException e) {
-			return true;
-		}
-	}
 
 	private void hasUserPermission(String user, String ontology, String query) {
 		if (isJoin(query)) {
@@ -404,26 +391,21 @@ public class QueryToolServiceImpl implements QueryToolService {
 	public String compileSQLQueryAsJson(String user, Ontology ontology, String query, int offset) {
 		hasUserPermission(user, ontology.getIdentification(), query);
 		if (ontology != null && ontology.getRtdbDatasource().equals(RtdbDatasource.MONGO)) {
-			if (query.trim().toLowerCase().startsWith("update") || query.trim().toLowerCase().startsWith("delete")
-					|| (query.trim().toLowerCase().startsWith("select") && !useQuasar())) {
-				final ObjectMapper mapper = new ObjectMapper();
-				final ObjectNode result = mapper.createObjectNode();
-				query = QueryParsers.parseFunctionNow(query);
-				result.put("sqlQuery", query);
-				try {
-					final String nativeQuery = sql2NativeTool.translateSql(query);
-					result.put("nativeQuery", nativeQuery);
-					return mapper.writeValueAsString(result);
-				} catch (final DBPersistenceException e) {
-					log.error("Error executing query", e);
-					throw e;
-				} catch (final Exception e) {
-					throw new DBPersistenceException("SQL Syntax Error");
-				}
-
-			} else {
-				return quasarConnector.compileQueryAsJson(ontology.getIdentification(), query, offset);
+			final ObjectMapper mapper = new ObjectMapper();
+			final ObjectNode result = mapper.createObjectNode();
+			query = QueryParsers.parseFunctionNow(query);
+			result.put("sqlQuery", query);
+			try {
+				final String nativeQuery = sql2NativeTool.translateSql(query);
+				result.put("nativeQuery", nativeQuery);
+				return mapper.writeValueAsString(result);
+			} catch (final DBPersistenceException e) {
+				log.error("Error executing query", e);
+				throw e;
+			} catch (final Exception e) {
+				throw new DBPersistenceException("SQL Syntax Error");
 			}
+
 		} else {
 			throw new DBPersistenceException("You can only compile SQL with Mongo Ontologies");
 		}
@@ -580,21 +562,15 @@ public class QueryToolServiceImpl implements QueryToolService {
 	}
 
 	private String applyDataAccess(String query, String user) throws JSQLParserException {
+		final Map<String, String> queryDataAccess = ontologyService.getUserDataAccess(user);
 
-		final boolean quasarActive = ((Boolean) resourcesService.getGlobalConfiguration().getEnv().getDatabase()
-				.get("mongodb-use-quasar")).booleanValue();
+		if (queryDataAccess.size() > 0) {
+			log.info("Applying data access to user {}, map: {}", user, queryDataAccess);
+			final DataAccessQueryProcessor dataAccessQueryProcessor = new DataAccessQueryProcessor(query,
+					queryDataAccess);
+			query = dataAccessQueryProcessor.process();
 
-		if (!quasarActive) {
-
-			final Map<String, String> queryDataAccess = ontologyService.getUserDataAccess(user);
-
-			if (queryDataAccess.size() > 0) {
-				final DataAccessQueryProcessor dataAccessQueryProcessor = new DataAccessQueryProcessor(query,
-						queryDataAccess);
-				query = dataAccessQueryProcessor.process();
-
-				log.info("Query replaced: " + query);
-			}
+			log.info("Query replaced: " + query);
 		}
 
 		return query;

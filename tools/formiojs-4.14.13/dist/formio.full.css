@@ -4036,6 +4036,23 @@ span[role=link] {
 .table-fitcontent {
   width: auto !important;
 }
+
+.regbypage-footer-tablepag {
+  margin-right: 10px;
+  margin-top: 3px;
+  max-height: 26px;
+}
+
+.manage-columns {
+  padding: 3px 10px !important;
+  right: 0px;
+  float: right;
+}
+
+.div-manage-columns {
+  position: relative;
+  width: 82%;
+}
 .formbuilder {
   position: relative;
 }

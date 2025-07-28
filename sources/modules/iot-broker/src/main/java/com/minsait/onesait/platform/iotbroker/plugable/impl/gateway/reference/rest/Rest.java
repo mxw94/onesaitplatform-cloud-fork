@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
@@ -42,6 +43,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.hazelcast.internal.ascii.rest.HttpStatusCode;
+import com.hazelcast.map.IMap;
 import com.minsait.onesait.platform.business.services.interceptor.MultitenancyInterceptor;
 import com.minsait.onesait.platform.comms.protocol.SSAPMessage;
 import com.minsait.onesait.platform.comms.protocol.body.SSAPBodyCommitTransactionMessage;
@@ -74,6 +77,8 @@ import com.minsait.onesait.platform.multitenant.config.model.IoTSession;
 import com.minsait.onesait.platform.multitenant.config.model.MasterDeviceToken;
 import com.minsait.onesait.platform.multitenant.config.model.Vertical;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
+import com.minsait.onesait.platform.router.service.app.model.OperationModel.QueryToFileResponseType;
+import com.minsait.onesait.platform.router.service.app.querytofile.QueryToFileContextHolder;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -105,6 +110,16 @@ public class Rest implements WebMvcConfigurer {
 
 	@Autowired
 	SecurityPluginManager securityPluginManager;
+	
+	@Autowired
+	@Qualifier("queriesToFileStatus")
+	public IMap<String, Boolean> queriesToFileStatusMap;
+
+	
+	private enum QueryToFileStatus{
+		FINISHED,
+		IN_PROGRESS
+	}
 
 	@PostConstruct
 	private void init() {
@@ -237,6 +252,68 @@ public class Rest implements WebMvcConfigurer {
 			return formResponseError(response);
 		}
 	}
+	
+	
+	@Operation(summary = "Get a list of instances of a ontology data", security = {
+			@SecurityRequirement(name = "session-key") })
+	@GetMapping(value = "/ontology/{ontology}/file")
+	public ResponseEntity<?> file(
+			@Parameter(description = "SessionKey provided from join operation", hidden = true) @RequestHeader(value = "Authorization") String sessionKey,
+			@Parameter(description = "Ontology to perform operation. Client platform must have granted permissions ", required = true) @PathVariable("ontology") String ontology,
+			@Parameter(description = "Examples:\n\tNATIVE: db.temperature.find({})\n\tSQL: select * from temperature ", required = true) @RequestParam(name = "query") String query,
+			@Parameter(description = "OPTIONS: NATIVE or SQL", required = true) @RequestParam(name = "queryType") SSAPQueryType queryType,
+			@Parameter(description = "OPTIONS: DISK, S3, URL, ATTACHMENT", required = true) @RequestParam(name = "responseType") QueryToFileResponseType responseType,
+			@Parameter(description = "Key-value optional tags.", example = "{\"source\":\"IOTBROKER\", \"key\": \"value\"}", required = false) @RequestParam(name = "tags", required = false) String tags) {
+
+		if (log.isDebugEnabled()) {
+			log.debug("Request with ontology {} and query {} type {}", ontology, query, queryType);
+		}
+
+		final SSAPMessage<SSAPBodyQueryMessage> request = new SSAPMessage<>();
+		request.setBody(new SSAPBodyQueryMessage());
+
+		request.setDirection(SSAPMessageDirection.REQUEST);
+		request.setMessageType(SSAPMessageTypes.QUERY);
+		request.setSessionKey(sessionKey);
+		request.getBody().setCacheTime(0);
+		request.getBody().setOntology(ontology);
+		request.getBody().setQuery(query);
+		request.getBody().setQueryType(queryType);
+		request.getBody().setResultFormat(SSAPQueryResultFormat.JSON);
+		request.getBody().setTags(tags);
+		
+		QueryToFileContextHolder.setQueryToFile(true);
+		QueryToFileContextHolder.setQueryToFileResponseType(responseType);
+
+		final SSAPMessage<SSAPBodyReturnMessage> response = processor.process(request, getGatewayInfo());
+		if (!SSAPMessageDirection.ERROR.equals(response.getDirection())) {
+			return new ResponseEntity<>(response.getBody().getData(), HttpStatus.OK);
+		} else {
+			return formResponseError(response);
+		}
+	}
+	
+	
+	
+	@Operation(summary = "Get a list of instances of a ontology data", security = {
+			@SecurityRequirement(name = "session-key") })
+	@GetMapping(value = "/ontology/file/{id}/status")
+	public ResponseEntity<?> file(
+			@Parameter(description = "SessionKey provided from join operation", hidden = true) @RequestHeader(value = "Authorization") String sessionKey,
+			@Parameter(description = "Id returned by que Query Operation ", required = true) @PathVariable("id") String id) {
+
+		if (log.isDebugEnabled()) {
+			log.debug("Request query to file status with id {}", id);
+		}
+		
+		if(!queriesToFileStatusMap.containsKey(id)) {
+			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+		}else {
+			return new ResponseEntity<>(queriesToFileStatusMap.get(id) ? QueryToFileStatus.FINISHED : QueryToFileStatus.IN_PROGRESS, HttpStatus.OK);
+		}
+
+	}
+	
 
 	@Operation(summary = "Get a list of instances of a ontology data through POST HTTP", security = {
 			@SecurityRequirement(name = "session-key") })

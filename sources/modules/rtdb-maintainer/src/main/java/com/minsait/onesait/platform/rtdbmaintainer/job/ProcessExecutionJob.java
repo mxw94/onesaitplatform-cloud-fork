@@ -35,7 +35,7 @@ public class ProcessExecutionJob {
 	@Autowired
 	private ProcessTraceService processTraceService;
 
-	@RtdbMaintainerAuditable
+	//@RtdbMaintainerAuditable
 	public void execute(JobExecutionContext context) throws IOException {
 
 		final String processId = context.getJobDetail().getJobDataMap().getString("processId");

@@ -386,6 +386,18 @@
 		HeaderController.showConfirmDialogProcess('delete_process_form', processId);
 	}	
 	
+	$(document).ready(function () {
+		  $('.selectpicker').selectpicker();
+
+		  $('.selectpicker').on('rendered.bs.select', function () {
+		    $(this)
+		      .parent()
+		      .find('.check-mark')
+		      .removeClass('glyphicon glyphicon-ok')
+		      .addClass('fa fa-check'); 
+		  });
+		});
+	
 	</script>
 	</body>
 </html>

@@ -23,11 +23,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+
 import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -347,9 +351,11 @@ public class ExternalApiRestOpsDBRepository implements BasicOpsDBRepository {
 			String jsonPath = "";
 			// Apply filters
 			final String filters = analyzedQuery.getJsonPathfilter();
-			if (filters.isEmpty()) {
+			if (filters.isEmpty() && isJsonObject(response.getBody())) {
+				jsonPath = "$";
+			} else if (filters.isEmpty() && !isJsonObject(response.getBody())) {
 				jsonPath = "$.[*]";
-			} else {
+			} else   {
 				jsonPath = "$.[?(" + filters + ")]";
 			}
 			// Apply Select clause if != *
@@ -365,6 +371,17 @@ public class ExternalApiRestOpsDBRepository implements BasicOpsDBRepository {
 				selectFilterBuffer.deleteCharAt(selectFilterBuffer.length() - 1);
 				selectFilterBuffer.append(']');
 				jsonPath += selectFilterBuffer.toString();
+			}
+			
+			if (filters.isEmpty() && isJsonObject(response.getBody())) {
+				Object resul = JsonPath.read(response.getBody(), jsonPath);
+		        ObjectMapper objectMapper = new ObjectMapper();
+		        try {
+					String jsonOutput = objectMapper.writeValueAsString(resul);
+					return jsonOutput;
+				} catch (JsonProcessingException e) {					 
+					e.printStackTrace();
+				}
 			}
 			String responseJson = JsonPath.read(response.getBody(), jsonPath).toString();
 			// filter SKIP and LIMIT
@@ -809,5 +826,13 @@ public class ExternalApiRestOpsDBRepository implements BasicOpsDBRepository {
 		// TODO Auto-generated method stub
 		throw new DBPersistenceException(NOT_SUPPORTED);
 	}
-
+	
+	 public static boolean isJsonObject(String str) {
+	        try {
+	            new JSONObject(str);
+	            return true;
+	        } catch (Exception e) {
+	            return false;
+	        }
+	    }
 }

@@ -18,6 +18,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -274,6 +275,9 @@ public class ProjectController {
 			if (resourceType.equals("API")) {
 				final Api api = apiService.getById(resource.getResource().getId());
 				authorization.put("version", api.getNumversion());
+			} else if (resourceType.equals("DATAMODEL")) {
+				final DataModel dt = dataModelService.getDataModelById(resource.getResource().getId());
+				authorization.put("version", dt.getVersion());
 			}
 			authorizations.add(authorization);
 		}
@@ -296,7 +300,8 @@ public class ProjectController {
 		final boolean isCreator = creator.equals(utils.getUserId());
 		List<DocumentationSearch> documentations = new ArrayList<DocumentationSearch>();
 		final User user = userService.getUser(utils.getUserId());
-		model.addAttribute("resourceTypes", Resources.values());
+
+		model.addAttribute("resourceTypes", projectService.sortResources(Resources.values()));
 		model.addAttribute("urlsMap", getUrlsMap());
 		model.addAttribute(PROJECT_OBJ_STR, p);
 		model.addAttribute("userRole", utils.getRole());
@@ -395,7 +400,7 @@ public class ProjectController {
 		populateUsertabData(model, id);
 		httpSession.setAttribute(APP_ID, id);
 		model.addAttribute("projectTypes", Project.ProjectType.values());
-		model.addAttribute("resourceTypes", Resources.values());
+		model.addAttribute("resourceTypes", projectService.sortResources(Resources.values()));
 		model.addAttribute("urlsMap", getUrlsMap());
 
 		if (httpSession.getAttribute("resourceTypeAdded") != null) {
@@ -451,10 +456,6 @@ public class ProjectController {
 
 		} else {
 			Set<ProjectResourceAccess> resources = projectService.getResourcesAccessesForUser(id, utils.getUserId());
-			resources.forEach(item->{
-				DataModel dt = dataModelService.getDataModelById(item.getResource().getId());
-				item.getResource().setIdentification(dt.getIdentification() + " - V" + dt.getVersion());
-			});
 			model.addAttribute("objResources", resources);
 		}
 		final Configuration c = configurationService.getConfiguration(Type.VERSIONING, project.getIdentification(),
@@ -565,14 +566,15 @@ public class ProjectController {
 
 	@GetMapping("resources")
 	public String getResources(Model model, @RequestParam("identification") String identification,
-			@RequestParam("type") Resources resource, @RequestParam("project") String projectId) {
+			@RequestParam("type") Resources resource, @RequestParam("project") String projectId,
+			@RequestParam("state") String state) {
 		if (!projectService.isUserAuthorized(projectId, utils.getUserId())
 				&& !projectService.isUserInProject(utils.getUserId(), projectId)) {
 			return ERROR_403;
 		}
-		List<ProjectResourceDTO> projectResourceDTOs = getAllResourcesDTO2(identification, resource);
 
-		model.addAttribute("resourcesMatch", projectResourceDTOs);
+		model.addAttribute("resourcesMatch", getAllResourcesDTO3(identification, resource, projectId, state));
+
 		populateResourcesModal(model, projectId, resource);
 		return "project/fragments/resources-modal";
 	}
@@ -652,7 +654,6 @@ public class ProjectController {
 					authorization.getProject());
 		}
 		Project project = projectService.getById(authorization.getProject());
-
 		project = resourceService.insertAuthorization(project, authorization);
 		model.addAttribute("urlsMap", getUrlsMap());
 		model.addAttribute(PROJECT_OBJ_STR, project);
@@ -740,12 +741,6 @@ public class ProjectController {
 		model.addAttribute("users", users);
 		model.addAttribute("webprojects",
 				webprojectService.getWebProjectsWithDescriptionAndIdentification(utils.getUserId(), "", ""));
-		project.getProjectResourceAccesses().forEach(item->{
-			DataModel dt = dataModelService.getDataModelById(item.getResource().getId());
-			if(dt != null) {
-				item.getResource().setIdentification(dt.getIdentification() + " - V" + dt.getVersion());
-			}
-		});
 		model.addAttribute(PROJECT_OBJ_STR, project);
 	}
 
@@ -757,7 +752,7 @@ public class ProjectController {
 			members = members.stream().filter(m -> userService.isUserAnalytics(userService.getUser(m.getUserId())))
 					.collect(Collectors.toList());
 		}
-		
+		model.addAttribute("resourceTypes", projectService.sortResources(Resources.values()));
 		model.addAttribute("resourceTypes", Resources.values());
 		model.addAttribute(ACCESSES, ResourceAccessType.values());
 		model.addAttribute(PROJECT_OBJ_STR, project);
@@ -789,6 +784,7 @@ public class ProjectController {
 		if (type_resource.equals("API")) {
 			return resources2.stream()
 					.filter(r -> r.getIdentification().toLowerCase().contains(identification.toLowerCase()))
+					.sorted(Comparator.comparing(r -> r.getIdentification().toLowerCase()))
 					.map(r -> ProjectResourceDTO.builder().id(r.getId())
 							.identification(r.getIdentification() + " - V" + ((Api) r).getNumversion())
 							.type(r.getClass().getSimpleName()).build())
@@ -797,7 +793,15 @@ public class ProjectController {
 			return resources2.stream()
 					.filter(r -> (r.getIdentification().toLowerCase().contains(identification.toLowerCase())
 							&& ((Configuration) r).getType().equals(Configuration.Type.EXTERNAL_CONFIG)))
+					.sorted(Comparator.comparing(r -> r.getIdentification().toLowerCase()))
 					.map(r -> ProjectResourceDTO.builder().id(r.getId()).identification(r.getIdentification())
+							.type(r.getClass().getSimpleName()).build())
+					.collect(Collectors.toList());
+		} else if (type_resource.equals("DATAMODEL")) {
+			return resources2.stream()
+					.filter(r -> r.getIdentification().toLowerCase().contains(identification.toLowerCase()))
+					.map(r -> ProjectResourceDTO.builder().id(r.getId())
+							.identification(r.getIdentification() + " - V" + ((DataModel) r).getVersion())
 							.type(r.getClass().getSimpleName()).build())
 					.collect(Collectors.toList());
 		} else {
@@ -805,10 +809,71 @@ public class ProjectController {
 					.filter(r -> r.getIdentification().toLowerCase().contains(identification.toLowerCase()))
 					.filter(r -> !(r instanceof Microservice)
 							|| (r instanceof Microservice && ((Microservice) r).isActive()))
+					.sorted(Comparator.comparing(r -> r.getIdentification().toLowerCase()))
 					.map(r -> ProjectResourceDTO.builder().id(r.getId()).identification(r.getIdentification())
 							.type(r.getClass().getSimpleName()).build())
 					.collect(Collectors.toList());
 		}
+	}
+
+	private List<ProjectResourceDTO> getAllResourcesDTO3(String identification, Resources type, String ProjectId,
+			String state) {
+
+		String type_resource;
+		if (type.name().equals("DATAFLOW")) {
+			type_resource = "PIPELINE";
+		} else {
+			type_resource = type.name();
+		}
+		final Collection<OPResource> resources3 = resourceService.getResourcesByType(utils.getUserId(), type_resource);
+		final List<String> resourcesIdAssigned = resourceService.getResourcesByProjectId(ProjectId);
+		List<ProjectResourceDTO> resourcesfinal;
+		if (type_resource.equals("API")) {
+			resourcesfinal = resources3.stream()
+					.filter(r -> r.getIdentification().toLowerCase().contains(identification.toLowerCase()))
+					.sorted(Comparator.comparing(r -> r.getIdentification().toLowerCase()))
+					.map(r -> ProjectResourceDTO.builder().id(r.getId())
+							.identification(r.getIdentification() + " - V" + ((Api) r).getNumversion())
+							.type(r.getClass().getSimpleName()).isAssigned(resourcesIdAssigned.contains(r.getId()))
+							.build())
+					.collect(Collectors.toList());
+		}else if(type_resource.equals("DATAMODEL")) {
+				resourcesfinal = resources3.stream()
+						.filter(r -> r.getIdentification().toLowerCase().contains(identification.toLowerCase()))
+						.sorted(Comparator.comparing(r -> r.getIdentification().toLowerCase()))
+						.map(r -> ProjectResourceDTO.builder().id(r.getId())
+								.identification(r.getIdentification() + " - V" + ((DataModel) r).getVersion())
+								.type(r.getClass().getSimpleName()).isAssigned(resourcesIdAssigned.contains(r.getId()))
+								.build())
+						.collect(Collectors.toList());
+		} else if (type_resource.equals("CONFIGURATION")) {
+			resourcesfinal = resources3.stream()
+					.filter(r -> (r.getIdentification().toLowerCase().contains(identification.toLowerCase())
+							&& ((Configuration) r).getType().equals(Configuration.Type.EXTERNAL_CONFIG)))
+					.sorted(Comparator.comparing(r -> r.getIdentification().toLowerCase()))
+					.map(r -> ProjectResourceDTO.builder().id(r.getId()).identification(r.getIdentification())
+							.type(r.getClass().getSimpleName()).isAssigned(resourcesIdAssigned.contains(r.getId()))
+							.build())
+					.collect(Collectors.toList());
+		} else {
+			resourcesfinal = resources3.stream()
+					.filter(r -> r.getIdentification().toLowerCase().contains(identification.toLowerCase()))
+					.filter(r -> !(r instanceof Microservice)
+							|| (r instanceof Microservice && ((Microservice) r).isActive()))
+					.sorted(Comparator.comparing(r -> r.getIdentification().toLowerCase()))
+					.map(r -> ProjectResourceDTO.builder().id(r.getId()).identification(r.getIdentification())
+							.type(r.getClass().getSimpleName()).isAssigned(resourcesIdAssigned.contains(r.getId()))
+							.build())
+					.collect(Collectors.toList());
+		}
+
+		if (state.equals("assigned")) {
+			resourcesfinal = resourcesfinal.stream().filter(r -> r.getIsAssigned()).collect(Collectors.toList());
+		} else if (state.equals("noAssigned")) {
+			resourcesfinal = resourcesfinal.stream().filter(r -> !r.getIsAssigned()).collect(Collectors.toList());
+		}
+		return resourcesfinal;
+
 	}
 
 	private Map<String, String> getUrlsMap() {
@@ -834,6 +899,7 @@ public class ProjectController {
 		urls.put(Resources.MICROSERVICE.name(), "microservices");
 		urls.put(Resources.BPMDIAGRAM.name(), "bpm/bpm-diagram");
 		urls.put(Resources.MAILBOX.name(), "mailbox");
+		urls.put(Resources.INTERNATIONALIZATION.name(), "internationalizations");
 		urls.put(Resources.DATAMODEL.name(), "datamodels");
 		return urls;
 	}

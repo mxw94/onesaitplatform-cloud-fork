@@ -48,3 +48,16 @@ ENV JAVA_OPTS="$JAVA_OPTS --add-modules java.se --add-exports java.base/jdk.inte
                           -XX:+HeapDumpOnOutOfMemoryError \
                           -Djava.security.egd=file:/dev/./urandom \
                           -Dfile.encoding=UTF-8"
+                          
+# Add binaries: jstack and jmap
+COPY jstack /bin/
+COPY jstack /usr/lib/jvm/java-17-openjdk/bin/
+COPY jmap /bin/
+COPY jmap /usr/lib/jvm/java-17-openjdk/bin/
+RUN chmod 777 /bin/jstack && \
+    chmod 777 /bin/jmap && \
+    chmod 777 /usr/lib/jvm/java-17-openjdk/bin/jstack && \
+    chmod 777 /usr/lib/jvm/java-17-openjdk/bin/jmap && \
+    apk add --no-cache libc6-compat gdb procps
+
+

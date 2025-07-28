@@ -30,22 +30,23 @@
             
              <md-input-container flex="25">
               <label>Source</label>
-              <input class="flex"  list=gadgetsSourceslist ng-model="emitterGadget" ng-change="refreshGadgetEmitterFields(emitterGadget)"/>
-              <datalist id=gadgetsSourceslist>
-              <option  ng-repeat="gadget in gadgetsSources" ng-value="gadget.prettyTitle" ></option>          
+
+              <input    list="gadgetsSourceslist" id="gadgetsSourceslis" ng-model="emitterGadget" ng-change="refreshGadgetEmitterFields(emitterGadget)"/>
+              <datalist id="gadgetsSourceslist">
+              <option  ng-repeat="gadget in gadgetsSources" value="{{gadget.prettyTitle}}">{{gadget.prettyTitle}}</option>          
               </datalist>
             </md-input-container>
 
             <md-input-container flex="25">
           <!--  <label>{{emitterDatasource?'Source Field' + '(' + emitterDatasource + ')':'Source Field'}}</label>-->
           <label>Source Field</label>
-            <input class="flex"  list=emitterGadgetFieldlist ng-model="emitterGadgetField" />
-            <datalist id=emitterGadgetFieldlist>
-            <option  ng-repeat="field in gadgetEmitterFields" ng-value="field.field">{{field.field}}</option>          
+            <input   list="emitterGadgetFieldlist" id="emitterGadgetFieldlis" ng-model="emitterGadgetField" />
+            <datalist id="emitterGadgetFieldlist">
+            <option  ng-repeat="field in gadgetEmitterFields" value="{{field.field}}">{{field.field}}</option>        
             </datalist>
           </md-input-container>
 
-
+         
 
 
 
@@ -59,9 +60,9 @@
 
          <md-input-container flex="25">
             <label>{{targetDatasource?'Target Field' + '(' + targetDatasource + ')':'Target Field'}}</label>
-            <input class="flex"  list=targetGadgetFieldlist ng-model="targetGadgetField" />
-            <datalist id=targetGadgetFieldlist>
-            <option  ng-repeat="field in gadgetTargetFields" ng-value="field.field">{{field.field}}</option>          
+            <input class="flex"  id="targetGadgetFieldlis" list="targetGadgetFieldlist" ng-model="targetGadgetField" />
+            <datalist id="targetGadgetFieldlist">
+            <option  ng-repeat="field in gadgetTargetFields" value="{{field.field}}">{{field.field}}</option>          
             </datalist>
           </md-input-container>
 

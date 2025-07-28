@@ -82,8 +82,8 @@ public class OPResourceRepositoryTest {
 
 		// CUSTOM QUERY
 		projectResourceAccessRepository.findUserAccessByUserAndResourceIds(user, List.of("MASTER-Api-1"));// OK
-		projectResourceAccessRepository.findByUserIdAndResourceIdAndAccessType(userId, "MASTER-Api-1", type);
-		projectResourceAccessRepository.findByUserIdAndResourceId(userId, "MASTER-Api-1"); //
+		//projectResourceAccessRepository.findByUserIdAndResourceIdAndAccessType(userId, "MASTER-Api-1", type);
+		//projectResourceAccessRepository.findByUserIdAndResourceId(userId, "MASTER-Api-1"); //
 		projectResourceAccessRepository.findByUserId(userId);
 		projectResourceAccessRepository.findByUserIdAccess(userId);
 		projectResourceAccessRepository.findByUserIdVersioning(userId);
@@ -94,7 +94,7 @@ public class OPResourceRepositoryTest {
 		resource = resourceRepository.findById("355").get();
 		// ROLES
 		projectResourceAccessRepository.findByResourceAndProjectAndAppRole(resource, project, role);
-		projectResourceAccessRepository.findByAppRole(role);
+		//projectResourceAccessRepository.findByAppRole(role);
 		// findByAppRole
 
 	}

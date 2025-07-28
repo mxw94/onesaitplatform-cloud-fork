@@ -31,7 +31,7 @@
 							<input id="resource-identification-filter" th:placeholder="#{gadgets.name}" name="name" class="form-control" type="text" maxlength="50" value=""/>
 						</div>
 					</div>
-					<div class="col-md-4 col-xs-12">
+					<div class="col-md-3 col-xs-6">
 						<select id="resource-type-filter" class="form-control select-modal selectpicker" data-live-search="true" data-width="100%" >
 							<th:block th:each="type :${resourceTypes}">
 								<th:block th:if="${#strings.arrayJoin(#authentication.authorities,'') != 'ROLE_DEVELOPER' or (#strings.toUpperCase(type) != 'NOTEBOOK' and #strings.toUpperCase(type) != 'DATAFLOW')}">
@@ -45,7 +45,15 @@
 							</th:block>
 						</select>
 					</div>
-					<div class="col-md-4 col-xs-12">
+					
+					<div class="col-md-2 col-xs-6">
+						<select id="state" class="form-control select-modal selectpicker" data-live-search="true" data-width="100%" >
+						  <option value="ALL" th:text="#{project.resource.assigned.all}">All</option>
+						  <option value="assigned" th:text="#{project.resource.assigned}">Assigned</option>
+						  <option value="noAssigned" th:text="#{project.resource.noAssigned}">No Assigned</option>
+						</select>
+					</div>
+					<div class="col-md-3 col-xs-12">
 						<div class="btn-group pull-right">
 							<button type="button" id="search" th:text="#{gen.search}" th:value="#{gen.search}" class="btn btn-sm btn-circle btn-outline blue" onclick="ProjectCreateController.getResourcesFiltered()"> Search </button>
 						</div>
@@ -61,6 +69,7 @@
 								<tr class="cabecera-tabla" role="row" >
 									<th class="titulo-columnas" th:text="#{project.resource.identification}">Identification</th>
 									<th class="titulo-columnas" th:text="#{project.resource.type}">Type</th>
+									<th class="titulo-columnas text-center" th:text="#{project.resource.isAssigned}">Assigned</th>
 									<th class="titulo-columnas" th:text="#{project.resource.accesstype}">Access Type</th>
 									<th th:if="${projectObj.app == null}" class="titulo-columnas" th:text="#{project.resource.users}">Users</th>
 									<th th:if="${projectObj.app != null}" class="titulo-columnas" th:text="#{project.resource.roles}">Roles</th>
@@ -70,7 +79,7 @@
 							<tbody >
 								<tr th:each="resource : ${resourcesMatch}" class="ldap-authorization-model">
 									<td>
-										<input type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border" th:value="${resource.identification}"/>
+										<input  type="text" name="identifications[]" readonly="readonly" class="margin-top-4 no-border" th:value="${resource.identification} "/>
 										<input type="hidden" name="ids[]" th:value="${resource.id}"/>
 									</td>
 									<td>
@@ -79,6 +88,10 @@
 										<input th:if="${#strings.toUpperCase(resource.type) == 'ONTOLOGY'}" type="text" name="types[]" readonly="readonly"  class="margin-top-4 no-border" th:value="#{gen.ontology}"/>
 										<input th:if="${#strings.toUpperCase(resource.type) == 'ONTOLOGYVIRTUALDATASOURCE'}" type="text" name="types[]" readonly="readonly"  class="margin-top-4 no-border" th:value="#{datasource.breadcrumb.list}"/>
 									</td>
+									<td th:id="'resourceIsAssigned-' + ${resource.id}" class="text-center">
+									   <i th:class="'resource-icon ' + (${resource.isAssigned} ? 'icon-tick text-success' : 'icon-error text-danger')"></i>
+									</td>
+									
 									<td>
 										<select name="accesstypes[]" class="form-control select-modal accesstypes" data-live-search="true" data-width="100%" >			
 											<option  value="VIEW" th:text="#{app.project.resourceAccess.view}">VIEW</option>	

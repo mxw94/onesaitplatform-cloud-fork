@@ -22,6 +22,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.StringUtils;
 
 import com.minsait.onesait.platform.security.PlugableOauthAuthenticator;
+import com.minsait.onesait.platform.serverless.exception.UserNotFoundException;
+import com.minsait.onesait.platform.serverless.model.User;
+import com.minsait.onesait.platform.serverless.service.UserService;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -37,9 +40,12 @@ public class BearerExtractorFilter implements Filter {
 
 	private final PlugableOauthAuthenticator plugableOauthAuthenticator;
 
-	public BearerExtractorFilter(PlugableOauthAuthenticator plugableOauthAuthenticator) {
+	private final UserService userService;
+
+	public BearerExtractorFilter(PlugableOauthAuthenticator plugableOauthAuthenticator, UserService userService) {
 
 		this.plugableOauthAuthenticator = plugableOauthAuthenticator;
+		this.userService = userService;
 
 	}
 
@@ -61,7 +67,11 @@ public class BearerExtractorFilter implements Filter {
 	}
 
 	private Authentication loadAuthentication(String token) {
-		return plugableOauthAuthenticator.loadFullAuthentication(token);
+		final Authentication auth = plugableOauthAuthenticator.loadFullAuthentication(token);
+		if (auth != null) {
+			createUser(auth.getName());
+		}
+		return auth;
 	}
 
 	@Override
@@ -82,4 +92,16 @@ public class BearerExtractorFilter implements Filter {
 //		SecurityContextHolder.getContext().setAuthentication(null);
 		SecurityContextHolder.clearContext();
 	}
+
+	private void createUser(String userId) {
+		try {
+			userService.getUser(userId);
+		} catch (final UserNotFoundException e) {
+			log.debug("User {} not found, creating local reference...");
+			final User user = new User();
+			user.setUserId(userId);
+			userService.create(user);
+		}
+	}
+
 }

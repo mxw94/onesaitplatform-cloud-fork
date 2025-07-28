@@ -35,7 +35,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.minsait.onesait.platform.commons.exception.GenericOPException;
 import com.minsait.onesait.platform.config.converters.JPAHAS256ConverterCustom;
 import com.minsait.onesait.platform.config.converters.MasterUserConverter;
 import com.minsait.onesait.platform.config.model.FlowDomain;
@@ -229,6 +228,15 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 	}
 
 	@Override
+	public List<String> getTenantsInVerticalOrdered() {
+		final List<String> tenants = new ArrayList<>(
+				getTenantsForCurrentVertical().stream().map(Tenant::getName).toList());
+		tenants.removeIf(t -> t.equals(MultitenancyContextHolder.getTenantName()));
+		tenants.add(0, MultitenancyContextHolder.getTenantName());
+		return tenants;
+	}
+
+	@Override
 	public void createTenant(Tenant tenant) {
 		final Optional<Vertical> v = getVertical(MultitenancyContextHolder.getVerticalSchema());
 		if (v.isPresent()) {
@@ -310,27 +318,37 @@ public class MultitenancyServiceImpl implements MultitenancyService {
 
 	private User getUserOrReplicate(String userId, Vertical vertical, String tenant) {
 		MultitenancyContextHolder.setVerticalSchema(vertical.getSchema());
+		log.debug("getUserOrReplicate user : {} vertical: {}", userId, vertical.getName());
 		final User user = userService.getUser(userId);
 		if (user == null) {
+			log.debug("user does not exist");
 			final Tenant t = tenantRepository.findByName(tenant);
 			final Optional<User> singularity = t.getVerticals().stream().map(v -> {
 				MultitenancyContextHolder.setVerticalSchema(v.getSchema());
 				return userService.getUser(userId);
 			}).filter(Objects::nonNull).findFirst();
+			if (singularity.isEmpty()) {
+				log.debug("User not found in other verticals");
+			}
 			singularity.ifPresent(u -> {
 				MultitenancyContextHolder.setVerticalSchema(vertical.getSchema());
 				MultitenancyContextHolder.setTenantName(tenant);
 				u.setProjects(null);
 				u.setProjectsUserAppDeveloper(null);
-				u = userService.saveExistingUser(u);
+				try {
+					u = userService.saveExistingUser(u);
+				} catch (final Exception e) {
+					log.error("Could not replicate user", e);
+				}
 				try {
 					userTokenService.generateToken(u);
-				} catch (final GenericOPException e) {
-					log.info("could not create token while replicating user");
+				} catch (final Exception e) {
+					log.info("could not create token while replicating user", e);
 				}
 			});
 			return singularity.orElse(null);
 		} else {
+			log.debug("user already exists");
 			return user;
 		}
 	}

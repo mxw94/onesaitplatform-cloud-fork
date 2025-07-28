@@ -259,15 +259,20 @@ public class DocumentationServerlessServiceImpl implements DocumentationServerle
 
 		List<KeyValuesDTO> keyValues = new ArrayList<KeyValuesDTO>();
 
-		Collection<ApplicationInfo> serverless = serverlessService.getApplications();
-		for (ApplicationInfo info : serverless) {
-			if (userId.equals(info.getOwner())) {
-				KeyValuesDTO key = new KeyValuesDTO();
-				key.setId(info.getName());
-				key.setIdentification(info.getName());
-				keyValues.add(key);
+		try  {
+			Collection<ApplicationInfo> serverless = serverlessService.getApplications();
+			for (ApplicationInfo info : serverless) {
+				if (userId.equals(info.getOwner())) {
+					KeyValuesDTO key = new KeyValuesDTO();
+					key.setId(info.getName());
+					key.setIdentification(info.getName());
+					keyValues.add(key);
+				}
 			}
+		} catch (Exception e) {
+			log.info("Cant connect with serverless");
 		}
+
 		return keyValues;
 	}
 }

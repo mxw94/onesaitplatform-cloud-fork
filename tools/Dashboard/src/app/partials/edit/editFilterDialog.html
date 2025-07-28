@@ -82,9 +82,9 @@
 
           <md-input-container class="md-block" flex="15">
           <label>Target Field</label>
-          <input class="flex"  list=targetGadgetFieldlist ng-model="targetGadgetField" />
-          <datalist id=targetGadgetFieldlist>
-          <option  ng-repeat="field in gadgetTargetFields" ng-value="field.field">{{field.field}}</option>          
+          <input class="flex" id="targetGadgetFieldlis" list="targetGadgetFieldlist" ng-model="targetGadgetField" />
+          <datalist id="targetGadgetFieldlist">
+          <option  ng-repeat="field in gadgetTargetFields" value="{{field.field}}">{{field.field}}</option>          
           </datalist>
         </md-input-container>
      
@@ -113,17 +113,17 @@
           
           <md-input-container ng-hide="hideDatasource" class="md-block" flex="15">
             <label>Options Values</label>
-            <input class="flex"  list=targetfieldlistopt ng-model="tempFilter.data.dsFieldValue" />
+            <input class="flex"   id="targetfieldlistop" list="targetfieldlistopt" ng-model="tempFilter.data.dsFieldValue" />
             <datalist id="targetfieldlistopt">
-            <option  ng-repeat="field in dsTargetFields" ng-value="field.field">{{field.field}}</option>          
+            <option  ng-repeat="field in dsTargetFields" value="{{field.field}}">{{field.field}}</option>          
             </datalist>
           </md-input-container>
   
           <md-input-container ng-hide="hideDatasource" class="md-block" flex="15">
             <label>Options Descriptions</label>
-            <input class="flex"  list=targetfieldlistdesc ng-model="tempFilter.data.dsFieldDes" />
+            <input class="flex" id="targetfieldlistdes" list="targetfieldlistdesc" ng-model="tempFilter.data.dsFieldDes" />
             <datalist id="targetfieldlistdesc">
-            <option  ng-repeat="field in dsTargetFields" ng-value="field.field">{{field.field}}</option>          
+            <option  ng-repeat="field in dsTargetFields" value="{{field.field}}">{{field.field}}</option>          
             </datalist>
           </md-input-container>
 

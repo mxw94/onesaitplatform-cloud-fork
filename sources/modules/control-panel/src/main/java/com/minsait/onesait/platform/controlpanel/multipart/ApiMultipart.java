@@ -43,6 +43,10 @@ public class ApiMultipart {
 	@Getter
 	@Setter
 	private String swaggerJson;
+	
+	@Getter
+	@Setter
+	private String swaggerUrl;
 
 	@Getter
 	@Setter

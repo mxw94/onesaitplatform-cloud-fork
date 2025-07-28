@@ -87,4 +87,10 @@ public interface BinaryFileService {
 			String owner, Boolean showAuditFiles, String filter);
 
 	BinaryFile getByIdentification(String identification);
+
+	List<BinaryFile> getAllFilesUserIsAllowedPaginated(User user, String filter,
+			String columName, String order, Integer page, Integer limit);
+
+	Integer countFilesUserIsAllowedPaginated(User user, String filter);
+
 }

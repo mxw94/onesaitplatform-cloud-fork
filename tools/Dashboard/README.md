@@ -169,6 +169,6 @@ http {
 }
 ```
 
-Then you need to start control panel, dashboardengine, rtdb, bdc y quasar-engine
+Then you need to start control panel, dashboardengine, rtdb, bdc
 
 To enter the console use this access url http://localhost:8087/controlpanel

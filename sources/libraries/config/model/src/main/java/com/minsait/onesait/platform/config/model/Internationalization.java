@@ -107,7 +107,7 @@ public class Internationalization extends OPResource implements Versionable<Inte
 
 	@Override
 	public String fileName() {
-		return getIdentification() + ".yaml";
+		return getIdentification() + "_" + getId() + ".yaml";
 	}
 
 	@Override

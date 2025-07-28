@@ -367,7 +367,7 @@
 				).done(function(data){
 					localStorage.setItem("reload","true");//Created notebook, reload forced
 					toastr.success(messagesForms.validation.genFormSuccess,'');
-					navigateUrl("/controlpanel/notebooks/app/#/notebook/" + data)}
+					navigateUrl("/controlpanel/notebooks/cp/app/#/notebook/" + data)}
 				).fail(
 					function(e){
 						if(e.status==409){
@@ -388,7 +388,7 @@
 				).done(function(data){
 					localStorage.setItem("reload","true");//Created notebook, reload forced
 					toastr.success(messagesForms.validation.genFormSuccess,'');
-					navigateUrl("/controlpanel/notebooks/app/#/notebook/" + data)}
+					navigateUrl("/controlpanel/notebooks/cp/app/#/notebook/" + data)}
 				).fail(
 					function(e){
 						if(e.status==409){
@@ -461,7 +461,7 @@
 					).done(function(data){
 						localStorage.setItem("reload","true");//Created notebook, reload forced
 						toastr.success(messagesForms.validation.genFormSuccess,'');
-						navigateUrl("/controlpanel/notebooks/app/#/notebook/" + data)}
+						navigateUrl("/controlpanel/notebooks/cp/app/#/notebook/" + data)}
 					).fail(
 						function(e){
 							if(e.status==409){
@@ -548,7 +548,6 @@
 				<!-- BEGIN PAGE BAR AND BREADCRUM -->
 				<div class="page-bar margin-bottom-20">
 					<ul class="page-breadcrumb">
-						<!--<li><a th:href="@{/}">Home</a><i class="fa fa-angle-right"></i></li>-->
 						<li><a th:href="@{/notebooks/list}">
 							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" th:text="#{notebook.breadcrumb.manage}">Notebooks</span>
 							<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" th:text="#{notebook.breadcrumb.list}">Notebooks</span>
@@ -569,7 +568,6 @@
 
 									<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="caption-subject" th:text="#{notebook.breadcrumb.manage}"> Manage Notebooks </span>
 									<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" class="caption-subject" th:text="#{notebook.breadcrumb.list}"> My Notebooks </span>
-									<!-- <span class="caption-helper">Subtitulo de contenedor</span> -->
 								</div>
 								<div class="caption" style="padding: 22px 8px 8px 10px">
 									<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon" style="margin-left: 18px;"><i class="icon-search"></i></a>
@@ -621,7 +619,7 @@
 														<tr th:each="notebook : ${lnt}">
 															<td th:text="${notebook.id}"></td>
 															<td>
-																<a th:text="${notebook.identification}" th:href="'/controlpanel/notebooks/app/#/notebook/'+@{${notebook.idzep}}"></a>
+																<a th:text="${notebook.identification}" th:href="'/controlpanel/notebooks/cp/app/#/notebook/'+@{${notebook.idzep}}"></a>
 															</td>
 															<td th:text="${notebook.user.userId}"></td>
 															<!-- PUBLIC -->
@@ -636,33 +634,33 @@
 															<!-- OPTIONS -->
 															<td class="icon text-center" style="white-space: nowrap">
 																<div class="grupo-iconos text-center">
-																	<span th:if="(${notebook.accessType == 'VIEW'} OR ${notebook.accessType == 'RUN'} OR ${notebook.public}) AND !(${userRole=='ROLE_ADMINISTRATOR'})" th:title="#{gen.view}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" th:alt="#{gen.view}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/notebooks/app/#/notebook/${notebook.idzep}/|} + '\');'"><i class="la la-eye font-hg"></i></span>
-																	<span th:if="!((${notebook.accessType == 'VIEW'} OR ${notebook.accessType == 'RUN'} OR ${notebook.public}) AND !(${userRole=='ROLE_ADMINISTRATOR'}))" th:title="#{gen.edit}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" th:alt="#{gen.edit}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/notebooks/app/#/notebook/${notebook.idzep}/|} + '\');'"><i class="icon-edit"></i></span>
+																	<span th:if="(${notebook.accessType == 'VIEW'} OR ${notebook.accessType == 'RUN'} OR ${notebook.public}) AND !(${userRole=='ROLE_ADMINISTRATOR'})" th:title="#{gen.view}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" th:alt="#{gen.view}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/notebooks/cp/app/#/notebook/${notebook.idzep}/|} + '\');'"><i class="la la-eye font-hg"></i></span>
+																	<span th:if="!((${notebook.accessType == 'VIEW'} OR ${notebook.accessType == 'RUN'} OR ${notebook.public}) AND !(${userRole=='ROLE_ADMINISTRATOR'}))" th:title="#{gen.edit}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" th:alt="#{gen.edit}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/notebooks/cp/app/#/notebook/${notebook.idzep}/|} + '\');'"><i class="icon-edit"></i></span>
 																	<span th:title="#{notebook.clone}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" th:alt="#{notebook.clone}" th:attr="onclick='javascript:showCloneNotebookDialog(\'' + @{|${notebook.idzep}|}+ '\');'"><i class="icon-clone"></i></span>
 																	<span th:if="${session.versioningEnabled}"  class="btn btn-xs btn-no-border color-blue icon-on-table tooltips btn-commit-changes" style="margin-right: 0px" data-container="body" data-placement="bottom" th:data-original-title="#{versioning.commit.changes}" th:attr="onclick='javascript:commitChanges(\''+${notebook.identification}+ '\', \'Notebook\');'"><i class="la la-git font-hg"></i></span>
 																	<span th:if="(${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="dropdown">
 																	<span   class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>
 																	<ul class="dropdown-menu dropdown-menu-table download-menu">
 																		<li>
-																			<span th:if="(${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline " th:alt="#{notebook.rename}" th:attr="onclick='javascript:showRenameNotebookDialog(\'' + @{|${notebook.idzep}|}+ '\',\'' + @{|${notebook.identification}|}+ '\');'"><i class="la la-i-cursor font-hg"></i><span class="span-title-three-dots-icons" th:text="#{notebook.rename}" >Rename</span></span>
+																			<span th:if="(${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline " th:alt="#{notebook.rename}" th:attr="onclick='javascript:showRenameNotebookDialog(\'' + @{|${notebook.idzep}|}+ '\',\'' + @{|${notebook.identification}|}+ '\');'"><i class="la la-i-cursor font-hg" style="width:8px; height:17px"></i><span style="margin-left:12px" class="span-title-three-dots-icons" th:text="#{notebook.rename}" >Rename</span></span>
 																		</li>
-																		<li>
+																		<li style="margin-left:2px">
 																			<span class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.download}" target="_blank" th:attr="onclick='javascript:navigateUrlBlank(\'' + @{|/notebooks/exportNotebook/${notebook.idzep} |}+ '\');'"><i class="icon-download"></i><span class="span-title-three-dots-icons" th:text="#{notebook.download}" >Download</span></span>
+																		</li >
+																		<li style="margin-left:2px">
+																			<span th:if="(${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.share}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/notebooks/metrics/${notebook.id}/${notebook.idzep}|}+ '\')'"><i class="la la-chart-pie font-lg"></i><span style="margin-left:2px" class="span-title-three-dots-icons"  >Metrics</span></span>
 																		</li>
-																			<li>
-																			<span th:if="(${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.share}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/notebooks/metrics/${notebook.id}/${notebook.idzep}|}+ '\')'"><i class="la la-chart-pie font-lg"></i><span class="span-title-three-dots-icons"  >Metrics</span></span>
-																		</li>
-																		<li>
-																			<span th:if="(${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.share}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/notebooks/share/${notebook.id}/|}+ '\');'"><i class="icon-share"></i><span class="span-title-three-dots-icons" th:text="#{notebook.share}" >Share</span></span>
-																		</li>
-																		<li>
-																			<span th:if="${!notebook.public} AND (${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.public}" th:attr="onclick='javascript:makePublic(\''+${notebook.id}+'\')'"><i class="icon-tick"></i><span class="span-title-three-dots-icons" th:text="#{notebook.public}" >Public</span></span>
-																			<span th:if="${notebook.public} AND (${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.private}" th:attr="onclick='javascript:makePublic(\''+${notebook.id}+'\')'"><i class="icon-close"></i><span class="span-title-three-dots-icons" th:text="#{notebook.private}" >Private</span></span>
+																		<li style="margin-left:2px">
+																			<span th:if="(${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.share}" th:attr="onclick='javascript:navigateUrl(\'' + @{|/notebooks/share/${notebook.id}/|}+ '\');'"><i class="icon-share"></i><span style="margin-left:2px" class="span-title-three-dots-icons" th:text="#{notebook.share}" >Share</span></span>
 																		</li>
 																		<li>
-																			<span th:if="${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'}" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.deploy}" th:attr="onclick='javascript:createMicroService(\''+${notebook.identification}+'\')'"><i class="la la-rocket font-lg"></i><span class="span-title-three-dots-icons" th:text="#{notebook.deploy}" >Deploy</span></span>
+																			<span th:if="${!notebook.public} AND (${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.public}" th:attr="onclick='javascript:makePublic(\''+${notebook.id}+'\')'"><i class="icon-tick"></i><span style="margin-left:2px" class="span-title-three-dots-icons" th:text="#{notebook.public}" >Public</span></span>
+																			<span th:if="${notebook.public} AND (${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.private}" th:attr="onclick='javascript:makePublic(\''+${notebook.id}+'\')'"><i class="icon-close"></i><span style="margin-left:1px" class="span-title-three-dots-icons" th:text="#{notebook.private}" >Private</span></span>
 																		</li>
-																		<li>
+																		<li style="margin-left:2px">
+																			<span th:if="${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'}" class="btn btn-xs btn-no-border btn-circle btn-outline" th:alt="#{notebook.deploy}" th:attr="onclick='javascript:createMicroService(\''+${notebook.identification}+'\')'"><i class="la la-rocket font-lg"></i><span style="margin-left:1px" class="span-title-three-dots-icons" th:text="#{notebook.deploy}" >Deploy</span></span>
+																		</li>
+																		<li style="margin-left:1px">
 																			<span th:if="(${notebook.user.userId==user} OR ${userRole=='ROLE_ADMINISTRATOR'})" class="btn btn-xs btn-no-border btn-circle btn-outline color-red" th:alt="#{gen.deleteBtn}" th:attr="onclick='javascript:showRemoveNotebookDialog(\'' + ${notebook.identification} + '\',\'' + ${notebook.idzep} + '\');'">
 																				<i class="icon-delete"></i>
 																				<span class="span-title-three-dots-icons" th:text="#{gen.deleteBtn}" >Delete</span>

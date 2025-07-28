@@ -37,7 +37,6 @@ onesaitplatform: #Config onesaitplatform specific
              mandatory_services:
                  - configdb
                  - configinit
-                 - quasar
                  - realtimedb
                  - controlpanelservice
                  - schedulerdb

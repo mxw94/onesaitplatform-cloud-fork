@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.SimpleMailMessage;
@@ -74,9 +73,6 @@ import lombok.extern.slf4j.Slf4j;
 @RequestMapping("api" + OP_MAIL)
 public class MailManagementController {
 
-	@Value("${onesaitplatform.mailService.mailSupport}")
-	private String suportRequest;
-
 	private static final String STATUS_OK = "{\"status\" : \"ok\"}";
 	private static final String STATUS_FAIL = "{\"status\" : \"fail\"}";
 	private static final String SUPPORT_REQUEST = "Support Request";
@@ -84,6 +80,8 @@ public class MailManagementController {
 
 	@Autowired
 	EmailService emailService;
+	@Autowired
+	private String supportEmail;
 
 	@Autowired
 	private AppWebUtils utils;
@@ -106,7 +104,7 @@ public class MailManagementController {
 		supportRequest = "User: " + user.getUserId() + "\nEmail: " + user.getEmail() + "\nText:\n    " + message;
 
 		try {
-			mailService.sendMail(suportRequest, SUPPORT_REQUEST, supportRequest);
+			mailService.sendMail(supportEmail, SUPPORT_REQUEST, supportRequest);
 		} catch (final RuntimeException e) {
 			log.error(ERROR_REQUEST + e.getMessage());
 			return new ResponseEntity<>(STATUS_FAIL, HttpStatus.BAD_REQUEST);
@@ -122,7 +120,7 @@ public class MailManagementController {
 			String attachmentName, @RequestBody String attachment) {
 		try {
 			final String[] to = new String[1];
-			to[0] = suportRequest;
+			to[0] = supportEmail;
 			mailService.sendHtmlMailWithFile(to, SUPPORT_REQUEST, htmlMessage, attachmentName, attachment, true);
 		} catch (final RuntimeException | MessagingException e) {
 			log.error(ERROR_REQUEST + e.getMessage());
@@ -138,7 +136,7 @@ public class MailManagementController {
 	public ResponseEntity<String> sendSupportTemplates(@RequestParam("template") SimpleMailMessage template,
 			@RequestParam("templateArgs") String templateArgs) {
 		try {
-			mailService.sendMailWithTemplate(suportRequest, SUPPORT_REQUEST, template, templateArgs);
+			mailService.sendMailWithTemplate(supportEmail, SUPPORT_REQUEST, template, templateArgs);
 		} catch (final RuntimeException e) {
 			log.error(ERROR_REQUEST + e.getMessage());
 			return new ResponseEntity<>(STATUS_FAIL, HttpStatus.BAD_REQUEST);

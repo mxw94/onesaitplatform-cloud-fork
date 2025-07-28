@@ -14,6 +14,7 @@
  */
 package com.minsait.onesait.platform.config.services.user;
 
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import com.minsait.onesait.platform.commons.metrics.MetricsManager;
+import com.minsait.onesait.platform.commons.security.PasswordEncoder;
+import com.minsait.onesait.platform.commons.security.PasswordEncoderBean;
+import com.minsait.onesait.platform.config.converters.JPAHAS256ConverterCustom;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
 import com.minsait.onesait.platform.config.model.Role;
 import com.minsait.onesait.platform.config.model.Role.Type;
@@ -47,7 +51,11 @@ import com.minsait.onesait.platform.config.services.deletion.EntityDeletionServi
 import com.minsait.onesait.platform.config.services.exceptions.UserServiceException;
 import com.minsait.onesait.platform.config.services.usertoken.UserTokenService;
 import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
+import com.minsait.onesait.platform.multitenant.config.model.MasterUserLazy;
+import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepository;
+import com.minsait.onesait.platform.multitenant.config.repository.MasterUserRepositoryLazy;
 import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
+
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -57,6 +65,8 @@ public class UserServiceImpl implements UserService {
 
 	@Autowired
 	private UserRepository userRepository;
+	@Autowired
+	private MasterUserRepository userMasterRepository;
 	@Autowired
 	private RoleRepository roleRepository;
 	@Autowired
@@ -77,6 +87,8 @@ public class UserServiceImpl implements UserService {
 	private MultitenancyService multitenancyService;
 	@Autowired
 	private UserRepositoryPageable userRepositoryPageable;
+	@Autowired
+	private MasterUserRepositoryLazy masterUserRepository;
 
 	@Value("${onesaitplatform.multitenancy.enabled:false}")
 	private boolean isMultitenancyEnabled;
@@ -164,7 +176,16 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public User getUser(String userId) {
-		return userRepository.findByUserId(userId);
+		User user = userRepository.findByUserId(userId);
+		if (isMultitenancyEnabled && user != null) {
+			UserAmplified userAmplified = new UserAmplified(user);
+			List<UserAmplified> amplifieds = Collections.singletonList(userAmplified);
+			if(amplifieds != null)
+				addTenantInfo(amplifieds, getMasterUsersForCurrentVertical());
+				user.setActive(amplifieds.get(0).getActive());
+				user.setDateDeleted(!user.isActive() ? new Date() : null);
+		}
+		return user;
 	}
 
 	@Override
@@ -260,7 +281,7 @@ public class UserServiceImpl implements UserService {
 		return userRepository.findAllActiveUsers();
 
 	}
-
+	
 	private void addTenantInfo(List<UserAmplified> users, final List<MasterUser> masterUsers) {
 
 		final Map<String, MasterUser> mapUsers = masterUsers.stream()
@@ -276,7 +297,7 @@ public class UserServiceImpl implements UserService {
 				log.warn("User {} not found on master", u.getUsername());
 			}
 		});
-
+		
 	}
 
 	private List<MasterUser> getActiveMasterUsersForCurrentVertical(boolean active) {
@@ -343,6 +364,42 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
+	public boolean validatePassword(String userId, String rawPassword) {
+		final MasterUserLazy user = masterUserRepository.findByUserId(userId);
+		if (user == null) {
+			log.warn("User with ID {} not found", userId);
+			return false;
+		}
+
+		String storedPassword = user.getPassword();
+		if (storedPassword == null) {
+			log.warn("No password found for user ID {}", userId);
+			return false;
+		}
+
+		if (storedPassword.startsWith(JPAHAS256ConverterCustom.STORED_FLAG)) {
+			storedPassword = storedPassword.substring(JPAHAS256ConverterCustom.STORED_FLAG.length());
+		}
+
+		final PasswordEncoderBean passwordEncoder = PasswordEncoder.getInstance();
+		if (passwordEncoder == null) {
+			throw new UserServiceException("Encryption service unavailable");
+		}
+
+		try {
+			final String encryptedInputPassword = passwordEncoder.encodeSHA256(rawPassword);
+			final boolean isValid = storedPassword.equals(encryptedInputPassword);
+			if (!isValid) {
+				log.warn("Password validation failed for user ID {}", userId);
+			}
+			return isValid;
+		} catch (final Exception e) {
+			log.error("Failed to validate password for user ID {}: {}", userId, e.getMessage(), e);
+			throw new UserServiceException("Failed to validate password", e);
+		}
+	}
+
+	@Override
 	public List<UserAmplified> getAllUsersActiveByUsernameLike(String usernameLike) {
 
 		final List<UserAmplified> usersDTO = userRepository.findByUsernameLike(usernameLike).stream()
@@ -376,7 +433,7 @@ public class UserServiceImpl implements UserService {
 			if (user.getRole().getName().equals(Role.Type.ROLE_PLATFORM_ADMIN.name())) {
 				throw new UserServiceException("Cannot create user with role ROLE_PLATFORM_ADMINISTRATOR");
 			}
-			if(!user.isActive()) {
+			if (!user.isActive()) {
 				user.setDateDeleted(LocalDate.now().toDate());
 			}
 			user.setUserId(user.getUserId().toLowerCase());
@@ -452,7 +509,7 @@ public class UserServiceImpl implements UserService {
 	public void updateUser(User user) {
 		if (userExists(user)) {
 			log.info("User exists in configdb");
-			final User userDb = userRepository.findByUserId(user.getUserId());
+			final User userDb = userRepository.findByUserNoCache(user.getUserId());
 
 			final List<String> findAllEmailsNotUser = userRepository.findAllEmailsNotUser(user.getUserId());
 
@@ -467,6 +524,11 @@ public class UserServiceImpl implements UserService {
 				final Role role = roleRepository.findByName(user.getRole().getName());
 				userDb.setRole(role);
 
+			}
+			if (isMultitenancyEnabled) {
+				MasterUser master = userMasterRepository.findByUserId(user.getUserId()); 
+				master.setActive(user.isActive());
+				userMasterRepository.save(master);
 			}
 			updateUserProfile(user, userDb);
 			userRepository.save(userDb);

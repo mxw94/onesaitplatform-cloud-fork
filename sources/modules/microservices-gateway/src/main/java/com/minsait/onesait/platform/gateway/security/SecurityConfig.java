@@ -42,7 +42,8 @@ public class SecurityConfig {
 			http.authorizeExchange().pathMatchers(insecure).permitAll();
 		}
 
-		http.authorizeExchange().pathMatchers("/fn/invoke/**", "/fn/t/**").authenticated();
+		http.authorizeExchange().pathMatchers("/fn/invoke/**", "/fn/t/**").authenticated()
+		.pathMatchers("/actuator/**").permitAll();
 
 		http.csrf().disable().authorizeExchange().pathMatchers("/controlpanel/**", "/dashboardengine/**", "/", "/fn/**")
 		.permitAll().anyExchange().authenticated().and().oauth2ResourceServer()

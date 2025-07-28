@@ -61,7 +61,7 @@
 }
 
 .aside-2 {
-  background: #f0eff8;
+  background: #f9f9f9;
   height: 100%;
   align-items: center;
   justify-items: center;
@@ -134,7 +134,7 @@ body {
 
   /* Bg/Interactive */
   font-family: Soho;
-  background: #1168a6;
+  background:var(--buttons-primary-background-color,#1168a6);
   border-radius: 2px;
   color: white;
 }

@@ -4,7 +4,7 @@
   angular.module('dashboardFramework')
     .controller(
       'baseTemplateController',
-      function($rootScope, $scope, $element, $mdCompiler, datasourceSolverService, httpService, interactionService, utilsService, urlParamService, filterService, $translate, $window, cacheBoard){
+      function($rootScope, $scope, $element, $mdCompiler, datasourceSolverService, httpService, interactionService, utilsService, urlParamService, filterService, $translate, $window, cacheBoard, gadgetManagerService, viewService){
 
         /*
         From subcontrollers in vm
@@ -34,6 +34,8 @@
           //register Gadget in interaction service when gadget has id
           if (vm.id) {
             interactionService.registerGadget(vm.id);
+            gadgetManagerService.registerGadgetContext(vm.id, vm)
+            vm.gadgetState = viewService.getGadgetState(vm.id);
           }
           //Activate incoming events
           vm.unsubscribeHandler = $scope.$on(vm.id, vm.eventLProcessor);          
@@ -472,10 +474,8 @@
                 }
               }
               //Add initial datalink
-              filter = interactionService.generateFiltersForGadgetIdWithDatastatus(vm.id, vm.addDatastatus, filter);
-              if (newDatasource.transforms && newDatasource.transforms !== {}) {
-                newDatasource.transforms.filter = datasourceSolverService.concatAndRemoveDuplicatedFieldFilter(filter, newDatasource.transforms.filter);
-              } else {
+              if (!(newDatasource.transforms && newDatasource.transforms != {})) {
+                filter = interactionService.generateFiltersForGadgetIdWithDatastatus(vm.id, vm.addDatastatus, filter);
                 newDatasource.transforms = {
                   filter: filter,
                   group: [],

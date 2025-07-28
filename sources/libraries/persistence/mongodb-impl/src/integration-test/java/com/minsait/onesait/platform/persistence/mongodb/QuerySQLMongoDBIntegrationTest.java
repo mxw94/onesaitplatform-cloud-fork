@@ -79,7 +79,7 @@ public class QuerySQLMongoDBIntegrationTest {
 	@Before
 	public void setUp() throws Exception {
 		log.warn(
-				"This Integration Test needs MongoDB RTDB, ConfigDB and Quasar started and correctly configured with ConfigInit Module");
+				"This Integration Test needs MongoDB RTDB, ConfigDB started and correctly configured with ConfigInit Module");
 		if (!connect.collectionExists(DATABASE, ONT_NAME))
 			connect.createCollection(DATABASE, ONT_NAME);
 		// 1º

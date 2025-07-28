@@ -41,6 +41,8 @@ public class UserAmplified {
 	private String fullName;
 	@NotNull
 	private String role;
+	@NotNull
+	private String rolename;
 	@JsonInclude(Include.NON_NULL)
 	private String created;
 	@JsonInclude(Include.NON_NULL)
@@ -62,6 +64,7 @@ public class UserAmplified {
 		mail = user.getEmail();
 		fullName = user.getFullName();
 		role = user.getRole().getId();
+		rolename = user.getRole().getName();
 		created = dateFormat.format(user.getCreatedAt());
 		if (user.getUpdatedAt() != null && user.getUpdatedAt().toString().length() > 0)
 			updated = dateFormat.format(user.getUpdatedAt());

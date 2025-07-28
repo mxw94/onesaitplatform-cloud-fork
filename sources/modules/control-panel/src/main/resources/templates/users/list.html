@@ -631,7 +631,7 @@ function modalMessage(message){
 	                { "data": "username" , "name": "userId"},
                     { "data": "fullName", "name": "fullName" },
                     { "data": "mail", "name": "email" },
-                    { "data": "role", "name": "role" },
+                    { "data": "rolename", "name": "role" },
                     { "data": "deleted", "name": "dateDeleted"},
                     { "data": "active", "name": "active" },
                     { "data": "tenant", "name": "tenant" },
@@ -726,13 +726,6 @@ function modalMessage(message){
 								if(userRole == "ROLE_ADMINISTRATOR" && row.active == true){	
 								UsersTable = UsersTable + 	'<li>'+
 											'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom"  onclick="javascript:deactivateUser(\'' + row.username+ '\');" ><i class="icon-close" ></i><span class="span-title-three-dots-icons" text="'+desactivateUser+'" >'+desactivateUser+'</span></span>'+
-											'</li>';
-								}
-								
-								// <!-- DELETE --> 
-								if(userRole == "ROLE_ADMINISTRATOR"){	
-								UsersTable = UsersTable +	'<li>'+
-											'<span class="btn btn-xs btn-no-border btn-circle btn-outline color-red" data-container="body" data-placement="bottom" onclick="javascript:deleteUser(\'' +row.username+ '\');" ><i class="icon-delete" ></i><span class="span-title-three-dots-icons" text="'+deleteUserTitle+'" >'+deleteUserTitle+'</span></span>'+
 											'</li>';
 								}
 								

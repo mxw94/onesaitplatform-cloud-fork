@@ -23,6 +23,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 import com.minsait.onesait.platform.commons.exception.GenericOPException;
+import com.minsait.onesait.platform.config.dto.ProjectResourceAccesAndUserDTO;
 import com.minsait.onesait.platform.config.model.Project;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.ProjectResourceAccessList;
@@ -60,7 +61,7 @@ public interface OPResourceService {
 	public boolean isUserAuthorized(String userId, String resourceId);
 
 	OPResource getResourceByIdentificationAndType(String identification, Resources type);
-	
+
 	OPResource  getResourceFileByIdentificationAndTypeandId(String identification, Resources type, String FileId);
 
 	List<String> createAuthorizations(String projectName, List<String> userIds, List<String> resources,
@@ -103,9 +104,15 @@ public interface OPResourceService {
 
 	public ProjectResourceAccessList getAutorizationALL(@NotNull String resource, @NotNull String project);
 
+	public List<String> getResourcesByProjectId(String projectId);
+	
 	public Collection<Versionable<?>> getResourcesVersionablesOfType(Collection<Versionable<?>> resources,
 			Class<?> type);
 
 	public Collection<Versionable<?>> getAllResourcesForUserTypeManage(User user);
+
+	public List<ProjectResourceAccesAndUserDTO> getAccessAndUserByResourceId(String opResourceId);
+	
+	public List<ProjectResourceAccesAndUserDTO> getAccessAndUserByResourceIdList(List<String> opResourceIdList);
 
 }

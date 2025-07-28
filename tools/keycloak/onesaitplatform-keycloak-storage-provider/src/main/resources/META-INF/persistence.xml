@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="2.1" xmlns="http://xmlns.jcp.org/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd">
+    <persistence-unit name="master" transaction-type="JTA">
+        <!-- <jta-data-source>java:/jboss/datasources/OSPDSMaster</jta-data-source> -->
+        <class>com.minsait.onesait.platform.keycloak.model.master.MasterUser</class>
+        <class>com.minsait.onesait.platform.keycloak.model.master.Tenant</class>
+        <class>com.minsait.onesait.platform.keycloak.model.master.Vertical</class>
+        <class>com.minsait.onesait.platform.keycloak.model.master.MasterUserHistoric</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="hibernate.dialect" value="${dialect}"/>
+            <property name="hibernate.connection.datasource" value="onesaitplatform-master" />
+            <property name="hibernate.hbm2ddl.auto" value="none" />
+            <property name="javax.persistence.transactionType" value="JTA" />
+            <property name="hibernate.show_sql" value="false" />
+            <property name="hibernate.physical_naming_strategy" value="com.minsait.onesait.platform.keycloak.db.LowerCaseNamingStrategy"/>
+        </properties>
+    </persistence-unit>
+    <persistence-unit name="onesaitplatform" transaction-type="JTA">
+		 <class>com.minsait.onesait.platform.keycloak.model.onesait.User</class>
+		 <class>com.minsait.onesait.platform.keycloak.model.onesait.App</class>
+		 <class>com.minsait.onesait.platform.keycloak.model.onesait.AppChild</class>
+		 <class>com.minsait.onesait.platform.keycloak.model.onesait.AppRole</class>
+		 <class>com.minsait.onesait.platform.keycloak.model.onesait.AppRoleChild</class>
+		 <class>com.minsait.onesait.platform.keycloak.model.onesait.AppUser</class>
+		 <class>com.minsait.onesait.platform.keycloak.model.onesait.AppUserChild</class>
+		 <class>com.minsait.onesait.platform.keycloak.model.onesait.Role</class>
+		 <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+        	<property name="hibernate.dialect" value="${dialect}"/>
+            <property name="hibernate.connection.datasource" value="onesaitplatform" />
+            <property name="hibernate.show_sql" value="false" />
+            <property name="hibernate.multiTenancy" value="SCHEMA"/>
+            <property name="hibernate.physical_naming_strategy" value="com.minsait.onesait.platform.keycloak.db.LowerCaseNamingStrategy"/>
+        </properties>
+    </persistence-unit>
+</persistence>

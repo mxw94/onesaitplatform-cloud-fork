@@ -78,7 +78,7 @@ public class FavoriteManagementController {
 	@ApiResponses(@ApiResponse(responseCode = "200",  description = "OK"))
 	@Operation(summary = "Get favorites")
 	@GetMapping("/")
-	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST,ROLE_USER')")
 	public ResponseEntity<?> getAllFavorites(
 			@RequestParam(value = "type", required = false) Type type) {
 		final String user = utils.getUserId();
@@ -89,7 +89,7 @@ public class FavoriteManagementController {
 	@ApiResponses(@ApiResponse(responseCode = "200",  description = "OK"))
 	@Operation(summary = "Create favorite")
 	@PostMapping("/")
-	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST,ROLE_USER')")
 	public ResponseEntity<?> create(
 			@Parameter(description= "FavoriteCreateDTO") @RequestBody FavoriteCreateDTO favoriteDTO) {
 
@@ -138,7 +138,7 @@ public class FavoriteManagementController {
 	@ApiResponses(@ApiResponse(responseCode = "200", description = "OK"))
 	@Operation(summary = "Delete favorite by identification and type")
 	@DeleteMapping("/{identification}/type/{type}")
-	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST')")
+	@PreAuthorize("@securityService.hasAnyRole('ROLE_ADMINISTRATOR,ROLE_DEVELOPER,ROLE_DATASCIENTIST,ROLE_USER')")
 	public ResponseEntity<?> delete(
 			@Parameter(description= "Favorite identification", required = true) @PathVariable("identification") String favoriteId,
 			@Parameter(description= "type", required = true) @PathVariable("type") Type type) {

@@ -41,6 +41,7 @@
                   vm.sendAndSubscribe(vm.queue[dskey], true);
                 }
               )
+              window.dispatchEvent(new CustomEvent("dsengineconnected",{protocol: 'rest'}));
             } else {
               errorfn    
             }

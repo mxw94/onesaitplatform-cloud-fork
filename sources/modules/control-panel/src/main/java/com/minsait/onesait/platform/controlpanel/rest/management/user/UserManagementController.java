@@ -14,22 +14,39 @@
  */
 package com.minsait.onesait.platform.controlpanel.rest.management.user;
 
-import static com.minsait.onesait.platform.controlpanel.rest.management.user.UserManagementUrl.OP_USER;
-
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.UUID;
-
+import com.jayway.jsonpath.JsonPath;
+import com.minsait.onesait.platform.business.services.user.UserOperationsService;
+import com.minsait.onesait.platform.config.model.Configuration;
+import com.minsait.onesait.platform.config.model.Role;
+import com.minsait.onesait.platform.config.model.User;
+import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.deletion.EntityDeletionServiceImpl;
+import com.minsait.onesait.platform.config.services.exceptions.UserServiceException;
+import com.minsait.onesait.platform.config.services.user.MasterUserAmplified;
+import com.minsait.onesait.platform.config.services.user.UserAmplified;
+import com.minsait.onesait.platform.config.services.user.UserService;
+import com.minsait.onesait.platform.config.services.user.dto.UsersAdditionalInfoDTO;
+import com.minsait.onesait.platform.controlpanel.rest.management.model.ErrorValidationResponse;
+import com.minsait.onesait.platform.controlpanel.rest.management.user.model.UserId;
+import com.minsait.onesait.platform.controlpanel.rest.management.user.model.UserPasswordValidation;
+import com.minsait.onesait.platform.controlpanel.rest.management.user.model.UserSimplified;
+import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
+import com.minsait.onesait.platform.libraries.mail.MailService;
+import com.minsait.onesait.platform.libraries.mail.util.HtmlFileAttachment;
+import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
+import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
+import com.minsait.onesait.platform.multitenant.config.model.MasterUserLazy;
+import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
+import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -53,38 +70,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.jayway.jsonpath.JsonPath;
-import com.minsait.onesait.platform.business.services.user.UserOperationsService;
-import com.minsait.onesait.platform.config.model.Configuration;
-import com.minsait.onesait.platform.config.model.Role;
-import com.minsait.onesait.platform.config.model.User;
-import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
-import com.minsait.onesait.platform.config.services.exceptions.UserServiceException;
-import com.minsait.onesait.platform.config.services.user.MasterUserAmplified;
-import com.minsait.onesait.platform.config.services.user.UserAmplified;
-import com.minsait.onesait.platform.config.services.user.UserService;
-import com.minsait.onesait.platform.config.services.user.dto.UsersAdditionalInfoDTO;
-import com.minsait.onesait.platform.controlpanel.rest.management.model.ErrorValidationResponse;
-import com.minsait.onesait.platform.controlpanel.rest.management.user.model.UserId;
-import com.minsait.onesait.platform.controlpanel.rest.management.user.model.UserSimplified;
-import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
-import com.minsait.onesait.platform.libraries.mail.MailService;
-import com.minsait.onesait.platform.libraries.mail.util.HtmlFileAttachment;
-import com.minsait.onesait.platform.multitenant.MultitenancyContextHolder;
-import com.minsait.onesait.platform.multitenant.config.model.MasterUser;
-import com.minsait.onesait.platform.multitenant.config.model.MasterUserLazy;
-import com.minsait.onesait.platform.multitenant.config.services.MultitenancyService;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
 
-import io.swagger.annotations.ApiParam;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
-import lombok.extern.slf4j.Slf4j;
+import static com.minsait.onesait.platform.controlpanel.rest.management.user.UserManagementUrl.OP_USER;
 
 @Tag(name = "User Management")
 @RestController
@@ -97,6 +96,7 @@ public class UserManagementController {
 
 	private static final String DOES_NOT_EXIST = "\" does not exist";
 	private static final String USER_STR = "User \"";
+	private static final String JASYPT_PASSWORD = "onesait";
 
 	@Value("${onesaitplatform.user.reset.validation.url:http://localhost:18000/controlpanel/users/validateResetPassword/}")
 	private String resetPasswordUrl;
@@ -650,6 +650,23 @@ public class UserManagementController {
 		} else {
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
 		}
+	}
+
+	@PostMapping("/{userId}/validate-password")
+	public ResponseEntity<?> validatePassword(
+			@PathVariable("userId") String userId,
+			@RequestBody UserPasswordValidation body) {
+
+		if (userService.getUser(userId) == null) {
+			return new ResponseEntity<>(USER_STR + userId + DOES_NOT_EXIST, HttpStatus.NOT_FOUND);
+		}
+
+		boolean valid = userService.validatePassword(userId, body.getPassword());
+		if (!valid) {
+			return new ResponseEntity<>("Invalid password", HttpStatus.UNAUTHORIZED);
+		}
+
+		return new ResponseEntity<>("Password is correct", HttpStatus.OK);
 	}
 
 	private boolean isUserAdminOrSameAsRequest(String userId) {

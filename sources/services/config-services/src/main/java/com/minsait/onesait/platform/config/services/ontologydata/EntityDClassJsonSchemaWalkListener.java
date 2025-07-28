@@ -33,6 +33,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.commons.audit.producer.EventProducer;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
@@ -59,7 +60,7 @@ public class EntityDClassJsonSchemaWalkListener implements DClassJsonSchemaWalkL
 
 	public EntityDClassJsonSchemaWalkListener(OperationModel operationModel, ConfigurationRepository configurationRepository, 
 			ConfigurationService configurationService, EventProducer eventProducer) {
-		this.operationModel = operationModel;
+		this.operationModel = operationModel; //original operationModel for auditory.
 		this.configurationRepository = configurationRepository;
 		this.configurationService = configurationService;
 		this.eventProducer = eventProducer;
@@ -67,7 +68,7 @@ public class EntityDClassJsonSchemaWalkListener implements DClassJsonSchemaWalkL
 
 	@Override
 	public WalkFlow onWalkStart(WalkEvent walkEvent) {
-		processEntityDClass(walkEvent, operationModel);
+		processEntityDClass(walkEvent);
 		return WalkFlow.CONTINUE;
 	}
 
@@ -75,7 +76,7 @@ public class EntityDClassJsonSchemaWalkListener implements DClassJsonSchemaWalkL
 	public void onWalkEnd(WalkEvent walkEvent, Set<ValidationMessage> validationMessages) {
 	}
 	
-	private void processEntityDClass(WalkEvent walkEvent, OperationModel operationModel) {
+	private void processEntityDClass(WalkEvent walkEvent) {
 		JsonNode schemaNode = walkEvent.getSchema().getSchemaNode();
 		JsonNode entitydclassname = schemaNode.get(OnesaitPlatformJsonSchemaKeywords.ENTITY_D_CLASS_PROPERTY);
 		for (final JsonNode edclassName : entitydclassname) {
@@ -94,31 +95,31 @@ public class EntityDClassJsonSchemaWalkListener implements DClassJsonSchemaWalkL
 							.get("changes");
 					if (changes != null) {
 						changes.sort(Comparator.comparing(m -> (Integer) m.get("order")));		
-						entityDClassCondition(changes, walkEvent.getRootNode(), operationModel);
+						entityDClassCondition(changes, walkEvent.getRootNode());
 					}
 
 					final ArrayList<Map<String, Object>> validations = (ArrayList<Map<String, Object>>) rule
 							.get("validations");
 					if (validations != null) {
 						validations.sort(Comparator.comparing(m -> (Integer) m.get("order")));
-						entityDClassCondition(validations, walkEvent.getRootNode(), operationModel);
+						entityDClassCondition(validations, walkEvent.getRootNode());
 					}
 				}
 			}
 		}
 	}
 	
-	private void entityDClassCondition(ArrayList<Map<String, Object>> changes, JsonNode inst, OperationModel operationModel) {
+	private void entityDClassCondition(ArrayList<Map<String, Object>> changes, JsonNode inst) {
 		for (final Map<String, Object> change : changes) {
 			Object result = null;
-			//final JsonNode rawdata = inst.get(ontology.asText());
-			final JSONObject jsonObject = new JSONObject(operationModel.getBody());
+			String rawJson = inst.toString();
+			final JSONObject jsonObject = new JSONObject(rawJson);
 			final Object scriptT = change.get("script");
 			if (scriptT != null) {
 				final String[] scriptArray = scriptT.toString().split("\n", 2);
 				final String scriptType = scriptArray[0];
 				final String script = scriptArray[1];
-				final String scriptRegular = isRegularFunction(script, operationModel.getBody());
+				final String scriptRegular = isRegularFunction(script, rawJson);
 				if (scriptRegular.equals("0")) {
 					if ("groovy".equals(scriptType)) {
 						final Binding binding = new Binding();
@@ -178,11 +179,13 @@ public class EntityDClassJsonSchemaWalkListener implements DClassJsonSchemaWalkL
 
 			} else {
 				try {
+					ObjectNode newInst = null;
 					if (result instanceof Object) {
-						inst = mapper.readTree(mapper.writeValueAsString(result));
+						newInst = (ObjectNode) mapper.readTree(mapper.writeValueAsString(result));
 					} else {
-						inst = mapper.readTree(result.toString());
+						newInst = (ObjectNode) mapper.readTree(result.toString());
 					}
+					((ObjectNode) inst).removeAll().setAll(newInst);
 				} catch (final JsonMappingException ex) {
 					log.error("Cannot process result", ex);
 					auditWarning(ex.getMessage(), operationModel, eventProducer);

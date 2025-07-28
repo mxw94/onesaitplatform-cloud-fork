@@ -9,6 +9,8 @@ var dataModelCreateController  = function(){
 	var internalLanguage = 'en';
 	var formId = "datamodel_create_form";
 	var version = document.getElementById('datamodelVersion');
+	var dataContainer = document.getElementById("data-container");
+	var dataUser = document.getElementById('data-user');
 	
     var form1 = $('#datamodel_create_form');
 	
@@ -74,8 +76,7 @@ var dataModelCreateController  = function(){
 	}
 	
 	var validateSpecialComponentsAndSubmit = function (form, submit) {
-		
-		if(window.location.href.includes("update")){
+		if(window.location.href.includes("update") && dataContainer.textContent == dataUser.textContent){
 			HeaderController.showDataModelUpdateDialog(version, form, submit);
 		}else{
 	    	if ($('#datamodelLabel').val() === ''){

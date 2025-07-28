@@ -35,9 +35,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.minsait.onesait.platform.config.model.DataModel;
+import com.minsait.onesait.platform.config.model.Project;
+import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.base.OPResource;
 import com.minsait.onesait.platform.config.services.datamodel.DataModelService;
 import com.minsait.onesait.platform.config.services.exceptions.DataModelServiceException;
+import com.minsait.onesait.platform.config.services.opresource.OPResourceService;
+import com.minsait.onesait.platform.config.services.project.ProjectService;
 import com.minsait.onesait.platform.config.services.user.UserService;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 
@@ -63,6 +67,12 @@ public class DataModelController {
 	
 	@Autowired 
 	private HttpSession httpSession;
+	
+	@Autowired
+	private ProjectService projectService;
+	
+	@Autowired
+	private OPResourceService opResourceService;
 
 	private static final String DATAMOD_CREATE = "datamodels/create";
 	private static final String REDIRECT_DATAMOD_LIST = "redirect:/datamodels/list";
@@ -124,12 +134,41 @@ public class DataModelController {
 	public String show(Model model, @PathVariable("id") String id, RedirectAttributes redirect) {
 		try {
 			DataModel dataModel = null;
+			model.addAttribute("currentUser", utils.getUserId());
 			if (id != null) {
 				dataModel = this.dataModelService.getDataModelById(id);
 			}
 			if (dataModel == null)
 				return "error/404";
 			model.addAttribute("dataModel", dataModel);
+			final Object projectId = httpSession.getAttribute(APP_ID);
+			if (projectId != null) {
+				model.addAttribute("access", false);
+				model.addAttribute(APP_ID, projectId.toString());
+				Project prj = projectService.getById(projectId.toString());
+				if(prj != null) {
+					final boolean[] showView= {false};
+					prj.getUsersAppDeveloper().forEach(item ->{
+						if(utils.getUserId().equals(item.getUserId())){
+							 showView[0] = true;
+							 
+						}
+					});
+					prj.getProjectResourceAccesses().forEach(resource->{
+						if(resource.getResource().getId().equals(id)){
+							if(utils.getRole().equals("ROLE_ADMINISTRATOR") || utils.getUserId().equals(resource.getResource().getUser().getUserId()) || utils.getUserId().equals(prj.getUser().getUserId()) || showView[0] || (resource.getAccess() == ResourceAccessType.MANAGE && resource.getAccess_all())) {
+								model.addAttribute("access", true);
+							}else if((utils.getRole().equals("ROLE_ADMINISTRATOR") || utils.getUserId().equals(resource.getResource().getUser().getUserId()) || utils.getUserId().equals(prj.getUser().getUserId()) || showView[0]) || (resource.getAccess() == ResourceAccessType.MANAGE &&  resource.getUser().getUserId().equals(utils.getUserId()))){
+								model.addAttribute("access", true);
+							}
+						}
+					});
+				}
+			}
+			final Object projectWizardId = httpSession.getAttribute(APP_WIZARD_ID);
+			if (projectWizardId != null) {
+				model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
+			}
 			return "datamodels/show";
 		} catch (Exception e) {
 			log.error("Error in DataModel controller: " + e.getMessage());
@@ -145,6 +184,7 @@ public class DataModelController {
 		dataModelCreate.setVersion(1);
 		dataModelCreate.setPublic(utils.isAdministrator() ? true : false);
 		model.addAttribute("datamodel", dataModelCreate);
+		model.addAttribute("currentUser", utils.getUserId());
 		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
@@ -210,6 +250,7 @@ public class DataModelController {
 			if (datamodel != null) {
 				log.debug("Update Data Model");
 				model.addAttribute("datamodel", datamodel);
+				model.addAttribute("currentUser", utils.getUserId());
 				return DATAMOD_CREATE;
 			} else {
 				return DATAMOD_CREATE;
@@ -250,6 +291,9 @@ public class DataModelController {
 	public ResponseEntity<String> deleteDataModel(Model model, @PathVariable("id") String id, RedirectAttributes redirect) {
 		DataModel dataModel = dataModelService.getDataModelById(id);
 		String ontologies = dataModelService.getOntologiesById(dataModel);
+		if(opResourceService.isResourceSharedInAnyProject(dataModel)) {
+			return new ResponseEntity<>("messageNotDeleteDataModelApp", HttpStatus.INTERNAL_SERVER_ERROR);
+		}
 		if(ontologies == "") {
 			if (dataModel != null) {
 				try {

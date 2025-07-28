@@ -28,6 +28,7 @@ import org.springframework.util.CollectionUtils;
 
 import com.minsait.onesait.platform.config.model.Api;
 import com.minsait.onesait.platform.config.model.App;
+import com.minsait.onesait.platform.config.model.BinaryFileAccess;
 import com.minsait.onesait.platform.config.model.ClientConnection;
 import com.minsait.onesait.platform.config.model.ClientPlatform;
 import com.minsait.onesait.platform.config.model.ClientPlatformInstance;
@@ -49,6 +50,7 @@ import com.minsait.onesait.platform.config.model.Ontology;
 import com.minsait.onesait.platform.config.model.OntologyDataAccess;
 import com.minsait.onesait.platform.config.model.OntologyElastic;
 import com.minsait.onesait.platform.config.model.OntologyKPI;
+import com.minsait.onesait.platform.config.model.OntologyPresto;
 import com.minsait.onesait.platform.config.model.OntologyTimeSeries;
 import com.minsait.onesait.platform.config.model.OntologyVirtual;
 import com.minsait.onesait.platform.config.model.PipelineUserAccess;
@@ -59,9 +61,12 @@ import com.minsait.onesait.platform.config.model.Token;
 import com.minsait.onesait.platform.config.model.User;
 import com.minsait.onesait.platform.config.model.UserApi;
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.repository.ActionsDigitalTwinTemplateRepository;
 import com.minsait.onesait.platform.config.repository.ApiRepository;
 import com.minsait.onesait.platform.config.repository.AppRepository;
 import com.minsait.onesait.platform.config.repository.AppUserRepository;
+import com.minsait.onesait.platform.config.repository.BinaryFileAccessRepository;
+import com.minsait.onesait.platform.config.repository.BinaryFileRepository;
 import com.minsait.onesait.platform.config.repository.ClientConnectionRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformInstanceRepository;
 import com.minsait.onesait.platform.config.repository.ClientPlatformInstanceSimulationRepository;
@@ -69,7 +74,10 @@ import com.minsait.onesait.platform.config.repository.ClientPlatformOntologyRepo
 import com.minsait.onesait.platform.config.repository.ClientPlatformRepository;
 import com.minsait.onesait.platform.config.repository.DashboardUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.DatasetResourceRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinRepository;
+import com.minsait.onesait.platform.config.repository.DigitalTwinTemplateRepository;
 import com.minsait.onesait.platform.config.repository.DroolsRuleRepository;
+import com.minsait.onesait.platform.config.repository.EventsDigitalTwinTemplateRepository;
 import com.minsait.onesait.platform.config.repository.FormRepository;
 import com.minsait.onesait.platform.config.repository.GadgetDatasourceRepository;
 import com.minsait.onesait.platform.config.repository.GadgetMeasureRepository;
@@ -81,24 +89,22 @@ import com.minsait.onesait.platform.config.repository.OPResourceRepository;
 import com.minsait.onesait.platform.config.repository.OntologyDataAccessRepository;
 import com.minsait.onesait.platform.config.repository.OntologyElasticRepository;
 import com.minsait.onesait.platform.config.repository.OntologyKPIRepository;
+import com.minsait.onesait.platform.config.repository.OntologyPrestoRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRepository;
-import com.minsait.onesait.platform.config.repository.OntologyRestHeadersRepository;
 import com.minsait.onesait.platform.config.repository.OntologyRestRepository;
-import com.minsait.onesait.platform.config.repository.OntologyRestSecurityRepository;
 import com.minsait.onesait.platform.config.repository.OntologyTimeSeriesRepository;
 import com.minsait.onesait.platform.config.repository.OntologyUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.OntologyVirtualRepository;
 import com.minsait.onesait.platform.config.repository.PipelineUserAccessRepository;
 import com.minsait.onesait.platform.config.repository.ProjectRepository;
 import com.minsait.onesait.platform.config.repository.ProjectResourceAccessRepository;
+import com.minsait.onesait.platform.config.repository.PropertyDigitalTwinTemplateRepository;
 import com.minsait.onesait.platform.config.repository.QueryTemplateRepository;
 import com.minsait.onesait.platform.config.repository.TokenRepository;
 import com.minsait.onesait.platform.config.repository.UserApiRepository;
 import com.minsait.onesait.platform.config.repository.UserRepository;
 import com.minsait.onesait.platform.config.repository.UserTokenRepository;
 import com.minsait.onesait.platform.config.services.apimanager.ApiManagerService;
-import com.minsait.onesait.platform.config.services.app.AppService;
-import com.minsait.onesait.platform.config.services.bpm.notification.BPMNotificationService;
 import com.minsait.onesait.platform.config.services.dashboard.DashboardService;
 import com.minsait.onesait.platform.config.services.dataflow.DataflowService;
 import com.minsait.onesait.platform.config.services.exceptions.LayerServiceException;
@@ -162,10 +168,6 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	@Autowired
 	private OntologyRestRepository ontologyRestRepository;
 	@Autowired
-	private OntologyRestSecurityRepository ontologyRestSecurityRepository;
-	@Autowired
-	private OntologyRestHeadersRepository ontologyRestHeaderRepository;
-	@Autowired
 	private ClientPlatformInstanceRepository deviceRepository;
 	@Autowired
 	private OPResourceRepository resourceRepository;
@@ -192,6 +194,8 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	@Autowired
 	private OntologyVirtualRepository ontologyVirtualRepository;
 	@Autowired
+	private OntologyPrestoRepository ontologyPrestoRepository;
+	@Autowired
 	private TokenRepository tokenRepository;
 	@Autowired
 	private ProjectService projectService;
@@ -216,10 +220,6 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	private AppRepository appRepository;
 	@Autowired
 	private ProjectRepository projectRepository;
-	@Autowired
-	private AppService appService;
-	@Autowired
-	private BPMNotificationService bpmNotificationService;
 
 	private static final String ADMINISTRATOR = "administrator";
 	private static final String USER_NOT_AUTHORIZED = "The user is not authorized";
@@ -249,6 +249,20 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 	private DataflowService dataflowService;
 	@Autowired
 	private OntologyElasticRepository ontologyElasticRepository;
+	@Autowired
+	private DigitalTwinRepository dtRepository;
+	@Autowired
+	private DigitalTwinTemplateRepository dtTemplateRepository;
+	@Autowired
+	private ActionsDigitalTwinTemplateRepository actiondtRepository;
+	@Autowired
+	private EventsDigitalTwinTemplateRepository eventdtRepository;
+	@Autowired
+	private PropertyDigitalTwinTemplateRepository propdtRepository;
+	@Autowired
+	private BinaryFileRepository fileRepository;
+	@Autowired
+	private BinaryFileAccessRepository fileAccessRepository;
 
 	@Override
 	public void deleteOntology(String id, String userId, Boolean isHardDeleted) {
@@ -302,13 +316,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			if (ontologyRestRepository.findByOntologyId(ontology) != null) {
 				ontologyRestRepository.deleteByOntologyId(ontology);
 			}
-//			if (ontologyRestRepository.findByOntologyId(ontology) != null) {
-//				ontologyRestHeaderRepository.delete(ontologyRestRepository.findByOntologyId(ontology).getHeaderId());
-//			}
-//			if (ontologyRestRepository.findByOntologyId(ontology) != null) {
-//				ontologyRestSecurityRepository
-//						.delete(ontologyRestRepository.findByOntologyId(ontology).getSecurityId());
-//			}
+
 			if (!datasetResourceRepository.findByOntology(ontology).isEmpty()) {
 				datasetResourceRepository.findByOntology(ontology).forEach(a -> {
 					datasetResourceRepository.delete(a);
@@ -352,6 +360,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			final List<OntologyKPI> kpi = kpiRepository.findByOntology(ontology);
 			final List<OntologyTimeSeries> timeSeries = ontologyTimeSeriesRepository.findByOntology(ontology);
 			final OntologyVirtual virtual = ontologyVirtualRepository.findByOntologyId(ontology);
+			final OntologyPresto presto = ontologyPrestoRepository.findByOntologyId(ontology);
 			final OntologyElastic elastic = ontologyElasticRepository.findByOntologyId(ontology);
 			if (isShared && isHardDeleted) {
 				// If ontology is shared on hard delete user option, change the ontology owner
@@ -384,6 +393,14 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 					if (stats != null) {
 						ontologyRepository.deleteById(stats.getId());
 
+					}
+				} else if (presto != null) {
+					ontologyPrestoRepository.deleteByOntologyId(ontology);
+					final Ontology stats = ontologyRepository
+							.findByIdentification(presto.getOntologyId().getIdentification());
+					ontologyRepository.deleteById(id);
+					if (stats != null) {
+						ontologyRepository.deleteById(stats.getId());
 					}
 				} else if (elastic != null) {
 					ontologyElasticRepository.deleteByOntologyId(ontology);
@@ -493,6 +510,7 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 		}
 
 	}
+
 	@Override
 	public void deleteLayer(Layer layer, String userId) {
 		final User user = userService.getUser(userId);
@@ -636,12 +654,15 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			final User admin = userService.getUser(ADMINISTRATOR);
 
 			for (final Project p : projectService.getProjectsForUser(userId)) {
+				if (user.isAdmin()) {
+					continue;
+				}
 				final Set<ProjectResourceAccess> pra = projectService.getAllResourcesAccesses(p.getId());
 				if (pra.isEmpty()) {
-					projectService.deleteProject(p.getId());
 					if (p.getApp() != null) {
 						appRepository.delete(p.getApp());
 					}
+					projectService.deleteProject(p.getId());
 				} else {
 					if (p.getApp() != null) {
 						appUserRepository.deleteByUserId(userId);
@@ -683,13 +704,56 @@ public class EntityDeletionServiceImpl implements EntityDeletionService {
 			}
 
 			appRepository.findByUser(user).forEach(a -> appRepository.delete(a));
+			
 			ontologyUserAccessRepository.findByUser(user).forEach(oua -> {
 				ontologyService.deleteOntologyUserAccess(oua.getId(), ADMINISTRATOR);
 			});
 
-			ontologyRepository.findByUserNotChacheable(userService.getUser(userId)).forEach(o -> {
+			ontologyRepository.findByUserNotChacheable(user).forEach(o -> {
 				if (resourceAccessRepository.findProjectsWithResourceId(o.getId()).isEmpty()) {
 					this.deleteOntology(o.getId(), userId, true);
+				}
+			});
+
+			dtRepository.findByUser(user).forEach(dt -> {
+				if (resourceAccessRepository.findProjectsWithResourceId(dt.getId()).isEmpty()) {
+					dtRepository.deleteById(dt.getId());
+				}
+			});
+
+			dtTemplateRepository.findByUser(user).forEach(dt -> {
+				if (resourceAccessRepository.findProjectsWithResourceId(dt.getId()).isEmpty()) {
+					dt.getActionDigitalTwinTemplates().clear();
+					dt.getEventDigitalTwinTemplates().clear();
+					dt.getPropertyDigitalTwinTemplates().clear();
+					actiondtRepository.deleteAll(dt.getActionDigitalTwinTemplates());
+					eventdtRepository.deleteAll(dt.getEventDigitalTwinTemplates());
+					propdtRepository.deleteAll(dt.getPropertyDigitalTwinTemplates());
+					dtTemplateRepository.deleteById(dt.getId());
+				}
+			});
+
+			gadgetRepository.findByUser(user).forEach(g -> {
+				if (resourceAccessRepository.findProjectsWithResourceId(g.getId()).isEmpty()) {
+					final List<GadgetMeasure> list = gadgetMeasureRepository.findByGadget(g);
+					if (!list.isEmpty()) {
+						for (final GadgetMeasure gm : list) {
+							// Delete gadget measure by gadget id (it's the same)
+							String gadgetId = gm.getGadget().getId();
+							gm.setDatasource(null);
+							gm.setGadget(null);
+							gadgetMeasureRepository.delete(gm);
+							gadgetRepository.deleteById(gadgetId);
+						}
+					}
+				}
+			});
+
+			fileRepository.findByUserAllowed(user).forEach(f -> {
+				if (!f.getFileAccesses().isEmpty()) {
+					for (final BinaryFileAccess bfa : f.getFileAccesses()) {
+						fileAccessRepository.delete(bfa);
+					}
 				}
 			});
 

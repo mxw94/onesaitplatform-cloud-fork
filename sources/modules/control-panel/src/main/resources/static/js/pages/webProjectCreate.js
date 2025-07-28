@@ -90,7 +90,8 @@ var WebProjectCreateController = function() {
 	
     var uploadZip = function (){
 		var zipNameS = $('#buttonLoadRootZip')[0].files[0].name;
-		$('#zipNameS').text(zipNameS); 
+		$('#zipNameS').text(zipNameS);
+		$('#zipNameForm').val(zipNameS); 
 		
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content");

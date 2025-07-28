@@ -52,7 +52,7 @@ public class RtdbMaintenanceServiceImpl implements RtdbMaintenanceService {
 	}
 
 	@Override
-	@RtdbMaintainerAuditable
+	//@RtdbMaintainerAuditable
 	public void killOp(long opId) {
 		final JsonNode result = mapper.valueToTree(mongoTemplate.killOp(opId));
 		if (result.get(OK).asInt() != 1)
@@ -66,7 +66,7 @@ public class RtdbMaintenanceServiceImpl implements RtdbMaintenanceService {
 	}
 
 	@Override
-	@RtdbMaintainerAuditable
+	//@RtdbMaintainerAuditable
 	public void deleteTmpGenCollection(String collection) {
 		mongoTemplate.dropCollection(rtdb, collection);
 	}

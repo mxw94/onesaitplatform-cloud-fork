@@ -70,6 +70,7 @@ spring:
           ddl-auto: none
 
 onesaitplatform: #Config Onesait Platform specific
+   solver.use-auth-user: false
    router.metrics.query.enabled: false
    encryption:
       key: ENC(VYVseIUh5xiRd8ws0prbEAg6bGq7vmbfi3gkM65HECy+YPbjz4f49w==)
@@ -133,10 +134,9 @@ onesaitplatform: #Config Onesait Platform specific
       tools.mongoimport.path: mongoimport
       tools.mongoshell.path: mongo
       tools.useSequentialOps: true   
-      quasar.maxHttpConnections: 50
-      quasar.maxHttpConnectionsPerRoute: 50
-      quasar.connectionTimeout.millis: 10000
-      quasar.connector.http.endpoint: http://localhost:18200/query/fs/
+      maxHttpConnections: 50
+      maxHttpConnectionsPerRoute: 50
+      connectionTimeout.millis: 10000
    database.elasticsearch.enabled: false
    database.opensearch.enabled: false
    database.timescaledb:

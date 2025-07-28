@@ -59,6 +59,17 @@ public class UserService {
 		}
 	}
 
+	public void updateUser(User user) {
+		try {
+			restTemplate.exchange(controlpanel + API_USERS, HttpMethod.PUT, new HttpEntity<>(user), String.class);
+		} catch (final HttpClientErrorException e) {
+			log.error("Error updating user: {} ", e.getResponseBodyAsString(), e);
+
+		} catch (final Exception e) {
+			log.error("Error updating user", e);
+		}
+	}
+
 	@Cacheable(cacheNames = "userExists", unless = "#result==false")
 	public boolean userExists(String userId) {
 		try {

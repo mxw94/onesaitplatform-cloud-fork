@@ -14,7 +14,6 @@
  */
 package com.minsait.onesait.platform.config.services.app;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -34,17 +33,13 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.minsait.onesait.platform.config.model.App;
 import com.minsait.onesait.platform.config.model.AppList;
-import com.minsait.onesait.platform.config.model.AppListOauth;
 import com.minsait.onesait.platform.config.model.AppRole;
 import com.minsait.onesait.platform.config.model.AppRoleList;
 import com.minsait.onesait.platform.config.model.AppRoleListOauth;
 import com.minsait.onesait.platform.config.model.AppUser;
 import com.minsait.onesait.platform.config.model.AppUserListOauth;
 import com.minsait.onesait.platform.config.model.Project;
-import com.minsait.onesait.platform.config.model.ProjectList;
-import com.minsait.onesait.platform.config.model.ProjectResourceAccess;
 import com.minsait.onesait.platform.config.model.User;
-import com.minsait.onesait.platform.config.repository.AppListOauthRepository;
 import com.minsait.onesait.platform.config.repository.AppListRepository;
 import com.minsait.onesait.platform.config.repository.AppRepository;
 import com.minsait.onesait.platform.config.repository.AppRoleListOauthRepository;
@@ -80,8 +75,6 @@ public class AppServiceImpl implements AppService {
 	@Autowired
 	@Lazy
 	private ProjectService projectService;
-	@Autowired
-	private AppListOauthRepository appListOauthRepository;
 	@Autowired
 	private OAuthAccessTokenRepository accessTokenRepository;
 
@@ -163,7 +156,7 @@ public class AppServiceImpl implements AppService {
 	@Override
 	@Transactional
 	public void updateApp(AppCreateDTO appDTO) throws AppServiceException {
-		final AppListOauth app = appListOauthRepository.findById(appDTO.getAppId()).orElse(null);
+	    final App app = appRepository.findById(appDTO.getAppId()).orElse(null);
 		if (app != null) {
 			app.setSecret(appDTO.getSecret());
 			app.setTokenValiditySeconds(appDTO.getTokenValiditySeconds());
@@ -173,83 +166,8 @@ public class AppServiceImpl implements AppService {
 			// TO-DO review this logic
 			app.getChildApps().clear();
 			updateAppRoles(app, appDTO);
-			appListOauthRepository.save(app);
+			appRepository.save(app);
 			accessTokenRepository.deleteByClientId(app.getIdentification());
-		}
-	}
-
-	private void updateAppRoles(AppListOauth app, AppCreateDTO appDTO) throws AppServiceException {
-		final ObjectMapper mapper = new ObjectMapper();
-		try {
-			final HashSet<AppRoleListOauth> roles = new HashSet<>(
-					mapper.readValue(appDTO.getRoles(), new TypeReference<List<AppRoleListOauth>>() {
-					}));
-			final List<String> dtoRoles = roles.stream().map(AppRoleListOauth::getName).collect(Collectors.toList());
-
-			for (final AppRoleListOauth r : app.getAppRoles()) {
-				if (!dtoRoles.contains(r.getName())) {
-					// mirar si el rol eliminado tiene una asociación en otro realm
-					AppRoleListOauth deletedRole = new AppRoleListOauth();
-					final Optional<AppRoleListOauth> dRole = appRoleListOauthRepository.findById(r.getId());
-					if (dRole.isPresent()) {
-						deletedRole = dRole.get();
-					}
-					final List<AppRole> roleList = getAllRoles();
-					final List<String> roleIdsList = roleList.stream().map(AppRole::getId).collect(Collectors.toList());
-					for (final String id : roleIdsList) {
-						AppRoleListOauth fatherRole = new AppRoleListOauth();
-						final Optional<AppRoleListOauth> fRole = appRoleListOauthRepository.findById(id);
-						if (fRole.isPresent()) {
-							fatherRole = fRole.get();
-						}
-						final Set<AppRoleListOauth> childRoles = fatherRole.getChildRoles();
-						for (final AppRoleListOauth child : childRoles) {
-							if (child.getId().equals(deletedRole.getId())) {
-								throw new AppServiceException(
-										"The deleted role is a child of the " + fatherRole.getApp().getIdentification()
-												+ " realm. Remove the association before removing the role.");
-							}
-						}
-						if (!app.getProjects().isEmpty()) {
-	                        for (final ProjectList project : app.getProjects()) {
-	                            final Project projectResource = projectService.getById(project.getId());
-	                            if (projectResource != null) {
-	                                for (final ProjectResourceAccess s : projectResource.getProjectResourceAccesses()) {
-	                                    if (s.getAppRole()!=null && s.getAppRole().getId().equals(deletedRole.getId())) {
-	                                        throw new AppServiceException(
-	                                            "The deleted role is assigned to a resource from the assigned project: "
-	                                            + project.getIdentification());
-	                                    }
-						            }
-						        }
-						    }
-						}
-
-
-					}
-				}
-			}
-
-			app.getAppRoles().removeIf(r -> !roles.stream().map(AppRoleListOauth::getName).collect(Collectors.toList())
-					.contains(r.getName()));
-			app.getAppRoles()
-					.addAll(roles.stream().filter(r -> !app.getAppRoles().stream().map(AppRoleListOauth::getName)
-							.collect(Collectors.toList()).contains(r.getName())).collect(Collectors.toSet()));
-			for (final AppRoleListOauth role : app.getAppRoles()) {
-				if (role.getApp() == null) {
-					role.setApp(app);
-					role.setAppUsers(new HashSet<>());
-					appRoleListOauthRepository.save(role);
-				}
-			}
-
-			final List<AppAssociatedCreateDTO> associations = new ArrayList<>(
-					mapper.readValue(appDTO.getAssociations(), new TypeReference<List<AppAssociatedCreateDTO>>() {
-					}));
-
-			updateAppAssociations(associations, app);
-		} catch (final IOException e) {
-			// TODO: handle exception
 		}
 	}
 
@@ -323,88 +241,6 @@ public class AppServiceImpl implements AppService {
 				}
 			}
 		}
-	}
-
-	private void updateAppAssociations(List<AppAssociatedCreateDTO> associations, AppListOauth app) {
-		if (!associations.isEmpty()) {
-			for (final AppAssociatedCreateDTO association : associations) {
-				if (association.getFatherAppId().equals(app.getIdentification())) {
-					updateFatherAssociation(association, app);
-				} else if (association.getChildAppId().equals(app.getIdentification())) {
-					updateChildAssociation(association, app);
-				}
-			}
-		}
-	}
-
-	private void updateFatherAssociation(AppAssociatedCreateDTO association, AppListOauth app) {
-		AppRoleListOauth fatherRole = null;
-		final Optional<AppRoleListOauth> fatherRoleOptional = app.getAppRoles().stream()
-				.filter(rolPadre -> rolPadre.getName().equals(association.getFatherRoleName())).findFirst();
-
-		if (fatherRoleOptional.isPresent()) {
-			fatherRole = fatherRoleOptional.get();
-		}
-
-		final AppListOauth childApp = appListOauthRepository.findByIdentification(association.getChildAppId());
-		AppRoleListOauth childRole = null;
-
-		final Optional<AppRoleListOauth> childRoleOptional = childApp.getAppRoles().stream()
-				.filter(rolHijo -> rolHijo.getName().equals(association.getChildRoleName())).findFirst();
-
-		if (childRoleOptional.isPresent()) {
-			childRole = childRoleOptional.get();
-		}
-
-		if (fatherRole != null) {
-			if (fatherRole.getChildRoles() == null) {
-				fatherRole.setChildRoles(new HashSet<AppRoleListOauth>());
-			}
-			fatherRole.getChildRoles().add(childRole);
-		}
-
-		if (app.getChildApps() == null) {
-			app.setChildApps(new HashSet<AppListOauth>());
-		}
-		app.getChildApps().add(childApp);
-		appListOauthRepository.save(app);
-	}
-
-	private void updateChildAssociation(AppAssociatedCreateDTO association, AppListOauth app) {
-		final AppListOauth fatherApp = appListOauthRepository.findByIdentification(association.getFatherAppId());
-
-		AppRoleListOauth fatherRole = null;
-
-		final Optional<AppRoleListOauth> fatherRoleOptional = fatherApp.getAppRoles().stream()
-				.filter(rolPadre -> rolPadre.getName().equals(association.getFatherRoleName())).findFirst();
-
-		if (fatherRoleOptional.isPresent()) {
-			fatherRole = fatherRoleOptional.get();
-		}
-
-		AppRoleListOauth childRole = null;
-		final Optional<AppRoleListOauth> childRoleOptional = app.getAppRoles().stream()
-				.filter(rolHijo -> rolHijo.getName().equals(association.getChildRoleName())).findFirst();
-
-		if (childRoleOptional.isPresent()) {
-			childRole = childRoleOptional.get();
-		}
-
-		if (fatherRole != null) {
-			if (fatherRole.getChildRoles() == null) {
-				fatherRole.setChildRoles(new HashSet<AppRoleListOauth>());
-			}
-			fatherRole.getChildRoles().add(childRole);
-		}
-
-		if (fatherApp.getChildApps() == null) {
-			fatherApp.setChildApps(new HashSet<AppListOauth>());
-		}
-
-		fatherApp.getChildApps().add(app);
-
-		appListOauthRepository.save(fatherApp);
-
 	}
 
 	private void updateFatherAssociation(AppAssociatedCreateDTO association, App app) {

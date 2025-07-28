@@ -21,6 +21,10 @@ import static org.camunda.bpm.engine.authorization.Permissions.READ;
 import static org.camunda.bpm.engine.authorization.Permissions.READ_HISTORY;
 import static org.camunda.bpm.engine.authorization.Permissions.READ_INSTANCE;
 import static org.camunda.bpm.engine.authorization.Permissions.READ_TASK;
+import static org.camunda.bpm.engine.authorization.Permissions.CREATE_INSTANCE;
+import static org.camunda.bpm.engine.authorization.Permissions.UPDATE_INSTANCE;
+import static org.camunda.bpm.engine.authorization.Permissions.UPDATE;
+import static org.camunda.bpm.engine.authorization.Permissions.CREATE;
 import static org.camunda.bpm.engine.authorization.Resources.APPLICATION;
 
 import java.util.ArrayList;
@@ -490,6 +494,8 @@ public class BPMUserManagementServiceImpl implements BPMUserManagementService {
 			accountingTasklistAuth.addPermission(READ_HISTORY);
 			accountingTasklistAuth.addPermission(READ_TASK);
 			accountingTasklistAuth.addPermission(READ_INSTANCE);
+			accountingTasklistAuth.addPermission(CREATE_INSTANCE);
+			accountingTasklistAuth.addPermission(UPDATE_INSTANCE);
 			accountingTasklistAuth.setResourceId(ANY);
 			accountingTasklistAuth.setResource(Resources.PROCESS_DEFINITION);
 			authorizationService.saveAuthorization(accountingTasklistAuth);
@@ -499,6 +505,8 @@ public class BPMUserManagementServiceImpl implements BPMUserManagementService {
 			accountingTasklistAuth = authorizationService.createNewAuthorization(AUTH_TYPE_GRANT);
 			accountingTasklistAuth.setGroupId(Groups.CAMUNDA_USERAPL.getValue());
 			accountingTasklistAuth.addPermission(READ);
+			accountingTasklistAuth.addPermission(CREATE);
+			accountingTasklistAuth.addPermission(UPDATE);
 			accountingTasklistAuth.setResourceId(ANY);
 			accountingTasklistAuth.setResource(Resources.PROCESS_INSTANCE);
 			authorizationService.saveAuthorization(accountingTasklistAuth);

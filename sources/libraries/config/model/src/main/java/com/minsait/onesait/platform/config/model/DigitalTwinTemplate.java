@@ -71,7 +71,7 @@ public class DigitalTwinTemplate extends OPResource implements Versionable<Digit
 	@Setter
 	private Set<EventsDigitalTwinTemplate> eventDigitalTwinTemplates = new HashSet<>();
 
-	@OneToMany(mappedBy = "templateId", cascade = CascadeType.REMOVE, fetch = FetchType.EAGER, orphanRemoval = true)
+	@OneToMany(mappedBy = "templateId", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
 	@CascadeOnDelete
 	@Getter
 	@Setter

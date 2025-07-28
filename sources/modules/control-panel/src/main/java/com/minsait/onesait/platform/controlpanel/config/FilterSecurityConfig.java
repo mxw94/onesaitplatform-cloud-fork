@@ -122,7 +122,7 @@ public class FilterSecurityConfig {
 					new RegexRequestMatcher("^/microservices.*", null),
 					new RegexRequestMatcher("^/codeproject.*", null), new RegexRequestMatcher("^/mapsproject.*", null),
 					new RegexRequestMatcher("^/forms.*", null), new RegexRequestMatcher("^/themes.*", null),
-					new RegexRequestMatcher("^/environments.*", null));
+					new RegexRequestMatcher("^/environments.*", null), new RegexRequestMatcher("^/slo.*", null));
 
 			// When using CsrfProtectionMatcher we need to explicitly declare allowed
 			// methods
@@ -159,9 +159,9 @@ public class FilterSecurityConfig {
 		});
 
 		http.authorizeHttpRequests(r -> {
-			r.requestMatchers(new AntPathRequestMatcher("/"), new AntPathRequestMatcher("/home"),
-					new AntPathRequestMatcher("/favicon.ico"), new AntPathRequestMatcher("/blocked"),
-					new AntPathRequestMatcher("/loginerror")).permitAll()
+			r.requestMatchers(new AntPathRequestMatcher("/"), new AntPathRequestMatcher("/slo"),
+					new AntPathRequestMatcher("/home"), new AntPathRequestMatcher("/favicon.ico"),
+					new AntPathRequestMatcher("/blocked"), new AntPathRequestMatcher("/loginerror")).permitAll()
 					.requestMatchers(new AntPathRequestMatcher("/api/applications"),
 							new AntPathRequestMatcher("/api/themes/css/**"))
 					.permitAll().requestMatchers(new AntPathRequestMatcher("/opendata/register")).permitAll()
@@ -192,10 +192,8 @@ public class FilterSecurityConfig {
 							new AntPathRequestMatcher("/dashboards/viewiframe/**"),
 							new AntPathRequestMatcher("/viewers/view/**"),
 							new AntPathRequestMatcher("/viewers/viewiframe/**"),
-							new AntPathRequestMatcher("/gadgets/**"),
-							new AntPathRequestMatcher("/viewers/**"),
-							new AntPathRequestMatcher("/datasources/**"),
-							new AntPathRequestMatcher("/v3/api-docs/"),
+							new AntPathRequestMatcher("/gadgets/**"), new AntPathRequestMatcher("/viewers/**"),
+							new AntPathRequestMatcher("/datasources/**"), new AntPathRequestMatcher("/v3/api-docs/"),
 							new AntPathRequestMatcher("/v3/api-docs/**"),
 							new AntPathRequestMatcher("/swagger-resources/"),
 							new AntPathRequestMatcher("/swagger-resources/**"),
@@ -204,10 +202,8 @@ public class FilterSecurityConfig {
 							new AntPathRequestMatcher("/users/createNewUserFromLogin"),
 							new AntPathRequestMatcher("/users/validateResetPassword/**"),
 							new AntPathRequestMatcher("/users/resetPasswordFromLogin"),
-							new AntPathRequestMatcher("/swagger-ui.html"),
-							new AntPathRequestMatcher("/layer/**"),
-							new AntPathRequestMatcher("/notebooks/app/**"),
-							new AntPathRequestMatcher("/403"),
+							new AntPathRequestMatcher("/swagger-ui.html"), new AntPathRequestMatcher("/layer/**"),
+							new AntPathRequestMatcher("/notebooks/app/**"), new AntPathRequestMatcher("/403"),
 							new AntPathRequestMatcher("/gadgettemplates/getGadgetTemplateByIdentification/**"),
 							new AntPathRequestMatcher("/modelsmanager/api/**"),
 							new AntPathRequestMatcher("/datamodelsjsonld/**"),

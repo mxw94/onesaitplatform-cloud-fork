@@ -99,7 +99,7 @@
                                     </button>
 
                                     <!-- CREATE / UPDATE-->
-                                    <button id="btn-save" type="submit" class="btn btn-circle btn-outline btn-primary">                                       
+                                    <button id="btn-save" type="submit" class="btn btn-circle btn-outline btn-primary">
                                         <span th:text="#{gen.uploadBtn}"> New </span>
                                     </button>
                                 </div>
@@ -168,27 +168,37 @@
 	<script th:src="@{/static/js/layout.js}"></script>
 
 	<script th:inline="javascript">
-	//<![CDATA[
+		//<![CDATA[
+            var currentLanguage = [[${lang}]];
+            var backUrl = [[@{/}]];
+            var baseUrl = [[@{/versioning}]];
+            var executionURL = [[@{/versioning/execution/}]];
+            function navigateUrl(url) { window.location.href = url; }
+            function navigateUrlBack() { window.location.href = backUrl; }
 
-		var currentLanguage = [[${lang}]];
-		var backUrl = [[@{/}]];
-		var baseUrl = [[@{/versioning}]]
-		var executionURL = [[@{/versioning/execution/}]]
-		function navigateUrl(url){  window.location.href = url;	}
-		function navigateUrlBack(){  window.location.href = backUrl;	}
-		var csrfHeader = headerJson.csrfHeaderName;
-		var csrfToken = headerJson.csrfToken;
-		var headersObj = {};
-		headersObj[csrfHeader] = csrfToken;
+            var messages = {
+                fileRequired: [[#{plugin.file.required}]],
+                moduleRequired: [[#{plugin.module.required}]]
+            };
 
-		
+            // CSRF
+            var csrfHeader = headerJson.csrfHeaderName;
+            var csrfToken = headerJson.csrfToken;
+            var headersObj = {};
+            headersObj[csrfHeader] = csrfToken;
 
-		$( document ).ready(function() {
-		   
-		});
+        $(document).ready(function () {
 
-	//]]>
+            $("#btn-save").on("click", function (e) {
+                e.preventDefault();
+                if (!$("#buttonLoadJar").val()) {
+                    alert(messages.fileRequired);
+                    return;
+                }
+                $("#form-plugin").submit();
+            });
+        });
+    //]]>
 	</script>
-
-</body>
+	</body>
 </html>

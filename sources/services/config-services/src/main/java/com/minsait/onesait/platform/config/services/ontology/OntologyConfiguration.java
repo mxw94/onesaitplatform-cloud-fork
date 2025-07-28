@@ -144,6 +144,9 @@ public class OntologyConfiguration {
 					|| request.getParameter(ALLOWS_CREATE_TABLE).equals("true");
 			schema = request.getParameter("jsonSchema"); // form of ontologyVistualCreate.js
 			sqlStatement = request.getParameter("sqlStatement");
+			if(sqlStatement==null||sqlStatement.trim().length()==0) {
+				sqlStatement=request.getParameter("querySelector");
+			}
 		}
 
 		datasourceTableName = request.getParameter("datasourceTableName");

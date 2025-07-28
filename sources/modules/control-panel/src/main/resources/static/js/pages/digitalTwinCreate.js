@@ -135,6 +135,10 @@ var DigitalTwinCreateController = function() {
 		
 		// INPUT MASK FOR ontology identification allow only letters, numbers and -_
 		$("#identification").inputmask({ regex: "[a-zA-Z0-9-]*", greedy: false });
+		$("#interface").inputmask({ regex: "[a-zA-Z0-9-]*", greedy: false });
+		$("#contextPath").inputmask({ regex: "[a-zA-Z0-9-/]*", greedy: false });
+		$("#endpoint").inputmask({ regex: "[a-zA-Z0-9-./:]*", greedy: false });
+		
 		
         var myTextArea = document.getElementById('logicEditor');
         var myCodeMirror = CodeMirror.fromTextArea(myTextArea, {
@@ -277,23 +281,44 @@ var DigitalTwinCreateController = function() {
 				return this;
 			};
 			
-			//LOAD DIGITAL TWIN TYPES 
+			// LOAD DIGITAL TWIN TYPES 
 			logControl ? console.log('|---> Load Digital Twin Types') : '';
-			if($("#typesDigitalTwin").val()!="" && $("#typesDigitalTwin").val()!=undefined){
-				var types = $("#typesDigitalTwin").val().replace("[","").replace("]","").split(", ");
-				if (types.length == 1) {
-				    $("#typeDigitalTwin").prop("disabled", true);
+
+			if ($("#typesDigitalTwin").val() != "" && $("#typesDigitalTwin").val() != undefined) {
+				var types = $("#typesDigitalTwin").val().replace("[", "").replace("]", "").split(", ");
+
+				types = types.map(function(type) {
+					type = type.trim();
+					return type === "-" ? "" : type;
+				}).filter(function(type) {
+					return type !== "";
+				});
+
+				$("#typeDigitalTwin").empty();
+
+				if (types.length == 0) {
+					$("#typeDigitalTwin").append("<option id='null' value='-'>-</option>");
+					$("#typeDigitalTwin").prop("disabled", true);
+					$("#typeDigitalTwin").selectpicker('refresh');
+					return;
 				}
 
+				$("#typeDigitalTwin").prop("disabled", false);
 				$("#typeDigitalTwin").append("<option id='null' value='-'>-</option>");
-				$.each(types, function(key, object){
-					$("#typeDigitalTwin").append("<option id='"+object+"' value='"+object+"'>"+object+"</option>");
+				$.each(types, function(key, object) {
+					$("#typeDigitalTwin").append("<option id='" + object + "' value='" + object + "'>" + object + "</option>");
 				});
 				$("#typeDigitalTwin").selectpicker('refresh');
-			}else{
-				$.alert({title: 'ERROR!', theme: 'light',  content: digitalTwinCreateJson.validations.types}); 
+
+			} else {
+				$.alert({
+					title: 'ERROR!',
+					theme: 'light',
+					content: digitalTwinCreateJson.validations.types
+				});
 				return false;
 			}
+
 			
 			// INSERT MODE ACTIONS  (ontologyCreateReg.actionMode = NULL ) 
 			if ( digitalTwinCreateJson.actionMode === null){

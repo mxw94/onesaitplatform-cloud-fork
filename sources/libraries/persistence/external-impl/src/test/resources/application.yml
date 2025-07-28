@@ -19,10 +19,9 @@ onesaitplatform:
       tools.mongoimport.path: mongoimport
       tools.mongoshell.path: mongo
       tools.useSequentialOps: true
-      quasar.maxHttpConnections: 10
-      quasar.maxHttpConnectionsPerRoute: 10
-      quasar.connectionTimeout.millis: 10000
-      quasar.connector.http.endpoint: http://localhost:18200/query/fs/
+      maxHttpConnections: 10
+      maxHttpConnectionsPerRoute: 10
+      connectionTimeout.millis: 10000
       digitaltwin.database: digital_twin
 
 spring:

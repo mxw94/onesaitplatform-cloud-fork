@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import org.eclipse.persistence.config.CacheIsolationType;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import org.springframework.util.CollectionUtils;
@@ -46,6 +47,7 @@ import lombok.ToString;
 @Table(name = "USER")
 @Configurable
 @ToString(exclude = { "projects" }, callSuper = true)
+@org.eclipse.persistence.annotations.Cache(isolation = CacheIsolationType.ISOLATED)
 public class User extends UserParent implements Versionable<User> {
 
 	private static final long serialVersionUID = 1L;
@@ -56,7 +58,7 @@ public class User extends UserParent implements Versionable<User> {
 	@Setter
 	@JsonIgnore
 	private Set<Project> projects = new HashSet<>();
-	
+
 	@ManyToMany(cascade = { CascadeType.ALL }, fetch = FetchType.LAZY)
 	@JoinTable(name = "USER_APP_DEVELOPER_PROJECT", joinColumns = @JoinColumn(name = "USER_ID"), inverseJoinColumns = @JoinColumn(name = "PROJECT_ID"))
 	@Getter

@@ -48,7 +48,6 @@ onesaitplatform: #Config Sofia2 specific
       pool-size: 100
       writeConcern: UNACKNOWLEDGED
       sslEnabled: false
-      useQuasar: false
    database.elasticsearch:
       enabled: false
       database: onesaitplatform_rtdb_es

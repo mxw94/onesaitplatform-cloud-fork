@@ -368,54 +368,68 @@
 	
 	var deleteAppConfirmation = function(idApp) {
 
-		// i18 labels
-		var Close = headerReg.btnCancelar;
-		var Remove = headerReg.btnEliminar;
-		var Content = [[#{app.delete.confirm}]];
-		var Title = headerReg.appDelete;
+	    // i18 labels
+	    var Close = headerReg.btnCancelar;
+	    var Remove = headerReg.btnEliminar;
+	    var Content = [[#{app.delete.confirm}]];
+	    var Title = headerReg.appDelete;
+	    var AppDeleteError = [[#{app.delete.error}]];        
+	    var AppDeleteNotFound = [[#{app.delete.notFound}]];  
+	    var AppDeleteBadRequest = [[#{app.delete.badRequest}]]; 
 
-		var csrf_value = $("meta[name='_csrf']").attr("content");
-		var csrf_header = $("meta[name='_csrf_header']").attr("content"); 
-		
-		// jquery-confirm DIALOG SYSTEM.
-		$.confirm({
-			title : Title,
-			theme : 'light',
-			columnClass : 'medium',
-			content : Content,
-			draggable : true,
-			dragWindowGap : 100,
-			backgroundDismiss : true,
-			buttons : {
-				close : {
-					text : Close,
-					btnClass : 'btn btn-outline blue dialog',
-					action : function() {
-					} // GENERIC CLOSE.
-				},
-				remove : {
-					text : Remove,
-					btnClass : 'btn btn-primary',
-					action : function() {
-						console.log(idApp);
-						$.ajax({
-							url : '/controlpanel/apps/' + idApp,
-							headers: {
-								[csrf_header]: csrf_value
-						    },
-							type : 'DELETE',
-							success : function(result) {
-								console.log(result);
-								navigateUrl(result);
-							}
-						});
-					}
-				}
-				
-			}
-		});
+	    var csrf_value = $("meta[name='_csrf']").attr("content");
+	    var csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+	    // jquery-confirm DIALOG SYSTEM.
+	    $.confirm({
+	        title: Title,
+	        theme: 'light',
+	        columnClass: 'medium',
+	        content: Content,
+	        draggable: true,
+	        dragWindowGap: 100,
+	        backgroundDismiss: true,
+	        buttons: {
+	            close: {
+	                text: Close,
+	                btnClass: 'btn btn-outline blue dialog',
+	                action: function() {
+	                	
+	                }
+	            },
+	            remove: {
+	                text: Remove,
+	                btnClass: 'btn btn-primary',
+	                action: function() {
+	                    console.log(`Deleting app with ID: ${idApp}`);
+
+	                    fetch(`/controlpanel/apps/${idApp}`, {
+	                        method: 'DELETE',
+	                        headers: {
+	                            [csrf_header]: csrf_value,
+	                            'Content-Type': 'application/json'
+	                        }
+	                    })
+	                    .then(response => response.text().then(url => {
+	                        if (response.ok) {
+	                            navigateUrl(url);
+	                        } else if (response.status === 400) {
+	                            toastr.warning(AppDeleteBadRequest); 
+	                        } else if (response.status === 404) {
+	                            toastr.error(AppDeleteNotFound); 
+	                        } else {
+	                            toastr.error(AppDeleteError); 
+	                        }
+	                    }))
+	                    .catch(error => {
+	                        toastr.error(AppDeleteError); 
+	                    });
+	                }
+	            }
+	        }
+	    });
 	}
-	
+
 	
 	var showConfirmDeleteDialog = function(id){	
 		

@@ -2,10 +2,14 @@ var urlChanged = false;
 var bearer = null;
 var notebookId = null;
 
-if (window.location.href.split("?").length > 1) {
-	if (window.location.href.split("?")[1].split("=").length > 1) {
-		bearer = decodeURI(window.location.href.split("?")[1].split("=")[1])
-	}
+var ownurl = new URL(window.location.href)
+
+if (ownurl.searchParams.get("platformbearer")) {
+	bearer = decodeURI(ownurl.searchParams.get("platformbearer"))
+}
+
+if (ownurl.searchParams.get("oauthtoken")) {
+	bearer = decodeURI(ownurl.searchParams.get("oauthtoken"))
 }
 
 if (bearer != null) {
@@ -29,7 +33,7 @@ function validateNotebookAccess(notebookId) {
 
 $(document).ready(function() {
 	if (location.hash.indexOf("#/notebook/") != -1) {
-		notebookId = location.hash.substring(location.hash.indexOf("#/notebook/") + 11).split(/[\s,?]+/)[0];
+		notebookId = location.hash.substring(location.hash.indexOf("#/notebook/") + 11).split(/[\s,?\/]+/)[0];
 		if (notebookId) {
 			validateNotebookAccess(notebookId).done(function(response) {
 				proceedWithNotebook(notebookId);
@@ -43,27 +47,30 @@ $(document).ready(function() {
 				}
 			});
 		}
+	} 
+	else {
+		proceedWithNotebook(notebookId);	
 	}
 });
 
 function proceedWithNotebook(notebookId) {
-	$.get("/controlpanel/static/notebooks/startapp.html").done(function(data) {
-		var readyhash = '/controlpanel/notebooks/app/' + location.hash;
-		history.pushState(null, null, readyhash);
-		var contentAndHook = data.replace("html ", "div ");
-		$("#angularAPP").html(contentAndHook);
-		$(".navbar-inverse").parent().remove();
-		jQuery.fn.size = function() {//compatibility with controlpanel jquery version and menu
-			return this.length;
-		};
-		var observer = new MutationObserver(fnHandler),
-			elTarget = document.querySelector("#angularAPP"),
-			objConfig = {
-				childList: true,
-				subtree: true,
-				attributes: false,
-				characterData: false
-			};
+    $.get("/controlpanel/static/notebooks/startapp.html").done(function (data) {
+        var readyhash = '/controlpanel/notebooks/app/' + location.hash;
+        history.pushState(null, null, readyhash);
+        var contentAndHook = data.replace("html ", "div ");
+        $("#angularAPP").html(contentAndHook); 
+        $(".navbar-inverse").parent().remove();
+        jQuery.fn.size = function() {//compatibility with controlpanel jquery version and menu
+            return this.length;
+        };
+        var observer = new MutationObserver(fnHandler),
+            elTarget = document.querySelector("#angularAPP"),
+            objConfig = {
+                childList: true,
+                subtree: true,
+                attributes: false,
+                characterData: false
+            };
 
 		//then actually do some observing
 		observer.observe(elTarget, objConfig);
@@ -114,19 +121,22 @@ function proceedWithNotebook(notebookId) {
                     //get the injector.
                     var injector = elem.injector();
 					if (injector) {
-                    //get the service.
-                    var urlService = injector.get('baseUrlSrv');
 
-                    urlService.getPort=function(){return portGlobal;};
-                    urlService.getWebsocketUrl=function(){return (portGlobal===443?"wss":"ws") + "://" + hostnameGlobal + ":" + portGlobal + "/ws"};
-                    urlService.getRestApiBase=function(){return "api"};
+	                    //get the service.
+	                    var urlService = injector.get('baseUrlSrv');
+	
+	                    urlService.getPort=function(){return portGlobal;};
+	                    urlService.getWebsocketUrl=function(){return (portGlobal===443?"wss":"ws") + "://" + hostnameGlobal + ":" + portGlobal + "/ws"};
+	                    urlService.getRestApiBase=function(){return "api"};
+	
+	                    //apply the changes to the scope.
+	                    elem.scope().$apply();
+	                    urlChanged=true;
+                    }
 
-                    //apply the changes to the scope.
-                    elem.scope().$apply();
-                    urlChanged=true;
                 }
             }
-            }
+            
 
             if($( ".labelBtn button .icon-trash" ).length==1){
                 $( ".labelBtn button .icon-trash" ).parent().remove(); // trash icon
@@ -166,6 +176,25 @@ function proceedWithNotebook(notebookId) {
 
             /*Notebook editor view*/
             if(location.hash.indexOf("#/notebook") !== -1){
+				if(location.hash.substring(location.hash.length - 8) === "cpIframe"){
+					$(".noteAction.headroom--top").each(function() {
+						this.style.setProperty('top', '0px', 'important');
+						this.style.setProperty('padding-left', '20px');
+						this.style.setProperty('padding-top', '5px');
+					});
+					$(".page-content-wrapper").each(function() {
+						this.style.setProperty('height', 'calc(100vh - 0px)');
+						
+					});	
+					$(".page-content").css("cssText","margin-left:28px!important;margin-top:69px");
+					/*$(".page-content").each(function() {
+						this.style.setProperty('margin-left', '28px','!important');
+						this.style.setProperty('margin-top', '69px');
+					});*/
+					$("#content").each(function() {						 
+						this.style.setProperty('padding-top', '0px');
+					});								 
+				} else {
                 /*iFrame view*/
                 if(location.hash.substring(location.hash.length - 8) === "asIframe" || bearer != null){
                     $(".page-content").css("cssText","margin: 0px !important;padding-top:0px !important");
@@ -197,7 +226,7 @@ function proceedWithNotebook(notebookId) {
                     $(".row").css("margin","initial");
                     $("#main").css("margin-top", "initial").css("height","100%").css("width","100%");
                 }
-
+				}
                 if(location.hash.substring(location.hash.length - 8) !== "asIframe"){
                     if(loadname){
                         loadname = false;
@@ -224,9 +253,11 @@ function proceedWithNotebook(notebookId) {
                         }
                     }
                 }
+			
                 $(".ui-grid-cell-contents").css("height", "auto", "important");
                 $(".ui-grid-header-cell-wrapper").css("height", "auto", "important");
                 $(".ace_line").css("white-space", "inherit");
+		
             }
             /*No notebook view, configurations, interpreters,...*/
             else{

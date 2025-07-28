@@ -192,8 +192,26 @@ public class SQLHelperImpl implements SQLHelper {
 			return query;
 		}
 	}
+	
+	@Override
+	public Optional<Integer> getLimitValue(final String query) {
+		final Optional<PlainSelect> selectStatement = parseQuery(query);
+		if (selectStatement.isPresent() && selectStatement.get().getLimit()!=null) {
+			return Optional.of(Integer.valueOf(selectStatement.get().getLimit().getRowCount().toString()));
+		}
+		return Optional.empty();
+	}
+	
+	@Override
+	public Optional<Integer> getOffsetValue(final String query) {
+		final Optional<PlainSelect> selectStatement = parseQuery(query);
+		if (selectStatement.isPresent() && selectStatement.get().getOffset()!=null) {
+			return Optional.of(Integer.valueOf(selectStatement.get().getOffset().getOffset().toString()));
+		}
+		return Optional.empty();
+	}
 
-	private Optional<PlainSelect> parseQuery(final String query) {
+	protected Optional<PlainSelect> parseQuery(final String query) {
 		try {
 			final Statement statement = CCJSqlParserUtil.parse(query);
 			if (statement instanceof Select) {

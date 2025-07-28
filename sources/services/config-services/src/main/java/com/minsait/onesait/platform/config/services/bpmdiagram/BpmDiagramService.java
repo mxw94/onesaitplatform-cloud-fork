@@ -14,13 +14,10 @@
  */
 package com.minsait.onesait.platform.config.services.bpmdiagram;
 
-import java.io.IOException;
 import java.util.List;
 
 import com.minsait.onesait.platform.config.model.BPMTenant;
 import com.minsait.onesait.platform.config.model.BpmDiagram;
-import com.minsait.onesait.platform.config.model.Form;
-import com.minsait.onesait.platform.config.model.ProjectResourceAccessParent.ResourceAccessType;
 import com.minsait.onesait.platform.config.model.User;
 
 public interface BpmDiagramService {

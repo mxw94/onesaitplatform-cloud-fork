@@ -189,6 +189,10 @@
 	var uploadBtn = [[#{gen.uploadBtn}]] || 'Confirm';
 	var deleteBtn = [[#{gen.delete}]] || 'Confirm';
 	var verBtn = [[#{gen.view}]] || 'view';
+	var historybpm = [[#{bpm.editor.history}]] || 'History';
+	var instancebpm = [[#{bpm.editor.processInstance}]] || 'Process Instance';
+	var startbpmprocess = [[#{bpm.editor.startProcess}]] || 'Start Process';
+	
 	search[0] ? $('#identification').val(search[0]) : search[0] = '';
 	console.log('SEARCHING ... [ Identification: ' + search[0] + ']');
 	const modalTitles = {
@@ -240,11 +244,21 @@
 		navigateUrl("/controlpanel/bpm/bpm-diagram/update/" + id);
 	}
 
-	function showBpmDeployed(data) {
+	function showBpmRuntime(data) {
 		const parsedData = JSON.parse(unescape(data));
-
-		navigateUrl(parsedData.url.camundaEndpoint + "/camunda/app/cockpit/default/#/process-definition/" + parsedData.data.processElement.id + "/", true);
+		navigateUrl(constants.camundaWebapp + "/camunda/app/cockpit/default/#/process-definition/" + parsedData.processElement.id + "/runtime", true);
 	}
+	
+	function showBpmHistory(data) {
+		const parsedData = JSON.parse(unescape(data));
+		navigateUrl(constants.camundaWebapp + "/camunda/app/cockpit/default/#/process-definition/" + parsedData.processElement.id + "/runtime?detailsTab=definitionTabHistoricInstances", true);
+	}
+	
+	function showBpmProcessStart(data) {
+		const parsedData = JSON.parse(unescape(data));
+		navigateUrl(constants.camundaWebapp + "/camunda/app/tasklist/default/#/?processStart=" + parsedData.processElement.key + "&processTenant=" + parsedData.processElement.tenantId, true);
+	}
+	
 	function openUploadModal(data, modalType) {
 		const parsedData = JSON.parse(unescape(data));
 		$("#diagramId").val(parsedData.id);
@@ -335,12 +349,14 @@
 			processData: false,
 			success: function (response) {
 				console.log("Respuesta de la solicitud AJAX (upload): ", response);
+				
 				toastr.success([[#{bpm.editor.upload.success}]]);
 
 				$("#diagramUploadModal").modal("hide");
 				$("#diagramName").val("");
 				$("#tenantsSelect").val("");
 				$("#processName").val("");
+				window.location.href = window.location.href;
 				updateTable()
 
 			},
@@ -359,6 +375,7 @@
 						toastr.error([[#{bpm.editor.upload.error}]], xhr.responseText);
 					}
 				} else {
+					$("#diagramUploadModal").modal("hide");
 					toastr.error([[#{bpm.editor.upload.error}]]);
 				}
 				console.error("Error en la solicitud AJAX de upload: ", error);
@@ -444,14 +461,19 @@
 					bDestroy: true,
 					searching: true,
 					columns: [
-						{data: "identification"},
+						{
+							data: "identification",
+							render: function(data, type, row){
+								return '<a title='+data+' class="text-left color-blue" href="/controlpanel/bpm/bpm-diagram/update/' +row.id +'"  target="_blank">'+data+'</a>';
+							}
+						},
 						{data: "userId"},
 						{
 							data: "dateCreated",
 						 	render: function (data, type, row) {
 								 if(data != null){
 									var dateString = data.split("-");
-									var parseDate = new Date(dateString[2], dateString[1], dateString[0]);
+									var parseDate = new Date(dateString[2], parseInt(dateString[1]) - 1, dateString[0]);
 									return '<td class="text-left"><span style="display:none">'+moment(parseDate).format('YYYY/MM/DD')+'"></span><span>'+moment(parseDate).format('DD/MM/YYYY')+'</span></td>';
 								 }else {
 									return '<div class="text-left"><td > --- </td></div>';
@@ -502,30 +524,58 @@
 								var buttons = '<div class="grupo-iconos text-right">';
 								buttons += '<span class="btn upload-btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body" data-placement="bottom" title="' + verBtn + '" ';
 								if (!row.processElement) {
-									buttons += 'disabled ';
+									buttons += 'disabled >';
+								}else{
+							       buttons += 'onclick="openShowBpmModal(' +
+                                    "'" +
+                                    escape(JSON.stringify(row)) +
+                                    "', 'bpm'" +
+                                   ')">';
 								}
-								buttons += 'onclick="openShowBpmModal(' +
-									"'" +
-									escape(JSON.stringify(row)) +
-									"', 'bpm'" +
-									')"><i class="la la-eye font-hg"></i></span>';
 
-								buttons +=
-									'<span class="btn upload-btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body" data-placement="bottom" title="' + uploadBtn + '" onclick="openUploadModal(' +
-									"'" +
-									escape(JSON.stringify(row)) +
-									"', 'bpm'" +
-									')"><i class="icon-upload"></i></span>';
-								buttons +=
-									'<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" title="' + editBtn + '" onclick="editBpm(\'' +
+                                   
+								buttons += '<i class="la la-eye font-hg"></i></span>';
+
+
+ 								buttons +='<span class="btn edit-btn btn-xs btn-no-border color-blue icon-on-table tooltips" data-container="body" data-placement="bottom" onclick="editBpm(\'' +
 									row.id +
-									'\')"><i class="icon-edit"></i></span>';
-								buttons +=
-									'<span class="btn btn-xs btn-no-border icon-on-table color-red tooltips" data-container="body" data-placement="bottom" title="' + deleteBtn + '" onclick="deleteBpm(' +
-									"'" +
-									escape(JSON.stringify(row)) +
-									"'" +
-									')"><i class="icon-delete"></i></span>';
+									'\')"><i class="icon-edit font-hg"></i><span class="span-title-three-dots-icons"></span></span>';
+										
+									
+								buttons += '<span class="dropdown"><span   class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>' +
+									'<ul class="dropdown-menu dropdown-menu-table download-menu">';
+
+									buttons +=
+										'<li><span class="btn btn-xs btn-no-border btn-circle btn-outline tooltips" data-container="body" data-placement="bottom" onclick="openUploadModal(' +
+										"'" +
+										escape(JSON.stringify(row)) +
+										"', 'bpm'" +
+										')"><i class="icon-upload"></i><span class="span-title-three-dots-icons">'+uploadBtn+'</span></span></li>';
+									buttons +=
+										'<li><span class="btn btn-xs btn-no-border btn-circle btn-outline tooltips" data-container="body" data-placement="bottom" onclick="showBpmRuntime(' +
+										"'" +
+										escape(JSON.stringify(row)) +
+										"'" +
+										')"><i class="la la-project-diagram"></i><span class="span-title-three-dots-icons">'+instancebpm+'</span></span></li>';
+									buttons +=
+										'<li><span class="btn btn-xs btn-no-border btn-circle btn-outline tooltips" data-container="body" data-placement="bottom" onclick="showBpmHistory(' +
+										"'" +
+										escape(JSON.stringify(row)) +
+										"'" +
+										')"><i class="icon-file"></i><span class="span-title-three-dots-icons">'+historybpm+'</span></span></li>';
+									buttons +=
+										'<li><span class="btn btn-xs btn-no-border btn-circle btn-outline tooltips" data-container="body" data-placement="bottom" onclick="showBpmProcessStart(' +
+										"'" +
+										escape(JSON.stringify(row)) +
+										"'" +
+										')"><i class="icon-play"></i><span class="span-title-three-dots-icons" >'+startbpmprocess+'</span></span></li>';
+									buttons +=
+										'<li><span class="btn btn-xs btn-no-border btn-circle btn-outline color-red tooltips" data-container="body" data-placement="bottom" onclick="deleteBpm(' +
+										"'" +
+										escape(JSON.stringify(row)) +
+										"'" +
+										')"><i class="icon-delete"></i><span class="span-title-three-dots-icons" >'+deleteBtn+'</span></span></li>';
+								buttons += '</ul></span>';
 								buttons += "</div>";
 								return buttons;
 							},
@@ -546,7 +596,22 @@
 
 				$("#bpm-diagrams_wrapper > div:nth-child(1)").hide();
 				$(".dataTables_paginate").attr("style", "float:right !important");
-
+				$('.download-menu').parent().on('shown.bs.dropdown', function () {
+					 var $menu = $("ul", this);
+			         offset = $menu.offset();
+			         position = $menu.position();
+			         $('body').append($menu);
+			         $menu.show();
+			         $menu.css('position', 'absolute');
+			         $menu.css('top', (offset.top) +'px');
+			         $menu.css('left',(offset.left) +'px');
+			         $menu.css('min-width', '100px');
+			        $(this).data("myDropdownMenu", $menu);
+			     });
+				$('.download-menu').parent().on('hide.bs.dropdown', function () {
+			         $(this).append($(this).data("myDropdownMenu"));
+			         $(this).data("myDropdownMenu").removeAttr('style');
+			     });
 				const searchInput = $('#search-on-title-bpm > input');
 				if (searchInput.length > 0) {
 					searchInput.val('');

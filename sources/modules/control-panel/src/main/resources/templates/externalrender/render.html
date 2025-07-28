@@ -1,0 +1,322 @@
+<!--
+
+    Copyright Indra Soluciones Tecnologías de la Información, S.L.U.
+    2013-2024 SPAIN
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+         http://www.apache.org/licenses/LICENSE-2.0
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+-->
+<html xmlns:th="http://www.thymeleaf.org"  th:with="lang=${#locale.language}" th:lang="${lang}">
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+		<meta http-equiv="Content-Language" th:content="${lang}"/>
+		<title>&#65279;</title>
+
+		<!-- STYLE SHEETS -->
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/bootstrap.min.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}"/>
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/pulse.css}"/>
+		<!-- THEME -->
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}"/>		
+		
+		<!-- PLUGINS -->
+		<!-- JSON EDITOR -->
+		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/json/jsoneditor.css}"/>
+		
+		<style>
+			
+			@keyframes fullscreen {
+			  	from {
+			  		padding: 32px 40px 32px 40px;
+			  	}
+			  	to {
+			  		padding: 0;
+				}
+			}
+		
+			.portlet.portlet-fullscreen{
+				padding: 0;
+				animation-name: fullscreen;
+  				animation-duration: 0.5s;
+			}
+						
+			@keyframes fs-title {
+			  	from {
+			  		min-height: 48px;
+			    	height: 48px;
+			  	}
+			  	to {
+			  		min-height: 35px;
+			    	height: 35px;
+				}
+			}
+			
+			.portlet.portlet-fullscreen > .portlet-title{
+			    min-height: 35px;
+			    height: 35px;
+			    animation-name: fs-title;
+  				animation-duration: 0.5s;
+			}
+			
+			@keyframes fs-dataflow {
+			  	from {
+			  		top: 32px;
+				    right: 40px;
+				    left: 40px;
+				    bottom: 32px;
+			  	}
+			  	to {
+			  		top: 35px;
+				    right: 0;
+				    left: 0;
+				    bottom: 0;
+				}
+			}
+			
+			.portlet.portlet-fullscreen > .dataflow-fullscreen{
+			    animation-name: fs-dataflow;
+  				animation-duration: 0.5s;
+			    top: 35px;
+			    right: 0;
+			    left: 0;
+			    bottom: 0;
+				position: absolute;
+			}
+			
+			.portlet.portlet-fullscreen > .portlet-title > .tools{
+				margin-right: 20px;
+			}
+			
+			.fs-logo{
+				height: 27px;
+				margin-top:4px;
+				left: 0; 
+				right: 0; 
+				position: absolute;
+				opacity: 0;
+			}
+			
+			@keyframes fs-logo {
+			  	from {
+			  		opacity: 0;
+			  	}
+			  	to {
+			  		opacity: 1;
+				}
+			}
+			
+			.portlet.portlet-fullscreen > .portlet-title > .fs-logo{
+ 				opacity: 1;
+				animation-name: fs-logo;
+  				animation-duration: 1s;
+			}
+			
+		</style>
+		
+	</head>	
+	
+	<!-- page-sidebar-closed to START WITH MENU COLLAPSED. -->
+	<body class="page-header-fixed  page-content-white page-sidebar-closed">
+
+	<!-- MAIN PAGE WRAPPER -->
+	<div class="page-wrapper">
+	
+		<!-- BEGIN HEADER INCLUDE -->
+		<div th:insert="~{fragments/header::#headerFragment}" class="page-header navbar navbar-fixed-top"></div>
+		<!-- END HEADER --> 
+		
+		<!-- HEADER AND CONTENT DIVIDER -->
+		<div class="clearfix"> </div>
+			
+		<!-- BEGIN SIDEBAR INCLUDE (MENU) -->
+		<div th:insert="~{fragments/menu::#menuFragment}" class="page-sidebar-wrapper"></div>
+		<!-- END SIDEBAR -->
+			
+		<!-- BEGIN CONTENT -->
+		<div class="page-content-wrapper">
+			
+			<!-- BEGIN CONTENT BODY -->
+			<div class="page-content">
+			
+                <div class="alert alert-success display-hide">
+					<span th:text="${globalMessage}"></span>
+				</div>
+				
+				<!-- BEGIN PAGE BAR AND BREADCRUM-->
+				<!-- <div class="page-bar margin-bottom-20" style="display:none">
+					<ul class="page-breadcrumb">
+						<li><a th:href="@{/dataflow/list}"> <span th:text="#{dataflow.breadcrumb.list}">My Dataflows </span></a><i class="fa fa-angle-right"></i></li>
+						<li><span>Dataflow</span></li>
+					</ul>						
+				</div>-->
+				<!-- END PAGE BAR -->
+				
+				<!-- BEGIN PAGE TITLE-->
+				<h1 class="page-title hide "><span th:text="#{name.app}"> Onesait Platform Control Panel</span></h1>
+				<!-- END PAGE TITLE-->			
+				
+				<!-- MAIN ROW -->
+				<div class="row main">
+					<div class="col-md-12">	
+						<div class="portlet light">
+							<div class="portlet-title">
+								<div class="caption hide">									
+									<span class="caption-subject"> </span>
+									<!-- <span class="caption-helper">Subtitulo de contenedor</span> -->
+								</div>								
+								<div class="tools">
+									<a href="" class="collapse hide" data-original-title="" title=""> </a>
+									<a href="" class="fullscreen" data-original-title="" title=""> </a>
+								</div>
+							</div>
+							<div style="position: relative; height: 100%; width: 100%;">
+								<div id="pulse">
+									<div class="pulsating-circle"></div>
+								</div>
+								<iframe style="border: none; height: 100%; width: 100%;"
+									id="externalrender"></iframe>
+							</div>
+
+							<script th:inline="javascript" >
+		
+								var urlChanged=false;
+								$(document).ready(function(){
+									document.getElementById('externalrender').src = findExternalURLInMenuByURL(menuJson.navigation)
+									
+									const iframe = document.getElementById('externalrender');
+									  const currentPath = window.location.pathname;
+									  const currentItem = findCurrentItem(menuJson.navigation, currentPath);
+
+									  iframe.style.visibility = "hidden";
+									  document.getElementById('pulse').style.display = 'flex';
+
+									  iframe.src = findExternalURLInMenuByURL(menuJson.navigation);
+
+									  iframe.onload = function () {
+									    try {
+									      const iframeDoc = iframe.contentWindow.document;
+
+									      const interval = setInterval(() => {
+									        if (iframeDoc.readyState === 'complete') {
+									          clearInterval(interval);
+
+									          if (Array.isArray(currentItem.hideDivs)) {
+									            const style = iframeDoc.createElement('style');
+									            style.type = 'text/css';
+
+									            const rules = currentItem.hideDivs.map(selector =>
+									              `div${selector} { display: none !important; }`
+									            ).join("\n");
+
+									            style.appendChild(iframeDoc.createTextNode(rules));
+									            iframeDoc.head.appendChild(style);
+									          }
+
+									          iframe.style.visibility = "visible";
+									          document.getElementById('pulse').style.display = 'none';
+									        }
+									      }, 10);
+									    } catch (err) {
+									      console.error("Error accessing iframe", err);
+									      document.getElementById('pulse').style.display = 'none';
+									      iframe.style.visibility = "visible";
+									    }
+									  };
+
+
+								})
+								
+								function findExternalURLInMenuByURL(menuJSON) {
+								  for (let item of menuJSON) {
+								    if (item.url && item.externalurl && item.url === window.location.pathname) {
+								      return item.externalurl;
+								    }
+								    
+								    if (item.submenu && Array.isArray(item.submenu)) {
+								      for (let subitem of item.submenu) {
+								        if (subitem.url && subitem.externalurl && subitem.url === window.location.pathname) {
+								          return subitem.externalurl;
+								        }
+								      }
+								    }
+								  }
+								  return null;
+								}
+								
+								function findCurrentItem(menuJSON, path) {
+								  for (let item of menuJSON) {
+								    if (item.url === path) return item;
+								    if (item.submenu) {
+								      const sub = item.submenu.find(s => s.url === path);
+								      if (sub) return sub;
+								    }
+								  }
+								  return null;
+								}
+							</script>
+						</div>	<!-- END PORTLET -->											
+					</div><!-- END COL-12 -->	
+				</div><!-- END MAIN ROW -->
+			</div><!-- END CONTENT BODY -->
+		</div><!-- END CONTENT page-content-wrapper -->		
+	</div>
+	<!-- END MAIN PAGE WRAPPER -->
+	
+	<!-- FOOTER INCLUDE -->
+	<footer th:insert="~{fragments/footer::#footerFragment}" class="page-footer"> </footer>
+	
+	<!-- CORE JS CONTROLLERS -->
+	<script th:src="@{/static/js/app.js}"></script>
+	<script th:src="@{/static/js/layout.js}"></script>
+
+	<!-- PLUGINS -->
+	
+	<!-- JSON EDITOR -->	
+	<script th:src="@{/static/vendor/json/jsoneditor.js}"></script>
+	
+	<script th:src="@{/static/vendor/ace/ace.js}" charset="utf-8"></script>
+	<script th:src="@{/static/vendor/ace/mode-json.js}"></script>
+	<script th:src="@{/static/vendor/ace/theme-textmate.js}"></script>
+	
+	<!-- TEMPLATE CONTROLLER  -->	
+		
+	<!-- MAIN INIT -->
+	<script  th:inline="javascript">
+	var showLog = 1; // console.log toggle
+    //<![CDATA[ 
+
+
+	// REDIRECT
+	function navigateUrl(url){  window.location.href = url;	}
+	
+	// MAIN WHEN READY
+	var editor;
+	$( document ).ready(function() {
+		// init when Document is ready
+		showLog ? console.log('Component ready()...') : '';
+		
+	});
+	 
+	// MAIN WHEN LOAD
+	$(window).on("load",function(){  
+		// init on load.		
+		showLog ? console.log('Component load()...') : '';
+			
+	
+	});
+	
+	//]]>
+	</script>	
+</body>
+</html>

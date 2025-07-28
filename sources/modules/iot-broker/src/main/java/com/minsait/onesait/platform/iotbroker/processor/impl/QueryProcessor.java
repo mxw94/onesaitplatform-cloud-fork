@@ -42,6 +42,7 @@ import com.minsait.onesait.platform.router.service.app.model.OperationModel;
 import com.minsait.onesait.platform.router.service.app.model.OperationModel.OperationType;
 import com.minsait.onesait.platform.router.service.app.model.OperationModel.QueryType;
 import com.minsait.onesait.platform.router.service.app.model.OperationModel.Source;
+import com.minsait.onesait.platform.router.service.app.querytofile.QueryToFileContextHolder;
 import com.minsait.onesait.platform.router.service.app.model.OperationResultModel;
 import com.minsait.onesait.platform.router.service.app.service.RouterService;
 
@@ -76,10 +77,10 @@ public class QueryProcessor implements MessageTypeProcessor {
 		} else {
 			type = QueryType.valueOf(queryMessage.getBody().getQueryType().name());
 		}
-
+		
 		final OperationModel model = OperationModel
 				.builder(queryMessage.getBody().getOntology(), OperationType.QUERY, user, Source.IOTBROKER)
-				.body(queryMessage.getBody().getQuery()).queryType(type).build();
+				.body(queryMessage.getBody().getQuery()).queryType(type).queryToFile(QueryToFileContextHolder.isQueryToFile()).queryToFileResponseType(QueryToFileContextHolder.getQueryToFileResponseType()).build();
 
 		final NotificationModel modelNotification = new NotificationModel();
 		modelNotification.setOperationModel(model);

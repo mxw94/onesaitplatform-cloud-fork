@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
@@ -36,7 +37,7 @@ import lombok.Setter;
 @Entity
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "CACHE", uniqueConstraints = @UniqueConstraint(columnNames = { "IDENTIFICATION" }))
-public class Cache extends OPResource {
+public class Cache extends OPResource implements Versionable<Cache> {
 
 	private static final long serialVersionUID = -2471699854333596017L;
 
@@ -101,6 +102,18 @@ public class Cache extends OPResource {
 	@Override
 	public int hashCode() {
 		return java.util.Objects.hash(getIdentification());
+	}
+
+	@Override
+	public String fileName() {
+		return getIdentification() + ".yaml";
+	}
+
+	@Override
+	public void setOwnerUserId(String userId) {
+		final User u = new User();
+		u.setUserId(userId);
+		setUser(u);
 	}
 
 }

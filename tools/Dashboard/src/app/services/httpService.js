@@ -286,5 +286,14 @@
       vm.solveDatasource = function(datasourceParams){
         return $http.post(__env.endpointDashboardEngine + '/dsengine/rest/solver/' + datasourceParams.ds ,JSON.stringify(datasourceParams));
       }
+
+      vm.createOrUpdateView = function(viewState){
+        return $http.put(__env.endpointControlPanel + '/dashboards/createOrUpdateView/' + $rootScope.dashboard + "/" +  viewState.name ,JSON.stringify(viewState),{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+
+      vm.deleteView = function(viewName){
+        return $http.delete(__env.endpointControlPanel + '/dashboards/deleteView/' + $rootScope.dashboard + "/" +  viewName,{},{'headers': { 'Authorization':vm.addBearer() + sessionStorage.getItem("dashboardEngineOauthtoken") }});
+      }
+      
   };
 })();

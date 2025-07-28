@@ -20,6 +20,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -38,6 +39,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.ByteArrayHttpMessageConverter;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -65,7 +67,9 @@ import com.minsait.onesait.platform.controlpanel.services.gateway.CloudGatewaySe
 import com.minsait.onesait.platform.controlpanel.services.jenkins.JenkinsBuildWatcher;
 import com.minsait.onesait.platform.controlpanel.services.jenkins.JenkinsService;
 import com.minsait.onesait.platform.controlpanel.services.project.DeploymentStatus;
+import com.minsait.onesait.platform.controlpanel.services.project.MSAService;
 import com.minsait.onesait.platform.controlpanel.services.project.MSAServiceDispatcher;
+import com.minsait.onesait.platform.controlpanel.services.project.MicroservicesGitRestService;
 import com.minsait.onesait.platform.controlpanel.services.project.MicroservicesGitServiceManager;
 import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.git.GitlabConfiguration;
@@ -538,45 +542,63 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 	}
 
 	private void setJenkinsConfiguration(MSConfig config, MicroserviceDTO microservice, Microservice ms) {
-		if (config.isDefaultJenkins()) {
-			final JenkinsConfiguration jenkins = configurationService.getDefaultJenkinsConfiguration();
-			if (jenkins == null) {
-				throw new MicroserviceException("No default Configuration for Jenkins found");
-			}
-			ms.setJenkinsConfiguration(jenkins);
-			microservice.setJenkinsConfiguration(jenkins);
+	    if (config.isDefaultJenkins()) {
+	        final JenkinsConfiguration jenkins = configurationService.getDefaultJenkinsConfiguration();
+	        if (jenkins == null) {
+	            throw new MicroserviceException("No default Configuration for Jenkins found. Please configure a default Jenkins instance.");
+	        }
+	        ms.setJenkinsConfiguration(jenkins);
+	        microservice.setJenkinsConfiguration(jenkins);
+	    } else {
+	        if (microservice.getJenkinsConfiguration() == null
+	                || !StringUtils.hasText(microservice.getJenkinsConfiguration().getJenkinsUrl())
+	                || !StringUtils.hasText(microservice.getJenkinsConfiguration().getToken())) {
+	            throw new MicroserviceException("Jenkins configuration parameters are missing or empty. Please verify Jenkins URL and Token.");
+	        }
+	        ms.setJenkinsConfiguration(microservice.getJenkinsConfiguration());
+	    }
 
-		} else {
-			if (microservice.getJenkinsConfiguration() == null
-					|| !StringUtils.hasText(microservice.getJenkinsConfiguration().getJenkinsUrl())
-					|| !StringUtils.hasText(microservice.getJenkinsConfiguration().getToken())) {
-				throw new MicroserviceException("Jenkins configuration parameters are empty");
-			}
-			ms.setJenkinsConfiguration(microservice.getJenkinsConfiguration());
-		}
-		try {
-			if (!StringUtils.hasText(microservice.getJobName())) {
-				ms.setJobName(microservice.getName().concat("-pipeline"));
-				if (config.isCreateGitlab() && microservice.getTemplate() != null) {
-					// will overwrite paths at MicroserviceTemplateUtil
-					ms.setJenkinsXML(microserviceJenkinsTemplateUtil.compileXMLTemplate(config, microservice,
-							config.getSources(), config.getDocker()));
-				} else {
-					ms.setJenkinsXML(microserviceJenkinsTemplateUtil.compileXMLTemplate(config, microservice));
-				}
-				ms.setJobUrl(createJenkinsPipeline(ms, config.getJenkinsView()));
-			} else {
-				ms.setJobName(microservice.getJobName());
-				ms.setJobUrl(
-						jenkinsService
-								.getJobInfo(microservice.getJenkinsConfiguration().getJenkinsUrl(),
-										microservice.getJenkinsConfiguration().getUsername(),
-										microservice.getJenkinsConfiguration().getToken(), ms.getJobName(), null)
-								.url());
-			}
-		} catch (final Exception e) {
-			throw new MicroserviceException(e.getMessage());
-		}
+	    try {
+	        if (!StringUtils.hasText(microservice.getJobName())) {
+	            ms.setJobName(microservice.getName().concat("-pipeline"));
+	            if (config.isCreateGitlab() && microservice.getTemplate() != null) {
+	                // will overwrite paths at MicroserviceTemplateUtil
+	                ms.setJenkinsXML(microserviceJenkinsTemplateUtil.compileXMLTemplate(config, microservice,
+	                        config.getSources(), config.getDocker()));
+	            } else {
+	                ms.setJenkinsXML(microserviceJenkinsTemplateUtil.compileXMLTemplate(config, microservice));
+	            }
+
+	            try {
+	                ms.setJobUrl(createJenkinsPipeline(ms, config.getJenkinsView()));
+	            } catch (HttpClientErrorException httpEx) {
+	                throw new MicroserviceException("Jenkins pipeline creation failed: " + httpEx.getStatusCode() + " - " + httpEx.getResponseBodyAsString());
+	            } catch (Exception e) {
+	                throw new MicroserviceException(e.getMessage());
+	            }
+
+	        } else {
+	            ms.setJobName(microservice.getJobName());
+
+	            try {
+	                ms.setJobUrl(
+	                        jenkinsService
+	                                .getJobInfo(microservice.getJenkinsConfiguration().getJenkinsUrl(),
+	                                        microservice.getJenkinsConfiguration().getUsername(),
+	                                        microservice.getJenkinsConfiguration().getToken(), ms.getJobName(), null)
+	                                .url());
+	            } catch (HttpClientErrorException httpEx) {
+	                throw new MicroserviceException("Jenkins job retrieval failed: " + httpEx.getStatusCode() + " - " + httpEx.getResponseBodyAsString());
+	            } catch (Exception e) {
+	                throw new MicroserviceException(e.getMessage());
+	            }
+	        }
+	    } catch (final MicroserviceException e) {
+	        throw e;
+	    } catch (final Exception e) {
+	        log.error("Unexpected error configuring Jenkins for microservice {}: {}", ms.getIdentification(), e.getMessage(), e);
+	        throw new MicroserviceException("Unexpected error configuring Jenkins. Please check logs for details.");
+	    }
 	}
 
 	private void setGitlabConfiguration(MSConfig config, MicroserviceDTO microservice, Microservice ms) {
@@ -763,5 +785,55 @@ public class MicroserviceBusinessServiceImpl implements MicroserviceBusinessServ
 		msaServiceDispatcher.dispatch(microservice.getCaas()).scaleUp(microservice);
 
 	}
+	
+	@Override
+	public Map<String, Object> checkGitlabConnection(GitlabConfiguration gitConfiguration) {
+	    MicroservicesGitRestService gitService = gitServiceManager.dispatchService(gitConfiguration);
+	    if (gitService == null) {
+	        Map<String, Object> response = new HashMap<>();
+	        response.put("success", false);
+	        response.put("message", "No Git service found for the given configuration.");
+	        return response;
+	    }
+	    return gitService.checkConnection(gitConfiguration);
+	}
+	
+	@Override
+	public Map<String, Object> checkJenkinsConnection(String url, String user, String token) {
+	    if (url == null || url.isBlank() || token == null || token.isBlank() || user == null || user.isBlank()) {
+	        Map<String, Object> response = new HashMap<>();
+	        response.put("success", false);
+	        response.put("message", "Missing required parameters (URL, Token or User) .");
+	        return response;
+	    }
+
+	    return jenkinsService.checkConnection(url, user, token);
+	}
+	
+	@Override
+	public Map<String, Object> checkCaasConnection(CaaS caas, Object configuration) {
+	    if (configuration == null) {
+	        return Map.of("success", false, "message", "Configuration cannot be null.");
+	    }
+
+	    MSAService service = msaServiceDispatcher.dispatch(caas);
+	    return service.checkConnection(configuration);
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 }

@@ -34,6 +34,8 @@
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/components.css}"/>
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/plugins.css}"/>
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/layout.css}"/>
+	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/glyphicons.css}"/>
+	
 	<!-- THEME -->
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/webjars/sofia2_theme/css/sofia2.css}"/>
 
@@ -114,7 +116,7 @@
 			</div>
 
 			<div class="row main" id="searchFilter" style="border-top: solid 1px #D7DADC !important;margin-top: 15px;">
-				<div class="col-md-6 col-xs-12" >
+				<div class="col-md-8 col-xs-12" >
 					<div class="form-group col-xs-6" style="padding-left:0px;padding-right:0px;">
 						<div class="form-group col-xs-10" style="padding:0px">
 							<label class="control-label" th:text="#{crud.where}" > Where </label>
@@ -142,8 +144,16 @@
 							<button type="button" onclick="addOrderBy()"  class="btn btn-primary button-plus-create" style=" margin-top: 26px;" ><a><i class="icon-new" style="color:white;"></i></a></button>
 						</div>
 					</div>
+					<div th:if="${@environment.getProperty('onesaitplatform.multitenancy.enabled')}" class="form-group col-xs-6" style="padding-left:0px;padding-right:0px;">
+						<div class="form-group col-xs-10" style="padding:0px">
+							<label class="description" th:text="#{multitenancy.tenant}" >Tenants </label>
+							<select class="form-control selectpicker show-tick" id="selectTenant" placeholder="">
+								<option th:each="tenant : ${tenants}" th:value="${tenant}" th:text="${tenant}"/>
+							</select>
+						</div>
+					</div>
 				</div>
-				<div class="col-md-4 col-sm-2 col-xs-12">
+				<div class="col-md-2 col-sm-2 col-xs-12">
 					<div style="display:inline-block;margin-right: 20px;">
 						<label class="control-label"><!--<i class="la la-list-ol"></i>--> <span class="crud-filter-title" th:text="#{datasources.maxvalue}">Max register</span></label>
 						<input  id="maxvalues" type="number" min="1" max="5000" name="maxvalues" th:required="true"  value="100"  class="form-control text-right" th:placeholder="#{datasources.maxvalue}" style="width:100px;display:block" />
@@ -438,13 +448,21 @@ var $schema =[[${ontology.jsonSchema}]];
 var $editor = document.getElementById('editor_holder');
 var $ontology = [[${ontology}]];
 var $uniqueId = [[${uniqueId}]];
-var $quasar = [[${quasar}]];
 var messaOrder = [[#{querytool.select.orderby}]];
 var $elementSelected;
 var $dataSetMapped; 
 var $query;
 var oTable;
 var ids = []
+var configLabels = {
+	    fieldsTitle: [[#{querytool.select.where}]],
+	    fieldsOrderBy: [[#{querytool.select.orderby}]],
+	    fieldsSelectTitle: [[#{querytool.select.fields}]],
+	    labelOperator: [[#{crud.operador}]],
+	    labelCondition: [[#{querytool.condition}]],
+	    labelOrder: [[#{querytool.order}]],
+	    labelAddOption: [[#{querytool.add.option}]]
+	};
 
 
 	// MAIN WHEN READY
@@ -483,6 +501,10 @@ var ids = []
 		document.getElementById("updateprop").checked = true;
 
 		$("#contenedor-tabla-outside").removeClass("hidden");
+		
+		$('#selectTenant').on('change', function (){
+			findElements()
+		})
 
 	});
 
@@ -544,10 +566,6 @@ var ids = []
     }
 };
 
-	/*function toggleFindElements(){
-		$('#searchFilter').toggle();
-		$('#mytabs a[href="#tab_table"]').tab('show');
-	}*/
 
 	function findElements(){
 
@@ -566,9 +584,11 @@ var ids = []
 
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+		
+		let tenant = $('#selectTenant').val()
 
 		$.ajax({
-			url: '/controlpanel/crud/queryParams',
+			url: `/controlpanel/crud/queryParams?tenant=${tenant}`,
 			headers: {
 				[csrf_header]: csrf_value
 		    },
@@ -710,11 +730,12 @@ var ids = []
 	function findElementForId(id){
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+		let tenant = $('#selectTenant').val()
 
 		$elementSelected = id;
 		$("#updateBtn").removeAttr( "disabled" );
 		 $.ajax({
-		  url: '/controlpanel/crud/findById',
+		  url: `/controlpanel/crud/findById?tenant=${tenant}`,
 		  headers: {
 				[csrf_header]: csrf_value
 		    },
@@ -817,9 +838,10 @@ var ids = []
 	function deleteForId(id){
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+		let tenant = $('#selectTenant').val()
 
 		 $.ajax({
-		  url: '/controlpanel/crud/deleteById',
+		  url: `/controlpanel/crud/deleteById?tenant=${tenant}`,
 		  headers: {
 				[csrf_header]: csrf_value
 		    },
@@ -856,10 +878,11 @@ var ids = []
 	function insert(){
 		var csrf_value = $("meta[name='_csrf']").attr("content");
 		var csrf_header = $("meta[name='_csrf_header']").attr("content");
+		let tenant = $('#selectTenant').val()
 
 		var jsonOutput = $output.value.replace(/\\n/g, '');
 		 $.ajax({
-			 url: '/controlpanel/crud/insert',
+			 url: `/controlpanel/crud/insert?tenant=${tenant}`,
 			 headers: {
 					[csrf_header]: csrf_value
 			    },
@@ -881,9 +904,10 @@ var ids = []
 function deleteForId(id){
 	var csrf_value = $("meta[name='_csrf']").attr("content");
 	var csrf_header = $("meta[name='_csrf_header']").attr("content");
+	let tenant = $('#selectTenant').val()
 
 	 $.ajax({
-		url: '/controlpanel/crud/deleteById',
+		url: `/controlpanel/crud/deleteById?tenant=${tenant}`,
 		headers: {
 			[csrf_header]: csrf_value
 	    },
@@ -923,10 +947,11 @@ function deleteForId(id){
 function insert(){
 	var csrf_value = $("meta[name='_csrf']").attr("content");
 	var csrf_header = $("meta[name='_csrf_header']").attr("content");
+	let tenant = $('#selectTenant').val()
 
 	var jsonOutput = $output.value.replace(/\\n/g, '');
 	 $.ajax({
-		 url: '/controlpanel/crud/insert',
+		 url: `/controlpanel/crud/insert?tenant=${tenant}`,
 		 headers: {
 				[csrf_header]: csrf_value
 		 },
@@ -964,10 +989,11 @@ function insert(){
 function update(){
 	var csrf_value = $("meta[name='_csrf']").attr("content");
 	var csrf_header = $("meta[name='_csrf_header']").attr("content");
+	let tenant = $('#selectTenant').val()
 
 	var jsonOutput = $output.value.replace(/\\n/g, '');
 	 $.ajax({
-		 url: '/controlpanel/crud/update',
+		 url: `/controlpanel/crud/update?tenant=${tenant}`,
 		 headers: {
 				[csrf_header]: csrf_value
 		 },
@@ -1067,158 +1093,113 @@ function map_IdFromDataSet(dataSet){
 
 // MODAL WHERE
 	var indexCondition = 0;
-	function showDialogCondition(){
+	function generateDialogContent(comboFields, comboCondition) {
+	    return '' +
+	        '<form action="" class="form_condicion" id="form_condicion">' +
+	        '<div class="form-group">' +
+	        '<label>' + configLabels.fieldsSelectTitle + '</label> ' +
+	        '<select id="conditionFields" class="form-control querySelect margin-bottom-10" data-width="100%">' +
+	        comboFields +
+	        '</select>' +
+	        '<label>' + configLabels.labelOperator + '</label> ' +
+	        '<select class="element select small form-control margin-bottom-10" id="conditionOperator" name="typeCondicion">' +
+	        comboCondition +
+	        '</select>' +
+	        '<label>' + configLabels.labelCondition + '</label>' +
+	        '<input class="form-control" type="text" id="condition" placeholder="Condition">' +
+	        '</div>' +
+	        '</form>';
+	}
 
-		var targetdb = "rtdb";
-		var comboFields=$('#fields').html();
-		var comboCondition=$('#select_operator').html();
-		/*[+
-		$.confirm({
-	    title: [[#{crud.where}]],
-	    content: '' +
-	    '<form action="" class="form_condition" id="form_condition">' +
-	    '<div class="form-group">' +
-	    '<label class="select-fields">Select Fields</label> <select id="conditionFields" class="form-control querySelect" data-width="100%" style="margin-bottom:10px">'+ comboFields +
-	    '</select>' +
-		'<label class="select-fields">Operator</label>' +
-	    '<select class="element select small form-control" id="conditionOperator" name="typeCondicion"  style="margin-bottom:10px">'+comboCondition+'</select>' + 
-	    '<label class="select-fields">Condition</label>' +
-	    '<input type="text" id="condition" class="form-control" placeholder="Write here"></input></div>' +
-	    '<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" /></form>',
-	    buttons: {
-	    	cancel: {
-				text: [[#{gen.cancelBtn}]],
-	            btnClass: 'btn btn-outline blue dialog',
-	            action: function () {
-	            	// close
-	            	}
-	    	},
-	        formSubmit: {
-	            text: [[#{gen.confirmBtn}]],
-	            btnClass: 'btn btn-primary',
-	            action: function () {
-	            
-	            	var field = $("#conditionFields").val();
-	            	var fieldType = $("#conditionFields option:selected").attr("type")
-					var operator = $("#conditionOperator option:selected").text();
-					var condition = $("#condition").val();
-					var conditionTrimAndLowerCase = condition.trim().toLowerCase();
+	function showDialogCondition() {
+	    getOntologyFields();
+	    var comboFields = $('#fields').html();
+	    var comboCondition = $('#select_operator').html();
 
-					var tempCondition = (+condition) === (+condition) ? parseFloat(condition) : condition; // Used to save in addWhereExpression
-
-					if (conditionTrimAndLowerCase !== "null"){
-						var c = Number(condition);
-						if(fieldType=="string") {
-							condition = "'"+condition+"'";
-						}
-					}else{
-						tempCondition = condition = null;
-					}
-					//if field is an array add elemAtt function
-					if(!$quasar){
-						var arraysplited = field.split('.');					
-						var isNumber = Number.isInteger(parseFloat(arraysplited[arraysplited.length - 1]));
-						if(isNumber){
-							var subSt= field.substring(0,field.lastIndexOf(".") );
-							field = "elemAt("+subSt+","+arraysplited[arraysplited.length - 1]+")";						
-						}
-					}
-					
-
-					if( operator == " < "){ operator=" &#60; "; }else if( operator == "<="){operator=" &#60;= "; }
-					queryCondition = field + operator + condition;
-					var add = validateCondition(queryCondition);
-					if( add ){
-						var newOptionWhere ='<option id="condicion'+indexCondition+'"condition="'+queryCondition+'" selected >'+queryCondition+'</option>';
-								
-								$('#where').append(newOptionWhere);
-								$('#where').selectpicker('refresh')
-						createQuery();
-					}
+	    $.confirm({
+	        title: configLabels.fieldsTitle,
+	        content: generateDialogContent(comboFields, comboCondition),
+	        onOpen: function () { this.$content.find("option[id='all']").prop('disabled', 'disabled'); },
+	        onClose: function () { this.$content.find("option[id='all']").prop('disabled', ''); },
+	        buttons: {
+	            close: {
+	                text: [[#{gen.cancelBtn}]],
+	                btnClass: 'btn btn-outline blue dialog',
+	                action: function () {}
+	            },
+	            formSubmit: {
+	                text: configLabels.labelAddOption,
+	                btnClass: 'btn btn-primary',
+	                action: function () {
+	                    var field = $("#conditionFields").val();
+	                    var fieldType = $("#conditionFields option:selected").attr("type");
+	                    var operator = $("#conditionOperator option:selected").text();
+	                    var condition = $("#condition").val();
+	                    if (fieldType == "string") {
+	                        condition = "'" + condition + "'";
+	                    }
+	                    var queryCondition = field + operator + condition;
+	                    if (field && operator && condition) {
+	                        var add = validateCondition(queryCondition);
+	                        if (add) {
+	                            var newOptionWhere = '<option id="condition' + indexCondition + '" condition="' + queryCondition + '" selected >' + queryCondition + '</option>';
+	                            $('#where').append(newOptionWhere);
+	                            $('#where').selectpicker('refresh');
+	                            createQuery();
+	                        }
+	                    } else {
+	                        toastr.error('Please fill all fields', '');
+	                    }
+	                }
 	            }
 	        }
-	    },
-	    onContentReady: function () {
-	        // bind to events
-	        var jc = this;
-	        getOntologyFields();
-	        this.$content.find('form').on('submit', function (e) {
-	            // if the user submits the form by pressing enter in the field.
-	            e.preventDefault();
-	            jc.$$formSubmit.trigger('click'); // reference the button and click it
-	        });
-	    }
-	});+]*/
-	};
+	    });
+	}
 
-
-	var indexOrderby = 0;
-	// MODAL ORDERBY
-	function showDialogOrderBy(){
-		var comboFields=$('#fields').html();
-		var comboOrders=$('#form_order').html();
-		/*[+
-		$.confirm({
-	    title: [[#{crud.orderby}]],
-	    content: '' +
-	    '<form action="" class="form_order" id="form_order">' +
-	    '<div class="form-group">' +
-	    '<label class="select-fields">Select Fields</label> <select id="orderFields" class="form-control querySelect" data-width="100%" style="margin-bottom:10px">'+ comboFields +
-	    '</select>' +
-	    '<label class="select-fields">Order Type</label>' +
-	    '<select class="element select small form-control" id="orderType" name="orderType">'+comboOrders+'</select></div>' +
-	    '<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" /></form>',
-	    buttons: {
-	        cancel: {
-	            text: [[#{gen.cancelBtn}]],
-	            btnClass: 'btn btn-outline blue dialog',
-	            action: function () {
-	            	// close
-	            	}
-	        },
-	        formSubmit: {
-	            text: [[#{gen.confirmBtn}]],
-	            btnClass: 'btn btn-primary',
-	            action: function () {
-	       			  var campo = $("#orderFields").val();
-					  var orden = $("#orderType").val();
-					  var orderCondition = campo +' '+ orden;
-					  
-					  //if field is an array add elemAtt function
-					if(!$quasar){
-						var arraysplited = campo.split('.');					
-						var isNumber = Number.isInteger(parseFloat(arraysplited[arraysplited.length - 1]));
-						if(isNumber){
-							var subSt= campo.substring(0,campo.lastIndexOf(".") );
-							campo = "elemAt("+subSt+","+arraysplited[arraysplited.length - 1]+")";						
-						}		
-					}						
-					if ( campo !== $("#orderby").find("option[id='selectFields']").val() && orden){					
-							var add = validateOrderby(orderCondition);
-							if( add ){
-								    var newOrderby ='<option id="orderby'+indexCondition+'" name="'+campo+' '+orden+'"  selected >'+ campo +' '+ orden +'</option>';
-									$('#orderby').append(newOrderby);
-									$('#orderby').selectpicker('refresh');
-									createQuery();
-							}
-							indexOrderby++;
-							} else {
-								toastr.error(messaOrder,'');
-							}
+	function showDialogOrderBy() {
+	    var comboFields = $('#fields').html();
+	    var comboOrders = $('#form_order').html();
+	    $.confirm({
+	        title: configLabels.fieldsOrderBy,
+	        content: '<form action="" class="form_order" id="form_order">' +
+	            '<div class="form-group">' +
+	            '<label>' + configLabels.fieldsSelectTitle + '</label>' +
+	            '<select id="orderFields" class="form-control querySelect margin-bottom-10" data-width="100%">' +
+	            comboFields +
+	            '</select>' +
+	            '<label>' + configLabels.labelOrder + '</label>' +
+	            '<select class="element select small form-control margin-bottom-10" id="orderType" name="orderType">' +
+	            comboOrders +
+	            '</select>' +
+	            '</div></form>',
+	        buttons: {
+	            close: {
+	                text: [[#{gen.cancelBtn}]],
+	                btnClass: 'btn btn-outline blue dialog',
+	                action: function () {}
+	            },
+	            formSubmit: {
+	                text: configLabels.labelAddOption,
+	                btnClass: 'btn btn-primary',
+	                action: function () {
+	                    var field = $("#orderFields").val();
+	                    var orden = $("#orderType").val();
+	                    var orderCondition = field + ' ' + orden;
+	                    if (field && orden) {
+	                        var add = validateOrderby(orderCondition);
+	                        if (add) {
+	                            var newOrderby = '<option id="orderby' + indexCondition + '" name="' + field + ' ' + orden + '"  selected >' + field + ' ' + orden + '</option>';
+	                            $('#orderby').append(newOrderby);
+	                            $('#orderby').selectpicker('refresh');
+	                            createQuery();
+	                        }
+	                    } else {
+	                        toastr.error('Please fill all fields', '');
+	                    }
+	                }
 	            }
 	        }
-	    },
-	    onContentReady: function () {
-	        // bind to events
-	        var jc = this;
-	        getOntologyFields();
-	        this.$content.find('form').on('submit', function (e) {
-	            // if the user submits the form by pressing enter in the field.
-	            e.preventDefault();
-	            jc.$$formSubmit.trigger('click'); // reference the button and click it
-	        });
-	    }
-	});+]*/
+	    });
 	}
 
 	function addCondition()	{ showDialogCondition(); }

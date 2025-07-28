@@ -238,6 +238,8 @@ public class KeycloakPlugableAuthenticator implements PlugableOauthAuthenticator
 	private void createUser(User user) {
 		if (!userService.userExists(user.getUsername())) {
 			userService.createUser(user);
+		} else {
+			userService.updateUser(user);
 		}
 	}
 

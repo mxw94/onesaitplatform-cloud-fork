@@ -202,7 +202,6 @@ onesaitplatform: #Config onesait Platform specific
       tools.mongoshell.path: mongo
       tools.useSequentialOps: true
       digitaltwin.database: digital_twin
-      quasar.connector.http.endpoint: http://localhost:18200/query/fs/
    database.timescaledb:
       enabled: false
       url: jdbc:postgresql://localhost:5432/?currentSchema=public

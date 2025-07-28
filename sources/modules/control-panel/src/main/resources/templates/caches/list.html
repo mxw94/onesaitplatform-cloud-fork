@@ -114,9 +114,13 @@
 									<a href="" class="collapse" data-original-title="" title=""> </a>
 									<a href="" class="fullscreen" data-original-title="" title=""> </a>
 								</div>
-								<div class="pull-right btn-group btn-title-group" id="divcreate" >
-									<button sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" type="button" class="btn btn-primary button-plus-create" onclick="location.href='../caches/create'" ><a><i class="icon-new" style="color:white;"></i></a></button>		
-								</div>							
+								<div class="pull-right btn-title-group">
+									<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="deleteHazelcastCaches()" th:text="#{cache.clear.hazelcast}" >Clear Hazelcast-caches</a>
+									<a sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" type="button" class="btn btn-outline blue dialog btn-no-border" onclick="deleteSecondLevelCaches()" th:text="#{cache.clear.secondLevel}" >Clear Second-level-cache</a>
+									<div class="pull-right btn-group" id="divcreate">
+										<button sec:authorize="@securityService.hasAnyRole('ROLE_ADMINISTRATOR')" type="button" class="btn btn-primary button-plus-create" onclick="location.href='../caches/create'" ><a><i class="icon-new" style="color:white;"></i></a></button>		
+									</div>	
+								</div>						
 								<!--<div class="actions margin-right-20">
 									<div class="btn-group">									
 										<button id="search-toggle" type="button" class="btn btn-outline btn-circle blue btn-outline" onclick="$('#searchFilter').toggleClass('hide')"><span th:text="#{gen.search}"> Search </span></button>									
@@ -262,6 +266,10 @@
 	var deleteError = [[#{cache.delete.error}]] || 'Error!';
 	var cancelBtn = [[#{gen.cancelBtn}]] || 'Cancel';
 	var confirmBtn = [[#{gen.confirmBtn}]] || 'Confirm';
+	var deleteHazelcast = [[#{cache.delete.hazelcast}]];
+	var deleteHazelcastText = [[#{cache.delete.text.hazelcast}]];
+	var deleteSecondLevel = [[#{cache.delete.secondlevel}]];
+	var deleteSecondLevelText = [[#{cache.delete.text.secondlevel}]];
 	
 	search[0] ? $('#identification').val(search[0]) : search[0] = '';
 	console.log('SEARCHING ... [ Identification: ' + search[0] + ']');
@@ -336,6 +344,99 @@
 			}
 		});
 	}
+	
+	function deleteHazelcastCaches() {
+	    const csrf_value = $("meta[name='_csrf']").attr("content");
+	    const csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+	    $.confirm({
+	        icon: 'fas fa-chart-pie',
+	        title: deleteHazelcast,
+	        theme: 'light',
+	        columnClass: 'medium',
+	        content: deleteHazelcastText,
+	        draggable: true,
+			dragWindowGap: 100,
+			backgroundDismiss: true,
+	        buttons: {
+	            close: {
+	                text: cancelBtn,
+	                btnClass: 'btn btn-sm btn-outline btn-circle blue',
+	                action: function () {} // cerrar sin hacer nada
+	            },
+	            Ok: {
+	                text: confirmBtn,
+	                btnClass: 'btn btn-sm btn-outline btn-circle btn-primary',
+	                action: function () {
+	                    $.ajax({url: '/controlpanel/api/caches/hazelcast-caches', headers: {[csrf_header]: csrf_value}, type: 'DELETE',
+	                        success: function () {	                       
+	                        },
+	                        error: function(xhr, status, error) {
+								 var errorMessage = deleteError;
+								 if(typeof xhr.responseJSON !== 'undefined' &&
+										 typeof xhr.responseJSON.cause !== 'undefined' ){
+									 errorMessage = xhr.responseJSON.cause;
+								 }
+								 $.alert({
+										title : 'ERROR!',
+										type : 'red',
+										theme : 'light',
+										content :  errorMessage
+									});
+								}
+	                    });
+	                }
+	            }
+	        }
+	    });
+	}
+	
+	function deleteSecondLevelCaches() {
+	    const csrf_value = $("meta[name='_csrf']").attr("content");
+	    const csrf_header = $("meta[name='_csrf_header']").attr("content");
+
+	    $.confirm({
+	        icon: 'fas fa-chart-pie',
+	        title: deleteSecondLevel,
+	        theme: 'light',
+	        columnClass: 'medium',
+	        content: deleteSecondLevelText,
+	        draggable: true,
+			dragWindowGap: 100,
+			backgroundDismiss: true,
+	        buttons: {
+	            close: {
+	                text: cancelBtn,
+	                btnClass: 'btn btn-sm btn-outline btn-circle blue',
+	                action: function () {} // cerrar sin hacer nada
+	            },
+	            Ok: {
+	                text: confirmBtn,
+	                btnClass: 'btn btn-sm btn-outline btn-circle btn-primary',
+	                action: function () {
+	                    $.ajax({url: '/controlpanel/api/caches/second-level-cache', headers: {[csrf_header]: csrf_value}, type: 'DELETE',
+	                        success: function () {
+	                        },
+	                        error: function(xhr, status, error) {
+								 var errorMessage = deleteError;
+								 if(typeof xhr.responseJSON !== 'undefined' &&
+										 typeof xhr.responseJSON.cause !== 'undefined' ){
+									 errorMessage = xhr.responseJSON.cause;
+								 }
+								 $.alert({
+										title : 'ERROR!',
+										type : 'red',
+										theme : 'light',
+										content :  errorMessage
+									});
+								}
+	                    });
+	                }
+	            }
+	        }
+	    });
+	}
+
 
 
 	$(window).on('pageshow', function(event) {

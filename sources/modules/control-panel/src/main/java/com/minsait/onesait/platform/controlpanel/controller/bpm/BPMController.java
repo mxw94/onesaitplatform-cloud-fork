@@ -16,6 +16,7 @@ package com.minsait.onesait.platform.controlpanel.controller.bpm;
 
 import java.io.File;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.CollectionUtils;
@@ -59,9 +62,10 @@ import com.minsait.onesait.platform.config.model.AppList;
 import com.minsait.onesait.platform.config.model.AppRoleListOauth;
 import com.minsait.onesait.platform.config.model.Configuration;
 import com.minsait.onesait.platform.config.model.Configuration.Type;
-import com.minsait.onesait.platform.config.model.base.OPResource;
+import com.minsait.onesait.platform.config.model.security.UserPrincipal;
 import com.minsait.onesait.platform.config.services.app.AppService;
 import com.minsait.onesait.platform.config.services.bpm.BPMTenantService;
+import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramDTO;
 import com.minsait.onesait.platform.config.services.bpmdiagram.BpmDiagramService;
 import com.minsait.onesait.platform.config.services.configuration.ConfigurationService;
 import com.minsait.onesait.platform.config.services.user.UserService;
@@ -69,6 +73,7 @@ import com.minsait.onesait.platform.controlpanel.utils.AppWebUtils;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesService;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.Module;
 import com.minsait.onesait.platform.resources.service.IntegrationResourcesServiceImpl.ServiceUrl;
+import com.minsait.onesait.platform.service.BpmService;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
@@ -90,6 +95,8 @@ public class BPMController {
 	@Autowired
 	private BPMTenantService tenantService;
 	@Autowired
+	private BpmService bpmService;
+	@Autowired
 	private AppWebUtils utils;
 	@Autowired
 	private IntegrationResourcesService resourcesService;
@@ -108,6 +115,7 @@ public class BPMController {
 	public static final String ROOT_NODE_REALMS = "realms";
 	private static final String REDIRECT_PROJECT_WIZARD = "redirect:/projects/createwizard/";
 	private static final String REDIRECT_PROJECT_SHOW = "redirect:/projects/update/";
+
 	@PostConstruct
 	void initRestTemplate() {
 		restTemplate = new RestTemplate(SSLUtil.getHttpRequestFactoryRuntime(true));
@@ -205,6 +213,7 @@ public class BPMController {
 			int i = 0;
 			for (final MultipartFile mf : data) {
 				file = new File("/tmp/" + mf.getOriginalFilename());
+				//file = new File("S:\\tmp\\" + mf.getOriginalFilename());
 				Files.write(file.toPath(), mf.getBytes());
 				formData.add("data" + i, new FileSystemResource(file));
 				i++;
@@ -231,7 +240,7 @@ public class BPMController {
 				bpmDiagramService.updateBpmProcessId(diagramId, proccessId, userService.getUser(utils.getUserId()));
 
 			}
-			
+
 		} catch (final HttpClientErrorException | HttpServerErrorException e) {
 			log.error("Error while uploading bpmn file: {}", e.getResponseBodyAsString(), e);
 			return new ResponseEntity<>(e.getResponseBodyAsString(), HttpStatus.INTERNAL_SERVER_ERROR);
@@ -245,7 +254,22 @@ public class BPMController {
 					file.delete();
 				}
 			}
-
+			final List<Map<String, Object>> processElements = (List<Map<String, Object>>) bpmService.getAllProcessDef(
+					userService.getUserToken(userService.getUser(utils.getUserId())).get(0).getToken());
+			final BpmDiagramDTO bpmDiagram = bpmDiagramService.getBpmById(diagramId);
+				if (bpmDiagram.getProcessId() != null) {
+					boolean foundMatch = false;
+					for (final Map<String, Object> processElement : processElements) {
+						final String deploymentId = (String) processElement.get("deploymentId");
+						if (bpmDiagram.getProcessId().equals(deploymentId)) {
+							foundMatch = true;
+							break;
+						}
+					}
+					if(!foundMatch) {
+						return new ResponseEntity<>("An error occurred while deploying the BPM, please check the BPM flow.", HttpStatus.BAD_REQUEST);
+					}
+				}
 		}
 		return new ResponseEntity<>(HttpStatus.OK);
 	}
@@ -257,7 +281,7 @@ public class BPMController {
 		try {
 			restTemplate.exchange(
 					resourcesService.getUrl(Module.BPM_ENGINE, ServiceUrl.BASE) + "/management/sync-users",
-					HttpMethod.POST, new HttpEntity<>(headers), String.class);
+					HttpMethod.POST, new HttpEntity<>("", headers), String.class);
 
 		} catch (final HttpClientErrorException | HttpServerErrorException e) {
 			log.error("Error while synchronizing users: {}", e.getResponseBodyAsString(), e);
@@ -337,11 +361,11 @@ public class BPMController {
 		return node;
 	}
 
-    @GetMapping("/{mode}/create")
-    public String create(Model model, @PathVariable("mode") String mode, HttpServletRequest request) {
-        String currentPath = request.getServletPath();
-        model.addAttribute("path", currentPath);
-        final Object projectId = httpSession.getAttribute(APP_ID);
+	@GetMapping("/{mode}/create")
+	public String create(Model model, @PathVariable("mode") String mode, HttpServletRequest request) {
+		String currentPath = request.getServletPath();
+		model.addAttribute("path", currentPath);
+		final Object projectId = httpSession.getAttribute(APP_ID);
 		if (projectId != null) {
 			model.addAttribute(APP_ID, projectId.toString());
 		}
@@ -349,22 +373,23 @@ public class BPMController {
 		if (projectWizardId != null) {
 			model.addAttribute(APP_WIZARD_ID, projectWizardId.toString());
 		}
-        return "bpm/bpm-diagram/create";
-    }
+		return "bpm/bpm-diagram/create";
+	}
 
-    @GetMapping("/bpm-diagram/chooser")
-    public String chooser(Model model) {
+	@GetMapping("/bpm-diagram/chooser")
+	public String chooser(Model model) {
 
-        return "bpm/bpm-diagram/chooser";
-    }
+		return "bpm/bpm-diagram/chooser";
+	}
 
-    @GetMapping("/{mode}/update/{id}")
-    public String edit(@PathVariable("id") String id, @PathVariable("mode") String mode, Model model, HttpServletRequest request) {
-        String currentPath = request.getServletPath();
-        model.addAttribute("path", currentPath);
-        model.addAttribute("bpmId", id);
-        return "bpm/bpm-diagram/show";
-    }
+	@GetMapping("/{mode}/update/{id}")
+	public String edit(@PathVariable("id") String id, @PathVariable("mode") String mode, Model model,
+			HttpServletRequest request) {
+		String currentPath = request.getServletPath();
+		model.addAttribute("path", currentPath);
+		model.addAttribute("bpmId", id);
+		return "bpm/bpm-diagram/show";
+	}
 
 	private JsonNode getConfigMap(Type type) {
 		final Configuration config = getDBConfig(type);

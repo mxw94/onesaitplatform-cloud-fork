@@ -182,15 +182,24 @@ public class FileIOUtils {
 	}
 
 	private void unzipFile(String directory, File targetFile) {
-		try (final ZipFile zipFile = new ZipFile(targetFile)) {
+		try {
+			unzipAndClose(directory, targetFile); 
+			Files.delete(targetFile.toPath());    
+			log.debug("Removed scaffolding");
+		} catch (Exception e) {
+			log.error("Could not unzip scaffolding project: ", e);
+			throw new GenericRuntimeOPException(e);
+		}
+	}
 
-			final Enumeration<?> enu = zipFile.entries();
+	private void unzipAndClose(String directory, File targetFile) throws IOException {
+		try (ZipFile zipFile = new ZipFile(targetFile)) {
+
+			final Enumeration<? extends ZipEntry> enu = zipFile.entries();
 			while (enu.hasMoreElements()) {
-				final ZipEntry zipEntry = (ZipEntry) enu.nextElement();
-
+				final ZipEntry zipEntry = enu.nextElement();
 				final String name = zipEntry.getName();
 
-				// Do we need to create a directory ?
 				final File file = new File(directory + File.separator + name);
 				if (name.endsWith("/")) {
 					file.mkdirs();
@@ -201,18 +210,12 @@ public class FileIOUtils {
 				if (parent != null) {
 					parent.mkdirs();
 				}
+
 				writeFile(zipFile, zipEntry, file);
-
 			}
-
-			Files.delete(targetFile.toPath());
-			log.debug("Removed scaffolding");
-
-		} catch (final Exception e) {
-			log.error("Could not unzip scaffolding project: ", e);
-			throw new GenericRuntimeOPException(e);
 		}
 	}
+
 
 	private void writeFile(ZipFile zipFile, ZipEntry zipEntry, File file) throws IOException {
 		// Extract the file

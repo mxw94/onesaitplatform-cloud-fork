@@ -14,11 +14,21 @@
  */
 package com.minsait.onesait.platform.config.model;
 
+import java.io.IOException;
+import java.util.Map;
+import java.util.Set;
+
 import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.config.model.base.AuditableEntityWithUUID;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
@@ -37,7 +47,7 @@ import lombok.Setter;
 @Entity
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "QUERY_TEMPLATE")
-public class QueryTemplate extends AuditableEntityWithUUID {
+public class QueryTemplate extends AuditableEntityWithUUID implements Versionable<QueryTemplate> {
 
 	private static final long serialVersionUID = 1L;
 
@@ -85,5 +95,53 @@ public class QueryTemplate extends AuditableEntityWithUUID {
 	@Column(name = "QUERY_TYPE")
 	@NotNull
 	private QueryType type;
+
+	@Override
+	public String serialize() throws IOException {
+		final ObjectNode node = mapper.valueToTree(this);
+		node.put("ontology", ontology == null ? null : ontology.getId());
+		try {
+			return mapper.writeValueAsString(node);
+		} catch (final JsonProcessingException e) {
+			return null;
+		}
+	}
+
+	@JsonSetter("ontology")
+	public void setOntologyJson(String id) {
+		if (StringUtils.hasText(id)) {
+			final Ontology o = new Ontology();
+			o.setId(id);
+			ontology = o;
+		}
+	}
+
+	@Override
+	public String fileName() {
+		return getId() + ".yaml";
+	}
+
+	@Override
+	public String getUserJson() {
+		return null;
+	}
+
+	@Override
+	public void setOwnerUserId(String userId) {
+	}
+
+	@Override
+	public Versionable<QueryTemplate> runExclusions(Map<String, Set<String>> excludedIds, Set<String> excludedUsers) {
+		Versionable<QueryTemplate> queryTemplate = Versionable.super.runExclusions(excludedIds, excludedUsers);
+		if (queryTemplate != null) {
+			if (ontology != null && !CollectionUtils.isEmpty(excludedIds)
+					&& !CollectionUtils.isEmpty(excludedIds.get(Ontology.class.getSimpleName()))
+					&& excludedIds.get(Ontology.class.getSimpleName()).contains(ontology.getId())) {
+				addIdToExclusions(this.getClass().getSimpleName(), getId(), excludedIds);
+				queryTemplate = null;
+			}
+		}
+		return queryTemplate;
+	}
 
 }

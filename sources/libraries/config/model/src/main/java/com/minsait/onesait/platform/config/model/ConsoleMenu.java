@@ -14,12 +14,20 @@
  */
 package com.minsait.onesait.platform.config.model;
 
+import java.io.IOException;
+
 import org.eclipse.persistence.annotations.CascadeOnDelete;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.minsait.onesait.platform.config.model.base.AuditableEntity;
+import com.minsait.onesait.platform.config.model.interfaces.Versionable;
 import com.minsait.onesait.platform.config.model.listener.AuditEntityListener;
 import com.minsait.onesait.platform.config.model.listener.VersioningListener;
 
@@ -39,7 +47,7 @@ import lombok.Setter;
 @Entity
 @EntityListeners({ AuditingEntityListener.class, VersioningListener.class, AuditEntityListener.class })
 @Table(name = "CONSOLE_MENU")
-public class ConsoleMenu extends AuditableEntity {
+public class ConsoleMenu extends AuditableEntity implements Versionable<ConsoleMenu> {
 
 	private static final long serialVersionUID = 1L;
 
@@ -65,5 +73,49 @@ public class ConsoleMenu extends AuditableEntity {
 	@Getter
 	@Setter
 	private Role roleType;
+
+	@Override
+	public String fileName() {
+		return getId() + ".yaml";
+	}
+
+	@Override
+	public String serialize() throws IOException {
+		final ObjectNode node = mapper.valueToTree(this);
+		node.put("roleType", roleType == null ? null : roleType.getId());
+		node.set("json", new ObjectMapper().readTree(json));
+		try {
+			return mapper.writeValueAsString(node);
+		} catch (final JsonProcessingException e) {
+			return null;
+		}
+	}
+
+	@JsonSetter("json")
+	public void setJsonJson(ObjectNode node) {
+		try {
+			json = new ObjectMapper().writeValueAsString(node);
+		} catch (final JsonProcessingException e) {
+			json = null;
+		}
+	}
+
+	@JsonSetter("roleType")
+	public void setRoleTypeJson(String id) {
+		if (StringUtils.hasText(id)) {
+			final Role o = new Role();
+			o.setId(id);
+			this.roleType = o;
+		}
+	}
+
+	@Override
+	public String getUserJson() {
+		return null;
+	}
+
+	@Override
+	public void setOwnerUserId(String userId) {
+	}
 
 }

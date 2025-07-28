@@ -214,7 +214,9 @@
 				deleteFunctionInfo: [[#{serverless.function.delete.info}]],
 				syncContent: [[#{versioning.sync.repo.content}]],
 				syncTitle: [[#{versioning.sync.repo.title}]],
-				loadBranchesMsg: [[#{versioning.load.branches.err}]]
+				loadBranchesMsg: [[#{versioning.load.branches.err}]],
+				notIncrementalMsg: [[#{versioning.not.incremental.msg}]],
+				notIncrementalTitle: [[#{versioning.not.incremental.title}]]
 				
 			};
 		var baseUrl = [[@{/versioning}]]
@@ -298,6 +300,15 @@
 		    	if($('#restore-from').val() !== '')
 		    		loadBranchesAndTags();
 		    })
+		    $('#checkbox-incremental').click()
+		    
+		    $('#form-git-config').on('submit', function(e){
+		    	if ($('#checkbox-incremental').is(':checked')) {
+	    	      return true;
+	    	    }
+		    	e.preventDefault();
+		    	confirmNotIncremental(this);
+		    })
 		});
 		
 		var loadBranchesAndTags = () =>{
@@ -305,15 +316,16 @@
 			let username = $('#git-username').val();
 			let token = $('#git-token').val();
 			let payload = {'gitProject':site,'gitUser': username, 'gitToken':token}
-
+			
+			let h = {}
+    		h[csrfHeader] = csrfToken;
+    		h['Content-Type'] = 'application/json'
+			
 			fetch('/controlpanel/versioning/restore/platform/branches',
 				{	
 				
 					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-						csrfHeader: csrfToken
-					},
+					headers:h,
 					body: JSON.stringify(payload)
 				}		
 			)
@@ -394,6 +406,32 @@
 								console.error(e);
 								window.location.reload()
 							})
+						}											
+					}					
+				}
+			});
+		}
+		
+		var confirmNotIncremental = (obj) =>{
+			$.confirm({
+				title: `${constants.notIncrementalTitle}`,
+				theme: 'light',
+				columnClass: 'medium',
+				content: constants.notIncrementalMsg,
+				draggable: true,
+				dragWindowGap: 100,
+				backgroundDismiss: true,
+				buttons: {
+					close: {
+						text: headerJson.btnClose,
+						btnClass: 'btn btn-outline blue dialog',
+						action: function (){} //GENERIC CLOSE.		
+					},
+					Ok: {
+						text: 'OK',
+						btnClass: 'btn btn-primary',
+						action: function() { 
+							 obj.submit();
 						}											
 					}					
 				}

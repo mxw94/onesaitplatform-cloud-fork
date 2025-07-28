@@ -102,15 +102,19 @@
 							<div class="col-md-6 col-sm-6 col-xs-12">
 								<div class="pull-right">
 									<!-- DELETE -->
-									<button th:if="${dataModel.identification} != null AND (${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'} OR ${#strings.arrayJoin(#authentication.authorities, '')} == ${dataModel.user.role.id})" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" th:attr="onclick='deleteDataModelConfirmation(\'' + ${dataModel.id} + '\');'" value="Remove" ><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>	
+									<button th:if="${dataModel.identification} != null AND (${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'} OR ${currentUser} == ${dataModel.user.userId})" id="deleteBtn" type="button" class="btn btn-primary btn-primary-delete" name="delete" th:attr="onclick='deleteDataModelConfirmation(\'' + ${dataModel.id} + '\');'" value="Remove" ><i class="icon-delete"></i><span th:text="#{gen.deleteBtn}" class="delete-btn-text"> Delete</span></button>	
 		
 									<span th:if="${dataModel.identification} != null" class="sep" ></span>
 															
 									<!-- CANCEL -->
-									<button id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/datamodels/list} + '\');'" th:value="#{gen.cancelBtn}" ><span th:text="#{gen.cancelBtn}"> Cancel</span></button>
+									<button th:if="(${appId} == null) and (${appWizardId} == null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/datamodels/list} + '\');'" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/update/} + ${appId} + '\');'" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
+									<button th:if="(${appWizardId} != null)" id="cancelBtn" type="button" class="btn btn-primary-cancel" name="cancel"  th:value="#{gen.cancelBtn}" value="cancel" th:attr="onclick='javascript:navigateUrl(\'' + @{/projects/createwizard/} + '\');'" ><span th:text="#{gen.cancelBtn}"> Cancel </span></button>
 
 									<!-- UPDATE -->
-									<button th:if="${dataModel.identification} != null AND (${dataModel.isPublic} OR ${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'} OR ${#strings.arrayJoin(#authentication.authorities, '')} == ${dataModel.user.role.id})" id="updateBtn" type="button" class="btn btn-primary btn-primary-save" name="update" th:attr="onclick='javascript:navigateUrl(\'' + @{|/datamodels/update/${dataModel.id}/|} + '\');'"  th:value="#{gen.editBtn}" ><span th:text="#{gen.editBtn}"> Edit</span></button>
+									<button th:if="(${appId} == null) AND ${dataModel.identification} != null AND (${dataModel.isPublic} OR ${#strings.arrayJoin(#authentication.authorities, '') == 'ROLE_ADMINISTRATOR'} OR ${#strings.arrayJoin(#authentication.authorities, '')} == ${dataModel.user.role.id})" id="updateBtn" type="button" class="btn btn-primary btn-primary-save" name="update" th:attr="onclick='javascript:navigateUrl(\'' + @{|/datamodels/update/${dataModel.id}/|} + '\');'"  th:value="#{gen.editBtn}" ><span th:text="#{gen.editBtn}"> Edit</span></button>
+									<button th:if="(${appId} != null) AND ${access == true}" id="updateBtn" type="button" class="btn btn-primary btn-primary-save" name="update" th:attr="onclick='javascript:navigateUrl(\'' + @{|/datamodels/update/${dataModel.id}/|} + '\');'"  th:value="#{gen.editBtn}" ><span th:text="#{gen.editBtn}"> Edit</span></button>
+									
 								</div>
 							</div>
 						</div>
@@ -215,6 +219,7 @@
 	<script  th:inline="javascript">
 	var showLog = 1; // console.log toggle
 	var messageNotDeleteDataModel = [[#{datamodel.not.delete}]];
+	var messageNotDeleteDataModelApp = [[#{datamodel.not.delete.app}]];
 	var messageNotLastVersion = [[#{datamodel.delete.not.version}]];
 	var messageNotExistDataModel =  [[#{datamodel.delete.not.exist}]];
 	var messageDeletedSuccessfully =  [[#{datamodel.success.deleted}]];

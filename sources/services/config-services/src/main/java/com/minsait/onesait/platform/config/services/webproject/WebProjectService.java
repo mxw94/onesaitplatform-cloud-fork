@@ -17,6 +17,7 @@ package com.minsait.onesait.platform.config.services.webproject;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.HttpEntity;
 import org.springframework.web.client.RestTemplate;
@@ -49,15 +50,13 @@ public interface WebProjectService {
 
 	void uploadWebTemplate(String userId);
 
-	void deleteWebProject(String webProjectId, String userId);
-
 	boolean webProjectExists(String identification);
 
 	byte[] downloadZip(String file, String userId);
 
 	void loadGitDetails(WebProjectDTO web);
 
-	void uploadZip(File file, String userId);
+	void uploadZip(File file, String userId, Optional<String> projectName);
 
 	void unzipFile(String path, String fileName);
 

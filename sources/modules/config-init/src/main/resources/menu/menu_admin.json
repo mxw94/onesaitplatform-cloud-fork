@@ -16,9 +16,9 @@
 				{
 					"id": "favorites-manager",
 					"title": {
-						"EN": "Favorites Management",
-						"ES": "Gestión de Favoritos",
-						"FR": "Gestion des Favoris"
+						"EN": "Favorites",
+						"ES": "Favoritos",
+						"FR": "Favoris"
 					},
 					"icon": "",
 					"url": "/controlpanel/favorites/show",
@@ -41,7 +41,7 @@
 				{
 					"id": "environment",
 					"title": {
-						"EN": "Environment Management",
+						"EN": "Environment",
 						"ES": "Gestión del Entorno",
 						"FR": "Gestion de l'Environnement"
 					},
@@ -52,9 +52,9 @@
 				{
 					"id": "tenants",
 					"title": {
-						"EN": "Tenants Management",
-						"ES": "Gestión de Tenants",
-						"FR": "Gestion des Tenants"
+						"EN": "Tenants",
+						"ES": "Tenants",
+						"FR": "Tenants"
 					},
 					"icon": "",
 					"url": "/controlpanel/multitenancy/tenants",
@@ -63,9 +63,9 @@
 				{
 					"id": "plugins",
 					"title": {
-						"EN": "Plugins Management",
-						"ES": "Gestión de Plugins",
-						"FR": "Gestion des Plugins"
+						"EN": "Plugins",
+						"ES": "Plugins",
+						"FR": "Plugins"
 					},
 					"icon": "",
 					"url": "/controlpanel/plugins/list",
@@ -74,9 +74,9 @@
 				{
 					"id": "users",
 					"title": {
-						"EN": "Users Management",
-						"ES": "Gestión de Usuarios",
-						"FR": "Gestion des Utilisateurs"
+						"EN": "Users",
+						"ES": "Usuarios",
+						"FR": "Utilisateurs"
 					},
 					"icon": "",
 					"url": "/controlpanel/users/list",
@@ -85,9 +85,9 @@
 				{
 					"id": "menu",
 					"title": {
-						"EN": "Menu Management",
-						"ES": "Gestión de Menú",
-						"FR": "Gestion des menus"
+						"EN": "Menu",
+						"ES": "Menú",
+						"FR": "menus"
 					},
 					"icon": "",
 					"url": "/controlpanel/consolemenu/list",
@@ -96,9 +96,9 @@
 				{
 					"id": "themes",
 					"title": {
-						"EN": "Themes Management",
-						"ES": "Gestión de Temas",
-						"FR": "Gestion des thèmes"
+						"EN": "Themes",
+						"ES": "Temas",
+						"FR": "thèmes"
 					},
 					"icon": "",
 					"url": "/controlpanel/themes/list",
@@ -107,9 +107,9 @@
 				{
 					"id": "categorization",
 					"title": {
-						"EN": "Categorization Trees Management",
-						"ES": "Gestión de Árboles de Categorización",
-						"FR": "Gestion des arbres de catégorisation "
+						"EN": "Categorization Trees",
+						"ES": "Árboles de Categorización",
+						"FR": "arbres de catégorisation "
 					},
 					"icon": "",
 					"url": "/controlpanel/categorization/list",
@@ -118,9 +118,9 @@
 				{
 					"id": "categories",
 					"title": {
-						"EN": "Categories Management",
-						"ES": "Gestión de Categorías",
-						"FR": "Gestion des Catégories"
+						"EN": "Categories",
+						"ES": "Categorías",
+						"FR": "Catégories"
 					},
 					"icon": "",
 					"url": "/controlpanel/categories/list",
@@ -129,8 +129,8 @@
 				{
 					"id": "keycloak",
 					"title": {
-						"EN": "Keycloak Management",
-						"ES": "Gestión de Keycloak",
+						"EN": "Keycloak",
+						"ES": "Keycloak",
 						"FR": "Gestion de Keycloak"
 					},
 					"icon": "",
@@ -342,9 +342,9 @@
 				{
 					"id": "internationalization",
 					"title": {
-						"EN": "Internationalization Configuration",
-						"ES": "Configuración Internacionalizaciones",
-						"FR": "Configuration d'Internationalisations"
+						"EN": "Internationalization",
+						"ES": "Internacionalización",
+						"FR": "d'Internationalisations"
 					},
 					"icon": "",
 					"url": "/controlpanel/internationalizations/list",
@@ -353,9 +353,9 @@
 				{
 					"id": "load-data-entities",
 					"title": {
-						"EN": "Load Data Tool to Entities",
-						"ES": "Herramienta de Carga de Datos a Entidades",
-						"FR": "Outil de Chargement des Données dans des Entités"
+						"EN": "Load Data to Entities",
+						"ES": "Carga de Datos a Entidades",
+						"FR": "Chargement des Données dans des Entités"
 					},
 					"icon": "",
 					"url": "/controlpanel/jsontool/tools",
@@ -375,7 +375,7 @@
 				{
 					"id": "planner-rest",
 					"title": {
-						"EN": "REST Services Invocation Planner",
+						"EN": "REST Invocation Planner",
 						"ES": "Planificaciones de Invocación de APIs REST",
 						"FR": "Planificacion des REST Services Invocation"
 					},
@@ -386,9 +386,9 @@
 				{
 					"id": "mail-templates",
                     "title": {
-                        "EN": "Send Mail with WORD Template",
-                        "ES": "Enviar Correo con Plantilla WORD",
-                        "FR": "Envoyer un Courrier avec un Modèle WORD"
+                        "EN": "Send Mail with WORD",
+                        "ES": "Enviar Correo con WORD",
+                        "FR": "Envoyer un Courrier avec WORD"
                     },
                     "icon": "",
                     "url": "/controlpanel/emails/list",
@@ -397,8 +397,8 @@
                 {
 					"id": "mailboxes",
                     "title": {
-                        "EN": "Mailboxes Management",
-                        "ES": "Gestión de Buzones de Correo",
+                        "EN": "Mailboxes",
+                        "ES": "Buzones de Correo",
                         "FR": "Gestion de la Messagerie"
                     },
                     "icon": "",
@@ -419,9 +419,9 @@
 				{
 					"id": "tags",
                     "title": {
-                        "EN": "Platform Elements Tags",
-                        "ES": "Etiquetas Elementos Plataforma",
-                        "FR": "Tags des Éléments de la Plateforme"
+                        "EN": "Elements Tags",
+                        "ES": "Etiquetado Elementos",
+                        "FR": "Tags des Éléments"
                     },
                     "icon": "",
                     "url": "/controlpanel/tags",
@@ -441,9 +441,9 @@
 				{
 					"id": "export-import",
 					"title": {
-						"EN": "Export & Import Environment Tool",
-						"ES": "Herramienta de Exportación & Importación entre Entornos",
-						"FR": "Outil d'Exportation et d'Importation entre les Environnements"
+						"EN": "Export & Import Environment",
+						"ES": "Exportación & Importación entre Entornos",
+						"FR": "Exportation et d'Importation entre les Environnements"
 					},
 					"icon": "",
 					"url": "/controlpanel/migration/show",
@@ -452,9 +452,9 @@
 				{
 					"id": "cache",
 					"title": {
-						"EN": "Cache Management",
-						"ES": "Gestión de Caché",
-						"FR": "Gestion des Caches"
+						"EN": "Cache",
+						"ES": "Caché",
+						"FR": "Caches"
 					},
 					"icon": "",
 					"url": "/controlpanel/caches/list",
@@ -463,9 +463,9 @@
 				{
 					"id": "query-templates",
 					"title": {
-						"EN": "SQL Query Templates Management",
-						"ES": "Gestión de Plantillas de Consulta SQL",
-						"FR": "Gestion des Modèles de Requête SQL"
+						"EN": "SQL Query Templates",
+						"ES": "Plantillas de Consulta SQL",
+						"FR": "Modèles de Requête SQL"
 					},
 					"icon": "",
 					"url": "/controlpanel/querytemplates/list",
@@ -475,9 +475,9 @@
 				{
 					"id": "presto-connection",
 					"title": {
-						"EN": "Presto Connection Management",
-						"ES": "Gestión de Conexiones Presto",
-						"FR": "Gestion des Connexions à Presto"
+						"EN": "Presto Connection",
+						"ES": "Conexiones Presto",
+						"FR": "Connexions à Presto"
 					},
 					"icon": "",
 					"url": "/controlpanel/presto/datasources/list",
@@ -486,8 +486,8 @@
 				{
 					"id": "kafka-cluster",
 					"title": {
-						"EN": "Kafka Cluster Management",
-						"ES": "Gestión de Cluster Kafka",
+						"EN": "Kafka Cluster",
+						"ES": "Cluster Kafka",
 						"FR": "Gestion du Cluster Kafka"
 					},
 					"icon": "",
@@ -497,9 +497,9 @@
 				{
 					"id": "virtualbuckets",
 					"title": {
-						"EN": "Virtual Buckets Management",
-						"ES": "Gestión de Buckets Virtuales",
-						"FR": "Gestion des Buckets Virtuels"
+						"EN": "Virtual Buckets",
+						"ES": "Buckets Virtuales",
+						"FR": "Buckets Virtuels"
 					},
 					"icon": "",
 					"url": "/controlpanel/virtualbuckets/list",
@@ -508,9 +508,9 @@
 				{
 					"id": "datamodels",
 					"title": {
-						"EN": "Data Models & Asset Type Management",
-						"ES": "Modelos de Datos y Gestión de Tipos de Activos",
-						"FR": "Modèles de Données et Gestion des Types d'Actifs"
+						"EN": "Data Models & Asset Type",
+						"ES": "Modelos de Datos y Tipos de Activos",
+						"FR": "Modèles de Données et Types d'Actifs"
 					},
 					"icon": "",
 					"url": "/controlpanel/datamodels/list",
@@ -543,9 +543,9 @@
 				{
 					"id": "entities",
 					"title": {
-						"EN": "Entities Management",
-						"ES": "Gestión de Entidades",
-						"FR": "Gestion des Entités"
+						"EN": "Entities",
+						"ES": "Entidades",
+						"FR": "Entités"
 					},
 					"icon": "",
 					"url": "/controlpanel/ontologies/list",
@@ -553,9 +553,9 @@
 					"internalmenu": [
 						{
 							"title": {
-								"EN": "View Elements Lineage",
-								"ES": "Visualizar Linaje de Elementos",
-								"FR": "Visualiser le lignage des éléments"
+								"EN": "Elements Lineage",
+								"ES": "Linaje de Elementos",
+								"FR": "Lignage des éléments"
 							}
 						}
 					]
@@ -574,9 +574,9 @@
 				{
 					"id": "digital-clients",
 					"title": {
-						"EN": "Digital Clients Management",
-						"ES": "Gestión de Clientes Digitales",
-						"FR": "Gestion des Digital Clients"
+						"EN": "Digital Clients",
+						"ES": "Clientes Digitales",
+						"FR": "Digital Clients"
 					},
 					"icon": "",
 					"url": "/controlpanel/devices/list",
@@ -619,9 +619,9 @@
 				{
 					"id": "digital-twins",
 					"title": {
-						"EN": "Digital Twins WoT Management",
-						"ES": "Gestión de Digital Twins WoT",
-						"FR": "Gestion des Digital Twins WoT"
+						"EN": "Digital Twins WoT",
+						"ES": "Digital Twins WoT",
+						"FR": "Digital Twins WoT"
 					},
 					"icon": "",
 					"url": "/controlpanel/digitaltwins/list",
@@ -661,9 +661,9 @@
 				{
 					"id": "dataflows",
 					"title": {
-						"EN": "DataFlows Management",
-						"ES": "Gestión de DataFlows",
-						"FR": "Gestion des Dataflows"
+						"EN": "DataFlows",
+						"ES": "DataFlows",
+						"FR": "Dataflows"
 					},
 					"icon": "",
 					"url": "/controlpanel/dataflow/list",
@@ -696,9 +696,9 @@
 				{
 					"id": "notebooks",
 					"title": {
-						"EN": "Notebooks Management",
-						"ES": "Gestión de Notebooks",
-						"FR": "Gestion des Notebooks"
+						"EN": "Notebooks",
+						"ES": "Notebooks",
+						"FR": "Notebooks"
 					},
 					"icon": "",
 					"url": "/controlpanel/notebooks/list",
@@ -718,9 +718,9 @@
 				{
 					"id": "automl",
 					"title": {
-						"EN": "AutoML Predictors Management",
-						"ES": "Gestión de Predictores AutoML",
-						"FR": "Gestion des prédicteurs AutoML"
+						"EN": "AutoML Predictors",
+						"ES": "Predictores AutoML",
+						"FR": "prédicteurs AutoML"
 					},
 					"icon": "",
 					"url": "/controlpanel/predictors/list",
@@ -729,9 +729,9 @@
 				{
 					"id": "data-labeling",
 					"title": {
-						"EN": "Data Labeling Tool",
-						"ES": "Herramienta de Etiquetado de Datos",
-						"FR": "Outil d'Étiquetage de Données"
+						"EN": "Data Labeling",
+						"ES": "Etiquetado de Datos",
+						"FR": "Étiquetage de Données"
 					},
 					"icon": "",
 					"url": "/controlpanel/datalabeling/list",
@@ -740,9 +740,9 @@
 				{
 					"id": "data-refiner",
 					"title": {
-						"EN": "Data Refiner Tool",
-						"ES": "Herramienta Data Refiner",
-						"FR": "Outil Data Refiner"
+						"EN": "Data Refiner",
+						"ES": "Data Refiner",
+						"FR": "Data Refiner"
 					},
 					"icon": "",
 					"url": "/controlpanel/datacleanerui",
@@ -752,8 +752,8 @@
 					"id": "llm-flow-manager",
 					"title": {
 						"EN": "LLM Flow Manager",
-						"ES": "Gestión de Flujos LLM",
-						"FR": "Gestion des Flux LLM"
+						"ES": "Flujos LLM",
+						"FR": "Flux LLM"
 					},
 					"icon": "",
 					"url": "/controlpanel/flowise/list",
@@ -775,9 +775,9 @@
 				{
 					"id": "apis",
 					"title": {
-						"EN": "APIs Management",
-						"ES": "Gestión de APIs",
-						"FR": "Gestion des APIs"
+						"EN": "APIs",
+						"ES": "APIs",
+						"FR": "APIs"
 					},
 					"icon": "",
 					"url": "/controlpanel/apimanager/list",
@@ -786,9 +786,9 @@
 				{
 					"id": "microservices",
 					"title": {
-						"EN": "Microservices Management",
-						"ES": "Gestión de Microservicios",
-						"FR": "Gestion des Microservices"
+						"EN": "Microservices",
+						"ES": "Microservicios",
+						"FR": "Microservices"
 					},
 					"icon": "",
 					"url": "/controlpanel/microservices/list",
@@ -797,9 +797,9 @@
 				{
 					"id": "flows",
 					"title": {
-						"EN": "Flows Management",
-						"ES": "Gestión de Flujos",
-						"FR": "Gestion des Flux"
+						"EN": "Flows",
+						"ES": "Flujos",
+						"FR": "Flux"
 					},
 					"icon": "",
 					"url": "/controlpanel/flows/list",
@@ -808,9 +808,9 @@
 				{
 					"id": "bpm",
 					"title": {
-						"EN": "BPM Processes Management",
-						"ES": "Gestión de Procesos BPM",
-						"FR": "Gestion des Processus BPM"
+						"EN": "BPM Processes",
+						"ES": "Procesos BPM",
+						"FR": "Processus BPM"
 					},
 					"icon": "",
 					"url": "/controlpanel/bpm/list",
@@ -819,9 +819,9 @@
 				{
 					"id": "functions",
 					"title": {
-						"EN": "Functions Management",
-						"ES": "Gestión de Funciones",
-						"FR": "Gestion des Fonctions"
+						"EN": "Functions",
+						"ES": "Funciones",
+						"FR": "Fonctions"
 					},
 					"icon": "",
 					"url": "/controlpanel/serverless/applications",
@@ -830,9 +830,9 @@
 				{
 					"id": "drools",
 					"title": {
-						"EN": "Drools Rules Management",
-						"ES": "Gestión de Reglas Drools",
-						"FR": "Gestion des Règles Drools"
+						"EN": "Drools Rules",
+						"ES": "Reglas Drools",
+						"FR": "Règles Drools"
 					},
 					"icon": "",
 					"url": "/controlpanel/rule-domains/list",
@@ -854,9 +854,9 @@
 				{
 					"id": "dashboards",
 					"title": {
-						"EN": "Dashboards Management",
-						"ES": "Gestión de Dashboards",
-						"FR": "Gestion des Dashboards"
+						"EN": "Dashboards",
+						"ES": "Dashboards",
+						"FR": "Dashboards"
 					},
 					"icon": "",
 					"url": "/controlpanel/dashboards/list",
@@ -883,9 +883,9 @@
 				{
 					"id": "forms",
                     "title": {
-                        "EN": "Forms Management",
-                        "ES": "Gestión de Formularios",
-                        "FR": "Gestion des Formulaires"
+                        "EN": "Forms",
+                        "ES": "Formularios",
+                        "FR": "Formulaires"
                     },
                     "icon": "",
                     "url": "/controlpanel/forms/list",
@@ -894,9 +894,9 @@
                 {
                 	"id": "webapps",
                     "title": {
-						"EN": "WebApps Management",
-						"ES": "Gestión de WebApps",
-						"FR": "Gestion des WebApps"
+						"EN": "WebApps",
+						"ES": "WebApps",
+						"FR": "WebApps"
 					},
                     "icon": "",
                     "url": "/controlpanel/webprojects/list",
@@ -905,9 +905,9 @@
 				{
 					"id": "report",
 					"title": {
-						"EN": "Report Management",
-						"ES": "Gestión de Informes",
-						"FR": "Gestion des Rapports"
+						"EN": "Report",
+						"ES": "Informes",
+						"FR": "Rapports"
 					},
 					"icon": "",
 					"url": "/controlpanel/reports/list",
@@ -916,9 +916,9 @@
 				{
 					"id": "gir-viewer",
 					"title": {
-						"EN": "GIS Viewers Management",
-						"ES": "Gestión de Visores GIS",
-						"FR": "Gestion des Viseurs GIS"
+						"EN": "GIS Viewers",
+						"ES": "Visores GIS",
+						"FR": "Viseurs GIS"
 					},
 					"icon": "",
 					"url": "/controlpanel/viewers/list",
@@ -927,9 +927,9 @@
 				{
 					"id": "maps",
 					"title": {
-						"EN": "Maps Project Management",
+						"EN": "Maps Project",
 						"ES": "Gestión Proyectos Mapas",
-						"FR": "Gestion des Projets Cartes"
+						"FR": "Projets Cartes"
 					},
 					"icon": "",
 					"url": "/controlpanel/mapsproject/list",
@@ -1087,9 +1087,9 @@
 				{
 					"id": "open-data-datasets",
 					"title": {
-						"EN": "Open Data Datasets",
-						"ES": "Open Data Datasets",
-						"FR": "Open Data Datasets"
+						"EN": "Datasets",
+						"ES": "Datasets",
+						"FR": "Datasets"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/datasets/list",
@@ -1098,9 +1098,9 @@
 				{
 					"id": "open-data-resources",
 					"title": {
-						"EN": "Open Data Resources",
-						"ES": "Recursos Open Data",
-						"FR": "Ressources Open Data"
+						"EN": "Resources",
+						"ES": "Recursos",
+						"FR": "Ressources"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/resources/list",
@@ -1109,9 +1109,9 @@
 				{
 					"id": "open-data-organizations",
 					"title": {
-						"EN": "Open Data Organizations",
-						"ES": "Organizaciones Open Data",
-						"FR": "Organisations Open Data"
+						"EN": "Organizations",
+						"ES": "Organizaciones",
+						"FR": "Organisations"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/organizations/list",
@@ -1120,15 +1120,27 @@
 				{
 					"id": "open-data-typologies",
 					"title": {
-						"EN": "Typologies Management",
-						"ES": "Gestión de Tipologías",
-						"FR": "Gestion des Typologies"
+						"EN": "Typologies",
+						"ES": "Tipologías",
+						"FR": "Typologies"
 					},
 					"icon": "",
 					"url": "/controlpanel/opendata/typologies/list",
 					"active" : true
 				}
 			]
-		}
+		},
+        {
+            "title": {
+                "EN": "DOCUMENT MANAGER",
+                "ES": "GESTOR DOCUMENTAL",
+                "FR": "GESTIONNAIRE DE CONTENEURS"
+            },
+            "icon": "icon-open-data",
+            "url": "/controlpanel/documentmanager/show",
+            "active": true,
+            "submenu": [],
+            "id": "contentmanager"
+        }
 	]
 }

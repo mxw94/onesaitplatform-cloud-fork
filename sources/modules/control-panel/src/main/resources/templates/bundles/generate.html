@@ -738,78 +738,87 @@
 			    "plugins": ["state", "changed", "checkbox", "search"]
 			}).on("check_node.jstree uncheck_node.jstree", function(e, data) {
 			    let nodeId = data.node.id;
+			    if(classes.indexOf(nodeId.split("-class")[0]) !== -1){
+					data.node.children.forEach(function(childId){processId(childId, data.node.state.checked)});
+				}else{
+					processId(nodeId, data.node.state.checked);
+				}
 
-			    if (relatedResources[nodeId]) {
-			        relatedResources[nodeId].forEach(function(resourceId) {
-			            let stillRelated = Object.keys(relatedResources).some(appId =>
-			                appId !== nodeId &&
-			                relatedResources[appId].includes(resourceId) &&
-			                $('#versionablesJsTree').jstree('is_checked', appId)
-			            );
-			            if (!stillRelated) {
-			                $('#versionablesJsTree').jstree(data.node.state.checked ? 'check_node' : 'uncheck_node', resourceId);
-			            }
-			        });
-			    }
-
-			    if (relatedRealms[nodeId]) {
-			        relatedRealms[nodeId].forEach(function(realmId) {
-			            $('#versionablesJsTree').jstree(data.node.state.checked ? 'check_node' : 'uncheck_node', realmId);
-			        });
-			    }
-
-			    if (relatedRealmUsers[nodeId]) {
-			        relatedRealmUsers[nodeId].forEach(function(userId) {
-			            let stillRelated = Object.keys(relatedRealmUsers).some(appId =>
-			                appId !== nodeId &&
-			                relatedRealmUsers[appId].includes(userId) &&
-			                $('#versionablesJsTree').jstree('is_checked', appId)
-			            ) || Object.keys(relatedUsers).some(appId =>
-			                appId !== nodeId &&
-			                relatedUsers[appId].includes(userId) &&
-			                $('#versionablesJsTree').jstree('is_checked', appId)
-			            );
-			            if (!stillRelated) {
-			                $('#versionablesJsTree').jstree(data.node.state.checked ? 'check_node' : 'uncheck_node', userId);
-			            }
-			        });
-			    }
-
-			    if (typeof relatedUsers[nodeId] !== 'undefined') {
-			        relatedUsers[nodeId].forEach(function(userId) {
-			            let stillRelated = false;
-
-			            Object.keys(relatedUsers).forEach(function(appId) {
-			                if (
-			                    appId !== nodeId &&
-			                    relatedUsers[appId].includes(userId) &&
-			                    $('#versionablesJsTree').jstree('is_checked', appId)
-			                ) {
-			                    stillRelated = true;
-			                }
-			            });
-
-			            Object.keys(relatedRealmUsers).forEach(function(appId) {
-			                if (
-			                    appId !== nodeId &&
-			                    relatedRealmUsers[appId].includes(userId) &&
-			                    $('#versionablesJsTree').jstree('is_checked', appId)
-			                ) {
-			                    stillRelated = true;
-			                }
-			            });
-
-			            if (!stillRelated) {
-			                if (data.node.state.checked) {
-			                    $('#versionablesJsTree').jstree('check_node', userId);
-			                } else {
-			                    $('#versionablesJsTree').jstree('uncheck_node', userId);
-			                }
-			            }
-			        });
-			    }
 			});
 		};
+		
+		var processId = (nodeId, checked) => {
+		    if (relatedResources[nodeId]) {
+		        relatedResources[nodeId].forEach(function(resourceId) {
+		            let stillRelated = Object.keys(relatedResources).some(appId =>
+		                appId !== nodeId &&
+		                relatedResources[appId].includes(resourceId) &&
+		                $('#versionablesJsTree').jstree('is_checked', appId)
+		            );
+		            if (!stillRelated) {
+		                $('#versionablesJsTree').jstree(checked ? 'check_node' : 'uncheck_node', resourceId);
+		            }
+		        });
+		    }
+
+		    if (relatedRealms[nodeId]) {
+		        relatedRealms[nodeId].forEach(function(realmId) {
+		            $('#versionablesJsTree').jstree(checked ? 'check_node' : 'uncheck_node', realmId);
+		        });
+		    }
+
+		    if (relatedRealmUsers[nodeId]) {
+		        relatedRealmUsers[nodeId].forEach(function(userId) {
+		            let stillRelated = Object.keys(relatedRealmUsers).some(appId =>
+		                appId !== nodeId &&
+		                relatedRealmUsers[appId].includes(userId) &&
+		                $('#versionablesJsTree').jstree('is_checked', appId)
+		            ) || Object.keys(relatedUsers).some(appId =>
+		                appId !== nodeId &&
+		                relatedUsers[appId].includes(userId) &&
+		                $('#versionablesJsTree').jstree('is_checked', appId)
+		            );
+		            if (!stillRelated) {
+		                $('#versionablesJsTree').jstree(checked ? 'check_node' : 'uncheck_node', userId);
+		            }
+		        });
+		    }
+
+		    if (typeof relatedUsers[nodeId] !== 'undefined') {
+		    	
+		        relatedUsers[nodeId].forEach(function(userId) {
+		            let stillRelated = false;
+
+		            Object.keys(relatedUsers).forEach(function(appId) {
+		                if (
+		                    appId !== nodeId &&
+		                    relatedUsers[appId].includes(userId) &&
+		                    $('#versionablesJsTree').jstree('is_checked', appId)
+		                ) {
+		                    stillRelated = true;
+		                }
+		            });
+
+		            Object.keys(relatedRealmUsers).forEach(function(appId) {
+		                if (
+		                    appId !== nodeId &&
+		                    relatedRealmUsers[appId].includes(userId) &&
+		                    $('#versionablesJsTree').jstree('is_checked', appId)
+		                ) {
+		                    stillRelated = true;
+		                }
+		            });
+
+		            if (!stillRelated) {
+		                if (data.node.state.checked) {
+		                    $('#versionablesJsTree').jstree('check_node', userId);
+		                } else {
+		                    $('#versionablesJsTree').jstree('uncheck_node', userId);
+		                }
+		            }
+		        });
+		    }
+		}
 		var checked = {};
 		var setCheckedVersionables = () =>{
 			var rootElements = $('#versionablesJsTree').jstree(true).get_node('#').children;

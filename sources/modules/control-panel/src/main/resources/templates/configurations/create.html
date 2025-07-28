@@ -278,6 +278,7 @@
         if(jsonText.value.trim() !== ""){
 	        if(languageValue.value.toLowerCase() === 'json'){
 	        	try{
+	        		
 					valueMyVSJS = jsyaml.load(jsonText.value);
 					jsonParseText = JSON.stringify(valueMyVSJS, null, 2);
 					myVSJS.setValue(jsonParseText);
@@ -294,6 +295,7 @@
 	        }
         }
     }
+
 		
 	// LOAD DATA TO USE IN MENUCONTROLLER
 	// MENU CONTROLLER LOAD AND INIT ITSELF

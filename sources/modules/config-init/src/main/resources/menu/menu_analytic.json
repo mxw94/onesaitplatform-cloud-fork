@@ -842,6 +842,18 @@
 					"active" : true
 				}
 			]
-		}
+		},
+        {
+            "title": {
+                "EN": "DOCUMENT MANAGER",
+                "ES": "GESTOR DOCUMENTAL",
+                "FR": "GESTIONNAIRE DE CONTENEURS"
+            },
+            "icon": "icon-open-data",
+            "url": "/controlpanel/documentmanager/show",
+            "active": true,
+            "submenu": [],
+            "id": "contentmanager"
+        }
 	]
 }

@@ -36,7 +36,34 @@
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/datatables.bootstrap.css}"/>
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/datatable/features/filtering/jquery.dataTables.yadcf.css}"/>
 		<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/vendor/bootstrap-select/bootstrap-select.min.css}"/>
-		
+	<!-- Estilos CSS personalizados para el input más pequeño -->
+<style>
+    .small-input {
+        width: 250px;  
+        padding: 6px;  
+        font-size: 14px; 
+    }
+    
+	#resultTable {
+	  width: 100%;               
+	  word-wrap: break-word; 
+	  overflow-y: auto;    
+	  table-layout: auto;            
+	}
+	#resultTable td {
+    white-space: normal; /* Esto asegura que el texto pueda partirse en varias líneas */
+    word-wrap: break-word; /* Permite que las palabras largas se dividan si no caben en la celda */
+    overflow: hidden;
+    max-width: 150px; /* Opcional, puedes establecer un límite de ancho si es necesario */
+}
+
+	.modal-body {
+	  width: 100%; 
+	  max-height: 70vh;         
+	  overflow-y: auto;         
+	  overflow-x: auto;        
+	}
+</style>
 	</head>	
 	
 	<!-- page-sidebar-closed to start page with collapsed menu -->
@@ -61,25 +88,7 @@
 			
 			<!-- BEGIN CONTENT BODY -->
 			<div class="page-content">
-				<!-- SEARCH FORM -->
-				<div id="searchFilter"  class="row" >
-					<form id="form_file" class="" role="form" method="get">
-						<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-						<div class="col-md-3 col-sm-4 col-xs-12">														
-							<div class="input-icon">
-								 
-									<i class="icon-search font-grey-mint"></i>									 														
-								<input id="file-name" th:placeholder="#{gen.name}"  name="name" class="form-control" type="text" maxlength="50" value=""/>
-							</div>
-						</div>
-						<div class="col-md-2 col-sm-4 col-xs-12 pull-right">
-							<div class="pull-right">
-								<button type="button" id="reset_file" name="reset_file" value="Reset" class="btn btn-outline-search" th:text="#{gen.resetBtn}">Reset</button>
-								<button type="button" id="search_file" name="search_file" class="btn btn-primary btn-primary-search" th:text="#{gen.search}">Search</button>
-							</div>
-						</div>									
-					</form>
-				</div>
+				
 				
 				<!-- BEGIN PAGE HEADER-->
 				
@@ -110,23 +119,82 @@
 								</div>
 								<div th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="col-md-2 col-sm-4 col-xs-12 pull-right">
 									<div class="pull-right">
-										<button type="button" id="minio_console" name="minio_console" class="btn btn-primary btn-primary-search" onclick="navigateUrl('/controlpanel/files/minio/adminconsole')" th:text="#{binaryfiles.administration}">MinIO administration</button>
+										<button type="button" id="minio_console" name="minio_console" style="margin-top: 7px;" class="btn btn-primary btn-primary-search" onclick="navigateUrl('/controlpanel/files/minio/adminconsole')" th:text="#{binaryfiles.administration}">MinIO administration</button>
 									</div>
 								</div>		
 							</div>
 							<!-- Aqui va iframe -->
 							<div class="portlet-body" style="display: block; margin-top: -20px;">
 								<div class="row">
-									<div class="col-md-12 col-sm-12 col-xs-12 margin-bottom-20">
-										<iframe th:src="${url}" width="100%" frameborder="0" height="50%"></iframe>
+									<div class="col-md-12 col-sm-12 col-xs-12 ">
+										<iframe th:src="${url}" width="100%" frameborder="0" height="500px"></iframe>
 									</div>
 								</div>
 							</div>
+
+							<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+							
+							<div class="row main">
+								<div id="pulse" class="col-md-12 hide">
+									<div class="pulsating-circle"></div>
+								</div>
+							</div>
+							
+							<div class="portlet-title">										
+							    <div class="input-icon">
+									<div class="caption" style="font-size: 17px;font-weight: 500;line-height: 24px;font-family: 'Soho';color: #060E14;letter-spacing: normal;font-stretch: normal;">		
+									<span class="caption-subject" th:text="#{binaryfiles.minio.public.share}" > Public / Share MinIO</span>
+									</div>
+							       <div>
+									    <div style="display: flex; align-items: center; margin-bottom: -20px; margin-top: -20px;">
+									        <input id="file-name" placeholder="Name" name="name" class="form-control small-input" type="text" maxlength="50" value="">
+									        <button type="button" id="search_file" name="search_file" style="margin-left: 10px; margin-top: -5px;" class="btn btn-primary btn-primary" th:text="#{gen.search}">Search</button>
+									        
+									      
+									        <div class="alert alert-info alert-dismissable" style="margin-left: 10px; margin-top: 12px;">
+									           
+									            <i class="fa fa-info-circle"> </i><span th:text="'  ' + #{minio.search.folder}"></span>
+
+									        </div>
+									    </div>
+									</div>
+							    </div>
+							</div>
+
+
+							 <div id="dataModal" class="modal fade" role="dialog">
+						        <div class="modal-dialog custom-modal-dialog">
+						            <div class="modal-content">
+						                <div class="modal-header">
+						                    <h5><span class="modal-title" th:text="#{binaryfiles.minio.search.result}" id="dataModalLabel"></span></h5>
+						                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						                        <span aria-hidden="true">&times;</span>
+						                    </button>
+						                </div>
+						                <div class="modal-body">
+						                  <table id="resultTable" class="table table-hover table-striped" dt:table="true" dt:filterClearSelector="#clearFilters" dt:filterPlaceholder="none"  dt:paginationtype="full">
+													<thead>
+														<tr class="cabecera-tabla">
+															<th class="titulo-columnas text-left" dt:filterable="true" dt:filterCssClass="input-small" dt:selector="fileFilter"><span th:text="#{binaryfiles.filename}"> filename </span></th>
+															<th class="titulo-columnas text-left" ><span th:text="#{binaryfiles.fileid}">file id</span></th>
+															<th class="titulo-columnas text-left"  ><span th:text="#{binaryfiles.owner}">Owner</span></th>
+															<th class="titulo-columnas text-left" > <span th:text="#{gen.created}">Created At</span></th>
+															<th class="titulo-columnas text-center" dt:sortable="false" style="width:85px;"><span th:text="#{gen.options}"> Options</span></th>
+														</tr>
+													</thead>
+											    <tbody>
+														
+												</tbody>
+											</table>
+						                </div>
+						            </div>
+						        </div>
+						    </div>
+													
 							<div class="portlet-title">
 								<div class="caption">									
-									<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} == 'ROLE_ADMINISTRATOR'" class="caption-subject" th:text="#{binaryfiles.breadcrumb}"> My Files</span>
-									<span th:if="${#strings.arrayJoin(#authentication.authorities,'')} != 'ROLE_ADMINISTRATOR'" class="caption-subject" th:text="#{binaryfiles.breadcrumb}"> My Files</span>
-									<!-- <span class="caption-helper">Subtitulo de contenedor</span> -->
+									<span class="caption-subject" th:text="#{binaryfiles.breadcrumb}"> My Files</span>
+							
 								</div>
 								<div class="caption" style="padding: 22px 8px 8px 10px">
 									<a onclick="$('.search-icon').toggleClass('hide')" class="search-icon" style="margin-left: 18px;"><i class="icon-search"></i></a>
@@ -324,7 +392,7 @@
 												<table id="files" class="table table-hover table-striped" dt:table="true" dt:filterClearSelector="#clearFilters" dt:filterPlaceholder="none"  dt:paginationtype="full">
 													<thead>
 														<tr class="cabecera-tabla">
-															<th class="titulo-columnas text-left" ><span th:text="#{binaryfiles.fileid}">Id</span></th>
+															<th class="titulo-columnas text-left" ><span th:text="#{binaryfiles.id}">Id</span></th>
 															<th class="titulo-columnas text-left" dt:filterable="true" dt:filterCssClass="input-small" dt:selector="fileFilter"><span th:text="#{binaryfiles.filename}"> filename </span></th>
 															<th class="titulo-columnas text-left" ><span th:text="#{binaryfiles.fileid}">file id</span></th>
 															<th class="titulo-columnas text-left"  ><span th:text="#{binaryfiles.owner}">Owner</span></th>
@@ -335,69 +403,6 @@
 															<th class="titulo-columnas text-center" dt:sortable="false" style="width:85px;"><span th:text="#{gen.options}"> Options</span></th>
 														</tr>
 													</thead>
-													<tbody th:remove="all-but-first">
-														<tr th:each="cFile : ${files}" pages:paginate="10">
-															<!-- Binary File Id -->
-															<td class="text-left bold no-wrap" th:text="${cFile.id}"></td>
-															<!-- File name -->
-															<td class="text-left bold no-wrap" th:text="${cFile.path}"></td>
-															<!-- File id -->
-															<td class="text-left no-wrap text-truncate-md" th:text="${cFile.identification}"></td>
-															<!-- OWNER -->
-															<td class="text-left no-wrap " th:text="${cFile.user.userId}"></td>
-															<!-- DATE -->
-															<td class="text-left" th:if="${cFile.createdAt!=null}"><span th:text="${#dates.format(cFile.createdAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(cFile.createdAt,'dd/MM/yyyy')}" ></span></td>
-															<td class="text-left" th:if="${cFile.createdAt==null}" th:text="'---'"></td>
-															<!-- UPDATE -->
-															<td class="text-left" th:if="${cFile.updatedAt!=null}"><span th:text="${#dates.format(cFile.updatedAt,'yyyy/MM/dd')}" style="display:none" ></span><span th:text="${#dates.format(cFile.updatedAt,'dd/MM/yyyy')}" ></span></td>
-															<td class="text-left" th:if="${cFile.updatedAt==null}" th:text="'---'"></td>										
-															<!-- Access -->
-															<td class="text-left" th:if="${(cFile.user.userId eq #authentication.getName()) OR (accessMap.get(cFile.id) eq 'WRITE') OR (#strings.arrayJoin(#authentication.authorities,'') == 'ROLE_ADMINISTRATOR')}"><span th:text="1" style="display:none" ></span><i class="la la-pencil text-success font-hg"></i></td>
-															<td class="text-left" th:if="${!(cFile.user.userId eq #authentication.getName()) AND !(#strings.arrayJoin(#authentication.authorities,'') == 'ROLE_ADMINISTRATOR') AND !(accessMap.get(cFile.id) eq 'WRITE')}"><span th:text="0" style="display:none" ></span><i class="la la-book text-danger font-hg"></i></td>
-															<!-- PUBLIC -->
-															<td class="text-left" th:if="${cFile.public}"><span th:text="1" style="display:none" ></span><i class="badge badge-empty-success"></i><span th:text="' '+#{gen.public}" style="color: #2E6B33;"></span></td>
-															<td class="text-left" th:if="${!cFile.public}"><span th:text="0" style="display:none" ></span><i class="badge badge-empty-error"></i><span th:text="' '+#{gen.private}" style="color: #A73535;"></span></td>
-															
-															<!-- OPTIONS -->
-															<td class="icon text-center" style="text-align: center; white-space: nowrap">
-
-																<!-- UPDATE -->
-																<span th:if="${cFile.user.userId eq #authentication.getName() OR (accessMap.get(cFile.id) eq 'WRITE')OR (#strings.arrayJoin(#authentication.authorities,'') == 'ROLE_ADMINISTRATOR')}" class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{binaryfiles.update}" th:data-original-title="#{binaryfiles.update}" th:attr="onclick='BinaryFilesController.updateModal(\''+${cFile.id}+'\')'"><i class="icon-edit"></i></span>
-
-																<!-- DOWNLOAD -->	
-																<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:title="#{binaryfiles.download}" th:data-original-title="#{binaryfiles.download}" th:attr="onclick='BinaryFilesController.getBinaryFile(\''+${cFile.id}+'\')'"><i class="icon-download"></i></span>
-
-																<th:block  th:if="${((cFile.user.userId eq #authentication.getName()) OR (#strings.arrayJoin(#authentication.authorities,'') == 'ROLE_ADMINISTRATOR') OR (accessMap.get(cFile.id) eq 'WRITE'))}">
-																<span class="dropdown">
-																	<span class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>
-																	<ul class="dropdown-menu dropdown-menu-table download-menu">
-																		<li>
-																			<!-- Copy link, accesible always -->
-																			<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:attr="onclick='BinaryFilesController.getBinaryFileUrl(\''+${cFile.id}+ '?vertical=' + ${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}+ '\')'"><i class="icon-url"></i><span class="span-title-three-dots-icons" th:text="#{binaryfiles.copy}" >Copy URL</span></span>
-																		</li>
-																		<li>
-																			<!-- SHARE -->	
-																			<span th:if="${((cFile.user.userId eq #authentication.getName()) OR (#strings.arrayJoin(#authentication.authorities,'') == 'ROLE_ADMINISTRATOR') OR (accessMap.get(cFile.id) eq 'WRITE')) AND (not cFile.public) }" class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom" th:attr="onclick='BinaryFilesController.openAuthModal(\''+${cFile.id}+'\')'"><i class="icon-share"></i><span class="span-title-three-dots-icons" th:text="#{binaryfiles.share}" >Share</span></span>
-																		</li>
-																		<li>
-																			<!-- PUBLIC -->
-																			<span th:if="${(cFile.user.userId eq #authentication.getName() AND cFile.public) OR (#strings.arrayJoin(#authentication.authorities,'') == 'ROLE_ADMINISTRATOR' AND cFile.public )} " class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom" th:attr="onclick='BinaryFilesController.changePublic(\''+${cFile.id}+'\')'"><i class="icon-close"></i><span class="span-title-three-dots-icons" th:text="#{binaryfiles.private}" >Private</span></span>
-																			<span th:if="${(cFile.user.userId eq #authentication.getName() AND not cFile.public) OR (#strings.arrayJoin(#authentication.authorities,'') == 'ROLE_ADMINISTRATOR' AND not cFile.public )}" class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" data-placement="bottom" th:attr="onclick='BinaryFilesController.changePublic(\''+${cFile.id}+'\')'"><i class="icon-tick"></i><span class="span-title-three-dots-icons" th:text="#{binaryfiles.public}" >Public</span></span>
-																		</li>
-																		<li>
-																			<!-- DELETE -->
-																			<span th:if="${(cFile.user.userId eq #authentication.getName()) OR (#strings.arrayJoin(#authentication.authorities,'') == 'ROLE_ADMINISTRATOR')}" class="btn btn-xs btn-no-border btn-circle btn-outline tooltips color-red" data-container="body" data-placement="bottom" th:attr="onclick='BinaryFilesController.confirmDelete(\''+${cFile.id}+'\')'"><i class="icon-delete"></i><span class="span-title-three-dots-icons" th:text="#{gen.deleteBtn}" >Delete</span></span>
-																		</li>
-																	</ul>
-																</span>
-																</th:block>
-																<th:block  th:unless="${((cFile.user.userId eq #authentication.getName()) OR (#strings.arrayJoin(#authentication.authorities,'') == 'ROLE_ADMINISTRATOR') OR (accessMap.get(cFile.id) eq 'WRITE'))}">
-																	<!-- Copy link, accesible always -->
-																	<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-container="body" data-placement="bottom" th:data-original-title="#{binaryfiles.copy}"  th:attr="onclick='BinaryFilesController.getBinaryFileUrl(\''+${cFile.id}+ '?vertical=' + ${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}+ '\')'"><i class="icon-url"></i></span>
-																</th:block>					
-															</td>
-														</tr>
-													</tbody>
 												</table>
 												
 												<!-- DATATABLE DANDELION CONF. -->
@@ -482,6 +487,7 @@
 	<script th:src="@{/static/vendor/datatable/datatables.bootstrap.js}"></script>
 	<script th:src="@{/static/vendor/datatable/features/filtering/jquery.dataTables.yadcf.js}"></script>
 	<script th:src="@{/static/vendor/bootstrap-select/bootstrap-select.min.js}"></script>
+		<script th:src="@{/static/vendor/moment/v2.18.1/moment.min.js}"></script>
 	
 	<!-- Custom JS -->
 	<script th:src="@{/static/js/pages/objectStore.js}"></script>
@@ -503,12 +509,33 @@
 	var errorMaxSize = [[#{binaryfiles.maxsize.error}]];
 	function navigateUrl(url){  window.location.href = url;	}
 	function navigateWindow(url){ window.open(url,'_blank');	}
-	
+	var Close = [[#{gen.closeBtn}]];
+	var public = [[#{gen.public}]];
+	var View = [[#{gen.view}]];
+	var Update = [[#{binaryfiles.update}]];
+	var Download = [[#{binaryfiles.download}]];
+	var private = [[#{gen.private}]];
+	var copy = [[#{binaryfiles.copy}]];
+	var userRole = [[${userRole}]];
+	var accessFile = [[${accessMap}]];
+	var userlogin = [[${userlogin}]];
+	var vertical = [[${#strings.toLowerCase(#authentication.getPrincipal().getVertical())}]];
+	var privateOption = [[#{binaryfiles.private}]];
+	var publicOption = [[#{binaryfiles.public}]];
+	var share =  [[#{binaryfiles.share}]];
+	var deleteFile = [[#{gen.delete}]];
+	var minCharacters = [[#{binaryfiles.minio.search.min}]];
+	var textCokiesSize = [[#{minio.cookie.size.exceded }]];
+	var cookieSizeExceded = [[${cookieSizeExceded}]];
 	var users = [[${users}]];
 	 
 	$(window).on("load",function(){  
 		if(users.length == 0){
 		addListenerToUsersSearch();	
+		}
+		
+		if(cookieSizeExceded){
+			toastr.warning(textCokiesSize);
 		}
 	});
 	// MAIN WHEN READY
@@ -529,26 +556,148 @@
 			// toggle Text
 			//$(this).toggleClass('text-muted line-through');			
 		});	
-		
 
-		// SEARCH FORM RESET
-		// SEARCH FORM RESET
-		$('#reset_file').on('click',function(){	    
-			$('#form_file')[0].reset();
-			$('#form_file')[0].submit();
-		});
+	var oTableFiles = $('#files').dataTable({
+		      "bAutoWidth": false,
+			  "processing": true,
+		      "serverSide": true,
+		      "lengthChange": false,
+		      "ajax": {
+	              "url": "/controlpanel/files/minioPaginated",
+	              "type": "POST"
+	          },
+	          "columns": [
+	                { "data": "id" , "name": "id"},
+                    { "data": "path", "name": "path" },
+                    { "data": "identification", "name": "fileName" },
+                    { "data": "user", "name": "user.userId" },
+                    { "data": "createdAt", "name": "createdAt" },
+                    { "data": "updatedAt", "name": "updatedAt" },
+                    { "data": "accesstypes", "name": "fileAccess" },
+                    { "data": "public", "name": "isPublic" }
+                ],
+               "columnDefs":[
 
-		// SEARCH FORM
-		$('#search_file').on('click',function(){
-			$('#files').DataTable().column(0).search( $('#file-name').val()).draw();
+			                {targets:0, render:function(data, type, row){
+											return '<div class="text-left bold no-wrap"><td >'+data +'</td></div>'
+
+					        }},
+
+					       	{targets:1, render:function(data, type, row){
+								return '<div class="text-left bold no-wrap"><td >'+data +'</td></div>'
+
+
+					        }},
+               				{targets:2, render:function(data, type, row){
+								return '<div class="text-left no-wrap text-truncate-md"><td >'+data +'</td></div>'
+
+
+					        }},
+					         {targets:3, render:function(data, type, row){
+								return '<div class="text-left"><td >'+data +'</td></div>'
+							  }},
+							  
+							 {targets:[4,5], render:function(data, type, row){
+								 if(data != null){
+									 return '<div class="text-center"><td >'+ moment(data).format('DD/MM/YYYY') +'</td></div>'
+								 }else {
+									 return '<div class="text-center"><td > --- </td></div>'
+								 }
+
+					        }},
+					        {targets:6,"orderable": false, render:function(data, type, row){
+								if((row.user == userlogin) || (accessFile[row.id] === 'WRITE') || (userRole == "ROLE_ADMINISTRATOR")){
+									return '<span th:text="1" style="display:none" ></span><i class="la la-pencil text-success font-hg"></i>';
+								}else if(!(row.user == userlogin) && !(accessFile[row.id] === 'WRITE') && !(userRole == "ROLE_ADMINISTRATOR")){
+									return '</span><i class="la la-book text-danger font-hg"></i>';
+								}			 
+					        }},
+					       
+					        
+					         {targets:7, render:function(data, type, row){
+								if (data == true){
+            					 return '<i class="text-left" ><span text="1" style="display:none" ></span><i class="badge badge-empty-success"> </i><span style="color: #2E6B33;"></span><td >'+"  "+public +'</td>';
+           
+          						}else{ 
+								return '<i class="text-left" ><span text="0" style="display:none" ></span><i class="badge badge-empty-error"> </i><span style="color:  #A73535;">'+"  "+private +'</span>';}
+										
+					        }},
+
+					        {targets:8, render:function(data, type, row){
+
+								minIOTable= "";
+
+								minIOTable= minIOTable + '<div class="grupo-iconos text-center" style="white-space: nowrap"> ';
+
+								//<!-- UPDATE -->
+									if((row.user == userlogin) || (accessFile[row.id] === 'WRITE') || (userRole == "ROLE_ADMINISTRATOR")){
+									minIOTable = minIOTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-placement="bottom" title="'+Update+'" onclick="BinaryFilesController.updateModal(\''+row.id+ '\');"><i class="icon-edit"></i></a> ';
+								}
+								
+								//<!-- DOWNLOAD -->	
+								minIOTable = minIOTable + ' <a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-placement="bottom" title="'+Download+'" onclick="BinaryFilesController.getBinaryFile(\''+row.id+ '\');"><i class="icon-download"></i></a> ';
+								
+								if((row.user == userlogin) || ((accessFile[row.id] === 'WRITE')) || (userRole == "ROLE_ADMINISTRATOR")){
+									
+								//	<!-- dropdown -->
+										minIOTable = minIOTable + '<span class="dropdown">'+
+											'<span   class="btn btn-xs btn-no-border color-blue icon-on-table" data-container="body" data-placement="bottom" data-toggle="dropdown" data-hover="dropdown" data-close-others="true" ><i class="icon-overflow"></i></span>'+
+											'<ul class="dropdown-menu dropdown-menu-table download-menu">';
+							
+								//<!-- Copy link, accesible always -->
+										minIOTable = minIOTable + 	'<li>'+ 
+																		'<span class="btn btn-xs btn-no-border btn-circle btn-outline" data-container="body" title="'+copy+'"  data-placement="bottom" onclick="BinaryFilesController.getBinaryFileUrl(\''+ row.id+ '?vertical='+  vertical + '\');"><i class="icon-url"></i><span class="span-title-three-dots-icons" text="'+copy+'" >'+copy+'</span></span>'+
+																	'</li>';
+								
+							   	//<!-- SHARE -->
+									if(((row.user == userlogin) || (accessFile[row.id] === 'WRITE') || (userRole == "ROLE_ADMINISTRATOR")) && !row.public){
+									
+											minIOTable = minIOTable + '<li>'+
+														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"  onclick="BinaryFilesController.openAuthModal(\''+ row.id+ '\');"  ><i class="icon-share"></i><span class="span-title-three-dots-icons" text="'+share+'" >'+share+'</span></span>'+
+														'</li>';
+										}
+								// <!-- PRIVATE / PUBLIC-->
+										
+									if((row.user == userlogin  && row.public) || (userRole == "ROLE_ADMINISTRATOR") && row.public){
+											minIOTable = minIOTable + '<li>'+
+														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"  onclick="BinaryFilesController.changePublic(\''+ row.id+ '\');"  ><i class="icon-close"></i><span class="span-title-three-dots-icons" text="'+privateOption+'" >'+privateOption+'</span></span>'+
+														'</li>';
+										}
+									if((row.user == userlogin && !row.public) || (userRole == "ROLE_ADMINISTRATOR" && !row.public)){
+											minIOTable = minIOTable + '<li>'+
+														'<span class="btn btn-xs btn-no-border btn-circle btn-outline " data-container="body" data-placement="bottom"  onclick="BinaryFilesController.changePublic(\''+ row.id+ '\');"  ><i class="icon-tick"></i><span class="span-title-three-dots-icons" text="'+publicOption+'" >'+publicOption+'</span></span>'+
+														'</li>';
+										}
+										
+								//<!-- DELETE -->
+									if(row.user == userlogin || userRole == "ROLE_ADMINISTRATOR"){
+											minIOTable = minIOTable + '<li>'+
+														'<span class="btn btn-xs btn-no-border btn-circle btn-outline tooltips color-red" data-container="body" data-placement="bottom"  onclick="BinaryFilesController.confirmDelete(\''+ row.id+ '\');"  ><i class="icon-delete"></i><span class="span-title-three-dots-icons" text="'+deleteFile+'" >'+deleteFile+'</span></span>'+
+														'</li>';
+										}
+								
+
+											minIOTable = minIOTable + '</ul>'+
+																   '</span>'+
+															    '</span>';
+							 
+											minIOTable = minIOTable + '</div>';
+								}
+								if (!(row.user === userlogin || accessFile[row.id] === 'WRITE' || userRole === 'ROLE_ADMINISTRATOR')) {
+										//<!-- Copy link, accesible always -->
+										minIOTable = minIOTable + '<span class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" title="'+copy+'" data-container="body" data-placement="bottom" onclick="BinaryFilesController.getBinaryFileUrl(\''+ row.id+ '?vertical='+  vertical + '\');"><i class="icon-url"></i></span>';
+																	
+								}
+
+								return minIOTable;
+							}}]
+							
 		});
+	
 		
 		$('#column_toggler').find("input[type='checkbox']").prop('checked', true); 
 	
-		//DATATABLE 
-		var oTable = $('#files').dataTable({
-	      "bAutoWidth": false
-	      });
+	
 		$.each([0,2],function(ind,value){ $("input.toggle-vis[data-column='"+ value +"']").trigger('click'); });
 		// SHOW/HIDE DATATABLES COLUMN INIT
 		$('#divcreate').prepend($('#dataTable-vis-toggle')); 		
@@ -611,7 +760,27 @@
 	  	});
 	 	
 		$("#contenedor-tabla-outside").removeClass("hidden");
-		
+		   $('iframe').on('load', function () {
+			    $('.download-menu').parent().on('shown.bs.dropdown', function () {
+			        var $menu = $("ul", this);
+			        offset = $menu.offset();
+			        position = $menu.position();
+			        $('body').append($menu);
+			        $menu.show();
+			        $menu.css('position', 'absolute');
+			        $menu.css('top', (offset.top) +'px');
+			        $menu.css('left',(offset.left) +'px');
+			        $menu.css('min-width', '100px');
+			        $(this).data("myDropdownMenu", $menu);
+			    });
+			
+			    $('.download-menu').parent().on('hide.bs.dropdown', function () {
+			        $(this).append($(this).data("myDropdownMenu"));
+			        $(this).data("myDropdownMenu").removeAttr('style');
+			    });
+			});
+
+		   
 	});
 	
 	function addListenerToUsersSearch(){
@@ -622,6 +791,72 @@
 		})
 		
 	}
+	
+	$('#search_file').on('click', function() {
+	    var searchQuery = $('#file-name').val();  
+	    
+	    if(searchQuery.length < 3){
+			  toastr.warning(minCharacters);
+		} else{
+		$('#pulse').attr('class', 'col-md-12 ');
+	   $.ajax({
+    url: '/controlpanel/files/listMinioSearchFixed',  
+    type: 'POST',  
+    data: { filter: searchQuery },  
+    success: function(response) {
+        // Limpiar la tabla de resultados antes de agregar nuevos datos
+        $('#resultTable tbody').empty();
+        if (response && response.length > 0) {
+            response.forEach(function(item) {
+                var minIOTableModal = ""; 
+ 				// OPTIONS: 
+                minIOTableModal = minIOTableModal + '<div class="grupo-iconos text-center" style="white-space: nowrap">';
+               
+                // COPY: 
+                minIOTableModal = minIOTableModal + '<a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-placement="bottom" title="'+copy+'" onclick="BinaryFilesController.getBinaryFileUrl(\'' + item.id + '?vertical=' + vertical + '\');"><i class="icon-url"></i></a> ';
+               
+                // SHARE:
+                if ((item.user === userlogin) || (accessFile[item.id] === 'WRITE') || (userRole === "ROLE_ADMINISTRATOR") && !item.public) {
+                    minIOTableModal = minIOTableModal + '<a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-placement="bottom" title="'+share+'" onclick="BinaryFilesController.openAuthModal(\'' + item.id + '\');"><i class="icon-share"></i></a> ';
+               }
+
+                // PUBLIC/PRIVATE: 
+                if ((item.user === userlogin && item.public) || (userRole === "ROLE_ADMINISTRATOR" && item.public)) {
+                    minIOTableModal = minIOTableModal + '<a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-placement="bottom" title="'+private+'" onclick="BinaryFilesController.changePublic(\'' + item.id + '\');"><i class="icon-close"></i></a> ';
+                }
+  
+                if ((item.user === userlogin && !item.public) || (userRole === "ROLE_ADMINISTRATOR" && !item.public)) {
+					  minIOTableModal = minIOTableModal + '<a class="btn btn-xs btn-no-border icon-on-table color-blue tooltips" data-placement="bottom" title="'+public+'" onclick="BinaryFilesController.changePublic(\'' + item.id + '\');"><i class="icon-tick"></i></a> ';
+
+                }
+                
+                minIOTableModal = minIOTableModal + '</div>';
+                $('#resultTable tbody').append(
+                    '<tr>' +    
+                        '<td>' + item.fileName + '</td>' +     
+                        '<td>' + item.path + '</td>' +       
+                        '<td>' + item.user + '</td>' +        
+                        '<td>' + moment(item.createdAt).format('DD/MM/YYYY') + '</td>' +            
+                        '<td class="text-center">' + minIOTableModal + '</td>' + 
+                    '</tr>'
+                );
+            });
+        } else {
+          
+            $('#resultTable tbody').append('<tr><td colspan="9">No data available</td></tr>');
+        }
+		$('#pulse').attr('class', 'col-md-12 hide');
+        $('#dataModal').modal('show');
+    },
+    error: function(xhr, status, error) {
+        
+        alert('Hubo un error en la búsqueda: ' + error);
+    }
+
+	    });
+	    }
+	});
+
 	
 	function searchUsers(value){
 		var apiUsersURL = [[@{/api/users/username/like/}]]

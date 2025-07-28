@@ -32,7 +32,7 @@ public interface BinaryFileRepository extends JpaRepository<BinaryFile, String> 
 	@Query("select bf from BinaryFile as bf WHERE (bf.user=:user OR bf.isPublic=TRUE OR bf.id IN (SELECT bfa.binaryFile.id FROM BinaryFileAccess AS bfa WHERE bfa.user=:user)) AND bf.id=:id ORDER BY bf.fileName ASC")
 	BinaryFile findByUserAndId(@Param("user") User user, @Param("id") String id);
 
-	@Query("select bf from BinaryFile as bf WHERE (bf.user=:user OR bf.isPublic=TRUE OR bf.id IN (SELECT bfa.binaryFile.id FROM BinaryFileAccess AS bfa WHERE (bfa.user=:user AND bfa.accessType=com.minsait.onesait.platform.config.model.BinaryFileAccess.Type.WRITE))) AND bf.id=:id ORDER BY bf.fileName ASC")
+	@Query("select bf from BinaryFile as bf WHERE (bf.user=:user OR bf.id IN (SELECT bfa.binaryFile.id FROM BinaryFileAccess AS bfa WHERE (bfa.user=:user AND bfa.accessType=com.minsait.onesait.platform.config.model.BinaryFileAccess.Type.WRITE))) AND bf.id=:id ORDER BY bf.fileName ASC")
 	BinaryFile findByUserAndIdWrite(@Param("user") User user, @Param("id") String id);
 
 	@Query("select bf from BinaryFile as bf WHERE (bf.user=:user OR bf.isPublic=TRUE OR bf.id IN (SELECT bfa.binaryFile.id FROM BinaryFileAccess AS bfa WHERE (bfa.user=:user AND bfa.accessType=com.minsait.onesait.platform.config.model.BinaryFileAccess.Type.READ))) AND bf.id=:id ORDER BY bf.fileName ASC")

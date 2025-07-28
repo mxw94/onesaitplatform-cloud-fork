@@ -20,6 +20,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.http.ResponseEntity;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.minsait.onesait.platform.config.dto.OPResourceDTO;
 import com.minsait.onesait.platform.config.model.Dashboard;
 import com.minsait.onesait.platform.config.model.DashboardUserAccess;
@@ -146,6 +147,12 @@ public interface DashboardService {
 	List<Dashboard> findAll();
 
 	List<Dashboard> getByUserPermissionOrderByIdentificationAsc(User userAccessId);
+
+	void createOrUpdateView(String dashboardId, String viewName, String dashboardView, String userId);
+
+	void deleteView(String dashboardId, String viewName, String userId) throws JsonProcessingException;
+
+	String getDashboardViews(String dashboardId, String userId) throws JsonProcessingException;
 	
 	
 

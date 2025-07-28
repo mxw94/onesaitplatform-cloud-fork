@@ -38,6 +38,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -83,7 +84,7 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 
 	@Autowired
 	private ConfigurationRepository configurationRepository;
-	
+
 	@Autowired
 	private ConfigurationService configurationService;
 
@@ -94,19 +95,18 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 	EventProducer auditableAscpect;
 
 	private ObjectMapper objectMapper;
-	
+
 	@Autowired
 	void setObjectMapper(ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;
 	}
-    
-    
-    private OnesaitPlatformJsonSchemaFactory jsonSchemaFactory;
-    
-    @Autowired
-    void setJsonSchemaFactory(OnesaitPlatformJsonSchemaFactory jsonSchemaFactory) {
-    	this.jsonSchemaFactory = jsonSchemaFactory;
-    }
+
+	private OnesaitPlatformJsonSchemaFactory jsonSchemaFactory;
+
+	@Autowired
+	void setJsonSchemaFactory(OnesaitPlatformJsonSchemaFactory jsonSchemaFactory) {
+		this.jsonSchemaFactory = jsonSchemaFactory;
+	}
 
 	private static final String ENCRYPT_WORD = "$ENCRYPT(";
 	private static final String DELIMITER = ")";
@@ -130,9 +130,10 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 	public void checkOntologySchemaCompliance(final JsonNode data, final Ontology ontology) {
 		checkOntologySchemaComplianceBulk(data, ontology, EncryptionOperations.NONE, null);
 	}
-	
+
 	@VisibleForTesting
-	void checkOntologySchemaComplianceBulk(final JsonNode data, final Ontology ontology, EncryptionOperations operation, OperationModel operationModel) {
+	void checkOntologySchemaComplianceBulk(final JsonNode data, final Ontology ontology, EncryptionOperations operation,
+			OperationModel operationModel) {
 		if (data.isArray()) {
 			for (final JsonNode arrayElement : data) {
 				checkOntologySchemaCompliance(arrayElement, ontology, operation, operationModel);
@@ -141,48 +142,50 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 			checkOntologySchemaCompliance(data, ontology, operation, operationModel);
 		}
 	}
-	
-	private void checkOntologySchemaCompliance(final JsonNode data, final Ontology ontology, EncryptionOperations operation, OperationModel operationModel) {
+
+	private void checkOntologySchemaCompliance(final JsonNode data, final Ontology ontology,
+			EncryptionOperations operation, OperationModel operationModel) {
 		try {
 			final String ontologySchema = ontologyRepository.getSchemaAsJsonNode(ontology);
 			JsonSchema jsonSchema = jsonSchemaFactory.getJsonSchema(ontologySchema);
-			
+
 			checkJsonCompliantWithSchema(data, jsonSchema, ontology, operation, operationModel);
 		} catch (final IOException e) {
 			throw new DataSchemaValidationException("Error reading data for checking schema compliance", e);
 		}
 	}
 
-	private void checkJsonCompliantWithSchema(final JsonNode data, final JsonSchema schema, final Ontology ontology, EncryptionOperations operation, OperationModel operationModel) {
-		
+	private void checkJsonCompliantWithSchema(final JsonNode data, final JsonSchema schema, final Ontology ontology,
+			EncryptionOperations operation, OperationModel operationModel) {
+
 		ExecutionContext executionContext = new ExecutionContext();
 		executionContext.getExecutionConfig().setFormatAssertionsEnabled(true);
-		
+
 		ValidationResult result;
 		SchemaValidatorsConfig schemaValidatorsConfig = null;
 		boolean validationRequired = true;
-		
+
 		if (ontology.isEnableDataClass()) {
 			schemaValidatorsConfig = jsonSchemaFactory.createGenericSchemaValidatorConfig();
-			schemaValidatorsConfig.addKeywordWalkListener(ENTITY_D_CLASS_PROPERTY, 
-					new EntityDClassJsonSchemaWalkListener(operationModel, configurationRepository, 
+			schemaValidatorsConfig.addKeywordWalkListener(ENTITY_D_CLASS_PROPERTY,
+					new EntityDClassJsonSchemaWalkListener(operationModel, configurationRepository,
 							configurationService, auditableAscpect));
-			
-			schemaValidatorsConfig.addKeywordWalkListener(PROPERTY_D_CLASS_PROPERTY, 
-					new PropertyDClassJsonSchemaWalkListener(operationModel, configurationRepository, 
+
+			schemaValidatorsConfig.addKeywordWalkListener(PROPERTY_D_CLASS_PROPERTY,
+					new PropertyDClassJsonSchemaWalkListener(operationModel, configurationRepository,
 							configurationService, auditableAscpect));
 		}
-		
+
 		if (ontology.isAllowsCypherFields()) {
 			if (schemaValidatorsConfig == null) {
 				schemaValidatorsConfig = jsonSchemaFactory.createGenericSchemaValidatorConfig();
 			}
-			schemaValidatorsConfig.addKeywordWalkListener(ENCRYPT_PROPERTY, 
+			schemaValidatorsConfig.addKeywordWalkListener(ENCRYPT_PROPERTY,
 					new EncryptDecryptJsonSchemaWalkListener(operationModel, operation, objectMapper));
-			
+
 			if (operation == EncryptionOperations.DECRYPT) {
 				validationRequired = false;
-			}			
+			}
 		}
 
 		if (schemaValidatorsConfig != null) {
@@ -190,9 +193,9 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 		} else {
 			result = schema.walk(executionContext, data, validationRequired);
 		}
-		
+
 		Set<ValidationMessage> validationMessages = result.getValidationMessages();
-					
+
 		if (validationMessages != null && validationMessages.size() > 0) {
 			final StringBuilder msgError = new StringBuilder();
 			for (final ValidationMessage msg : validationMessages) {
@@ -200,9 +203,9 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 				msgError.append('\t');
 				msgError.append(msg.toString());
 			}
-			    				
+
 			throw new DataSchemaValidationException(
-				"Error processing data:" + data.toString() + " Cause:" + msgError.toString());
+					"Error processing data:" + data.toString() + " Cause:" + msgError.toString());
 		}
 	}
 
@@ -241,20 +244,20 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 		}
 
 	}
-	
-	
+
 	private String preprocessInsertInstance(JsonNode data, OperationModel operationModel, final boolean addContext,
 			final Ontology ontology) {
-		//insertDefaultValues(ontology.getJsonSchema(), data, ontology.isEnableDataClass(), operationModel);
+		// insertDefaultValues(ontology.getJsonSchema(), data,
+		// ontology.isEnableDataClass(), operationModel);
 
 		checkOntologySchemaCompliance(data, ontology, EncryptionOperations.ENCRYPT, operationModel);
 		try {
 
-			final JsonNode preProcessedDataWithConext = addContext ? addContextData(operationModel, data)
-				: data;
+			final JsonNode preProcessedDataWithConext = addContext ? addContextData(operationModel, data) : data;
 
-			//final JsonNode processedData = preProcessAllowingArrays(preProcessedDataWithConext, ontology,
-			//		EncryptionOperations.ENCRYPT, operationModel.getOperationType());
+			// final JsonNode processedData =
+			// preProcessAllowingArrays(preProcessedDataWithConext, ontology,
+			// EncryptionOperations.ENCRYPT, operationModel.getOperationType());
 			return preProcessedDataWithConext.toString();
 
 		} catch (final IOException e) {
@@ -266,18 +269,97 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 	public List<String> preProcessInsertData(OperationModel operationModel, final boolean addContext,
 			final Ontology ontology) throws IOException {
 
-		final JsonNode dataNode = objectMapper.readTree(operationModel.getBody());
-
 		final List<String> preProcessedData = new ArrayList<>();
-		if (dataNode.isArray()) {
-			for (final JsonNode instance : (ArrayNode) dataNode) {
-				preProcessedData.add(preprocessInsertInstance(instance, operationModel, addContext, ontology));
-			}
-		} else {
-			preProcessedData.add(preprocessInsertInstance(dataNode, operationModel, addContext, ontology));
+		try {
+			final JsonNode dataNode = objectMapper.readTree(operationModel.getBody());
+			if (dataNode.isArray()) {
+				for (final JsonNode instance : (ArrayNode) dataNode) {
+					preProcessedData.add(preprocessInsertInstance(instance, operationModel, addContext, ontology));
+				}
+			} else {
+				preProcessedData.add(preprocessInsertInstance(dataNode, operationModel, addContext, ontology));
 
+			}
+			return preProcessedData;
+
+		} catch (JsonParseException e) {
+			String jsonBody = transformQueryToJson(operationModel.getBody(), operationModel);
+			final JsonNode dataNode = objectMapper.readTree(jsonBody);
+			preProcessedData.add(preprocessInsertInstance(dataNode, operationModel, addContext, ontology));
+			return preProcessedData;
 		}
-		return preProcessedData;
+
+	}
+
+	private String transformQueryToJson(String body, OperationModel operationModel) throws JsonProcessingException {
+
+		String rawQuery = body;
+
+		if (StringUtils.countOccurrencesOf(body, "}") > 1) {
+
+			String cleanedQuery = rawQuery.replaceFirst("^db\\.[a-zA-Z]+\\.insert\\(", "").replaceAll("\\);$", "");
+			cleanedQuery = cleanedQuery.replaceAll("\\r\\n", "").trim().replace("'", "").replace("\\", "");
+			cleanedQuery = cleanedQuery.replaceAll("([\\s{,])([a-zA-Z0-9_]+)\\s*:", "$1\"$2\":");
+			JsonNode outerNode = objectMapper.readTree(cleanedQuery);
+
+			ObjectNode rootNode = objectMapper.createObjectNode();
+			ObjectNode entityNode = objectMapper.createObjectNode();
+
+			Iterator<Map.Entry<String, JsonNode>> fields = outerNode.fields();
+
+			while (fields.hasNext()) {
+				Map.Entry<String, JsonNode> entry = fields.next();
+				String externalKey = entry.getKey();
+				JsonNode valueNode = entry.getValue();
+
+				if (valueNode.isObject()) {
+
+					Iterator<Map.Entry<String, JsonNode>> internalFields = valueNode.fields();
+					while (internalFields.hasNext()) {
+						Map.Entry<String, JsonNode> internalEntry = internalFields.next();
+						String internalKey = internalEntry.getKey();
+						JsonNode internalValue = internalEntry.getValue();
+
+						if (internalKey.equals(externalKey)) {
+							entityNode.put(internalKey, internalValue.asText());
+						} else if (entityNode.get(externalKey) == null) {
+							entityNode.put(externalKey, "");
+						}
+					}
+
+				} else {
+					entityNode.put(externalKey, valueNode.asText());
+				}
+			}
+			rootNode.set(operationModel.getOntologyName(), entityNode);
+			return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(rootNode);
+
+		} else {
+
+			String cleanedQuery = rawQuery.replaceFirst("^db\\.[a-zA-Z]+\\.insert\\(", "").replaceAll("\\);$", "");
+			cleanedQuery = cleanedQuery.replaceAll("\\r\\n", "").trim();
+
+			ObjectMapper objectMapper = new ObjectMapper();
+			ObjectNode objectNode = objectMapper.createObjectNode();
+
+			String[] keyValuePairs = cleanedQuery.split(",");
+			for (String pair : keyValuePairs) {
+				String[] keyValue = pair.split(":");
+				if (keyValue.length == 2) {
+					String key = keyValue[0].trim().replaceAll("[^\\w]", "");
+					String value = keyValue[1].trim().replaceAll("[^\\w]", "");
+					objectNode.put(key, value);
+				}
+			}
+
+			ObjectNode rootNode = objectMapper.createObjectNode();
+			rootNode.set(operationModel.getOntologyName(), objectNode);
+
+			String jsonString = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(rootNode);
+
+			return jsonString;
+		}
+
 	}
 
 	@Override
@@ -285,13 +367,11 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 		final String ontologyName = operationModel.getOntologyName();
 		final Ontology ontology = ontologyRepository.findByIdentification(ontologyName);
 		final JsonNode dataNode = objectMapper.readTree(operationModel.getBody());
-		
+
 		checkOntologySchemaComplianceBulk(dataNode, ontology, EncryptionOperations.ENCRYPT, operationModel);
-		
+
 		return dataNode.toString();
 	}
-
-
 
 	@Override
 	public String decrypt(String data, String ontologyName, String user) throws OntologyDataUnauthorizedException {
@@ -312,11 +392,11 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 	}
 
 	@Override
-	public void checkTitleCaseSchema(String schemaString)  {
+	public void checkTitleCaseSchema(String schemaString) {
 		ExecutionContext executionContext = new ExecutionContext();
 		SchemaValidatorsConfig schemaValidatorsConfig = new SchemaValidatorsConfig();
 		schemaValidatorsConfig.addPropertyWalkListener(new CheckPropertyNameCaseJsonSchemaWalkListener());
-				
+
 		JsonNode jsonSchema = null;
 		try {
 			jsonSchema = objectMapper.readTree(schemaString);
@@ -324,9 +404,9 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 			log.error("Error parsing schema to JsonObject", e);
 			throw new OntologyDataJsonProblemException("Invalid Schema");
 		}
-				
+
 		JsonSchema schema = jsonSchemaFactory.getJsonSchemaFactory().getSchema(jsonSchema, schemaValidatorsConfig);
-		
+
 		schema.walk(executionContext, null, false);
 
 	}
@@ -457,31 +537,35 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 	}
 
 	@Override
-	public  Set<ValidationMessage> reportJsonSchemaValid(String jsonSchema) throws IOException {
-		
+	public Set<ValidationMessage> reportJsonSchemaValid(String jsonSchema) throws IOException {
+
 		JsonNode schema = objectMapper.readTree(jsonSchema);
 		JsonSchema schemaMetadata = getMetaSchema(schema);
 		return schemaMetadata.validate(schema);
 	}
-	
+
 	private JsonSchema getMetaSchema(JsonNode schema) {
 		SchemaValidatorsConfig config = new SchemaValidatorsConfig();
 		config.setPathType(PathType.JSON_POINTER);
 		JsonSchema metaSchema = null;
 		if (schema.has("$schema")) {
 			String schemaIRI = schema.get("$schema").asText();
-			metaSchema = 
-			switch (schemaIRI) {
-			//this is for dealing with the schemas created in Virtual Ontologies. They are Draft-3 version and have some issues with "id".
-			//why have an ad hoc definition of draft-03 and a MetaSchema definition in OnesaitPlatformJsonSchemaKeywords.
+			metaSchema = switch (schemaIRI) {
+			// this is for dealing with the schemas created in Virtual Ontologies. They are
+			// Draft-3 version and have some issues with "id".
+			// why have an ad hoc definition of draft-03 and a MetaSchema definition in
+			// OnesaitPlatformJsonSchemaKeywords.
 			case "http://json-schema.org/draft-03/schema": {
-				yield jsonSchemaFactory.getJsonSchemaFactory().getSchema(OnesaitPlatformJsonSchemaKeywords.jsonSchemav3_adapted_for_VirtualOntology);
+				yield jsonSchemaFactory.getJsonSchemaFactory()
+						.getSchema(OnesaitPlatformJsonSchemaKeywords.jsonSchemav3_adapted_for_VirtualOntology);
 			}
-			default:{
+			default: {
 				yield jsonSchemaFactory.getJsonSchemaFactory().getSchema(SchemaLocation.of(schemaIRI), config);
-			}};
+			}
+			};
 		} else {
-			metaSchema = jsonSchemaFactory.getJsonSchemaFactory().getSchema(SchemaLocation.of(SchemaId.V202012), config);
+			metaSchema = jsonSchemaFactory.getJsonSchemaFactory().getSchema(SchemaLocation.of(SchemaId.V202012),
+					config);
 		}
 		return metaSchema;
 	}
@@ -740,16 +824,6 @@ public class OntologyDataServiceImpl implements OntologyDataService {
 //			}
 //		}
 //	}
-
-	
-
-	
-
-	
-
-	
-
-
 
 //	private void updateInstance(JsonNode inst, String path, JsonNode defau) {
 //		final String[] parts = path.split("\\.");

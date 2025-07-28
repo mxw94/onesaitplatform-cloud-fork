@@ -22,13 +22,15 @@
 	<meta http-equiv="Content-Language" th:content="${lang}" />
 	<title th:text="'403 ' + #{name.app}"> </title>
 	<link rel="stylesheet" type="text/css" media="all" th:href="@{/static/css/error.css}" />
+	<style id="headerStyle">
+		</style>	
 </head>
 
 <body>
 	<div class="wrapper">
 		<header class="header">Header</header>
 		<div class="aside aside-1">
-			<img th:src="@{/static/images/logoOnesait.svg}" class="error-logo">
+			<img id="logo"   class="error-logo">
 			<div>
 				<h1 class="error-title">Error 404</h1>
 				<h2 class="error-subtitle">Page not Found</h2>
@@ -43,16 +45,13 @@
 			</div>
 		</div>
 		 
-			<footer class="footer"><span class="error-copyright"  id = "footer-app">Onesait Platform © 2021 Indra Company</span></footer>
+			<footer class="footer"><span class="error-copyright"  id = "footer-app"> </span></footer>
 	</div>
-	<script type="text/javascript" th:inline="javascript">	 
-	 var appFooter = [[#{footer.app}]];
-	 
-	 if(typeof appFooter !== 'undefined' && appFooter!=null && appFooter.length>0){
-	 	appFooter=appFooter+' '+new Date().getFullYear(); 	 	
-	 	document.getElementById("footer-app").innerHTML = appFooter;
-	 }
-	document.title="404 Error"		
+	<script th:src="@{/static/js/pages/error.js}"></script>
+		<script type="text/javascript" th:inline="javascript"> 
+		 var appFooter = [[#{footer.app}]];
+		document.title="404 Error";
+		applyTheme();
 	</script>
 </body>
 </html>
