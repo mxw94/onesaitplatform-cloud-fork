@@ -477,7 +477,7 @@ var JsonToolController = function(){
 						progressBarFileUpload(offset,size);
 					}
 				}
-			}else if (files[0].type == "application/json"){
+			}else if (files[0].type == "application/json" || files[0].type == "application/geo+json"){
 				reader.onloadend = function (e) {
 					
 					if(e.target.readyState == FileReader.DONE){

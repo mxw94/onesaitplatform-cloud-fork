@@ -29,81 +29,207 @@ function tryParseJSON(jsonString) {
 }
 
 function buildSwaggerJSON(data) {
-	var enumTypes = ["Point", "LineString", "Polygon", "MultiPoint", "MultiLineString", "MultiPolygon"];
-    var keys = Object.keys(data)
-    var op = {
-       // required: keys,
-        properties: {}
-    };
-    keys.forEach(function (x) {
-    	if(x == "type" && (enumTypes.indexOf(data[x]) > -1 || data[x] == "FeatureCollection")){
-    		//Se trata de un geometry
-    		op.properties[x] = {
-                    "type": "string",
-                    "enum": [
-                    	data[x]
-                    ]
-    		}
-    	}else{
-    		var typeData = typeOf(data[x]);
-            if (["array", "object", "null", "string"].indexOf(typeData) === -1)
-                op.properties[x] = {
-                    "type": typeData
-                };
-            else {
-                switch (typeData) {
-                    case "array":
-                    	 op.properties[x] = {
-                            "type": "array",
-                            "items": []
-                        };
-                    	 
-                    	data[x].forEach(function(o,i){
-                    		if(typeOf(o) == "object"){
-                    			op.properties[x]["items"].push(buildSwaggerJSON(o));
-                    			op.properties[x]["items"][i]["type"] = typeOf(o);
-                    			
-                    		}else{
-                    			op.properties[x]["items"].push({"type" : typeOf(o)});
-                    		}
-                    		
-                    		
-                    		
-                    		
-                    	});
+    var properties = {};
+    var keys = Object.keys(data);
 
-                        break;
-                    case "object":
-             
-                        op.properties[x] = buildSwaggerJSON((data[x]));
-                        op.properties[x].type = "object";
-                        
-                        break;
-                    case "null":
-                    	break;
-                    case "string":
-                    	try{
-                    		asDateTime(data[x]);
-                    		op.properties[x] = {
-                                    "type": typeData,
-                                    "format":"date-time"
-                    		};
-                    	}catch(e){
-    	            		op.properties[x] = {
-    	                            "type": typeData
-    	                    };
-                    	}
-                		break;
-              
-                    default:
-                        console.warn("skipping ", typeData);
-                        break;
-                }
+    const geometrySchemas = {
+        "Point": {
+            type: "object",
+            required: ["coordinates","type"],
+            properties: {
+                coordinates: {
+                    type: "array",
+                    items: [
+                        { type: "number", maximum: 180, minimum: -180 },
+                        { type: "number", maximum: 90, minimum: -90 }
+                    ],
+                    minItems: 2,
+                    maxItems: 2
+                },
+                type: { type: "string", enum: ["Point"] }
+            },
+            additionalProperties: false
+        },
+        "LineString": {
+            type: "object",
+            required: ["coordinates","type"],
+            properties: {
+                coordinates: {
+                    type: "array",
+                    minItems: 2,
+                    items: [
+                        {
+                            type: "array",
+                            minItems: 2,
+                            maxItems: 2,
+                            items: [
+                                { type: "number", maximum: 180, minimum: -180 },
+                                { type: "number", maximum: 90, minimum: -90 }
+                            ]
+                        },
+                        {
+                            type: "array",
+                            minItems: 2,
+                            maxItems: 2,
+                            items: [
+                                { type: "number", maximum: 180, minimum: -180 },
+                                { type: "number", maximum: 90, minimum: -90 }
+                            ]
+                        }
+                    ]
+                },
+                type: { type: "string", enum: ["LineString"] }
+            },
+            additionalProperties: false
+        },
+        "Polygon": {
+            type: "object",
+            required: ["coordinates","type"],
+            properties: {
+                coordinates: {
+                    type: "array",
+                    items: [
+                        {
+                            type: "array",
+                            minItems: 4,
+                            items: Array(4).fill({
+                                type: "array",
+                                minItems: 2,
+                                maxItems: 2,
+                                items: [
+                                    { type: "number", maximum: 180, minimum: -180 },
+                                    { type: "number", maximum: 90, minimum: -90 }
+                                ]
+                            })
+                        }
+                    ]
+                },
+                type: { type: "string", enum: ["Polygon"] }
+            },
+            additionalProperties: false
+        },
+        "MultiPoint": {
+            type: "object",
+            required: ["coordinates","type"],
+            properties: {
+                coordinates: {
+                    type: "array",
+                    items: [
+                        {
+                            type: "array",
+                            minItems: 2,
+                            maxItems: 2,
+                            items: [
+                                { type: "number", maximum: 180, minimum: -180 },
+                                { type: "number", maximum: 90, minimum: -90 }
+                            ]
+                        }
+                    ]
+                },
+                type: { type: "string", enum: ["MultiPoint"] }
+            },
+            additionalProperties: false
+        },
+        "MultiLineString": {
+            type: "object",
+            required: ["coordinates","type"],
+            properties: {
+                coordinates: {
+                    type: "array",
+                    items: [
+                        {
+                            type: "array",
+                            minItems: 2,
+                            items: [
+                                {
+                                    type: "array",
+                                    minItems: 2,
+                                    maxItems: 2,
+                                    items: [
+                                        { type: "number", maximum: 180, minimum: -180 },
+                                        { type: "number", maximum: 90, minimum: -90 }
+                                    ]
+                                },
+                                {
+                                    type: "array",
+                                    minItems: 2,
+                                    maxItems: 2,
+                                    items: [
+                                        { type: "number", maximum: 180, minimum: -180 },
+                                        { type: "number", maximum: 90, minimum: -90 }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                type: { type: "string", enum: ["MultiLineString"] }
+            },
+            additionalProperties: false
+        },
+        "MultiPolygon": {
+            type: "object",
+            required: ["coordinates","type"],
+            properties: {
+                coordinates: {
+                    type: "array",
+                    items: [
+                        {
+                            type: "array",
+                            items: [
+                                {
+                                    type: "array",
+                                    minItems: 4,
+                                    items: Array(4).fill({
+                                        type: "array",
+                                        minItems: 2,
+                                        maxItems: 2,
+                                        items: [
+                                            { type: "number", maximum: 180, minimum: -180 },
+                                            { type: "number", maximum: 90, minimum: -90 }
+                                        ]
+                                    })
+                                }
+                            ]
+                        }
+                    ]
+                },
+                type: { type: "string", enum: ["MultiPolygon"] }
+            },
+            additionalProperties: false
+        }
+    };
+
+    keys.forEach(function(prop) {
+        var value = data[prop];
+        var typeData = typeOf(value);
+
+        if (value.type && geometrySchemas.hasOwnProperty(value.type) > -1) {
+            properties[prop] = geometrySchemas[value.type];
+        } else {
+            switch(typeData) {
+                case "array":
+                    properties[prop] = {
+                        type: "array",
+                        items: value.map(v => (typeOf(v) === "object" ? buildSwaggerJSON(v) : { type: typeOf(v) }))
+                    };
+                    break;
+                case "object":
+                    properties[prop] = buildSwaggerJSON(value);
+                    properties[prop].type = "object";
+                    break;
+                case "string":
+                    try { asDateTime(value); properties[prop] = { type: typeData, format: "date-time" }; }
+                    catch(e) { properties[prop] = { type: typeData }; }
+                    break;
+                case "null": break;
             }
-    	}
+        }
     });
-    return op;
+
+    return { type: "object", properties: properties };
 }
+
 function asDateTime(prop) {
 	// Implementation based up on http://stackoverflow.com/questions/8178598/xml-datetime-to-javascript-date-object
 	// Improved to support full spec and optional parts

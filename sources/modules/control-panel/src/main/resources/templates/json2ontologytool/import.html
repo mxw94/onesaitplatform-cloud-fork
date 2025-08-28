@@ -137,7 +137,7 @@
 									<label class="control-label" th:text="#{binaryfiles.select}">Select File to Upload</label><span class="required"> *</span>
 									<br/>
 								    <button id="upload" type="button" class="btn btn-primary btn-primary-save" onclick="$('#file2').click();" value=""><span th:text="#{gen.clicktouploadBtn}"></span></button>
-								    <input id="file2" type="file" class="form-control-file hide" onclick="resetFile()" onchange="JsonToolController.loadJsonFromDoc(this.files)" accept=".xml,.json,.csv"/>
+								    <input id="file2" type="file" class="form-control-file hide" onclick="resetFile()" onchange="JsonToolController.loadJsonFromDoc(this.files)" accept=".xml,.json,.geojson,.csv"/>
 								 </div>
 							</div>
 							<div class="col-md-2 col-sm-6 col-xs-12">
